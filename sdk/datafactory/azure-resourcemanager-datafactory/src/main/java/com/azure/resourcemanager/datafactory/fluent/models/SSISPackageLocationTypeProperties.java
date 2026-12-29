@@ -8,9 +8,9 @@ import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
+import com.azure.resourcemanager.datafactory.models.SSISAccessCredential;
+import com.azure.resourcemanager.datafactory.models.SSISChildPackage;
 import com.azure.resourcemanager.datafactory.models.SecretBase;
-import com.azure.resourcemanager.datafactory.models.SsisAccessCredential;
-import com.azure.resourcemanager.datafactory.models.SsisChildPackage;
 import java.io.IOException;
 import java.util.List;
 
@@ -27,7 +27,7 @@ public final class SSISPackageLocationTypeProperties implements JsonSerializable
     /*
      * The package access credential.
      */
-    private SsisAccessCredential accessCredential;
+    private SSISAccessCredential accessCredential;
 
     /*
      * The configuration file of the package execution. Type: string (or Expression with resultType string).
@@ -37,7 +37,7 @@ public final class SSISPackageLocationTypeProperties implements JsonSerializable
     /*
      * The configuration file access credential.
      */
-    private SsisAccessCredential configurationAccessCredential;
+    private SSISAccessCredential configurationAccessCredential;
 
     /*
      * The package name.
@@ -57,7 +57,7 @@ public final class SSISPackageLocationTypeProperties implements JsonSerializable
     /*
      * The embedded child package list.
      */
-    private List<SsisChildPackage> childPackages;
+    private List<SSISChildPackage> childPackages;
 
     /**
      * Creates an instance of SSISPackageLocationTypeProperties class.
@@ -90,7 +90,7 @@ public final class SSISPackageLocationTypeProperties implements JsonSerializable
      * 
      * @return the accessCredential value.
      */
-    public SsisAccessCredential accessCredential() {
+    public SSISAccessCredential accessCredential() {
         return this.accessCredential;
     }
 
@@ -100,7 +100,7 @@ public final class SSISPackageLocationTypeProperties implements JsonSerializable
      * @param accessCredential the accessCredential value to set.
      * @return the SSISPackageLocationTypeProperties object itself.
      */
-    public SSISPackageLocationTypeProperties withAccessCredential(SsisAccessCredential accessCredential) {
+    public SSISPackageLocationTypeProperties withAccessCredential(SSISAccessCredential accessCredential) {
         this.accessCredential = accessCredential;
         return this;
     }
@@ -132,7 +132,7 @@ public final class SSISPackageLocationTypeProperties implements JsonSerializable
      * 
      * @return the configurationAccessCredential value.
      */
-    public SsisAccessCredential configurationAccessCredential() {
+    public SSISAccessCredential configurationAccessCredential() {
         return this.configurationAccessCredential;
     }
 
@@ -143,7 +143,7 @@ public final class SSISPackageLocationTypeProperties implements JsonSerializable
      * @return the SSISPackageLocationTypeProperties object itself.
      */
     public SSISPackageLocationTypeProperties
-        withConfigurationAccessCredential(SsisAccessCredential configurationAccessCredential) {
+        withConfigurationAccessCredential(SSISAccessCredential configurationAccessCredential) {
         this.configurationAccessCredential = configurationAccessCredential;
         return this;
     }
@@ -215,7 +215,7 @@ public final class SSISPackageLocationTypeProperties implements JsonSerializable
      * 
      * @return the childPackages value.
      */
-    public List<SsisChildPackage> childPackages() {
+    public List<SSISChildPackage> childPackages() {
         return this.childPackages;
     }
 
@@ -225,7 +225,7 @@ public final class SSISPackageLocationTypeProperties implements JsonSerializable
      * @param childPackages the childPackages value to set.
      * @return the SSISPackageLocationTypeProperties object itself.
      */
-    public SSISPackageLocationTypeProperties withChildPackages(List<SsisChildPackage> childPackages) {
+    public SSISPackageLocationTypeProperties withChildPackages(List<SSISChildPackage> childPackages) {
         this.childPackages = childPackages;
         return this;
     }
@@ -267,12 +267,12 @@ public final class SSISPackageLocationTypeProperties implements JsonSerializable
                     deserializedSSISPackageLocationTypeProperties.packagePassword = SecretBase.fromJson(reader);
                 } else if ("accessCredential".equals(fieldName)) {
                     deserializedSSISPackageLocationTypeProperties.accessCredential
-                        = SsisAccessCredential.fromJson(reader);
+                        = SSISAccessCredential.fromJson(reader);
                 } else if ("configurationPath".equals(fieldName)) {
                     deserializedSSISPackageLocationTypeProperties.configurationPath = reader.readUntyped();
                 } else if ("configurationAccessCredential".equals(fieldName)) {
                     deserializedSSISPackageLocationTypeProperties.configurationAccessCredential
-                        = SsisAccessCredential.fromJson(reader);
+                        = SSISAccessCredential.fromJson(reader);
                 } else if ("packageName".equals(fieldName)) {
                     deserializedSSISPackageLocationTypeProperties.packageName = reader.getString();
                 } else if ("packageContent".equals(fieldName)) {
@@ -280,8 +280,8 @@ public final class SSISPackageLocationTypeProperties implements JsonSerializable
                 } else if ("packageLastModifiedDate".equals(fieldName)) {
                     deserializedSSISPackageLocationTypeProperties.packageLastModifiedDate = reader.getString();
                 } else if ("childPackages".equals(fieldName)) {
-                    List<SsisChildPackage> childPackages
-                        = reader.readArray(reader1 -> SsisChildPackage.fromJson(reader1));
+                    List<SSISChildPackage> childPackages
+                        = reader.readArray(reader1 -> SSISChildPackage.fromJson(reader1));
                     deserializedSSISPackageLocationTypeProperties.childPackages = childPackages;
                 } else {
                     reader.skipChildren();

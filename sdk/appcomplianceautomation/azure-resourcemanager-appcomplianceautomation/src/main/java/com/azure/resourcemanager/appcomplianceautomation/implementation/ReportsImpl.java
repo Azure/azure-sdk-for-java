@@ -114,18 +114,16 @@ public final class ReportsImpl implements Reports {
         }
     }
 
-    public Response<CheckNameAvailabilityResponse> nestedResourceCheckNameAvailabilityWithResponse(String reportName,
+    public Response<CheckNameAvailabilityResponse> checkNameAvailabilityWithResponse(String reportName,
         CheckNameAvailabilityRequest body, Context context) {
         Response<CheckNameAvailabilityResponseInner> inner
-            = this.serviceClient().nestedResourceCheckNameAvailabilityWithResponse(reportName, body, context);
+            = this.serviceClient().checkNameAvailabilityWithResponse(reportName, body, context);
         return new SimpleResponse<>(inner.getRequest(), inner.getStatusCode(), inner.getHeaders(),
             new CheckNameAvailabilityResponseImpl(inner.getValue(), this.manager()));
     }
 
-    public CheckNameAvailabilityResponse nestedResourceCheckNameAvailability(String reportName,
-        CheckNameAvailabilityRequest body) {
-        CheckNameAvailabilityResponseInner inner
-            = this.serviceClient().nestedResourceCheckNameAvailability(reportName, body);
+    public CheckNameAvailabilityResponse checkNameAvailability(String reportName, CheckNameAvailabilityRequest body) {
+        CheckNameAvailabilityResponseInner inner = this.serviceClient().checkNameAvailability(reportName, body);
         if (inner != null) {
             return new CheckNameAvailabilityResponseImpl(inner, this.manager());
         } else {

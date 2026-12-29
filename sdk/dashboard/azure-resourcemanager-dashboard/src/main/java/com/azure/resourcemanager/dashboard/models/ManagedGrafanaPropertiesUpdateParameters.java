@@ -35,7 +35,7 @@ public final class ManagedGrafanaPropertiesUpdateParameters
     /*
      * Whether a Grafana instance uses deterministic outbound IPs.
      */
-    private DeterministicOutboundIp deterministicOutboundIp;
+    private DeterministicOutboundIP deterministicOutboundIP;
 
     /*
      * Indicate the state for enable or disable traffic over the public interface.
@@ -136,23 +136,23 @@ public final class ManagedGrafanaPropertiesUpdateParameters
     }
 
     /**
-     * Get the deterministicOutboundIp property: Whether a Grafana instance uses deterministic outbound IPs.
+     * Get the deterministicOutboundIP property: Whether a Grafana instance uses deterministic outbound IPs.
      * 
-     * @return the deterministicOutboundIp value.
+     * @return the deterministicOutboundIP value.
      */
-    public DeterministicOutboundIp deterministicOutboundIp() {
-        return this.deterministicOutboundIp;
+    public DeterministicOutboundIP deterministicOutboundIP() {
+        return this.deterministicOutboundIP;
     }
 
     /**
-     * Set the deterministicOutboundIp property: Whether a Grafana instance uses deterministic outbound IPs.
+     * Set the deterministicOutboundIP property: Whether a Grafana instance uses deterministic outbound IPs.
      * 
-     * @param deterministicOutboundIp the deterministicOutboundIp value to set.
+     * @param deterministicOutboundIP the deterministicOutboundIP value to set.
      * @return the ManagedGrafanaPropertiesUpdateParameters object itself.
      */
     public ManagedGrafanaPropertiesUpdateParameters
-        withDeterministicOutboundIp(DeterministicOutboundIp deterministicOutboundIp) {
-        this.deterministicOutboundIp = deterministicOutboundIp;
+        withDeterministicOutboundIP(DeterministicOutboundIP deterministicOutboundIP) {
+        this.deterministicOutboundIP = deterministicOutboundIP;
         return this;
     }
 
@@ -296,7 +296,7 @@ public final class ManagedGrafanaPropertiesUpdateParameters
         jsonWriter.writeStringField("creatorCanAdmin",
             this.creatorCanAdmin == null ? null : this.creatorCanAdmin.toString());
         jsonWriter.writeStringField("deterministicOutboundIP",
-            this.deterministicOutboundIp == null ? null : this.deterministicOutboundIp.toString());
+            this.deterministicOutboundIP == null ? null : this.deterministicOutboundIP.toString());
         jsonWriter.writeStringField("publicNetworkAccess",
             this.publicNetworkAccess == null ? null : this.publicNetworkAccess.toString());
         jsonWriter.writeJsonField("grafanaIntegrations", this.grafanaIntegrations);
@@ -328,8 +328,8 @@ public final class ManagedGrafanaPropertiesUpdateParameters
                     deserializedManagedGrafanaPropertiesUpdateParameters.creatorCanAdmin
                         = CreatorCanAdmin.fromString(reader.getString());
                 } else if ("deterministicOutboundIP".equals(fieldName)) {
-                    deserializedManagedGrafanaPropertiesUpdateParameters.deterministicOutboundIp
-                        = DeterministicOutboundIp.fromString(reader.getString());
+                    deserializedManagedGrafanaPropertiesUpdateParameters.deterministicOutboundIP
+                        = DeterministicOutboundIP.fromString(reader.getString());
                 } else if ("publicNetworkAccess".equals(fieldName)) {
                     deserializedManagedGrafanaPropertiesUpdateParameters.publicNetworkAccess
                         = PublicNetworkAccess.fromString(reader.getString());

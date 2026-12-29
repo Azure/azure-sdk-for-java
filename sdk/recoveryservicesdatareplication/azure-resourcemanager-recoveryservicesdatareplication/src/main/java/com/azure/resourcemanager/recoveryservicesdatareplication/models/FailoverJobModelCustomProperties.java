@@ -15,9 +15,9 @@ import java.util.List;
  * Failover job model custom properties.
  */
 @Immutable
-public final class FailoverJobModelCustomProperties extends JobCustomProperties {
+public final class FailoverJobModelCustomProperties extends JobModelCustomProperties {
     /*
-     * Discriminator property for JobCustomProperties.
+     * Discriminator property for JobModelCustomProperties.
      */
     private String instanceType = "FailoverJobDetails";
 
@@ -33,7 +33,7 @@ public final class FailoverJobModelCustomProperties extends JobCustomProperties 
     }
 
     /**
-     * Get the instanceType property: Discriminator property for JobCustomProperties.
+     * Get the instanceType property: Discriminator property for JobModelCustomProperties.
      * 
      * @return the instanceType value.
      */

@@ -44,25 +44,25 @@ public final class WorkflowRunActionScopeRepetitionsClientImpl implements Workfl
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of WorkflowRunActionScopeRepetitionsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    WorkflowRunActionScopeRepetitionsClientImpl(WebSiteManagementClientImpl client) {
+    WorkflowRunActionScopeRepetitionsClientImpl(AppServiceManagementClientImpl client) {
         this.service = RestProxy.create(WorkflowRunActionScopeRepetitionsService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientWorkflowRunActionScopeRepetitions to be used
-     * by the proxy service to perform REST calls.
+     * The interface defining all the services for AppServiceManagementClientWorkflowRunActionScopeRepetitions to be
+     * used by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientWorkflowRunActionScopeRepetitions")
+    @ServiceInterface(name = "AppServiceManagementClientWorkflowRunActionScopeRepetitions")
     public interface WorkflowRunActionScopeRepetitionsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/hostruntime/runtime/webhooks/workflow/api/management/workflows/{workflowName}/runs/{runName}/actions/{actionName}/scopeRepetitions/{repetitionName}")

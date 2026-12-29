@@ -46,7 +46,7 @@ public class SqlServerBaseLinkedServiceTypeProperties
      * name from the Data Source is used for certificate validation, used by recommended version. Type: string (or
      * Expression with resultType string).
      */
-    private Object hostnameInCertificate;
+    private Object hostNameInCertificate;
 
     /*
      * The application workload type when connecting to a server, used by recommended version. Possible values are
@@ -236,26 +236,26 @@ public class SqlServerBaseLinkedServiceTypeProperties
     }
 
     /**
-     * Get the hostnameInCertificate property: The host name to use when validating the server certificate for the
+     * Get the hostNameInCertificate property: The host name to use when validating the server certificate for the
      * connection. When not specified, the server name from the Data Source is used for certificate validation, used by
      * recommended version. Type: string (or Expression with resultType string).
      * 
-     * @return the hostnameInCertificate value.
+     * @return the hostNameInCertificate value.
      */
-    public Object hostnameInCertificate() {
-        return this.hostnameInCertificate;
+    public Object hostNameInCertificate() {
+        return this.hostNameInCertificate;
     }
 
     /**
-     * Set the hostnameInCertificate property: The host name to use when validating the server certificate for the
+     * Set the hostNameInCertificate property: The host name to use when validating the server certificate for the
      * connection. When not specified, the server name from the Data Source is used for certificate validation, used by
      * recommended version. Type: string (or Expression with resultType string).
      * 
-     * @param hostnameInCertificate the hostnameInCertificate value to set.
+     * @param hostNameInCertificate the hostNameInCertificate value to set.
      * @return the SqlServerBaseLinkedServiceTypeProperties object itself.
      */
-    public SqlServerBaseLinkedServiceTypeProperties withHostnameInCertificate(Object hostnameInCertificate) {
-        this.hostnameInCertificate = hostnameInCertificate;
+    public SqlServerBaseLinkedServiceTypeProperties withHostNameInCertificate(Object hostNameInCertificate) {
+        this.hostNameInCertificate = hostNameInCertificate;
         return this;
     }
 
@@ -603,8 +603,8 @@ public class SqlServerBaseLinkedServiceTypeProperties
         if (this.trustServerCertificate != null) {
             jsonWriter.writeUntypedField("trustServerCertificate", this.trustServerCertificate);
         }
-        if (this.hostnameInCertificate != null) {
-            jsonWriter.writeUntypedField("hostNameInCertificate", this.hostnameInCertificate);
+        if (this.hostNameInCertificate != null) {
+            jsonWriter.writeUntypedField("hostNameInCertificate", this.hostNameInCertificate);
         }
         if (this.applicationIntent != null) {
             jsonWriter.writeUntypedField("applicationIntent", this.applicationIntent);
@@ -676,7 +676,7 @@ public class SqlServerBaseLinkedServiceTypeProperties
                 } else if ("trustServerCertificate".equals(fieldName)) {
                     deserializedSqlServerBaseLinkedServiceTypeProperties.trustServerCertificate = reader.readUntyped();
                 } else if ("hostNameInCertificate".equals(fieldName)) {
-                    deserializedSqlServerBaseLinkedServiceTypeProperties.hostnameInCertificate = reader.readUntyped();
+                    deserializedSqlServerBaseLinkedServiceTypeProperties.hostNameInCertificate = reader.readUntyped();
                 } else if ("applicationIntent".equals(fieldName)) {
                     deserializedSqlServerBaseLinkedServiceTypeProperties.applicationIntent = reader.readUntyped();
                 } else if ("connectTimeout".equals(fieldName)) {

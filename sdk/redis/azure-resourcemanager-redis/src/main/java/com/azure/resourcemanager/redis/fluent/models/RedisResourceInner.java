@@ -4,7 +4,7 @@
 
 package com.azure.resourcemanager.redis.fluent.models;
 
-import com.azure.core.annotation.Fluent;
+import com.azure.core.annotation.Immutable;
 import com.azure.core.management.Resource;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.logging.ClientLogger;
@@ -14,7 +14,7 @@ import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.redis.models.ManagedServiceIdentity;
 import com.azure.resourcemanager.redis.models.ProvisioningState;
 import com.azure.resourcemanager.redis.models.PublicNetworkAccess;
-import com.azure.resourcemanager.redis.models.RedisConfiguration;
+import com.azure.resourcemanager.redis.models.RedisCommonPropertiesRedisConfiguration;
 import com.azure.resourcemanager.redis.models.RedisInstanceDetails;
 import com.azure.resourcemanager.redis.models.RedisLinkedServer;
 import com.azure.resourcemanager.redis.models.Sku;
@@ -28,12 +28,12 @@ import java.util.Map;
 /**
  * A single Redis item in List or Get Operation.
  */
-@Fluent
+@Immutable
 public final class RedisResourceInner extends Resource {
     /*
      * Redis cache properties.
      */
-    private RedisPropertiesInner innerProperties = new RedisPropertiesInner();
+    private RedisPropertiesInner innerProperties;
 
     /*
      * The availability zones.
@@ -68,7 +68,7 @@ public final class RedisResourceInner extends Resource {
     /**
      * Creates an instance of RedisResourceInner class.
      */
-    public RedisResourceInner() {
+    private RedisResourceInner() {
     }
 
     /**
@@ -90,34 +90,12 @@ public final class RedisResourceInner extends Resource {
     }
 
     /**
-     * Set the zones property: The availability zones.
-     * 
-     * @param zones the zones value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withZones(List<String> zones) {
-        this.zones = zones;
-        return this;
-    }
-
-    /**
      * Get the identity property: The managed service identities assigned to this resource.
      * 
      * @return the identity value.
      */
     public ManagedServiceIdentity identity() {
         return this.identity;
-    }
-
-    /**
-     * Set the identity property: The managed service identities assigned to this resource.
-     * 
-     * @param identity the identity value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withIdentity(ManagedServiceIdentity identity) {
-        this.identity = identity;
-        return this;
     }
 
     /**
@@ -160,24 +138,6 @@ public final class RedisResourceInner extends Resource {
     }
 
     /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisResourceInner withLocation(String location) {
-        super.withLocation(location);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisResourceInner withTags(Map<String, String> tags) {
-        super.withTags(tags);
-        return this;
-    }
-
-    /**
      * Get the provisioningState property: Redis instance provisioning status.
      * 
      * @return the provisioningState value.
@@ -187,12 +147,12 @@ public final class RedisResourceInner extends Resource {
     }
 
     /**
-     * Get the hostname property: Redis host name.
+     * Get the hostName property: Redis host name.
      * 
-     * @return the hostname value.
+     * @return the hostName value.
      */
-    public String hostname() {
-        return this.innerProperties() == null ? null : this.innerProperties().hostname();
+    public String hostName() {
+        return this.innerProperties() == null ? null : this.innerProperties().hostName();
     }
 
     /**
@@ -271,20 +231,6 @@ public final class RedisResourceInner extends Resource {
     }
 
     /**
-     * Set the sku property: The SKU of the Redis cache to deploy.
-     * 
-     * @param sku the sku value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withSku(Sku sku) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withSku(sku);
-        return this;
-    }
-
-    /**
      * Get the subnetId property: The full resource ID of a subnet in a virtual network to deploy the Redis cache in.
      * Example format:
      * /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/Microsoft.{Network|ClassicNetwork}/VirtualNetworks/vnet1/subnets/subnet1.
@@ -296,44 +242,13 @@ public final class RedisResourceInner extends Resource {
     }
 
     /**
-     * Set the subnetId property: The full resource ID of a subnet in a virtual network to deploy the Redis cache in.
-     * Example format:
-     * /subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/Microsoft.{Network|ClassicNetwork}/VirtualNetworks/vnet1/subnets/subnet1.
-     * 
-     * @param subnetId the subnetId value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withSubnetId(String subnetId) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withSubnetId(subnetId);
-        return this;
-    }
-
-    /**
-     * Get the staticIp property: Static IP address. Optionally, may be specified when deploying a Redis cache inside an
+     * Get the staticIP property: Static IP address. Optionally, may be specified when deploying a Redis cache inside an
      * existing Azure Virtual Network; auto assigned by default.
      * 
-     * @return the staticIp value.
+     * @return the staticIP value.
      */
-    public String staticIp() {
-        return this.innerProperties() == null ? null : this.innerProperties().staticIp();
-    }
-
-    /**
-     * Set the staticIp property: Static IP address. Optionally, may be specified when deploying a Redis cache inside an
-     * existing Azure Virtual Network; auto assigned by default.
-     * 
-     * @param staticIp the staticIp value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withStaticIp(String staticIp) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withStaticIp(staticIp);
-        return this;
+    public String staticIP() {
+        return this.innerProperties() == null ? null : this.innerProperties().staticIP();
     }
 
     /**
@@ -344,25 +259,8 @@ public final class RedisResourceInner extends Resource {
      * 
      * @return the redisConfiguration value.
      */
-    public RedisConfiguration redisConfiguration() {
+    public RedisCommonPropertiesRedisConfiguration redisConfiguration() {
         return this.innerProperties() == null ? null : this.innerProperties().redisConfiguration();
-    }
-
-    /**
-     * Set the redisConfiguration property: All Redis Settings. Few possible keys:
-     * rdb-backup-enabled,rdb-storage-connection-string,rdb-backup-frequency,maxmemory-delta,
-     * maxmemory-policy,notify-keyspace-events, aof-backup-enabled, aof-storage-connection-string-0,
-     * aof-storage-connection-string-1 etc.
-     * 
-     * @param redisConfiguration the redisConfiguration value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withRedisConfiguration(RedisConfiguration redisConfiguration) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withRedisConfiguration(redisConfiguration);
-        return this;
     }
 
     /**
@@ -377,42 +275,12 @@ public final class RedisResourceInner extends Resource {
     }
 
     /**
-     * Set the redisVersion property: Redis version. This should be in the form 'major[.minor]' (only 'major' is
-     * required) or the value 'latest' which refers to the latest stable Redis version that is available. Supported
-     * versions: 4.0, 6.0 (latest). Default value is 'latest'.
-     * 
-     * @param redisVersion the redisVersion value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withRedisVersion(String redisVersion) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withRedisVersion(redisVersion);
-        return this;
-    }
-
-    /**
      * Get the enableNonSslPort property: Specifies whether the non-ssl Redis server port (6379) is enabled.
      * 
      * @return the enableNonSslPort value.
      */
     public Boolean enableNonSslPort() {
         return this.innerProperties() == null ? null : this.innerProperties().enableNonSslPort();
-    }
-
-    /**
-     * Set the enableNonSslPort property: Specifies whether the non-ssl Redis server port (6379) is enabled.
-     * 
-     * @param enableNonSslPort the enableNonSslPort value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withEnableNonSslPort(Boolean enableNonSslPort) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withEnableNonSslPort(enableNonSslPort);
-        return this;
     }
 
     /**
@@ -425,40 +293,12 @@ public final class RedisResourceInner extends Resource {
     }
 
     /**
-     * Set the replicasPerMaster property: The number of replicas to be created per primary.
-     * 
-     * @param replicasPerMaster the replicasPerMaster value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withReplicasPerMaster(Integer replicasPerMaster) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withReplicasPerMaster(replicasPerMaster);
-        return this;
-    }
-
-    /**
      * Get the replicasPerPrimary property: The number of replicas to be created per primary.
      * 
      * @return the replicasPerPrimary value.
      */
     public Integer replicasPerPrimary() {
         return this.innerProperties() == null ? null : this.innerProperties().replicasPerPrimary();
-    }
-
-    /**
-     * Set the replicasPerPrimary property: The number of replicas to be created per primary.
-     * 
-     * @param replicasPerPrimary the replicasPerPrimary value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withReplicasPerPrimary(Integer replicasPerPrimary) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withReplicasPerPrimary(replicasPerPrimary);
-        return this;
     }
 
     /**
@@ -471,40 +311,12 @@ public final class RedisResourceInner extends Resource {
     }
 
     /**
-     * Set the tenantSettings property: A dictionary of tenant settings.
-     * 
-     * @param tenantSettings the tenantSettings value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withTenantSettings(Map<String, String> tenantSettings) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withTenantSettings(tenantSettings);
-        return this;
-    }
-
-    /**
      * Get the shardCount property: The number of shards to be created on a Premium Cluster Cache.
      * 
      * @return the shardCount value.
      */
     public Integer shardCount() {
         return this.innerProperties() == null ? null : this.innerProperties().shardCount();
-    }
-
-    /**
-     * Set the shardCount property: The number of shards to be created on a Premium Cluster Cache.
-     * 
-     * @param shardCount the shardCount value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withShardCount(Integer shardCount) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withShardCount(shardCount);
-        return this;
     }
 
     /**
@@ -515,21 +327,6 @@ public final class RedisResourceInner extends Resource {
      */
     public TlsVersion minimumTlsVersion() {
         return this.innerProperties() == null ? null : this.innerProperties().minimumTlsVersion();
-    }
-
-    /**
-     * Set the minimumTlsVersion property: Optional: requires clients to use a specified TLS version (or higher) to
-     * connect (e,g, '1.0', '1.1', '1.2').
-     * 
-     * @param minimumTlsVersion the minimumTlsVersion value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withMinimumTlsVersion(TlsVersion minimumTlsVersion) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withMinimumTlsVersion(minimumTlsVersion);
-        return this;
     }
 
     /**
@@ -544,22 +341,6 @@ public final class RedisResourceInner extends Resource {
     }
 
     /**
-     * Set the publicNetworkAccess property: Whether or not public endpoint access is allowed for this cache. Value is
-     * optional but if passed in, must be 'Enabled' or 'Disabled'. If 'Disabled', private endpoints are the exclusive
-     * access method.
-     * 
-     * @param publicNetworkAccess the publicNetworkAccess value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withPublicNetworkAccess(PublicNetworkAccess publicNetworkAccess) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withPublicNetworkAccess(publicNetworkAccess);
-        return this;
-    }
-
-    /**
      * Get the updateChannel property: Optional: Specifies the update channel for the monthly Redis updates your Redis
      * Cache will receive. Caches using 'Preview' update channel get latest Redis updates at least 4 weeks ahead of
      * 'Stable' channel caches. Default value is 'Stable'.
@@ -571,22 +352,6 @@ public final class RedisResourceInner extends Resource {
     }
 
     /**
-     * Set the updateChannel property: Optional: Specifies the update channel for the monthly Redis updates your Redis
-     * Cache will receive. Caches using 'Preview' update channel get latest Redis updates at least 4 weeks ahead of
-     * 'Stable' channel caches. Default value is 'Stable'.
-     * 
-     * @param updateChannel the updateChannel value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withUpdateChannel(UpdateChannel updateChannel) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withUpdateChannel(updateChannel);
-        return this;
-    }
-
-    /**
      * Get the disableAccessKeyAuthentication property: Authentication to Redis through access keys is disabled when set
      * as true. Default value is false.
      * 
@@ -594,21 +359,6 @@ public final class RedisResourceInner extends Resource {
      */
     public Boolean disableAccessKeyAuthentication() {
         return this.innerProperties() == null ? null : this.innerProperties().disableAccessKeyAuthentication();
-    }
-
-    /**
-     * Set the disableAccessKeyAuthentication property: Authentication to Redis through access keys is disabled when set
-     * as true. Default value is false.
-     * 
-     * @param disableAccessKeyAuthentication the disableAccessKeyAuthentication value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withDisableAccessKeyAuthentication(Boolean disableAccessKeyAuthentication) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withDisableAccessKeyAuthentication(disableAccessKeyAuthentication);
-        return this;
     }
 
     /**
@@ -623,25 +373,6 @@ public final class RedisResourceInner extends Resource {
      */
     public ZonalAllocationPolicy zonalAllocationPolicy() {
         return this.innerProperties() == null ? null : this.innerProperties().zonalAllocationPolicy();
-    }
-
-    /**
-     * Set the zonalAllocationPolicy property: Optional: Specifies how availability zones are allocated to the Redis
-     * cache. 'Automatic' enables zone redundancy and Azure will automatically select zones based on regional
-     * availability and capacity. 'UserDefined' will select availability zones passed in by you using the 'zones'
-     * parameter. 'NoZones' will produce a non-zonal cache. If 'zonalAllocationPolicy' is not passed, it will be set to
-     * 'UserDefined' when zones are passed in, otherwise, it will be set to 'Automatic' in regions where zones are
-     * supported and 'NoZones' in regions where zones are not supported.
-     * 
-     * @param zonalAllocationPolicy the zonalAllocationPolicy value to set.
-     * @return the RedisResourceInner object itself.
-     */
-    public RedisResourceInner withZonalAllocationPolicy(ZonalAllocationPolicy zonalAllocationPolicy) {
-        if (this.innerProperties() == null) {
-            this.innerProperties = new RedisPropertiesInner();
-        }
-        this.innerProperties().withZonalAllocationPolicy(zonalAllocationPolicy);
-        return this;
     }
 
     /**

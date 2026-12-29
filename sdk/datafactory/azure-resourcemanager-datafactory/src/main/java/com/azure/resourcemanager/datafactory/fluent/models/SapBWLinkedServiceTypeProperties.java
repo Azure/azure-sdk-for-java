@@ -37,7 +37,7 @@ public final class SapBWLinkedServiceTypeProperties implements JsonSerializable<
     /*
      * Username to access the SAP BW server. Type: string (or Expression with resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * Password to access the SAP BW server.
@@ -121,24 +121,24 @@ public final class SapBWLinkedServiceTypeProperties implements JsonSerializable<
     }
 
     /**
-     * Get the username property: Username to access the SAP BW server. Type: string (or Expression with resultType
+     * Get the userName property: Username to access the SAP BW server. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: Username to access the SAP BW server. Type: string (or Expression with resultType
+     * Set the userName property: Username to access the SAP BW server. Type: string (or Expression with resultType
      * string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the SapBWLinkedServiceTypeProperties object itself.
      */
-    public SapBWLinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public SapBWLinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -193,8 +193,8 @@ public final class SapBWLinkedServiceTypeProperties implements JsonSerializable<
         jsonWriter.writeUntypedField("server", this.server);
         jsonWriter.writeUntypedField("systemNumber", this.systemNumber);
         jsonWriter.writeUntypedField("clientId", this.clientId);
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeStringField("encryptedCredential", this.encryptedCredential);
@@ -225,7 +225,7 @@ public final class SapBWLinkedServiceTypeProperties implements JsonSerializable<
                 } else if ("clientId".equals(fieldName)) {
                     deserializedSapBWLinkedServiceTypeProperties.clientId = reader.readUntyped();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedSapBWLinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedSapBWLinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedSapBWLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("encryptedCredential".equals(fieldName)) {

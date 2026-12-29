@@ -13,12 +13,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeGetByNameTests extends DataMapClientTestBase {
+public final class TypeGetByNameTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeGetByNameTests() {
         // method invocation
-        AtlasTypeDef response = typeDefinitionClient.getByName("glossary_term_status_value");
+        AtlasTypeDef response = typeClient.getByName("glossary_term_status_value");
 
         // response assertion
         Assertions.assertNotNull(response);

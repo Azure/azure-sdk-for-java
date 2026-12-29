@@ -17,7 +17,7 @@ import java.io.IOException;
  * A firewall rule on a redis cache has a name, and describes a contiguous range of IP addresses permitted to connect.
  */
 @Fluent
-public class RedisFirewallRuleInner extends ProxyResource {
+public final class RedisFirewallRuleInner extends ProxyResource {
     /*
      * redis cache firewall rule properties
      */
@@ -59,34 +59,12 @@ public class RedisFirewallRuleInner extends ProxyResource {
     }
 
     /**
-     * Set the innerProperties property: redis cache firewall rule properties.
-     * 
-     * @param innerProperties the innerProperties value to set.
-     * @return the RedisFirewallRuleInner object itself.
-     */
-    RedisFirewallRuleInner withInnerProperties(RedisFirewallRuleProperties innerProperties) {
-        this.innerProperties = innerProperties;
-        return this;
-    }
-
-    /**
      * Get the systemData property: Azure Resource Manager metadata containing createdBy and modifiedBy information.
      * 
      * @return the systemData value.
      */
     public SystemData systemData() {
         return this.systemData;
-    }
-
-    /**
-     * Set the systemData property: Azure Resource Manager metadata containing createdBy and modifiedBy information.
-     * 
-     * @param systemData the systemData value to set.
-     * @return the RedisFirewallRuleInner object itself.
-     */
-    RedisFirewallRuleInner withSystemData(SystemData systemData) {
-        this.systemData = systemData;
-        return this;
     }
 
     /**
@@ -120,48 +98,48 @@ public class RedisFirewallRuleInner extends ProxyResource {
     }
 
     /**
-     * Get the startIp property: lowest IP address included in the range.
+     * Get the startIP property: lowest IP address included in the range.
      * 
-     * @return the startIp value.
+     * @return the startIP value.
      */
-    public String startIp() {
-        return this.innerProperties() == null ? null : this.innerProperties().startIp();
+    public String startIP() {
+        return this.innerProperties() == null ? null : this.innerProperties().startIP();
     }
 
     /**
-     * Set the startIp property: lowest IP address included in the range.
+     * Set the startIP property: lowest IP address included in the range.
      * 
-     * @param startIp the startIp value to set.
+     * @param startIP the startIP value to set.
      * @return the RedisFirewallRuleInner object itself.
      */
-    public RedisFirewallRuleInner withStartIp(String startIp) {
+    public RedisFirewallRuleInner withStartIP(String startIP) {
         if (this.innerProperties() == null) {
             this.innerProperties = new RedisFirewallRuleProperties();
         }
-        this.innerProperties().withStartIp(startIp);
+        this.innerProperties().withStartIP(startIP);
         return this;
     }
 
     /**
-     * Get the endIp property: highest IP address included in the range.
+     * Get the endIP property: highest IP address included in the range.
      * 
-     * @return the endIp value.
+     * @return the endIP value.
      */
-    public String endIp() {
-        return this.innerProperties() == null ? null : this.innerProperties().endIp();
+    public String endIP() {
+        return this.innerProperties() == null ? null : this.innerProperties().endIP();
     }
 
     /**
-     * Set the endIp property: highest IP address included in the range.
+     * Set the endIP property: highest IP address included in the range.
      * 
-     * @param endIp the endIp value to set.
+     * @param endIP the endIP value to set.
      * @return the RedisFirewallRuleInner object itself.
      */
-    public RedisFirewallRuleInner withEndIp(String endIp) {
+    public RedisFirewallRuleInner withEndIP(String endIP) {
         if (this.innerProperties() == null) {
             this.innerProperties = new RedisFirewallRuleProperties();
         }
-        this.innerProperties().withEndIp(endIp);
+        this.innerProperties().withEndIP(endIP);
         return this;
     }
 

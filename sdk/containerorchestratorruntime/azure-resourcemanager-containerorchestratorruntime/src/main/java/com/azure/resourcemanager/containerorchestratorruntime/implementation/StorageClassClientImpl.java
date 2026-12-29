@@ -54,25 +54,25 @@ public final class StorageClassClientImpl implements StorageClassClient {
     /**
      * The service client containing this operation class.
      */
-    private final ContainerOrchestratorRuntimeMgmtClientImpl client;
+    private final ContainerOrchestratorRuntimeManagementClientImpl client;
 
     /**
      * Initializes an instance of StorageClassClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    StorageClassClientImpl(ContainerOrchestratorRuntimeMgmtClientImpl client) {
+    StorageClassClientImpl(ContainerOrchestratorRuntimeManagementClientImpl client) {
         this.service
             = RestProxy.create(StorageClassService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ContainerOrchestratorRuntimeMgmtClientStorageClass to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for ContainerOrchestratorRuntimeManagementClientStorageClass to be used
+     * by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ContainerOrchestratorRuntimeMgmtClientStorageClass")
+    @ServiceInterface(name = "ContainerOrchestratorRuntimeManagementClientStorageClass")
     public interface StorageClassService {
         @Headers({ "Content-Type: application/json" })
         @Get("/{resourceUri}/providers/Microsoft.KubernetesRuntime/storageClasses/{storageClassName}")

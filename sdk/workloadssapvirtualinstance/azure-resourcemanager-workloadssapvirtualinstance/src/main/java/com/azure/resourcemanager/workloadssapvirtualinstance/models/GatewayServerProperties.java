@@ -23,7 +23,7 @@ public final class GatewayServerProperties implements JsonSerializable<GatewaySe
     /*
      * Defines the health of SAP Instances.
      */
-    private SapHealthState health;
+    private SAPHealthState health;
 
     /**
      * Creates an instance of GatewayServerProperties class.
@@ -45,7 +45,7 @@ public final class GatewayServerProperties implements JsonSerializable<GatewaySe
      * 
      * @return the health value.
      */
-    public SapHealthState health() {
+    public SAPHealthState health() {
         return this.health;
     }
 
@@ -72,7 +72,7 @@ public final class GatewayServerProperties implements JsonSerializable<GatewaySe
                 if ("port".equals(fieldName)) {
                     deserializedGatewayServerProperties.port = reader.getNullable(JsonReader::getLong);
                 } else if ("health".equals(fieldName)) {
-                    deserializedGatewayServerProperties.health = SapHealthState.fromString(reader.getString());
+                    deserializedGatewayServerProperties.health = SAPHealthState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

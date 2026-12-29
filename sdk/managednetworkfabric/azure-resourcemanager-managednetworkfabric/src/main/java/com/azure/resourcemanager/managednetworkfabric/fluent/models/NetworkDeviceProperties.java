@@ -33,7 +33,7 @@ public final class NetworkDeviceProperties implements JsonSerializable<NetworkDe
     /*
      * The host name of the device.
      */
-    private String hostname;
+    private String hostName;
 
     /*
      * Serial number of the device. Format of serial Number - Make;Model;HardwareRevisionId;SerialNumber.
@@ -143,22 +143,22 @@ public final class NetworkDeviceProperties implements JsonSerializable<NetworkDe
     }
 
     /**
-     * Get the hostname property: The host name of the device.
+     * Get the hostName property: The host name of the device.
      * 
-     * @return the hostname value.
+     * @return the hostName value.
      */
-    public String hostname() {
-        return this.hostname;
+    public String hostName() {
+        return this.hostName;
     }
 
     /**
-     * Set the hostname property: The host name of the device.
+     * Set the hostName property: The host name of the device.
      * 
-     * @param hostname the hostname value to set.
+     * @param hostName the hostName value to set.
      * @return the NetworkDeviceProperties object itself.
      */
-    public NetworkDeviceProperties withHostname(String hostname) {
-        this.hostname = hostname;
+    public NetworkDeviceProperties withHostName(String hostName) {
+        this.hostName = hostName;
         return this;
     }
 
@@ -351,7 +351,7 @@ public final class NetworkDeviceProperties implements JsonSerializable<NetworkDe
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("serialNumber", this.serialNumber);
         jsonWriter.writeStringField("annotation", this.annotation);
-        jsonWriter.writeStringField("hostName", this.hostname);
+        jsonWriter.writeStringField("hostName", this.hostName);
         jsonWriter.writeJsonField("identitySelector", this.identitySelector);
         jsonWriter.writeStringField("networkDeviceSku", this.networkDeviceSku);
         return jsonWriter.writeEndObject();
@@ -378,7 +378,7 @@ public final class NetworkDeviceProperties implements JsonSerializable<NetworkDe
                 } else if ("annotation".equals(fieldName)) {
                     deserializedNetworkDeviceProperties.annotation = reader.getString();
                 } else if ("hostName".equals(fieldName)) {
-                    deserializedNetworkDeviceProperties.hostname = reader.getString();
+                    deserializedNetworkDeviceProperties.hostName = reader.getString();
                 } else if ("identitySelector".equals(fieldName)) {
                     deserializedNetworkDeviceProperties.identitySelector = IdentitySelector.fromJson(reader);
                 } else if ("version".equals(fieldName)) {

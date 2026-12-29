@@ -29,7 +29,7 @@ public final class DynamicsLinkedServiceTypeProperties
      * The host name of the on-premises Dynamics server. The property is required for on-prem and not allowed for
      * online. Type: string (or Expression with resultType string).
      */
-    private Object hostname;
+    private Object hostName;
 
     /*
      * The port of on-premises Dynamics server. The property is required for on-prem and not allowed for online. Default
@@ -133,24 +133,24 @@ public final class DynamicsLinkedServiceTypeProperties
     }
 
     /**
-     * Get the hostname property: The host name of the on-premises Dynamics server. The property is required for on-prem
+     * Get the hostName property: The host name of the on-premises Dynamics server. The property is required for on-prem
      * and not allowed for online. Type: string (or Expression with resultType string).
      * 
-     * @return the hostname value.
+     * @return the hostName value.
      */
-    public Object hostname() {
-        return this.hostname;
+    public Object hostName() {
+        return this.hostName;
     }
 
     /**
-     * Set the hostname property: The host name of the on-premises Dynamics server. The property is required for on-prem
+     * Set the hostName property: The host name of the on-premises Dynamics server. The property is required for on-prem
      * and not allowed for online. Type: string (or Expression with resultType string).
      * 
-     * @param hostname the hostname value to set.
+     * @param hostName the hostName value to set.
      * @return the DynamicsLinkedServiceTypeProperties object itself.
      */
-    public DynamicsLinkedServiceTypeProperties withHostname(Object hostname) {
-        this.hostname = hostname;
+    public DynamicsLinkedServiceTypeProperties withHostName(Object hostName) {
+        this.hostName = hostName;
         return this;
     }
 
@@ -435,8 +435,8 @@ public final class DynamicsLinkedServiceTypeProperties
         jsonWriter.writeStartObject();
         jsonWriter.writeUntypedField("deploymentType", this.deploymentType);
         jsonWriter.writeUntypedField("authenticationType", this.authenticationType);
-        if (this.hostname != null) {
-            jsonWriter.writeUntypedField("hostName", this.hostname);
+        if (this.hostName != null) {
+            jsonWriter.writeUntypedField("hostName", this.hostName);
         }
         if (this.port != null) {
             jsonWriter.writeUntypedField("port", this.port);
@@ -488,7 +488,7 @@ public final class DynamicsLinkedServiceTypeProperties
                 } else if ("authenticationType".equals(fieldName)) {
                     deserializedDynamicsLinkedServiceTypeProperties.authenticationType = reader.readUntyped();
                 } else if ("hostName".equals(fieldName)) {
-                    deserializedDynamicsLinkedServiceTypeProperties.hostname = reader.readUntyped();
+                    deserializedDynamicsLinkedServiceTypeProperties.hostName = reader.readUntyped();
                 } else if ("port".equals(fieldName)) {
                     deserializedDynamicsLinkedServiceTypeProperties.port = reader.readUntyped();
                 } else if ("serviceUri".equals(fieldName)) {

@@ -34,7 +34,7 @@ public final class AzureSqlMILinkedServiceTypeProperties extends SqlServerBaseLi
     /*
      * The user name to be used when connecting to server. Type: string (or Expression with resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * The Azure key vault secret reference of password in connection string.
@@ -145,24 +145,24 @@ public final class AzureSqlMILinkedServiceTypeProperties extends SqlServerBaseLi
     }
 
     /**
-     * Get the username property: The user name to be used when connecting to server. Type: string (or Expression with
+     * Get the userName property: The user name to be used when connecting to server. Type: string (or Expression with
      * resultType string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: The user name to be used when connecting to server. Type: string (or Expression with
+     * Set the userName property: The user name to be used when connecting to server. Type: string (or Expression with
      * resultType string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the AzureSqlMILinkedServiceTypeProperties object itself.
      */
-    public AzureSqlMILinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public AzureSqlMILinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -430,8 +430,8 @@ public final class AzureSqlMILinkedServiceTypeProperties extends SqlServerBaseLi
      * {@inheritDoc}
      */
     @Override
-    public AzureSqlMILinkedServiceTypeProperties withHostnameInCertificate(Object hostnameInCertificate) {
-        super.withHostnameInCertificate(hostnameInCertificate);
+    public AzureSqlMILinkedServiceTypeProperties withHostNameInCertificate(Object hostNameInCertificate) {
+        super.withHostNameInCertificate(hostNameInCertificate);
         return this;
     }
 
@@ -579,8 +579,8 @@ public final class AzureSqlMILinkedServiceTypeProperties extends SqlServerBaseLi
         if (trustServerCertificate() != null) {
             jsonWriter.writeUntypedField("trustServerCertificate", trustServerCertificate());
         }
-        if (hostnameInCertificate() != null) {
-            jsonWriter.writeUntypedField("hostNameInCertificate", hostnameInCertificate());
+        if (hostNameInCertificate() != null) {
+            jsonWriter.writeUntypedField("hostNameInCertificate", hostNameInCertificate());
         }
         if (applicationIntent() != null) {
             jsonWriter.writeUntypedField("applicationIntent", applicationIntent());
@@ -629,8 +629,8 @@ public final class AzureSqlMILinkedServiceTypeProperties extends SqlServerBaseLi
         }
         jsonWriter.writeStringField("authenticationType",
             this.authenticationType == null ? null : this.authenticationType.toString());
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         if (this.servicePrincipalId != null) {
@@ -678,7 +678,7 @@ public final class AzureSqlMILinkedServiceTypeProperties extends SqlServerBaseLi
                 } else if ("trustServerCertificate".equals(fieldName)) {
                     deserializedAzureSqlMILinkedServiceTypeProperties.withTrustServerCertificate(reader.readUntyped());
                 } else if ("hostNameInCertificate".equals(fieldName)) {
-                    deserializedAzureSqlMILinkedServiceTypeProperties.withHostnameInCertificate(reader.readUntyped());
+                    deserializedAzureSqlMILinkedServiceTypeProperties.withHostNameInCertificate(reader.readUntyped());
                 } else if ("applicationIntent".equals(fieldName)) {
                     deserializedAzureSqlMILinkedServiceTypeProperties.withApplicationIntent(reader.readUntyped());
                 } else if ("connectTimeout".equals(fieldName)) {
@@ -714,7 +714,7 @@ public final class AzureSqlMILinkedServiceTypeProperties extends SqlServerBaseLi
                     deserializedAzureSqlMILinkedServiceTypeProperties.authenticationType
                         = AzureSqlMIAuthenticationType.fromString(reader.getString());
                 } else if ("userName".equals(fieldName)) {
-                    deserializedAzureSqlMILinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedAzureSqlMILinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedAzureSqlMILinkedServiceTypeProperties.password
                         = AzureKeyVaultSecretReference.fromJson(reader);

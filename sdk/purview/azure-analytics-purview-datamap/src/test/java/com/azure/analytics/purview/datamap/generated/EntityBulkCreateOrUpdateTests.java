@@ -20,14 +20,14 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityBulkCreateOrUpdateTests extends DataMapClientTestBase {
+public final class EntityBulkCreateOrUpdateTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityBulkCreateOrUpdateTests() {
         // method invocation
         EntityMutationResult response
             = entityClient
-                .batchCreateOrUpdate(
+                .bulkCreateOrUpdate(
                     new AtlasEntitiesWithExtInfo().setReferredEntities(mapOf())
                         .setEntities(
                             Arrays

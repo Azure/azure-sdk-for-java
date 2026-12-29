@@ -13,6 +13,7 @@ import com.azure.resourcemanager.devtestlabs.models.ParametersValueFileInfo;
 import java.io.IOException;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Properties of an Azure Resource Manager template.
@@ -42,7 +43,7 @@ public final class ArmTemplateProperties implements JsonSerializable<ArmTemplate
     /*
      * The contents of the ARM template.
      */
-    private Object contents;
+    private Map<String, Object> contents;
 
     /*
      * The creation date of the armTemplate.
@@ -106,7 +107,7 @@ public final class ArmTemplateProperties implements JsonSerializable<ArmTemplate
      * 
      * @return the contents value.
      */
-    public Object contents() {
+    public Map<String, Object> contents() {
         return this.contents;
     }
 
@@ -167,7 +168,8 @@ public final class ArmTemplateProperties implements JsonSerializable<ArmTemplate
                 } else if ("icon".equals(fieldName)) {
                     deserializedArmTemplateProperties.icon = reader.getString();
                 } else if ("contents".equals(fieldName)) {
-                    deserializedArmTemplateProperties.contents = reader.readUntyped();
+                    Map<String, Object> contents = reader.readMap(reader1 -> reader1.readUntyped());
+                    deserializedArmTemplateProperties.contents = contents;
                 } else if ("createdDate".equals(fieldName)) {
                     deserializedArmTemplateProperties.createdDate = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));

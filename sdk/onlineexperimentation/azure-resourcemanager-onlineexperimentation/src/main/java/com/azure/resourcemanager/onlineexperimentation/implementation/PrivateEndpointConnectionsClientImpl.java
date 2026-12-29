@@ -52,25 +52,25 @@ public final class PrivateEndpointConnectionsClientImpl implements PrivateEndpoi
     /**
      * The service client containing this operation class.
      */
-    private final OnlineExperimentationMgmtClientImpl client;
+    private final OnlineExperimentationManagementClientImpl client;
 
     /**
      * Initializes an instance of PrivateEndpointConnectionsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    PrivateEndpointConnectionsClientImpl(OnlineExperimentationMgmtClientImpl client) {
+    PrivateEndpointConnectionsClientImpl(OnlineExperimentationManagementClientImpl client) {
         this.service = RestProxy.create(PrivateEndpointConnectionsService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for OnlineExperimentationMgmtClientPrivateEndpointConnections to be used
-     * by the proxy service to perform REST calls.
+     * The interface defining all the services for OnlineExperimentationManagementClientPrivateEndpointConnections to be
+     * used by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "OnlineExperimentationMgmtClientPrivateEndpointConnections")
+    @ServiceInterface(name = "OnlineExperimentationManagementClientPrivateEndpointConnections")
     public interface PrivateEndpointConnectionsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.OnlineExperimentation/workspaces/{workspaceName}/privateEndpointConnections/{privateEndpointConnectionName}")

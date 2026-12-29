@@ -52,24 +52,24 @@ public final class PoliciesClientImpl implements PoliciesClient {
     /**
      * The service client containing this operation class.
      */
-    private final DataReplicationMgmtClientImpl client;
+    private final RecoveryServicesDataReplicationManagementClientImpl client;
 
     /**
      * Initializes an instance of PoliciesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    PoliciesClientImpl(DataReplicationMgmtClientImpl client) {
+    PoliciesClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
         this.service = RestProxy.create(PoliciesService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for DataReplicationMgmtClientPolicies to be used by the proxy service to
-     * perform REST calls.
+     * The interface defining all the services for RecoveryServicesDataReplicationManagementClientPolicies to be used by
+     * the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DataReplicationMgmtClientPolicies")
+    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientPolicies")
     public interface PoliciesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/replicationPolicies/{policyName}")

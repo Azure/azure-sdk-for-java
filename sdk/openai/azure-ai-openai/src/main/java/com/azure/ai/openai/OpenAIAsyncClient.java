@@ -42,10 +42,12 @@ import com.azure.ai.openai.models.Embeddings;
 import com.azure.ai.openai.models.EmbeddingsOptions;
 import com.azure.ai.openai.models.FileDeletionStatus;
 import com.azure.ai.openai.models.FileDetails;
+import com.azure.ai.openai.models.FileListResponse;
 import com.azure.ai.openai.models.FilePurpose;
 import com.azure.ai.openai.models.ImageGenerationOptions;
 import com.azure.ai.openai.models.ImageGenerations;
 import com.azure.ai.openai.models.OpenAIFile;
+import com.azure.ai.openai.models.OpenAIPageableListOfBatch;
 import com.azure.ai.openai.models.PageableList;
 import com.azure.ai.openai.models.SpeechGenerationOptions;
 import com.azure.ai.openai.models.Upload;
@@ -669,7 +671,7 @@ public final class OpenAIAsyncClient {
      *
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param embeddingsOptions The configuration information for an embeddings request.
+     * @param body The configuration information for an embeddings request.
      * Embeddings measure the relatedness of text strings and are commonly used for search, clustering,
      * recommendations, and other similar scenarios.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -684,12 +686,12 @@ public final class OpenAIAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Embeddings> getEmbeddings(String deploymentOrModelName, EmbeddingsOptions embeddingsOptions) {
+    public Mono<Embeddings> getEmbeddings(String deploymentOrModelName, EmbeddingsOptions body) {
         // Generated convenience method for getEmbeddingsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getEmbeddingsWithResponse(deploymentOrModelName, BinaryData.fromObject(embeddingsOptions),
-            requestOptions).flatMap(FluxUtil::toMono)
-                .map(protocolMethodData -> protocolMethodData.toObject(Embeddings.class));
+        return getEmbeddingsWithResponse(deploymentOrModelName, BinaryData.fromObject(body), requestOptions)
+            .flatMap(FluxUtil::toMono)
+            .map(protocolMethodData -> protocolMethodData.toObject(Embeddings.class));
     }
 
     /**
@@ -699,7 +701,7 @@ public final class OpenAIAsyncClient {
      *
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param completionsOptions The configuration information for a completions request.
+     * @param body The configuration information for a completions request.
      * Completions support a wide variety of tasks and generate text that continues from or "completes"
      * provided prompt data.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -714,12 +716,12 @@ public final class OpenAIAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Completions> getCompletions(String deploymentOrModelName, CompletionsOptions completionsOptions) {
+    public Mono<Completions> getCompletions(String deploymentOrModelName, CompletionsOptions body) {
         // Generated convenience method for getCompletionsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getCompletionsWithResponse(deploymentOrModelName, BinaryData.fromObject(completionsOptions),
-            requestOptions).flatMap(FluxUtil::toMono)
-                .map(protocolMethodData -> protocolMethodData.toObject(Completions.class));
+        return getCompletionsWithResponse(deploymentOrModelName, BinaryData.fromObject(body), requestOptions)
+            .flatMap(FluxUtil::toMono)
+            .map(protocolMethodData -> protocolMethodData.toObject(Completions.class));
     }
 
     /**
@@ -827,7 +829,7 @@ public final class OpenAIAsyncClient {
      *
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param chatCompletionsOptions The configuration information for a chat completions request.
+     * @param body The configuration information for a chat completions request.
      * Completions support a wide variety of tasks and generate text that continues from or "completes"
      * provided prompt data.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -842,13 +844,12 @@ public final class OpenAIAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ChatCompletions> getChatCompletions(String deploymentOrModelName,
-        ChatCompletionsOptions chatCompletionsOptions) {
+    public Mono<ChatCompletions> getChatCompletions(String deploymentOrModelName, ChatCompletionsOptions body) {
         // Generated convenience method for getChatCompletionsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getChatCompletionsWithResponse(deploymentOrModelName, BinaryData.fromObject(chatCompletionsOptions),
-            requestOptions).flatMap(FluxUtil::toMono)
-                .map(protocolMethodData -> protocolMethodData.toObject(ChatCompletions.class));
+        return getChatCompletionsWithResponse(deploymentOrModelName, BinaryData.fromObject(body), requestOptions)
+            .flatMap(FluxUtil::toMono)
+            .map(protocolMethodData -> protocolMethodData.toObject(ChatCompletions.class));
     }
 
     /**
@@ -1419,7 +1420,7 @@ public final class OpenAIAsyncClient {
      *
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param imageGenerationOptions Represents the request data used to generate images.
+     * @param body Represents the request data used to generate images.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1430,13 +1431,12 @@ public final class OpenAIAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ImageGenerations> getImageGenerations(String deploymentOrModelName,
-        ImageGenerationOptions imageGenerationOptions) {
+    public Mono<ImageGenerations> getImageGenerations(String deploymentOrModelName, ImageGenerationOptions body) {
         // Generated convenience method for getImageGenerationsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getImageGenerationsWithResponse(deploymentOrModelName, BinaryData.fromObject(imageGenerationOptions),
-            requestOptions).flatMap(FluxUtil::toMono)
-                .map(protocolMethodData -> protocolMethodData.toObject(ImageGenerations.class));
+        return getImageGenerationsWithResponse(deploymentOrModelName, BinaryData.fromObject(body), requestOptions)
+            .flatMap(FluxUtil::toMono)
+            .map(protocolMethodData -> protocolMethodData.toObject(ImageGenerations.class));
     }
 
     /**
@@ -1544,8 +1544,7 @@ public final class OpenAIAsyncClient {
      *
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param speechGenerationOptions A representation of the request options that control the behavior of a
-     * text-to-speech operation.
+     * @param body A representation of the request options that control the behavior of a text-to-speech operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1556,12 +1555,11 @@ public final class OpenAIAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<BinaryData> generateSpeechFromText(String deploymentOrModelName,
-        SpeechGenerationOptions speechGenerationOptions) {
+    public Mono<BinaryData> generateSpeechFromText(String deploymentOrModelName, SpeechGenerationOptions body) {
         // Generated convenience method for generateSpeechFromTextWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return generateSpeechFromTextWithResponse(deploymentOrModelName, BinaryData.fromObject(speechGenerationOptions),
-            requestOptions).flatMap(FluxUtil::toMono);
+        return generateSpeechFromTextWithResponse(deploymentOrModelName, BinaryData.fromObject(body), requestOptions)
+            .flatMap(FluxUtil::toMono);
     }
 
     /**
@@ -2707,7 +2705,7 @@ public final class OpenAIAsyncClient {
      *
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param audioTranscriptionOptions The configuration information for an audio transcription request.
+     * @param body The configuration information for an audio transcription request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2719,11 +2717,11 @@ public final class OpenAIAsyncClient {
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<BinaryData>> getAudioTranscriptionAsPlainTextWithResponseInternal(String deploymentOrModelName,
-        BinaryData audioTranscriptionOptions, RequestOptions requestOptions) {
+        BinaryData body, RequestOptions requestOptions) {
         // Operation 'getAudioTranscriptionAsPlainText' is of content-type 'multipart/form-data'. Protocol API is not
         // usable and hence not generated.
-        return this.serviceClient.getAudioTranscriptionAsPlainTextWithResponseInternalAsync(deploymentOrModelName,
-            audioTranscriptionOptions, requestOptions);
+        return this.serviceClient.getAudioTranscriptionAsPlainTextWithResponseInternalAsync(deploymentOrModelName, body,
+            requestOptions);
     }
 
     /**
@@ -2767,7 +2765,7 @@ public final class OpenAIAsyncClient {
      *
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param audioTranscriptionOptions The configuration information for an audio transcription request.
+     * @param body The configuration information for an audio transcription request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2779,11 +2777,11 @@ public final class OpenAIAsyncClient {
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<BinaryData>> getAudioTranscriptionAsResponseObjectWithResponseInternal(String deploymentOrModelName,
-        BinaryData audioTranscriptionOptions, RequestOptions requestOptions) {
+        BinaryData body, RequestOptions requestOptions) {
         // Operation 'getAudioTranscriptionAsResponseObject' is of content-type 'multipart/form-data'. Protocol API is
         // not usable and hence not generated.
         return this.serviceClient.getAudioTranscriptionAsResponseObjectWithResponseInternalAsync(deploymentOrModelName,
-            audioTranscriptionOptions, requestOptions);
+            body, requestOptions);
     }
 
     /**
@@ -2798,7 +2796,7 @@ public final class OpenAIAsyncClient {
      *
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param audioTranslationOptions The configuration information for an audio translation request.
+     * @param body The configuration information for an audio translation request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2810,11 +2808,11 @@ public final class OpenAIAsyncClient {
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<BinaryData>> getAudioTranslationAsPlainTextWithResponseInternal(String deploymentOrModelName,
-        BinaryData audioTranslationOptions, RequestOptions requestOptions) {
+        BinaryData body, RequestOptions requestOptions) {
         // Operation 'getAudioTranslationAsPlainText' is of content-type 'multipart/form-data'. Protocol API is not
         // usable and hence not generated.
-        return this.serviceClient.getAudioTranslationAsPlainTextWithResponseInternalAsync(deploymentOrModelName,
-            audioTranslationOptions, requestOptions);
+        return this.serviceClient.getAudioTranslationAsPlainTextWithResponseInternalAsync(deploymentOrModelName, body,
+            requestOptions);
     }
 
     /**
@@ -2850,7 +2848,7 @@ public final class OpenAIAsyncClient {
      *
      * @param deploymentOrModelName Specifies either the model deployment name (when using Azure OpenAI) or model name
      * (when using non-Azure OpenAI) to use for this request.
-     * @param audioTranslationOptions The configuration information for an audio translation request.
+     * @param body The configuration information for an audio translation request.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2862,11 +2860,11 @@ public final class OpenAIAsyncClient {
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<BinaryData>> getAudioTranslationAsResponseObjectWithResponseInternal(String deploymentOrModelName,
-        BinaryData audioTranslationOptions, RequestOptions requestOptions) {
+        BinaryData body, RequestOptions requestOptions) {
         // Operation 'getAudioTranslationAsResponseObject' is of content-type 'multipart/form-data'. Protocol API is not
         // usable and hence not generated.
         return this.serviceClient.getAudioTranslationAsResponseObjectWithResponseInternalAsync(deploymentOrModelName,
-            audioTranslationOptions, requestOptions);
+            body, requestOptions);
     }
 
     /**
@@ -2888,7 +2886,7 @@ public final class OpenAIAsyncClient {
      * }
      * </pre>
      *
-     * @param uploadFileRequest The file and its purpose to upload.
+     * @param file The file and its purpose to upload.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2899,11 +2897,10 @@ public final class OpenAIAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<BinaryData>> uploadFileWithResponseInternal(BinaryData uploadFileRequest,
-        RequestOptions requestOptions) {
+    Mono<Response<BinaryData>> uploadFileWithResponseInternal(BinaryData file, RequestOptions requestOptions) {
         // Operation 'uploadFile' is of content-type 'multipart/form-data'. Protocol API is not usable and hence not
         // generated.
-        return this.serviceClient.uploadFileWithResponseInternalAsync(uploadFileRequest, requestOptions);
+        return this.serviceClient.uploadFileWithResponseInternalAsync(file, requestOptions);
     }
 
     /**

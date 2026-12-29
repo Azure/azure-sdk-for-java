@@ -86,43 +86,31 @@ public final class DevBox implements JsonSerializable<DevBox> {
      * The operating system type of this Dev Box.
      */
     @Generated
-    private DevBoxOsType osType;
-
-    /*
-     * The AAD object id of the user this Dev Box is assigned to.
-     */
-    @Generated
-    private String userId;
+    private OsType osType;
 
     /*
      * Information about the Dev Box's hardware resources.
      */
     @Generated
-    private DevBoxHardwareProfile hardwareProfile;
+    private HardwareProfile hardwareProfile;
 
     /*
      * Storage settings for this Dev Box.
      */
     @Generated
-    private DevBoxStorageProfile storageProfile;
+    private StorageProfile storageProfile;
 
     /*
      * Information about the image used for this Dev Box.
      */
     @Generated
-    private DevBoxImageReference imageReference;
+    private ImageReference imageReference;
 
     /*
      * Creation time of this Dev Box, in RFC3339 format.
      */
     @Generated
     private OffsetDateTime createdTime;
-
-    /*
-     * Indicates whether the owner of the Dev Box is a local administrator.
-     */
-    @Generated
-    private LocalAdministratorStatus localAdministratorStatus;
 
     /**
      * Creates an instance of DevBox class.
@@ -244,18 +232,8 @@ public final class DevBox implements JsonSerializable<DevBox> {
      * @return the osType value.
      */
     @Generated
-    public DevBoxOsType getOsType() {
+    public OsType getOsType() {
         return this.osType;
-    }
-
-    /**
-     * Get the userId property: The AAD object id of the user this Dev Box is assigned to.
-     *
-     * @return the userId value.
-     */
-    @Generated
-    public String getUserId() {
-        return this.userId;
     }
 
     /**
@@ -264,7 +242,7 @@ public final class DevBox implements JsonSerializable<DevBox> {
      * @return the hardwareProfile value.
      */
     @Generated
-    public DevBoxHardwareProfile getHardwareProfile() {
+    public HardwareProfile getHardwareProfile() {
         return this.hardwareProfile;
     }
 
@@ -274,7 +252,7 @@ public final class DevBox implements JsonSerializable<DevBox> {
      * @return the storageProfile value.
      */
     @Generated
-    public DevBoxStorageProfile getStorageProfile() {
+    public StorageProfile getStorageProfile() {
         return this.storageProfile;
     }
 
@@ -284,7 +262,7 @@ public final class DevBox implements JsonSerializable<DevBox> {
      * @return the imageReference value.
      */
     @Generated
-    public DevBoxImageReference getImageReference() {
+    public ImageReference getImageReference() {
         return this.imageReference;
     }
 
@@ -299,28 +277,6 @@ public final class DevBox implements JsonSerializable<DevBox> {
     }
 
     /**
-     * Get the localAdministratorStatus property: Indicates whether the owner of the Dev Box is a local administrator.
-     *
-     * @return the localAdministratorStatus value.
-     */
-    @Generated
-    public LocalAdministratorStatus getLocalAdministratorStatus() {
-        return this.localAdministratorStatus;
-    }
-
-    /**
-     * Set the localAdministratorStatus property: Indicates whether the owner of the Dev Box is a local administrator.
-     *
-     * @param localAdministratorStatus the localAdministratorStatus value to set.
-     * @return the DevBox object itself.
-     */
-    @Generated
-    public DevBox setLocalAdministratorStatus(LocalAdministratorStatus localAdministratorStatus) {
-        this.localAdministratorStatus = localAdministratorStatus;
-        return this;
-    }
-
-    /**
      * {@inheritDoc}
      */
     @Generated
@@ -329,7 +285,7 @@ public final class DevBox implements JsonSerializable<DevBox> {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("poolName", this.poolName);
         jsonWriter.writeStringField("localAdministrator",
-            this.localAdministratorStatus == null ? null : this.localAdministratorStatus.toString());
+            this.localAdministrator == null ? null : this.localAdministrator.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -420,5 +376,49 @@ public final class DevBox implements JsonSerializable<DevBox> {
             deserializedDevBox.localAdministratorStatus = localAdministratorStatus;
             return deserializedDevBox;
         });
+    }
+
+    /*
+     * The AAD object id of the user this Dev Box is assigned to.
+     */
+    @Generated
+    private String user;
+
+    /*
+     * Indicates whether the owner of the Dev Box is a local administrator.
+     */
+    @Generated
+    private LocalAdminStatus localAdministrator;
+
+    /**
+     * Get the user property: The AAD object id of the user this Dev Box is assigned to.
+     *
+     * @return the user value.
+     */
+    @Generated
+    public String getUser() {
+        return this.user;
+    }
+
+    /**
+     * Get the localAdministrator property: Indicates whether the owner of the Dev Box is a local administrator.
+     *
+     * @return the localAdministrator value.
+     */
+    @Generated
+    public LocalAdminStatus getLocalAdministrator() {
+        return this.localAdministrator;
+    }
+
+    /**
+     * Set the localAdministrator property: Indicates whether the owner of the Dev Box is a local administrator.
+     *
+     * @param localAdministrator the localAdministrator value to set.
+     * @return the DevBox object itself.
+     */
+    @Generated
+    public DevBox setLocalAdministrator(LocalAdminStatus localAdministrator) {
+        this.localAdministrator = localAdministrator;
+        return this;
     }
 }

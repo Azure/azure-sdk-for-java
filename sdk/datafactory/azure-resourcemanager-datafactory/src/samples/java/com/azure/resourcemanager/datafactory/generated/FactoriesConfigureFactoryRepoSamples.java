@@ -5,7 +5,7 @@
 package com.azure.resourcemanager.datafactory.generated;
 
 import com.azure.resourcemanager.datafactory.models.FactoryRepoUpdate;
-import com.azure.resourcemanager.datafactory.models.FactoryVstsConfiguration;
+import com.azure.resourcemanager.datafactory.models.FactoryVSTSConfiguration;
 
 /**
  * Samples for Factories ConfigureFactoryRepo.
@@ -23,7 +23,7 @@ public final class FactoriesConfigureFactoryRepoSamples {
         manager.factories()
             .configureFactoryRepoWithResponse("East US", new FactoryRepoUpdate().withFactoryResourceId(
                 "/subscriptions/12345678-1234-1234-1234-123456789012/resourceGroups/exampleResourceGroup/providers/Microsoft.DataFactory/factories/exampleFactoryName")
-                .withRepoConfiguration(new FactoryVstsConfiguration().withAccountName("ADF")
+                .withRepoConfiguration(new FactoryVSTSConfiguration().withAccountName("ADF")
                     .withRepositoryName("repo")
                     .withCollaborationBranch("master")
                     .withRootFolder("/")

@@ -246,7 +246,7 @@ public final class ClustersCreateSamples {
             .withSourceResourceId(
                 "/subscriptions/ffffffff-ffff-ffff-ffff-ffffffffffff/resourceGroups/TestResourceGroup/providers/Microsoft.DBforPostgreSQL/serverGroupsv2/source-cluster")
             .withSourceLocation("westus")
-            .withPointInTimeUtc(OffsetDateTime.parse("2017-12-14T00:00:37.467Z"))
+            .withPointInTimeUTC(OffsetDateTime.parse("2017-12-14T00:00:37.467Z"))
             .create();
     }
 

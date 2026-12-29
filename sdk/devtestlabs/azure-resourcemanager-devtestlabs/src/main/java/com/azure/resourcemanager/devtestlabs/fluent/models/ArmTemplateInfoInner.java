@@ -9,6 +9,7 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
+import java.util.Map;
 
 /**
  * Information about a generated ARM template.
@@ -18,12 +19,12 @@ public final class ArmTemplateInfoInner implements JsonSerializable<ArmTemplateI
     /*
      * The template's contents.
      */
-    private Object template;
+    private Map<String, Object> template;
 
     /*
      * The parameters of the ARM template.
      */
-    private Object parameters;
+    private Map<String, Object> parameters;
 
     /**
      * Creates an instance of ArmTemplateInfoInner class.
@@ -36,7 +37,7 @@ public final class ArmTemplateInfoInner implements JsonSerializable<ArmTemplateI
      * 
      * @return the template value.
      */
-    public Object template() {
+    public Map<String, Object> template() {
         return this.template;
     }
 
@@ -45,7 +46,7 @@ public final class ArmTemplateInfoInner implements JsonSerializable<ArmTemplateI
      * 
      * @return the parameters value.
      */
-    public Object parameters() {
+    public Map<String, Object> parameters() {
         return this.parameters;
     }
 
@@ -55,12 +56,8 @@ public final class ArmTemplateInfoInner implements JsonSerializable<ArmTemplateI
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        if (this.template != null) {
-            jsonWriter.writeUntypedField("template", this.template);
-        }
-        if (this.parameters != null) {
-            jsonWriter.writeUntypedField("parameters", this.parameters);
-        }
+        jsonWriter.writeMapField("template", this.template, (writer, element) -> writer.writeUntyped(element));
+        jsonWriter.writeMapField("parameters", this.parameters, (writer, element) -> writer.writeUntyped(element));
         return jsonWriter.writeEndObject();
     }
 
@@ -76,9 +73,11 @@ public final class ArmTemplateInfoInner implements JsonSerializable<ArmTemplateI
         return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
             ArmTemplateInfoInner::new, (deserializedArmTemplateInfoInner, fieldName, reader) -> {
                 if ("template".equals(fieldName)) {
-                    deserializedArmTemplateInfoInner.template = reader.readUntyped();
+                    Map<String, Object> template = reader.readMap(reader1 -> reader1.readUntyped());
+                    deserializedArmTemplateInfoInner.template = template;
                 } else if ("parameters".equals(fieldName)) {
-                    deserializedArmTemplateInfoInner.parameters = reader.readUntyped();
+                    Map<String, Object> parameters = reader.readMap(reader1 -> reader1.readUntyped());
+                    deserializedArmTemplateInfoInner.parameters = parameters;
                 } else {
                     reader.skipChildren();
                 }

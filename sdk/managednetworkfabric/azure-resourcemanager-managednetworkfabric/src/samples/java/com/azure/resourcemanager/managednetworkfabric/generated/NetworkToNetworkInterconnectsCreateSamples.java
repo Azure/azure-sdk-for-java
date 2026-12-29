@@ -49,7 +49,7 @@ public final class NetworkToNetworkInterconnectsCreateSamples {
                 .withPrimaryIpv6Prefix("4FFE:FFFF:0:CD30::a8/127")
                 .withSecondaryIpv4Prefix("40.0.0.14/30")
                 .withSecondaryIpv6Prefix("6FFE:FFFF:0:CD30::ac/127")
-                .withPeerAsn(61234L)
+                .withPeerASN(61234L)
                 .withVlanId(1234)
                 .withPeLoopbackIpAddress(Arrays.asList("10.0.0.1"))
                 .withBmpConfiguration(new NniBmpProperties().withConfigurationState(BmpConfigurationState.ENABLED))

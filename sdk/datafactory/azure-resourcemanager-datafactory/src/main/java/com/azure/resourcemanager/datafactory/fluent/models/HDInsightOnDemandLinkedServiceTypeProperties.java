@@ -84,7 +84,7 @@ public final class HDInsightOnDemandLinkedServiceTypeProperties
     /*
      * The username to access the cluster. Type: string (or Expression with resultType string).
      */
-    private Object clusterUsername;
+    private Object clusterUserName;
 
     /*
      * The password to access the cluster.
@@ -95,7 +95,7 @@ public final class HDInsightOnDemandLinkedServiceTypeProperties
      * The username to SSH remotely connect to cluster’s node (for Linux). Type: string (or Expression with resultType
      * string).
      */
-    private Object clusterSshUsername;
+    private Object clusterSshUserName;
 
     /*
      * The password to SSH remotely connect cluster’s node (for Linux).
@@ -456,24 +456,24 @@ public final class HDInsightOnDemandLinkedServiceTypeProperties
     }
 
     /**
-     * Get the clusterUsername property: The username to access the cluster. Type: string (or Expression with resultType
+     * Get the clusterUserName property: The username to access the cluster. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the clusterUsername value.
+     * @return the clusterUserName value.
      */
-    public Object clusterUsername() {
-        return this.clusterUsername;
+    public Object clusterUserName() {
+        return this.clusterUserName;
     }
 
     /**
-     * Set the clusterUsername property: The username to access the cluster. Type: string (or Expression with resultType
+     * Set the clusterUserName property: The username to access the cluster. Type: string (or Expression with resultType
      * string).
      * 
-     * @param clusterUsername the clusterUsername value to set.
+     * @param clusterUserName the clusterUserName value to set.
      * @return the HDInsightOnDemandLinkedServiceTypeProperties object itself.
      */
-    public HDInsightOnDemandLinkedServiceTypeProperties withClusterUsername(Object clusterUsername) {
-        this.clusterUsername = clusterUsername;
+    public HDInsightOnDemandLinkedServiceTypeProperties withClusterUserName(Object clusterUserName) {
+        this.clusterUserName = clusterUserName;
         return this;
     }
 
@@ -498,24 +498,24 @@ public final class HDInsightOnDemandLinkedServiceTypeProperties
     }
 
     /**
-     * Get the clusterSshUsername property: The username to SSH remotely connect to cluster’s node (for Linux). Type:
+     * Get the clusterSshUserName property: The username to SSH remotely connect to cluster’s node (for Linux). Type:
      * string (or Expression with resultType string).
      * 
-     * @return the clusterSshUsername value.
+     * @return the clusterSshUserName value.
      */
-    public Object clusterSshUsername() {
-        return this.clusterSshUsername;
+    public Object clusterSshUserName() {
+        return this.clusterSshUserName;
     }
 
     /**
-     * Set the clusterSshUsername property: The username to SSH remotely connect to cluster’s node (for Linux). Type:
+     * Set the clusterSshUserName property: The username to SSH remotely connect to cluster’s node (for Linux). Type:
      * string (or Expression with resultType string).
      * 
-     * @param clusterSshUsername the clusterSshUsername value to set.
+     * @param clusterSshUserName the clusterSshUserName value to set.
      * @return the HDInsightOnDemandLinkedServiceTypeProperties object itself.
      */
-    public HDInsightOnDemandLinkedServiceTypeProperties withClusterSshUsername(Object clusterSshUsername) {
-        this.clusterSshUsername = clusterSshUsername;
+    public HDInsightOnDemandLinkedServiceTypeProperties withClusterSshUserName(Object clusterSshUserName) {
+        this.clusterSshUserName = clusterSshUserName;
         return this;
     }
 
@@ -995,12 +995,12 @@ public final class HDInsightOnDemandLinkedServiceTypeProperties
         if (this.clusterNamePrefix != null) {
             jsonWriter.writeUntypedField("clusterNamePrefix", this.clusterNamePrefix);
         }
-        if (this.clusterUsername != null) {
-            jsonWriter.writeUntypedField("clusterUserName", this.clusterUsername);
+        if (this.clusterUserName != null) {
+            jsonWriter.writeUntypedField("clusterUserName", this.clusterUserName);
         }
         jsonWriter.writeJsonField("clusterPassword", this.clusterPassword);
-        if (this.clusterSshUsername != null) {
-            jsonWriter.writeUntypedField("clusterSshUserName", this.clusterSshUsername);
+        if (this.clusterSshUserName != null) {
+            jsonWriter.writeUntypedField("clusterSshUserName", this.clusterSshUserName);
         }
         jsonWriter.writeJsonField("clusterSshPassword", this.clusterSshPassword);
         jsonWriter.writeArrayField("additionalLinkedServiceNames", this.additionalLinkedServiceNames,
@@ -1101,12 +1101,12 @@ public final class HDInsightOnDemandLinkedServiceTypeProperties
                 } else if ("clusterNamePrefix".equals(fieldName)) {
                     deserializedHDInsightOnDemandLinkedServiceTypeProperties.clusterNamePrefix = reader.readUntyped();
                 } else if ("clusterUserName".equals(fieldName)) {
-                    deserializedHDInsightOnDemandLinkedServiceTypeProperties.clusterUsername = reader.readUntyped();
+                    deserializedHDInsightOnDemandLinkedServiceTypeProperties.clusterUserName = reader.readUntyped();
                 } else if ("clusterPassword".equals(fieldName)) {
                     deserializedHDInsightOnDemandLinkedServiceTypeProperties.clusterPassword
                         = SecretBase.fromJson(reader);
                 } else if ("clusterSshUserName".equals(fieldName)) {
-                    deserializedHDInsightOnDemandLinkedServiceTypeProperties.clusterSshUsername = reader.readUntyped();
+                    deserializedHDInsightOnDemandLinkedServiceTypeProperties.clusterSshUserName = reader.readUntyped();
                 } else if ("clusterSshPassword".equals(fieldName)) {
                     deserializedHDInsightOnDemandLinkedServiceTypeProperties.clusterSshPassword
                         = SecretBase.fromJson(reader);

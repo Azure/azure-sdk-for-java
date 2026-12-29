@@ -47,6 +47,13 @@ public interface SelfHelpManagementClient {
     OperationsClient getOperations();
 
     /**
+     * Gets the DiscoverySolutionNLPOperationGroupsClient object to access its operations.
+     * 
+     * @return the DiscoverySolutionNLPOperationGroupsClient object.
+     */
+    DiscoverySolutionNLPOperationGroupsClient getDiscoverySolutionNLPOperationGroups();
+
+    /**
      * Gets the DiagnosticsClient object to access its operations.
      * 
      * @return the DiagnosticsClient object.
@@ -94,11 +101,4 @@ public interface SelfHelpManagementClient {
      * @return the DiscoverySolutionsClient object.
      */
     DiscoverySolutionsClient getDiscoverySolutions();
-
-    /**
-     * Gets the DiscoverySolutionNlpsClient object to access its operations.
-     * 
-     * @return the DiscoverySolutionNlpsClient object.
-     */
-    DiscoverySolutionNlpsClient getDiscoverySolutionNlps();
 }

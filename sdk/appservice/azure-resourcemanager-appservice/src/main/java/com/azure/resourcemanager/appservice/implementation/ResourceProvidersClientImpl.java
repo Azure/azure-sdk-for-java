@@ -73,25 +73,25 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of ResourceProvidersClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    ResourceProvidersClientImpl(WebSiteManagementClientImpl client) {
+    ResourceProvidersClientImpl(AppServiceManagementClientImpl client) {
         this.service
             = RestProxy.create(ResourceProvidersService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientResourceProviders to be used by the proxy
+     * The interface defining all the services for AppServiceManagementClientResourceProviders to be used by the proxy
      * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientResourceProviders")
+    @ServiceInterface(name = "AppServiceManagementClientResourceProviders")
     public interface ResourceProvidersService {
         @Headers({ "Accept: application/json;q=0.9" })
         @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/validateMoveResources")
@@ -123,7 +123,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Web/aseRegions")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(DefaultErrorResponseErrorException.class)
-        Mono<Response<AseRegionCollection>> listAseRegions(@HostParam("endpoint") String endpoint,
+        Mono<Response<AseRegionCollection>> list(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -131,7 +131,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Web/billingMeters")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(DefaultErrorResponseErrorException.class)
-        Mono<Response<BillingMeterCollection>> list(@HostParam("endpoint") String endpoint,
+        Mono<Response<BillingMeterCollection>> listBillingMeters(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @QueryParam("billingLocation") String billingLocation, @QueryParam("osType") String osType,
             @HeaderParam("Accept") String accept, Context context);
@@ -168,7 +168,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
         @Post("/subscriptions/{subscriptionId}/providers/Microsoft.Web/listSitesAssignedToHostName")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(DefaultErrorResponseErrorException.class)
-        Mono<Response<IdentifierCollection>> listSiteIdentifiersAssignedToHostname(
+        Mono<Response<IdentifierCollection>> listSiteIdentifiersAssignedToHostName(
             @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
             @PathParam("subscriptionId") String subscriptionId, @HeaderParam("Accept") String accept,
             @BodyParam("application/json") NameIdentifier nameIdentifier, Context context);
@@ -266,8 +266,9 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(DefaultErrorResponseErrorException.class)
-        Mono<Response<BillingMeterCollection>> listNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
-            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
+        Mono<Response<BillingMeterCollection>> listBillingMetersNext(
+            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
+            @HeaderParam("Accept") String accept, Context context);
 
         @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
@@ -289,7 +290,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(DefaultErrorResponseErrorException.class)
-        Mono<Response<IdentifierCollection>> listSiteIdentifiersAssignedToHostnameNext(
+        Mono<Response<IdentifierCollection>> listSiteIdentifiersAssignedToHostNameNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -560,14 +561,14 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<AseRegionInner>> listAseRegionsSinglePageAsync() {
+    private Mono<PagedResponse<AseRegionInner>> listSinglePageAsync() {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties3()) != null) {
             return Mono.error(validationError);
         }
         return withContext(
             context -> service
-                .listAseRegions(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
                     APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -588,23 +589,22 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<AseRegionInner>> listAseRegionsSinglePageAsync(Context context) {
+    private Mono<PagedResponse<AseRegionInner>> listSinglePageAsync(Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties3()) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service
-            .listAseRegions(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+            .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
                 APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<AseRegionInner> listAseRegionsAsync() {
-        return new PagedFlux<>(() -> listAseRegionsSinglePageAsync(),
-            nextLink -> listAseRegionsNextSinglePageAsync(nextLink));
+    public PagedFlux<AseRegionInner> listAsync() {
+        return new PagedFlux<>(() -> listSinglePageAsync(), nextLink -> listAseRegionsNextSinglePageAsync(nextLink));
     }
 
     /**
@@ -622,21 +622,21 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      * {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    private PagedFlux<AseRegionInner> listAseRegionsAsync(Context context) {
-        return new PagedFlux<>(() -> listAseRegionsSinglePageAsync(context),
+    private PagedFlux<AseRegionInner> listAsync(Context context) {
+        return new PagedFlux<>(() -> listSinglePageAsync(context),
             nextLink -> listAseRegionsNextSinglePageAsync(nextLink, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<AseRegionInner> listAseRegions() {
-        return new PagedIterable<>(listAseRegionsAsync());
+    public PagedIterable<AseRegionInner> list() {
+        return new PagedIterable<>(listAsync());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<AseRegionInner> listAseRegions(Context context) {
-        return new PagedIterable<>(listAseRegionsAsync(context));
+    public PagedIterable<AseRegionInner> list(Context context) {
+        return new PagedIterable<>(listAsync(context));
     }
 
     /**
@@ -655,15 +655,16 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BillingMeterInner>> listSinglePageAsync(String billingLocation, String osType) {
+    private Mono<PagedResponse<BillingMeterInner>> listBillingMetersSinglePageAsync(String billingLocation,
+        String osType) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties3()) != null) {
             return Mono.error(validationError);
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                    billingLocation, osType, APPLICATION_JSON, context)
+                .listBillingMeters(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), billingLocation, osType, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
     }
@@ -685,33 +686,33 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BillingMeterInner>> listSinglePageAsync(String billingLocation, String osType,
-        Context context) {
+    private Mono<PagedResponse<BillingMeterInner>> listBillingMetersSinglePageAsync(String billingLocation,
+        String osType, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties3()) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+            .listBillingMeters(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
                 billingLocation, osType, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BillingMeterInner> listAsync(String billingLocation, String osType) {
-        return new PagedFlux<>(() -> listSinglePageAsync(billingLocation, osType),
-            nextLink -> listNextSinglePageAsync(nextLink));
+    public PagedFlux<BillingMeterInner> listBillingMetersAsync(String billingLocation, String osType) {
+        return new PagedFlux<>(() -> listBillingMetersSinglePageAsync(billingLocation, osType),
+            nextLink -> listBillingMetersNextSinglePageAsync(nextLink));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BillingMeterInner> listAsync() {
+    public PagedFlux<BillingMeterInner> listBillingMetersAsync() {
         final String billingLocation = null;
         final String osType = null;
-        return new PagedFlux<>(() -> listSinglePageAsync(billingLocation, osType),
-            nextLink -> listNextSinglePageAsync(nextLink));
+        return new PagedFlux<>(() -> listBillingMetersSinglePageAsync(billingLocation, osType),
+            nextLink -> listBillingMetersNextSinglePageAsync(nextLink));
     }
 
     /**
@@ -730,23 +731,24 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      * Description for Gets a list of meters for a given location as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    private PagedFlux<BillingMeterInner> listAsync(String billingLocation, String osType, Context context) {
-        return new PagedFlux<>(() -> listSinglePageAsync(billingLocation, osType, context),
-            nextLink -> listNextSinglePageAsync(nextLink, context));
+    private PagedFlux<BillingMeterInner> listBillingMetersAsync(String billingLocation, String osType,
+        Context context) {
+        return new PagedFlux<>(() -> listBillingMetersSinglePageAsync(billingLocation, osType, context),
+            nextLink -> listBillingMetersNextSinglePageAsync(nextLink, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BillingMeterInner> list() {
+    public PagedIterable<BillingMeterInner> listBillingMeters() {
         final String billingLocation = null;
         final String osType = null;
-        return new PagedIterable<>(listAsync(billingLocation, osType));
+        return new PagedIterable<>(listBillingMetersAsync(billingLocation, osType));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BillingMeterInner> list(String billingLocation, String osType, Context context) {
-        return new PagedIterable<>(listAsync(billingLocation, osType, context));
+    public PagedIterable<BillingMeterInner> listBillingMeters(String billingLocation, String osType, Context context) {
+        return new PagedIterable<>(listBillingMetersAsync(billingLocation, osType, context));
     }
 
     @Override
@@ -1077,7 +1079,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IdentifierInner>>
-        listSiteIdentifiersAssignedToHostnameSinglePageAsync(NameIdentifier nameIdentifier) {
+        listSiteIdentifiersAssignedToHostNameSinglePageAsync(NameIdentifier nameIdentifier) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties3()) != null) {
             return Mono.error(validationError);
@@ -1089,7 +1091,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
         }
         return withContext(
             context -> service
-                .listSiteIdentifiersAssignedToHostname(this.client.getEndpoint(), this.client.getApiVersion(),
+                .listSiteIdentifiersAssignedToHostName(this.client.getEndpoint(), this.client.getApiVersion(),
                     this.client.getSubscriptionId(), APPLICATION_JSON, nameIdentifier, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -1109,7 +1111,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IdentifierInner>>
-        listSiteIdentifiersAssignedToHostnameSinglePageAsync(NameIdentifier nameIdentifier, Context context) {
+        listSiteIdentifiersAssignedToHostNameSinglePageAsync(NameIdentifier nameIdentifier, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties3()) != null) {
             return Mono.error(validationError);
@@ -1121,16 +1123,16 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
         }
         context = this.client.mergeContext(context);
         return service
-            .listSiteIdentifiersAssignedToHostname(this.client.getEndpoint(), this.client.getApiVersion(),
+            .listSiteIdentifiersAssignedToHostName(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), APPLICATION_JSON, nameIdentifier, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<IdentifierInner> listSiteIdentifiersAssignedToHostnameAsync(NameIdentifier nameIdentifier) {
-        return new PagedFlux<>(() -> listSiteIdentifiersAssignedToHostnameSinglePageAsync(nameIdentifier),
-            nextLink -> listSiteIdentifiersAssignedToHostnameNextSinglePageAsync(nextLink));
+    public PagedFlux<IdentifierInner> listSiteIdentifiersAssignedToHostNameAsync(NameIdentifier nameIdentifier) {
+        return new PagedFlux<>(() -> listSiteIdentifiersAssignedToHostNameSinglePageAsync(nameIdentifier),
+            nextLink -> listSiteIdentifiersAssignedToHostNameNextSinglePageAsync(nextLink));
     }
 
     /**
@@ -1146,23 +1148,23 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      * @return collection of identifiers as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    private PagedFlux<IdentifierInner> listSiteIdentifiersAssignedToHostnameAsync(NameIdentifier nameIdentifier,
+    private PagedFlux<IdentifierInner> listSiteIdentifiersAssignedToHostNameAsync(NameIdentifier nameIdentifier,
         Context context) {
-        return new PagedFlux<>(() -> listSiteIdentifiersAssignedToHostnameSinglePageAsync(nameIdentifier, context),
-            nextLink -> listSiteIdentifiersAssignedToHostnameNextSinglePageAsync(nextLink, context));
+        return new PagedFlux<>(() -> listSiteIdentifiersAssignedToHostNameSinglePageAsync(nameIdentifier, context),
+            nextLink -> listSiteIdentifiersAssignedToHostNameNextSinglePageAsync(nextLink, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<IdentifierInner> listSiteIdentifiersAssignedToHostname(NameIdentifier nameIdentifier) {
-        return new PagedIterable<>(listSiteIdentifiersAssignedToHostnameAsync(nameIdentifier));
+    public PagedIterable<IdentifierInner> listSiteIdentifiersAssignedToHostName(NameIdentifier nameIdentifier) {
+        return new PagedIterable<>(listSiteIdentifiersAssignedToHostNameAsync(nameIdentifier));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<IdentifierInner> listSiteIdentifiersAssignedToHostname(NameIdentifier nameIdentifier,
+    public PagedIterable<IdentifierInner> listSiteIdentifiersAssignedToHostName(NameIdentifier nameIdentifier,
         Context context) {
-        return new PagedIterable<>(listSiteIdentifiersAssignedToHostnameAsync(nameIdentifier, context));
+        return new PagedIterable<>(listSiteIdentifiersAssignedToHostNameAsync(nameIdentifier, context));
     }
 
     @Override
@@ -1945,7 +1947,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BillingMeterInner>> listNextSinglePageAsync(String nextLink) {
+    private Mono<PagedResponse<BillingMeterInner>> listBillingMetersNextSinglePageAsync(String nextLink) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
@@ -1954,7 +1956,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            context -> service.listBillingMetersNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
     }
@@ -1975,7 +1977,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BillingMeterInner>> listNextSinglePageAsync(String nextLink, Context context) {
+    private Mono<PagedResponse<BillingMeterInner>> listBillingMetersNextSinglePageAsync(String nextLink,
+        Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
@@ -1984,7 +1987,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+        return service.listBillingMetersNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
@@ -2115,7 +2118,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IdentifierInner>>
-        listSiteIdentifiersAssignedToHostnameNextSinglePageAsync(String nextLink) {
+        listSiteIdentifiersAssignedToHostNameNextSinglePageAsync(String nextLink) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
@@ -2125,7 +2128,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
         }
         return withContext(
             context -> service
-                .listSiteIdentifiersAssignedToHostnameNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+                .listSiteIdentifiersAssignedToHostNameNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
                     context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -2145,7 +2148,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<IdentifierInner>>
-        listSiteIdentifiersAssignedToHostnameNextSinglePageAsync(String nextLink, Context context) {
+        listSiteIdentifiersAssignedToHostNameNextSinglePageAsync(String nextLink, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
@@ -2155,7 +2158,7 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
         }
         context = this.client.mergeContext(context);
         return service
-            .listSiteIdentifiersAssignedToHostnameNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .listSiteIdentifiersAssignedToHostNameNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 

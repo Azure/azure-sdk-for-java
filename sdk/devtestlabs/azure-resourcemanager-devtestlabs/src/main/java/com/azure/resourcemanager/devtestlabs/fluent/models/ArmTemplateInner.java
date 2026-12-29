@@ -169,7 +169,7 @@ public final class ArmTemplateInner extends ProxyResource {
      * 
      * @return the contents value.
      */
-    public Object contents() {
+    public Map<String, Object> contents() {
         return this.innerProperties() == null ? null : this.innerProperties().contents();
     }
 

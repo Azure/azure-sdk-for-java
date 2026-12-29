@@ -9,6 +9,7 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
+import java.util.Map;
 
 /**
  * A file containing a set of parameter values for an ARM template.
@@ -23,7 +24,7 @@ public final class ParametersValueFileInfo implements JsonSerializable<Parameter
     /*
      * Contents of the file.
      */
-    private Object parametersValueInfo;
+    private Map<String, Object> parametersValueInfo;
 
     /**
      * Creates an instance of ParametersValueFileInfo class.
@@ -45,7 +46,7 @@ public final class ParametersValueFileInfo implements JsonSerializable<Parameter
      * 
      * @return the parametersValueInfo value.
      */
-    public Object parametersValueInfo() {
+    public Map<String, Object> parametersValueInfo() {
         return this.parametersValueInfo;
     }
 
@@ -56,9 +57,8 @@ public final class ParametersValueFileInfo implements JsonSerializable<Parameter
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("fileName", this.fileName);
-        if (this.parametersValueInfo != null) {
-            jsonWriter.writeUntypedField("parametersValueInfo", this.parametersValueInfo);
-        }
+        jsonWriter.writeMapField("parametersValueInfo", this.parametersValueInfo,
+            (writer, element) -> writer.writeUntyped(element));
         return jsonWriter.writeEndObject();
     }
 
@@ -76,7 +76,8 @@ public final class ParametersValueFileInfo implements JsonSerializable<Parameter
                 if ("fileName".equals(fieldName)) {
                     deserializedParametersValueFileInfo.fileName = reader.getString();
                 } else if ("parametersValueInfo".equals(fieldName)) {
-                    deserializedParametersValueFileInfo.parametersValueInfo = reader.readUntyped();
+                    Map<String, Object> parametersValueInfo = reader.readMap(reader1 -> reader1.readUntyped());
+                    deserializedParametersValueFileInfo.parametersValueInfo = parametersValueInfo;
                 } else {
                     reader.skipChildren();
                 }

@@ -34,7 +34,7 @@ public final class HDInsightLinkedServiceTypeProperties
     /*
      * HDInsight cluster user name. Type: string (or Expression with resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * HDInsight cluster password.
@@ -121,22 +121,22 @@ public final class HDInsightLinkedServiceTypeProperties
     }
 
     /**
-     * Get the username property: HDInsight cluster user name. Type: string (or Expression with resultType string).
+     * Get the userName property: HDInsight cluster user name. Type: string (or Expression with resultType string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: HDInsight cluster user name. Type: string (or Expression with resultType string).
+     * Set the userName property: HDInsight cluster user name. Type: string (or Expression with resultType string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the HDInsightLinkedServiceTypeProperties object itself.
      */
-    public HDInsightLinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public HDInsightLinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -300,8 +300,8 @@ public final class HDInsightLinkedServiceTypeProperties
         jsonWriter.writeUntypedField("clusterUri", this.clusterUri);
         jsonWriter.writeStringField("clusterAuthType",
             this.clusterAuthType == null ? null : this.clusterAuthType.toString());
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeJsonField("linkedServiceName", this.linkedServiceName);
@@ -340,7 +340,7 @@ public final class HDInsightLinkedServiceTypeProperties
                     deserializedHDInsightLinkedServiceTypeProperties.clusterAuthType
                         = HDInsightClusterAuthenticationType.fromString(reader.getString());
                 } else if ("userName".equals(fieldName)) {
-                    deserializedHDInsightLinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedHDInsightLinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedHDInsightLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("linkedServiceName".equals(fieldName)) {

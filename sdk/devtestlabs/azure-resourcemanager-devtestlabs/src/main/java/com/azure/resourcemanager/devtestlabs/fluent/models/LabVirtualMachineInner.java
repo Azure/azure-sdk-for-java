@@ -332,25 +332,25 @@ public final class LabVirtualMachineInner extends ProxyResource {
     }
 
     /**
-     * Get the username property: The user name of the virtual machine.
+     * Get the userName property: The user name of the virtual machine.
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public String username() {
-        return this.innerProperties() == null ? null : this.innerProperties().username();
+    public String userName() {
+        return this.innerProperties() == null ? null : this.innerProperties().userName();
     }
 
     /**
-     * Set the username property: The user name of the virtual machine.
+     * Set the userName property: The user name of the virtual machine.
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the LabVirtualMachineInner object itself.
      */
-    public LabVirtualMachineInner withUsername(String username) {
+    public LabVirtualMachineInner withUserName(String userName) {
         if (this.innerProperties() == null) {
             this.innerProperties = new LabVirtualMachinePropertiesInner();
         }
-        this.innerProperties().withUsername(username);
+        this.innerProperties().withUserName(userName);
         return this;
     }
 

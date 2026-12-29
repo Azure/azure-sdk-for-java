@@ -14,12 +14,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeGetTermTemplateDefByNameTests extends DataMapClientTestBase {
+public final class TypeGetTermTemplateDefByNameTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeGetTermTemplateDefByNameTests() {
         // method invocation
-        TermTemplateDef response = typeDefinitionClient.getTermTemplateByName("MS KPI");
+        TermTemplateDef response = typeClient.getTermTemplateDefByName("MS KPI");
 
         // response assertion
         Assertions.assertNotNull(response);

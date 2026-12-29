@@ -118,7 +118,7 @@ public final class RedisUpdateParameters implements JsonSerializable<RedisUpdate
      * 
      * @return the redisConfiguration value.
      */
-    public RedisConfiguration redisConfiguration() {
+    public RedisCommonPropertiesRedisConfiguration redisConfiguration() {
         return this.innerProperties() == null ? null : this.innerProperties().redisConfiguration();
     }
 
@@ -131,7 +131,7 @@ public final class RedisUpdateParameters implements JsonSerializable<RedisUpdate
      * @param redisConfiguration the redisConfiguration value to set.
      * @return the RedisUpdateParameters object itself.
      */
-    public RedisUpdateParameters withRedisConfiguration(RedisConfiguration redisConfiguration) {
+    public RedisUpdateParameters withRedisConfiguration(RedisCommonPropertiesRedisConfiguration redisConfiguration) {
         if (this.innerProperties() == null) {
             this.innerProperties = new RedisUpdateProperties();
         }

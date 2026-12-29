@@ -4,5 +4,6 @@
 
 /**
  * Package containing the classes for DataTransfer.
+ * Azure Data Transfer service resource provider.
  */
 package com.azure.resourcemanager.datatransfer;

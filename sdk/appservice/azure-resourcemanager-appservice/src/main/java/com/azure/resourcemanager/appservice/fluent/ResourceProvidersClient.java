@@ -248,7 +248,7 @@ public interface ResourceProvidersClient {
      * {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedFlux<AseRegionInner> listAseRegionsAsync();
+    PagedFlux<AseRegionInner> listAsync();
 
     /**
      * Get a list of available ASE regions and its supported Skus.
@@ -264,7 +264,7 @@ public interface ResourceProvidersClient {
      * {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<AseRegionInner> listAseRegions();
+    PagedIterable<AseRegionInner> list();
 
     /**
      * Get a list of available ASE regions and its supported Skus.
@@ -282,7 +282,7 @@ public interface ResourceProvidersClient {
      * {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<AseRegionInner> listAseRegions(Context context);
+    PagedIterable<AseRegionInner> list(Context context);
 
     /**
      * Gets a list of meters for a given location.
@@ -300,7 +300,7 @@ public interface ResourceProvidersClient {
      * Description for Gets a list of meters for a given location as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedFlux<BillingMeterInner> listAsync(String billingLocation, String osType);
+    PagedFlux<BillingMeterInner> listBillingMetersAsync(String billingLocation, String osType);
 
     /**
      * Gets a list of meters for a given location.
@@ -315,7 +315,7 @@ public interface ResourceProvidersClient {
      * Description for Gets a list of meters for a given location as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedFlux<BillingMeterInner> listAsync();
+    PagedFlux<BillingMeterInner> listBillingMetersAsync();
 
     /**
      * Gets a list of meters for a given location.
@@ -330,7 +330,7 @@ public interface ResourceProvidersClient {
      * Description for Gets a list of meters for a given location as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<BillingMeterInner> list();
+    PagedIterable<BillingMeterInner> listBillingMeters();
 
     /**
      * Gets a list of meters for a given location.
@@ -349,7 +349,7 @@ public interface ResourceProvidersClient {
      * Description for Gets a list of meters for a given location as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<BillingMeterInner> list(String billingLocation, String osType, Context context);
+    PagedIterable<BillingMeterInner> listBillingMeters(String billingLocation, String osType, Context context);
 
     /**
      * Check if a resource name is available.
@@ -560,7 +560,7 @@ public interface ResourceProvidersClient {
      * @return collection of identifiers as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedFlux<IdentifierInner> listSiteIdentifiersAssignedToHostnameAsync(NameIdentifier nameIdentifier);
+    PagedFlux<IdentifierInner> listSiteIdentifiersAssignedToHostNameAsync(NameIdentifier nameIdentifier);
 
     /**
      * List all apps that are assigned to a hostname.
@@ -575,7 +575,7 @@ public interface ResourceProvidersClient {
      * @return collection of identifiers as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<IdentifierInner> listSiteIdentifiersAssignedToHostname(NameIdentifier nameIdentifier);
+    PagedIterable<IdentifierInner> listSiteIdentifiersAssignedToHostName(NameIdentifier nameIdentifier);
 
     /**
      * List all apps that are assigned to a hostname.
@@ -591,7 +591,7 @@ public interface ResourceProvidersClient {
      * @return collection of identifiers as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<IdentifierInner> listSiteIdentifiersAssignedToHostname(NameIdentifier nameIdentifier,
+    PagedIterable<IdentifierInner> listSiteIdentifiersAssignedToHostName(NameIdentifier nameIdentifier,
         Context context);
 
     /**

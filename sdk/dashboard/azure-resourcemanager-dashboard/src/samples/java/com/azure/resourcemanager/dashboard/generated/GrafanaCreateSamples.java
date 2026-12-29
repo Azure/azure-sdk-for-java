@@ -6,7 +6,7 @@ package com.azure.resourcemanager.dashboard.generated;
 
 import com.azure.resourcemanager.dashboard.models.ApiKey;
 import com.azure.resourcemanager.dashboard.models.AzureMonitorWorkspaceIntegration;
-import com.azure.resourcemanager.dashboard.models.DeterministicOutboundIp;
+import com.azure.resourcemanager.dashboard.models.DeterministicOutboundIP;
 import com.azure.resourcemanager.dashboard.models.EnterpriseConfigurations;
 import com.azure.resourcemanager.dashboard.models.GrafanaConfigurations;
 import com.azure.resourcemanager.dashboard.models.GrafanaIntegrations;
@@ -20,7 +20,7 @@ import com.azure.resourcemanager.dashboard.models.ResourceSku;
 import com.azure.resourcemanager.dashboard.models.Security;
 import com.azure.resourcemanager.dashboard.models.Smtp;
 import com.azure.resourcemanager.dashboard.models.Snapshots;
-import com.azure.resourcemanager.dashboard.models.StartTlsPolicy;
+import com.azure.resourcemanager.dashboard.models.StartTLSPolicy;
 import com.azure.resourcemanager.dashboard.models.UnifiedAlertingScreenshots;
 import com.azure.resourcemanager.dashboard.models.Users;
 import com.azure.resourcemanager.dashboard.models.ZoneRedundancy;
@@ -49,7 +49,7 @@ public final class GrafanaCreateSamples {
             .withProperties(new ManagedGrafanaProperties().withPublicNetworkAccess(PublicNetworkAccess.ENABLED)
                 .withZoneRedundancy(ZoneRedundancy.ENABLED)
                 .withApiKey(ApiKey.ENABLED)
-                .withDeterministicOutboundIp(DeterministicOutboundIp.ENABLED)
+                .withDeterministicOutboundIP(DeterministicOutboundIP.ENABLED)
                 .withGrafanaIntegrations(new GrafanaIntegrations().withAzureMonitorWorkspaceIntegrations(
                     Arrays.asList(new AzureMonitorWorkspaceIntegration().withAzureMonitorWorkspaceResourceId(
                         "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/myResourceGroup/providers/microsoft.monitor/accounts/myAzureMonitorWorkspace"))))
@@ -62,7 +62,7 @@ public final class GrafanaCreateSamples {
                         .withPassword("fakeTokenPlaceholder")
                         .withFromAddress("test@sendemail.com")
                         .withFromName("emailsender")
-                        .withStartTlsPolicy(StartTlsPolicy.OPPORTUNISTIC_START_TLS)
+                        .withStartTLSPolicy(StartTLSPolicy.OPPORTUNISTIC_START_TLS)
                         .withSkipVerify(true))
                     .withSnapshots(new Snapshots().withExternalEnabled(true))
                     .withUsers(new Users().withViewersCanEdit(true).withEditorsCanAdmin(true))

@@ -10,8 +10,8 @@ import com.azure.core.management.SystemData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
+import com.azure.resourcemanager.redis.models.PrivateLinkResourceProperties;
 import java.io.IOException;
-import java.util.List;
 
 /**
  * A private link resource.
@@ -21,7 +21,7 @@ public final class PrivateLinkResourceInner extends ProxyResource {
     /*
      * Resource properties.
      */
-    private PrivateLinkResourceProperties innerProperties;
+    private PrivateLinkResourceProperties properties;
 
     /*
      * Azure Resource Manager metadata containing createdBy and modifiedBy information.
@@ -50,12 +50,12 @@ public final class PrivateLinkResourceInner extends ProxyResource {
     }
 
     /**
-     * Get the innerProperties property: Resource properties.
+     * Get the properties property: Resource properties.
      * 
-     * @return the innerProperties value.
+     * @return the properties value.
      */
-    private PrivateLinkResourceProperties innerProperties() {
-        return this.innerProperties;
+    public PrivateLinkResourceProperties properties() {
+        return this.properties;
     }
 
     /**
@@ -98,40 +98,13 @@ public final class PrivateLinkResourceInner extends ProxyResource {
     }
 
     /**
-     * Get the groupId property: The private link resource group id.
-     * 
-     * @return the groupId value.
-     */
-    public String groupId() {
-        return this.innerProperties() == null ? null : this.innerProperties().groupId();
-    }
-
-    /**
-     * Get the requiredMembers property: The private link resource required member names.
-     * 
-     * @return the requiredMembers value.
-     */
-    public List<String> requiredMembers() {
-        return this.innerProperties() == null ? null : this.innerProperties().requiredMembers();
-    }
-
-    /**
-     * Get the requiredZoneNames property: The private link resource private link DNS zone name.
-     * 
-     * @return the requiredZoneNames value.
-     */
-    public List<String> requiredZoneNames() {
-        return this.innerProperties() == null ? null : this.innerProperties().requiredZoneNames();
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
      */
     public void validate() {
-        if (innerProperties() != null) {
-            innerProperties().validate();
+        if (properties() != null) {
+            properties().validate();
         }
     }
 
@@ -141,7 +114,7 @@ public final class PrivateLinkResourceInner extends ProxyResource {
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeJsonField("properties", this.innerProperties);
+        jsonWriter.writeJsonField("properties", this.properties);
         return jsonWriter.writeEndObject();
     }
 
@@ -168,8 +141,7 @@ public final class PrivateLinkResourceInner extends ProxyResource {
                 } else if ("type".equals(fieldName)) {
                     deserializedPrivateLinkResourceInner.type = reader.getString();
                 } else if ("properties".equals(fieldName)) {
-                    deserializedPrivateLinkResourceInner.innerProperties
-                        = PrivateLinkResourceProperties.fromJson(reader);
+                    deserializedPrivateLinkResourceInner.properties = PrivateLinkResourceProperties.fromJson(reader);
                 } else if ("systemData".equals(fieldName)) {
                     deserializedPrivateLinkResourceInner.systemData = SystemData.fromJson(reader);
                 } else {

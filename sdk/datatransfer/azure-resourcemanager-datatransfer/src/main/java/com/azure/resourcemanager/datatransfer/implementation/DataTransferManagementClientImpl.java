@@ -149,34 +149,6 @@ public final class DataTransferManagementClientImpl implements DataTransferManag
     }
 
     /**
-     * The FlowProfilesClient object to access its operations.
-     */
-    private final FlowProfilesClient flowProfiles;
-
-    /**
-     * Gets the FlowProfilesClient object to access its operations.
-     * 
-     * @return the FlowProfilesClient object.
-     */
-    public FlowProfilesClient getFlowProfiles() {
-        return this.flowProfiles;
-    }
-
-    /**
-     * The PipelinesClient object to access its operations.
-     */
-    private final PipelinesClient pipelines;
-
-    /**
-     * Gets the PipelinesClient object to access its operations.
-     * 
-     * @return the PipelinesClient object.
-     */
-    public PipelinesClient getPipelines() {
-        return this.pipelines;
-    }
-
-    /**
      * The ConnectionsClient object to access its operations.
      */
     private final ConnectionsClient connections;
@@ -202,6 +174,34 @@ public final class DataTransferManagementClientImpl implements DataTransferManag
      */
     public FlowsClient getFlows() {
         return this.flows;
+    }
+
+    /**
+     * The PipelinesClient object to access its operations.
+     */
+    private final PipelinesClient pipelines;
+
+    /**
+     * Gets the PipelinesClient object to access its operations.
+     * 
+     * @return the PipelinesClient object.
+     */
+    public PipelinesClient getPipelines() {
+        return this.pipelines;
+    }
+
+    /**
+     * The FlowProfilesClient object to access its operations.
+     */
+    private final FlowProfilesClient flowProfiles;
+
+    /**
+     * Gets the FlowProfilesClient object to access its operations.
+     * 
+     * @return the FlowProfilesClient object.
+     */
+    public FlowProfilesClient getFlowProfiles() {
+        return this.flowProfiles;
     }
 
     /**
@@ -265,10 +265,10 @@ public final class DataTransferManagementClientImpl implements DataTransferManag
         this.subscriptionId = subscriptionId;
         this.apiVersion = "2026-06-29-preview";
         this.operations = new OperationsClientImpl(this);
-        this.flowProfiles = new FlowProfilesClientImpl(this);
-        this.pipelines = new PipelinesClientImpl(this);
         this.connections = new ConnectionsClientImpl(this);
         this.flows = new FlowsClientImpl(this);
+        this.pipelines = new PipelinesClientImpl(this);
+        this.flowProfiles = new FlowProfilesClientImpl(this);
         this.storageTransferFlows = new StorageTransferFlowsClientImpl(this);
         this.messagingTransferFlows = new MessagingTransferFlowsClientImpl(this);
         this.azureDataTransfers = new AzureDataTransfersClientImpl(this);

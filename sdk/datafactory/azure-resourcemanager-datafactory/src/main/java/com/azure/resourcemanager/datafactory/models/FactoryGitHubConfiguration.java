@@ -23,7 +23,7 @@ public final class FactoryGitHubConfiguration extends FactoryRepoConfiguration {
     /*
      * GitHub Enterprise host name. For example: `https://github.mydomain.com`
      */
-    private String hostname;
+    private String hostName;
 
     /*
      * GitHub bring your own app client id.
@@ -52,22 +52,22 @@ public final class FactoryGitHubConfiguration extends FactoryRepoConfiguration {
     }
 
     /**
-     * Get the hostname property: GitHub Enterprise host name. For example: `https://github.mydomain.com`.
+     * Get the hostName property: GitHub Enterprise host name. For example: `https://github.mydomain.com`.
      * 
-     * @return the hostname value.
+     * @return the hostName value.
      */
-    public String hostname() {
-        return this.hostname;
+    public String hostName() {
+        return this.hostName;
     }
 
     /**
-     * Set the hostname property: GitHub Enterprise host name. For example: `https://github.mydomain.com`.
+     * Set the hostName property: GitHub Enterprise host name. For example: `https://github.mydomain.com`.
      * 
-     * @param hostname the hostname value to set.
+     * @param hostName the hostName value to set.
      * @return the FactoryGitHubConfiguration object itself.
      */
-    public FactoryGitHubConfiguration withHostname(String hostname) {
-        this.hostname = hostname;
+    public FactoryGitHubConfiguration withHostName(String hostName) {
+        this.hostName = hostName;
         return this;
     }
 
@@ -178,7 +178,7 @@ public final class FactoryGitHubConfiguration extends FactoryRepoConfiguration {
         jsonWriter.writeStringField("lastCommitId", lastCommitId());
         jsonWriter.writeBooleanField("disablePublish", disablePublish());
         jsonWriter.writeStringField("type", this.type);
-        jsonWriter.writeStringField("hostName", this.hostname);
+        jsonWriter.writeStringField("hostName", this.hostName);
         jsonWriter.writeStringField("clientId", this.clientId);
         jsonWriter.writeJsonField("clientSecret", this.clientSecret);
         return jsonWriter.writeEndObject();
@@ -216,7 +216,7 @@ public final class FactoryGitHubConfiguration extends FactoryRepoConfiguration {
                 } else if ("type".equals(fieldName)) {
                     deserializedFactoryGitHubConfiguration.type = reader.getString();
                 } else if ("hostName".equals(fieldName)) {
-                    deserializedFactoryGitHubConfiguration.hostname = reader.getString();
+                    deserializedFactoryGitHubConfiguration.hostName = reader.getString();
                 } else if ("clientId".equals(fieldName)) {
                     deserializedFactoryGitHubConfiguration.clientId = reader.getString();
                 } else if ("clientSecret".equals(fieldName)) {

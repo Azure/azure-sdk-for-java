@@ -7,6 +7,7 @@ import com.azure.ai.vision.imageanalysis.implementation.ImageAnalysisClientImpl;
 import com.azure.ai.vision.imageanalysis.implementation.models.ImageUrl;
 import com.azure.ai.vision.imageanalysis.models.ImageAnalysisOptions;
 import com.azure.ai.vision.imageanalysis.models.ImageAnalysisResult;
+import com.azure.ai.vision.imageanalysis.models.ImageUrl;
 import com.azure.ai.vision.imageanalysis.models.VisualFeatures;
 import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.ReturnType;
@@ -211,7 +212,7 @@ public final class ImageAnalysisClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<BinaryData> analyzeFromUrlWithResponse(List<String> visualFeatures, BinaryData imageUrl,
+    public Response<BinaryData> analyzeFromUrlWithResponse(List<String> visualFeatures, BinaryData imageUrl,
         RequestOptions requestOptions) {
         return this.serviceClient.analyzeFromUrlWithResponse(visualFeatures, imageUrl, requestOptions);
     }
@@ -251,7 +252,7 @@ public final class ImageAnalysisClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ImageAnalysisResult analyzeFromUrl(List<VisualFeatures> visualFeatures, ImageUrl imageUrl, String language,
+    public ImageAnalysisResult analyzeFromUrl(List<VisualFeatures> visualFeatures, ImageUrl imageUrl, String language,
         Boolean genderNeutralCaption, List<Double> smartCropsAspectRatios, String modelVersion) {
         // Generated convenience method for analyzeFromUrlWithResponse
         RequestOptions requestOptions = new RequestOptions();
@@ -291,7 +292,7 @@ public final class ImageAnalysisClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ImageAnalysisResult analyzeFromUrl(List<VisualFeatures> visualFeatures, ImageUrl imageUrl) {
+    public ImageAnalysisResult analyzeFromUrl(List<VisualFeatures> visualFeatures, ImageUrl imageUrl) {
         // Generated convenience method for analyzeFromUrlWithResponse
         RequestOptions requestOptions = new RequestOptions();
         return analyzeFromUrlWithResponse(visualFeatures.stream()
@@ -442,7 +443,7 @@ public final class ImageAnalysisClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<BinaryData> analyzeFromImageDataWithResponse(List<String> visualFeatures, BinaryData imageData,
+    public Response<BinaryData> analyzeFromImageDataWithResponse(List<String> visualFeatures, BinaryData imageData,
         RequestOptions requestOptions) {
         return this.serviceClient.analyzeFromImageDataWithResponse(visualFeatures, imageData, requestOptions);
     }
@@ -482,8 +483,8 @@ public final class ImageAnalysisClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ImageAnalysisResult analyzeFromImageData(List<VisualFeatures> visualFeatures, BinaryData imageData, String language,
-        Boolean genderNeutralCaption, List<Double> smartCropsAspectRatios, String modelVersion) {
+    public ImageAnalysisResult analyzeFromImageData(List<VisualFeatures> visualFeatures, BinaryData imageData,
+        String language, Boolean genderNeutralCaption, List<Double> smartCropsAspectRatios, String modelVersion) {
         // Generated convenience method for analyzeFromImageDataWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (language != null) {
@@ -521,7 +522,7 @@ public final class ImageAnalysisClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ImageAnalysisResult analyzeFromImageData(List<VisualFeatures> visualFeatures, BinaryData imageData) {
+    public ImageAnalysisResult analyzeFromImageData(List<VisualFeatures> visualFeatures, BinaryData imageData) {
         // Generated convenience method for analyzeFromImageDataWithResponse
         RequestOptions requestOptions = new RequestOptions();
         return analyzeFromImageDataWithResponse(visualFeatures.stream()

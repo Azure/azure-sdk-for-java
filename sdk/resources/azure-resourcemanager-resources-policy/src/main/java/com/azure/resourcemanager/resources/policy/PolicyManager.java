@@ -53,9 +53,9 @@ import java.util.stream.Collectors;
  * To manage and control access to your resources, you can define customized policies and assign them at a scope.
  */
 public final class PolicyManager {
-    private PolicyAssignments policyAssignments;
-
     private DataPolicyManifests dataPolicyManifests;
+
+    private PolicyAssignments policyAssignments;
 
     private PolicyDefinitions policyDefinitions;
 
@@ -283,18 +283,6 @@ public final class PolicyManager {
     }
 
     /**
-     * Gets the resource collection API of PolicyAssignments. It manages PolicyAssignment.
-     * 
-     * @return Resource collection API of PolicyAssignments.
-     */
-    public PolicyAssignments policyAssignments() {
-        if (this.policyAssignments == null) {
-            this.policyAssignments = new PolicyAssignmentsImpl(clientObject.getPolicyAssignments(), this);
-        }
-        return policyAssignments;
-    }
-
-    /**
      * Gets the resource collection API of DataPolicyManifests.
      * 
      * @return Resource collection API of DataPolicyManifests.
@@ -304,6 +292,18 @@ public final class PolicyManager {
             this.dataPolicyManifests = new DataPolicyManifestsImpl(clientObject.getDataPolicyManifests(), this);
         }
         return dataPolicyManifests;
+    }
+
+    /**
+     * Gets the resource collection API of PolicyAssignments. It manages PolicyAssignment.
+     * 
+     * @return Resource collection API of PolicyAssignments.
+     */
+    public PolicyAssignments policyAssignments() {
+        if (this.policyAssignments == null) {
+            this.policyAssignments = new PolicyAssignmentsImpl(clientObject.getPolicyAssignments(), this);
+        }
+        return policyAssignments;
     }
 
     /**

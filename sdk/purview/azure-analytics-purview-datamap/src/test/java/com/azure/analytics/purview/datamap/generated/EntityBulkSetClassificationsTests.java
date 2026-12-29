@@ -17,14 +17,14 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityBulkSetClassificationsTests extends DataMapClientTestBase {
+public final class EntityBulkSetClassificationsTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityBulkSetClassificationsTests() {
         // method invocation
         List<String> response
             = entityClient
-                .batchSetClassifications(
+                .bulkSetClassifications(
                     new AtlasEntityHeaders()
                         .setGuidHeaderMap(
                             mapOf("9fb74c11-ac48-4650-95bc-760665c5bd92",

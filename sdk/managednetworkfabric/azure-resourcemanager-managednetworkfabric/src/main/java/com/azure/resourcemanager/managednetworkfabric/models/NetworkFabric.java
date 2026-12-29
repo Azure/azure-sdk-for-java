@@ -138,11 +138,11 @@ public interface NetworkFabric {
     String ipv6Prefix();
 
     /**
-     * Gets the fabricAsn property: ASN of CE devices for CE/PE connectivity.
+     * Gets the fabricASN property: ASN of CE devices for CE/PE connectivity.
      * 
-     * @return the fabricAsn value.
+     * @return the fabricASN value.
      */
-    long fabricAsn();
+    long fabricASN();
 
     /**
      * Gets the terminalServerConfiguration property: Network and credentials configuration currently applied to
@@ -323,7 +323,7 @@ public interface NetworkFabric {
     interface Definition
         extends DefinitionStages.Blank, DefinitionStages.WithLocation, DefinitionStages.WithResourceGroup,
         DefinitionStages.WithNetworkFabricSku, DefinitionStages.WithNetworkFabricControllerId,
-        DefinitionStages.WithServerCountPerRack, DefinitionStages.WithIpv4Prefix, DefinitionStages.WithFabricAsn,
+        DefinitionStages.WithServerCountPerRack, DefinitionStages.WithIpv4Prefix, DefinitionStages.WithFabricASN,
         DefinitionStages.WithTerminalServerConfiguration, DefinitionStages.WithManagementNetworkConfiguration,
         DefinitionStages.WithCreate {
     }
@@ -427,20 +427,20 @@ public interface NetworkFabric {
              * @param ipv4Prefix IPv4Prefix for Management Network. Example: 10.1.0.0/19.
              * @return the next definition stage.
              */
-            WithFabricAsn withIpv4Prefix(String ipv4Prefix);
+            WithFabricASN withIpv4Prefix(String ipv4Prefix);
         }
 
         /**
-         * The stage of the NetworkFabric definition allowing to specify fabricAsn.
+         * The stage of the NetworkFabric definition allowing to specify fabricASN.
          */
-        interface WithFabricAsn {
+        interface WithFabricASN {
             /**
-             * Specifies the fabricAsn property: ASN of CE devices for CE/PE connectivity..
+             * Specifies the fabricASN property: ASN of CE devices for CE/PE connectivity..
              * 
-             * @param fabricAsn ASN of CE devices for CE/PE connectivity.
+             * @param fabricASN ASN of CE devices for CE/PE connectivity.
              * @return the next definition stage.
              */
-            WithTerminalServerConfiguration withFabricAsn(long fabricAsn);
+            WithTerminalServerConfiguration withFabricASN(long fabricASN);
         }
 
         /**
@@ -712,7 +712,7 @@ public interface NetworkFabric {
      */
     interface Update extends UpdateStages.WithTags, UpdateStages.WithIdentity, UpdateStages.WithAnnotation,
         UpdateStages.WithRackCount, UpdateStages.WithServerCountPerRack, UpdateStages.WithIpv4Prefix,
-        UpdateStages.WithIpv6Prefix, UpdateStages.WithFabricAsn, UpdateStages.WithTerminalServerConfiguration,
+        UpdateStages.WithIpv6Prefix, UpdateStages.WithFabricASN, UpdateStages.WithTerminalServerConfiguration,
         UpdateStages.WithManagementNetworkConfiguration, UpdateStages.WithStorageAccountConfiguration,
         UpdateStages.WithHardwareAlertThreshold, UpdateStages.WithControlPlaneAcls, UpdateStages.WithTrustedIpPrefixes,
         UpdateStages.WithUniqueRdConfiguration, UpdateStages.WithQosConfiguration, UpdateStages.WithFeatureFlags,
@@ -829,16 +829,16 @@ public interface NetworkFabric {
         }
 
         /**
-         * The stage of the NetworkFabric update allowing to specify fabricAsn.
+         * The stage of the NetworkFabric update allowing to specify fabricASN.
          */
-        interface WithFabricAsn {
+        interface WithFabricASN {
             /**
-             * Specifies the fabricAsn property: ASN of CE devices for CE/PE connectivity..
+             * Specifies the fabricASN property: ASN of CE devices for CE/PE connectivity..
              * 
-             * @param fabricAsn ASN of CE devices for CE/PE connectivity.
+             * @param fabricASN ASN of CE devices for CE/PE connectivity.
              * @return the next definition stage.
              */
-            Update withFabricAsn(Long fabricAsn);
+            Update withFabricASN(Long fabricASN);
         }
 
         /**

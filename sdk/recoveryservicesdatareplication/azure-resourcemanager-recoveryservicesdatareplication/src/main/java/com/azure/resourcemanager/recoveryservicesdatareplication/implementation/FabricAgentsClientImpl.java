@@ -52,25 +52,25 @@ public final class FabricAgentsClientImpl implements FabricAgentsClient {
     /**
      * The service client containing this operation class.
      */
-    private final DataReplicationMgmtClientImpl client;
+    private final RecoveryServicesDataReplicationManagementClientImpl client;
 
     /**
      * Initializes an instance of FabricAgentsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    FabricAgentsClientImpl(DataReplicationMgmtClientImpl client) {
+    FabricAgentsClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
         this.service
             = RestProxy.create(FabricAgentsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for DataReplicationMgmtClientFabricAgents to be used by the proxy service
-     * to perform REST calls.
+     * The interface defining all the services for RecoveryServicesDataReplicationManagementClientFabricAgents to be
+     * used by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DataReplicationMgmtClientFabricAgents")
+    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientFabricAgents")
     public interface FabricAgentsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationFabrics/{fabricName}/fabricAgents/{fabricAgentName}")

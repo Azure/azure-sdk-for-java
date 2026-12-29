@@ -19,7 +19,7 @@ public final class WebAppsGetNetworkTracesSlotV2Samples {
     public static void getNetworkTracesForASite(com.azure.resourcemanager.appservice.AppServiceManager manager) {
         manager.serviceClient()
             .getWebApps()
-            .getNetworkTracesSlotV2WithResponse("testrg123", "SampleApp", "c291433b-53ad-4c49-8cae-0a293eae1c6d",
-                "Production", com.azure.core.util.Context.NONE);
+            .getNetworkTracesSlotV2WithResponse("testrg123", "SampleApp", "Production",
+                "c291433b-53ad-4c49-8cae-0a293eae1c6d", com.azure.core.util.Context.NONE);
     }
 }

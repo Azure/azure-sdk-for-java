@@ -18,44 +18,27 @@ import com.azure.core.util.BinaryData;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.developer.loadtesting.implementation.JsonMergePatchHelper;
-import com.azure.developer.loadtesting.implementation.LoadTestAdministrationClientImpl;
+import com.azure.developer.loadtesting.implementation.LoadTestAdministrationsImpl;
 import com.azure.developer.loadtesting.implementation.models.CloneTestRequest;
-import com.azure.developer.loadtesting.models.LoadTest;
-import com.azure.developer.loadtesting.models.LoadTestingFileType;
-import com.azure.developer.loadtesting.models.NotificationRule;
+import com.azure.developer.loadtesting.models.FileType;
 import com.azure.developer.loadtesting.models.OperationStatus;
+import com.azure.developer.loadtesting.models.Test;
 import com.azure.developer.loadtesting.models.TestAppComponents;
 import com.azure.developer.loadtesting.models.TestFileInfo;
-import com.azure.developer.loadtesting.models.TestProfile;
 import com.azure.developer.loadtesting.models.TestServerMetricsConfiguration;
-import com.azure.developer.loadtesting.models.Trigger;
-import com.azure.developer.loadtesting.models.TriggerState;
 import java.time.Duration;
 import java.time.OffsetDateTime;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
- * Initializes a new instance of the synchronous LoadTestAdministrationClient type.
+ * Initializes a new instance of the synchronous LoadTestServiceClient type.
  */
-@ServiceClient(builder = LoadTestAdministrationClientBuilder.class)
+@ServiceClient(builder = LoadTestServiceClientBuilder.class)
 public final class LoadTestAdministrationClient {
 
     private static final ClientLogger LOGGER = new ClientLogger(LoadTestAdministrationClient.class);
 
     @Generated
-    private final LoadTestAdministrationClientImpl serviceClient;
-
-    /**
-     * Initializes an instance of LoadTestAdministrationClient class.
-     *
-     * @param serviceClient the service client implementation.
-     */
-    @Generated
-    LoadTestAdministrationClient(LoadTestAdministrationClientImpl serviceClient) {
-        this.serviceClient = serviceClient;
-    }
+    private final LoadTestAdministrationsImpl serviceClient;
 
     /**
      * Create a new test or update an existing test by providing the test Id.
@@ -976,7 +959,7 @@ public final class LoadTestAdministrationClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<BinaryData> uploadTestFileWithResponse(String testId, String fileName, BinaryData body,
+    public Response<BinaryData> uploadTestFileWithResponse(String testId, String fileName, BinaryData body,
         RequestOptions requestOptions) {
         return this.serviceClient.uploadTestFileWithResponse(testId, fileName, body, requestOptions);
     }
@@ -1016,213 +999,6 @@ public final class LoadTestAdministrationClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteTestWithResponse(String testId, RequestOptions requestOptions) {
         return this.serviceClient.deleteTestWithResponse(testId, requestOptions);
-    }
-
-    /**
-     * Create a new test profile or update an existing test profile.
-     *
-     * Create a new test profile or update an existing test profile by providing the test profile Id.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     testProfileId: String (Required)
-     *     displayName: String (Optional)
-     *     description: String (Optional)
-     *     testId: String (Optional)
-     *     targetResourceId: String (Optional)
-     *     targetResourceConfigurations (Optional): {
-     *         kind: String(FunctionsFlexConsumption) (Required)
-     *     }
-     *     createdDateTime: OffsetDateTime (Optional)
-     *     createdBy: String (Optional)
-     *     lastModifiedDateTime: OffsetDateTime (Optional)
-     *     lastModifiedBy: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     testProfileId: String (Required)
-     *     displayName: String (Optional)
-     *     description: String (Optional)
-     *     testId: String (Optional)
-     *     targetResourceId: String (Optional)
-     *     targetResourceConfigurations (Optional): {
-     *         kind: String(FunctionsFlexConsumption) (Required)
-     *     }
-     *     createdDateTime: OffsetDateTime (Optional)
-     *     createdBy: String (Optional)
-     *     lastModifiedDateTime: OffsetDateTime (Optional)
-     *     lastModifiedBy: String (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param testProfileId Unique identifier for the test profile, must contain only lower-case alphabetic, numeric,
-     * underscore or hyphen characters.
-     * @param body The resource instance.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return test Profile Model along with {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createOrUpdateTestProfileWithResponse(String testProfileId, BinaryData body,
-        RequestOptions requestOptions) {
-        return this.serviceClient.createOrUpdateTestProfileWithResponse(testProfileId, body, requestOptions);
-    }
-
-    /**
-     * Delete a test profile.
-     *
-     * Delete a test profile by its test profile Id.
-     *
-     * @param testProfileId Unique identifier for the test profile, must contain only lower-case alphabetic, numeric,
-     * underscore or hyphen characters.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteTestProfileWithResponse(String testProfileId, RequestOptions requestOptions) {
-        return this.serviceClient.deleteTestProfileWithResponse(testProfileId, requestOptions);
-    }
-
-    /**
-     * Get load test profile details.
-     *
-     * Get load test profile details by test profile Id.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     testProfileId: String (Required)
-     *     displayName: String (Optional)
-     *     description: String (Optional)
-     *     testId: String (Optional)
-     *     targetResourceId: String (Optional)
-     *     targetResourceConfigurations (Optional): {
-     *         kind: String(FunctionsFlexConsumption) (Required)
-     *     }
-     *     createdDateTime: OffsetDateTime (Optional)
-     *     createdBy: String (Optional)
-     *     lastModifiedDateTime: OffsetDateTime (Optional)
-     *     lastModifiedBy: String (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param testProfileId Unique identifier for the test profile, must contain only lower-case alphabetic, numeric,
-     * underscore or hyphen characters.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return load test profile details.
-     *
-     * Get load test profile details by test profile Id along with {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getTestProfileWithResponse(String testProfileId, RequestOptions requestOptions) {
-        return this.serviceClient.getTestProfileWithResponse(testProfileId, requestOptions);
-    }
-
-    /**
-     * List test profiles.
-     *
-     * Get all test profiles for the given filters.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>Maximum number of results to include in a single
-     * response.</td></tr>
-     * <tr><td>lastModifiedStartTime</td><td>OffsetDateTime</td><td>No</td><td>Start DateTime(RFC 3339 literal format)
-     * of the last updated time range to filter test profiles.</td></tr>
-     * <tr><td>lastModifiedEndTime</td><td>OffsetDateTime</td><td>No</td><td>End DateTime(RFC 3339 literal format) of
-     * the last updated time range to filter test profiles.</td></tr>
-     * <tr><td>testProfileIds</td><td>List&lt;String&gt;</td><td>No</td><td>Comma separated list of IDs of the test
-     * profiles to filter. In the form of "," separated string.</td></tr>
-     * <tr><td>testIds</td><td>List&lt;String&gt;</td><td>No</td><td>Comma separated list IDs of the tests which should
-     * be associated with the test profiles to fetch. In the form of "," separated string.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     testProfileId: String (Required)
-     *     displayName: String (Optional)
-     *     description: String (Optional)
-     *     testId: String (Optional)
-     *     targetResourceId: String (Optional)
-     *     targetResourceConfigurations (Optional): {
-     *         kind: String(FunctionsFlexConsumption) (Required)
-     *     }
-     *     createdDateTime: OffsetDateTime (Optional)
-     *     createdBy: String (Optional)
-     *     lastModifiedDateTime: OffsetDateTime (Optional)
-     *     lastModifiedBy: String (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of TestProfile items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listTestProfiles(RequestOptions requestOptions) {
-        return this.serviceClient.listTestProfiles(requestOptions);
-    }
-
-    /**
-     * Create a new test or update an existing test by providing the test Id.
-     *
-     * @param testId Unique test identifier for the load test, must contain only lower-case alphabetic, numeric,
-     * underscore or hyphen characters.
-     * @param body The resource instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return load test model.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public LoadTest createOrUpdateTest(String testId, LoadTest body) {
-        // Generated convenience method for createOrUpdateTestWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        JsonMergePatchHelper.getLoadTestAccessor().prepareModelForJsonMergePatch(body, true);
-        BinaryData bodyInBinaryData = BinaryData.fromObject(body);
-        // BinaryData.fromObject() will not fire serialization, use getLength() to fire serialization.
-        bodyInBinaryData.getLength();
-        JsonMergePatchHelper.getLoadTestAccessor().prepareModelForJsonMergePatch(body, false);
-        return createOrUpdateTestWithResponse(testId, bodyInBinaryData, requestOptions).getValue()
-            .toObject(LoadTest.class);
     }
 
     /**
@@ -1342,10 +1118,10 @@ public final class LoadTestAdministrationClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public LoadTest getTest(String testId) {
+    public Test getTest(String testId) {
         // Generated convenience method for getTestWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getTestWithResponse(testId, requestOptions).getValue().toObject(LoadTest.class);
+        return getTestWithResponse(testId, requestOptions).getValue().toObject(Test.class);
     }
 
     /**
@@ -1416,7 +1192,7 @@ public final class LoadTestAdministrationClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<LoadTest> listTests(String orderBy, String search, OffsetDateTime lastModifiedStartTime,
+    public PagedIterable<Test> listTests(String orderBy, String search, OffsetDateTime lastModifiedStartTime,
         OffsetDateTime lastModifiedEndTime) {
         // Generated convenience method for listTests
         RequestOptions requestOptions = new RequestOptions();
@@ -1432,7 +1208,7 @@ public final class LoadTestAdministrationClient {
         if (lastModifiedEndTime != null) {
             requestOptions.addQueryParam("lastModifiedEndTime", String.valueOf(lastModifiedEndTime), false);
         }
-        return serviceClient.listTests(requestOptions).mapPage(bodyItemValue -> bodyItemValue.toObject(LoadTest.class));
+        return serviceClient.listTests(requestOptions).mapPage(bodyItemValue -> bodyItemValue.toObject(Test.class));
     }
 
     /**
@@ -1450,40 +1226,10 @@ public final class LoadTestAdministrationClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<LoadTest> listTests() {
+    public PagedIterable<Test> listTests() {
         // Generated convenience method for listTests
         RequestOptions requestOptions = new RequestOptions();
-        return serviceClient.listTests(requestOptions).mapPage(bodyItemValue -> bodyItemValue.toObject(LoadTest.class));
-    }
-
-    /**
-     * Upload input file for a given test Id. File size can't be more than 50 MB.
-     * Existing file with same name for the given test will be overwritten. File
-     * should be provided in the request body as application/octet-stream.
-     *
-     * @param testId Unique name for the load test, must contain only lower-case alphabetic,
-     * numeric, underscore or hyphen characters.
-     * @param fileName Unique name for test file with file extension like : App.jmx.
-     * @param body The file content as application/octet-stream.
-     * @param fileType File type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return test file info.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    TestFileInfo uploadTestFile(String testId, String fileName, BinaryData body, LoadTestingFileType fileType) {
-        // Generated convenience method for uploadTestFileWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        if (fileType != null) {
-            requestOptions.addQueryParam("fileType", fileType.toString(), false);
-        }
-        return uploadTestFileWithResponse(testId, fileName, body, requestOptions).getValue()
-            .toObject(TestFileInfo.class);
+        return serviceClient.listTests(requestOptions).mapPage(bodyItemValue -> bodyItemValue.toObject(Test.class));
     }
 
     /**
@@ -1505,7 +1251,7 @@ public final class LoadTestAdministrationClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    TestFileInfo uploadTestFile(String testId, String fileName, BinaryData body) {
+    public TestFileInfo uploadTestFile(String testId, String fileName, BinaryData body) {
         // Generated convenience method for uploadTestFileWithResponse
         RequestOptions requestOptions = new RequestOptions();
         return uploadTestFileWithResponse(testId, fileName, body, requestOptions).getValue()
@@ -1554,478 +1300,6 @@ public final class LoadTestAdministrationClient {
     }
 
     /**
-     * Create a new test profile or update an existing test profile.
-     *
-     * Create a new test profile or update an existing test profile by providing the test profile Id.
-     *
-     * @param testProfileId Unique identifier for the test profile, must contain only lower-case alphabetic, numeric,
-     * underscore or hyphen characters.
-     * @param body The resource instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return test Profile Model.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public TestProfile createOrUpdateTestProfile(String testProfileId, TestProfile body) {
-        // Generated convenience method for createOrUpdateTestProfileWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        JsonMergePatchHelper.getTestProfileAccessor().prepareModelForJsonMergePatch(body, true);
-        BinaryData bodyInBinaryData = BinaryData.fromObject(body);
-        // BinaryData.fromObject() will not fire serialization, use getLength() to fire serialization.
-        bodyInBinaryData.getLength();
-        JsonMergePatchHelper.getTestProfileAccessor().prepareModelForJsonMergePatch(body, false);
-        return createOrUpdateTestProfileWithResponse(testProfileId, bodyInBinaryData, requestOptions).getValue()
-            .toObject(TestProfile.class);
-    }
-
-    /**
-     * Delete a test profile.
-     *
-     * Delete a test profile by its test profile Id.
-     *
-     * @param testProfileId Unique identifier for the test profile, must contain only lower-case alphabetic, numeric,
-     * underscore or hyphen characters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteTestProfile(String testProfileId) {
-        // Generated convenience method for deleteTestProfileWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        deleteTestProfileWithResponse(testProfileId, requestOptions).getValue();
-    }
-
-    /**
-     * Get load test profile details.
-     *
-     * Get load test profile details by test profile Id.
-     *
-     * @param testProfileId Unique identifier for the test profile, must contain only lower-case alphabetic, numeric,
-     * underscore or hyphen characters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return load test profile details.
-     *
-     * Get load test profile details by test profile Id.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public TestProfile getTestProfile(String testProfileId) {
-        // Generated convenience method for getTestProfileWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        return getTestProfileWithResponse(testProfileId, requestOptions).getValue().toObject(TestProfile.class);
-    }
-
-    /**
-     * List test profiles.
-     *
-     * Get all test profiles for the given filters.
-     *
-     * @param lastModifiedStartTime Start DateTime(RFC 3339 literal format) of the last updated time range to filter
-     * test profiles.
-     * @param lastModifiedEndTime End DateTime(RFC 3339 literal format) of the last updated time range to filter test
-     * profiles.
-     * @param testProfileIds Comma separated list of IDs of the test profiles to filter.
-     * @param testIds Comma separated list IDs of the tests which should be associated with the test profiles to fetch.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of TestProfile items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<TestProfile> listTestProfiles(OffsetDateTime lastModifiedStartTime,
-        OffsetDateTime lastModifiedEndTime, List<String> testProfileIds, List<String> testIds) {
-        // Generated convenience method for listTestProfiles
-        RequestOptions requestOptions = new RequestOptions();
-        if (lastModifiedStartTime != null) {
-            requestOptions.addQueryParam("lastModifiedStartTime", String.valueOf(lastModifiedStartTime), false);
-        }
-        if (lastModifiedEndTime != null) {
-            requestOptions.addQueryParam("lastModifiedEndTime", String.valueOf(lastModifiedEndTime), false);
-        }
-        if (testProfileIds != null) {
-            requestOptions.addQueryParam("testProfileIds",
-                testProfileIds.stream()
-                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
-                    .collect(Collectors.joining(",")),
-                false);
-        }
-        if (testIds != null) {
-            requestOptions.addQueryParam("testIds",
-                testIds.stream()
-                    .map(paramItemValue -> Objects.toString(paramItemValue, ""))
-                    .collect(Collectors.joining(",")),
-                false);
-        }
-        return serviceClient.listTestProfiles(requestOptions)
-            .mapPage(bodyItemValue -> bodyItemValue.toObject(TestProfile.class));
-    }
-
-    /**
-     * List test profiles.
-     *
-     * Get all test profiles for the given filters.
-     *
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of TestProfile items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<TestProfile> listTestProfiles() {
-        // Generated convenience method for listTestProfiles
-        RequestOptions requestOptions = new RequestOptions();
-        return serviceClient.listTestProfiles(requestOptions)
-            .mapPage(bodyItemValue -> bodyItemValue.toObject(TestProfile.class));
-    }
-
-    /**
-     * Create or update operation template.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     kind: String(ScheduleTestsTrigger) (Required)
-     *     triggerId: String (Required)
-     *     displayName: String (Optional, Required on create)
-     *     description: String (Optional)
-     *     state: String(Active/Paused/Completed/Disabled) (Optional)
-     *     stateDetails (Optional): {
-     *         message: String (Optional)
-     *     }
-     *     createdDateTime: OffsetDateTime (Optional)
-     *     createdBy: String (Optional)
-     *     lastModifiedDateTime: OffsetDateTime (Optional)
-     *     lastModifiedBy: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     kind: String(ScheduleTestsTrigger) (Required)
-     *     triggerId: String (Required)
-     *     displayName: String (Optional, Required on create)
-     *     description: String (Optional)
-     *     state: String(Active/Paused/Completed/Disabled) (Optional)
-     *     stateDetails (Optional): {
-     *         message: String (Optional)
-     *     }
-     *     createdDateTime: OffsetDateTime (Optional)
-     *     createdBy: String (Optional)
-     *     lastModifiedDateTime: OffsetDateTime (Optional)
-     *     lastModifiedBy: String (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param triggerId The unique identifier of the trigger.
-     * @param body The resource instance.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return trigger model along with {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createOrUpdateTriggerWithResponse(String triggerId, BinaryData body,
-        RequestOptions requestOptions) {
-        return this.serviceClient.createOrUpdateTriggerWithResponse(triggerId, body, requestOptions);
-    }
-
-    /**
-     * Resource delete operation template.
-     *
-     * @param triggerId The unique identifier of the trigger.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteTriggerWithResponse(String triggerId, RequestOptions requestOptions) {
-        return this.serviceClient.deleteTriggerWithResponse(triggerId, requestOptions);
-    }
-
-    /**
-     * Resource read operation template.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     kind: String(ScheduleTestsTrigger) (Required)
-     *     triggerId: String (Required)
-     *     displayName: String (Optional, Required on create)
-     *     description: String (Optional)
-     *     state: String(Active/Paused/Completed/Disabled) (Optional)
-     *     stateDetails (Optional): {
-     *         message: String (Optional)
-     *     }
-     *     createdDateTime: OffsetDateTime (Optional)
-     *     createdBy: String (Optional)
-     *     lastModifiedDateTime: OffsetDateTime (Optional)
-     *     lastModifiedBy: String (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param triggerId The unique identifier of the trigger.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return trigger model along with {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getTriggerWithResponse(String triggerId, RequestOptions requestOptions) {
-        return this.serviceClient.getTriggerWithResponse(triggerId, requestOptions);
-    }
-
-    /**
-     * Resource list operation template.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>testIds</td><td>String</td><td>No</td><td>Search based on triggers associated with the provided test
-     * ids.</td></tr>
-     * <tr><td>states</td><td>String</td><td>No</td><td>Filter triggers based on a comma separated list of states.
-     * Allowed values: "Active", "Paused", "Completed", "Disabled".</td></tr>
-     * <tr><td>lastModifiedStartTime</td><td>OffsetDateTime</td><td>No</td><td>Start DateTime(RFC 3339 literal format)
-     * of the last updated time range to filter triggers.</td></tr>
-     * <tr><td>lastModifiedEndTime</td><td>OffsetDateTime</td><td>No</td><td>End DateTime(RFC 3339 literal format) of
-     * the last updated time range to filter triggers.</td></tr>
-     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>Number of results in response. Default page size is
-     * 50.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     kind: String(ScheduleTestsTrigger) (Required)
-     *     triggerId: String (Required)
-     *     displayName: String (Optional, Required on create)
-     *     description: String (Optional)
-     *     state: String(Active/Paused/Completed/Disabled) (Optional)
-     *     stateDetails (Optional): {
-     *         message: String (Optional)
-     *     }
-     *     createdDateTime: OffsetDateTime (Optional)
-     *     createdBy: String (Optional)
-     *     lastModifiedDateTime: OffsetDateTime (Optional)
-     *     lastModifiedBy: String (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of Trigger items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listTriggers(RequestOptions requestOptions) {
-        return this.serviceClient.listTriggers(requestOptions);
-    }
-
-    /**
-     * Create or update operation template.
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     scope: String(Tests) (Required)
-     *     notificationRuleId: String (Required)
-     *     displayName: String (Optional, Required on create)
-     *     actionGroupIds (Optional, Required on create): [
-     *         String (Optional, Required on create)
-     *     ]
-     *     createdDateTime: OffsetDateTime (Optional)
-     *     createdBy: String (Optional)
-     *     lastModifiedDateTime: OffsetDateTime (Optional)
-     *     lastModifiedBy: String (Optional)
-     * }
-     * }
-     * </pre>
-     * 
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     scope: String(Tests) (Required)
-     *     notificationRuleId: String (Required)
-     *     displayName: String (Optional, Required on create)
-     *     actionGroupIds (Optional, Required on create): [
-     *         String (Optional, Required on create)
-     *     ]
-     *     createdDateTime: OffsetDateTime (Optional)
-     *     createdBy: String (Optional)
-     *     lastModifiedDateTime: OffsetDateTime (Optional)
-     *     lastModifiedBy: String (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param notificationRuleId The unique identifier of the notification rule.
-     * @param body The resource instance.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return notification rule model along with {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createOrUpdateNotificationRuleWithResponse(String notificationRuleId, BinaryData body,
-        RequestOptions requestOptions) {
-        return this.serviceClient.createOrUpdateNotificationRuleWithResponse(notificationRuleId, body, requestOptions);
-    }
-
-    /**
-     * Resource delete operation template.
-     *
-     * @param notificationRuleId The unique identifier of the notification rule.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteNotificationRuleWithResponse(String notificationRuleId, RequestOptions requestOptions) {
-        return this.serviceClient.deleteNotificationRuleWithResponse(notificationRuleId, requestOptions);
-    }
-
-    /**
-     * Resource read operation template.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     scope: String(Tests) (Required)
-     *     notificationRuleId: String (Required)
-     *     displayName: String (Optional, Required on create)
-     *     actionGroupIds (Optional, Required on create): [
-     *         String (Optional, Required on create)
-     *     ]
-     *     createdDateTime: OffsetDateTime (Optional)
-     *     createdBy: String (Optional)
-     *     lastModifiedDateTime: OffsetDateTime (Optional)
-     *     lastModifiedBy: String (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param notificationRuleId The unique identifier of the notification rule.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return notification rule model along with {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getNotificationRuleWithResponse(String notificationRuleId,
-        RequestOptions requestOptions) {
-        return this.serviceClient.getNotificationRuleWithResponse(notificationRuleId, requestOptions);
-    }
-
-    /**
-     * Resource list operation template.
-     * <p><strong>Query Parameters</strong></p>
-     * <table border="1">
-     * <caption>Query Parameters</caption>
-     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>testIds</td><td>String</td><td>No</td><td>Search based on notification rules associated with the provided
-     * test ids.</td></tr>
-     * <tr><td>scopes</td><td>String</td><td>No</td><td>Search based on notification rules for the provided
-     * scopes.</td></tr>
-     * <tr><td>lastModifiedStartTime</td><td>OffsetDateTime</td><td>No</td><td>Start DateTime(RFC 3339 literal format)
-     * of the last updated time range to filter notification rules.</td></tr>
-     * <tr><td>lastModifiedEndTime</td><td>OffsetDateTime</td><td>No</td><td>End DateTime(RFC 3339 literal format) of
-     * the last updated time range to filter notification rules.</td></tr>
-     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>Number of results in response. Default page size is
-     * 50.</td></tr>
-     * </table>
-     * You can add these to a request with {@link RequestOptions#addQueryParam}
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     scope: String(Tests) (Required)
-     *     notificationRuleId: String (Required)
-     *     displayName: String (Optional, Required on create)
-     *     actionGroupIds (Optional, Required on create): [
-     *         String (Optional, Required on create)
-     *     ]
-     *     createdDateTime: OffsetDateTime (Optional)
-     *     createdBy: String (Optional)
-     *     lastModifiedDateTime: OffsetDateTime (Optional)
-     *     lastModifiedBy: String (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of NotificationRule items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listNotificationRules(RequestOptions requestOptions) {
-        return this.serviceClient.listNotificationRules(requestOptions);
-    }
-
-    /**
      * Clone a load test.
      *
      * Clone the given test with optional overrides applied to the clone test.
@@ -2049,7 +1323,16 @@ public final class LoadTestAdministrationClient {
      *     id: String (Required)
      *     status: String(NotStarted/Running/Succeeded/Failed/Canceled) (Required)
      *     error (Optional): {
-     *         error (Required): (recursive schema, see error above)
+     *         code: String (Required)
+     *         message: String (Required)
+     *         target: String (Optional)
+     *         details (Optional): [
+     *             (recursive schema, see above)
+     *         ]
+     *         innererror (Optional): {
+     *             code: String (Optional)
+     *             innererror (Optional): (recursive schema, see innererror above)
+     *         }
      *     }
      * }
      * }
@@ -2084,7 +1367,16 @@ public final class LoadTestAdministrationClient {
      *     id: String (Required)
      *     status: String(NotStarted/Running/Succeeded/Failed/Canceled) (Required)
      *     error (Optional): {
-     *         error (Required): (recursive schema, see error above)
+     *         code: String (Required)
+     *         message: String (Required)
+     *         target: String (Optional)
+     *         details (Optional): [
+     *             (recursive schema, see above)
+     *         ]
+     *         innererror (Optional): {
+     *             code: String (Optional)
+     *             innererror (Optional): (recursive schema, see innererror above)
+     *         }
      *     }
      * }
      * }
@@ -2107,287 +1399,6 @@ public final class LoadTestAdministrationClient {
     }
 
     /**
-     * Get the status of a long running operation.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     id: String (Required)
-     *     status: String(NotStarted/Running/Succeeded/Failed/Canceled) (Required)
-     *     kind: String(CloneTest/GenerateTestRunInsights/TestPlanRecommendations) (Required)
-     *     error (Optional): {
-     *         error (Required): (recursive schema, see error above)
-     *     }
-     * }
-     * }
-     * </pre>
-     *
-     * @param operationId The unique ID of the operation.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return the status of a long running operation along with {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getOperationStatusWithResponse(String operationId, RequestOptions requestOptions) {
-        return this.serviceClient.getOperationStatusWithResponse(operationId, requestOptions);
-    }
-
-    /**
-     * Create or update operation template.
-     *
-     * @param triggerId The unique identifier of the trigger.
-     * @param body The resource instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return trigger model.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Trigger createOrUpdateTrigger(String triggerId, Trigger body) {
-        // Generated convenience method for createOrUpdateTriggerWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        JsonMergePatchHelper.getTriggerAccessor().prepareModelForJsonMergePatch(body, true);
-        BinaryData bodyInBinaryData = BinaryData.fromObject(body);
-        // BinaryData.fromObject() will not fire serialization, use getLength() to fire serialization.
-        bodyInBinaryData.getLength();
-        JsonMergePatchHelper.getTriggerAccessor().prepareModelForJsonMergePatch(body, false);
-        return createOrUpdateTriggerWithResponse(triggerId, bodyInBinaryData, requestOptions).getValue()
-            .toObject(Trigger.class);
-    }
-
-    /**
-     * Resource delete operation template.
-     *
-     * @param triggerId The unique identifier of the trigger.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteTrigger(String triggerId) {
-        // Generated convenience method for deleteTriggerWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        deleteTriggerWithResponse(triggerId, requestOptions).getValue();
-    }
-
-    /**
-     * Resource read operation template.
-     *
-     * @param triggerId The unique identifier of the trigger.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return trigger model.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Trigger getTrigger(String triggerId) {
-        // Generated convenience method for getTriggerWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        return getTriggerWithResponse(triggerId, requestOptions).getValue().toObject(Trigger.class);
-    }
-
-    /**
-     * Resource list operation template.
-     *
-     * @param testIds Search based on triggers associated with the provided test ids.
-     * @param states Filter triggers based on a comma separated list of states.
-     * @param lastModifiedStartTime Start DateTime(RFC 3339 literal format) of the last updated time range to filter
-     * triggers.
-     * @param lastModifiedEndTime End DateTime(RFC 3339 literal format) of the last updated time range to filter
-     * triggers.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of Trigger items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<Trigger> listTriggers(String testIds, TriggerState states,
-        OffsetDateTime lastModifiedStartTime, OffsetDateTime lastModifiedEndTime) {
-        // Generated convenience method for listTriggers
-        RequestOptions requestOptions = new RequestOptions();
-        if (testIds != null) {
-            requestOptions.addQueryParam("testIds", testIds, false);
-        }
-        if (states != null) {
-            requestOptions.addQueryParam("states", states.toString(), false);
-        }
-        if (lastModifiedStartTime != null) {
-            requestOptions.addQueryParam("lastModifiedStartTime", String.valueOf(lastModifiedStartTime), false);
-        }
-        if (lastModifiedEndTime != null) {
-            requestOptions.addQueryParam("lastModifiedEndTime", String.valueOf(lastModifiedEndTime), false);
-        }
-        return serviceClient.listTriggers(requestOptions)
-            .mapPage(bodyItemValue -> bodyItemValue.toObject(Trigger.class));
-    }
-
-    /**
-     * Resource list operation template.
-     *
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of Trigger items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<Trigger> listTriggers() {
-        // Generated convenience method for listTriggers
-        RequestOptions requestOptions = new RequestOptions();
-        return serviceClient.listTriggers(requestOptions)
-            .mapPage(bodyItemValue -> bodyItemValue.toObject(Trigger.class));
-    }
-
-    /**
-     * Create or update operation template.
-     *
-     * @param notificationRuleId The unique identifier of the notification rule.
-     * @param body The resource instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return notification rule model.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public NotificationRule createOrUpdateNotificationRule(String notificationRuleId, NotificationRule body) {
-        // Generated convenience method for createOrUpdateNotificationRuleWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        JsonMergePatchHelper.getNotificationRuleAccessor().prepareModelForJsonMergePatch(body, true);
-        BinaryData bodyInBinaryData = BinaryData.fromObject(body);
-        // BinaryData.fromObject() will not fire serialization, use getLength() to fire serialization.
-        bodyInBinaryData.getLength();
-        JsonMergePatchHelper.getNotificationRuleAccessor().prepareModelForJsonMergePatch(body, false);
-        return createOrUpdateNotificationRuleWithResponse(notificationRuleId, bodyInBinaryData, requestOptions)
-            .getValue()
-            .toObject(NotificationRule.class);
-    }
-
-    /**
-     * Resource delete operation template.
-     *
-     * @param notificationRuleId The unique identifier of the notification rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteNotificationRule(String notificationRuleId) {
-        // Generated convenience method for deleteNotificationRuleWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        deleteNotificationRuleWithResponse(notificationRuleId, requestOptions).getValue();
-    }
-
-    /**
-     * Resource read operation template.
-     *
-     * @param notificationRuleId The unique identifier of the notification rule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return notification rule model.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public NotificationRule getNotificationRule(String notificationRuleId) {
-        // Generated convenience method for getNotificationRuleWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        return getNotificationRuleWithResponse(notificationRuleId, requestOptions).getValue()
-            .toObject(NotificationRule.class);
-    }
-
-    /**
-     * Resource list operation template.
-     *
-     * @param testIds Search based on notification rules associated with the provided test ids.
-     * @param scopes Search based on notification rules for the provided scopes.
-     * @param lastModifiedStartTime Start DateTime(RFC 3339 literal format) of the last updated time range to filter
-     * notification rules.
-     * @param lastModifiedEndTime End DateTime(RFC 3339 literal format) of the last updated time range to filter
-     * notification rules.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of NotificationRule items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<NotificationRule> listNotificationRules(String testIds, String scopes,
-        OffsetDateTime lastModifiedStartTime, OffsetDateTime lastModifiedEndTime) {
-        // Generated convenience method for listNotificationRules
-        RequestOptions requestOptions = new RequestOptions();
-        if (testIds != null) {
-            requestOptions.addQueryParam("testIds", testIds, false);
-        }
-        if (scopes != null) {
-            requestOptions.addQueryParam("scopes", scopes, false);
-        }
-        if (lastModifiedStartTime != null) {
-            requestOptions.addQueryParam("lastModifiedStartTime", String.valueOf(lastModifiedStartTime), false);
-        }
-        if (lastModifiedEndTime != null) {
-            requestOptions.addQueryParam("lastModifiedEndTime", String.valueOf(lastModifiedEndTime), false);
-        }
-        return serviceClient.listNotificationRules(requestOptions)
-            .mapPage(bodyItemValue -> bodyItemValue.toObject(NotificationRule.class));
-    }
-
-    /**
-     * Resource list operation template.
-     *
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of NotificationRule items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<NotificationRule> listNotificationRules() {
-        // Generated convenience method for listNotificationRules
-        RequestOptions requestOptions = new RequestOptions();
-        return serviceClient.listNotificationRules(requestOptions)
-            .mapPage(bodyItemValue -> bodyItemValue.toObject(NotificationRule.class));
-    }
-
-    /**
      * Clone a load test.
      *
      * Clone the given test with optional overrides applied to the clone test.
@@ -2407,7 +1418,7 @@ public final class LoadTestAdministrationClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, LoadTest> beginCloneTest(String testId, String newTestId, String displayName,
+    public SyncPoller<OperationStatus, Test> beginCloneTest(String testId, String newTestId, String displayName,
         String description) {
         // Generated convenience method for beginCloneTestWithModel
         RequestOptions requestOptions = new RequestOptions();
@@ -2435,7 +1446,7 @@ public final class LoadTestAdministrationClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, LoadTest> beginCloneTest(String testId, String newTestId) {
+    public SyncPoller<OperationStatus, Test> beginCloneTest(String testId, String newTestId) {
         // Generated convenience method for beginCloneTestWithModel
         RequestOptions requestOptions = new RequestOptions();
         CloneTestRequest cloneTestRequestObj = new CloneTestRequest(newTestId);
@@ -2460,29 +1471,76 @@ public final class LoadTestAdministrationClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, LoadTest> beginGenerateTestPlanRecommendations(String testId) {
+    public SyncPoller<OperationStatus, Test> beginGenerateTestPlanRecommendations(String testId) {
         // Generated convenience method for beginGenerateTestPlanRecommendationsWithModel
         RequestOptions requestOptions = new RequestOptions();
         return serviceClient.beginGenerateTestPlanRecommendationsWithModel(testId, requestOptions);
     }
 
     /**
-     * Get the status of a long running operation.
+     * Initializes an instance of LoadTestAdministrationClient class.
      *
-     * @param operationId The unique ID of the operation.
+     * @param serviceClient the service client implementation.
+     */
+    @Generated
+    LoadTestAdministrationClient(LoadTestAdministrationsImpl serviceClient) {
+        this.serviceClient = serviceClient;
+    }
+
+    /**
+     * Create a new test or update an existing test by providing the test Id.
+     *
+     * @param testId Unique test identifier for the load test, must contain only lower-case alphabetic, numeric,
+     * underscore or hyphen characters.
+     * @param body The resource instance.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the status of a long running operation.
+     * @return load test model.
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public OperationStatus getOperationStatus(String operationId) {
-        // Generated convenience method for getOperationStatusWithResponse
+    public Test createOrUpdateTest(String testId, Test body) {
+        // Generated convenience method for createOrUpdateTestWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getOperationStatusWithResponse(operationId, requestOptions).getValue().toObject(OperationStatus.class);
+        JsonMergePatchHelper.getTestAccessor().prepareModelForJsonMergePatch(body, true);
+        BinaryData bodyInBinaryData = BinaryData.fromObject(body);
+        // BinaryData.fromObject() will not fire serialization, use getLength() to fire serialization.
+        bodyInBinaryData.getLength();
+        JsonMergePatchHelper.getTestAccessor().prepareModelForJsonMergePatch(body, false);
+        return createOrUpdateTestWithResponse(testId, bodyInBinaryData, requestOptions).getValue().toObject(Test.class);
+    }
+
+    /**
+     * Upload input file for a given test Id. File size can't be more than 50 MB.
+     * Existing file with same name for the given test will be overwritten. File
+     * should be provided in the request body as application/octet-stream.
+     *
+     * @param testId Unique name for the load test, must contain only lower-case alphabetic,
+     * numeric, underscore or hyphen characters.
+     * @param fileName Unique name for test file with file extension like : App.jmx.
+     * @param body The file content as application/octet-stream.
+     * @param fileType File type.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return test file info.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public TestFileInfo uploadTestFile(String testId, String fileName, BinaryData body, FileType fileType) {
+        // Generated convenience method for uploadTestFileWithResponse
+        RequestOptions requestOptions = new RequestOptions();
+        if (fileType != null) {
+            requestOptions.addQueryParam("fileType", fileType.toString(), false);
+        }
+        return uploadTestFileWithResponse(testId, fileName, body, requestOptions).getValue()
+            .toObject(TestFileInfo.class);
     }
 }

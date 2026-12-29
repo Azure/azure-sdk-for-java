@@ -88,13 +88,6 @@ public interface SearchManagementClient {
     ServicesClient getServices();
 
     /**
-     * Gets the UsagesClient object to access its operations.
-     * 
-     * @return the UsagesClient object.
-     */
-    UsagesClient getUsages();
-
-    /**
      * Gets the AdminKeysClient object to access its operations.
      * 
      * @return the AdminKeysClient object.
@@ -114,6 +107,13 @@ public interface SearchManagementClient {
      * @return the PrivateLinkResourcesClient object.
      */
     PrivateLinkResourcesClient getPrivateLinkResources();
+
+    /**
+     * Gets the UsagesClient object to access its operations.
+     * 
+     * @return the UsagesClient object.
+     */
+    UsagesClient getUsages();
 
     /**
      * Gets the quota usage for a search SKU in the given subscription.

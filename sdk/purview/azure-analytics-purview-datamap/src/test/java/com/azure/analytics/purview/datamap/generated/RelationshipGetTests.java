@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class RelationshipGetTests extends DataMapClientTestBase {
+public final class RelationshipGetTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testRelationshipGetTests() {

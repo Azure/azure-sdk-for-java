@@ -58,25 +58,25 @@ public final class KubeEnvironmentsClientImpl implements InnerSupportsGet<KubeEn
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of KubeEnvironmentsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    KubeEnvironmentsClientImpl(WebSiteManagementClientImpl client) {
+    KubeEnvironmentsClientImpl(AppServiceManagementClientImpl client) {
         this.service
             = RestProxy.create(KubeEnvironmentsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientKubeEnvironments to be used by the proxy
+     * The interface defining all the services for AppServiceManagementClientKubeEnvironments to be used by the proxy
      * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientKubeEnvironments")
+    @ServiceInterface(name = "AppServiceManagementClientKubeEnvironments")
     public interface KubeEnvironmentsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/kubeEnvironments/{name}")

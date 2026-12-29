@@ -89,7 +89,7 @@ public interface ArmTemplate {
      * 
      * @return the contents value.
      */
-    Object contents();
+    Map<String, Object> contents();
 
     /**
      * Gets the createdDate property: The creation date of the armTemplate.

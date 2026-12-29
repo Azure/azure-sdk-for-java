@@ -64,7 +64,7 @@ public final class LabVirtualMachineCreationParameterProperties
     /*
      * The user name of the virtual machine.
      */
-    private String username;
+    private String userName;
 
     /*
      * The password of the virtual machine administrator.
@@ -294,22 +294,22 @@ public final class LabVirtualMachineCreationParameterProperties
     }
 
     /**
-     * Get the username property: The user name of the virtual machine.
+     * Get the userName property: The user name of the virtual machine.
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public String username() {
-        return this.username;
+    public String userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: The user name of the virtual machine.
+     * Set the userName property: The user name of the virtual machine.
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the LabVirtualMachineCreationParameterProperties object itself.
      */
-    public LabVirtualMachineCreationParameterProperties withUsername(String username) {
-        this.username = username;
+    public LabVirtualMachineCreationParameterProperties withUserName(String userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -656,7 +656,7 @@ public final class LabVirtualMachineCreationParameterProperties
             this.createdDate == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.createdDate));
         jsonWriter.writeStringField("customImageId", this.customImageId);
         jsonWriter.writeStringField("size", this.size);
-        jsonWriter.writeStringField("userName", this.username);
+        jsonWriter.writeStringField("userName", this.userName);
         jsonWriter.writeStringField("password", this.password);
         jsonWriter.writeStringField("sshKey", this.sshKey);
         jsonWriter.writeBooleanField("isAuthenticationWithSshKey", this.isAuthenticationWithSshKey);
@@ -709,7 +709,7 @@ public final class LabVirtualMachineCreationParameterProperties
                 } else if ("size".equals(fieldName)) {
                     deserializedLabVirtualMachineCreationParameterProperties.size = reader.getString();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedLabVirtualMachineCreationParameterProperties.username = reader.getString();
+                    deserializedLabVirtualMachineCreationParameterProperties.userName = reader.getString();
                 } else if ("password".equals(fieldName)) {
                     deserializedLabVirtualMachineCreationParameterProperties.password = reader.getString();
                 } else if ("sshKey".equals(fieldName)) {

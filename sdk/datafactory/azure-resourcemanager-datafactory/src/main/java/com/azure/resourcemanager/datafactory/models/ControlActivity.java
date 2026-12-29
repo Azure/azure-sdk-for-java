@@ -163,7 +163,7 @@ public class ControlActivity extends Activity {
                 } else if ("AppendVariable".equals(discriminatorValue)) {
                     return AppendVariableActivity.fromJson(readerToUse.reset());
                 } else if ("WebHook".equals(discriminatorValue)) {
-                    return WebhookActivity.fromJson(readerToUse.reset());
+                    return WebHookActivity.fromJson(readerToUse.reset());
                 } else {
                     return fromJsonKnownDiscriminator(readerToUse.reset());
                 }

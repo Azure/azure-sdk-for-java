@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class DiscoveryQueryTaxonomyTests extends DataMapClientTestBase {
+public final class DiscoveryQueryTaxonomyTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testDiscoveryQueryTaxonomyTests() {

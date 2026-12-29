@@ -24,10 +24,10 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.impactreporting.fluent.ImpactReportingMgmtClient;
+import com.azure.resourcemanager.impactreporting.fluent.ImpactReportingManagementClient;
 import com.azure.resourcemanager.impactreporting.implementation.ConnectorsImpl;
 import com.azure.resourcemanager.impactreporting.implementation.ImpactCategoriesImpl;
-import com.azure.resourcemanager.impactreporting.implementation.ImpactReportingMgmtClientBuilder;
+import com.azure.resourcemanager.impactreporting.implementation.ImpactReportingManagementClientBuilder;
 import com.azure.resourcemanager.impactreporting.implementation.InsightsImpl;
 import com.azure.resourcemanager.impactreporting.implementation.OperationsImpl;
 import com.azure.resourcemanager.impactreporting.implementation.WorkloadImpactsImpl;
@@ -58,12 +58,12 @@ public final class ImpactReportingManager {
 
     private Connectors connectors;
 
-    private final ImpactReportingMgmtClient clientObject;
+    private final ImpactReportingManagementClient clientObject;
 
     private ImpactReportingManager(HttpPipeline httpPipeline, AzureProfile profile, Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new ImpactReportingMgmtClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new ImpactReportingManagementClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .subscriptionId(profile.getSubscriptionId())
             .defaultPollInterval(defaultPollInterval)
@@ -334,12 +334,12 @@ public final class ImpactReportingManager {
     }
 
     /**
-     * Gets wrapped service client ImpactReportingMgmtClient providing direct access to the underlying auto-generated
-     * API implementation, based on Azure REST API.
+     * Gets wrapped service client ImpactReportingManagementClient providing direct access to the underlying
+     * auto-generated API implementation, based on Azure REST API.
      * 
-     * @return Wrapped service client ImpactReportingMgmtClient.
+     * @return Wrapped service client ImpactReportingManagementClient.
      */
-    public ImpactReportingMgmtClient serviceClient() {
+    public ImpactReportingManagementClient serviceClient() {
         return this.clientObject;
     }
 }

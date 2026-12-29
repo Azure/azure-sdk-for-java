@@ -22,7 +22,7 @@ public final class FirewallRulesCreateOrUpdateSamples {
         manager.serviceClient()
             .getFirewallRules()
             .createOrUpdateWithResponse("rg1", "cache1", "rule1",
-                new RedisFirewallRuleInner().withStartIp("192.168.1.1").withEndIp("192.168.1.4"),
+                new RedisFirewallRuleInner().withStartIP("192.168.1.1").withEndIP("192.168.1.4"),
                 com.azure.core.util.Context.NONE);
     }
 }

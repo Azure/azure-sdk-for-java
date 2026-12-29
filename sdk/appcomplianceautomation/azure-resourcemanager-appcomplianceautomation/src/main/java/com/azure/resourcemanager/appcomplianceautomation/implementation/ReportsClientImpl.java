@@ -184,20 +184,18 @@ public final class ReportsClientImpl implements ReportsClient {
         @Post("/providers/Microsoft.AppComplianceAutomation/reports/{reportName}/checkNameAvailability")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<CheckNameAvailabilityResponseInner>> nestedResourceCheckNameAvailability(
-            @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
-            @PathParam("reportName") String reportName, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") CheckNameAvailabilityRequest body,
-            Context context);
+        Mono<Response<CheckNameAvailabilityResponseInner>> checkNameAvailability(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("reportName") String reportName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") CheckNameAvailabilityRequest body, Context context);
 
         @Post("/providers/Microsoft.AppComplianceAutomation/reports/{reportName}/checkNameAvailability")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<CheckNameAvailabilityResponseInner> nestedResourceCheckNameAvailabilitySync(
-            @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
-            @PathParam("reportName") String reportName, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") CheckNameAvailabilityRequest body,
-            Context context);
+        Response<CheckNameAvailabilityResponseInner> checkNameAvailabilitySync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("reportName") String reportName,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") CheckNameAvailabilityRequest body, Context context);
 
         @Headers({ "Content-Type: application/json" })
         @Post("/providers/Microsoft.AppComplianceAutomation/reports/{reportName}/fix")
@@ -877,11 +875,10 @@ public final class ReportsClientImpl implements ReportsClient {
      * @return the check availability result along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<CheckNameAvailabilityResponseInner>>
-        nestedResourceCheckNameAvailabilityWithResponseAsync(String reportName, CheckNameAvailabilityRequest body) {
-        return withContext(
-            context -> service.nestedResourceCheckNameAvailability(this.client.getEndpoint(),
-                this.client.getApiVersion(), reportName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+    private Mono<Response<CheckNameAvailabilityResponseInner>> checkNameAvailabilityWithResponseAsync(String reportName,
+        CheckNameAvailabilityRequest body) {
+        return withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
+            this.client.getApiVersion(), reportName, APPLICATION_JSON, APPLICATION_JSON, body, context),
             () -> this.client.getContext());
     }
 
@@ -896,25 +893,25 @@ public final class ReportsClientImpl implements ReportsClient {
      * @return the check availability result on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<CheckNameAvailabilityResponseInner> nestedResourceCheckNameAvailabilityAsync(String reportName,
+    private Mono<CheckNameAvailabilityResponseInner> checkNameAvailabilityAsync(String reportName,
         CheckNameAvailabilityRequest body) {
-        return nestedResourceCheckNameAvailabilityWithResponseAsync(reportName, body)
+        return checkNameAvailabilityWithResponseAsync(reportName, body)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<CheckNameAvailabilityResponseInner> nestedResourceCheckNameAvailabilityWithResponse(
-        String reportName, CheckNameAvailabilityRequest body, Context context) {
-        return service.nestedResourceCheckNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(),
-            reportName, APPLICATION_JSON, APPLICATION_JSON, body, context);
+    public Response<CheckNameAvailabilityResponseInner> checkNameAvailabilityWithResponse(String reportName,
+        CheckNameAvailabilityRequest body, Context context) {
+        return service.checkNameAvailabilitySync(this.client.getEndpoint(), this.client.getApiVersion(), reportName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public CheckNameAvailabilityResponseInner nestedResourceCheckNameAvailability(String reportName,
+    public CheckNameAvailabilityResponseInner checkNameAvailability(String reportName,
         CheckNameAvailabilityRequest body) {
-        return nestedResourceCheckNameAvailabilityWithResponse(reportName, body, Context.NONE).getValue();
+        return checkNameAvailabilityWithResponse(reportName, body, Context.NONE).getValue();
     }
 
     /**

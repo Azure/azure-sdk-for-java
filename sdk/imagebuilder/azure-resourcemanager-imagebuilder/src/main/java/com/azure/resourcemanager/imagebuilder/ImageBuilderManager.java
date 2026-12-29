@@ -24,8 +24,8 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.imagebuilder.fluent.ImageBuilderClient;
-import com.azure.resourcemanager.imagebuilder.implementation.ImageBuilderClientBuilder;
+import com.azure.resourcemanager.imagebuilder.fluent.ImageBuilderManagementClient;
+import com.azure.resourcemanager.imagebuilder.implementation.ImageBuilderManagementClientBuilder;
 import com.azure.resourcemanager.imagebuilder.implementation.OperationsImpl;
 import com.azure.resourcemanager.imagebuilder.implementation.TriggersImpl;
 import com.azure.resourcemanager.imagebuilder.implementation.VirtualMachineImageTemplatesImpl;
@@ -51,12 +51,12 @@ public final class ImageBuilderManager {
 
     private VirtualMachineImageTemplates virtualMachineImageTemplates;
 
-    private final ImageBuilderClient clientObject;
+    private final ImageBuilderManagementClient clientObject;
 
     private ImageBuilderManager(HttpPipeline httpPipeline, AzureProfile profile, Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new ImageBuilderClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new ImageBuilderManagementClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .subscriptionId(profile.getSubscriptionId())
             .defaultPollInterval(defaultPollInterval)
@@ -304,12 +304,12 @@ public final class ImageBuilderManager {
     }
 
     /**
-     * Gets wrapped service client ImageBuilderClient providing direct access to the underlying auto-generated API
-     * implementation, based on Azure REST API.
+     * Gets wrapped service client ImageBuilderManagementClient providing direct access to the underlying auto-generated
+     * API implementation, based on Azure REST API.
      * 
-     * @return Wrapped service client ImageBuilderClient.
+     * @return Wrapped service client ImageBuilderManagementClient.
      */
-    public ImageBuilderClient serviceClient() {
+    public ImageBuilderManagementClient serviceClient() {
         return this.clientObject;
     }
 }

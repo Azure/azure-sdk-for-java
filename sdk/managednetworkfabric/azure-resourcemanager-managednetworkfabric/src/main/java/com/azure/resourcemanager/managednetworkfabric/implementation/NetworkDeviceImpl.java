@@ -80,8 +80,8 @@ public final class NetworkDeviceImpl implements NetworkDevice, NetworkDevice.Def
         return this.innerModel().annotation();
     }
 
-    public String hostname() {
-        return this.innerModel().hostname();
+    public String hostName() {
+        return this.innerModel().hostName();
     }
 
     public String serialNumber() {
@@ -360,12 +360,12 @@ public final class NetworkDeviceImpl implements NetworkDevice, NetworkDevice.Def
         }
     }
 
-    public NetworkDeviceImpl withHostname(String hostname) {
+    public NetworkDeviceImpl withHostName(String hostName) {
         if (isInCreateMode()) {
-            this.innerModel().withHostname(hostname);
+            this.innerModel().withHostName(hostName);
             return this;
         } else {
-            this.updateBody.withHostname(hostname);
+            this.updateBody.withHostName(hostName);
             return this;
         }
     }

@@ -19,12 +19,6 @@ import java.io.IOException;
 public final class DevBoxActionDelayResult implements JsonSerializable<DevBoxActionDelayResult> {
 
     /*
-     * The name of the action.
-     */
-    @Generated
-    private final String actionName;
-
-    /*
      * The delayed action.
      */
     @Generated
@@ -35,28 +29,6 @@ public final class DevBoxActionDelayResult implements JsonSerializable<DevBoxAct
      */
     @Generated
     private ResponseError error;
-
-    /**
-     * Creates an instance of DevBoxActionDelayResult class.
-     *
-     * @param actionName the actionName value to set.
-     * @param delayStatus the delayStatus value to set.
-     */
-    @Generated
-    private DevBoxActionDelayResult(String actionName, DevBoxActionDelayStatus delayStatus) {
-        this.actionName = actionName;
-        this.delayStatus = delayStatus;
-    }
-
-    /**
-     * Get the actionName property: The name of the action.
-     *
-     * @return the actionName value.
-     */
-    @Generated
-    public String getActionName() {
-        return this.actionName;
-    }
 
     /**
      * Get the action property: The delayed action.
@@ -78,22 +50,6 @@ public final class DevBoxActionDelayResult implements JsonSerializable<DevBoxAct
         return this.error;
     }
 
-    /*
-     * The result of the delay operation on this action.
-     */
-    @Generated
-    private final DevBoxActionDelayStatus delayStatus;
-
-    /**
-     * Get the delayStatus property: The result of the delay operation on this action.
-     *
-     * @return the delayStatus value.
-     */
-    @Generated
-    public DevBoxActionDelayStatus getDelayStatus() {
-        return this.delayStatus;
-    }
-
     /**
      * {@inheritDoc}
      */
@@ -101,8 +57,8 @@ public final class DevBoxActionDelayResult implements JsonSerializable<DevBoxAct
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeStringField("name", this.actionName);
-        jsonWriter.writeStringField("result", this.delayStatus == null ? null : this.delayStatus.toString());
+        jsonWriter.writeStringField("name", this.name);
+        jsonWriter.writeStringField("result", this.result == null ? null : this.result.toString());
         jsonWriter.writeJsonField("action", this.action);
         jsonWriter.writeJsonField("error", this.error);
         return jsonWriter.writeEndObject();
@@ -120,17 +76,17 @@ public final class DevBoxActionDelayResult implements JsonSerializable<DevBoxAct
     @Generated
     public static DevBoxActionDelayResult fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            String actionName = null;
-            DevBoxActionDelayStatus delayStatus = null;
+            String name = null;
+            DevBoxActionDelayResultStatus result = null;
             DevBoxAction action = null;
             ResponseError error = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
                 if ("name".equals(fieldName)) {
-                    actionName = reader.getString();
+                    name = reader.getString();
                 } else if ("result".equals(fieldName)) {
-                    delayStatus = DevBoxActionDelayStatus.fromString(reader.getString());
+                    result = DevBoxActionDelayResultStatus.fromString(reader.getString());
                 } else if ("action".equals(fieldName)) {
                     action = DevBoxAction.fromJson(reader);
                 } else if ("error".equals(fieldName)) {
@@ -139,11 +95,54 @@ public final class DevBoxActionDelayResult implements JsonSerializable<DevBoxAct
                     reader.skipChildren();
                 }
             }
-            DevBoxActionDelayResult deserializedDevBoxActionDelayResult
-                = new DevBoxActionDelayResult(actionName, delayStatus);
+            DevBoxActionDelayResult deserializedDevBoxActionDelayResult = new DevBoxActionDelayResult(name, result);
             deserializedDevBoxActionDelayResult.action = action;
             deserializedDevBoxActionDelayResult.error = error;
             return deserializedDevBoxActionDelayResult;
         });
+    }
+
+    /*
+     * The name of the action.
+     */
+    @Generated
+    private final String name;
+
+    /*
+     * The result of the delay operation on this action.
+     */
+    @Generated
+    private final DevBoxActionDelayResultStatus result;
+
+    /**
+     * Creates an instance of DevBoxActionDelayResult class.
+     *
+     * @param name the name value to set.
+     * @param result the result value to set.
+     */
+    @Generated
+    private DevBoxActionDelayResult(String name, DevBoxActionDelayResultStatus result) {
+        this.name = name;
+        this.result = result;
+    }
+
+    /**
+     * Get the name property: The name of the action.
+     *
+     * @return the name value.
+     */
+    @Generated
+    public String getName() {
+        return this.name;
+    }
+
+    /**
+     * Get the result property: The result of the delay operation on this action.
+     *
+     * @return the result value.
+     */
+    @Generated
+    public DevBoxActionDelayResultStatus getResult() {
+        return this.result;
     }
 }

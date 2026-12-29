@@ -35,7 +35,7 @@ public final class SapHanaLinkedServiceProperties implements JsonSerializable<Sa
     /*
      * Username to access the SAP HANA server. Type: string (or Expression with resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * Password to access the SAP HANA server.
@@ -117,24 +117,24 @@ public final class SapHanaLinkedServiceProperties implements JsonSerializable<Sa
     }
 
     /**
-     * Get the username property: Username to access the SAP HANA server. Type: string (or Expression with resultType
+     * Get the userName property: Username to access the SAP HANA server. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: Username to access the SAP HANA server. Type: string (or Expression with resultType
+     * Set the userName property: Username to access the SAP HANA server. Type: string (or Expression with resultType
      * string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the SapHanaLinkedServiceProperties object itself.
      */
-    public SapHanaLinkedServiceProperties withUsername(Object username) {
-        this.username = username;
+    public SapHanaLinkedServiceProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -194,8 +194,8 @@ public final class SapHanaLinkedServiceProperties implements JsonSerializable<Sa
         }
         jsonWriter.writeStringField("authenticationType",
             this.authenticationType == null ? null : this.authenticationType.toString());
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeStringField("encryptedCredential", this.encryptedCredential);
@@ -221,7 +221,7 @@ public final class SapHanaLinkedServiceProperties implements JsonSerializable<Sa
                     deserializedSapHanaLinkedServiceProperties.authenticationType
                         = SapHanaAuthenticationType.fromString(reader.getString());
                 } else if ("userName".equals(fieldName)) {
-                    deserializedSapHanaLinkedServiceProperties.username = reader.readUntyped();
+                    deserializedSapHanaLinkedServiceProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedSapHanaLinkedServiceProperties.password = SecretBase.fromJson(reader);
                 } else if ("encryptedCredential".equals(fieldName)) {

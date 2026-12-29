@@ -43,25 +43,25 @@ public final class OperationsClientImpl implements OperationsClient {
     /**
      * The service client containing this operation class.
      */
-    private final ProgrammableConnectivityMgmtClientImpl client;
+    private final ProgrammableConnectivityManagementClientImpl client;
 
     /**
      * Initializes an instance of OperationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    OperationsClientImpl(ProgrammableConnectivityMgmtClientImpl client) {
+    OperationsClientImpl(ProgrammableConnectivityManagementClientImpl client) {
         this.service
             = RestProxy.create(OperationsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ProgrammableConnectivityMgmtClientOperations to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for ProgrammableConnectivityManagementClientOperations to be used by the
+     * proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ProgrammableConnectivityMgmtClientOperations")
+    @ServiceInterface(name = "ProgrammableConnectivityManagementClientOperations")
     public interface OperationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/providers/Microsoft.ProgrammableConnectivity/operations")

@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityAddClassificationsByUniqueAttributeTests extends DataMapClientTestBase {
+public final class EntityAddClassificationsByUniqueAttributeTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityAddClassificationsByUniqueAttributeTests() {

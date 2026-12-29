@@ -43,25 +43,25 @@ public final class OperationsClientImpl implements OperationsClient {
     /**
      * The service client containing this operation class.
      */
-    private final DellStorageMgmtClientImpl client;
+    private final DellStorageManagementClientImpl client;
 
     /**
      * Initializes an instance of OperationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    OperationsClientImpl(DellStorageMgmtClientImpl client) {
+    OperationsClientImpl(DellStorageManagementClientImpl client) {
         this.service
             = RestProxy.create(OperationsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for DellStorageMgmtClientOperations to be used by the proxy service to
-     * perform REST calls.
+     * The interface defining all the services for DellStorageManagementClientOperations to be used by the proxy service
+     * to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DellStorageMgmtClientOperations")
+    @ServiceInterface(name = "DellStorageManagementClientOperations")
     public interface OperationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/providers/Dell.Storage/operations")

@@ -35,26 +35,20 @@ public class LanguageScript implements JsonSerializable<LanguageScript> {
     @Generated
     private final String nativeName;
 
-    /*
-     * Directionality, which is rtl for right-to-left languages or ltr for left-to-right languages.
-     */
-    @Generated
-    private final LanguageDirectionality directionality;
-
     /**
      * Creates an instance of LanguageScript class.
      *
      * @param code the code value to set.
      * @param name the name value to set.
      * @param nativeName the nativeName value to set.
-     * @param directionality the directionality value to set.
+     * @param dir the dir value to set.
      */
     @Generated
-    protected LanguageScript(String code, String name, String nativeName, LanguageDirectionality directionality) {
+    protected LanguageScript(String code, String name, String nativeName, LanguageDirectionality dir) {
         this.code = code;
         this.name = name;
         this.nativeName = nativeName;
-        this.directionality = directionality;
+        this.dir = dir;
     }
 
     /**
@@ -88,17 +82,6 @@ public class LanguageScript implements JsonSerializable<LanguageScript> {
     }
 
     /**
-     * Get the directionality property: Directionality, which is rtl for right-to-left languages or ltr for
-     * left-to-right languages.
-     *
-     * @return the directionality value.
-     */
-    @Generated
-    public LanguageDirectionality getDirectionality() {
-        return this.directionality;
-    }
-
-    /**
      * {@inheritDoc}
      */
     @Generated
@@ -108,7 +91,7 @@ public class LanguageScript implements JsonSerializable<LanguageScript> {
         jsonWriter.writeStringField("code", this.code);
         jsonWriter.writeStringField("name", this.name);
         jsonWriter.writeStringField("nativeName", this.nativeName);
-        jsonWriter.writeStringField("dir", this.directionality == null ? null : this.directionality.toString());
+        jsonWriter.writeStringField("dir", this.dir == null ? null : this.dir.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -127,7 +110,7 @@ public class LanguageScript implements JsonSerializable<LanguageScript> {
             String code = null;
             String name = null;
             String nativeName = null;
-            LanguageDirectionality directionality = null;
+            LanguageDirectionality dir = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
@@ -138,12 +121,29 @@ public class LanguageScript implements JsonSerializable<LanguageScript> {
                 } else if ("nativeName".equals(fieldName)) {
                     nativeName = reader.getString();
                 } else if ("dir".equals(fieldName)) {
-                    directionality = LanguageDirectionality.fromString(reader.getString());
+                    dir = LanguageDirectionality.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
             }
-            return new LanguageScript(code, name, nativeName, directionality);
+            return new LanguageScript(code, name, nativeName, dir);
         });
+    }
+
+    /*
+     * Directionality, which is rtl for right-to-left languages or ltr for left-to-right languages.
+     */
+    @Generated
+    private final LanguageDirectionality dir;
+
+    /**
+     * Get the dir property: Directionality, which is rtl for right-to-left languages or ltr for left-to-right
+     * languages.
+     *
+     * @return the dir value.
+     */
+    @Generated
+    public LanguageDirectionality getDir() {
+        return this.dir;
     }
 }

@@ -49,25 +49,25 @@ public final class SiteCertificatesClientImpl implements SiteCertificatesClient 
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of SiteCertificatesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    SiteCertificatesClientImpl(WebSiteManagementClientImpl client) {
+    SiteCertificatesClientImpl(AppServiceManagementClientImpl client) {
         this.service
             = RestProxy.create(SiteCertificatesService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientSiteCertificates to be used by the proxy
+     * The interface defining all the services for AppServiceManagementClientSiteCertificates to be used by the proxy
      * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientSiteCertificates")
+    @ServiceInterface(name = "AppServiceManagementClientSiteCertificates")
     public interface SiteCertificatesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/certificates/{certificateName}")

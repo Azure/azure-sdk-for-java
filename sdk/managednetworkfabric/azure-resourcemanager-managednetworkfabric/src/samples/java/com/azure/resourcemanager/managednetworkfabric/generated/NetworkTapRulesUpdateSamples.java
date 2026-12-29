@@ -9,8 +9,8 @@ import com.azure.resourcemanager.managednetworkfabric.models.CommonDynamicMatchC
 import com.azure.resourcemanager.managednetworkfabric.models.ConfigurationType;
 import com.azure.resourcemanager.managednetworkfabric.models.EncapsulationType;
 import com.azure.resourcemanager.managednetworkfabric.models.GlobalNetworkTapRuleActionPatchProperties;
+import com.azure.resourcemanager.managednetworkfabric.models.IPAddressType;
 import com.azure.resourcemanager.managednetworkfabric.models.IdentitySelectorPatch;
-import com.azure.resourcemanager.managednetworkfabric.models.IpAddressType;
 import com.azure.resourcemanager.managednetworkfabric.models.IpGroupPatchProperties;
 import com.azure.resourcemanager.managednetworkfabric.models.IpMatchConditionPatch;
 import com.azure.resourcemanager.managednetworkfabric.models.Layer4Protocol;
@@ -62,7 +62,7 @@ public final class NetworkTapRulesUpdateSamples {
                 Arrays
                     .asList(new NetworkTapRuleMatchConfigurationPatch().withMatchConfigurationName("config1")
                         .withSequenceNumber(10L)
-                        .withIpAddressType(IpAddressType.IPV4)
+                        .withIpAddressType(IPAddressType.IPV4)
                         .withMatchConditions(Arrays.asList(new NetworkTapRuleMatchConditionPatch()
                             .withProtocolTypes(Arrays.asList("TCP"))
                             .withVlanMatchCondition(new VlanMatchConditionPatch().withVlans(Arrays.asList("20-30"))
@@ -86,7 +86,7 @@ public final class NetworkTapRulesUpdateSamples {
                             .withMatchConfigurationName("match1")))))
             .withDynamicMatchConfigurationsForUpdate(Arrays.asList(new CommonDynamicMatchConfigurationPatch()
                 .withIpGroups(Arrays.asList(new IpGroupPatchProperties().withName("example-ipGroup")
-                    .withIpAddressType(IpAddressType.IPV4)
+                    .withIpAddressType(IPAddressType.IPV4)
                     .withIpPrefixes(Arrays.asList("10.20.3.1/20"))))
                 .withVlanGroups(Arrays.asList(
                     new VlanGroupPatchProperties().withName("example-vlanGroup").withVlans(Arrays.asList("20-30"))))

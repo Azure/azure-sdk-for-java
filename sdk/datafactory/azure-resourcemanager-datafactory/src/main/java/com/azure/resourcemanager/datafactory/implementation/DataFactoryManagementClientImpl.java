@@ -47,8 +47,7 @@ import com.azure.resourcemanager.datafactory.fluent.ManagedVirtualNetworksClient
 import com.azure.resourcemanager.datafactory.fluent.OperationsClient;
 import com.azure.resourcemanager.datafactory.fluent.PipelineRunsClient;
 import com.azure.resourcemanager.datafactory.fluent.PipelinesClient;
-import com.azure.resourcemanager.datafactory.fluent.PrivateEndPointConnectionsClient;
-import com.azure.resourcemanager.datafactory.fluent.PrivateEndpointConnectionOperationsClient;
+import com.azure.resourcemanager.datafactory.fluent.PrivateEndpointConnectionResourcesClient;
 import com.azure.resourcemanager.datafactory.fluent.PrivateLinkResourcesClient;
 import com.azure.resourcemanager.datafactory.fluent.TriggerRunsClient;
 import com.azure.resourcemanager.datafactory.fluent.TriggersClient;
@@ -176,6 +175,20 @@ public final class DataFactoryManagementClientImpl implements DataFactoryManagem
      */
     public FactoriesClient getFactories() {
         return this.factories;
+    }
+
+    /**
+     * The PrivateEndpointConnectionResourcesClient object to access its operations.
+     */
+    private final PrivateEndpointConnectionResourcesClient privateEndpointConnectionResources;
+
+    /**
+     * Gets the PrivateEndpointConnectionResourcesClient object to access its operations.
+     * 
+     * @return the PrivateEndpointConnectionResourcesClient object.
+     */
+    public PrivateEndpointConnectionResourcesClient getPrivateEndpointConnectionResources() {
+        return this.privateEndpointConnectionResources;
     }
 
     /**
@@ -431,34 +444,6 @@ public final class DataFactoryManagementClientImpl implements DataFactoryManagem
     }
 
     /**
-     * The PrivateEndpointConnectionOperationsClient object to access its operations.
-     */
-    private final PrivateEndpointConnectionOperationsClient privateEndpointConnectionOperations;
-
-    /**
-     * Gets the PrivateEndpointConnectionOperationsClient object to access its operations.
-     * 
-     * @return the PrivateEndpointConnectionOperationsClient object.
-     */
-    public PrivateEndpointConnectionOperationsClient getPrivateEndpointConnectionOperations() {
-        return this.privateEndpointConnectionOperations;
-    }
-
-    /**
-     * The PrivateEndPointConnectionsClient object to access its operations.
-     */
-    private final PrivateEndPointConnectionsClient privateEndPointConnections;
-
-    /**
-     * Gets the PrivateEndPointConnectionsClient object to access its operations.
-     * 
-     * @return the PrivateEndPointConnectionsClient object.
-     */
-    public PrivateEndPointConnectionsClient getPrivateEndPointConnections() {
-        return this.privateEndPointConnections;
-    }
-
-    /**
      * The GlobalParametersClient object to access its operations.
      */
     private final GlobalParametersClient globalParameters;
@@ -506,6 +491,7 @@ public final class DataFactoryManagementClientImpl implements DataFactoryManagem
         this.apiVersion = "2018-06-01";
         this.operations = new OperationsClientImpl(this);
         this.factories = new FactoriesClientImpl(this);
+        this.privateEndpointConnectionResources = new PrivateEndpointConnectionResourcesClientImpl(this);
         this.exposureControls = new ExposureControlsClientImpl(this);
         this.pipelineRuns = new PipelineRunsClientImpl(this);
         this.activityRuns = new ActivityRunsClientImpl(this);
@@ -524,8 +510,6 @@ public final class DataFactoryManagementClientImpl implements DataFactoryManagem
         this.managedVirtualNetworks = new ManagedVirtualNetworksClientImpl(this);
         this.managedPrivateEndpoints = new ManagedPrivateEndpointsClientImpl(this);
         this.credentialOperations = new CredentialOperationsClientImpl(this);
-        this.privateEndpointConnectionOperations = new PrivateEndpointConnectionOperationsClientImpl(this);
-        this.privateEndPointConnections = new PrivateEndPointConnectionsClientImpl(this);
         this.globalParameters = new GlobalParametersClientImpl(this);
         this.changeDataCaptures = new ChangeDataCapturesClientImpl(this);
     }

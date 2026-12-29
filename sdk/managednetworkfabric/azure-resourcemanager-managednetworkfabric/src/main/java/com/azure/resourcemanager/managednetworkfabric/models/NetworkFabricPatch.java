@@ -188,25 +188,25 @@ public final class NetworkFabricPatch extends TagsUpdate {
     }
 
     /**
-     * Get the fabricAsn property: ASN of CE devices for CE/PE connectivity.
+     * Get the fabricASN property: ASN of CE devices for CE/PE connectivity.
      * 
-     * @return the fabricAsn value.
+     * @return the fabricASN value.
      */
-    public Long fabricAsn() {
-        return this.innerProperties() == null ? null : this.innerProperties().fabricAsn();
+    public Long fabricASN() {
+        return this.innerProperties() == null ? null : this.innerProperties().fabricASN();
     }
 
     /**
-     * Set the fabricAsn property: ASN of CE devices for CE/PE connectivity.
+     * Set the fabricASN property: ASN of CE devices for CE/PE connectivity.
      * 
-     * @param fabricAsn the fabricAsn value to set.
+     * @param fabricASN the fabricASN value to set.
      * @return the NetworkFabricPatch object itself.
      */
-    public NetworkFabricPatch withFabricAsn(Long fabricAsn) {
+    public NetworkFabricPatch withFabricASN(Long fabricASN) {
         if (this.innerProperties() == null) {
             this.innerProperties = new NetworkFabricPatchProperties();
         }
-        this.innerProperties().withFabricAsn(fabricAsn);
+        this.innerProperties().withFabricASN(fabricASN);
         return this;
     }
 

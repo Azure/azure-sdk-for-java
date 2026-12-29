@@ -50,7 +50,7 @@ public final class SapOpenHubLinkedServiceTypeProperties
      * Username to access the SAP BW server where the open hub destination is located. Type: string (or Expression with
      * resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * Password to access the SAP BW server where the open hub destination is located.
@@ -197,24 +197,24 @@ public final class SapOpenHubLinkedServiceTypeProperties
     }
 
     /**
-     * Get the username property: Username to access the SAP BW server where the open hub destination is located. Type:
+     * Get the userName property: Username to access the SAP BW server where the open hub destination is located. Type:
      * string (or Expression with resultType string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: Username to access the SAP BW server where the open hub destination is located. Type:
+     * Set the userName property: Username to access the SAP BW server where the open hub destination is located. Type:
      * string (or Expression with resultType string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the SapOpenHubLinkedServiceTypeProperties object itself.
      */
-    public SapOpenHubLinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public SapOpenHubLinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -347,8 +347,8 @@ public final class SapOpenHubLinkedServiceTypeProperties
         if (this.systemId != null) {
             jsonWriter.writeUntypedField("systemId", this.systemId);
         }
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         if (this.messageServer != null) {
@@ -387,7 +387,7 @@ public final class SapOpenHubLinkedServiceTypeProperties
                 } else if ("systemId".equals(fieldName)) {
                     deserializedSapOpenHubLinkedServiceTypeProperties.systemId = reader.readUntyped();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedSapOpenHubLinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedSapOpenHubLinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedSapOpenHubLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("messageServer".equals(fieldName)) {

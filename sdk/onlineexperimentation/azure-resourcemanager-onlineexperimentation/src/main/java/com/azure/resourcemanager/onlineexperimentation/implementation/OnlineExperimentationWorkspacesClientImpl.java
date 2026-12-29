@@ -54,25 +54,25 @@ public final class OnlineExperimentationWorkspacesClientImpl implements OnlineEx
     /**
      * The service client containing this operation class.
      */
-    private final OnlineExperimentationMgmtClientImpl client;
+    private final OnlineExperimentationManagementClientImpl client;
 
     /**
      * Initializes an instance of OnlineExperimentationWorkspacesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    OnlineExperimentationWorkspacesClientImpl(OnlineExperimentationMgmtClientImpl client) {
+    OnlineExperimentationWorkspacesClientImpl(OnlineExperimentationManagementClientImpl client) {
         this.service = RestProxy.create(OnlineExperimentationWorkspacesService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for OnlineExperimentationMgmtClientOnlineExperimentationWorkspaces to be
-     * used by the proxy service to perform REST calls.
+     * The interface defining all the services for OnlineExperimentationManagementClientOnlineExperimentationWorkspaces
+     * to be used by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "OnlineExperimentationMgmtClientOnlineExperimentationWorkspaces")
+    @ServiceInterface(name = "OnlineExperimentationManagementClientOnlineExperimentationWorkspaces")
     public interface OnlineExperimentationWorkspacesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.OnlineExperimentation/workspaces/{workspaceName}")

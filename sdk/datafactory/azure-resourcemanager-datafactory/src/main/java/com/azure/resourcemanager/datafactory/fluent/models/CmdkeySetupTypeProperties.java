@@ -25,7 +25,7 @@ public final class CmdkeySetupTypeProperties implements JsonSerializable<CmdkeyS
     /*
      * The user name of data source access. Type: string.
      */
-    private Object username;
+    private Object userName;
 
     /*
      * The password of data source access.
@@ -59,22 +59,22 @@ public final class CmdkeySetupTypeProperties implements JsonSerializable<CmdkeyS
     }
 
     /**
-     * Get the username property: The user name of data source access. Type: string.
+     * Get the userName property: The user name of data source access. Type: string.
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: The user name of data source access. Type: string.
+     * Set the userName property: The user name of data source access. Type: string.
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the CmdkeySetupTypeProperties object itself.
      */
-    public CmdkeySetupTypeProperties withUsername(Object username) {
-        this.username = username;
+    public CmdkeySetupTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -105,7 +105,7 @@ public final class CmdkeySetupTypeProperties implements JsonSerializable<CmdkeyS
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeUntypedField("targetName", this.targetName);
-        jsonWriter.writeUntypedField("userName", this.username);
+        jsonWriter.writeUntypedField("userName", this.userName);
         jsonWriter.writeJsonField("password", this.password);
         return jsonWriter.writeEndObject();
     }
@@ -129,7 +129,7 @@ public final class CmdkeySetupTypeProperties implements JsonSerializable<CmdkeyS
                 if ("targetName".equals(fieldName)) {
                     deserializedCmdkeySetupTypeProperties.targetName = reader.readUntyped();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedCmdkeySetupTypeProperties.username = reader.readUntyped();
+                    deserializedCmdkeySetupTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedCmdkeySetupTypeProperties.password = SecretBase.fromJson(reader);
                 } else {

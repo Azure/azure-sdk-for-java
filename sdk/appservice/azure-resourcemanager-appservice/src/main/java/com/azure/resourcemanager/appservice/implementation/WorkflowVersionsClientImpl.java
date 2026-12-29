@@ -44,25 +44,25 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of WorkflowVersionsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    WorkflowVersionsClientImpl(WebSiteManagementClientImpl client) {
+    WorkflowVersionsClientImpl(AppServiceManagementClientImpl client) {
         this.service
             = RestProxy.create(WorkflowVersionsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientWorkflowVersions to be used by the proxy
+     * The interface defining all the services for AppServiceManagementClientWorkflowVersions to be used by the proxy
      * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientWorkflowVersions")
+    @ServiceInterface(name = "AppServiceManagementClientWorkflowVersions")
     public interface WorkflowVersionsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/hostruntime/runtime/webhooks/workflow/api/management/workflows/{workflowName}/versions/{versionId}")

@@ -40,14 +40,14 @@ public final class DiscoveriesImpl {
     /**
      * The service client containing this operation class.
      */
-    private final DataMapClientImpl client;
+    private final PurviewDataMapClientImpl client;
 
     /**
      * Initializes an instance of DiscoveriesImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    DiscoveriesImpl(DataMapClientImpl client) {
+    DiscoveriesImpl(PurviewDataMapClientImpl client) {
         this.service
             = RestProxy.create(DiscoveriesService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
@@ -63,11 +63,11 @@ public final class DiscoveriesImpl {
     }
 
     /**
-     * The interface defining all the services for DataMapClientDiscoveries to be used by the proxy service to perform
-     * REST calls.
+     * The interface defining all the services for PurviewDataMapClientDiscoveries to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}/datamap/api")
-    @ServiceInterface(name = "DataMapClientDiscoveries")
+    @ServiceInterface(name = "PurviewDataMapClientDiscoveries")
     public interface DiscoveriesService {
         @Post("/search/query")
         @ExpectedResponses({ 200 })

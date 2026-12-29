@@ -8,18 +8,18 @@ import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSizingRecommendationResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSizingRecommendationResultInner;
 import java.io.IOException;
 
 /**
  * The recommended configuration for a single server SAP system.
  */
 @Immutable
-public final class SingleServerRecommendationResult extends SapSizingRecommendationResultInner {
+public final class SingleServerRecommendationResult extends SAPSizingRecommendationResultInner {
     /*
      * The deployment type. Eg: SingleServer/ThreeTier
      */
-    private SapDeploymentType deploymentType = SapDeploymentType.SINGLE_SERVER;
+    private SAPDeploymentType deploymentType = SAPDeploymentType.SINGLE_SERVER;
 
     /*
      * The recommended VM SKU for single server.
@@ -38,7 +38,7 @@ public final class SingleServerRecommendationResult extends SapSizingRecommendat
      * @return the deploymentType value.
      */
     @Override
-    public SapDeploymentType deploymentType() {
+    public SAPDeploymentType deploymentType() {
         return this.deploymentType;
     }
 
@@ -81,7 +81,7 @@ public final class SingleServerRecommendationResult extends SapSizingRecommendat
 
                 if ("deploymentType".equals(fieldName)) {
                     deserializedSingleServerRecommendationResult.deploymentType
-                        = SapDeploymentType.fromString(reader.getString());
+                        = SAPDeploymentType.fromString(reader.getString());
                 } else if ("vmSku".equals(fieldName)) {
                     deserializedSingleServerRecommendationResult.vmSku = reader.getString();
                 } else {

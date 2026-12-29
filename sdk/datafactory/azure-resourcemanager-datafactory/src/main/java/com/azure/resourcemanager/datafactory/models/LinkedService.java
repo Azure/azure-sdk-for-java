@@ -378,7 +378,7 @@ public class LinkedService implements JsonSerializable<LinkedService> {
                 } else if ("SapHana".equals(discriminatorValue)) {
                     return SapHanaLinkedService.fromJson(readerToUse.reset());
                 } else if ("AmazonMWS".equals(discriminatorValue)) {
-                    return AmazonMwsLinkedService.fromJson(readerToUse.reset());
+                    return AmazonMWSLinkedService.fromJson(readerToUse.reset());
                 } else if ("AzurePostgreSql".equals(discriminatorValue)) {
                     return AzurePostgreSqlLinkedService.fromJson(readerToUse.reset());
                 } else if ("Concur".equals(discriminatorValue)) {

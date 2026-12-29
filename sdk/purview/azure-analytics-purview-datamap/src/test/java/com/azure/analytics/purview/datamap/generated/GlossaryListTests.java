@@ -10,11 +10,11 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class GlossaryListTests extends DataMapClientTestBase {
+public final class GlossaryListTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testGlossaryListTests() {
         // method invocation
-        List<AtlasGlossary> response = glossaryClient.batchGet(1, 0, "ASC", (Boolean) null);
+        List<AtlasGlossary> response = glossaryClient.list(1, 0, "ASC", (Boolean) null);
     }
 }

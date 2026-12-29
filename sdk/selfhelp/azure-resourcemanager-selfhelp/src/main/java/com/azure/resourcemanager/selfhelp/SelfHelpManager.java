@@ -27,7 +27,7 @@ import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.selfhelp.fluent.SelfHelpManagementClient;
 import com.azure.resourcemanager.selfhelp.implementation.CheckNameAvailabilitiesImpl;
 import com.azure.resourcemanager.selfhelp.implementation.DiagnosticsImpl;
-import com.azure.resourcemanager.selfhelp.implementation.DiscoverySolutionNlpsImpl;
+import com.azure.resourcemanager.selfhelp.implementation.DiscoverySolutionNLPOperationGroupsImpl;
 import com.azure.resourcemanager.selfhelp.implementation.DiscoverySolutionsImpl;
 import com.azure.resourcemanager.selfhelp.implementation.OperationsImpl;
 import com.azure.resourcemanager.selfhelp.implementation.SelfHelpManagementClientBuilder;
@@ -37,7 +37,7 @@ import com.azure.resourcemanager.selfhelp.implementation.SolutionSelfHelpsImpl;
 import com.azure.resourcemanager.selfhelp.implementation.TroubleshootersImpl;
 import com.azure.resourcemanager.selfhelp.models.CheckNameAvailabilities;
 import com.azure.resourcemanager.selfhelp.models.Diagnostics;
-import com.azure.resourcemanager.selfhelp.models.DiscoverySolutionNlps;
+import com.azure.resourcemanager.selfhelp.models.DiscoverySolutionNLPOperationGroups;
 import com.azure.resourcemanager.selfhelp.models.DiscoverySolutions;
 import com.azure.resourcemanager.selfhelp.models.Operations;
 import com.azure.resourcemanager.selfhelp.models.SimplifiedSolutions;
@@ -59,6 +59,8 @@ import java.util.stream.Collectors;
 public final class SelfHelpManager {
     private Operations operations;
 
+    private DiscoverySolutionNLPOperationGroups discoverySolutionNLPOperationGroups;
+
     private Diagnostics diagnostics;
 
     private SolutionOperations solutionOperations;
@@ -72,8 +74,6 @@ public final class SelfHelpManager {
     private CheckNameAvailabilities checkNameAvailabilities;
 
     private DiscoverySolutions discoverySolutions;
-
-    private DiscoverySolutionNlps discoverySolutionNlps;
 
     private final SelfHelpManagementClient clientObject;
 
@@ -302,6 +302,19 @@ public final class SelfHelpManager {
     }
 
     /**
+     * Gets the resource collection API of DiscoverySolutionNLPOperationGroups.
+     * 
+     * @return Resource collection API of DiscoverySolutionNLPOperationGroups.
+     */
+    public DiscoverySolutionNLPOperationGroups discoverySolutionNLPOperationGroups() {
+        if (this.discoverySolutionNLPOperationGroups == null) {
+            this.discoverySolutionNLPOperationGroups = new DiscoverySolutionNLPOperationGroupsImpl(
+                clientObject.getDiscoverySolutionNLPOperationGroups(), this);
+        }
+        return discoverySolutionNLPOperationGroups;
+    }
+
+    /**
      * Gets the resource collection API of Diagnostics. It manages DiagnosticResource.
      * 
      * @return Resource collection API of Diagnostics.
@@ -384,18 +397,6 @@ public final class SelfHelpManager {
             this.discoverySolutions = new DiscoverySolutionsImpl(clientObject.getDiscoverySolutions(), this);
         }
         return discoverySolutions;
-    }
-
-    /**
-     * Gets the resource collection API of DiscoverySolutionNlps.
-     * 
-     * @return Resource collection API of DiscoverySolutionNlps.
-     */
-    public DiscoverySolutionNlps discoverySolutionNlps() {
-        if (this.discoverySolutionNlps == null) {
-            this.discoverySolutionNlps = new DiscoverySolutionNlpsImpl(clientObject.getDiscoverySolutionNlps(), this);
-        }
-        return discoverySolutionNlps;
     }
 
     /**

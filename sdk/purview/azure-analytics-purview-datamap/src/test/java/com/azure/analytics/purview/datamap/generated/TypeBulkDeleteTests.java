@@ -13,12 +13,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeBulkDeleteTests extends DataMapClientTestBase {
+public final class TypeBulkDeleteTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeBulkDeleteTests() {
         // method invocation
-        typeDefinitionClient.batchDelete(new AtlasTypesDef().setClassificationDefs(Arrays.asList())
+        typeClient.bulkDelete(new AtlasTypesDef().setClassificationDefs(Arrays.asList())
             .setEntityDefs(Arrays.asList(new AtlasEntityDef().setName("azure_sql_server_example")
                 .setTypeVersion("1.0")
                 .setAttributeDefs(Arrays.asList(new AtlasAttributeDef().setCardinality(CardinalityValue.SET)

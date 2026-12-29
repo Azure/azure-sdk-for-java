@@ -10,6 +10,7 @@ import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resources.deploymentstacks.models.DeploymentStacksTemplateLink;
 import java.io.IOException;
+import java.util.Map;
 
 /**
  * Export Template specific properties of the Deployment stack.
@@ -22,7 +23,7 @@ public final class DeploymentStackTemplateDefinitionInner
      * existing template. It can be a JObject or well-formed JSON string. Use either the templateLink property or the
      * template property, but not both.
      */
-    private Object template;
+    private Map<String, Object> template;
 
     /*
      * The URI of the template. Use either the templateLink property or the template property, but not both.
@@ -42,7 +43,7 @@ public final class DeploymentStackTemplateDefinitionInner
      * 
      * @return the template value.
      */
-    public Object template() {
+    public Map<String, Object> template() {
         return this.template;
     }
 
@@ -62,9 +63,7 @@ public final class DeploymentStackTemplateDefinitionInner
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        if (this.template != null) {
-            jsonWriter.writeUntypedField("template", this.template);
-        }
+        jsonWriter.writeMapField("template", this.template, (writer, element) -> writer.writeUntyped(element));
         jsonWriter.writeJsonField("templateLink", this.templateLink);
         return jsonWriter.writeEndObject();
     }
@@ -82,7 +81,8 @@ public final class DeploymentStackTemplateDefinitionInner
             jsonReader, DeploymentStackTemplateDefinitionInner::new,
             (deserializedDeploymentStackTemplateDefinitionInner, fieldName, reader) -> {
                 if ("template".equals(fieldName)) {
-                    deserializedDeploymentStackTemplateDefinitionInner.template = reader.readUntyped();
+                    Map<String, Object> template = reader.readMap(reader1 -> reader1.readUntyped());
+                    deserializedDeploymentStackTemplateDefinitionInner.template = template;
                 } else if ("templateLink".equals(fieldName)) {
                     deserializedDeploymentStackTemplateDefinitionInner.templateLink
                         = DeploymentStacksTemplateLink.fromJson(reader);

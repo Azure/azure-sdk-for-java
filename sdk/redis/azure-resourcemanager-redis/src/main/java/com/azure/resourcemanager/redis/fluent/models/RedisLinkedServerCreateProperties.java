@@ -37,13 +37,13 @@ public class RedisLinkedServerCreateProperties implements JsonSerializable<Redis
      * The unchanging DNS name which will always point to current geo-primary cache among the linked redis caches for
      * seamless Geo Failover experience.
      */
-    private String geoReplicatedPrimaryHostname;
+    private String geoReplicatedPrimaryHostName;
 
     /*
      * The changing DNS name that resolves to the current geo-primary cache among the linked redis caches before or
      * after the Geo Failover.
      */
-    private String primaryHostname;
+    private String primaryHostName;
 
     /**
      * Creates an instance of RedisLinkedServerCreateProperties class.
@@ -112,46 +112,46 @@ public class RedisLinkedServerCreateProperties implements JsonSerializable<Redis
     }
 
     /**
-     * Get the geoReplicatedPrimaryHostname property: The unchanging DNS name which will always point to current
+     * Get the geoReplicatedPrimaryHostName property: The unchanging DNS name which will always point to current
      * geo-primary cache among the linked redis caches for seamless Geo Failover experience.
      * 
-     * @return the geoReplicatedPrimaryHostname value.
+     * @return the geoReplicatedPrimaryHostName value.
      */
-    public String geoReplicatedPrimaryHostname() {
-        return this.geoReplicatedPrimaryHostname;
+    public String geoReplicatedPrimaryHostName() {
+        return this.geoReplicatedPrimaryHostName;
     }
 
     /**
-     * Set the geoReplicatedPrimaryHostname property: The unchanging DNS name which will always point to current
+     * Set the geoReplicatedPrimaryHostName property: The unchanging DNS name which will always point to current
      * geo-primary cache among the linked redis caches for seamless Geo Failover experience.
      * 
-     * @param geoReplicatedPrimaryHostname the geoReplicatedPrimaryHostname value to set.
+     * @param geoReplicatedPrimaryHostName the geoReplicatedPrimaryHostName value to set.
      * @return the RedisLinkedServerCreateProperties object itself.
      */
-    RedisLinkedServerCreateProperties withGeoReplicatedPrimaryHostname(String geoReplicatedPrimaryHostname) {
-        this.geoReplicatedPrimaryHostname = geoReplicatedPrimaryHostname;
+    RedisLinkedServerCreateProperties withGeoReplicatedPrimaryHostName(String geoReplicatedPrimaryHostName) {
+        this.geoReplicatedPrimaryHostName = geoReplicatedPrimaryHostName;
         return this;
     }
 
     /**
-     * Get the primaryHostname property: The changing DNS name that resolves to the current geo-primary cache among the
+     * Get the primaryHostName property: The changing DNS name that resolves to the current geo-primary cache among the
      * linked redis caches before or after the Geo Failover.
      * 
-     * @return the primaryHostname value.
+     * @return the primaryHostName value.
      */
-    public String primaryHostname() {
-        return this.primaryHostname;
+    public String primaryHostName() {
+        return this.primaryHostName;
     }
 
     /**
-     * Set the primaryHostname property: The changing DNS name that resolves to the current geo-primary cache among the
+     * Set the primaryHostName property: The changing DNS name that resolves to the current geo-primary cache among the
      * linked redis caches before or after the Geo Failover.
      * 
-     * @param primaryHostname the primaryHostname value to set.
+     * @param primaryHostName the primaryHostName value to set.
      * @return the RedisLinkedServerCreateProperties object itself.
      */
-    RedisLinkedServerCreateProperties withPrimaryHostname(String primaryHostname) {
-        this.primaryHostname = primaryHostname;
+    RedisLinkedServerCreateProperties withPrimaryHostName(String primaryHostName) {
+        this.primaryHostName = primaryHostName;
         return this;
     }
 
@@ -217,9 +217,9 @@ public class RedisLinkedServerCreateProperties implements JsonSerializable<Redis
                     deserializedRedisLinkedServerCreateProperties.serverRole
                         = ReplicationRole.fromString(reader.getString());
                 } else if ("geoReplicatedPrimaryHostName".equals(fieldName)) {
-                    deserializedRedisLinkedServerCreateProperties.geoReplicatedPrimaryHostname = reader.getString();
+                    deserializedRedisLinkedServerCreateProperties.geoReplicatedPrimaryHostName = reader.getString();
                 } else if ("primaryHostName".equals(fieldName)) {
-                    deserializedRedisLinkedServerCreateProperties.primaryHostname = reader.getString();
+                    deserializedRedisLinkedServerCreateProperties.primaryHostName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

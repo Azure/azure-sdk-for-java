@@ -83,11 +83,11 @@ public interface LabVirtualMachineProperties {
     String size();
 
     /**
-     * Gets the username property: The user name of the virtual machine.
+     * Gets the userName property: The user name of the virtual machine.
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    String username();
+    String userName();
 
     /**
      * Gets the password property: The password of the virtual machine administrator.

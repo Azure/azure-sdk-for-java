@@ -23,7 +23,7 @@ public final class WebAppsApproveOrRejectPrivateEndpointConnectionSlotSamples {
         com.azure.resourcemanager.appservice.AppServiceManager manager) {
         manager.serviceClient()
             .getWebApps()
-            .approveOrRejectPrivateEndpointConnectionSlot("rg", "testSite", "connection", "stage",
+            .approveOrRejectPrivateEndpointConnectionSlot("rg", "testSite", "stage", "connection",
                 new RemotePrivateEndpointConnectionArmResourceInner()
                     .withPrivateLinkServiceConnectionState(new PrivateLinkConnectionState().withStatus("Approved")
                         .withDescription("Approved by admin.")

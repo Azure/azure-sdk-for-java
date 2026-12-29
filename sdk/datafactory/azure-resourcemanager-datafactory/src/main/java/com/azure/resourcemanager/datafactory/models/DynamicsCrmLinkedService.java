@@ -127,27 +127,27 @@ public final class DynamicsCrmLinkedService extends LinkedService {
     }
 
     /**
-     * Get the hostname property: The host name of the on-premises Dynamics CRM server. The property is required for
+     * Get the hostName property: The host name of the on-premises Dynamics CRM server. The property is required for
      * on-prem and not allowed for online. Type: string (or Expression with resultType string).
      * 
-     * @return the hostname value.
+     * @return the hostName value.
      */
-    public Object hostname() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().hostname();
+    public Object hostName() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().hostName();
     }
 
     /**
-     * Set the hostname property: The host name of the on-premises Dynamics CRM server. The property is required for
+     * Set the hostName property: The host name of the on-premises Dynamics CRM server. The property is required for
      * on-prem and not allowed for online. Type: string (or Expression with resultType string).
      * 
-     * @param hostname the hostname value to set.
+     * @param hostName the hostName value to set.
      * @return the DynamicsCrmLinkedService object itself.
      */
-    public DynamicsCrmLinkedService withHostname(Object hostname) {
+    public DynamicsCrmLinkedService withHostName(Object hostName) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new DynamicsCrmLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withHostname(hostname);
+        this.innerTypeProperties().withHostName(hostName);
         return this;
     }
 

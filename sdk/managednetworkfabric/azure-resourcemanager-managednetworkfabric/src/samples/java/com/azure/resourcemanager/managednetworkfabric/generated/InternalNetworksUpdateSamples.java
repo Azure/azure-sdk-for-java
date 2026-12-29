@@ -67,7 +67,7 @@ public final class InternalNetworksUpdateSamples {
                 .withDefaultRouteOriginate(BooleanEnumProperty.TRUE)
                 .withAllowAS(10)
                 .withAllowASOverride(AllowASOverride.ENABLE)
-                .withPeerAsn(61234L)
+                .withPeerASN(61234L)
                 .withIpv4ListenRangePrefixes(Arrays.asList("10.1.0.0/25"))
                 .withIpv6ListenRangePrefixes(Arrays.asList("2fff::/66"))
                 .withIpv4NeighborAddress(Arrays.asList(new NeighborAddressPatch().withAddress("10.1.0.0")))

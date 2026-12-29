@@ -39,7 +39,7 @@ public final class RestServiceLinkedServiceTypeProperties
     /*
      * The user name used in Basic authentication type. Type: string (or Expression with resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * The password used in Basic authentication type.
@@ -209,24 +209,24 @@ public final class RestServiceLinkedServiceTypeProperties
     }
 
     /**
-     * Get the username property: The user name used in Basic authentication type. Type: string (or Expression with
+     * Get the userName property: The user name used in Basic authentication type. Type: string (or Expression with
      * resultType string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: The user name used in Basic authentication type. Type: string (or Expression with
+     * Set the userName property: The user name used in Basic authentication type. Type: string (or Expression with
      * resultType string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the RestServiceLinkedServiceTypeProperties object itself.
      */
-    public RestServiceLinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public RestServiceLinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -617,8 +617,8 @@ public final class RestServiceLinkedServiceTypeProperties
         if (this.enableServerCertificateValidation != null) {
             jsonWriter.writeUntypedField("enableServerCertificateValidation", this.enableServerCertificateValidation);
         }
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         if (this.authHeaders != null) {
@@ -686,7 +686,7 @@ public final class RestServiceLinkedServiceTypeProperties
                     deserializedRestServiceLinkedServiceTypeProperties.enableServerCertificateValidation
                         = reader.readUntyped();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedRestServiceLinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedRestServiceLinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedRestServiceLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("authHeaders".equals(fieldName)) {

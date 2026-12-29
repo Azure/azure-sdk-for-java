@@ -25,12 +25,6 @@ public final class ArtifactsContainerInfo implements JsonSerializable<ArtifactsC
     @Generated
     private String url;
 
-    /*
-     * Expiry time of the container (RFC 3339 literal format)
-     */
-    @Generated
-    private OffsetDateTime expiresOn;
-
     /**
      * Creates an instance of ArtifactsContainerInfo class.
      */
@@ -49,16 +43,6 @@ public final class ArtifactsContainerInfo implements JsonSerializable<ArtifactsC
     }
 
     /**
-     * Get the expiresOn property: Expiry time of the container (RFC 3339 literal format).
-     *
-     * @return the expiresOn value.
-     */
-    @Generated
-    public OffsetDateTime getExpiresOn() {
-        return this.expiresOn;
-    }
-
-    /**
      * {@inheritDoc}
      */
     @Generated
@@ -67,7 +51,7 @@ public final class ArtifactsContainerInfo implements JsonSerializable<ArtifactsC
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("url", this.url);
         jsonWriter.writeStringField("expireDateTime",
-            this.expiresOn == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.expiresOn));
+            this.expireDateTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.expireDateTime));
         return jsonWriter.writeEndObject();
     }
 
@@ -86,11 +70,27 @@ public final class ArtifactsContainerInfo implements JsonSerializable<ArtifactsC
                 if ("url".equals(fieldName)) {
                     deserializedArtifactsContainerInfo.url = reader.getString();
                 } else if ("expireDateTime".equals(fieldName)) {
-                    deserializedArtifactsContainerInfo.expiresOn = reader
+                    deserializedArtifactsContainerInfo.expireDateTime = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else {
                     reader.skipChildren();
                 }
             });
+    }
+
+    /*
+     * Expiry time of the container (RFC 3339 literal format)
+     */
+    @Generated
+    private OffsetDateTime expireDateTime;
+
+    /**
+     * Get the expireDateTime property: Expiry time of the container (RFC 3339 literal format).
+     *
+     * @return the expireDateTime value.
+     */
+    @Generated
+    public OffsetDateTime getExpireDateTime() {
+        return this.expireDateTime;
     }
 }

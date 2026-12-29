@@ -6,6 +6,8 @@ package com.azure.resourcemanager.devtestlabs.implementation;
 
 import com.azure.resourcemanager.devtestlabs.fluent.models.ArmTemplateInfoInner;
 import com.azure.resourcemanager.devtestlabs.models.ArmTemplateInfo;
+import java.util.Collections;
+import java.util.Map;
 
 public final class ArmTemplateInfoImpl implements ArmTemplateInfo {
     private ArmTemplateInfoInner innerObject;
@@ -18,12 +20,22 @@ public final class ArmTemplateInfoImpl implements ArmTemplateInfo {
         this.serviceManager = serviceManager;
     }
 
-    public Object template() {
-        return this.innerModel().template();
+    public Map<String, Object> template() {
+        Map<String, Object> inner = this.innerModel().template();
+        if (inner != null) {
+            return Collections.unmodifiableMap(inner);
+        } else {
+            return Collections.emptyMap();
+        }
     }
 
-    public Object parameters() {
-        return this.innerModel().parameters();
+    public Map<String, Object> parameters() {
+        Map<String, Object> inner = this.innerModel().parameters();
+        if (inner != null) {
+            return Collections.unmodifiableMap(inner);
+        } else {
+            return Collections.emptyMap();
+        }
     }
 
     public ArmTemplateInfoInner innerModel() {

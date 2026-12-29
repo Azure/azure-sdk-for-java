@@ -58,7 +58,7 @@ public final class ManagedPrivateEndpointModelProperties
     /*
      * The private IP of private endpoint after approval. This property is empty before connection is approved.
      */
-    private String privateLinkServicePrivateIp;
+    private String privateLinkServicePrivateIP;
 
     /**
      * Creates an instance of ManagedPrivateEndpointModelProperties class.
@@ -191,13 +191,13 @@ public final class ManagedPrivateEndpointModelProperties
     }
 
     /**
-     * Get the privateLinkServicePrivateIp property: The private IP of private endpoint after approval. This property is
+     * Get the privateLinkServicePrivateIP property: The private IP of private endpoint after approval. This property is
      * empty before connection is approved.
      * 
-     * @return the privateLinkServicePrivateIp value.
+     * @return the privateLinkServicePrivateIP value.
      */
-    public String privateLinkServicePrivateIp() {
-        return this.privateLinkServicePrivateIp;
+    public String privateLinkServicePrivateIP() {
+        return this.privateLinkServicePrivateIP;
     }
 
     /**
@@ -244,7 +244,7 @@ public final class ManagedPrivateEndpointModelProperties
                 } else if ("privateLinkServiceUrl".equals(fieldName)) {
                     deserializedManagedPrivateEndpointModelProperties.privateLinkServiceUrl = reader.getString();
                 } else if ("privateLinkServicePrivateIP".equals(fieldName)) {
-                    deserializedManagedPrivateEndpointModelProperties.privateLinkServicePrivateIp = reader.getString();
+                    deserializedManagedPrivateEndpointModelProperties.privateLinkServicePrivateIP = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

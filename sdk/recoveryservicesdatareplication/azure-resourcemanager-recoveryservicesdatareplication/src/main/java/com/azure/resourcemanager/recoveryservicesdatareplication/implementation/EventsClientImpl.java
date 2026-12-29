@@ -43,24 +43,24 @@ public final class EventsClientImpl implements EventsClient {
     /**
      * The service client containing this operation class.
      */
-    private final DataReplicationMgmtClientImpl client;
+    private final RecoveryServicesDataReplicationManagementClientImpl client;
 
     /**
      * Initializes an instance of EventsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    EventsClientImpl(DataReplicationMgmtClientImpl client) {
+    EventsClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
         this.service = RestProxy.create(EventsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for DataReplicationMgmtClientEvents to be used by the proxy service to
-     * perform REST calls.
+     * The interface defining all the services for RecoveryServicesDataReplicationManagementClientEvents to be used by
+     * the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DataReplicationMgmtClientEvents")
+    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientEvents")
     public interface EventsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/events/{eventName}")

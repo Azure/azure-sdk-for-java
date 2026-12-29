@@ -4,6 +4,7 @@
 
 package com.azure.resourcemanager.cosmosdbforpostgresql.generated;
 
+import com.azure.resourcemanager.cosmosdbforpostgresql.models.CheckNameAvailabilityResourceType;
 import com.azure.resourcemanager.cosmosdbforpostgresql.models.NameAvailabilityRequest;
 
 /**
@@ -21,7 +22,9 @@ public final class ClustersCheckNameAvailabilitySamples {
     public static void
         checkNameAvailability(com.azure.resourcemanager.cosmosdbforpostgresql.CosmosDBForPostgreSqlManager manager) {
         manager.clusters()
-            .checkNameAvailabilityWithResponse(new NameAvailabilityRequest().withName("name1"),
+            .checkNameAvailabilityWithResponse(
+                new NameAvailabilityRequest().withName("name1")
+                    .withType(CheckNameAvailabilityResourceType.MICROSOFT_DB_FOR_POSTGRESQL_SERVER_GROUPSV2),
                 com.azure.core.util.Context.NONE);
     }
 }

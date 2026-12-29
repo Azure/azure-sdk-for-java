@@ -29,32 +29,11 @@ public final class LoadTestConfiguration implements JsonSerializable<LoadTestCon
     private Integer engineInstances;
 
     /*
-     * If false, Azure Load Testing copies and processes your input files unmodified
-     * across all test engine instances. If true, Azure Load Testing splits the CSV
-     * input data evenly across all engine instances. If you provide multiple CSV
-     * files, each file will be split evenly.
-     */
-    @Generated
-    private Boolean splitAllCsvs;
-
-    /*
      * If true, optionalLoadTestConfig is required and JMX script for the load test is
      * not required to upload.
      */
     @Generated
     private Boolean quickStartTest;
-
-    /*
-     * Configuration for quick load test
-     */
-    @Generated
-    private OptionalLoadTestConfiguration optionalLoadTestConfiguration;
-
-    /*
-     * Region distribution configuration for the load test.
-     */
-    @Generated
-    private List<RegionalConfiguration> regionalLoadTestConfiguration;
 
     /**
      * Stores updated model property, the value is property name, not serialized name.
@@ -120,35 +99,6 @@ public final class LoadTestConfiguration implements JsonSerializable<LoadTestCon
     }
 
     /**
-     * Get the splitAllCsvs property: If false, Azure Load Testing copies and processes your input files unmodified
-     * across all test engine instances. If true, Azure Load Testing splits the CSV
-     * input data evenly across all engine instances. If you provide multiple CSV
-     * files, each file will be split evenly.
-     *
-     * @return the splitAllCsvs value.
-     */
-    @Generated
-    public Boolean isSplitAllCsvs() {
-        return this.splitAllCsvs;
-    }
-
-    /**
-     * Set the splitAllCsvs property: If false, Azure Load Testing copies and processes your input files unmodified
-     * across all test engine instances. If true, Azure Load Testing splits the CSV
-     * input data evenly across all engine instances. If you provide multiple CSV
-     * files, each file will be split evenly.
-     *
-     * @param splitAllCsvs the splitAllCsvs value to set.
-     * @return the LoadTestConfiguration object itself.
-     */
-    @Generated
-    public LoadTestConfiguration setSplitAllCsvs(Boolean splitAllCsvs) {
-        this.splitAllCsvs = splitAllCsvs;
-        this.updatedProperties.add("splitAllCsvs");
-        return this;
-    }
-
-    /**
      * Get the quickStartTest property: If true, optionalLoadTestConfig is required and JMX script for the load test is
      * not required to upload.
      *
@@ -174,54 +124,6 @@ public final class LoadTestConfiguration implements JsonSerializable<LoadTestCon
     }
 
     /**
-     * Get the optionalLoadTestConfiguration property: Configuration for quick load test.
-     *
-     * @return the optionalLoadTestConfiguration value.
-     */
-    @Generated
-    public OptionalLoadTestConfiguration getOptionalLoadTestConfiguration() {
-        return this.optionalLoadTestConfiguration;
-    }
-
-    /**
-     * Set the optionalLoadTestConfiguration property: Configuration for quick load test.
-     *
-     * @param optionalLoadTestConfiguration the optionalLoadTestConfiguration value to set.
-     * @return the LoadTestConfiguration object itself.
-     */
-    @Generated
-    public LoadTestConfiguration
-        setOptionalLoadTestConfiguration(OptionalLoadTestConfiguration optionalLoadTestConfiguration) {
-        this.optionalLoadTestConfiguration = optionalLoadTestConfiguration;
-        this.updatedProperties.add("optionalLoadTestConfiguration");
-        return this;
-    }
-
-    /**
-     * Get the regionalLoadTestConfiguration property: Region distribution configuration for the load test.
-     *
-     * @return the regionalLoadTestConfiguration value.
-     */
-    @Generated
-    public List<RegionalConfiguration> getRegionalLoadTestConfiguration() {
-        return this.regionalLoadTestConfiguration;
-    }
-
-    /**
-     * Set the regionalLoadTestConfiguration property: Region distribution configuration for the load test.
-     *
-     * @param regionalLoadTestConfiguration the regionalLoadTestConfiguration value to set.
-     * @return the LoadTestConfiguration object itself.
-     */
-    @Generated
-    public LoadTestConfiguration
-        setRegionalLoadTestConfiguration(List<RegionalConfiguration> regionalLoadTestConfiguration) {
-        this.regionalLoadTestConfiguration = regionalLoadTestConfiguration;
-        this.updatedProperties.add("regionalLoadTestConfiguration");
-        return this;
-    }
-
-    /**
      * {@inheritDoc}
      */
     @Generated
@@ -232,10 +134,10 @@ public final class LoadTestConfiguration implements JsonSerializable<LoadTestCon
         } else {
             jsonWriter.writeStartObject();
             jsonWriter.writeNumberField("engineInstances", this.engineInstances);
-            jsonWriter.writeBooleanField("splitAllCSVs", this.splitAllCsvs);
+            jsonWriter.writeBooleanField("splitAllCSVs", this.splitAllCSVs);
             jsonWriter.writeBooleanField("quickStartTest", this.quickStartTest);
-            jsonWriter.writeJsonField("optionalLoadTestConfig", this.optionalLoadTestConfiguration);
-            jsonWriter.writeArrayField("regionalLoadTestConfig", this.regionalLoadTestConfiguration,
+            jsonWriter.writeJsonField("optionalLoadTestConfig", this.optionalLoadTestConfig);
+            jsonWriter.writeArrayField("regionalLoadTestConfig", this.regionalLoadTestConfig,
                 (writer, element) -> writer.writeJson(element));
             return jsonWriter.writeEndObject();
         }
@@ -251,11 +153,11 @@ public final class LoadTestConfiguration implements JsonSerializable<LoadTestCon
                 jsonWriter.writeNumberField("engineInstances", this.engineInstances);
             }
         }
-        if (updatedProperties.contains("splitAllCsvs")) {
-            if (this.splitAllCsvs == null) {
+        if (updatedProperties.contains("splitAllCSVs")) {
+            if (this.splitAllCSVs == null) {
                 jsonWriter.writeNullField("splitAllCSVs");
             } else {
-                jsonWriter.writeBooleanField("splitAllCSVs", this.splitAllCsvs);
+                jsonWriter.writeBooleanField("splitAllCSVs", this.splitAllCSVs);
             }
         }
         if (updatedProperties.contains("quickStartTest")) {
@@ -265,22 +167,22 @@ public final class LoadTestConfiguration implements JsonSerializable<LoadTestCon
                 jsonWriter.writeBooleanField("quickStartTest", this.quickStartTest);
             }
         }
-        if (updatedProperties.contains("optionalLoadTestConfiguration")) {
-            if (this.optionalLoadTestConfiguration == null) {
+        if (updatedProperties.contains("optionalLoadTestConfig")) {
+            if (this.optionalLoadTestConfig == null) {
                 jsonWriter.writeNullField("optionalLoadTestConfig");
             } else {
                 JsonMergePatchHelper.getOptionalLoadTestConfigurationAccessor()
-                    .prepareModelForJsonMergePatch(this.optionalLoadTestConfiguration, true);
-                jsonWriter.writeJsonField("optionalLoadTestConfig", this.optionalLoadTestConfiguration);
+                    .prepareModelForJsonMergePatch(this.optionalLoadTestConfig, true);
+                jsonWriter.writeJsonField("optionalLoadTestConfig", this.optionalLoadTestConfig);
                 JsonMergePatchHelper.getOptionalLoadTestConfigurationAccessor()
-                    .prepareModelForJsonMergePatch(this.optionalLoadTestConfiguration, false);
+                    .prepareModelForJsonMergePatch(this.optionalLoadTestConfig, false);
             }
         }
-        if (updatedProperties.contains("regionalLoadTestConfiguration")) {
-            if (this.regionalLoadTestConfiguration == null) {
+        if (updatedProperties.contains("regionalLoadTestConfig")) {
+            if (this.regionalLoadTestConfig == null) {
                 jsonWriter.writeNullField("regionalLoadTestConfig");
             } else {
-                jsonWriter.writeArrayField("regionalLoadTestConfig", this.regionalLoadTestConfiguration,
+                jsonWriter.writeArrayField("regionalLoadTestConfig", this.regionalLoadTestConfig,
                     (writer, element) -> writer.writeJson(element));
             }
         }
@@ -305,21 +207,117 @@ public final class LoadTestConfiguration implements JsonSerializable<LoadTestCon
                 if ("engineInstances".equals(fieldName)) {
                     deserializedLoadTestConfiguration.engineInstances = reader.getNullable(JsonReader::getInt);
                 } else if ("splitAllCSVs".equals(fieldName)) {
-                    deserializedLoadTestConfiguration.splitAllCsvs = reader.getNullable(JsonReader::getBoolean);
+                    deserializedLoadTestConfiguration.splitAllCSVs = reader.getNullable(JsonReader::getBoolean);
                 } else if ("quickStartTest".equals(fieldName)) {
                     deserializedLoadTestConfiguration.quickStartTest = reader.getNullable(JsonReader::getBoolean);
                 } else if ("optionalLoadTestConfig".equals(fieldName)) {
-                    deserializedLoadTestConfiguration.optionalLoadTestConfiguration
+                    deserializedLoadTestConfiguration.optionalLoadTestConfig
                         = OptionalLoadTestConfiguration.fromJson(reader);
                 } else if ("regionalLoadTestConfig".equals(fieldName)) {
-                    List<RegionalConfiguration> regionalLoadTestConfiguration
+                    List<RegionalConfiguration> regionalLoadTestConfig
                         = reader.readArray(reader1 -> RegionalConfiguration.fromJson(reader1));
-                    deserializedLoadTestConfiguration.regionalLoadTestConfiguration = regionalLoadTestConfiguration;
+                    deserializedLoadTestConfiguration.regionalLoadTestConfig = regionalLoadTestConfig;
                 } else {
                     reader.skipChildren();
                 }
             }
             return deserializedLoadTestConfiguration;
         });
+    }
+
+    /*
+     * If false, Azure Load Testing copies and processes your input files unmodified
+     * across all test engine instances. If true, Azure Load Testing splits the CSV
+     * input data evenly across all engine instances. If you provide multiple CSV
+     * files, each file will be split evenly.
+     */
+    @Generated
+    private Boolean splitAllCSVs;
+
+    /*
+     * Configuration for quick load test
+     */
+    @Generated
+    private OptionalLoadTestConfiguration optionalLoadTestConfig;
+
+    /*
+     * Region distribution configuration for the load test.
+     */
+    @Generated
+    private List<RegionalConfiguration> regionalLoadTestConfig;
+
+    /**
+     * Get the splitAllCSVs property: If false, Azure Load Testing copies and processes your input files unmodified
+     * across all test engine instances. If true, Azure Load Testing splits the CSV
+     * input data evenly across all engine instances. If you provide multiple CSV
+     * files, each file will be split evenly.
+     *
+     * @return the splitAllCSVs value.
+     */
+    @Generated
+    public Boolean isSplitAllCSVs() {
+        return this.splitAllCSVs;
+    }
+
+    /**
+     * Set the splitAllCSVs property: If false, Azure Load Testing copies and processes your input files unmodified
+     * across all test engine instances. If true, Azure Load Testing splits the CSV
+     * input data evenly across all engine instances. If you provide multiple CSV
+     * files, each file will be split evenly.
+     *
+     * @param splitAllCSVs the splitAllCSVs value to set.
+     * @return the LoadTestConfiguration object itself.
+     */
+    @Generated
+    public LoadTestConfiguration setSplitAllCSVs(Boolean splitAllCSVs) {
+        this.splitAllCSVs = splitAllCSVs;
+        this.updatedProperties.add("splitAllCSVs");
+        return this;
+    }
+
+    /**
+     * Get the optionalLoadTestConfig property: Configuration for quick load test.
+     *
+     * @return the optionalLoadTestConfig value.
+     */
+    @Generated
+    public OptionalLoadTestConfiguration getOptionalLoadTestConfig() {
+        return this.optionalLoadTestConfig;
+    }
+
+    /**
+     * Set the optionalLoadTestConfig property: Configuration for quick load test.
+     *
+     * @param optionalLoadTestConfig the optionalLoadTestConfig value to set.
+     * @return the LoadTestConfiguration object itself.
+     */
+    @Generated
+    public LoadTestConfiguration setOptionalLoadTestConfig(OptionalLoadTestConfiguration optionalLoadTestConfig) {
+        this.optionalLoadTestConfig = optionalLoadTestConfig;
+        this.updatedProperties.add("optionalLoadTestConfig");
+        return this;
+    }
+
+    /**
+     * Get the regionalLoadTestConfig property: Region distribution configuration for the load test.
+     *
+     * @return the regionalLoadTestConfig value.
+     */
+    @Generated
+    public List<RegionalConfiguration> getRegionalLoadTestConfig() {
+        return this.regionalLoadTestConfig;
+    }
+
+    /**
+     * Set the regionalLoadTestConfig property: Region distribution configuration for the load test.
+     *
+     * @param regionalLoadTestConfig the regionalLoadTestConfig value to set.
+     * @return the LoadTestConfiguration object itself.
+     */
+    @Generated
+    public LoadTestConfiguration setRegionalLoadTestConfig(List<RegionalConfiguration> regionalLoadTestConfig) {
+        this.regionalLoadTestConfig = regionalLoadTestConfig;
+        this.updatedProperties.add("regionalLoadTestConfig");
+        return this;
     }
 }

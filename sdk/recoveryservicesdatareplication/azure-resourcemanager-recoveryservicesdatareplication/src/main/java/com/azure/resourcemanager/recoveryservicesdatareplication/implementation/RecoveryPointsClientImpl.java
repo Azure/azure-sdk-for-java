@@ -43,25 +43,25 @@ public final class RecoveryPointsClientImpl implements RecoveryPointsClient {
     /**
      * The service client containing this operation class.
      */
-    private final DataReplicationMgmtClientImpl client;
+    private final RecoveryServicesDataReplicationManagementClientImpl client;
 
     /**
      * Initializes an instance of RecoveryPointsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    RecoveryPointsClientImpl(DataReplicationMgmtClientImpl client) {
+    RecoveryPointsClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
         this.service
             = RestProxy.create(RecoveryPointsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for DataReplicationMgmtClientRecoveryPoints to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for RecoveryServicesDataReplicationManagementClientRecoveryPoints to be
+     * used by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DataReplicationMgmtClientRecoveryPoints")
+    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientRecoveryPoints")
     public interface RecoveryPointsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/protectedItems/{protectedItemName}/recoveryPoints/{recoveryPointName}")

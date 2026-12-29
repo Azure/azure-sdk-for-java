@@ -72,9 +72,9 @@ public class ProtectedItemModelCustomPropertiesUpdate
                 }
                 // Use the discriminator value to determine which subtype should be deserialized.
                 if ("HyperVToAzStackHCI".equals(discriminatorValue)) {
-                    return HyperVToAzStackHciProtectedItemCustomPropsUpdate.fromJson(readerToUse.reset());
+                    return HyperVToAzStackHCIProtectedItemModelCustomPropertiesUpdate.fromJson(readerToUse.reset());
                 } else if ("VMwareToAzStackHCI".equals(discriminatorValue)) {
-                    return VMwareToAzStackHciProtectedItemCustomPropsUpdate.fromJson(readerToUse.reset());
+                    return VMwareToAzStackHCIProtectedItemModelCustomPropertiesUpdate.fromJson(readerToUse.reset());
                 } else {
                     return fromJsonKnownDiscriminator(readerToUse.reset());
                 }

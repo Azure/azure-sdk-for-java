@@ -46,25 +46,26 @@ public final class WorkflowRunActionRepetitionsRequestHistoriesClientImpl
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of WorkflowRunActionRepetitionsRequestHistoriesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    WorkflowRunActionRepetitionsRequestHistoriesClientImpl(WebSiteManagementClientImpl client) {
+    WorkflowRunActionRepetitionsRequestHistoriesClientImpl(AppServiceManagementClientImpl client) {
         this.service = RestProxy.create(WorkflowRunActionRepetitionsRequestHistoriesService.class,
             client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientWorkflowRunActionRepetitionsRequestHistories
-     * to be used by the proxy service to perform REST calls.
+     * The interface defining all the services for
+     * AppServiceManagementClientWorkflowRunActionRepetitionsRequestHistories to be used by the proxy service to perform
+     * REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientWorkflowRunActionRepetitionsRequestHistories")
+    @ServiceInterface(name = "AppServiceManagementClientWorkflowRunActionRepetitionsRequestHistories")
     public interface WorkflowRunActionRepetitionsRequestHistoriesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/hostruntime/runtime/webhooks/workflow/api/management/workflows/{workflowName}/runs/{runName}/actions/{actionName}/repetitions/{repetitionName}/requestHistories/{requestHistoryName}")

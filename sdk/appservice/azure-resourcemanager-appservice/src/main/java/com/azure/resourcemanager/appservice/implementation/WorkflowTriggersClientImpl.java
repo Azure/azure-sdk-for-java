@@ -52,25 +52,25 @@ public final class WorkflowTriggersClientImpl implements WorkflowTriggersClient 
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of WorkflowTriggersClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    WorkflowTriggersClientImpl(WebSiteManagementClientImpl client) {
+    WorkflowTriggersClientImpl(AppServiceManagementClientImpl client) {
         this.service
             = RestProxy.create(WorkflowTriggersService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientWorkflowTriggers to be used by the proxy
+     * The interface defining all the services for AppServiceManagementClientWorkflowTriggers to be used by the proxy
      * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientWorkflowTriggers")
+    @ServiceInterface(name = "AppServiceManagementClientWorkflowTriggers")
     public interface WorkflowTriggersService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/hostruntime/runtime/webhooks/workflow/api/management/workflows/{workflowName}/triggers/{triggerName}")

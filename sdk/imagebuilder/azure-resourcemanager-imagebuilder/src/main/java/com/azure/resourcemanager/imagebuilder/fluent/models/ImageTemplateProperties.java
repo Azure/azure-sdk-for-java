@@ -48,7 +48,7 @@ public final class ImageTemplateProperties implements JsonSerializable<ImageTemp
     /*
      * Configuration options and list of validations to be performed on the resulting image.
      */
-    private ImageTemplatePropertiesValidate validation;
+    private ImageTemplatePropertiesValidate validate;
 
     /*
      * The distribution targets where the image output needs to go to.
@@ -188,24 +188,22 @@ public final class ImageTemplateProperties implements JsonSerializable<ImageTemp
     }
 
     /**
-     * Get the validation property: Configuration options and list of validations to be performed on the resulting
-     * image.
+     * Get the validate property: Configuration options and list of validations to be performed on the resulting image.
      * 
-     * @return the validation value.
+     * @return the validate value.
      */
-    public ImageTemplatePropertiesValidate validation() {
-        return this.validation;
+    public ImageTemplatePropertiesValidate validate() {
+        return this.validate;
     }
 
     /**
-     * Set the validation property: Configuration options and list of validations to be performed on the resulting
-     * image.
+     * Set the validate property: Configuration options and list of validations to be performed on the resulting image.
      * 
-     * @param validation the validation value to set.
+     * @param validate the validate value to set.
      * @return the ImageTemplateProperties object itself.
      */
-    public ImageTemplateProperties withValidation(ImageTemplatePropertiesValidate validation) {
-        this.validation = validation;
+    public ImageTemplateProperties withValidate(ImageTemplatePropertiesValidate validate) {
+        this.validate = validate;
         return this;
     }
 
@@ -435,7 +433,7 @@ public final class ImageTemplateProperties implements JsonSerializable<ImageTemp
         jsonWriter.writeArrayField("distribute", this.distribute, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("customize", this.customize, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeJsonField("optimize", this.optimize);
-        jsonWriter.writeJsonField("validate", this.validation);
+        jsonWriter.writeJsonField("validate", this.validate);
         jsonWriter.writeJsonField("errorHandling", this.errorHandling);
         jsonWriter.writeNumberField("buildTimeoutInMinutes", this.buildTimeoutInMinutes);
         jsonWriter.writeJsonField("vmProfile", this.vmProfile);
@@ -477,7 +475,7 @@ public final class ImageTemplateProperties implements JsonSerializable<ImageTemp
                 } else if ("optimize".equals(fieldName)) {
                     deserializedImageTemplateProperties.optimize = ImageTemplatePropertiesOptimize.fromJson(reader);
                 } else if ("validate".equals(fieldName)) {
-                    deserializedImageTemplateProperties.validation = ImageTemplatePropertiesValidate.fromJson(reader);
+                    deserializedImageTemplateProperties.validate = ImageTemplatePropertiesValidate.fromJson(reader);
                 } else if ("errorHandling".equals(fieldName)) {
                     deserializedImageTemplateProperties.errorHandling
                         = ImageTemplatePropertiesErrorHandling.fromJson(reader);

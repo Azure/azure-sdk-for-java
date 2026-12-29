@@ -24,18 +24,18 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.WorkloadsSapVirtualInstanceMgmtClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.WorkloadsSapVirtualInstanceManagementClient;
 import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.OperationsImpl;
-import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.SapApplicationServerInstancesImpl;
-import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.SapCentralServerInstancesImpl;
-import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.SapDatabaseInstancesImpl;
-import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.SapVirtualInstancesImpl;
-import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.WorkloadsSapVirtualInstanceMgmtClientBuilder;
+import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.SAPApplicationServerInstancesImpl;
+import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.SAPCentralServerInstancesImpl;
+import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.SAPDatabaseInstancesImpl;
+import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.SAPVirtualInstancesImpl;
+import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.WorkloadsSapVirtualInstanceManagementClientBuilder;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.Operations;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapApplicationServerInstances;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapCentralServerInstances;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseInstances;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapVirtualInstances;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPApplicationServerInstances;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPCentralServerInstances;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseInstances;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPVirtualInstances;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -51,21 +51,21 @@ import java.util.stream.Collectors;
 public final class WorkloadsSapVirtualInstanceManager {
     private Operations operations;
 
-    private SapVirtualInstances sapVirtualInstances;
+    private SAPVirtualInstances sAPVirtualInstances;
 
-    private SapCentralServerInstances sapCentralServerInstances;
+    private SAPCentralServerInstances sAPCentralServerInstances;
 
-    private SapDatabaseInstances sapDatabaseInstances;
+    private SAPDatabaseInstances sAPDatabaseInstances;
 
-    private SapApplicationServerInstances sapApplicationServerInstances;
+    private SAPApplicationServerInstances sAPApplicationServerInstances;
 
-    private final WorkloadsSapVirtualInstanceMgmtClient clientObject;
+    private final WorkloadsSapVirtualInstanceManagementClient clientObject;
 
     private WorkloadsSapVirtualInstanceManager(HttpPipeline httpPipeline, AzureProfile profile,
         Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new WorkloadsSapVirtualInstanceMgmtClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new WorkloadsSapVirtualInstanceManagementClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .subscriptionId(profile.getSubscriptionId())
             .defaultPollInterval(defaultPollInterval)
@@ -289,62 +289,62 @@ public final class WorkloadsSapVirtualInstanceManager {
     }
 
     /**
-     * Gets the resource collection API of SapVirtualInstances. It manages SapVirtualInstance.
+     * Gets the resource collection API of SAPVirtualInstances. It manages SAPVirtualInstance.
      * 
-     * @return Resource collection API of SapVirtualInstances.
+     * @return Resource collection API of SAPVirtualInstances.
      */
-    public SapVirtualInstances sapVirtualInstances() {
-        if (this.sapVirtualInstances == null) {
-            this.sapVirtualInstances = new SapVirtualInstancesImpl(clientObject.getSapVirtualInstances(), this);
+    public SAPVirtualInstances sAPVirtualInstances() {
+        if (this.sAPVirtualInstances == null) {
+            this.sAPVirtualInstances = new SAPVirtualInstancesImpl(clientObject.getSAPVirtualInstances(), this);
         }
-        return sapVirtualInstances;
+        return sAPVirtualInstances;
     }
 
     /**
-     * Gets the resource collection API of SapCentralServerInstances. It manages SapCentralServerInstance.
+     * Gets the resource collection API of SAPCentralServerInstances. It manages SAPCentralServerInstance.
      * 
-     * @return Resource collection API of SapCentralServerInstances.
+     * @return Resource collection API of SAPCentralServerInstances.
      */
-    public SapCentralServerInstances sapCentralServerInstances() {
-        if (this.sapCentralServerInstances == null) {
-            this.sapCentralServerInstances
-                = new SapCentralServerInstancesImpl(clientObject.getSapCentralServerInstances(), this);
+    public SAPCentralServerInstances sAPCentralServerInstances() {
+        if (this.sAPCentralServerInstances == null) {
+            this.sAPCentralServerInstances
+                = new SAPCentralServerInstancesImpl(clientObject.getSAPCentralServerInstances(), this);
         }
-        return sapCentralServerInstances;
+        return sAPCentralServerInstances;
     }
 
     /**
-     * Gets the resource collection API of SapDatabaseInstances. It manages SapDatabaseInstance.
+     * Gets the resource collection API of SAPDatabaseInstances. It manages SAPDatabaseInstance.
      * 
-     * @return Resource collection API of SapDatabaseInstances.
+     * @return Resource collection API of SAPDatabaseInstances.
      */
-    public SapDatabaseInstances sapDatabaseInstances() {
-        if (this.sapDatabaseInstances == null) {
-            this.sapDatabaseInstances = new SapDatabaseInstancesImpl(clientObject.getSapDatabaseInstances(), this);
+    public SAPDatabaseInstances sAPDatabaseInstances() {
+        if (this.sAPDatabaseInstances == null) {
+            this.sAPDatabaseInstances = new SAPDatabaseInstancesImpl(clientObject.getSAPDatabaseInstances(), this);
         }
-        return sapDatabaseInstances;
+        return sAPDatabaseInstances;
     }
 
     /**
-     * Gets the resource collection API of SapApplicationServerInstances. It manages SapApplicationServerInstance.
+     * Gets the resource collection API of SAPApplicationServerInstances. It manages SAPApplicationServerInstance.
      * 
-     * @return Resource collection API of SapApplicationServerInstances.
+     * @return Resource collection API of SAPApplicationServerInstances.
      */
-    public SapApplicationServerInstances sapApplicationServerInstances() {
-        if (this.sapApplicationServerInstances == null) {
-            this.sapApplicationServerInstances
-                = new SapApplicationServerInstancesImpl(clientObject.getSapApplicationServerInstances(), this);
+    public SAPApplicationServerInstances sAPApplicationServerInstances() {
+        if (this.sAPApplicationServerInstances == null) {
+            this.sAPApplicationServerInstances
+                = new SAPApplicationServerInstancesImpl(clientObject.getSAPApplicationServerInstances(), this);
         }
-        return sapApplicationServerInstances;
+        return sAPApplicationServerInstances;
     }
 
     /**
-     * Gets wrapped service client WorkloadsSapVirtualInstanceMgmtClient providing direct access to the underlying
+     * Gets wrapped service client WorkloadsSapVirtualInstanceManagementClient providing direct access to the underlying
      * auto-generated API implementation, based on Azure REST API.
      * 
-     * @return Wrapped service client WorkloadsSapVirtualInstanceMgmtClient.
+     * @return Wrapped service client WorkloadsSapVirtualInstanceManagementClient.
      */
-    public WorkloadsSapVirtualInstanceMgmtClient serviceClient() {
+    public WorkloadsSapVirtualInstanceManagementClient serviceClient() {
         return this.clientObject;
     }
 }

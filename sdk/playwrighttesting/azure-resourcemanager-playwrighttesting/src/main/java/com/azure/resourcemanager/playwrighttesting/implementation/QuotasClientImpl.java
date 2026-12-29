@@ -44,24 +44,24 @@ public final class QuotasClientImpl implements QuotasClient {
     /**
      * The service client containing this operation class.
      */
-    private final PlaywrightTestingMgmtClientImpl client;
+    private final PlaywrightTestingManagementClientImpl client;
 
     /**
      * Initializes an instance of QuotasClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    QuotasClientImpl(PlaywrightTestingMgmtClientImpl client) {
+    QuotasClientImpl(PlaywrightTestingManagementClientImpl client) {
         this.service = RestProxy.create(QuotasService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for PlaywrightTestingMgmtClientQuotas to be used by the proxy service to
-     * perform REST calls.
+     * The interface defining all the services for PlaywrightTestingManagementClientQuotas to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "PlaywrightTestingMgmtClientQuotas")
+    @ServiceInterface(name = "PlaywrightTestingManagementClientQuotas")
     public interface QuotasService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.AzurePlaywrightService/locations/{location}/quotas/{quotaName}")

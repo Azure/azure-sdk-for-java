@@ -28,7 +28,7 @@ public final class DeidentificationDocumentDetails implements JsonSerializable<D
      * Status of the document.
      */
     @Generated
-    private final OperationStatus status;
+    private final OperationState status;
 
     /*
      * Error when document fails.
@@ -52,7 +52,7 @@ public final class DeidentificationDocumentDetails implements JsonSerializable<D
      * @return the status value.
      */
     @Generated
-    public OperationStatus getStatus() {
+    public OperationState getStatus() {
         return this.status;
     }
 
@@ -94,7 +94,7 @@ public final class DeidentificationDocumentDetails implements JsonSerializable<D
         return jsonReader.readObject(reader -> {
             String id = null;
             DeidentificationDocumentLocation inputLocation = null;
-            OperationStatus status = null;
+            OperationState status = null;
             DeidentificationDocumentLocation outputLocation = null;
             ResponseError error = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
@@ -105,7 +105,7 @@ public final class DeidentificationDocumentDetails implements JsonSerializable<D
                 } else if ("input".equals(fieldName)) {
                     inputLocation = DeidentificationDocumentLocation.fromJson(reader);
                 } else if ("status".equals(fieldName)) {
-                    status = OperationStatus.fromString(reader.getString());
+                    status = OperationState.fromString(reader.getString());
                 } else if ("output".equals(fieldName)) {
                     outputLocation = DeidentificationDocumentLocation.fromJson(reader);
                 } else if ("error".equals(fieldName)) {
@@ -121,18 +121,6 @@ public final class DeidentificationDocumentDetails implements JsonSerializable<D
             deserializedDeidentificationDocumentDetails.error = error;
             return deserializedDeidentificationDocumentDetails;
         });
-    }
-
-    /**
-     * Creates an instance of DeidentificationDocumentDetails class.
-     *
-     * @param inputLocation the inputLocation value to set.
-     * @param status the status value to set.
-     */
-    @Generated
-    private DeidentificationDocumentDetails(DeidentificationDocumentLocation inputLocation, OperationStatus status) {
-        this.inputLocation = inputLocation;
-        this.status = status;
     }
 
     /*
@@ -165,5 +153,17 @@ public final class DeidentificationDocumentDetails implements JsonSerializable<D
     @Generated
     public DeidentificationDocumentLocation getOutputLocation() {
         return this.outputLocation;
+    }
+
+    /**
+     * Creates an instance of DeidentificationDocumentDetails class.
+     *
+     * @param inputLocation the inputLocation value to set.
+     * @param status the status value to set.
+     */
+    @Generated
+    private DeidentificationDocumentDetails(DeidentificationDocumentLocation inputLocation, OperationState status) {
+        this.inputLocation = inputLocation;
+        this.status = status;
     }
 }

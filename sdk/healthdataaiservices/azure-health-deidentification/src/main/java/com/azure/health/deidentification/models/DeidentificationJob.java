@@ -42,7 +42,7 @@ public final class DeidentificationJob implements JsonSerializable<Deidentificat
      * Current status of a job.
      */
     @Generated
-    private OperationStatus status;
+    private OperationState status;
 
     /*
      * Error when job fails in it's entirety.
@@ -138,7 +138,7 @@ public final class DeidentificationJob implements JsonSerializable<Deidentificat
      * @return the status value.
      */
     @Generated
-    public OperationStatus getStatus() {
+    public OperationState getStatus() {
         return this.status;
     }
 
@@ -225,7 +225,7 @@ public final class DeidentificationJob implements JsonSerializable<Deidentificat
             String jobName = null;
             SourceStorageLocation sourceLocation = null;
             TargetStorageLocation targetLocation = null;
-            OperationStatus status = null;
+            OperationState status = null;
             OffsetDateTime lastUpdatedAt = null;
             OffsetDateTime createdAt = null;
             DeidentificationOperationType operationType = null;
@@ -243,7 +243,7 @@ public final class DeidentificationJob implements JsonSerializable<Deidentificat
                 } else if ("targetLocation".equals(fieldName)) {
                     targetLocation = TargetStorageLocation.fromJson(reader);
                 } else if ("status".equals(fieldName)) {
-                    status = OperationStatus.fromString(reader.getString());
+                    status = OperationState.fromString(reader.getString());
                 } else if ("lastUpdatedAt".equals(fieldName)) {
                     lastUpdatedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));

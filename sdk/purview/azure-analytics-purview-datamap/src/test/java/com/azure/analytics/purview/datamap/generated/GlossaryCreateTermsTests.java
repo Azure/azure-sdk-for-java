@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class GlossaryCreateTermsTests extends DataMapClientTestBase {
+public final class GlossaryCreateTermsTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testGlossaryCreateTermsTests() {

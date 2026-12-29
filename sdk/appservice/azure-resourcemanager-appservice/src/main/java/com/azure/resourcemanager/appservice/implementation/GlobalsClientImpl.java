@@ -41,24 +41,24 @@ public final class GlobalsClientImpl implements GlobalsClient {
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of GlobalsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    GlobalsClientImpl(WebSiteManagementClientImpl client) {
+    GlobalsClientImpl(AppServiceManagementClientImpl client) {
         this.service = RestProxy.create(GlobalsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientGlobals to be used by the proxy service to
+     * The interface defining all the services for AppServiceManagementClientGlobals to be used by the proxy service to
      * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientGlobals")
+    @ServiceInterface(name = "AppServiceManagementClientGlobals")
     public interface GlobalsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Web/deletedSites/{deletedSiteId}")

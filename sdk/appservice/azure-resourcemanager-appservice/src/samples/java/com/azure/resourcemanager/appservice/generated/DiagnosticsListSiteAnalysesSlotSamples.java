@@ -19,7 +19,7 @@ public final class DiagnosticsListSiteAnalysesSlotSamples {
     public static void listAppAnalyses(com.azure.resourcemanager.appservice.AppServiceManager manager) {
         manager.serviceClient()
             .getDiagnostics()
-            .listSiteAnalysesSlot("Sample-WestUSResourceGroup", "SampleApp", "availability", "Production",
+            .listSiteAnalysesSlot("Sample-WestUSResourceGroup", "SampleApp", "Production", "availability",
                 com.azure.core.util.Context.NONE);
     }
 
@@ -34,7 +34,7 @@ public final class DiagnosticsListSiteAnalysesSlotSamples {
     public static void listAppSlotAnalyses(com.azure.resourcemanager.appservice.AppServiceManager manager) {
         manager.serviceClient()
             .getDiagnostics()
-            .listSiteAnalysesSlot("Sample-WestUSResourceGroup", "SampleApp", "availability", "staging",
+            .listSiteAnalysesSlot("Sample-WestUSResourceGroup", "SampleApp", "staging", "availability",
                 com.azure.core.util.Context.NONE);
     }
 }

@@ -29,7 +29,7 @@ public final class TestRunAppComponents implements JsonSerializable<TestRunAppCo
      * : resource object }
      */
     @Generated
-    private Map<String, LoadTestingAppComponent> components;
+    private Map<String, AppComponent> components;
 
     /*
      * Test run identifier
@@ -107,7 +107,7 @@ public final class TestRunAppComponents implements JsonSerializable<TestRunAppCo
      * @return the components value.
      */
     @Generated
-    public Map<String, LoadTestingAppComponent> getComponents() {
+    public Map<String, AppComponent> getComponents() {
         return this.components;
     }
 
@@ -121,7 +121,7 @@ public final class TestRunAppComponents implements JsonSerializable<TestRunAppCo
      * @return the TestRunAppComponents object itself.
      */
     @Generated
-    public TestRunAppComponents setComponents(Map<String, LoadTestingAppComponent> components) {
+    public TestRunAppComponents setComponents(Map<String, AppComponent> components) {
         this.components = components;
         this.updatedProperties.add("components");
         return this;
@@ -201,11 +201,9 @@ public final class TestRunAppComponents implements JsonSerializable<TestRunAppCo
             } else {
                 jsonWriter.writeMapField("components", this.components, (writer, element) -> {
                     if (element != null) {
-                        JsonMergePatchHelper.getLoadTestingAppComponentAccessor()
-                            .prepareModelForJsonMergePatch(element, true);
+                        JsonMergePatchHelper.getAppComponentAccessor().prepareModelForJsonMergePatch(element, true);
                         writer.writeJson(element);
-                        JsonMergePatchHelper.getLoadTestingAppComponentAccessor()
-                            .prepareModelForJsonMergePatch(element, false);
+                        JsonMergePatchHelper.getAppComponentAccessor().prepareModelForJsonMergePatch(element, false);
                     } else {
                         writer.writeNull();
                     }
@@ -231,8 +229,7 @@ public final class TestRunAppComponents implements JsonSerializable<TestRunAppCo
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
                 if ("components".equals(fieldName)) {
-                    Map<String, LoadTestingAppComponent> components
-                        = reader.readMap(reader1 -> LoadTestingAppComponent.fromJson(reader1));
+                    Map<String, AppComponent> components = reader.readMap(reader1 -> AppComponent.fromJson(reader1));
                     deserializedTestRunAppComponents.components = components;
                 } else if ("testRunId".equals(fieldName)) {
                     deserializedTestRunAppComponents.testRunId = reader.getString();

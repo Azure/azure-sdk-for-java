@@ -9,8 +9,8 @@ import com.azure.resourcemanager.managednetworkfabric.models.CommonDynamicMatchC
 import com.azure.resourcemanager.managednetworkfabric.models.ConfigurationType;
 import com.azure.resourcemanager.managednetworkfabric.models.EncapsulationType;
 import com.azure.resourcemanager.managednetworkfabric.models.GlobalNetworkTapRuleActionProperties;
+import com.azure.resourcemanager.managednetworkfabric.models.IPAddressType;
 import com.azure.resourcemanager.managednetworkfabric.models.IdentitySelector;
-import com.azure.resourcemanager.managednetworkfabric.models.IpAddressType;
 import com.azure.resourcemanager.managednetworkfabric.models.IpGroupProperties;
 import com.azure.resourcemanager.managednetworkfabric.models.IpMatchCondition;
 import com.azure.resourcemanager.managednetworkfabric.models.Layer4Protocol;
@@ -65,7 +65,7 @@ public final class NetworkTapRulesCreateSamples {
                 Arrays
                     .asList(new NetworkTapRuleMatchConfiguration().withMatchConfigurationName("config1")
                         .withSequenceNumber(10L)
-                        .withIpAddressType(IpAddressType.IPV4)
+                        .withIpAddressType(IPAddressType.IPV4)
                         .withMatchConditions(Arrays.asList(new NetworkTapRuleMatchCondition()
                             .withProtocolTypes(Arrays.asList("TCP"))
                             .withVlanMatchCondition(new VlanMatchCondition().withVlans(Arrays.asList("20-30"))
@@ -89,7 +89,7 @@ public final class NetworkTapRulesCreateSamples {
                             .withMatchConfigurationName("match1")))))
             .withDynamicMatchConfigurations(Arrays.asList(new CommonDynamicMatchConfiguration()
                 .withIpGroups(Arrays.asList(new IpGroupProperties().withName("example-ipGroup")
-                    .withIpAddressType(IpAddressType.IPV4)
+                    .withIpAddressType(IPAddressType.IPV4)
                     .withIpPrefixes(Arrays.asList("10.20.3.1/20"))))
                 .withVlanGroups(Arrays
                     .asList(new VlanGroupProperties().withName("example-vlanGroup").withVlans(Arrays.asList("20-30"))))

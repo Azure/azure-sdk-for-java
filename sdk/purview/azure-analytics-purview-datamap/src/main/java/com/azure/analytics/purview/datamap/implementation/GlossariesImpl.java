@@ -44,14 +44,14 @@ public final class GlossariesImpl {
     /**
      * The service client containing this operation class.
      */
-    private final DataMapClientImpl client;
+    private final PurviewDataMapClientImpl client;
 
     /**
      * Initializes an instance of GlossariesImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    GlossariesImpl(DataMapClientImpl client) {
+    GlossariesImpl(PurviewDataMapClientImpl client) {
         this.service
             = RestProxy.create(GlossariesService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
@@ -67,11 +67,11 @@ public final class GlossariesImpl {
     }
 
     /**
-     * The interface defining all the services for DataMapClientGlossaries to be used by the proxy service to perform
-     * REST calls.
+     * The interface defining all the services for PurviewDataMapClientGlossaries to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}/datamap/api")
-    @ServiceInterface(name = "DataMapClientGlossaries")
+    @ServiceInterface(name = "PurviewDataMapClientGlossaries")
     public interface GlossariesService {
         @Get("/atlas/v2/glossary")
         @ExpectedResponses({ 200 })
@@ -79,7 +79,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> batchGet(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> list(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -89,7 +89,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> batchGetSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -241,7 +241,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getRelatedCategories(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listRelatedCategories(@HostParam("endpoint") String endpoint,
             @PathParam("categoryId") String categoryId, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -251,7 +251,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getRelatedCategoriesSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listRelatedCategoriesSync(@HostParam("endpoint") String endpoint,
             @PathParam("categoryId") String categoryId, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -261,7 +261,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getCategoryTerms(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listCategoryTerms(@HostParam("endpoint") String endpoint,
             @PathParam("categoryId") String categoryId, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -271,7 +271,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getCategoryTermsSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listCategoryTermsSync(@HostParam("endpoint") String endpoint,
             @PathParam("categoryId") String categoryId, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -405,7 +405,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getEntitiesAssignedWithTerm(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listEntitiesAssignedWithTerm(@HostParam("endpoint") String endpoint,
             @PathParam("termId") String termId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -415,7 +415,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getEntitiesAssignedWithTermSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listEntitiesAssignedWithTermSync(@HostParam("endpoint") String endpoint,
             @PathParam("termId") String termId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -465,7 +465,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getRelatedTerms(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listRelatedTerms(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("termId") String termId,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -475,7 +475,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getRelatedTermsSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listRelatedTermsSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("termId") String termId,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -544,7 +544,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getCategories(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listCategories(@HostParam("endpoint") String endpoint,
             @PathParam("glossaryId") String glossaryId, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -554,7 +554,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getCategoriesSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listCategoriesSync(@HostParam("endpoint") String endpoint,
             @PathParam("glossaryId") String glossaryId, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -564,7 +564,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getCategoriesHeaders(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listCategoriesHeaders(@HostParam("endpoint") String endpoint,
             @PathParam("glossaryId") String glossaryId, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -574,7 +574,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getCategoriesHeadersSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listCategoriesHeadersSync(@HostParam("endpoint") String endpoint,
             @PathParam("glossaryId") String glossaryId, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -626,7 +626,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getTerms(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listTerms(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("glossaryId") String glossaryId,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -636,7 +636,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getTermsSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listTermsSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("glossaryId") String glossaryId,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -646,7 +646,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getTermHeaders(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listTermHeaders(@HostParam("endpoint") String endpoint,
             @PathParam("glossaryId") String glossaryId, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
 
@@ -656,7 +656,7 @@ public final class GlossariesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getTermHeadersSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listTermHeadersSync(@HostParam("endpoint") String endpoint,
             @PathParam("glossaryId") String glossaryId, @HeaderParam("Accept") String accept,
             RequestOptions requestOptions, Context context);
     }
@@ -748,8 +748,8 @@ public final class GlossariesImpl {
      * @return all glossaries along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> batchGetWithResponseAsync(RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.batchGet(this.client.getEndpoint(),
+    public Mono<Response<BinaryData>> listWithResponseAsync(RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.list(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context));
     }
 
@@ -838,8 +838,8 @@ public final class GlossariesImpl {
      * @return all glossaries along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> batchGetWithResponse(RequestOptions requestOptions) {
-        return service.batchGetSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+    public Response<BinaryData> listWithResponse(RequestOptions requestOptions) {
+        return service.listSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
             APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
@@ -2414,9 +2414,9 @@ public final class GlossariesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getRelatedCategoriesWithResponseAsync(String categoryId,
+    public Mono<Response<BinaryData>> listRelatedCategoriesWithResponseAsync(String categoryId,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getRelatedCategories(this.client.getEndpoint(), categoryId,
+        return FluxUtil.withContext(context -> service.listRelatedCategories(this.client.getEndpoint(), categoryId,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -2459,9 +2459,9 @@ public final class GlossariesImpl {
      * @return all related categories (parent and children) along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getRelatedCategoriesWithResponse(String categoryId, RequestOptions requestOptions) {
-        return service.getRelatedCategoriesSync(this.client.getEndpoint(), categoryId, APPLICATION_JSON, requestOptions,
-            Context.NONE);
+    public Response<BinaryData> listRelatedCategoriesWithResponse(String categoryId, RequestOptions requestOptions) {
+        return service.listRelatedCategoriesSync(this.client.getEndpoint(), categoryId, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -2503,9 +2503,9 @@ public final class GlossariesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getCategoryTermsWithResponseAsync(String categoryId,
+    public Mono<Response<BinaryData>> listCategoryTermsWithResponseAsync(String categoryId,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getCategoryTerms(this.client.getEndpoint(), categoryId,
+        return FluxUtil.withContext(context -> service.listCategoryTerms(this.client.getEndpoint(), categoryId,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -2547,8 +2547,8 @@ public final class GlossariesImpl {
      * @return all terms associated with the specific category along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getCategoryTermsWithResponse(String categoryId, RequestOptions requestOptions) {
-        return service.getCategoryTermsSync(this.client.getEndpoint(), categoryId, APPLICATION_JSON, requestOptions,
+    public Response<BinaryData> listCategoryTermsWithResponse(String categoryId, RequestOptions requestOptions) {
+        return service.listCategoryTermsSync(this.client.getEndpoint(), categoryId, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -5533,9 +5533,9 @@ public final class GlossariesImpl {
      * @return the response body along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getEntitiesAssignedWithTermWithResponseAsync(String termId,
+    public Mono<Response<BinaryData>> listEntitiesAssignedWithTermWithResponseAsync(String termId,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getEntitiesAssignedWithTerm(this.client.getEndpoint(), termId,
+        return FluxUtil.withContext(context -> service.listEntitiesAssignedWithTerm(this.client.getEndpoint(), termId,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -5588,8 +5588,8 @@ public final class GlossariesImpl {
      * @return the response body along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getEntitiesAssignedWithTermWithResponse(String termId, RequestOptions requestOptions) {
-        return service.getEntitiesAssignedWithTermSync(this.client.getEndpoint(), termId, APPLICATION_JSON,
+    public Response<BinaryData> listEntitiesAssignedWithTermWithResponse(String termId, RequestOptions requestOptions) {
+        return service.listEntitiesAssignedWithTermSync(this.client.getEndpoint(), termId, APPLICATION_JSON,
             requestOptions, Context.NONE);
     }
 
@@ -5829,8 +5829,8 @@ public final class GlossariesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getRelatedTermsWithResponseAsync(String termId, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getRelatedTerms(this.client.getEndpoint(),
+    public Mono<Response<BinaryData>> listRelatedTermsWithResponseAsync(String termId, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.listRelatedTerms(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), termId, APPLICATION_JSON, requestOptions, context));
     }
 
@@ -5875,8 +5875,8 @@ public final class GlossariesImpl {
      * @return all related terms for a specific term by its GUID along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getRelatedTermsWithResponse(String termId, RequestOptions requestOptions) {
-        return service.getRelatedTermsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+    public Response<BinaryData> listRelatedTermsWithResponse(String termId, RequestOptions requestOptions) {
+        return service.listRelatedTermsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
             termId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
@@ -6444,8 +6444,9 @@ public final class GlossariesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getCategoriesWithResponseAsync(String glossaryId, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getCategories(this.client.getEndpoint(), glossaryId,
+    public Mono<Response<BinaryData>> listCategoriesWithResponseAsync(String glossaryId,
+        RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.listCategories(this.client.getEndpoint(), glossaryId,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -6536,8 +6537,8 @@ public final class GlossariesImpl {
      * @return the categories belonging to a specific glossary along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getCategoriesWithResponse(String glossaryId, RequestOptions requestOptions) {
-        return service.getCategoriesSync(this.client.getEndpoint(), glossaryId, APPLICATION_JSON, requestOptions,
+    public Response<BinaryData> listCategoriesWithResponse(String glossaryId, RequestOptions requestOptions) {
+        return service.listCategoriesSync(this.client.getEndpoint(), glossaryId, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 
@@ -6579,9 +6580,9 @@ public final class GlossariesImpl {
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getCategoriesHeadersWithResponseAsync(String glossaryId,
+    public Mono<Response<BinaryData>> listCategoriesHeadersWithResponseAsync(String glossaryId,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getCategoriesHeaders(this.client.getEndpoint(), glossaryId,
+        return FluxUtil.withContext(context -> service.listCategoriesHeaders(this.client.getEndpoint(), glossaryId,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -6622,9 +6623,9 @@ public final class GlossariesImpl {
      * @return the category headers belonging to a specific glossary along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getCategoriesHeadersWithResponse(String glossaryId, RequestOptions requestOptions) {
-        return service.getCategoriesHeadersSync(this.client.getEndpoint(), glossaryId, APPLICATION_JSON, requestOptions,
-            Context.NONE);
+    public Response<BinaryData> listCategoriesHeadersWithResponse(String glossaryId, RequestOptions requestOptions) {
+        return service.listCategoriesHeadersSync(this.client.getEndpoint(), glossaryId, APPLICATION_JSON,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -7512,8 +7513,8 @@ public final class GlossariesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getTermsWithResponseAsync(String glossaryId, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getTerms(this.client.getEndpoint(),
+    public Mono<Response<BinaryData>> listTermsWithResponseAsync(String glossaryId, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.listTerms(this.client.getEndpoint(),
             this.client.getServiceVersion().getVersion(), glossaryId, APPLICATION_JSON, requestOptions, context));
     }
 
@@ -7705,9 +7706,9 @@ public final class GlossariesImpl {
      * @return terms belonging to a specific glossary along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getTermsWithResponse(String glossaryId, RequestOptions requestOptions) {
-        return service.getTermsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), glossaryId,
-            APPLICATION_JSON, requestOptions, Context.NONE);
+    public Response<BinaryData> listTermsWithResponse(String glossaryId, RequestOptions requestOptions) {
+        return service.listTermsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+            glossaryId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -7750,9 +7751,9 @@ public final class GlossariesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getTermHeadersWithResponseAsync(String glossaryId,
+    public Mono<Response<BinaryData>> listTermHeadersWithResponseAsync(String glossaryId,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getTermHeaders(this.client.getEndpoint(), glossaryId,
+        return FluxUtil.withContext(context -> service.listTermHeaders(this.client.getEndpoint(), glossaryId,
             APPLICATION_JSON, requestOptions, context));
     }
 
@@ -7795,8 +7796,8 @@ public final class GlossariesImpl {
      * @return term headers belonging to a specific glossary along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getTermHeadersWithResponse(String glossaryId, RequestOptions requestOptions) {
-        return service.getTermHeadersSync(this.client.getEndpoint(), glossaryId, APPLICATION_JSON, requestOptions,
+    public Response<BinaryData> listTermHeadersWithResponse(String glossaryId, RequestOptions requestOptions) {
+        return service.listTermHeadersSync(this.client.getEndpoint(), glossaryId, APPLICATION_JSON, requestOptions,
             Context.NONE);
     }
 }

@@ -38,7 +38,7 @@ public final class MicrosoftAccessLinkedServiceTypeProperties
     /*
      * User name for Basic authentication. Type: string (or Expression with resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * Password for Basic authentication.
@@ -126,24 +126,24 @@ public final class MicrosoftAccessLinkedServiceTypeProperties
     }
 
     /**
-     * Get the username property: User name for Basic authentication. Type: string (or Expression with resultType
+     * Get the userName property: User name for Basic authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: User name for Basic authentication. Type: string (or Expression with resultType
+     * Set the userName property: User name for Basic authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the MicrosoftAccessLinkedServiceTypeProperties object itself.
      */
-    public MicrosoftAccessLinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public MicrosoftAccessLinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -200,8 +200,8 @@ public final class MicrosoftAccessLinkedServiceTypeProperties
             jsonWriter.writeUntypedField("authenticationType", this.authenticationType);
         }
         jsonWriter.writeJsonField("credential", this.credential);
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeStringField("encryptedCredential", this.encryptedCredential);
@@ -232,7 +232,7 @@ public final class MicrosoftAccessLinkedServiceTypeProperties
                 } else if ("credential".equals(fieldName)) {
                     deserializedMicrosoftAccessLinkedServiceTypeProperties.credential = SecretBase.fromJson(reader);
                 } else if ("userName".equals(fieldName)) {
-                    deserializedMicrosoftAccessLinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedMicrosoftAccessLinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedMicrosoftAccessLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("encryptedCredential".equals(fieldName)) {

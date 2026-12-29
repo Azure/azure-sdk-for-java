@@ -71,9 +71,9 @@ public class RecoveryPointModelCustomProperties implements JsonSerializable<Reco
                 }
                 // Use the discriminator value to determine which subtype should be deserialized.
                 if ("HyperVToAzStackHCI".equals(discriminatorValue)) {
-                    return HyperVToAzStackHciRecoveryPointCustomProps.fromJson(readerToUse.reset());
+                    return HyperVToAzStackHCIRecoveryPointModelCustomProperties.fromJson(readerToUse.reset());
                 } else if ("VMwareToAzStackHCIRecoveryPointModelCustomProperties".equals(discriminatorValue)) {
-                    return VMwareToAzStackHCIRecoveryPointCustomProps.fromJson(readerToUse.reset());
+                    return VMwareToAzStackHCIRecoveryPointModelCustomProperties.fromJson(readerToUse.reset());
                 } else {
                     return fromJsonKnownDiscriminator(readerToUse.reset());
                 }

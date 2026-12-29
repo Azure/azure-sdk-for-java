@@ -19,7 +19,7 @@ public final class ControlPlaneAclPatchProperties implements JsonSerializable<Co
     /*
      * IP Address Type. IPv4 or IPv6
      */
-    private IpAddressType ipAddressType;
+    private IPAddressType ipAddressType;
 
     /*
      * Access Control List (ACL) match configurations.
@@ -37,7 +37,7 @@ public final class ControlPlaneAclPatchProperties implements JsonSerializable<Co
      * 
      * @return the ipAddressType value.
      */
-    public IpAddressType ipAddressType() {
+    public IPAddressType ipAddressType() {
         return this.ipAddressType;
     }
 
@@ -47,7 +47,7 @@ public final class ControlPlaneAclPatchProperties implements JsonSerializable<Co
      * @param ipAddressType the ipAddressType value to set.
      * @return the ControlPlaneAclPatchProperties object itself.
      */
-    public ControlPlaneAclPatchProperties withIpAddressType(IpAddressType ipAddressType) {
+    public ControlPlaneAclPatchProperties withIpAddressType(IPAddressType ipAddressType) {
         this.ipAddressType = ipAddressType;
         return this;
     }
@@ -98,7 +98,7 @@ public final class ControlPlaneAclPatchProperties implements JsonSerializable<Co
             ControlPlaneAclPatchProperties::new, (deserializedControlPlaneAclPatchProperties, fieldName, reader) -> {
                 if ("ipAddressType".equals(fieldName)) {
                     deserializedControlPlaneAclPatchProperties.ipAddressType
-                        = IpAddressType.fromString(reader.getString());
+                        = IPAddressType.fromString(reader.getString());
                 } else if ("matchConfigurations".equals(fieldName)) {
                     List<ControlPlaneAclMatchConfigurationPatchProperties> matchConfigurations = reader
                         .readArray(reader1 -> ControlPlaneAclMatchConfigurationPatchProperties.fromJson(reader1));

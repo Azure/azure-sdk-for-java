@@ -82,11 +82,11 @@ public interface ConfluentManagementClient {
     OrganizationOperationsClient getOrganizationOperations();
 
     /**
-     * Gets the OrganizationsClient object to access its operations.
+     * Gets the OrganizationResourceApiKeyActionsClient object to access its operations.
      * 
-     * @return the OrganizationsClient object.
+     * @return the OrganizationResourceApiKeyActionsClient object.
      */
-    OrganizationsClient getOrganizations();
+    OrganizationResourceApiKeyActionsClient getOrganizationResourceApiKeyActions();
 
     /**
      * Gets the AccessClient object to access its operations.
@@ -94,6 +94,13 @@ public interface ConfluentManagementClient {
      * @return the AccessClient object.
      */
     AccessClient getAccess();
+
+    /**
+     * Gets the OrganizationsClient object to access its operations.
+     * 
+     * @return the OrganizationsClient object.
+     */
+    OrganizationsClient getOrganizations();
 
     /**
      * Gets the EnvironmentsClient object to access its operations.

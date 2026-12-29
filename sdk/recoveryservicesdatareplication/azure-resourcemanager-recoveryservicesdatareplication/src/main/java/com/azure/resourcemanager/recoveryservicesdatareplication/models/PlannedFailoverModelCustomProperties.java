@@ -71,9 +71,9 @@ public class PlannedFailoverModelCustomProperties implements JsonSerializable<Pl
                 }
                 // Use the discriminator value to determine which subtype should be deserialized.
                 if ("HyperVToAzStackHCI".equals(discriminatorValue)) {
-                    return HyperVToAzStackHciPlannedFailoverCustomProps.fromJson(readerToUse.reset());
+                    return HyperVToAzStackHCIPlannedFailoverModelCustomProperties.fromJson(readerToUse.reset());
                 } else if ("VMwareToAzStackHCI".equals(discriminatorValue)) {
-                    return VMwareToAzStackHciPlannedFailoverCustomProps.fromJson(readerToUse.reset());
+                    return VMwareToAzStackHCIPlannedFailoverModelCustomProperties.fromJson(readerToUse.reset());
                 } else {
                     return fromJsonKnownDiscriminator(readerToUse.reset());
                 }

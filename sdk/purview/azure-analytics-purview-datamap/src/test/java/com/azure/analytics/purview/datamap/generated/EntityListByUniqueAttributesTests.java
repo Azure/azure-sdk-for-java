@@ -13,12 +13,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityListByUniqueAttributesTests extends DataMapClientTestBase {
+public final class EntityListByUniqueAttributesTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityListByUniqueAttributesTests() {
         // method invocation
-        AtlasEntitiesWithExtInfo response = entityClient.batchGetByUniqueAttributes("azure_storage_account", true,
+        AtlasEntitiesWithExtInfo response = entityClient.listByUniqueAttributes("azure_storage_account", true,
             (Boolean) null,
             "adl://exampleaccount.azuredatalakestore.net/123/1/DP_TFS/CBT/Extensions/DTTP.targets#:xml/Project/PropertyGroup/ExampleName1");
 

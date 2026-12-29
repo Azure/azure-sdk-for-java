@@ -19,7 +19,7 @@ public final class SingleServerConfiguration extends InfrastructureConfiguration
     /*
      * The SAP deployment type. Eg: SingleServer/ThreeTier.
      */
-    private SapDeploymentType deploymentType = SapDeploymentType.SINGLE_SERVER;
+    private SAPDeploymentType deploymentType = SAPDeploymentType.SINGLE_SERVER;
 
     /*
      * Network configuration for the server
@@ -29,7 +29,7 @@ public final class SingleServerConfiguration extends InfrastructureConfiguration
     /*
      * The database type.
      */
-    private SapDatabaseType databaseType;
+    private SAPDatabaseType databaseType;
 
     /*
      * The subnet id.
@@ -63,7 +63,7 @@ public final class SingleServerConfiguration extends InfrastructureConfiguration
      * @return the deploymentType value.
      */
     @Override
-    public SapDeploymentType deploymentType() {
+    public SAPDeploymentType deploymentType() {
         return this.deploymentType;
     }
 
@@ -92,7 +92,7 @@ public final class SingleServerConfiguration extends InfrastructureConfiguration
      * 
      * @return the databaseType value.
      */
-    public SapDatabaseType databaseType() {
+    public SAPDatabaseType databaseType() {
         return this.databaseType;
     }
 
@@ -102,7 +102,7 @@ public final class SingleServerConfiguration extends InfrastructureConfiguration
      * @param databaseType the databaseType value to set.
      * @return the SingleServerConfiguration object itself.
      */
-    public SingleServerConfiguration withDatabaseType(SapDatabaseType databaseType) {
+    public SingleServerConfiguration withDatabaseType(SAPDatabaseType databaseType) {
         this.databaseType = databaseType;
         return this;
     }
@@ -242,11 +242,11 @@ public final class SingleServerConfiguration extends InfrastructureConfiguration
                         = VirtualMachineConfiguration.fromJson(reader);
                 } else if ("deploymentType".equals(fieldName)) {
                     deserializedSingleServerConfiguration.deploymentType
-                        = SapDeploymentType.fromString(reader.getString());
+                        = SAPDeploymentType.fromString(reader.getString());
                 } else if ("networkConfiguration".equals(fieldName)) {
                     deserializedSingleServerConfiguration.networkConfiguration = NetworkConfiguration.fromJson(reader);
                 } else if ("databaseType".equals(fieldName)) {
-                    deserializedSingleServerConfiguration.databaseType = SapDatabaseType.fromString(reader.getString());
+                    deserializedSingleServerConfiguration.databaseType = SAPDatabaseType.fromString(reader.getString());
                 } else if ("dbDiskConfiguration".equals(fieldName)) {
                     deserializedSingleServerConfiguration.dbDiskConfiguration = DiskConfiguration.fromJson(reader);
                 } else if ("customResourceNames".equals(fieldName)) {

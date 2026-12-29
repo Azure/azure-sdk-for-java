@@ -228,7 +228,7 @@ public class FactoryRepoConfiguration implements JsonSerializable<FactoryRepoCon
                 }
                 // Use the discriminator value to determine which subtype should be deserialized.
                 if ("FactoryVSTSConfiguration".equals(discriminatorValue)) {
-                    return FactoryVstsConfiguration.fromJson(readerToUse.reset());
+                    return FactoryVSTSConfiguration.fromJson(readerToUse.reset());
                 } else if ("FactoryGitHubConfiguration".equals(discriminatorValue)) {
                     return FactoryGitHubConfiguration.fromJson(readerToUse.reset());
                 } else {

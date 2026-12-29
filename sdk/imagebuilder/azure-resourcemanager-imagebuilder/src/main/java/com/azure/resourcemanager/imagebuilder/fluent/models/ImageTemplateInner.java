@@ -226,27 +226,25 @@ public final class ImageTemplateInner extends Resource {
     }
 
     /**
-     * Get the validation property: Configuration options and list of validations to be performed on the resulting
-     * image.
+     * Get the validate property: Configuration options and list of validations to be performed on the resulting image.
      * 
-     * @return the validation value.
+     * @return the validate value.
      */
-    public ImageTemplatePropertiesValidate validation() {
-        return this.innerProperties() == null ? null : this.innerProperties().validation();
+    public ImageTemplatePropertiesValidate validate() {
+        return this.innerProperties() == null ? null : this.innerProperties().validate();
     }
 
     /**
-     * Set the validation property: Configuration options and list of validations to be performed on the resulting
-     * image.
+     * Set the validate property: Configuration options and list of validations to be performed on the resulting image.
      * 
-     * @param validation the validation value to set.
+     * @param validate the validate value to set.
      * @return the ImageTemplateInner object itself.
      */
-    public ImageTemplateInner withValidation(ImageTemplatePropertiesValidate validation) {
+    public ImageTemplateInner withValidate(ImageTemplatePropertiesValidate validate) {
         if (this.innerProperties() == null) {
             this.innerProperties = new ImageTemplateProperties();
         }
-        this.innerProperties().withValidation(validation);
+        this.innerProperties().withValidate(validate);
         return this;
     }
 

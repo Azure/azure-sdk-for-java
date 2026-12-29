@@ -32,7 +32,7 @@ public final class TeamDeskLinkedServiceTypeProperties
     /*
      * The username of the TeamDesk source. Type: string (or Expression with resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * The password of the TeamDesk source.
@@ -97,24 +97,24 @@ public final class TeamDeskLinkedServiceTypeProperties
     }
 
     /**
-     * Get the username property: The username of the TeamDesk source. Type: string (or Expression with resultType
+     * Get the userName property: The username of the TeamDesk source. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: The username of the TeamDesk source. Type: string (or Expression with resultType
+     * Set the userName property: The username of the TeamDesk source. Type: string (or Expression with resultType
      * string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the TeamDeskLinkedServiceTypeProperties object itself.
      */
-    public TeamDeskLinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public TeamDeskLinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -189,8 +189,8 @@ public final class TeamDeskLinkedServiceTypeProperties
         jsonWriter.writeStringField("authenticationType",
             this.authenticationType == null ? null : this.authenticationType.toString());
         jsonWriter.writeUntypedField("url", this.url);
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeJsonField("apiToken", this.apiToken);
@@ -221,7 +221,7 @@ public final class TeamDeskLinkedServiceTypeProperties
                 } else if ("url".equals(fieldName)) {
                     deserializedTeamDeskLinkedServiceTypeProperties.url = reader.readUntyped();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedTeamDeskLinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedTeamDeskLinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedTeamDeskLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("apiToken".equals(fieldName)) {

@@ -34,8 +34,8 @@ import com.azure.core.util.Context;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.ReplicationExtensionsClient;
-import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.models.ReplicationExtensionInner;
-import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.models.ReplicationExtensionListResult;
+import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.models.ReplicationExtensionModelInner;
+import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.models.RepExtModelListResult;
 import java.nio.ByteBuffer;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -52,31 +52,31 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
     /**
      * The service client containing this operation class.
      */
-    private final DataReplicationMgmtClientImpl client;
+    private final RecoveryServicesDataReplicationManagementClientImpl client;
 
     /**
      * Initializes an instance of ReplicationExtensionsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    ReplicationExtensionsClientImpl(DataReplicationMgmtClientImpl client) {
+    ReplicationExtensionsClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
         this.service = RestProxy.create(ReplicationExtensionsService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for DataReplicationMgmtClientReplicationExtensions to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for RecoveryServicesDataReplicationManagementClientReplicationExtensions
+     * to be used by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DataReplicationMgmtClientReplicationExtensions")
+    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientReplicationExtensions")
     public interface ReplicationExtensionsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/replicationExtensions/{replicationExtensionName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<ReplicationExtensionInner>> get(@HostParam("endpoint") String endpoint,
+        Mono<Response<ReplicationExtensionModelInner>> get(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("vaultName") String vaultName,
             @PathParam("replicationExtensionName") String replicationExtensionName,
@@ -86,7 +86,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/replicationExtensions/{replicationExtensionName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<ReplicationExtensionInner> getSync(@HostParam("endpoint") String endpoint,
+        Response<ReplicationExtensionModelInner> getSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("vaultName") String vaultName,
             @PathParam("replicationExtensionName") String replicationExtensionName,
@@ -100,7 +100,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("vaultName") String vaultName,
             @PathParam("replicationExtensionName") String replicationExtensionName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") ReplicationExtensionInner resource, Context context);
+            @BodyParam("application/json") ReplicationExtensionModelInner resource, Context context);
 
         @Put("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/replicationExtensions/{replicationExtensionName}")
         @ExpectedResponses({ 200, 201 })
@@ -110,7 +110,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("vaultName") String vaultName,
             @PathParam("replicationExtensionName") String replicationExtensionName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") ReplicationExtensionInner resource, Context context);
+            @BodyParam("application/json") ReplicationExtensionModelInner resource, Context context);
 
         @Headers({ "Accept: application/json;q=0.9", "Content-Type: application/json" })
         @Delete("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/replicationExtensions/{replicationExtensionName}")
@@ -134,7 +134,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/replicationExtensions")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<ReplicationExtensionListResult>> list(@HostParam("endpoint") String endpoint,
+        Mono<Response<RepExtModelListResult>> list(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("vaultName") String vaultName,
             @HeaderParam("Accept") String accept, Context context);
@@ -143,7 +143,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/replicationExtensions")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<ReplicationExtensionListResult> listSync(@HostParam("endpoint") String endpoint,
+        Response<RepExtModelListResult> listSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("vaultName") String vaultName,
             @HeaderParam("Accept") String accept, Context context);
@@ -152,17 +152,15 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<ReplicationExtensionListResult>> listNext(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, Context context);
+        Mono<Response<RepExtModelListResult>> listNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
 
         @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<ReplicationExtensionListResult> listNextSync(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, Context context);
+        Response<RepExtModelListResult> listNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
     private static final String APPLICATION_JSON = "application/json";
@@ -180,8 +178,8 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<ReplicationExtensionInner>> getWithResponseAsync(String resourceGroupName, String vaultName,
-        String replicationExtensionName) {
+    private Mono<Response<ReplicationExtensionModelInner>> getWithResponseAsync(String resourceGroupName,
+        String vaultName, String replicationExtensionName) {
         return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, vaultName, replicationExtensionName, APPLICATION_JSON,
             context), () -> this.client.getContext());
@@ -199,7 +197,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      * @return the details of the replication extension on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<ReplicationExtensionInner> getAsync(String resourceGroupName, String vaultName,
+    private Mono<ReplicationExtensionModelInner> getAsync(String resourceGroupName, String vaultName,
         String replicationExtensionName) {
         return getWithResponseAsync(resourceGroupName, vaultName, replicationExtensionName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
@@ -207,7 +205,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<ReplicationExtensionInner> getWithResponse(String resourceGroupName, String vaultName,
+    public Response<ReplicationExtensionModelInner> getWithResponse(String resourceGroupName, String vaultName,
         String replicationExtensionName, Context context) {
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, vaultName, replicationExtensionName, APPLICATION_JSON, context);
@@ -215,7 +213,8 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ReplicationExtensionInner get(String resourceGroupName, String vaultName, String replicationExtensionName) {
+    public ReplicationExtensionModelInner get(String resourceGroupName, String vaultName,
+        String replicationExtensionName) {
         return getWithResponse(resourceGroupName, vaultName, replicationExtensionName, Context.NONE).getValue();
     }
 
@@ -233,7 +232,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String vaultName,
-        String replicationExtensionName, ReplicationExtensionInner resource) {
+        String replicationExtensionName, ReplicationExtensionModelInner resource) {
         return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, vaultName, replicationExtensionName, APPLICATION_JSON,
             APPLICATION_JSON, resource, context), () -> this.client.getContext());
@@ -253,7 +252,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String vaultName,
-        String replicationExtensionName, ReplicationExtensionInner resource) {
+        String replicationExtensionName, ReplicationExtensionModelInner resource) {
         return createWithResponse(resourceGroupName, vaultName, replicationExtensionName, resource, Context.NONE);
     }
 
@@ -272,7 +271,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String vaultName,
-        String replicationExtensionName, ReplicationExtensionInner resource, Context context) {
+        String replicationExtensionName, ReplicationExtensionModelInner resource, Context context) {
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, vaultName, replicationExtensionName, APPLICATION_JSON,
             APPLICATION_JSON, resource, context);
@@ -291,33 +290,33 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      * @return the {@link PollerFlux} for polling of replication extension model.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<ReplicationExtensionInner>, ReplicationExtensionInner> beginCreateAsync(
+    private PollerFlux<PollResult<ReplicationExtensionModelInner>, ReplicationExtensionModelInner> beginCreateAsync(
         String resourceGroupName, String vaultName, String replicationExtensionName,
-        ReplicationExtensionInner resource) {
+        ReplicationExtensionModelInner resource) {
         Mono<Response<Flux<ByteBuffer>>> mono
             = createWithResponseAsync(resourceGroupName, vaultName, replicationExtensionName, resource);
-        return this.client.<ReplicationExtensionInner, ReplicationExtensionInner>getLroResult(mono,
-            this.client.getHttpPipeline(), ReplicationExtensionInner.class, ReplicationExtensionInner.class,
+        return this.client.<ReplicationExtensionModelInner, ReplicationExtensionModelInner>getLroResult(mono,
+            this.client.getHttpPipeline(), ReplicationExtensionModelInner.class, ReplicationExtensionModelInner.class,
             this.client.getContext());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<ReplicationExtensionInner>, ReplicationExtensionInner> beginCreate(
+    public SyncPoller<PollResult<ReplicationExtensionModelInner>, ReplicationExtensionModelInner> beginCreate(
         String resourceGroupName, String vaultName, String replicationExtensionName,
-        ReplicationExtensionInner resource) {
+        ReplicationExtensionModelInner resource) {
         return beginCreate(resourceGroupName, vaultName, replicationExtensionName, resource, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<ReplicationExtensionInner>, ReplicationExtensionInner> beginCreate(
-        String resourceGroupName, String vaultName, String replicationExtensionName, ReplicationExtensionInner resource,
-        Context context) {
+    public SyncPoller<PollResult<ReplicationExtensionModelInner>, ReplicationExtensionModelInner> beginCreate(
+        String resourceGroupName, String vaultName, String replicationExtensionName,
+        ReplicationExtensionModelInner resource, Context context) {
         Response<BinaryData> response
             = createWithResponse(resourceGroupName, vaultName, replicationExtensionName, resource, context);
-        return this.client.<ReplicationExtensionInner, ReplicationExtensionInner>getLroResult(response,
-            ReplicationExtensionInner.class, ReplicationExtensionInner.class, context);
+        return this.client.<ReplicationExtensionModelInner, ReplicationExtensionModelInner>getLroResult(response,
+            ReplicationExtensionModelInner.class, ReplicationExtensionModelInner.class, context);
     }
 
     /**
@@ -333,23 +332,23 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      * @return replication extension model on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<ReplicationExtensionInner> createAsync(String resourceGroupName, String vaultName,
-        String replicationExtensionName, ReplicationExtensionInner resource) {
+    private Mono<ReplicationExtensionModelInner> createAsync(String resourceGroupName, String vaultName,
+        String replicationExtensionName, ReplicationExtensionModelInner resource) {
         return beginCreateAsync(resourceGroupName, vaultName, replicationExtensionName, resource).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ReplicationExtensionInner create(String resourceGroupName, String vaultName, String replicationExtensionName,
-        ReplicationExtensionInner resource) {
+    public ReplicationExtensionModelInner create(String resourceGroupName, String vaultName,
+        String replicationExtensionName, ReplicationExtensionModelInner resource) {
         return create(resourceGroupName, vaultName, replicationExtensionName, resource, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ReplicationExtensionInner create(String resourceGroupName, String vaultName, String replicationExtensionName,
-        ReplicationExtensionInner resource, Context context) {
+    public ReplicationExtensionModelInner create(String resourceGroupName, String vaultName,
+        String replicationExtensionName, ReplicationExtensionModelInner resource, Context context) {
         return this.client.getLroFinalResultOrError(
             beginCreate(resourceGroupName, vaultName, replicationExtensionName, resource, context));
     }
@@ -488,7 +487,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<ReplicationExtensionInner>> listSinglePageAsync(String resourceGroupName,
+    private Mono<PagedResponse<ReplicationExtensionModelInner>> listSinglePageAsync(String resourceGroupName,
         String vaultName) {
         return withContext(
             context -> service
@@ -509,7 +508,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      * @return the list of replication extensions in the given vault as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    private PagedFlux<ReplicationExtensionInner> listAsync(String resourceGroupName, String vaultName) {
+    private PagedFlux<ReplicationExtensionModelInner> listAsync(String resourceGroupName, String vaultName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, vaultName),
             nextLink -> listNextSinglePageAsync(nextLink));
     }
@@ -526,23 +525,23 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      * @return the list of replication extensions in the given vault along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReplicationExtensionInner> listSinglePage(String resourceGroupName, String vaultName,
+    private PagedResponse<ReplicationExtensionModelInner> listSinglePage(String resourceGroupName, String vaultName,
         Context context) {
-        Response<ReplicationExtensionListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, vaultName, APPLICATION_JSON, context);
+        Response<RepExtModelListResult> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<ReplicationExtensionInner> list(String resourceGroupName, String vaultName) {
+    public PagedIterable<ReplicationExtensionModelInner> list(String resourceGroupName, String vaultName) {
         return list(resourceGroupName, vaultName, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<ReplicationExtensionInner> list(String resourceGroupName, String vaultName, Context context) {
+    public PagedIterable<ReplicationExtensionModelInner> list(String resourceGroupName, String vaultName,
+        Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceGroupName, vaultName, context),
             nextLink -> listNextSinglePage(nextLink, context));
     }
@@ -558,7 +557,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<ReplicationExtensionInner>> listNextSinglePageAsync(String nextLink) {
+    private Mono<PagedResponse<ReplicationExtensionModelInner>> listNextSinglePageAsync(String nextLink) {
         return withContext(
             context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -575,7 +574,7 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      * @return the list of replication extensions in the given vault along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReplicationExtensionInner> listNextSinglePage(String nextLink) {
+    private PagedResponse<ReplicationExtensionModelInner> listNextSinglePage(String nextLink) {
         return listNextSinglePage(nextLink, Context.NONE);
     }
 
@@ -590,8 +589,8 @@ public final class ReplicationExtensionsClientImpl implements ReplicationExtensi
      * @return the list of replication extensions in the given vault along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ReplicationExtensionInner> listNextSinglePage(String nextLink, Context context) {
-        Response<ReplicationExtensionListResult> res
+    private PagedResponse<ReplicationExtensionModelInner> listNextSinglePage(String nextLink, Context context) {
+        Response<RepExtModelListResult> res
             = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }

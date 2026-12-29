@@ -81,8 +81,6 @@ import java.util.stream.Collectors;
  * CostManagement management client provides access to CostManagement resources for Azure Enterprise Subscriptions.
  */
 public final class CostManagementManager {
-    private GenerateDetailedCostReportOperationStatus generateDetailedCostReportOperationStatus;
-
     private Operations operations;
 
     private Budgets budgets;
@@ -90,6 +88,8 @@ public final class CostManagementManager {
     private Exports exports;
 
     private GenerateDetailedCostReportOperationResults generateDetailedCostReportOperationResults;
+
+    private GenerateDetailedCostReportOperationStatus generateDetailedCostReportOperationStatus;
 
     private Views views;
 
@@ -338,19 +338,6 @@ public final class CostManagementManager {
     }
 
     /**
-     * Gets the resource collection API of GenerateDetailedCostReportOperationStatus.
-     * 
-     * @return Resource collection API of GenerateDetailedCostReportOperationStatus.
-     */
-    public GenerateDetailedCostReportOperationStatus generateDetailedCostReportOperationStatus() {
-        if (this.generateDetailedCostReportOperationStatus == null) {
-            this.generateDetailedCostReportOperationStatus = new GenerateDetailedCostReportOperationStatusImpl(
-                clientObject.getGenerateDetailedCostReportOperationStatus(), this);
-        }
-        return generateDetailedCostReportOperationStatus;
-    }
-
-    /**
      * Gets the resource collection API of Operations.
      * 
      * @return Resource collection API of Operations.
@@ -397,6 +384,19 @@ public final class CostManagementManager {
                 clientObject.getGenerateDetailedCostReportOperationResults(), this);
         }
         return generateDetailedCostReportOperationResults;
+    }
+
+    /**
+     * Gets the resource collection API of GenerateDetailedCostReportOperationStatus.
+     * 
+     * @return Resource collection API of GenerateDetailedCostReportOperationStatus.
+     */
+    public GenerateDetailedCostReportOperationStatus generateDetailedCostReportOperationStatus() {
+        if (this.generateDetailedCostReportOperationStatus == null) {
+            this.generateDetailedCostReportOperationStatus = new GenerateDetailedCostReportOperationStatusImpl(
+                clientObject.getGenerateDetailedCostReportOperationStatus(), this);
+        }
+        return generateDetailedCostReportOperationStatus;
     }
 
     /**

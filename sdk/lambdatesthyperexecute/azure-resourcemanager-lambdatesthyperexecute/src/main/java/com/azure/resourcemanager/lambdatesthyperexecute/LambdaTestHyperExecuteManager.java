@@ -24,8 +24,8 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.lambdatesthyperexecute.fluent.LambdaTestHyperExecuteMgmtClient;
-import com.azure.resourcemanager.lambdatesthyperexecute.implementation.LambdaTestHyperExecuteMgmtClientBuilder;
+import com.azure.resourcemanager.lambdatesthyperexecute.fluent.LambdaTestHyperExecuteManagementClient;
+import com.azure.resourcemanager.lambdatesthyperexecute.implementation.LambdaTestHyperExecuteManagementClientBuilder;
 import com.azure.resourcemanager.lambdatesthyperexecute.implementation.OperationsImpl;
 import com.azure.resourcemanager.lambdatesthyperexecute.implementation.OrganizationsImpl;
 import com.azure.resourcemanager.lambdatesthyperexecute.models.Operations;
@@ -46,13 +46,13 @@ public final class LambdaTestHyperExecuteManager {
 
     private Organizations organizations;
 
-    private final LambdaTestHyperExecuteMgmtClient clientObject;
+    private final LambdaTestHyperExecuteManagementClient clientObject;
 
     private LambdaTestHyperExecuteManager(HttpPipeline httpPipeline, AzureProfile profile,
         Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new LambdaTestHyperExecuteMgmtClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new LambdaTestHyperExecuteManagementClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .subscriptionId(profile.getSubscriptionId())
             .defaultPollInterval(defaultPollInterval)
@@ -288,12 +288,12 @@ public final class LambdaTestHyperExecuteManager {
     }
 
     /**
-     * Gets wrapped service client LambdaTestHyperExecuteMgmtClient providing direct access to the underlying
+     * Gets wrapped service client LambdaTestHyperExecuteManagementClient providing direct access to the underlying
      * auto-generated API implementation, based on Azure REST API.
      * 
-     * @return Wrapped service client LambdaTestHyperExecuteMgmtClient.
+     * @return Wrapped service client LambdaTestHyperExecuteManagementClient.
      */
-    public LambdaTestHyperExecuteMgmtClient serviceClient() {
+    public LambdaTestHyperExecuteManagementClient serviceClient() {
         return this.clientObject;
     }
 }

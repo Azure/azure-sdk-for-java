@@ -46,25 +46,25 @@ public final class ResourceHealthMetadatasClientImpl
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of ResourceHealthMetadatasClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    ResourceHealthMetadatasClientImpl(WebSiteManagementClientImpl client) {
+    ResourceHealthMetadatasClientImpl(AppServiceManagementClientImpl client) {
         this.service = RestProxy.create(ResourceHealthMetadatasService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientResourceHealthMetadatas to be used by the
+     * The interface defining all the services for AppServiceManagementClientResourceHealthMetadatas to be used by the
      * proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientResourceHealthMetadatas")
+    @ServiceInterface(name = "AppServiceManagementClientResourceHealthMetadatas")
     public interface ResourceHealthMetadatasService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/resourceHealthMetadata/default")

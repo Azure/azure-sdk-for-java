@@ -102,7 +102,7 @@ public interface Artifact {
      * 
      * @return the parameters value.
      */
-    Object parameters();
+    Map<String, Object> parameters();
 
     /**
      * Gets the createdDate property: The artifact's creation date.

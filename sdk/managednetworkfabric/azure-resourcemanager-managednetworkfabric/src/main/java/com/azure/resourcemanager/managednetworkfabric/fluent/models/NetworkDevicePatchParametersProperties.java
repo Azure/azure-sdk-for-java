@@ -25,7 +25,7 @@ public final class NetworkDevicePatchParametersProperties
     /*
      * The host name of the device.
      */
-    private String hostname;
+    private String hostName;
 
     /*
      * Serial number of the device. Format of serial Number - Make;Model;HardwareRevisionId;SerialNumber.
@@ -65,22 +65,22 @@ public final class NetworkDevicePatchParametersProperties
     }
 
     /**
-     * Get the hostname property: The host name of the device.
+     * Get the hostName property: The host name of the device.
      * 
-     * @return the hostname value.
+     * @return the hostName value.
      */
-    public String hostname() {
-        return this.hostname;
+    public String hostName() {
+        return this.hostName;
     }
 
     /**
-     * Set the hostname property: The host name of the device.
+     * Set the hostName property: The host name of the device.
      * 
-     * @param hostname the hostname value to set.
+     * @param hostName the hostName value to set.
      * @return the NetworkDevicePatchParametersProperties object itself.
      */
-    public NetworkDevicePatchParametersProperties withHostname(String hostname) {
-        this.hostname = hostname;
+    public NetworkDevicePatchParametersProperties withHostName(String hostName) {
+        this.hostName = hostName;
         return this;
     }
 
@@ -135,7 +135,7 @@ public final class NetworkDevicePatchParametersProperties
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("annotation", this.annotation);
-        jsonWriter.writeStringField("hostName", this.hostname);
+        jsonWriter.writeStringField("hostName", this.hostName);
         jsonWriter.writeStringField("serialNumber", this.serialNumber);
         jsonWriter.writeJsonField("identitySelector", this.identitySelector);
         return jsonWriter.writeEndObject();
@@ -156,7 +156,7 @@ public final class NetworkDevicePatchParametersProperties
                 if ("annotation".equals(fieldName)) {
                     deserializedNetworkDevicePatchParametersProperties.annotation = reader.getString();
                 } else if ("hostName".equals(fieldName)) {
-                    deserializedNetworkDevicePatchParametersProperties.hostname = reader.getString();
+                    deserializedNetworkDevicePatchParametersProperties.hostName = reader.getString();
                 } else if ("serialNumber".equals(fieldName)) {
                     deserializedNetworkDevicePatchParametersProperties.serialNumber = reader.getString();
                 } else if ("identitySelector".equals(fieldName)) {

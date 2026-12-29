@@ -191,27 +191,27 @@ public final class RedisCreateParameters implements JsonSerializable<RedisCreate
     }
 
     /**
-     * Get the staticIp property: Static IP address. Optionally, may be specified when deploying a Redis cache inside an
+     * Get the staticIP property: Static IP address. Optionally, may be specified when deploying a Redis cache inside an
      * existing Azure Virtual Network; auto assigned by default.
      * 
-     * @return the staticIp value.
+     * @return the staticIP value.
      */
-    public String staticIp() {
-        return this.innerProperties() == null ? null : this.innerProperties().staticIp();
+    public String staticIP() {
+        return this.innerProperties() == null ? null : this.innerProperties().staticIP();
     }
 
     /**
-     * Set the staticIp property: Static IP address. Optionally, may be specified when deploying a Redis cache inside an
+     * Set the staticIP property: Static IP address. Optionally, may be specified when deploying a Redis cache inside an
      * existing Azure Virtual Network; auto assigned by default.
      * 
-     * @param staticIp the staticIp value to set.
+     * @param staticIP the staticIP value to set.
      * @return the RedisCreateParameters object itself.
      */
-    public RedisCreateParameters withStaticIp(String staticIp) {
+    public RedisCreateParameters withStaticIP(String staticIP) {
         if (this.innerProperties() == null) {
             this.innerProperties = new RedisCreateProperties();
         }
-        this.innerProperties().withStaticIp(staticIp);
+        this.innerProperties().withStaticIP(staticIP);
         return this;
     }
 
@@ -223,7 +223,7 @@ public final class RedisCreateParameters implements JsonSerializable<RedisCreate
      * 
      * @return the redisConfiguration value.
      */
-    public RedisConfiguration redisConfiguration() {
+    public RedisCommonPropertiesRedisConfiguration redisConfiguration() {
         return this.innerProperties() == null ? null : this.innerProperties().redisConfiguration();
     }
 
@@ -236,7 +236,7 @@ public final class RedisCreateParameters implements JsonSerializable<RedisCreate
      * @param redisConfiguration the redisConfiguration value to set.
      * @return the RedisCreateParameters object itself.
      */
-    public RedisCreateParameters withRedisConfiguration(RedisConfiguration redisConfiguration) {
+    public RedisCreateParameters withRedisConfiguration(RedisCommonPropertiesRedisConfiguration redisConfiguration) {
         if (this.innerProperties() == null) {
             this.innerProperties = new RedisCreateProperties();
         }

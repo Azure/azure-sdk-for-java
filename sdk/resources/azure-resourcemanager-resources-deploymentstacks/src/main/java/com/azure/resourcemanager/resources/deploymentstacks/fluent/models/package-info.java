@@ -4,5 +4,7 @@
 
 /**
  * Package containing the inner data models for DeploymentStacksManagementClient.
+ * The APIs listed in this specification can be used to manage Deployment stack resources through the Azure Resource
+ * Manager.
  */
 package com.azure.resourcemanager.resources.deploymentstacks.fluent.models;

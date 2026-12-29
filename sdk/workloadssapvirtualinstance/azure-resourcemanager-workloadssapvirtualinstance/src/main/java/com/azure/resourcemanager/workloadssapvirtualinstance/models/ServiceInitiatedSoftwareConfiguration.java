@@ -18,7 +18,7 @@ public final class ServiceInitiatedSoftwareConfiguration extends SoftwareConfigu
     /*
      * The SAP software installation type.
      */
-    private SapSoftwareInstallationType softwareInstallationType = SapSoftwareInstallationType.SERVICE_INITIATED;
+    private SAPSoftwareInstallationType softwareInstallationType = SAPSoftwareInstallationType.SERVICE_INITIATED;
 
     /*
      * The URL to the SAP Build of Materials(BOM) file.
@@ -62,7 +62,7 @@ public final class ServiceInitiatedSoftwareConfiguration extends SoftwareConfigu
      * @return the softwareInstallationType value.
      */
     @Override
-    public SapSoftwareInstallationType softwareInstallationType() {
+    public SAPSoftwareInstallationType softwareInstallationType() {
         return this.softwareInstallationType;
     }
 
@@ -233,7 +233,7 @@ public final class ServiceInitiatedSoftwareConfiguration extends SoftwareConfigu
                     deserializedServiceInitiatedSoftwareConfiguration.sshPrivateKey = reader.getString();
                 } else if ("softwareInstallationType".equals(fieldName)) {
                     deserializedServiceInitiatedSoftwareConfiguration.softwareInstallationType
-                        = SapSoftwareInstallationType.fromString(reader.getString());
+                        = SAPSoftwareInstallationType.fromString(reader.getString());
                 } else if ("highAvailabilitySoftwareConfiguration".equals(fieldName)) {
                     deserializedServiceInitiatedSoftwareConfiguration.highAvailabilitySoftwareConfiguration
                         = HighAvailabilitySoftwareConfiguration.fromJson(reader);

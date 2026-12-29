@@ -57,24 +57,24 @@ public final class AccountsClientImpl implements AccountsClient {
     /**
      * The service client containing this operation class.
      */
-    private final PlaywrightTestingMgmtClientImpl client;
+    private final PlaywrightTestingManagementClientImpl client;
 
     /**
      * Initializes an instance of AccountsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    AccountsClientImpl(PlaywrightTestingMgmtClientImpl client) {
+    AccountsClientImpl(PlaywrightTestingManagementClientImpl client) {
         this.service = RestProxy.create(AccountsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for PlaywrightTestingMgmtClientAccounts to be used by the proxy service
-     * to perform REST calls.
+     * The interface defining all the services for PlaywrightTestingManagementClientAccounts to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "PlaywrightTestingMgmtClientAccounts")
+    @ServiceInterface(name = "PlaywrightTestingManagementClientAccounts")
     public interface AccountsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.AzurePlaywrightService/accounts/{accountName}")

@@ -87,12 +87,11 @@ public interface ImageTemplate {
     ImageTemplatePropertiesOptimize optimize();
 
     /**
-     * Gets the validation property: Configuration options and list of validations to be performed on the resulting
-     * image.
+     * Gets the validate property: Configuration options and list of validations to be performed on the resulting image.
      * 
-     * @return the validation value.
+     * @return the validate value.
      */
-    ImageTemplatePropertiesValidate validation();
+    ImageTemplatePropertiesValidate validate();
 
     /**
      * Gets the distribute property: The distribution targets where the image output needs to go to.
@@ -286,7 +285,7 @@ public interface ImageTemplate {
          * to be created, but also allows for any other optional properties to be specified.
          */
         interface WithCreate extends DefinitionStages.WithTags, DefinitionStages.WithSource,
-            DefinitionStages.WithCustomize, DefinitionStages.WithOptimize, DefinitionStages.WithValidation,
+            DefinitionStages.WithCustomize, DefinitionStages.WithOptimize, DefinitionStages.WithValidate,
             DefinitionStages.WithDistribute, DefinitionStages.WithErrorHandling,
             DefinitionStages.WithBuildTimeoutInMinutes, DefinitionStages.WithVmProfile,
             DefinitionStages.WithAdditionalDataDisks, DefinitionStages.WithStagingResourceGroup,
@@ -362,17 +361,17 @@ public interface ImageTemplate {
         }
 
         /**
-         * The stage of the ImageTemplate definition allowing to specify validation.
+         * The stage of the ImageTemplate definition allowing to specify validate.
          */
-        interface WithValidation {
+        interface WithValidate {
             /**
-             * Specifies the validation property: Configuration options and list of validations to be performed on the
+             * Specifies the validate property: Configuration options and list of validations to be performed on the
              * resulting image..
              * 
-             * @param validation Configuration options and list of validations to be performed on the resulting image.
+             * @param validate Configuration options and list of validations to be performed on the resulting image.
              * @return the next definition stage.
              */
-            WithCreate withValidation(ImageTemplatePropertiesValidate validation);
+            WithCreate withValidate(ImageTemplatePropertiesValidate validate);
         }
 
         /**

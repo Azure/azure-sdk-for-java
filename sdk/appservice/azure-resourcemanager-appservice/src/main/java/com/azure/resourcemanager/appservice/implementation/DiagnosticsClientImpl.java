@@ -54,25 +54,25 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of DiagnosticsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    DiagnosticsClientImpl(WebSiteManagementClientImpl client) {
+    DiagnosticsClientImpl(AppServiceManagementClientImpl client) {
         this.service
             = RestProxy.create(DiagnosticsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientDiagnostics to be used by the proxy service to
-     * perform REST calls.
+     * The interface defining all the services for AppServiceManagementClientDiagnostics to be used by the proxy service
+     * to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientDiagnostics")
+    @ServiceInterface(name = "AppServiceManagementClientDiagnostics")
     public interface DiagnosticsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{siteName}/detectors/{detectorName}")
@@ -803,19 +803,22 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DetectorResponseInner>> getSiteDetectorResponseSlotWithResponseAsync(String resourceGroupName,
-        String siteName, String detectorName, String slot, OffsetDateTime startTime, OffsetDateTime endTime,
+        String siteName, String slot, String detectorName, OffsetDateTime startTime, OffsetDateTime endTime,
         String timeGrain) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getSiteDetectorResponseSlot(this.client.getEndpoint(),
@@ -830,8 +833,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
-     * @param detectorName Detector Resource Name.
      * @param slot Slot Name.
+     * @param detectorName Detector Resource Name.
      * @param startTime Start Time.
      * @param endTime End Time.
      * @param timeGrain Time Grain.
@@ -845,19 +848,22 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DetectorResponseInner>> getSiteDetectorResponseSlotWithResponseAsync(String resourceGroupName,
-        String siteName, String detectorName, String slot, OffsetDateTime startTime, OffsetDateTime endTime,
+        String siteName, String slot, String detectorName, OffsetDateTime startTime, OffsetDateTime endTime,
         String timeGrain, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -869,31 +875,31 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DetectorResponseInner> getSiteDetectorResponseSlotAsync(String resourceGroupName, String siteName,
-        String detectorName, String slot) {
+        String slot, String detectorName) {
         final OffsetDateTime startTime = null;
         final OffsetDateTime endTime = null;
         final String timeGrain = null;
-        return getSiteDetectorResponseSlotWithResponseAsync(resourceGroupName, siteName, detectorName, slot, startTime,
+        return getSiteDetectorResponseSlotWithResponseAsync(resourceGroupName, siteName, slot, detectorName, startTime,
             endTime, timeGrain).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DetectorResponseInner> getSiteDetectorResponseSlotWithResponse(String resourceGroupName,
-        String siteName, String detectorName, String slot, OffsetDateTime startTime, OffsetDateTime endTime,
+        String siteName, String slot, String detectorName, OffsetDateTime startTime, OffsetDateTime endTime,
         String timeGrain, Context context) {
-        return getSiteDetectorResponseSlotWithResponseAsync(resourceGroupName, siteName, detectorName, slot, startTime,
+        return getSiteDetectorResponseSlotWithResponseAsync(resourceGroupName, siteName, slot, detectorName, startTime,
             endTime, timeGrain, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public DetectorResponseInner getSiteDetectorResponseSlot(String resourceGroupName, String siteName,
-        String detectorName, String slot) {
+    public DetectorResponseInner getSiteDetectorResponseSlot(String resourceGroupName, String siteName, String slot,
+        String detectorName) {
         final OffsetDateTime startTime = null;
         final OffsetDateTime endTime = null;
         final String timeGrain = null;
-        return getSiteDetectorResponseSlotWithResponse(resourceGroupName, siteName, detectorName, slot, startTime,
+        return getSiteDetectorResponseSlotWithResponse(resourceGroupName, siteName, slot, detectorName, startTime,
             endTime, timeGrain, Context.NONE).getValue();
     }
 
@@ -1220,18 +1226,21 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DiagnosticCategoryInner>> getSiteDiagnosticCategorySlotWithResponseAsync(
-        String resourceGroupName, String siteName, String diagnosticCategory, String slot) {
+        String resourceGroupName, String siteName, String slot, String diagnosticCategory) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getSiteDiagnosticCategorySlot(this.client.getEndpoint(),
@@ -1246,8 +1255,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
-     * @param diagnosticCategory Diagnostic Category.
      * @param slot Slot Name.
+     * @param diagnosticCategory Diagnostic Category.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -1258,18 +1267,21 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiagnosticCategoryInner>> getSiteDiagnosticCategorySlotWithResponseAsync(
-        String resourceGroupName, String siteName, String diagnosticCategory, String slot, Context context) {
+        String resourceGroupName, String siteName, String slot, String diagnosticCategory, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -1281,24 +1293,24 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DiagnosticCategoryInner> getSiteDiagnosticCategorySlotAsync(String resourceGroupName, String siteName,
-        String diagnosticCategory, String slot) {
-        return getSiteDiagnosticCategorySlotWithResponseAsync(resourceGroupName, siteName, diagnosticCategory, slot)
+        String slot, String diagnosticCategory) {
+        return getSiteDiagnosticCategorySlotWithResponseAsync(resourceGroupName, siteName, slot, diagnosticCategory)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiagnosticCategoryInner> getSiteDiagnosticCategorySlotWithResponse(String resourceGroupName,
-        String siteName, String diagnosticCategory, String slot, Context context) {
-        return getSiteDiagnosticCategorySlotWithResponseAsync(resourceGroupName, siteName, diagnosticCategory, slot,
+        String siteName, String slot, String diagnosticCategory, Context context) {
+        return getSiteDiagnosticCategorySlotWithResponseAsync(resourceGroupName, siteName, slot, diagnosticCategory,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public DiagnosticCategoryInner getSiteDiagnosticCategorySlot(String resourceGroupName, String siteName,
-        String diagnosticCategory, String slot) {
-        return getSiteDiagnosticCategorySlotWithResponse(resourceGroupName, siteName, diagnosticCategory, slot,
+    public DiagnosticCategoryInner getSiteDiagnosticCategorySlot(String resourceGroupName, String siteName, String slot,
+        String diagnosticCategory) {
+        return getSiteDiagnosticCategorySlotWithResponse(resourceGroupName, siteName, slot, diagnosticCategory,
             Context.NONE).getValue();
     }
 
@@ -1748,21 +1760,24 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<AnalysisDefinitionInner>> getSiteAnalysisSlotWithResponseAsync(String resourceGroupName,
-        String siteName, String diagnosticCategory, String analysisName, String slot) {
+        String siteName, String slot, String diagnosticCategory, String analysisName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(analysisName, "analysisName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getSiteAnalysisSlot(this.client.getEndpoint(),
@@ -1777,9 +1792,9 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
+     * @param slot Slot - optional.
      * @param diagnosticCategory Diagnostic Category.
      * @param analysisName Analysis Name.
-     * @param slot Slot - optional.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -1790,21 +1805,24 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AnalysisDefinitionInner>> getSiteAnalysisSlotWithResponseAsync(String resourceGroupName,
-        String siteName, String diagnosticCategory, String analysisName, String slot, Context context) {
+        String siteName, String slot, String diagnosticCategory, String analysisName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(analysisName, "analysisName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -1816,24 +1834,24 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<AnalysisDefinitionInner> getSiteAnalysisSlotAsync(String resourceGroupName, String siteName,
-        String diagnosticCategory, String analysisName, String slot) {
-        return getSiteAnalysisSlotWithResponseAsync(resourceGroupName, siteName, diagnosticCategory, analysisName, slot)
+        String slot, String diagnosticCategory, String analysisName) {
+        return getSiteAnalysisSlotWithResponseAsync(resourceGroupName, siteName, slot, diagnosticCategory, analysisName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AnalysisDefinitionInner> getSiteAnalysisSlotWithResponse(String resourceGroupName, String siteName,
-        String diagnosticCategory, String analysisName, String slot, Context context) {
-        return getSiteAnalysisSlotWithResponseAsync(resourceGroupName, siteName, diagnosticCategory, analysisName, slot,
+        String slot, String diagnosticCategory, String analysisName, Context context) {
+        return getSiteAnalysisSlotWithResponseAsync(resourceGroupName, siteName, slot, diagnosticCategory, analysisName,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public AnalysisDefinitionInner getSiteAnalysisSlot(String resourceGroupName, String siteName,
-        String diagnosticCategory, String analysisName, String slot) {
-        return getSiteAnalysisSlotWithResponse(resourceGroupName, siteName, diagnosticCategory, analysisName, slot,
+    public AnalysisDefinitionInner getSiteAnalysisSlot(String resourceGroupName, String siteName, String slot,
+        String diagnosticCategory, String analysisName) {
+        return getSiteAnalysisSlotWithResponse(resourceGroupName, siteName, slot, diagnosticCategory, analysisName,
             Context.NONE).getValue();
     }
 
@@ -1844,8 +1862,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
-     * @param diagnosticCategory Diagnostic Category.
      * @param slot Slot - optional.
+     * @param diagnosticCategory Diagnostic Category.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -1855,18 +1873,21 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AnalysisDefinitionInner>> listSiteAnalysesSlotSinglePageAsync(String resourceGroupName,
-        String siteName, String diagnosticCategory, String slot) {
+        String siteName, String slot, String diagnosticCategory) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -1885,8 +1906,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
-     * @param diagnosticCategory Diagnostic Category.
      * @param slot Slot - optional.
+     * @param diagnosticCategory Diagnostic Category.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -1897,18 +1918,21 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AnalysisDefinitionInner>> listSiteAnalysesSlotSinglePageAsync(String resourceGroupName,
-        String siteName, String diagnosticCategory, String slot, Context context) {
+        String siteName, String slot, String diagnosticCategory, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -1922,9 +1946,9 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<AnalysisDefinitionInner> listSiteAnalysesSlotAsync(String resourceGroupName, String siteName,
-        String diagnosticCategory, String slot) {
+        String slot, String diagnosticCategory) {
         return new PagedFlux<>(
-            () -> listSiteAnalysesSlotSinglePageAsync(resourceGroupName, siteName, diagnosticCategory, slot),
+            () -> listSiteAnalysesSlotSinglePageAsync(resourceGroupName, siteName, slot, diagnosticCategory),
             nextLink -> listSiteAnalysesSlotNextSinglePageAsync(nextLink));
     }
 
@@ -1935,8 +1959,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
-     * @param diagnosticCategory Diagnostic Category.
      * @param slot Slot - optional.
+     * @param diagnosticCategory Diagnostic Category.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -1947,46 +1971,49 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     private PagedFlux<AnalysisDefinitionInner> listSiteAnalysesSlotAsync(String resourceGroupName, String siteName,
-        String diagnosticCategory, String slot, Context context) {
+        String slot, String diagnosticCategory, Context context) {
         return new PagedFlux<>(
-            () -> listSiteAnalysesSlotSinglePageAsync(resourceGroupName, siteName, diagnosticCategory, slot, context),
+            () -> listSiteAnalysesSlotSinglePageAsync(resourceGroupName, siteName, slot, diagnosticCategory, context),
             nextLink -> listSiteAnalysesSlotNextSinglePageAsync(nextLink, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AnalysisDefinitionInner> listSiteAnalysesSlot(String resourceGroupName, String siteName,
-        String diagnosticCategory, String slot) {
-        return new PagedIterable<>(listSiteAnalysesSlotAsync(resourceGroupName, siteName, diagnosticCategory, slot));
+        String slot, String diagnosticCategory) {
+        return new PagedIterable<>(listSiteAnalysesSlotAsync(resourceGroupName, siteName, slot, diagnosticCategory));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AnalysisDefinitionInner> listSiteAnalysesSlot(String resourceGroupName, String siteName,
-        String diagnosticCategory, String slot, Context context) {
+        String slot, String diagnosticCategory, Context context) {
         return new PagedIterable<>(
-            listSiteAnalysesSlotAsync(resourceGroupName, siteName, diagnosticCategory, slot, context));
+            listSiteAnalysesSlotAsync(resourceGroupName, siteName, slot, diagnosticCategory, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DiagnosticAnalysisInner>> executeSiteAnalysisSlotWithResponseAsync(String resourceGroupName,
-        String siteName, String diagnosticCategory, String analysisName, String slot, OffsetDateTime startTime,
+        String siteName, String slot, String diagnosticCategory, String analysisName, OffsetDateTime startTime,
         OffsetDateTime endTime, String timeGrain) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(analysisName, "analysisName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.executeSiteAnalysisSlot(this.client.getEndpoint(),
@@ -2002,9 +2029,9 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
+     * @param slot Slot - optional.
      * @param diagnosticCategory Diagnostic Category.
      * @param analysisName Analysis Name.
-     * @param slot Slot - optional.
      * @param startTime Start Time.
      * @param endTime End Time.
      * @param timeGrain Time Grain.
@@ -2017,22 +2044,25 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiagnosticAnalysisInner>> executeSiteAnalysisSlotWithResponseAsync(String resourceGroupName,
-        String siteName, String diagnosticCategory, String analysisName, String slot, OffsetDateTime startTime,
+        String siteName, String slot, String diagnosticCategory, String analysisName, OffsetDateTime startTime,
         OffsetDateTime endTime, String timeGrain, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(analysisName, "analysisName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -2044,31 +2074,31 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DiagnosticAnalysisInner> executeSiteAnalysisSlotAsync(String resourceGroupName, String siteName,
-        String diagnosticCategory, String analysisName, String slot) {
+        String slot, String diagnosticCategory, String analysisName) {
         final OffsetDateTime startTime = null;
         final OffsetDateTime endTime = null;
         final String timeGrain = null;
-        return executeSiteAnalysisSlotWithResponseAsync(resourceGroupName, siteName, diagnosticCategory, analysisName,
-            slot, startTime, endTime, timeGrain).flatMap(res -> Mono.justOrEmpty(res.getValue()));
+        return executeSiteAnalysisSlotWithResponseAsync(resourceGroupName, siteName, slot, diagnosticCategory,
+            analysisName, startTime, endTime, timeGrain).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiagnosticAnalysisInner> executeSiteAnalysisSlotWithResponse(String resourceGroupName,
-        String siteName, String diagnosticCategory, String analysisName, String slot, OffsetDateTime startTime,
+        String siteName, String slot, String diagnosticCategory, String analysisName, OffsetDateTime startTime,
         OffsetDateTime endTime, String timeGrain, Context context) {
-        return executeSiteAnalysisSlotWithResponseAsync(resourceGroupName, siteName, diagnosticCategory, analysisName,
-            slot, startTime, endTime, timeGrain, context).block();
+        return executeSiteAnalysisSlotWithResponseAsync(resourceGroupName, siteName, slot, diagnosticCategory,
+            analysisName, startTime, endTime, timeGrain, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public DiagnosticAnalysisInner executeSiteAnalysisSlot(String resourceGroupName, String siteName,
-        String diagnosticCategory, String analysisName, String slot) {
+    public DiagnosticAnalysisInner executeSiteAnalysisSlot(String resourceGroupName, String siteName, String slot,
+        String diagnosticCategory, String analysisName) {
         final OffsetDateTime startTime = null;
         final OffsetDateTime endTime = null;
         final String timeGrain = null;
-        return executeSiteAnalysisSlotWithResponse(resourceGroupName, siteName, diagnosticCategory, analysisName, slot,
+        return executeSiteAnalysisSlotWithResponse(resourceGroupName, siteName, slot, diagnosticCategory, analysisName,
             startTime, endTime, timeGrain, Context.NONE).getValue();
     }
 
@@ -2289,19 +2319,22 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DiagnosticDetectorResponseInner>> executeSiteDetectorWithResponseAsync(
-        String resourceGroupName, String siteName, String detectorName, String diagnosticCategory,
+        String resourceGroupName, String siteName, String diagnosticCategory, String detectorName,
         OffsetDateTime startTime, OffsetDateTime endTime, String timeGrain) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
+        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
+        if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.executeSiteDetector(this.client.getEndpoint(),
@@ -2317,8 +2350,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
-     * @param detectorName Detector Name.
      * @param diagnosticCategory Diagnostic Category.
+     * @param detectorName Detector Name.
      * @param startTime Start Time.
      * @param endTime End Time.
      * @param timeGrain Time Grain.
@@ -2331,19 +2364,22 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiagnosticDetectorResponseInner>> executeSiteDetectorWithResponseAsync(
-        String resourceGroupName, String siteName, String detectorName, String diagnosticCategory,
+        String resourceGroupName, String siteName, String diagnosticCategory, String detectorName,
         OffsetDateTime startTime, OffsetDateTime endTime, String timeGrain, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
+        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
+        if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -2355,52 +2391,55 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DiagnosticDetectorResponseInner> executeSiteDetectorAsync(String resourceGroupName, String siteName,
-        String detectorName, String diagnosticCategory) {
+        String diagnosticCategory, String detectorName) {
         final OffsetDateTime startTime = null;
         final OffsetDateTime endTime = null;
         final String timeGrain = null;
-        return executeSiteDetectorWithResponseAsync(resourceGroupName, siteName, detectorName, diagnosticCategory,
+        return executeSiteDetectorWithResponseAsync(resourceGroupName, siteName, diagnosticCategory, detectorName,
             startTime, endTime, timeGrain).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiagnosticDetectorResponseInner> executeSiteDetectorWithResponse(String resourceGroupName,
-        String siteName, String detectorName, String diagnosticCategory, OffsetDateTime startTime,
+        String siteName, String diagnosticCategory, String detectorName, OffsetDateTime startTime,
         OffsetDateTime endTime, String timeGrain, Context context) {
-        return executeSiteDetectorWithResponseAsync(resourceGroupName, siteName, detectorName, diagnosticCategory,
+        return executeSiteDetectorWithResponseAsync(resourceGroupName, siteName, diagnosticCategory, detectorName,
             startTime, endTime, timeGrain, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiagnosticDetectorResponseInner executeSiteDetector(String resourceGroupName, String siteName,
-        String detectorName, String diagnosticCategory) {
+        String diagnosticCategory, String detectorName) {
         final OffsetDateTime startTime = null;
         final OffsetDateTime endTime = null;
         final String timeGrain = null;
-        return executeSiteDetectorWithResponse(resourceGroupName, siteName, detectorName, diagnosticCategory, startTime,
+        return executeSiteDetectorWithResponse(resourceGroupName, siteName, diagnosticCategory, detectorName, startTime,
             endTime, timeGrain, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DetectorDefinitionResourceInner>> getSiteDetectorSlotWithResponseAsync(
-        String resourceGroupName, String siteName, String diagnosticCategory, String detectorName, String slot) {
+        String resourceGroupName, String siteName, String slot, String diagnosticCategory, String detectorName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getSiteDetectorSlot(this.client.getEndpoint(),
@@ -2415,9 +2454,9 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
+     * @param slot Slot Name.
      * @param diagnosticCategory Diagnostic Category.
      * @param detectorName Detector Name.
-     * @param slot Slot Name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -2428,22 +2467,25 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DetectorDefinitionResourceInner>> getSiteDetectorSlotWithResponseAsync(
-        String resourceGroupName, String siteName, String diagnosticCategory, String detectorName, String slot,
+        String resourceGroupName, String siteName, String slot, String diagnosticCategory, String detectorName,
         Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -2455,24 +2497,24 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DetectorDefinitionResourceInner> getSiteDetectorSlotAsync(String resourceGroupName, String siteName,
-        String diagnosticCategory, String detectorName, String slot) {
-        return getSiteDetectorSlotWithResponseAsync(resourceGroupName, siteName, diagnosticCategory, detectorName, slot)
+        String slot, String diagnosticCategory, String detectorName) {
+        return getSiteDetectorSlotWithResponseAsync(resourceGroupName, siteName, slot, diagnosticCategory, detectorName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DetectorDefinitionResourceInner> getSiteDetectorSlotWithResponse(String resourceGroupName,
-        String siteName, String diagnosticCategory, String detectorName, String slot, Context context) {
-        return getSiteDetectorSlotWithResponseAsync(resourceGroupName, siteName, diagnosticCategory, detectorName, slot,
+        String siteName, String slot, String diagnosticCategory, String detectorName, Context context) {
+        return getSiteDetectorSlotWithResponseAsync(resourceGroupName, siteName, slot, diagnosticCategory, detectorName,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public DetectorDefinitionResourceInner getSiteDetectorSlot(String resourceGroupName, String siteName,
-        String diagnosticCategory, String detectorName, String slot) {
-        return getSiteDetectorSlotWithResponse(resourceGroupName, siteName, diagnosticCategory, detectorName, slot,
+    public DetectorDefinitionResourceInner getSiteDetectorSlot(String resourceGroupName, String siteName, String slot,
+        String diagnosticCategory, String detectorName) {
+        return getSiteDetectorSlotWithResponse(resourceGroupName, siteName, slot, diagnosticCategory, detectorName,
             Context.NONE).getValue();
     }
 
@@ -2483,8 +2525,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
-     * @param diagnosticCategory Diagnostic Category.
      * @param slot Slot Name.
+     * @param diagnosticCategory Diagnostic Category.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -2494,18 +2536,21 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DetectorDefinitionResourceInner>> listSiteDetectorsSlotSinglePageAsync(
-        String resourceGroupName, String siteName, String diagnosticCategory, String slot) {
+        String resourceGroupName, String siteName, String slot, String diagnosticCategory) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -2524,8 +2569,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
-     * @param diagnosticCategory Diagnostic Category.
      * @param slot Slot Name.
+     * @param diagnosticCategory Diagnostic Category.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -2536,18 +2581,21 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DetectorDefinitionResourceInner>> listSiteDetectorsSlotSinglePageAsync(
-        String resourceGroupName, String siteName, String diagnosticCategory, String slot, Context context) {
+        String resourceGroupName, String siteName, String slot, String diagnosticCategory, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -2561,9 +2609,9 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<DetectorDefinitionResourceInner> listSiteDetectorsSlotAsync(String resourceGroupName,
-        String siteName, String diagnosticCategory, String slot) {
+        String siteName, String slot, String diagnosticCategory) {
         return new PagedFlux<>(
-            () -> listSiteDetectorsSlotSinglePageAsync(resourceGroupName, siteName, diagnosticCategory, slot),
+            () -> listSiteDetectorsSlotSinglePageAsync(resourceGroupName, siteName, slot, diagnosticCategory),
             nextLink -> listSiteDetectorsSlotNextSinglePageAsync(nextLink));
     }
 
@@ -2574,8 +2622,8 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
-     * @param diagnosticCategory Diagnostic Category.
      * @param slot Slot Name.
+     * @param diagnosticCategory Diagnostic Category.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -2586,46 +2634,49 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     private PagedFlux<DetectorDefinitionResourceInner> listSiteDetectorsSlotAsync(String resourceGroupName,
-        String siteName, String diagnosticCategory, String slot, Context context) {
+        String siteName, String slot, String diagnosticCategory, Context context) {
         return new PagedFlux<>(
-            () -> listSiteDetectorsSlotSinglePageAsync(resourceGroupName, siteName, diagnosticCategory, slot, context),
+            () -> listSiteDetectorsSlotSinglePageAsync(resourceGroupName, siteName, slot, diagnosticCategory, context),
             nextLink -> listSiteDetectorsSlotNextSinglePageAsync(nextLink, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DetectorDefinitionResourceInner> listSiteDetectorsSlot(String resourceGroupName,
-        String siteName, String diagnosticCategory, String slot) {
-        return new PagedIterable<>(listSiteDetectorsSlotAsync(resourceGroupName, siteName, diagnosticCategory, slot));
+        String siteName, String slot, String diagnosticCategory) {
+        return new PagedIterable<>(listSiteDetectorsSlotAsync(resourceGroupName, siteName, slot, diagnosticCategory));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DetectorDefinitionResourceInner> listSiteDetectorsSlot(String resourceGroupName,
-        String siteName, String diagnosticCategory, String slot, Context context) {
+        String siteName, String slot, String diagnosticCategory, Context context) {
         return new PagedIterable<>(
-            listSiteDetectorsSlotAsync(resourceGroupName, siteName, diagnosticCategory, slot, context));
+            listSiteDetectorsSlotAsync(resourceGroupName, siteName, slot, diagnosticCategory, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DiagnosticDetectorResponseInner>> executeSiteDetectorSlotWithResponseAsync(
-        String resourceGroupName, String siteName, String detectorName, String diagnosticCategory, String slot,
+        String resourceGroupName, String siteName, String slot, String diagnosticCategory, String detectorName,
         OffsetDateTime startTime, OffsetDateTime endTime, String timeGrain) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.executeSiteDetectorSlot(this.client.getEndpoint(),
@@ -2641,9 +2692,9 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param siteName Site Name.
-     * @param detectorName Detector Name.
-     * @param diagnosticCategory Diagnostic Category.
      * @param slot Slot Name.
+     * @param diagnosticCategory Diagnostic Category.
+     * @param detectorName Detector Name.
      * @param startTime Start Time.
      * @param endTime End Time.
      * @param timeGrain Time Grain.
@@ -2656,22 +2707,25 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiagnosticDetectorResponseInner>> executeSiteDetectorSlotWithResponseAsync(
-        String resourceGroupName, String siteName, String detectorName, String diagnosticCategory, String slot,
+        String resourceGroupName, String siteName, String slot, String diagnosticCategory, String detectorName,
         OffsetDateTime startTime, OffsetDateTime endTime, String timeGrain, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(siteName, "siteName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(diagnosticCategory, "diagnosticCategory")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(detectorName, "detectorName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -2683,31 +2737,31 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<DiagnosticDetectorResponseInner> executeSiteDetectorSlotAsync(String resourceGroupName, String siteName,
-        String detectorName, String diagnosticCategory, String slot) {
+        String slot, String diagnosticCategory, String detectorName) {
         final OffsetDateTime startTime = null;
         final OffsetDateTime endTime = null;
         final String timeGrain = null;
-        return executeSiteDetectorSlotWithResponseAsync(resourceGroupName, siteName, detectorName, diagnosticCategory,
-            slot, startTime, endTime, timeGrain).flatMap(res -> Mono.justOrEmpty(res.getValue()));
+        return executeSiteDetectorSlotWithResponseAsync(resourceGroupName, siteName, slot, diagnosticCategory,
+            detectorName, startTime, endTime, timeGrain).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiagnosticDetectorResponseInner> executeSiteDetectorSlotWithResponse(String resourceGroupName,
-        String siteName, String detectorName, String diagnosticCategory, String slot, OffsetDateTime startTime,
+        String siteName, String slot, String diagnosticCategory, String detectorName, OffsetDateTime startTime,
         OffsetDateTime endTime, String timeGrain, Context context) {
-        return executeSiteDetectorSlotWithResponseAsync(resourceGroupName, siteName, detectorName, diagnosticCategory,
-            slot, startTime, endTime, timeGrain, context).block();
+        return executeSiteDetectorSlotWithResponseAsync(resourceGroupName, siteName, slot, diagnosticCategory,
+            detectorName, startTime, endTime, timeGrain, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiagnosticDetectorResponseInner executeSiteDetectorSlot(String resourceGroupName, String siteName,
-        String detectorName, String diagnosticCategory, String slot) {
+        String slot, String diagnosticCategory, String detectorName) {
         final OffsetDateTime startTime = null;
         final OffsetDateTime endTime = null;
         final String timeGrain = null;
-        return executeSiteDetectorSlotWithResponse(resourceGroupName, siteName, detectorName, diagnosticCategory, slot,
+        return executeSiteDetectorSlotWithResponse(resourceGroupName, siteName, slot, diagnosticCategory, detectorName,
             startTime, endTime, timeGrain, Context.NONE).getValue();
     }
 
@@ -3082,6 +3136,9 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
         return withContext(
             context -> service.listSiteAnalysesSlotNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -3107,6 +3164,9 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
         Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -3191,6 +3251,9 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
         return withContext(
             context -> service.listSiteDetectorsSlotNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -3216,6 +3279,9 @@ public final class DiagnosticsClientImpl implements DiagnosticsClient {
         listSiteDetectorsSlotNextSinglePageAsync(String nextLink, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);

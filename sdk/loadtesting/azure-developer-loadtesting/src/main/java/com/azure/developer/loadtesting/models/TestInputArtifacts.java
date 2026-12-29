@@ -30,12 +30,6 @@ public final class TestInputArtifacts implements JsonSerializable<TestInputArtif
     private TestFileInfo testScriptFileInfo;
 
     /*
-     * The user properties file
-     */
-    @Generated
-    private TestFileInfo userPropertyFileInfo;
-
-    /*
      * The zip file with all input artifacts
      */
     @Generated
@@ -81,16 +75,6 @@ public final class TestInputArtifacts implements JsonSerializable<TestInputArtif
     }
 
     /**
-     * Get the userPropertyFileInfo property: The user properties file.
-     *
-     * @return the userPropertyFileInfo value.
-     */
-    @Generated
-    public TestFileInfo getUserPropertyFileInfo() {
-        return this.userPropertyFileInfo;
-    }
-
-    /**
      * Get the inputArtifactsZipFileInfo property: The zip file with all input artifacts.
      *
      * @return the inputArtifactsZipFileInfo value.
@@ -129,7 +113,7 @@ public final class TestInputArtifacts implements JsonSerializable<TestInputArtif
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("configFileInfo", this.configFileInfo);
         jsonWriter.writeJsonField("testScriptFileInfo", this.testScriptFileInfo);
-        jsonWriter.writeJsonField("userPropFileInfo", this.userPropertyFileInfo);
+        jsonWriter.writeJsonField("userPropFileInfo", this.userPropFileInfo);
         jsonWriter.writeJsonField("inputArtifactsZipFileInfo", this.inputArtifactsZipFileInfo);
         jsonWriter.writeJsonField("urlTestConfigFileInfo", this.urlTestConfigFileInfo);
         return jsonWriter.writeEndObject();
@@ -152,7 +136,7 @@ public final class TestInputArtifacts implements JsonSerializable<TestInputArtif
                 } else if ("testScriptFileInfo".equals(fieldName)) {
                     deserializedTestInputArtifacts.testScriptFileInfo = TestFileInfo.fromJson(reader);
                 } else if ("userPropFileInfo".equals(fieldName)) {
-                    deserializedTestInputArtifacts.userPropertyFileInfo = TestFileInfo.fromJson(reader);
+                    deserializedTestInputArtifacts.userPropFileInfo = TestFileInfo.fromJson(reader);
                 } else if ("inputArtifactsZipFileInfo".equals(fieldName)) {
                     deserializedTestInputArtifacts.inputArtifactsZipFileInfo = TestFileInfo.fromJson(reader);
                 } else if ("urlTestConfigFileInfo".equals(fieldName)) {
@@ -164,5 +148,21 @@ public final class TestInputArtifacts implements JsonSerializable<TestInputArtif
                     reader.skipChildren();
                 }
             });
+    }
+
+    /*
+     * The user properties file
+     */
+    @Generated
+    private TestFileInfo userPropFileInfo;
+
+    /**
+     * Get the userPropFileInfo property: The user properties file.
+     *
+     * @return the userPropFileInfo value.
+     */
+    @Generated
+    public TestFileInfo getUserPropFileInfo() {
+        return this.userPropFileInfo;
     }
 }

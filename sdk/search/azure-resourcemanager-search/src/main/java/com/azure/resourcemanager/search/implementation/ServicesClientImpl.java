@@ -80,14 +80,6 @@ public final class ServicesClientImpl implements InnerSupportsGet<SearchServiceI
     @Host("{endpoint}")
     @ServiceInterface(name = "SearchManagementClientServices")
     public interface ServicesService {
-        @Post("/subscriptions/{subscriptionId}/providers/Microsoft.Search/checkNameAvailability")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<CheckNameAvailabilityOutput>> checkNameAvailability(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
-            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") CheckNameAvailabilityInput checkNameAvailabilityInput, Context context);
-
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Search/searchServices/{searchServiceName}")
         @ExpectedResponses({ 200 })
@@ -154,6 +146,14 @@ public final class ServicesClientImpl implements InnerSupportsGet<SearchServiceI
             @PathParam("searchServiceName") String searchServiceName, @HeaderParam("Accept") String accept,
             Context context);
 
+        @Post("/subscriptions/{subscriptionId}/providers/Microsoft.Search/checkNameAvailability")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<CheckNameAvailabilityOutput>> checkNameAvailability(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") CheckNameAvailabilityInput checkNameAvailabilityInput, Context context);
+
         @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
@@ -183,74 +183,6 @@ public final class ServicesClientImpl implements InnerSupportsGet<SearchServiceI
 
     private IllegalArgumentException validateClientProperties2() {
         return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<CheckNameAvailabilityOutput>>
-        checkNameAvailabilityWithResponseAsync(CheckNameAvailabilityInput checkNameAvailabilityInput) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(checkNameAvailabilityInput, "checkNameAvailabilityInput")) != null) {
-            return Mono.error(validationError);
-        } else {
-            checkNameAvailabilityInput.validate();
-        }
-        return withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON,
-            checkNameAvailabilityInput, context), () -> this.client.getContext());
-    }
-
-    /**
-     * Checks whether or not the given search service name is available for use. Search service names must be globally
-     * unique since they are part of the service URI (https://&lt;name&gt;.search.windows.net).
-     * 
-     * @param checkNameAvailabilityInput The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<CheckNameAvailabilityOutput>>
-        checkNameAvailabilityWithResponseAsync(CheckNameAvailabilityInput checkNameAvailabilityInput, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(checkNameAvailabilityInput, "checkNameAvailabilityInput")) != null) {
-            return Mono.error(validationError);
-        } else {
-            checkNameAvailabilityInput.validate();
-        }
-        context = this.client.mergeContext(context);
-        return service.checkNameAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, checkNameAvailabilityInput, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<CheckNameAvailabilityOutput>
-        checkNameAvailabilityAsync(CheckNameAvailabilityInput checkNameAvailabilityInput) {
-        return checkNameAvailabilityWithResponseAsync(checkNameAvailabilityInput)
-            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<CheckNameAvailabilityOutput>
-        checkNameAvailabilityWithResponse(CheckNameAvailabilityInput checkNameAvailabilityInput, Context context) {
-        return checkNameAvailabilityWithResponseAsync(checkNameAvailabilityInput, context).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public CheckNameAvailabilityOutput checkNameAvailability(CheckNameAvailabilityInput checkNameAvailabilityInput) {
-        return checkNameAvailabilityWithResponse(checkNameAvailabilityInput, Context.NONE).getValue();
     }
 
     @Override
@@ -923,6 +855,74 @@ public final class ServicesClientImpl implements InnerSupportsGet<SearchServiceI
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SearchServiceInner upgrade(String resourceGroupName, String searchServiceName, Context context) {
         return upgradeAsync(resourceGroupName, searchServiceName, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<CheckNameAvailabilityOutput>>
+        checkNameAvailabilityWithResponseAsync(CheckNameAvailabilityInput checkNameAvailabilityInput) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(checkNameAvailabilityInput, "checkNameAvailabilityInput")) != null) {
+            return Mono.error(validationError);
+        } else {
+            checkNameAvailabilityInput.validate();
+        }
+        return withContext(context -> service.checkNameAvailability(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON,
+            checkNameAvailabilityInput, context), () -> this.client.getContext());
+    }
+
+    /**
+     * Checks whether or not the given search service name is available for use. Search service names must be globally
+     * unique since they are part of the service URI (https://&lt;name&gt;.search.windows.net).
+     * 
+     * @param checkNameAvailabilityInput The request body.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return output of check name availability API along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<CheckNameAvailabilityOutput>>
+        checkNameAvailabilityWithResponseAsync(CheckNameAvailabilityInput checkNameAvailabilityInput, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(checkNameAvailabilityInput, "checkNameAvailabilityInput")) != null) {
+            return Mono.error(validationError);
+        } else {
+            checkNameAvailabilityInput.validate();
+        }
+        context = this.client.mergeContext(context);
+        return service.checkNameAvailability(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, checkNameAvailabilityInput, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<CheckNameAvailabilityOutput>
+        checkNameAvailabilityAsync(CheckNameAvailabilityInput checkNameAvailabilityInput) {
+        return checkNameAvailabilityWithResponseAsync(checkNameAvailabilityInput)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<CheckNameAvailabilityOutput>
+        checkNameAvailabilityWithResponse(CheckNameAvailabilityInput checkNameAvailabilityInput, Context context) {
+        return checkNameAvailabilityWithResponseAsync(checkNameAvailabilityInput, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public CheckNameAvailabilityOutput checkNameAvailability(CheckNameAvailabilityInput checkNameAvailabilityInput) {
+        return checkNameAvailabilityWithResponse(checkNameAvailabilityInput, Context.NONE).getValue();
     }
 
     /**

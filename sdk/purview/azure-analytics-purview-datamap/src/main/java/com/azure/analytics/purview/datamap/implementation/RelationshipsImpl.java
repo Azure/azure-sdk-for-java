@@ -43,14 +43,14 @@ public final class RelationshipsImpl {
     /**
      * The service client containing this operation class.
      */
-    private final DataMapClientImpl client;
+    private final PurviewDataMapClientImpl client;
 
     /**
      * Initializes an instance of RelationshipsImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    RelationshipsImpl(DataMapClientImpl client) {
+    RelationshipsImpl(PurviewDataMapClientImpl client) {
         this.service
             = RestProxy.create(RelationshipsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
@@ -66,11 +66,11 @@ public final class RelationshipsImpl {
     }
 
     /**
-     * The interface defining all the services for DataMapClientRelationships to be used by the proxy service to perform
-     * REST calls.
+     * The interface defining all the services for PurviewDataMapClientRelationships to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}/datamap/api")
-    @ServiceInterface(name = "DataMapClientRelationships")
+    @ServiceInterface(name = "PurviewDataMapClientRelationships")
     public interface RelationshipsService {
         @Post("/atlas/v2/relationship")
         @ExpectedResponses({ 200 })

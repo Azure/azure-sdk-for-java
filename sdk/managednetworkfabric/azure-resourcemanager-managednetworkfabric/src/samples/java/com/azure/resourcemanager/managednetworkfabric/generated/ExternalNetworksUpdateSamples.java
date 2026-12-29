@@ -67,7 +67,7 @@ public final class ExternalNetworksUpdateSamples {
                 .withSecondaryIpv6Prefix("3FFE:FFFF:0:CD30::a4/126")
                 .withMtu(1500)
                 .withVlanId(1001)
-                .withPeerAsn(65047L)
+                .withPeerASN(65047L)
                 .withBfdConfiguration(new BfdPatchConfiguration().withIntervalInMilliSeconds(300).withMultiplier(10))
                 .withIngressAclId(
                     "/subscriptions/1234ABCD-0A1B-1234-5678-123456ABCDEF/resourceGroups/example-rg/providers/Microsoft.ManagedNetworkFabric/accessControlLists/example-acl")

@@ -11,11 +11,11 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeListHeadersTests extends DataMapClientTestBase {
+public final class TypeListHeadersTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeListHeadersTests() {
         // method invocation
-        List<AtlasTypeDefHeader> response = typeDefinitionClient.getHeaders(true, (TypeCategory) null);
+        List<AtlasTypeDefHeader> response = typeClient.listHeaders(true, (TypeCategory) null);
     }
 }

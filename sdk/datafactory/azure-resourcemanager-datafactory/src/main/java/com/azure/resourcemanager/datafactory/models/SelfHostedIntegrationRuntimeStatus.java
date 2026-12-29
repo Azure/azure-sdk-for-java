@@ -196,12 +196,12 @@ public final class SelfHostedIntegrationRuntimeStatus extends IntegrationRuntime
     }
 
     /**
-     * Get the autoUpdateEta property: The estimated time when the self-hosted integration runtime will be updated.
+     * Get the autoUpdateETA property: The estimated time when the self-hosted integration runtime will be updated.
      * 
-     * @return the autoUpdateEta value.
+     * @return the autoUpdateETA value.
      */
-    public OffsetDateTime autoUpdateEta() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().autoUpdateEta();
+    public OffsetDateTime autoUpdateETA() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().autoUpdateETA();
     }
 
     /**

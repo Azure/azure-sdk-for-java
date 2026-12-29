@@ -18,7 +18,7 @@ public final class ExternalInstallationSoftwareConfiguration extends SoftwareCon
     /*
      * The SAP software installation type.
      */
-    private SapSoftwareInstallationType softwareInstallationType = SapSoftwareInstallationType.EXTERNAL;
+    private SAPSoftwareInstallationType softwareInstallationType = SAPSoftwareInstallationType.EXTERNAL;
 
     /*
      * The resource ID of the virtual machine containing the central server instance.
@@ -37,7 +37,7 @@ public final class ExternalInstallationSoftwareConfiguration extends SoftwareCon
      * @return the softwareInstallationType value.
      */
     @Override
-    public SapSoftwareInstallationType softwareInstallationType() {
+    public SAPSoftwareInstallationType softwareInstallationType() {
         return this.softwareInstallationType;
     }
 
@@ -93,7 +93,7 @@ public final class ExternalInstallationSoftwareConfiguration extends SoftwareCon
 
                 if ("softwareInstallationType".equals(fieldName)) {
                     deserializedExternalInstallationSoftwareConfiguration.softwareInstallationType
-                        = SapSoftwareInstallationType.fromString(reader.getString());
+                        = SAPSoftwareInstallationType.fromString(reader.getString());
                 } else if ("centralServerVmId".equals(fieldName)) {
                     deserializedExternalInstallationSoftwareConfiguration.centralServerVmId = reader.getString();
                 } else {

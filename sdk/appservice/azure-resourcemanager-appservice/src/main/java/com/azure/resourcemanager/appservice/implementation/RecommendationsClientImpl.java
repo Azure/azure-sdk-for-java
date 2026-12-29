@@ -46,25 +46,25 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of RecommendationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    RecommendationsClientImpl(WebSiteManagementClientImpl client) {
+    RecommendationsClientImpl(AppServiceManagementClientImpl client) {
         this.service
             = RestProxy.create(RecommendationsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientRecommendations to be used by the proxy
+     * The interface defining all the services for AppServiceManagementClientRecommendations to be used by the proxy
      * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientRecommendations")
+    @ServiceInterface(name = "AppServiceManagementClientRecommendations")
     public interface RecommendationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{siteName}/recommendations/{name}")
@@ -1001,18 +1001,21 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> disableRecommendationForHostingEnvironmentWithResponseAsync(String resourceGroupName,
-        String environmentName, String name, String hostingEnvironmentName) {
+        String hostingEnvironmentName, String name, String environmentName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(environmentName, "environmentName")) != null) {
+        if ((validationError = validateNotNull(hostingEnvironmentName, "hostingEnvironmentName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(hostingEnvironmentName, "hostingEnvironmentName")) != null) {
+        if ((validationError = validateNotNull(environmentName, "environmentName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.disableRecommendationForHostingEnvironment(this.client.getEndpoint(),
@@ -1026,9 +1029,9 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
      * Description for Disables the specific rule for a web site permanently.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Site name.
-     * @param name Name of the recommendation.
      * @param hostingEnvironmentName Name of the hosting environment.
+     * @param name Name of the recommendation.
+     * @param environmentName Site name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -1037,18 +1040,21 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> disableRecommendationForHostingEnvironmentWithResponseAsync(String resourceGroupName,
-        String environmentName, String name, String hostingEnvironmentName, Context context) {
+        String hostingEnvironmentName, String name, String environmentName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(environmentName, "environmentName")) != null) {
+        if ((validationError = validateNotNull(hostingEnvironmentName, "hostingEnvironmentName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(hostingEnvironmentName, "hostingEnvironmentName")) != null) {
+        if ((validationError = validateNotNull(environmentName, "environmentName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -1059,26 +1065,26 @@ public final class RecommendationsClientImpl implements RecommendationsClient {
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> disableRecommendationForHostingEnvironmentAsync(String resourceGroupName, String environmentName,
-        String name, String hostingEnvironmentName) {
-        return disableRecommendationForHostingEnvironmentWithResponseAsync(resourceGroupName, environmentName, name,
-            hostingEnvironmentName).flatMap(ignored -> Mono.empty());
+    public Mono<Void> disableRecommendationForHostingEnvironmentAsync(String resourceGroupName,
+        String hostingEnvironmentName, String name, String environmentName) {
+        return disableRecommendationForHostingEnvironmentWithResponseAsync(resourceGroupName, hostingEnvironmentName,
+            name, environmentName).flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> disableRecommendationForHostingEnvironmentWithResponse(String resourceGroupName,
-        String environmentName, String name, String hostingEnvironmentName, Context context) {
-        return disableRecommendationForHostingEnvironmentWithResponseAsync(resourceGroupName, environmentName, name,
-            hostingEnvironmentName, context).block();
+        String hostingEnvironmentName, String name, String environmentName, Context context) {
+        return disableRecommendationForHostingEnvironmentWithResponseAsync(resourceGroupName, hostingEnvironmentName,
+            name, environmentName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void disableRecommendationForHostingEnvironment(String resourceGroupName, String environmentName,
-        String name, String hostingEnvironmentName) {
-        disableRecommendationForHostingEnvironmentWithResponse(resourceGroupName, environmentName, name,
-            hostingEnvironmentName, Context.NONE);
+    public void disableRecommendationForHostingEnvironment(String resourceGroupName, String hostingEnvironmentName,
+        String name, String environmentName) {
+        disableRecommendationForHostingEnvironmentWithResponse(resourceGroupName, hostingEnvironmentName, name,
+            environmentName, Context.NONE);
     }
 
     /**

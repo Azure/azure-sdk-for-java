@@ -155,8 +155,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> createAssistant(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData assistantCreationOptions, RequestOptions requestOptions,
-            Context context);
+            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
         @Post("/assistants")
         @ExpectedResponses({ 200 })
@@ -166,8 +165,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> createAssistantSync(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData assistantCreationOptions, RequestOptions requestOptions,
-            Context context);
+            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
         @Get("/assistants")
         @ExpectedResponses({ 200 })
@@ -215,7 +213,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> updateAssistant(@HostParam("endpoint") String endpoint,
             @PathParam("assistantId") String assistantId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData updateAssistantOptions,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
             RequestOptions requestOptions, Context context);
 
         @Post("/assistants/{assistantId}")
@@ -226,7 +224,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> updateAssistantSync(@HostParam("endpoint") String endpoint,
             @PathParam("assistantId") String assistantId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData updateAssistantOptions,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
             RequestOptions requestOptions, Context context);
 
         @Delete("/assistants/{assistantId}")
@@ -257,8 +255,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> createThread(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData assistantThreadCreationOptions, RequestOptions requestOptions,
-            Context context);
+            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
         @Post("/threads")
         @ExpectedResponses({ 200 })
@@ -268,8 +265,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> createThreadSync(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData assistantThreadCreationOptions, RequestOptions requestOptions,
-            Context context);
+            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
         @Get("/threads/{threadId}")
         @ExpectedResponses({ 200 })
@@ -299,9 +295,8 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> updateThread(@HostParam("endpoint") String endpoint,
             @PathParam("threadId") String threadId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData updateAssistantThreadOptions, RequestOptions requestOptions,
-            Context context);
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
+            RequestOptions requestOptions, Context context);
 
         @Post("/threads/{threadId}")
         @ExpectedResponses({ 200 })
@@ -311,9 +306,8 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> updateThreadSync(@HostParam("endpoint") String endpoint,
             @PathParam("threadId") String threadId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData updateAssistantThreadOptions, RequestOptions requestOptions,
-            Context context);
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
+            RequestOptions requestOptions, Context context);
 
         @Delete("/threads/{threadId}")
         @ExpectedResponses({ 200 })
@@ -343,7 +337,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> createMessage(@HostParam("endpoint") String endpoint,
             @PathParam("threadId") String threadId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData threadMessageOptions,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
             RequestOptions requestOptions, Context context);
 
         @Post("/threads/{threadId}/messages")
@@ -354,7 +348,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> createMessageSync(@HostParam("endpoint") String endpoint,
             @PathParam("threadId") String threadId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData threadMessageOptions,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
             RequestOptions requestOptions, Context context);
 
         @Get("/threads/{threadId}/messages")
@@ -429,7 +423,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> createRun(@HostParam("endpoint") String endpoint,
             @PathParam("threadId") String threadId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData createRunOptions,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
             RequestOptions requestOptions, Context context);
 
         @Post("/threads/{threadId}/runs")
@@ -440,7 +434,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> createRunSync(@HostParam("endpoint") String endpoint,
             @PathParam("threadId") String threadId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData createRunOptions,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
             RequestOptions requestOptions, Context context);
 
         @Get("/threads/{threadId}/runs")
@@ -557,8 +551,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> createThreadAndRun(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData createAndRunThreadOptions, RequestOptions requestOptions,
-            Context context);
+            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
         @Post("/threads/runs")
         @ExpectedResponses({ 200 })
@@ -568,8 +561,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> createThreadAndRunSync(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData createAndRunThreadOptions, RequestOptions requestOptions,
-            Context context);
+            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
         @Get("/threads/{threadId}/runs/{runId}/steps/{stepId}")
         @ExpectedResponses({ 200 })
@@ -640,8 +632,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> uploadFile(@HostParam("endpoint") String endpoint,
             @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("multipart/form-data") BinaryData uploadFileRequest, RequestOptions requestOptions,
-            Context context);
+            @BodyParam("multipart/form-data") BinaryData file, RequestOptions requestOptions, Context context);
 
         // @Multipart not supported by RestProxy
         @Post("/files")
@@ -652,8 +643,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> uploadFileSync(@HostParam("endpoint") String endpoint,
             @HeaderParam("content-type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("multipart/form-data") BinaryData uploadFileRequest, RequestOptions requestOptions,
-            Context context);
+            @BodyParam("multipart/form-data") BinaryData file, RequestOptions requestOptions, Context context);
 
         @Delete("/files/{fileId}")
         @ExpectedResponses({ 200 })
@@ -738,8 +728,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> createVectorStore(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData vectorStoreOptions, RequestOptions requestOptions,
-            Context context);
+            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
         @Post("/vector_stores")
         @ExpectedResponses({ 200 })
@@ -749,8 +738,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> createVectorStoreSync(@HostParam("endpoint") String endpoint,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData vectorStoreOptions, RequestOptions requestOptions,
-            Context context);
+            @BodyParam("application/json") BinaryData body, RequestOptions requestOptions, Context context);
 
         @Get("/vector_stores/{vectorStoreId}")
         @ExpectedResponses({ 200 })
@@ -780,7 +768,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> modifyVectorStore(@HostParam("endpoint") String endpoint,
             @PathParam("vectorStoreId") String vectorStoreId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData vectorStoreUpdateOptions,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
             RequestOptions requestOptions, Context context);
 
         @Post("/vector_stores/{vectorStoreId}")
@@ -791,7 +779,7 @@ public final class AssistantsClientImpl {
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> modifyVectorStoreSync(@HostParam("endpoint") String endpoint,
             @PathParam("vectorStoreId") String vectorStoreId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData vectorStoreUpdateOptions,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData body,
             RequestOptions requestOptions, Context context);
 
         @Delete("/vector_stores/{vectorStoreId}")
@@ -1062,7 +1050,7 @@ public final class AssistantsClientImpl {
      * }
      * </pre>
      * 
-     * @param assistantCreationOptions The request details to use when creating a new assistant.
+     * @param body The request details to use when creating a new assistant.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1072,10 +1060,9 @@ public final class AssistantsClientImpl {
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> createAssistantWithResponseAsync(BinaryData assistantCreationOptions,
-        RequestOptions requestOptions) {
+    public Mono<Response<BinaryData>> createAssistantWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.createAssistant(this.getEndpoint(), APPLICATION_JSON,
-            APPLICATION_JSON, assistantCreationOptions, requestOptions, context));
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -1151,7 +1138,7 @@ public final class AssistantsClientImpl {
      * }
      * </pre>
      * 
-     * @param assistantCreationOptions The request details to use when creating a new assistant.
+     * @param body The request details to use when creating a new assistant.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1160,10 +1147,9 @@ public final class AssistantsClientImpl {
      * @return represents an assistant that can call the model and use tools along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createAssistantWithResponse(BinaryData assistantCreationOptions,
-        RequestOptions requestOptions) {
-        return service.createAssistantSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON,
-            assistantCreationOptions, requestOptions, Context.NONE);
+    public Response<BinaryData> createAssistantWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return service.createAssistantSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1513,7 +1499,7 @@ public final class AssistantsClientImpl {
      * </pre>
      * 
      * @param assistantId The ID of the assistant to modify.
-     * @param updateAssistantOptions The request details to use when modifying an existing assistant.
+     * @param body The request details to use when modifying an existing assistant.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1523,10 +1509,10 @@ public final class AssistantsClientImpl {
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> updateAssistantWithResponseAsync(String assistantId,
-        BinaryData updateAssistantOptions, RequestOptions requestOptions) {
+    public Mono<Response<BinaryData>> updateAssistantWithResponseAsync(String assistantId, BinaryData body,
+        RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.updateAssistant(this.getEndpoint(), assistantId,
-            APPLICATION_JSON, APPLICATION_JSON, updateAssistantOptions, requestOptions, context));
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -1607,7 +1593,7 @@ public final class AssistantsClientImpl {
      * </pre>
      * 
      * @param assistantId The ID of the assistant to modify.
-     * @param updateAssistantOptions The request details to use when modifying an existing assistant.
+     * @param body The request details to use when modifying an existing assistant.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1616,10 +1602,10 @@ public final class AssistantsClientImpl {
      * @return represents an assistant that can call the model and use tools along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> updateAssistantWithResponse(String assistantId, BinaryData updateAssistantOptions,
+    public Response<BinaryData> updateAssistantWithResponse(String assistantId, BinaryData body,
         RequestOptions requestOptions) {
-        return service.updateAssistantSync(this.getEndpoint(), assistantId, APPLICATION_JSON, APPLICATION_JSON,
-            updateAssistantOptions, requestOptions, Context.NONE);
+        return service.updateAssistantSync(this.getEndpoint(), assistantId, APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -1746,7 +1732,7 @@ public final class AssistantsClientImpl {
      * }
      * </pre>
      * 
-     * @param assistantThreadCreationOptions The details used to create a new assistant thread.
+     * @param body The details used to create a new assistant thread.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1756,10 +1742,9 @@ public final class AssistantsClientImpl {
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> createThreadWithResponseAsync(BinaryData assistantThreadCreationOptions,
-        RequestOptions requestOptions) {
+    public Mono<Response<BinaryData>> createThreadWithResponseAsync(BinaryData body, RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.createThread(this.getEndpoint(), APPLICATION_JSON,
-            APPLICATION_JSON, assistantThreadCreationOptions, requestOptions, context));
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -1828,7 +1813,7 @@ public final class AssistantsClientImpl {
      * }
      * </pre>
      * 
-     * @param assistantThreadCreationOptions The details used to create a new assistant thread.
+     * @param body The details used to create a new assistant thread.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1837,10 +1822,9 @@ public final class AssistantsClientImpl {
      * @return information about a single thread associated with an assistant along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createThreadWithResponse(BinaryData assistantThreadCreationOptions,
-        RequestOptions requestOptions) {
-        return service.createThreadSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON,
-            assistantThreadCreationOptions, requestOptions, Context.NONE);
+    public Response<BinaryData> createThreadWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return service.createThreadSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1983,7 +1967,7 @@ public final class AssistantsClientImpl {
      * </pre>
      * 
      * @param threadId The ID of the thread to modify.
-     * @param updateAssistantThreadOptions The details used to update an existing assistant thread.
+     * @param body The details used to update an existing assistant thread.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1993,10 +1977,10 @@ public final class AssistantsClientImpl {
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> updateThreadWithResponseAsync(String threadId,
-        BinaryData updateAssistantThreadOptions, RequestOptions requestOptions) {
+    public Mono<Response<BinaryData>> updateThreadWithResponseAsync(String threadId, BinaryData body,
+        RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.updateThread(this.getEndpoint(), threadId, APPLICATION_JSON,
-            APPLICATION_JSON, updateAssistantThreadOptions, requestOptions, context));
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -2053,7 +2037,7 @@ public final class AssistantsClientImpl {
      * </pre>
      * 
      * @param threadId The ID of the thread to modify.
-     * @param updateAssistantThreadOptions The details used to update an existing assistant thread.
+     * @param body The details used to update an existing assistant thread.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2062,10 +2046,10 @@ public final class AssistantsClientImpl {
      * @return information about a single thread associated with an assistant along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> updateThreadWithResponse(String threadId, BinaryData updateAssistantThreadOptions,
+    public Response<BinaryData> updateThreadWithResponse(String threadId, BinaryData body,
         RequestOptions requestOptions) {
-        return service.updateThreadSync(this.getEndpoint(), threadId, APPLICATION_JSON, APPLICATION_JSON,
-            updateAssistantThreadOptions, requestOptions, Context.NONE);
+        return service.updateThreadSync(this.getEndpoint(), threadId, APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -2187,8 +2171,8 @@ public final class AssistantsClientImpl {
      * </pre>
      * 
      * @param threadId The ID of the thread to create the new message on.
-     * @param threadMessageOptions A single message within an assistant thread, as provided during that thread's
-     * creation for its initial state.
+     * @param body A single message within an assistant thread, as provided during that thread's creation for its
+     * initial state.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2198,10 +2182,10 @@ public final class AssistantsClientImpl {
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> createMessageWithResponseAsync(String threadId, BinaryData threadMessageOptions,
+    public Mono<Response<BinaryData>> createMessageWithResponseAsync(String threadId, BinaryData body,
         RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.createMessage(this.getEndpoint(), threadId, APPLICATION_JSON,
-            APPLICATION_JSON, threadMessageOptions, requestOptions, context));
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -2267,8 +2251,8 @@ public final class AssistantsClientImpl {
      * </pre>
      * 
      * @param threadId The ID of the thread to create the new message on.
-     * @param threadMessageOptions A single message within an assistant thread, as provided during that thread's
-     * creation for its initial state.
+     * @param body A single message within an assistant thread, as provided during that thread's creation for its
+     * initial state.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2277,10 +2261,10 @@ public final class AssistantsClientImpl {
      * @return a single, existing message within an assistant thread along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createMessageWithResponse(String threadId, BinaryData threadMessageOptions,
+    public Response<BinaryData> createMessageWithResponse(String threadId, BinaryData body,
         RequestOptions requestOptions) {
-        return service.createMessageSync(this.getEndpoint(), threadId, APPLICATION_JSON, APPLICATION_JSON,
-            threadMessageOptions, requestOptions, Context.NONE);
+        return service.createMessageSync(this.getEndpoint(), threadId, APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -2826,7 +2810,7 @@ public final class AssistantsClientImpl {
      * </pre>
      * 
      * @param threadId The ID of the thread to run.
-     * @param createRunOptions The details used when creating a new run of an assistant thread.
+     * @param body The details used when creating a new run of an assistant thread.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2836,10 +2820,10 @@ public final class AssistantsClientImpl {
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> createRunWithResponseAsync(String threadId, BinaryData createRunOptions,
+    public Mono<Response<BinaryData>> createRunWithResponseAsync(String threadId, BinaryData body,
         RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.createRun(this.getEndpoint(), threadId, APPLICATION_JSON,
-            APPLICATION_JSON, createRunOptions, requestOptions, context));
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -2973,7 +2957,7 @@ public final class AssistantsClientImpl {
      * </pre>
      * 
      * @param threadId The ID of the thread to run.
-     * @param createRunOptions The details used when creating a new run of an assistant thread.
+     * @param body The details used when creating a new run of an assistant thread.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2982,9 +2966,8 @@ public final class AssistantsClientImpl {
      * @return data representing a single evaluation run of an assistant thread along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createRunWithResponse(String threadId, BinaryData createRunOptions,
-        RequestOptions requestOptions) {
-        return service.createRunSync(this.getEndpoint(), threadId, APPLICATION_JSON, APPLICATION_JSON, createRunOptions,
+    public Response<BinaryData> createRunWithResponse(String threadId, BinaryData body, RequestOptions requestOptions) {
+        return service.createRunSync(this.getEndpoint(), threadId, APPLICATION_JSON, APPLICATION_JSON, body,
             requestOptions, Context.NONE);
     }
 
@@ -3947,7 +3930,7 @@ public final class AssistantsClientImpl {
      * }
      * </pre>
      * 
-     * @param createAndRunThreadOptions The details used when creating and immediately running a new assistant thread.
+     * @param body The details used when creating and immediately running a new assistant thread.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -3957,10 +3940,10 @@ public final class AssistantsClientImpl {
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> createThreadAndRunWithResponseAsync(BinaryData createAndRunThreadOptions,
+    public Mono<Response<BinaryData>> createThreadAndRunWithResponseAsync(BinaryData body,
         RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.createThreadAndRun(this.getEndpoint(), APPLICATION_JSON,
-            APPLICATION_JSON, createAndRunThreadOptions, requestOptions, context));
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -4093,7 +4076,7 @@ public final class AssistantsClientImpl {
      * }
      * </pre>
      * 
-     * @param createAndRunThreadOptions The details used when creating and immediately running a new assistant thread.
+     * @param body The details used when creating and immediately running a new assistant thread.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -4102,10 +4085,9 @@ public final class AssistantsClientImpl {
      * @return data representing a single evaluation run of an assistant thread along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createThreadAndRunWithResponse(BinaryData createAndRunThreadOptions,
-        RequestOptions requestOptions) {
-        return service.createThreadAndRunSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON,
-            createAndRunThreadOptions, requestOptions, Context.NONE);
+    public Response<BinaryData> createThreadAndRunWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return service.createThreadAndRunSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body,
+            requestOptions, Context.NONE);
     }
 
     /**
@@ -4506,7 +4488,7 @@ public final class AssistantsClientImpl {
      * }
      * </pre>
      * 
-     * @param uploadFileRequest The file data to upload and its purpose.
+     * @param file The file data to upload and its purpose.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -4516,10 +4498,10 @@ public final class AssistantsClientImpl {
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> uploadFileWithResponseInternalAsync(BinaryData uploadFileRequest,
+    public Mono<Response<BinaryData>> uploadFileWithResponseInternalAsync(BinaryData file,
         RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.uploadFile(this.getEndpoint(), MULTIPART_FORM_DATA,
-            APPLICATION_JSON, uploadFileRequest, requestOptions, context));
+            APPLICATION_JSON, file, requestOptions, context));
     }
 
     /**
@@ -4541,7 +4523,7 @@ public final class AssistantsClientImpl {
      * }
      * </pre>
      * 
-     * @param uploadFileRequest The file data to upload and its purpose.
+     * @param file The file data to upload and its purpose.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -4550,10 +4532,9 @@ public final class AssistantsClientImpl {
      * @return represents an assistant that can call the model and use tools along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> uploadFileWithResponseInternal(BinaryData uploadFileRequest,
-        RequestOptions requestOptions) {
-        return service.uploadFileSync(this.getEndpoint(), MULTIPART_FORM_DATA, APPLICATION_JSON, uploadFileRequest,
-            requestOptions, Context.NONE);
+    public Response<BinaryData> uploadFileWithResponseInternal(BinaryData file, RequestOptions requestOptions) {
+        return service.uploadFileSync(this.getEndpoint(), MULTIPART_FORM_DATA, APPLICATION_JSON, file, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -4924,7 +4905,7 @@ public final class AssistantsClientImpl {
      * }
      * </pre>
      * 
-     * @param vectorStoreOptions Request object for creating a vector store.
+     * @param body Request object for creating a vector store.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -4934,10 +4915,10 @@ public final class AssistantsClientImpl {
      * {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> createVectorStoreWithResponseAsync(BinaryData vectorStoreOptions,
+    public Mono<Response<BinaryData>> createVectorStoreWithResponseAsync(BinaryData body,
         RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.createVectorStore(this.getEndpoint(), APPLICATION_JSON,
-            APPLICATION_JSON, vectorStoreOptions, requestOptions, context));
+            APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -4996,7 +4977,7 @@ public final class AssistantsClientImpl {
      * }
      * </pre>
      * 
-     * @param vectorStoreOptions Request object for creating a vector store.
+     * @param body Request object for creating a vector store.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -5006,9 +4987,8 @@ public final class AssistantsClientImpl {
      * {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createVectorStoreWithResponse(BinaryData vectorStoreOptions,
-        RequestOptions requestOptions) {
-        return service.createVectorStoreSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, vectorStoreOptions,
+    public Response<BinaryData> createVectorStoreWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return service.createVectorStoreSync(this.getEndpoint(), APPLICATION_JSON, APPLICATION_JSON, body,
             requestOptions, Context.NONE);
     }
 
@@ -5160,7 +5140,7 @@ public final class AssistantsClientImpl {
      * </pre>
      * 
      * @param vectorStoreId The ID of the vector store to modify.
-     * @param vectorStoreUpdateOptions Request object for updating a vector store.
+     * @param body Request object for updating a vector store.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -5170,10 +5150,10 @@ public final class AssistantsClientImpl {
      * {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> modifyVectorStoreWithResponseAsync(String vectorStoreId,
-        BinaryData vectorStoreUpdateOptions, RequestOptions requestOptions) {
+    public Mono<Response<BinaryData>> modifyVectorStoreWithResponseAsync(String vectorStoreId, BinaryData body,
+        RequestOptions requestOptions) {
         return FluxUtil.withContext(context -> service.modifyVectorStore(this.getEndpoint(), vectorStoreId,
-            APPLICATION_JSON, APPLICATION_JSON, vectorStoreUpdateOptions, requestOptions, context));
+            APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
     /**
@@ -5227,7 +5207,7 @@ public final class AssistantsClientImpl {
      * </pre>
      * 
      * @param vectorStoreId The ID of the vector store to modify.
-     * @param vectorStoreUpdateOptions Request object for updating a vector store.
+     * @param body Request object for updating a vector store.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -5237,10 +5217,10 @@ public final class AssistantsClientImpl {
      * {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> modifyVectorStoreWithResponse(String vectorStoreId, BinaryData vectorStoreUpdateOptions,
+    public Response<BinaryData> modifyVectorStoreWithResponse(String vectorStoreId, BinaryData body,
         RequestOptions requestOptions) {
         return service.modifyVectorStoreSync(this.getEndpoint(), vectorStoreId, APPLICATION_JSON, APPLICATION_JSON,
-            vectorStoreUpdateOptions, requestOptions, Context.NONE);
+            body, requestOptions, Context.NONE);
     }
 
     /**

@@ -43,25 +43,25 @@ public final class OperatorApiPlansClientImpl implements OperatorApiPlansClient 
     /**
      * The service client containing this operation class.
      */
-    private final ProgrammableConnectivityMgmtClientImpl client;
+    private final ProgrammableConnectivityManagementClientImpl client;
 
     /**
      * Initializes an instance of OperatorApiPlansClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    OperatorApiPlansClientImpl(ProgrammableConnectivityMgmtClientImpl client) {
+    OperatorApiPlansClientImpl(ProgrammableConnectivityManagementClientImpl client) {
         this.service
             = RestProxy.create(OperatorApiPlansService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ProgrammableConnectivityMgmtClientOperatorApiPlans to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for ProgrammableConnectivityManagementClientOperatorApiPlans to be used
+     * by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ProgrammableConnectivityMgmtClientOperatorApiPlans")
+    @ServiceInterface(name = "ProgrammableConnectivityManagementClientOperatorApiPlans")
     public interface OperatorApiPlansService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.ProgrammableConnectivity/operatorApiPlans/{operatorApiPlanName}")

@@ -171,27 +171,27 @@ public final class SftpServerLinkedService extends LinkedService {
     }
 
     /**
-     * Get the username property: The username used to log on to the SFTP server. Type: string (or Expression with
+     * Get the userName property: The username used to log on to the SFTP server. Type: string (or Expression with
      * resultType string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
+    public Object userName() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
     }
 
     /**
-     * Set the username property: The username used to log on to the SFTP server. Type: string (or Expression with
+     * Set the userName property: The username used to log on to the SFTP server. Type: string (or Expression with
      * resultType string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the SftpServerLinkedService object itself.
      */
-    public SftpServerLinkedService withUsername(Object username) {
+    public SftpServerLinkedService withUserName(Object userName) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new SftpServerLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUsername(username);
+        this.innerTypeProperties().withUserName(userName);
         return this;
     }
 

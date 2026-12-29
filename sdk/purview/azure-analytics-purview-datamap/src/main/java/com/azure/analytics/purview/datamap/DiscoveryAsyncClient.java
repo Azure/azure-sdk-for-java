@@ -26,9 +26,9 @@ import com.azure.core.util.FluxUtil;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the asynchronous DataMapClient type.
+ * Initializes a new instance of the asynchronous PurviewDataMapClient type.
  */
-@ServiceClient(builder = DataMapClientBuilder.class, isAsync = true)
+@ServiceClient(builder = PurviewDataMapClientBuilder.class, isAsync = true)
 public final class DiscoveryAsyncClient {
     @Generated
     private final DiscoveriesImpl serviceClient;

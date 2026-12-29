@@ -36,9 +36,9 @@ import java.util.Map;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the asynchronous DataMapClient type.
+ * Initializes a new instance of the asynchronous PurviewDataMapClient type.
  */
-@ServiceClient(builder = DataMapClientBuilder.class, isAsync = true)
+@ServiceClient(builder = PurviewDataMapClientBuilder.class, isAsync = true)
 public final class EntityAsyncClient {
     @Generated
     private final EntitiesImpl serviceClient;
@@ -350,8 +350,8 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getByIdsWithResponse(List<String> guid, RequestOptions requestOptions) {
-        return this.serviceClient.getByIdsWithResponseAsync(guid, requestOptions);
+    public Mono<Response<BinaryData>> listByGuidsWithResponse(List<String> guid, RequestOptions requestOptions) {
+        return this.serviceClient.listByGuidsWithResponseAsync(guid, requestOptions);
     }
 
     /**
@@ -542,8 +542,8 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> batchCreateOrUpdateWithResponse(BinaryData body, RequestOptions requestOptions) {
-        return this.serviceClient.batchCreateOrUpdateWithResponseAsync(body, requestOptions);
+    public Mono<Response<BinaryData>> bulkCreateOrUpdateWithResponse(BinaryData body, RequestOptions requestOptions) {
+        return this.serviceClient.bulkCreateOrUpdateWithResponseAsync(body, requestOptions);
     }
 
     /**
@@ -631,8 +631,8 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> batchDeleteWithResponse(List<String> guid, RequestOptions requestOptions) {
-        return this.serviceClient.batchDeleteWithResponseAsync(guid, requestOptions);
+    public Mono<Response<BinaryData>> bulkDeleteWithResponse(List<String> guid, RequestOptions requestOptions) {
+        return this.serviceClient.bulkDeleteWithResponseAsync(guid, requestOptions);
     }
 
     /**
@@ -888,9 +888,9 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> updateAttributeByIdWithResponse(String guid, String name, BinaryData body,
-        RequestOptions requestOptions) {
-        return this.serviceClient.updateAttributeByIdWithResponseAsync(guid, name, body, requestOptions);
+    public Mono<Response<BinaryData>> partialUpdateAttributeByGuidWithResponse(String guid, String name,
+        BinaryData body, RequestOptions requestOptions) {
+        return this.serviceClient.partialUpdateAttributeByGuidWithResponseAsync(guid, name, body, requestOptions);
     }
 
     /**
@@ -1299,8 +1299,9 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getByUniqueAttributeWithResponse(String typeName, RequestOptions requestOptions) {
-        return this.serviceClient.getByUniqueAttributeWithResponseAsync(typeName, requestOptions);
+    public Mono<Response<BinaryData>> getByUniqueAttributesWithResponse(String typeName,
+        RequestOptions requestOptions) {
+        return this.serviceClient.getByUniqueAttributesWithResponseAsync(typeName, requestOptions);
     }
 
     /**
@@ -1495,9 +1496,9 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> updateByUniqueAttributeWithResponse(String typeName, BinaryData body,
+    public Mono<Response<BinaryData>> partialUpdateByUniqueAttributesWithResponse(String typeName, BinaryData body,
         RequestOptions requestOptions) {
-        return this.serviceClient.updateByUniqueAttributeWithResponseAsync(typeName, body, requestOptions);
+        return this.serviceClient.partialUpdateByUniqueAttributesWithResponseAsync(typeName, body, requestOptions);
     }
 
     /**
@@ -1740,9 +1741,9 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> updateClassificationsUniqueByAttributeWithResponse(String typeName, BinaryData body,
+    public Mono<Response<Void>> updateClassificationsByUniqueAttributeWithResponse(String typeName, BinaryData body,
         RequestOptions requestOptions) {
-        return this.serviceClient.updateClassificationsUniqueByAttributeWithResponseAsync(typeName, body,
+        return this.serviceClient.updateClassificationsByUniqueAttributeWithResponseAsync(typeName, body,
             requestOptions);
     }
 
@@ -1831,9 +1832,9 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> batchSetClassificationsWithResponse(BinaryData body,
+    public Mono<Response<BinaryData>> bulkSetClassificationsWithResponse(BinaryData body,
         RequestOptions requestOptions) {
-        return this.serviceClient.batchSetClassificationsWithResponseAsync(body, requestOptions);
+        return this.serviceClient.bulkSetClassificationsWithResponseAsync(body, requestOptions);
     }
 
     /**
@@ -1965,9 +1966,9 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> batchGetByUniqueAttributesWithResponse(String typeName,
+    public Mono<Response<BinaryData>> listByUniqueAttributesWithResponse(String typeName,
         RequestOptions requestOptions) {
-        return this.serviceClient.batchGetByUniqueAttributesWithResponseAsync(typeName, requestOptions);
+        return this.serviceClient.listByUniqueAttributesWithResponseAsync(typeName, requestOptions);
     }
 
     /**
@@ -2194,8 +2195,8 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getBusinessMetadataTemplateWithResponse(RequestOptions requestOptions) {
-        return this.serviceClient.getBusinessMetadataTemplateWithResponseAsync(requestOptions);
+    public Mono<Response<BinaryData>> getSampleBusinessMetadataTemplateWithResponse(RequestOptions requestOptions) {
+        return this.serviceClient.getSampleBusinessMetadataTemplateWithResponseAsync(requestOptions);
     }
 
     /**
@@ -2694,8 +2695,9 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasEntitiesWithExtInfo> getByIds(List<String> guid, Boolean minExtInfo, Boolean ignoreRelationships) {
-        // Generated convenience method for getByIdsWithResponse
+    public Mono<AtlasEntitiesWithExtInfo> listByGuids(List<String> guid, Boolean minExtInfo,
+        Boolean ignoreRelationships) {
+        // Generated convenience method for listByGuidsWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (minExtInfo != null) {
             requestOptions.addQueryParam("minExtInfo", String.valueOf(minExtInfo), false);
@@ -2703,7 +2705,7 @@ public final class EntityAsyncClient {
         if (ignoreRelationships != null) {
             requestOptions.addQueryParam("ignoreRelationships", String.valueOf(ignoreRelationships), false);
         }
-        return getByIdsWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
+        return listByGuidsWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(AtlasEntitiesWithExtInfo.class));
     }
 
@@ -2722,10 +2724,10 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasEntitiesWithExtInfo> getByIds(List<String> guid) {
-        // Generated convenience method for getByIdsWithResponse
+    public Mono<AtlasEntitiesWithExtInfo> listByGuids(List<String> guid) {
+        // Generated convenience method for listByGuidsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getByIdsWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
+        return listByGuidsWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(AtlasEntitiesWithExtInfo.class));
     }
 
@@ -2754,9 +2756,9 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<EntityMutationResult> batchCreateOrUpdate(AtlasEntitiesWithExtInfo body, String collectionId,
+    public Mono<EntityMutationResult> bulkCreateOrUpdate(AtlasEntitiesWithExtInfo body, String collectionId,
         BusinessAttributeUpdateBehavior businessAttributeUpdateBehavior) {
-        // Generated convenience method for batchCreateOrUpdateWithResponse
+        // Generated convenience method for bulkCreateOrUpdateWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (collectionId != null) {
             requestOptions.addQueryParam("collectionId", collectionId, false);
@@ -2765,7 +2767,7 @@ public final class EntityAsyncClient {
             requestOptions.addQueryParam("businessAttributeUpdateBehavior", businessAttributeUpdateBehavior.toString(),
                 false);
         }
-        return batchCreateOrUpdateWithResponse(BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
+        return bulkCreateOrUpdateWithResponse(BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(EntityMutationResult.class));
     }
 
@@ -2790,10 +2792,10 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<EntityMutationResult> batchCreateOrUpdate(AtlasEntitiesWithExtInfo body) {
-        // Generated convenience method for batchCreateOrUpdateWithResponse
+    public Mono<EntityMutationResult> bulkCreateOrUpdate(AtlasEntitiesWithExtInfo body) {
+        // Generated convenience method for bulkCreateOrUpdateWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return batchCreateOrUpdateWithResponse(BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
+        return bulkCreateOrUpdateWithResponse(BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(EntityMutationResult.class));
     }
 
@@ -2812,10 +2814,10 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<EntityMutationResult> batchDelete(List<String> guid) {
-        // Generated convenience method for batchDeleteWithResponse
+    public Mono<EntityMutationResult> bulkDelete(List<String> guid) {
+        // Generated convenience method for bulkDeleteWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return batchDeleteWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
+        return bulkDeleteWithResponse(guid, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(EntityMutationResult.class));
     }
 
@@ -2909,10 +2911,10 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<EntityMutationResult> updateAttributeById(String guid, String name, BinaryData body) {
-        // Generated convenience method for updateAttributeByIdWithResponse
+    public Mono<EntityMutationResult> partialUpdateAttributeByGuid(String guid, String name, BinaryData body) {
+        // Generated convenience method for partialUpdateAttributeByGuidWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return updateAttributeByIdWithResponse(guid, name, body, requestOptions).flatMap(FluxUtil::toMono)
+        return partialUpdateAttributeByGuidWithResponse(guid, name, body, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(EntityMutationResult.class));
     }
 
@@ -3089,9 +3091,9 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasEntityWithExtInfo> getByUniqueAttribute(String typeName, Boolean minExtInfo,
+    public Mono<AtlasEntityWithExtInfo> getByUniqueAttributes(String typeName, Boolean minExtInfo,
         Boolean ignoreRelationships, String attribute) {
-        // Generated convenience method for getByUniqueAttributeWithResponse
+        // Generated convenience method for getByUniqueAttributesWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (minExtInfo != null) {
             requestOptions.addQueryParam("minExtInfo", String.valueOf(minExtInfo), false);
@@ -3102,7 +3104,7 @@ public final class EntityAsyncClient {
         if (attribute != null) {
             requestOptions.addQueryParam("attr:qualifiedName", attribute, false);
         }
-        return getByUniqueAttributeWithResponse(typeName, requestOptions).flatMap(FluxUtil::toMono)
+        return getByUniqueAttributesWithResponse(typeName, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(AtlasEntityWithExtInfo.class));
     }
 
@@ -3146,10 +3148,10 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasEntityWithExtInfo> getByUniqueAttribute(String typeName) {
-        // Generated convenience method for getByUniqueAttributeWithResponse
+    public Mono<AtlasEntityWithExtInfo> getByUniqueAttributes(String typeName) {
+        // Generated convenience method for getByUniqueAttributesWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getByUniqueAttributeWithResponse(typeName, requestOptions).flatMap(FluxUtil::toMono)
+        return getByUniqueAttributesWithResponse(typeName, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(AtlasEntityWithExtInfo.class));
     }
 
@@ -3185,14 +3187,14 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<EntityMutationResult> updateByUniqueAttribute(String typeName, AtlasEntityWithExtInfo body,
+    public Mono<EntityMutationResult> partialUpdateByUniqueAttributes(String typeName, AtlasEntityWithExtInfo body,
         String attribute) {
-        // Generated convenience method for updateByUniqueAttributeWithResponse
+        // Generated convenience method for partialUpdateByUniqueAttributesWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (attribute != null) {
             requestOptions.addQueryParam("attr:qualifiedName", attribute, false);
         }
-        return updateByUniqueAttributeWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
+        return partialUpdateByUniqueAttributesWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
             .flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(EntityMutationResult.class));
     }
@@ -3227,10 +3229,10 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<EntityMutationResult> updateByUniqueAttribute(String typeName, AtlasEntityWithExtInfo body) {
-        // Generated convenience method for updateByUniqueAttributeWithResponse
+    public Mono<EntityMutationResult> partialUpdateByUniqueAttributes(String typeName, AtlasEntityWithExtInfo body) {
+        // Generated convenience method for partialUpdateByUniqueAttributesWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return updateByUniqueAttributeWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
+        return partialUpdateByUniqueAttributesWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
             .flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(EntityMutationResult.class));
     }
@@ -3423,14 +3425,14 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> updateClassificationsUniqueByAttribute(String typeName, List<AtlasClassification> body,
+    public Mono<Void> updateClassificationsByUniqueAttribute(String typeName, List<AtlasClassification> body,
         String attribute) {
-        // Generated convenience method for updateClassificationsUniqueByAttributeWithResponse
+        // Generated convenience method for updateClassificationsByUniqueAttributeWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (attribute != null) {
             requestOptions.addQueryParam("attr:qualifiedName", attribute, false);
         }
-        return updateClassificationsUniqueByAttributeWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
+        return updateClassificationsByUniqueAttributeWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
             .flatMap(FluxUtil::toMono);
     }
 
@@ -3449,10 +3451,10 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> updateClassificationsUniqueByAttribute(String typeName, List<AtlasClassification> body) {
-        // Generated convenience method for updateClassificationsUniqueByAttributeWithResponse
+    public Mono<Void> updateClassificationsByUniqueAttribute(String typeName, List<AtlasClassification> body) {
+        // Generated convenience method for updateClassificationsByUniqueAttributeWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return updateClassificationsUniqueByAttributeWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
+        return updateClassificationsByUniqueAttributeWithResponse(typeName, BinaryData.fromObject(body), requestOptions)
             .flatMap(FluxUtil::toMono);
     }
 
@@ -3470,11 +3472,10 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<String>> batchSetClassifications(AtlasEntityHeaders body) {
-        // Generated convenience method for batchSetClassificationsWithResponse
+    public Mono<List<String>> bulkSetClassifications(AtlasEntityHeaders body) {
+        // Generated convenience method for bulkSetClassificationsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return batchSetClassificationsWithResponse(BinaryData.fromObject(body), requestOptions)
-            .flatMap(FluxUtil::toMono)
+        return bulkSetClassificationsWithResponse(BinaryData.fromObject(body), requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(TYPE_REFERENCE_LIST_STRING));
     }
 
@@ -3515,9 +3516,9 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasEntitiesWithExtInfo> batchGetByUniqueAttributes(String typeName, Boolean minExtInfo,
+    public Mono<AtlasEntitiesWithExtInfo> listByUniqueAttributes(String typeName, Boolean minExtInfo,
         Boolean ignoreRelationships, String attrNQualifiedName) {
-        // Generated convenience method for batchGetByUniqueAttributesWithResponse
+        // Generated convenience method for listByUniqueAttributesWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (minExtInfo != null) {
             requestOptions.addQueryParam("minExtInfo", String.valueOf(minExtInfo), false);
@@ -3528,7 +3529,7 @@ public final class EntityAsyncClient {
         if (attrNQualifiedName != null) {
             requestOptions.addQueryParam("attr_N:qualifiedName", attrNQualifiedName, false);
         }
-        return batchGetByUniqueAttributesWithResponse(typeName, requestOptions).flatMap(FluxUtil::toMono)
+        return listByUniqueAttributesWithResponse(typeName, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(AtlasEntitiesWithExtInfo.class));
     }
 
@@ -3564,10 +3565,10 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<AtlasEntitiesWithExtInfo> batchGetByUniqueAttributes(String typeName) {
-        // Generated convenience method for batchGetByUniqueAttributesWithResponse
+    public Mono<AtlasEntitiesWithExtInfo> listByUniqueAttributes(String typeName) {
+        // Generated convenience method for listByUniqueAttributesWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return batchGetByUniqueAttributesWithResponse(typeName, requestOptions).flatMap(FluxUtil::toMono)
+        return listByUniqueAttributesWithResponse(typeName, requestOptions).flatMap(FluxUtil::toMono)
             .map(protocolMethodData -> protocolMethodData.toObject(AtlasEntitiesWithExtInfo.class));
     }
 
@@ -3725,10 +3726,10 @@ public final class EntityAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<BinaryData> getBusinessMetadataTemplate() {
-        // Generated convenience method for getBusinessMetadataTemplateWithResponse
+    public Mono<BinaryData> getSampleBusinessMetadataTemplate() {
+        // Generated convenience method for getSampleBusinessMetadataTemplateWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getBusinessMetadataTemplateWithResponse(requestOptions).flatMap(FluxUtil::toMono);
+        return getSampleBusinessMetadataTemplateWithResponse(requestOptions).flatMap(FluxUtil::toMono);
     }
 
     /**

@@ -25,7 +25,7 @@ public final class NotificationChannelsCreateOrUpdateSamples {
         manager.notificationChannels()
             .define("{notificationChannelName}")
             .withExistingLab("resourceGroupName", "{labName}")
-            .withWebhookUrl("{webhookUrl}")
+            .withWebHookUrl("{webhookUrl}")
             .withEmailRecipient("{email}")
             .withNotificationLocale("en")
             .withDescription("Integration configured for auto-shutdown")

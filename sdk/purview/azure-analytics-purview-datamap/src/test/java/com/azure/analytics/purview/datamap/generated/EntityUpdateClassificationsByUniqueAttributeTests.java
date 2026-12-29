@@ -10,12 +10,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class EntityUpdateClassificationsByUniqueAttributeTests extends DataMapClientTestBase {
+public final class EntityUpdateClassificationsByUniqueAttributeTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testEntityUpdateClassificationsByUniqueAttributeTests() {
         // method invocation
-        entityClient.updateClassificationsUniqueByAttribute("azure_storage_account",
+        entityClient.updateClassificationsByUniqueAttribute("azure_storage_account",
             Arrays.asList(new AtlasClassification().setTypeName("MICROSOFT.FINANCIAL.US.ABA_ROUTING_NUMBER"),
                 new AtlasClassification().setTypeName("MICROSOFT.FINANCIAL.CREDIT_CARD_NUMBER")),
             "https://exampleaccount.core.windows.net");

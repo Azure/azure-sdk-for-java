@@ -110,12 +110,12 @@ public interface ManagedPrivateEndpointModel {
     String privateLinkServiceUrl();
 
     /**
-     * Gets the privateLinkServicePrivateIp property: The private IP of private endpoint after approval. This property
+     * Gets the privateLinkServicePrivateIP property: The private IP of private endpoint after approval. This property
      * is empty before connection is approved.
      * 
-     * @return the privateLinkServicePrivateIp value.
+     * @return the privateLinkServicePrivateIP value.
      */
-    String privateLinkServicePrivateIp();
+    String privateLinkServicePrivateIP();
 
     /**
      * Gets the region of the resource.

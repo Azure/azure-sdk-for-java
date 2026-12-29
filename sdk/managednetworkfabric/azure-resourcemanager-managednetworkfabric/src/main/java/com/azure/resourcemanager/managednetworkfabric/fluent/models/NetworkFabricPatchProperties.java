@@ -51,7 +51,7 @@ public final class NetworkFabricPatchProperties implements JsonSerializable<Netw
     /*
      * ASN of CE devices for CE/PE connectivity.
      */
-    private Long fabricAsn;
+    private Long fabricASN;
 
     /*
      * Network and credentials configuration already applied to terminal server.
@@ -210,22 +210,22 @@ public final class NetworkFabricPatchProperties implements JsonSerializable<Netw
     }
 
     /**
-     * Get the fabricAsn property: ASN of CE devices for CE/PE connectivity.
+     * Get the fabricASN property: ASN of CE devices for CE/PE connectivity.
      * 
-     * @return the fabricAsn value.
+     * @return the fabricASN value.
      */
-    public Long fabricAsn() {
-        return this.fabricAsn;
+    public Long fabricASN() {
+        return this.fabricASN;
     }
 
     /**
-     * Set the fabricAsn property: ASN of CE devices for CE/PE connectivity.
+     * Set the fabricASN property: ASN of CE devices for CE/PE connectivity.
      * 
-     * @param fabricAsn the fabricAsn value to set.
+     * @param fabricASN the fabricASN value to set.
      * @return the NetworkFabricPatchProperties object itself.
      */
-    public NetworkFabricPatchProperties withFabricAsn(Long fabricAsn) {
-        this.fabricAsn = fabricAsn;
+    public NetworkFabricPatchProperties withFabricASN(Long fabricASN) {
+        this.fabricASN = fabricASN;
         return this;
     }
 
@@ -447,7 +447,7 @@ public final class NetworkFabricPatchProperties implements JsonSerializable<Netw
         jsonWriter.writeNumberField("serverCountPerRack", this.serverCountPerRack);
         jsonWriter.writeStringField("ipv4Prefix", this.ipv4Prefix);
         jsonWriter.writeStringField("ipv6Prefix", this.ipv6Prefix);
-        jsonWriter.writeNumberField("fabricASN", this.fabricAsn);
+        jsonWriter.writeNumberField("fabricASN", this.fabricASN);
         jsonWriter.writeJsonField("terminalServerConfiguration", this.terminalServerConfiguration);
         jsonWriter.writeJsonField("managementNetworkConfiguration", this.managementNetworkConfiguration);
         jsonWriter.writeJsonField("storageAccountConfiguration", this.storageAccountConfiguration);
@@ -486,7 +486,7 @@ public final class NetworkFabricPatchProperties implements JsonSerializable<Netw
                 } else if ("ipv6Prefix".equals(fieldName)) {
                     deserializedNetworkFabricPatchProperties.ipv6Prefix = reader.getString();
                 } else if ("fabricASN".equals(fieldName)) {
-                    deserializedNetworkFabricPatchProperties.fabricAsn = reader.getNullable(JsonReader::getLong);
+                    deserializedNetworkFabricPatchProperties.fabricASN = reader.getNullable(JsonReader::getLong);
                 } else if ("terminalServerConfiguration".equals(fieldName)) {
                     deserializedNetworkFabricPatchProperties.terminalServerConfiguration
                         = TerminalServerPatchConfiguration.fromJson(reader);

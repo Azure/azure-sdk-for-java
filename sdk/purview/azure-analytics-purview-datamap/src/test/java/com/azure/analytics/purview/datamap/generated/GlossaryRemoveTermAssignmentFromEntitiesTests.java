@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class GlossaryRemoveTermAssignmentFromEntitiesTests extends DataMapClientTestBase {
+public final class GlossaryRemoveTermAssignmentFromEntitiesTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testGlossaryRemoveTermAssignmentFromEntitiesTests() {

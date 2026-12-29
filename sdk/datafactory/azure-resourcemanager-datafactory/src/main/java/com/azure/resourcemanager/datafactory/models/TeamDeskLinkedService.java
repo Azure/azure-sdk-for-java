@@ -146,27 +146,27 @@ public final class TeamDeskLinkedService extends LinkedService {
     }
 
     /**
-     * Get the username property: The username of the TeamDesk source. Type: string (or Expression with resultType
+     * Get the userName property: The username of the TeamDesk source. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().username();
+    public Object userName() {
+        return this.innerTypeProperties() == null ? null : this.innerTypeProperties().userName();
     }
 
     /**
-     * Set the username property: The username of the TeamDesk source. Type: string (or Expression with resultType
+     * Set the userName property: The username of the TeamDesk source. Type: string (or Expression with resultType
      * string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the TeamDeskLinkedService object itself.
      */
-    public TeamDeskLinkedService withUsername(Object username) {
+    public TeamDeskLinkedService withUserName(Object userName) {
         if (this.innerTypeProperties() == null) {
             this.innerTypeProperties = new TeamDeskLinkedServiceTypeProperties();
         }
-        this.innerTypeProperties().withUsername(username);
+        this.innerTypeProperties().withUserName(userName);
         return this;
     }
 

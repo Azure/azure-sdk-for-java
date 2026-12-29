@@ -70,11 +70,11 @@ public final class TranslationText implements JsonSerializable<TranslationText> 
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("language", this.language);
         jsonWriter.writeStringField("text", this.text);
-        jsonWriter.writeNumberField("sourceCharacters", this.sourceCharacterCount);
-        jsonWriter.writeNumberField("instructionTokens", this.instructionTokenCount);
-        jsonWriter.writeNumberField("sourceTokens", this.sourceTokenCount);
-        jsonWriter.writeNumberField("responseTokens", this.responseTokenCount);
-        jsonWriter.writeNumberField("targetTokens", this.targetTokenCount);
+        jsonWriter.writeNumberField("sourceCharacters", this.sourceCharacters);
+        jsonWriter.writeNumberField("instructionTokens", this.instructionTokens);
+        jsonWriter.writeNumberField("sourceTokens", this.sourceTokens);
+        jsonWriter.writeNumberField("responseTokens", this.responseTokens);
+        jsonWriter.writeNumberField("targetTokens", this.targetTokens);
         return jsonWriter.writeEndObject();
     }
 
@@ -92,11 +92,11 @@ public final class TranslationText implements JsonSerializable<TranslationText> 
         return jsonReader.readObject(reader -> {
             String language = null;
             String text = null;
-            Integer sourceCharacterCount = null;
-            Integer instructionTokenCount = null;
-            Integer sourceTokenCount = null;
-            Integer responseTokenCount = null;
-            Integer targetTokenCount = null;
+            Integer sourceCharacters = null;
+            Integer instructionTokens = null;
+            Integer sourceTokens = null;
+            Integer responseTokens = null;
+            Integer targetTokens = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
@@ -105,25 +105,25 @@ public final class TranslationText implements JsonSerializable<TranslationText> 
                 } else if ("text".equals(fieldName)) {
                     text = reader.getString();
                 } else if ("sourceCharacters".equals(fieldName)) {
-                    sourceCharacterCount = reader.getNullable(JsonReader::getInt);
+                    sourceCharacters = reader.getNullable(JsonReader::getInt);
                 } else if ("instructionTokens".equals(fieldName)) {
-                    instructionTokenCount = reader.getNullable(JsonReader::getInt);
+                    instructionTokens = reader.getNullable(JsonReader::getInt);
                 } else if ("sourceTokens".equals(fieldName)) {
-                    sourceTokenCount = reader.getNullable(JsonReader::getInt);
+                    sourceTokens = reader.getNullable(JsonReader::getInt);
                 } else if ("responseTokens".equals(fieldName)) {
-                    responseTokenCount = reader.getNullable(JsonReader::getInt);
+                    responseTokens = reader.getNullable(JsonReader::getInt);
                 } else if ("targetTokens".equals(fieldName)) {
-                    targetTokenCount = reader.getNullable(JsonReader::getInt);
+                    targetTokens = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
             }
             TranslationText deserializedTranslationText = new TranslationText(language, text);
-            deserializedTranslationText.sourceCharacterCount = sourceCharacterCount;
-            deserializedTranslationText.instructionTokenCount = instructionTokenCount;
-            deserializedTranslationText.sourceTokenCount = sourceTokenCount;
-            deserializedTranslationText.responseTokenCount = responseTokenCount;
-            deserializedTranslationText.targetTokenCount = targetTokenCount;
+            deserializedTranslationText.sourceCharacters = sourceCharacters;
+            deserializedTranslationText.instructionTokens = instructionTokens;
+            deserializedTranslationText.sourceTokens = sourceTokens;
+            deserializedTranslationText.responseTokens = responseTokens;
+            deserializedTranslationText.targetTokens = targetTokens;
             return deserializedTranslationText;
         });
     }
@@ -132,80 +132,80 @@ public final class TranslationText implements JsonSerializable<TranslationText> 
      * An integer indicating the number of characters in the source text string
      */
     @Generated
-    private Integer sourceCharacterCount;
+    private Integer sourceCharacters;
 
     /*
      * An integer indicating the number of tokens used in generating the translated text
      */
     @Generated
-    private Integer instructionTokenCount;
+    private Integer instructionTokens;
 
     /*
      * An integer indicating the number of tokens used in the source sentence
      */
     @Generated
-    private Integer sourceTokenCount;
+    private Integer sourceTokens;
 
     /*
      * An integer indicating the number of tokens used in the translation response
      */
     @Generated
-    private Integer responseTokenCount;
+    private Integer responseTokens;
 
     /*
      * An integer indicating the number of tokens used in the target sentence
      */
     @Generated
-    private Integer targetTokenCount;
+    private Integer targetTokens;
 
     /**
-     * Get the sourceCharacterCount property: An integer indicating the number of characters in the source text string.
+     * Get the sourceCharacters property: An integer indicating the number of characters in the source text string.
      *
-     * @return the sourceCharacterCount value.
+     * @return the sourceCharacters value.
      */
     @Generated
-    public Integer getSourceCharacterCount() {
-        return this.sourceCharacterCount;
+    public Integer getSourceCharacters() {
+        return this.sourceCharacters;
     }
 
     /**
-     * Get the instructionTokenCount property: An integer indicating the number of tokens used in generating the
-     * translated text.
+     * Get the instructionTokens property: An integer indicating the number of tokens used in generating the translated
+     * text.
      *
-     * @return the instructionTokenCount value.
+     * @return the instructionTokens value.
      */
     @Generated
-    public Integer getInstructionTokenCount() {
-        return this.instructionTokenCount;
+    public Integer getInstructionTokens() {
+        return this.instructionTokens;
     }
 
     /**
-     * Get the sourceTokenCount property: An integer indicating the number of tokens used in the source sentence.
+     * Get the sourceTokens property: An integer indicating the number of tokens used in the source sentence.
      *
-     * @return the sourceTokenCount value.
+     * @return the sourceTokens value.
      */
     @Generated
-    public Integer getSourceTokenCount() {
-        return this.sourceTokenCount;
+    public Integer getSourceTokens() {
+        return this.sourceTokens;
     }
 
     /**
-     * Get the responseTokenCount property: An integer indicating the number of tokens used in the translation response.
+     * Get the responseTokens property: An integer indicating the number of tokens used in the translation response.
      *
-     * @return the responseTokenCount value.
+     * @return the responseTokens value.
      */
     @Generated
-    public Integer getResponseTokenCount() {
-        return this.responseTokenCount;
+    public Integer getResponseTokens() {
+        return this.responseTokens;
     }
 
     /**
-     * Get the targetTokenCount property: An integer indicating the number of tokens used in the target sentence.
+     * Get the targetTokens property: An integer indicating the number of tokens used in the target sentence.
      *
-     * @return the targetTokenCount value.
+     * @return the targetTokens value.
      */
     @Generated
-    public Integer getTargetTokenCount() {
-        return this.targetTokenCount;
+    public Integer getTargetTokens() {
+        return this.targetTokens;
     }
 }

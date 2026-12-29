@@ -47,25 +47,25 @@ public final class WorkflowRunActionRepetitionsClientImpl implements WorkflowRun
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of WorkflowRunActionRepetitionsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    WorkflowRunActionRepetitionsClientImpl(WebSiteManagementClientImpl client) {
+    WorkflowRunActionRepetitionsClientImpl(AppServiceManagementClientImpl client) {
         this.service = RestProxy.create(WorkflowRunActionRepetitionsService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientWorkflowRunActionRepetitions to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for AppServiceManagementClientWorkflowRunActionRepetitions to be used by
+     * the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientWorkflowRunActionRepetitions")
+    @ServiceInterface(name = "AppServiceManagementClientWorkflowRunActionRepetitions")
     public interface WorkflowRunActionRepetitionsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/hostruntime/runtime/webhooks/workflow/api/management/workflows/{workflowName}/runs/{runName}/actions/{actionName}/repetitions/{repetitionName}")

@@ -38,7 +38,7 @@ public final class SftpServerLinkedServiceTypeProperties
     /*
      * The username used to log on to the SFTP server. Type: string (or Expression with resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * Password to logon the SFTP server for Basic authentication.
@@ -151,24 +151,24 @@ public final class SftpServerLinkedServiceTypeProperties
     }
 
     /**
-     * Get the username property: The username used to log on to the SFTP server. Type: string (or Expression with
+     * Get the userName property: The username used to log on to the SFTP server. Type: string (or Expression with
      * resultType string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: The username used to log on to the SFTP server. Type: string (or Expression with
+     * Set the userName property: The username used to log on to the SFTP server. Type: string (or Expression with
      * resultType string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the SftpServerLinkedServiceTypeProperties object itself.
      */
-    public SftpServerLinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public SftpServerLinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -340,8 +340,8 @@ public final class SftpServerLinkedServiceTypeProperties
         }
         jsonWriter.writeStringField("authenticationType",
             this.authenticationType == null ? null : this.authenticationType.toString());
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeStringField("encryptedCredential", this.encryptedCredential);
@@ -384,7 +384,7 @@ public final class SftpServerLinkedServiceTypeProperties
                     deserializedSftpServerLinkedServiceTypeProperties.authenticationType
                         = SftpAuthenticationType.fromString(reader.getString());
                 } else if ("userName".equals(fieldName)) {
-                    deserializedSftpServerLinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedSftpServerLinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedSftpServerLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("encryptedCredential".equals(fieldName)) {

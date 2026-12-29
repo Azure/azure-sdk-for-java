@@ -23,12 +23,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeListTests extends DataMapClientTestBase {
+public final class TypeListTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeListTests() {
         // method invocation
-        AtlasTypesDef response = typeDefinitionClient.get(true, (TypeCategory) null);
+        AtlasTypesDef response = typeClient.list(true, (TypeCategory) null);
 
         // response assertion
         Assertions.assertNotNull(response);

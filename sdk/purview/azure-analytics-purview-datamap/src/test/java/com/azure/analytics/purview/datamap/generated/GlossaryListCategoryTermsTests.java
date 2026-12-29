@@ -10,12 +10,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class GlossaryListCategoryTermsTests extends DataMapClientTestBase {
+public final class GlossaryListCategoryTermsTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testGlossaryListCategoryTermsTests() {
         // method invocation
         List<AtlasRelatedTermHeader> response
-            = glossaryClient.getCategoryTerms("ed7458f0-9463-48a5-b5c6-4f785fb34e12", -1, 0, "ASC");
+            = glossaryClient.listCategoryTerms("ed7458f0-9463-48a5-b5c6-4f785fb34e12", -1, 0, "ASC");
     }
 }

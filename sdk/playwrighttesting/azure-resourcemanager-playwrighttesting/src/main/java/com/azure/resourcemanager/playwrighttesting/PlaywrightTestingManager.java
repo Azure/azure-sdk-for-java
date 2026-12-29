@@ -24,11 +24,11 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.playwrighttesting.fluent.PlaywrightTestingMgmtClient;
+import com.azure.resourcemanager.playwrighttesting.fluent.PlaywrightTestingManagementClient;
 import com.azure.resourcemanager.playwrighttesting.implementation.AccountQuotasImpl;
 import com.azure.resourcemanager.playwrighttesting.implementation.AccountsImpl;
 import com.azure.resourcemanager.playwrighttesting.implementation.OperationsImpl;
-import com.azure.resourcemanager.playwrighttesting.implementation.PlaywrightTestingMgmtClientBuilder;
+import com.azure.resourcemanager.playwrighttesting.implementation.PlaywrightTestingManagementClientBuilder;
 import com.azure.resourcemanager.playwrighttesting.implementation.QuotasImpl;
 import com.azure.resourcemanager.playwrighttesting.models.AccountQuotas;
 import com.azure.resourcemanager.playwrighttesting.models.Accounts;
@@ -55,12 +55,12 @@ public final class PlaywrightTestingManager {
 
     private AccountQuotas accountQuotas;
 
-    private final PlaywrightTestingMgmtClient clientObject;
+    private final PlaywrightTestingManagementClient clientObject;
 
     private PlaywrightTestingManager(HttpPipeline httpPipeline, AzureProfile profile, Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new PlaywrightTestingMgmtClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new PlaywrightTestingManagementClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .subscriptionId(profile.getSubscriptionId())
             .defaultPollInterval(defaultPollInterval)
@@ -319,12 +319,12 @@ public final class PlaywrightTestingManager {
     }
 
     /**
-     * Gets wrapped service client PlaywrightTestingMgmtClient providing direct access to the underlying auto-generated
-     * API implementation, based on Azure REST API.
+     * Gets wrapped service client PlaywrightTestingManagementClient providing direct access to the underlying
+     * auto-generated API implementation, based on Azure REST API.
      * 
-     * @return Wrapped service client PlaywrightTestingMgmtClient.
+     * @return Wrapped service client PlaywrightTestingManagementClient.
      */
-    public PlaywrightTestingMgmtClient serviceClient() {
+    public PlaywrightTestingManagementClient serviceClient() {
         return this.clientObject;
     }
 }

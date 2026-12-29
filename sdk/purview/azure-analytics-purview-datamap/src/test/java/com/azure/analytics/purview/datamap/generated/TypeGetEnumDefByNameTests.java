@@ -13,12 +13,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class TypeGetEnumDefByNameTests extends DataMapClientTestBase {
+public final class TypeGetEnumDefByNameTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testTypeGetEnumDefByNameTests() {
         // method invocation
-        AtlasEnumDef response = typeDefinitionClient.getEnumByName("hive_principal_type");
+        AtlasEnumDef response = typeClient.getEnumDefByName("hive_principal_type");
 
         // response assertion
         Assertions.assertNotNull(response);

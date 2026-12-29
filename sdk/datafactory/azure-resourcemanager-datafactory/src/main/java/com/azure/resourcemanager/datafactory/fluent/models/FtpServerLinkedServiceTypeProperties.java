@@ -38,7 +38,7 @@ public final class FtpServerLinkedServiceTypeProperties
     /*
      * Username to logon the FTP server. Type: string (or Expression with resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * Password to logon the FTP server.
@@ -132,22 +132,22 @@ public final class FtpServerLinkedServiceTypeProperties
     }
 
     /**
-     * Get the username property: Username to logon the FTP server. Type: string (or Expression with resultType string).
+     * Get the userName property: Username to logon the FTP server. Type: string (or Expression with resultType string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: Username to logon the FTP server. Type: string (or Expression with resultType string).
+     * Set the userName property: Username to logon the FTP server. Type: string (or Expression with resultType string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the FtpServerLinkedServiceTypeProperties object itself.
      */
-    public FtpServerLinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public FtpServerLinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -250,8 +250,8 @@ public final class FtpServerLinkedServiceTypeProperties
         }
         jsonWriter.writeStringField("authenticationType",
             this.authenticationType == null ? null : this.authenticationType.toString());
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeStringField("encryptedCredential", this.encryptedCredential);
@@ -289,7 +289,7 @@ public final class FtpServerLinkedServiceTypeProperties
                     deserializedFtpServerLinkedServiceTypeProperties.authenticationType
                         = FtpAuthenticationType.fromString(reader.getString());
                 } else if ("userName".equals(fieldName)) {
-                    deserializedFtpServerLinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedFtpServerLinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedFtpServerLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("encryptedCredential".equals(fieldName)) {

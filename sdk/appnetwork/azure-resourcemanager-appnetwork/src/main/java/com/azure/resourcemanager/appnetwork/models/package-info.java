@@ -4,5 +4,6 @@
 
 /**
  * Package containing the data models for Appnetwork.
+ * Microsoft.AppLink Resource Provider management API.
  */
 package com.azure.resourcemanager.appnetwork.models;

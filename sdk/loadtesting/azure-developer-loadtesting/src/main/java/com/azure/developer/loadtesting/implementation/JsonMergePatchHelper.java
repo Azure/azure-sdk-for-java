@@ -4,12 +4,11 @@
 
 package com.azure.developer.loadtesting.implementation;
 
+import com.azure.developer.loadtesting.models.AppComponent;
 import com.azure.developer.loadtesting.models.AutoStopCriteria;
+import com.azure.developer.loadtesting.models.CertificateMetadata;
 import com.azure.developer.loadtesting.models.FunctionFlexConsumptionResourceConfiguration;
-import com.azure.developer.loadtesting.models.LoadTest;
 import com.azure.developer.loadtesting.models.LoadTestConfiguration;
-import com.azure.developer.loadtesting.models.LoadTestRun;
-import com.azure.developer.loadtesting.models.LoadTestingAppComponent;
 import com.azure.developer.loadtesting.models.NotificationRule;
 import com.azure.developer.loadtesting.models.OptionalLoadTestConfiguration;
 import com.azure.developer.loadtesting.models.PassFailCriteria;
@@ -19,18 +18,19 @@ import com.azure.developer.loadtesting.models.Recurrence;
 import com.azure.developer.loadtesting.models.RecurrenceEnd;
 import com.azure.developer.loadtesting.models.RegionalConfiguration;
 import com.azure.developer.loadtesting.models.ResourceMetric;
+import com.azure.developer.loadtesting.models.Secret;
 import com.azure.developer.loadtesting.models.StateDetails;
 import com.azure.developer.loadtesting.models.TargetResourceConfigurations;
+import com.azure.developer.loadtesting.models.Test;
 import com.azure.developer.loadtesting.models.TestAppComponents;
-import com.azure.developer.loadtesting.models.TestCertificate;
 import com.azure.developer.loadtesting.models.TestPreferences;
 import com.azure.developer.loadtesting.models.TestProfile;
 import com.azure.developer.loadtesting.models.TestProfileRun;
+import com.azure.developer.loadtesting.models.TestRun;
 import com.azure.developer.loadtesting.models.TestRunAppComponents;
 import com.azure.developer.loadtesting.models.TestRunEndedEventCondition;
 import com.azure.developer.loadtesting.models.TestRunInsights;
 import com.azure.developer.loadtesting.models.TestRunServerMetricsConfiguration;
-import com.azure.developer.loadtesting.models.TestSecret;
 import com.azure.developer.loadtesting.models.TestServerMetricsConfiguration;
 import com.azure.developer.loadtesting.models.TestsNotificationEventFilter;
 import com.azure.developer.loadtesting.models.Trigger;
@@ -42,20 +42,20 @@ import java.util.List;
  * This is the Helper class to enable json merge patch serialization for a model.
  */
 public class JsonMergePatchHelper {
-    private static LoadTestAccessor loadTestAccessor;
+    private static TestAccessor testAccessor;
 
-    public interface LoadTestAccessor {
-        LoadTest prepareModelForJsonMergePatch(LoadTest loadTest, boolean jsonMergePatchEnabled);
+    public interface TestAccessor {
+        Test prepareModelForJsonMergePatch(Test test, boolean jsonMergePatchEnabled);
 
-        boolean isJsonMergePatch(LoadTest loadTest);
+        boolean isJsonMergePatch(Test test);
     }
 
-    public static void setLoadTestAccessor(LoadTestAccessor accessor) {
-        loadTestAccessor = accessor;
+    public static void setTestAccessor(TestAccessor accessor) {
+        testAccessor = accessor;
     }
 
-    public static LoadTestAccessor getLoadTestAccessor() {
-        return loadTestAccessor;
+    public static TestAccessor getTestAccessor() {
+        return testAccessor;
     }
 
     private static PassFailCriteriaAccessor passFailCriteriaAccessor;
@@ -125,36 +125,37 @@ public class JsonMergePatchHelper {
         return autoStopCriteriaAccessor;
     }
 
-    private static TestSecretAccessor testSecretAccessor;
+    private static SecretAccessor secretAccessor;
 
-    public interface TestSecretAccessor {
-        TestSecret prepareModelForJsonMergePatch(TestSecret testSecret, boolean jsonMergePatchEnabled);
+    public interface SecretAccessor {
+        Secret prepareModelForJsonMergePatch(Secret secret, boolean jsonMergePatchEnabled);
 
-        boolean isJsonMergePatch(TestSecret testSecret);
+        boolean isJsonMergePatch(Secret secret);
     }
 
-    public static void setTestSecretAccessor(TestSecretAccessor accessor) {
-        testSecretAccessor = accessor;
+    public static void setSecretAccessor(SecretAccessor accessor) {
+        secretAccessor = accessor;
     }
 
-    public static TestSecretAccessor getTestSecretAccessor() {
-        return testSecretAccessor;
+    public static SecretAccessor getSecretAccessor() {
+        return secretAccessor;
     }
 
-    private static TestCertificateAccessor testCertificateAccessor;
+    private static CertificateMetadataAccessor certificateMetadataAccessor;
 
-    public interface TestCertificateAccessor {
-        TestCertificate prepareModelForJsonMergePatch(TestCertificate testCertificate, boolean jsonMergePatchEnabled);
+    public interface CertificateMetadataAccessor {
+        CertificateMetadata prepareModelForJsonMergePatch(CertificateMetadata certificateMetadata,
+            boolean jsonMergePatchEnabled);
 
-        boolean isJsonMergePatch(TestCertificate testCertificate);
+        boolean isJsonMergePatch(CertificateMetadata certificateMetadata);
     }
 
-    public static void setTestCertificateAccessor(TestCertificateAccessor accessor) {
-        testCertificateAccessor = accessor;
+    public static void setCertificateMetadataAccessor(CertificateMetadataAccessor accessor) {
+        certificateMetadataAccessor = accessor;
     }
 
-    public static TestCertificateAccessor getTestCertificateAccessor() {
-        return testCertificateAccessor;
+    public static CertificateMetadataAccessor getCertificateMetadataAccessor() {
+        return certificateMetadataAccessor;
     }
 
     private static LoadTestConfigurationAccessor loadTestConfigurationAccessor;
@@ -241,21 +242,20 @@ public class JsonMergePatchHelper {
         return testAppComponentsAccessor;
     }
 
-    private static LoadTestingAppComponentAccessor loadTestingAppComponentAccessor;
+    private static AppComponentAccessor appComponentAccessor;
 
-    public interface LoadTestingAppComponentAccessor {
-        LoadTestingAppComponent prepareModelForJsonMergePatch(LoadTestingAppComponent loadTestingAppComponent,
-            boolean jsonMergePatchEnabled);
+    public interface AppComponentAccessor {
+        AppComponent prepareModelForJsonMergePatch(AppComponent appComponent, boolean jsonMergePatchEnabled);
 
-        boolean isJsonMergePatch(LoadTestingAppComponent loadTestingAppComponent);
+        boolean isJsonMergePatch(AppComponent appComponent);
     }
 
-    public static void setLoadTestingAppComponentAccessor(LoadTestingAppComponentAccessor accessor) {
-        loadTestingAppComponentAccessor = accessor;
+    public static void setAppComponentAccessor(AppComponentAccessor accessor) {
+        appComponentAccessor = accessor;
     }
 
-    public static LoadTestingAppComponentAccessor getLoadTestingAppComponentAccessor() {
-        return loadTestingAppComponentAccessor;
+    public static AppComponentAccessor getAppComponentAccessor() {
+        return appComponentAccessor;
     }
 
     private static TestServerMetricsConfigurationAccessor testServerMetricsConfigurationAccessor;
@@ -289,6 +289,73 @@ public class JsonMergePatchHelper {
 
     public static ResourceMetricAccessor getResourceMetricAccessor() {
         return resourceMetricAccessor;
+    }
+
+    private static TestRunAccessor testRunAccessor;
+
+    public interface TestRunAccessor {
+        TestRun prepareModelForJsonMergePatch(TestRun testRun, boolean jsonMergePatchEnabled);
+
+        boolean isJsonMergePatch(TestRun testRun);
+    }
+
+    public static void setTestRunAccessor(TestRunAccessor accessor) {
+        testRunAccessor = accessor;
+    }
+
+    public static TestRunAccessor getTestRunAccessor() {
+        return testRunAccessor;
+    }
+
+    private static TestRunInsightsAccessor testRunInsightsAccessor;
+
+    public interface TestRunInsightsAccessor {
+        TestRunInsights prepareModelForJsonMergePatch(TestRunInsights testRunInsights, boolean jsonMergePatchEnabled);
+
+        boolean isJsonMergePatch(TestRunInsights testRunInsights);
+    }
+
+    public static void setTestRunInsightsAccessor(TestRunInsightsAccessor accessor) {
+        testRunInsightsAccessor = accessor;
+    }
+
+    public static TestRunInsightsAccessor getTestRunInsightsAccessor() {
+        return testRunInsightsAccessor;
+    }
+
+    private static TestRunAppComponentsAccessor testRunAppComponentsAccessor;
+
+    public interface TestRunAppComponentsAccessor {
+        TestRunAppComponents prepareModelForJsonMergePatch(TestRunAppComponents testRunAppComponents,
+            boolean jsonMergePatchEnabled);
+
+        boolean isJsonMergePatch(TestRunAppComponents testRunAppComponents);
+    }
+
+    public static void setTestRunAppComponentsAccessor(TestRunAppComponentsAccessor accessor) {
+        testRunAppComponentsAccessor = accessor;
+    }
+
+    public static TestRunAppComponentsAccessor getTestRunAppComponentsAccessor() {
+        return testRunAppComponentsAccessor;
+    }
+
+    private static TestRunServerMetricsConfigurationAccessor testRunServerMetricsConfigurationAccessor;
+
+    public interface TestRunServerMetricsConfigurationAccessor {
+        TestRunServerMetricsConfiguration prepareModelForJsonMergePatch(
+            TestRunServerMetricsConfiguration testRunServerMetricsConfiguration, boolean jsonMergePatchEnabled);
+
+        boolean isJsonMergePatch(TestRunServerMetricsConfiguration testRunServerMetricsConfiguration);
+    }
+
+    public static void
+        setTestRunServerMetricsConfigurationAccessor(TestRunServerMetricsConfigurationAccessor accessor) {
+        testRunServerMetricsConfigurationAccessor = accessor;
+    }
+
+    public static TestRunServerMetricsConfigurationAccessor getTestRunServerMetricsConfigurationAccessor() {
+        return testRunServerMetricsConfigurationAccessor;
     }
 
     private static TestProfileAccessor testProfileAccessor;
@@ -343,6 +410,22 @@ public class JsonMergePatchHelper {
     public static FunctionFlexConsumptionResourceConfigurationAccessor
         getFunctionFlexConsumptionResourceConfigurationAccessor() {
         return functionFlexConsumptionResourceConfigurationAccessor;
+    }
+
+    private static TestProfileRunAccessor testProfileRunAccessor;
+
+    public interface TestProfileRunAccessor {
+        TestProfileRun prepareModelForJsonMergePatch(TestProfileRun testProfileRun, boolean jsonMergePatchEnabled);
+
+        boolean isJsonMergePatch(TestProfileRun testProfileRun);
+    }
+
+    public static void setTestProfileRunAccessor(TestProfileRunAccessor accessor) {
+        testProfileRunAccessor = accessor;
+    }
+
+    public static TestProfileRunAccessor getTestProfileRunAccessor() {
+        return testProfileRunAccessor;
     }
 
     private static TriggerAccessor triggerAccessor;
@@ -476,88 +559,5 @@ public class JsonMergePatchHelper {
 
     public static TestRunEndedEventConditionAccessor getTestRunEndedEventConditionAccessor() {
         return testRunEndedEventConditionAccessor;
-    }
-
-    private static LoadTestRunAccessor loadTestRunAccessor;
-
-    public interface LoadTestRunAccessor {
-        LoadTestRun prepareModelForJsonMergePatch(LoadTestRun loadTestRun, boolean jsonMergePatchEnabled);
-
-        boolean isJsonMergePatch(LoadTestRun loadTestRun);
-    }
-
-    public static void setLoadTestRunAccessor(LoadTestRunAccessor accessor) {
-        loadTestRunAccessor = accessor;
-    }
-
-    public static LoadTestRunAccessor getLoadTestRunAccessor() {
-        return loadTestRunAccessor;
-    }
-
-    private static TestRunAppComponentsAccessor testRunAppComponentsAccessor;
-
-    public interface TestRunAppComponentsAccessor {
-        TestRunAppComponents prepareModelForJsonMergePatch(TestRunAppComponents testRunAppComponents,
-            boolean jsonMergePatchEnabled);
-
-        boolean isJsonMergePatch(TestRunAppComponents testRunAppComponents);
-    }
-
-    public static void setTestRunAppComponentsAccessor(TestRunAppComponentsAccessor accessor) {
-        testRunAppComponentsAccessor = accessor;
-    }
-
-    public static TestRunAppComponentsAccessor getTestRunAppComponentsAccessor() {
-        return testRunAppComponentsAccessor;
-    }
-
-    private static TestRunServerMetricsConfigurationAccessor testRunServerMetricsConfigurationAccessor;
-
-    public interface TestRunServerMetricsConfigurationAccessor {
-        TestRunServerMetricsConfiguration prepareModelForJsonMergePatch(
-            TestRunServerMetricsConfiguration testRunServerMetricsConfiguration, boolean jsonMergePatchEnabled);
-
-        boolean isJsonMergePatch(TestRunServerMetricsConfiguration testRunServerMetricsConfiguration);
-    }
-
-    public static void
-        setTestRunServerMetricsConfigurationAccessor(TestRunServerMetricsConfigurationAccessor accessor) {
-        testRunServerMetricsConfigurationAccessor = accessor;
-    }
-
-    public static TestRunServerMetricsConfigurationAccessor getTestRunServerMetricsConfigurationAccessor() {
-        return testRunServerMetricsConfigurationAccessor;
-    }
-
-    private static TestProfileRunAccessor testProfileRunAccessor;
-
-    public interface TestProfileRunAccessor {
-        TestProfileRun prepareModelForJsonMergePatch(TestProfileRun testProfileRun, boolean jsonMergePatchEnabled);
-
-        boolean isJsonMergePatch(TestProfileRun testProfileRun);
-    }
-
-    public static void setTestProfileRunAccessor(TestProfileRunAccessor accessor) {
-        testProfileRunAccessor = accessor;
-    }
-
-    public static TestProfileRunAccessor getTestProfileRunAccessor() {
-        return testProfileRunAccessor;
-    }
-
-    private static TestRunInsightsAccessor testRunInsightsAccessor;
-
-    public interface TestRunInsightsAccessor {
-        TestRunInsights prepareModelForJsonMergePatch(TestRunInsights testRunInsights, boolean jsonMergePatchEnabled);
-
-        boolean isJsonMergePatch(TestRunInsights testRunInsights);
-    }
-
-    public static void setTestRunInsightsAccessor(TestRunInsightsAccessor accessor) {
-        testRunInsightsAccessor = accessor;
-    }
-
-    public static TestRunInsightsAccessor getTestRunInsightsAccessor() {
-        return testRunInsightsAccessor;
     }
 }

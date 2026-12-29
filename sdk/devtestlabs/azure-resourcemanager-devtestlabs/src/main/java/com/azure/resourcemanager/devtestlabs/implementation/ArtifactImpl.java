@@ -74,8 +74,13 @@ public final class ArtifactImpl implements Artifact {
         return this.innerModel().targetOsType();
     }
 
-    public Object parameters() {
-        return this.innerModel().parameters();
+    public Map<String, Object> parameters() {
+        Map<String, Object> inner = this.innerModel().parameters();
+        if (inner != null) {
+            return Collections.unmodifiableMap(inner);
+        } else {
+            return Collections.emptyMap();
+        }
     }
 
     public OffsetDateTime createdDate() {

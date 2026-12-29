@@ -36,12 +36,6 @@ public final class AutoStopCriteria implements JsonSerializable<AutoStopCriteria
     private Double errorRate;
 
     /*
-     * Time window during which the error percentage should be evaluated in seconds.
-     */
-    @Generated
-    private Long errorRateTimeWindow;
-
-    /*
      * Maximum number of virtual users per load testing engine, at which the test run should be automatically stopped.
      */
     @Generated
@@ -134,38 +128,6 @@ public final class AutoStopCriteria implements JsonSerializable<AutoStopCriteria
     }
 
     /**
-     * Get the errorRateTimeWindow property: Time window during which the error percentage should be evaluated in
-     * seconds.
-     *
-     * @return the errorRateTimeWindow value.
-     */
-    @Generated
-    public Duration getErrorRateTimeWindow() {
-        if (this.errorRateTimeWindow == null) {
-            return null;
-        }
-        return Duration.ofSeconds(this.errorRateTimeWindow);
-    }
-
-    /**
-     * Set the errorRateTimeWindow property: Time window during which the error percentage should be evaluated in
-     * seconds.
-     *
-     * @param errorRateTimeWindow the errorRateTimeWindow value to set.
-     * @return the AutoStopCriteria object itself.
-     */
-    @Generated
-    public AutoStopCriteria setErrorRateTimeWindow(Duration errorRateTimeWindow) {
-        if (errorRateTimeWindow == null) {
-            this.errorRateTimeWindow = null;
-        } else {
-            this.errorRateTimeWindow = errorRateTimeWindow.getSeconds();
-        }
-        this.updatedProperties.add("errorRateTimeWindow");
-        return this;
-    }
-
-    /**
      * Get the maximumVirtualUsersPerEngine property: Maximum number of virtual users per load testing engine, at which
      * the test run should be automatically stopped.
      *
@@ -202,7 +164,7 @@ public final class AutoStopCriteria implements JsonSerializable<AutoStopCriteria
             jsonWriter.writeStartObject();
             jsonWriter.writeBooleanField("autoStopDisabled", this.autoStopDisabled);
             jsonWriter.writeNumberField("errorRate", this.errorRate);
-            jsonWriter.writeNumberField("errorRateTimeWindowInSeconds", this.errorRateTimeWindow);
+            jsonWriter.writeNumberField("errorRateTimeWindowInSeconds", this.errorRateTimeWindowInSeconds);
             jsonWriter.writeNumberField("maximumVirtualUsersPerEngine", this.maximumVirtualUsersPerEngine);
             return jsonWriter.writeEndObject();
         }
@@ -225,11 +187,11 @@ public final class AutoStopCriteria implements JsonSerializable<AutoStopCriteria
                 jsonWriter.writeNumberField("errorRate", this.errorRate);
             }
         }
-        if (updatedProperties.contains("errorRateTimeWindow")) {
-            if (this.errorRateTimeWindow == null) {
+        if (updatedProperties.contains("errorRateTimeWindowInSeconds")) {
+            if (this.errorRateTimeWindowInSeconds == null) {
                 jsonWriter.writeNullField("errorRateTimeWindowInSeconds");
             } else {
-                jsonWriter.writeNumberField("errorRateTimeWindowInSeconds", this.errorRateTimeWindow);
+                jsonWriter.writeNumberField("errorRateTimeWindowInSeconds", this.errorRateTimeWindowInSeconds);
             }
         }
         if (updatedProperties.contains("maximumVirtualUsersPerEngine")) {
@@ -262,7 +224,7 @@ public final class AutoStopCriteria implements JsonSerializable<AutoStopCriteria
                 } else if ("errorRate".equals(fieldName)) {
                     deserializedAutoStopCriteria.errorRate = reader.getNullable(JsonReader::getDouble);
                 } else if ("errorRateTimeWindowInSeconds".equals(fieldName)) {
-                    deserializedAutoStopCriteria.errorRateTimeWindow = reader.getNullable(JsonReader::getLong);
+                    deserializedAutoStopCriteria.errorRateTimeWindowInSeconds = reader.getNullable(JsonReader::getLong);
                 } else if ("maximumVirtualUsersPerEngine".equals(fieldName)) {
                     deserializedAutoStopCriteria.maximumVirtualUsersPerEngine = reader.getNullable(JsonReader::getInt);
                 } else {
@@ -271,5 +233,43 @@ public final class AutoStopCriteria implements JsonSerializable<AutoStopCriteria
             }
             return deserializedAutoStopCriteria;
         });
+    }
+
+    /*
+     * Time window during which the error percentage should be evaluated in seconds.
+     */
+    @Generated
+    private Long errorRateTimeWindowInSeconds;
+
+    /**
+     * Get the errorRateTimeWindowInSeconds property: Time window during which the error percentage should be evaluated
+     * in seconds.
+     *
+     * @return the errorRateTimeWindowInSeconds value.
+     */
+    @Generated
+    public Duration getErrorRateTimeWindowInSeconds() {
+        if (this.errorRateTimeWindowInSeconds == null) {
+            return null;
+        }
+        return Duration.ofSeconds(this.errorRateTimeWindowInSeconds);
+    }
+
+    /**
+     * Set the errorRateTimeWindowInSeconds property: Time window during which the error percentage should be evaluated
+     * in seconds.
+     *
+     * @param errorRateTimeWindowInSeconds the errorRateTimeWindowInSeconds value to set.
+     * @return the AutoStopCriteria object itself.
+     */
+    @Generated
+    public AutoStopCriteria setErrorRateTimeWindowInSeconds(Duration errorRateTimeWindowInSeconds) {
+        if (errorRateTimeWindowInSeconds == null) {
+            this.errorRateTimeWindowInSeconds = null;
+        } else {
+            this.errorRateTimeWindowInSeconds = errorRateTimeWindowInSeconds.getSeconds();
+        }
+        this.updatedProperties.add("errorRateTimeWindowInSeconds");
+        return this;
     }
 }

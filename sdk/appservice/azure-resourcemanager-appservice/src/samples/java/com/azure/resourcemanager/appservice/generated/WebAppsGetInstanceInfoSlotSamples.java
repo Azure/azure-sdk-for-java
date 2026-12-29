@@ -19,7 +19,7 @@ public final class WebAppsGetInstanceInfoSlotSamples {
     public static void getSiteInstanceInfo(com.azure.resourcemanager.appservice.AppServiceManager manager) {
         manager.serviceClient()
             .getWebApps()
-            .getInstanceInfoSlotWithResponse("testrg123", "tests346", "134987120", "staging",
+            .getInstanceInfoSlotWithResponse("testrg123", "tests346", "staging", "134987120",
                 com.azure.core.util.Context.NONE);
     }
 }

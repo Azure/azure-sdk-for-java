@@ -10,12 +10,12 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 @Disabled
-public final class GlossaryListCategoriesHeadersTests extends DataMapClientTestBase {
+public final class GlossaryListCategoriesHeadersTests extends PurviewDataMapClientTestBase {
     @Test
     @Disabled
     public void testGlossaryListCategoriesHeadersTests() {
         // method invocation
         List<AtlasRelatedCategoryHeader> response
-            = glossaryClient.getCategoriesHeaders("c018ddaf-7c21-4b37-a838-dae5f110c3d8", -1, 0, "ASC");
+            = glossaryClient.listCategoriesHeaders("c018ddaf-7c21-4b37-a838-dae5f110c3d8", -1, 0, "ASC");
     }
 }

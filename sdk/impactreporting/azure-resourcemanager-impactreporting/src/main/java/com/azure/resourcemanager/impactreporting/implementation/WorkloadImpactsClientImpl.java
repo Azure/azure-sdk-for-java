@@ -52,25 +52,25 @@ public final class WorkloadImpactsClientImpl implements WorkloadImpactsClient {
     /**
      * The service client containing this operation class.
      */
-    private final ImpactReportingMgmtClientImpl client;
+    private final ImpactReportingManagementClientImpl client;
 
     /**
      * Initializes an instance of WorkloadImpactsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    WorkloadImpactsClientImpl(ImpactReportingMgmtClientImpl client) {
+    WorkloadImpactsClientImpl(ImpactReportingManagementClientImpl client) {
         this.service
             = RestProxy.create(WorkloadImpactsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ImpactReportingMgmtClientWorkloadImpacts to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for ImpactReportingManagementClientWorkloadImpacts to be used by the
+     * proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ImpactReportingMgmtClientWorkloadImpacts")
+    @ServiceInterface(name = "ImpactReportingManagementClientWorkloadImpacts")
     public interface WorkloadImpactsService {
         @Put("/subscriptions/{subscriptionId}/providers/Microsoft.Impact/workloadImpacts/{workloadImpactName}")
         @ExpectedResponses({ 200, 201 })

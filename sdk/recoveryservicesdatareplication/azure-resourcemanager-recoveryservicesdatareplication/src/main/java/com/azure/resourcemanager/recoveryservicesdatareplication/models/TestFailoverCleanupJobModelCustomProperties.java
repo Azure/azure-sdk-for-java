@@ -14,9 +14,9 @@ import java.io.IOException;
  * Test failover cleanup job model custom properties.
  */
 @Immutable
-public final class TestFailoverCleanupJobModelCustomProperties extends JobCustomProperties {
+public final class TestFailoverCleanupJobModelCustomProperties extends JobModelCustomProperties {
     /*
-     * Discriminator property for JobCustomProperties.
+     * Discriminator property for JobModelCustomProperties.
      */
     private String instanceType = "TestFailoverCleanupJobDetails";
 
@@ -32,7 +32,7 @@ public final class TestFailoverCleanupJobModelCustomProperties extends JobCustom
     }
 
     /**
-     * Get the instanceType property: Discriminator property for JobCustomProperties.
+     * Get the instanceType property: Discriminator property for JobModelCustomProperties.
      * 
      * @return the instanceType value.
      */

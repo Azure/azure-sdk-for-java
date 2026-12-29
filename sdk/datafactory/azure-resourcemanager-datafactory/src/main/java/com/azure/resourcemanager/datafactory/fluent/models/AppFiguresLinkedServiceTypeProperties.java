@@ -21,7 +21,7 @@ public final class AppFiguresLinkedServiceTypeProperties
     /*
      * The username of the Appfigures source. Type: string (or Expression with resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * The password of the AppFigures source.
@@ -40,24 +40,24 @@ public final class AppFiguresLinkedServiceTypeProperties
     }
 
     /**
-     * Get the username property: The username of the Appfigures source. Type: string (or Expression with resultType
+     * Get the userName property: The username of the Appfigures source. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: The username of the Appfigures source. Type: string (or Expression with resultType
+     * Set the userName property: The username of the Appfigures source. Type: string (or Expression with resultType
      * string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the AppFiguresLinkedServiceTypeProperties object itself.
      */
-    public AppFiguresLinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public AppFiguresLinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -107,7 +107,7 @@ public final class AppFiguresLinkedServiceTypeProperties
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeUntypedField("userName", this.username);
+        jsonWriter.writeUntypedField("userName", this.userName);
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeJsonField("clientKey", this.clientKey);
         return jsonWriter.writeEndObject();
@@ -131,7 +131,7 @@ public final class AppFiguresLinkedServiceTypeProperties
                 reader.nextToken();
 
                 if ("userName".equals(fieldName)) {
-                    deserializedAppFiguresLinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedAppFiguresLinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedAppFiguresLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("clientKey".equals(fieldName)) {

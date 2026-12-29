@@ -72,9 +72,9 @@ public class ReplicationExtensionModelCustomProperties
                 }
                 // Use the discriminator value to determine which subtype should be deserialized.
                 if ("HyperVToAzStackHCI".equals(discriminatorValue)) {
-                    return HyperVToAzStackHciReplicationExtCustomProps.fromJson(readerToUse.reset());
+                    return HyperVToAzStackHCIReplicationExtensionModelCustomProperties.fromJson(readerToUse.reset());
                 } else if ("VMwareToAzStackHCI".equals(discriminatorValue)) {
-                    return VMwareToAzStackHciRepExtnCustomProps.fromJson(readerToUse.reset());
+                    return VMwareToAzStackHCIReplicationExtensionModelCustomProperties.fromJson(readerToUse.reset());
                 } else {
                     return fromJsonKnownDiscriminator(readerToUse.reset());
                 }

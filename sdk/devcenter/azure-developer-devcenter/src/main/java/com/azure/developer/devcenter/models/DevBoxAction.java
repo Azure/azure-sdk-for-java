@@ -44,12 +44,6 @@ public final class DevBoxAction implements JsonSerializable<DevBoxAction> {
     @Generated
     private OffsetDateTime suspendedUntil;
 
-    /*
-     * Details about the next run of this action.
-     */
-    @Generated
-    private DevBoxNextAction nextAction;
-
     /**
      * Creates an instance of DevBoxAction class.
      *
@@ -103,16 +97,6 @@ public final class DevBoxAction implements JsonSerializable<DevBoxAction> {
     }
 
     /**
-     * Get the nextAction property: Details about the next run of this action.
-     *
-     * @return the nextAction value.
-     */
-    @Generated
-    public DevBoxNextAction getNextAction() {
-        return this.nextAction;
-    }
-
-    /**
      * {@inheritDoc}
      */
     @Generated
@@ -123,7 +107,7 @@ public final class DevBoxAction implements JsonSerializable<DevBoxAction> {
         jsonWriter.writeStringField("sourceId", this.sourceId);
         jsonWriter.writeStringField("suspendedUntil",
             this.suspendedUntil == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.suspendedUntil));
-        jsonWriter.writeJsonField("next", this.nextAction);
+        jsonWriter.writeJsonField("next", this.next);
         return jsonWriter.writeEndObject();
     }
 
@@ -143,7 +127,7 @@ public final class DevBoxAction implements JsonSerializable<DevBoxAction> {
             DevBoxActionType actionType = null;
             String sourceId = null;
             OffsetDateTime suspendedUntil = null;
-            DevBoxNextAction nextAction = null;
+            DevBoxNextAction next = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
@@ -157,7 +141,7 @@ public final class DevBoxAction implements JsonSerializable<DevBoxAction> {
                     suspendedUntil = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("next".equals(fieldName)) {
-                    nextAction = DevBoxNextAction.fromJson(reader);
+                    next = DevBoxNextAction.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
@@ -165,8 +149,24 @@ public final class DevBoxAction implements JsonSerializable<DevBoxAction> {
             DevBoxAction deserializedDevBoxAction = new DevBoxAction(actionType, sourceId);
             deserializedDevBoxAction.name = name;
             deserializedDevBoxAction.suspendedUntil = suspendedUntil;
-            deserializedDevBoxAction.nextAction = nextAction;
+            deserializedDevBoxAction.next = next;
             return deserializedDevBoxAction;
         });
+    }
+
+    /*
+     * Details about the next run of this action.
+     */
+    @Generated
+    private DevBoxNextAction next;
+
+    /**
+     * Get the next property: Details about the next run of this action.
+     *
+     * @return the next value.
+     */
+    @Generated
+    public DevBoxNextAction getNext() {
+        return this.next;
     }
 }

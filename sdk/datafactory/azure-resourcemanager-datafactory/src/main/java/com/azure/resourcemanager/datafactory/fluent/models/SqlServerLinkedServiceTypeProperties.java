@@ -33,7 +33,7 @@ public final class SqlServerLinkedServiceTypeProperties extends SqlServerBaseLin
     /*
      * The on-premises Windows authentication user name. Type: string (or Expression with resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * The on-premises Windows authentication password.
@@ -105,24 +105,24 @@ public final class SqlServerLinkedServiceTypeProperties extends SqlServerBaseLin
     }
 
     /**
-     * Get the username property: The on-premises Windows authentication user name. Type: string (or Expression with
+     * Get the userName property: The on-premises Windows authentication user name. Type: string (or Expression with
      * resultType string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: The on-premises Windows authentication user name. Type: string (or Expression with
+     * Set the userName property: The on-premises Windows authentication user name. Type: string (or Expression with
      * resultType string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the SqlServerLinkedServiceTypeProperties object itself.
      */
-    public SqlServerLinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public SqlServerLinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -249,8 +249,8 @@ public final class SqlServerLinkedServiceTypeProperties extends SqlServerBaseLin
      * {@inheritDoc}
      */
     @Override
-    public SqlServerLinkedServiceTypeProperties withHostnameInCertificate(Object hostnameInCertificate) {
-        super.withHostnameInCertificate(hostnameInCertificate);
+    public SqlServerLinkedServiceTypeProperties withHostNameInCertificate(Object hostNameInCertificate) {
+        super.withHostNameInCertificate(hostNameInCertificate);
         return this;
     }
 
@@ -398,8 +398,8 @@ public final class SqlServerLinkedServiceTypeProperties extends SqlServerBaseLin
         if (trustServerCertificate() != null) {
             jsonWriter.writeUntypedField("trustServerCertificate", trustServerCertificate());
         }
-        if (hostnameInCertificate() != null) {
-            jsonWriter.writeUntypedField("hostNameInCertificate", hostnameInCertificate());
+        if (hostNameInCertificate() != null) {
+            jsonWriter.writeUntypedField("hostNameInCertificate", hostNameInCertificate());
         }
         if (applicationIntent() != null) {
             jsonWriter.writeUntypedField("applicationIntent", applicationIntent());
@@ -448,8 +448,8 @@ public final class SqlServerLinkedServiceTypeProperties extends SqlServerBaseLin
         }
         jsonWriter.writeStringField("authenticationType",
             this.authenticationType == null ? null : this.authenticationType.toString());
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeStringField("encryptedCredential", this.encryptedCredential);
@@ -483,7 +483,7 @@ public final class SqlServerLinkedServiceTypeProperties extends SqlServerBaseLin
                 } else if ("trustServerCertificate".equals(fieldName)) {
                     deserializedSqlServerLinkedServiceTypeProperties.withTrustServerCertificate(reader.readUntyped());
                 } else if ("hostNameInCertificate".equals(fieldName)) {
-                    deserializedSqlServerLinkedServiceTypeProperties.withHostnameInCertificate(reader.readUntyped());
+                    deserializedSqlServerLinkedServiceTypeProperties.withHostNameInCertificate(reader.readUntyped());
                 } else if ("applicationIntent".equals(fieldName)) {
                     deserializedSqlServerLinkedServiceTypeProperties.withApplicationIntent(reader.readUntyped());
                 } else if ("connectTimeout".equals(fieldName)) {
@@ -518,7 +518,7 @@ public final class SqlServerLinkedServiceTypeProperties extends SqlServerBaseLin
                     deserializedSqlServerLinkedServiceTypeProperties.authenticationType
                         = SqlServerAuthenticationType.fromString(reader.getString());
                 } else if ("userName".equals(fieldName)) {
-                    deserializedSqlServerLinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedSqlServerLinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedSqlServerLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("encryptedCredential".equals(fieldName)) {

@@ -158,24 +158,24 @@ public final class WebAppsClientImpl
     /**
      * The service client containing this operation class.
      */
-    private final WebSiteManagementClientImpl client;
+    private final AppServiceManagementClientImpl client;
 
     /**
      * Initializes an instance of WebAppsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    WebAppsClientImpl(WebSiteManagementClientImpl client) {
+    WebAppsClientImpl(AppServiceManagementClientImpl client) {
         this.service = RestProxy.create(WebAppsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WebSiteManagementClientWebApps to be used by the proxy service to
+     * The interface defining all the services for AppServiceManagementClientWebApps to be used by the proxy service to
      * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WebSiteManagementClientWebApps")
+    @ServiceInterface(name = "AppServiceManagementClientWebApps")
     public interface WebAppsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/slots")
@@ -1210,7 +1210,7 @@ public final class WebAppsClientImpl
         @Patch("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}")
         @ExpectedResponses({ 200, 202 })
         @UnexpectedResponseExceptionType(DefaultErrorResponseErrorException.class)
-        Mono<Response<Flux<ByteBuffer>>> update(@HostParam("endpoint") String endpoint,
+        Mono<Response<SiteInner>> update(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("name") String name,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
@@ -1266,7 +1266,7 @@ public final class WebAppsClientImpl
         @Put("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/config/appsettings")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(DefaultErrorResponseErrorException.class)
-        Mono<Response<Flux<ByteBuffer>>> updateApplicationSettings(@HostParam("endpoint") String endpoint,
+        Mono<Response<StringDictionaryInner>> updateApplicationSettings(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("name") String name,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
@@ -2275,7 +2275,7 @@ public final class WebAppsClientImpl
         @Put("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Web/sites/{name}/config/web")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(DefaultErrorResponseErrorException.class)
-        Mono<Response<Flux<ByteBuffer>>> createOrUpdateConfiguration(@HostParam("endpoint") String endpoint,
+        Mono<Response<SiteConfigResourceInner>> createOrUpdateConfiguration(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("name") String name,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
@@ -7786,21 +7786,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<KeyInfoInner>> createOrUpdateHostSecretSlotWithResponseAsync(String resourceGroupName,
-        String name, String keyType, String keyName, String slot, KeyInfoInner key) {
+        String name, String slot, String keyType, String keyName, KeyInfoInner key) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(keyType, "keyType")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(keyName, "keyName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(key, "key")) != null) {
@@ -7820,9 +7823,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param keyType The type of host key.
      * @param keyName The name of the key.
-     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param key The key to create or update.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -7832,21 +7835,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<KeyInfoInner>> createOrUpdateHostSecretSlotWithResponseAsync(String resourceGroupName,
-        String name, String keyType, String keyName, String slot, KeyInfoInner key, Context context) {
+        String name, String slot, String keyType, String keyName, KeyInfoInner key, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(keyType, "keyType")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(keyName, "keyName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(key, "key")) != null) {
@@ -7862,46 +7868,49 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<KeyInfoInner> createOrUpdateHostSecretSlotAsync(String resourceGroupName, String name, String keyType,
-        String keyName, String slot, KeyInfoInner key) {
-        return createOrUpdateHostSecretSlotWithResponseAsync(resourceGroupName, name, keyType, keyName, slot, key)
+    public Mono<KeyInfoInner> createOrUpdateHostSecretSlotAsync(String resourceGroupName, String name, String slot,
+        String keyType, String keyName, KeyInfoInner key) {
+        return createOrUpdateHostSecretSlotWithResponseAsync(resourceGroupName, name, slot, keyType, keyName, key)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<KeyInfoInner> createOrUpdateHostSecretSlotWithResponse(String resourceGroupName, String name,
-        String keyType, String keyName, String slot, KeyInfoInner key, Context context) {
-        return createOrUpdateHostSecretSlotWithResponseAsync(resourceGroupName, name, keyType, keyName, slot, key,
+        String slot, String keyType, String keyName, KeyInfoInner key, Context context) {
+        return createOrUpdateHostSecretSlotWithResponseAsync(resourceGroupName, name, slot, keyType, keyName, key,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public KeyInfoInner createOrUpdateHostSecretSlot(String resourceGroupName, String name, String keyType,
-        String keyName, String slot, KeyInfoInner key) {
-        return createOrUpdateHostSecretSlotWithResponse(resourceGroupName, name, keyType, keyName, slot, key,
+    public KeyInfoInner createOrUpdateHostSecretSlot(String resourceGroupName, String name, String slot, String keyType,
+        String keyName, KeyInfoInner key) {
+        return createOrUpdateHostSecretSlotWithResponse(resourceGroupName, name, slot, keyType, keyName, key,
             Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteHostSecretSlotWithResponseAsync(String resourceGroupName, String name,
-        String keyType, String keyName, String slot) {
+        String slot, String keyType, String keyName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(keyType, "keyType")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(keyName, "keyName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -7917,9 +7926,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param keyType The type of host key.
      * @param keyName The name of the key.
-     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -7929,21 +7938,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteHostSecretSlotWithResponseAsync(String resourceGroupName, String name,
-        String keyType, String keyName, String slot, Context context) {
+        String slot, String keyType, String keyName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(keyType, "keyType")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(keyName, "keyName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -7953,24 +7965,24 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteHostSecretSlotAsync(String resourceGroupName, String name, String keyType, String keyName,
-        String slot) {
-        return deleteHostSecretSlotWithResponseAsync(resourceGroupName, name, keyType, keyName, slot)
+    public Mono<Void> deleteHostSecretSlotAsync(String resourceGroupName, String name, String slot, String keyType,
+        String keyName) {
+        return deleteHostSecretSlotWithResponseAsync(resourceGroupName, name, slot, keyType, keyName)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteHostSecretSlotWithResponse(String resourceGroupName, String name, String keyType,
-        String keyName, String slot, Context context) {
-        return deleteHostSecretSlotWithResponseAsync(resourceGroupName, name, keyType, keyName, slot, context).block();
+    public Response<Void> deleteHostSecretSlotWithResponse(String resourceGroupName, String name, String slot,
+        String keyType, String keyName, Context context) {
+        return deleteHostSecretSlotWithResponseAsync(resourceGroupName, name, slot, keyType, keyName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteHostSecretSlot(String resourceGroupName, String name, String keyType, String keyName,
-        String slot) {
-        deleteHostSecretSlotWithResponse(resourceGroupName, name, keyType, keyName, slot, Context.NONE);
+    public void deleteHostSecretSlot(String resourceGroupName, String name, String slot, String keyType,
+        String keyName) {
+        deleteHostSecretSlotWithResponse(resourceGroupName, name, slot, keyType, keyName, Context.NONE);
     }
 
     @Override
@@ -8419,18 +8431,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<NetworkTraceInner>>> getNetworkTraceOperationSlotWithResponseAsync(
-        String resourceGroupName, String name, String operationId, String slot) {
+        String resourceGroupName, String name, String slot, String operationId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -8446,8 +8461,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -8459,18 +8474,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<NetworkTraceInner>>> getNetworkTraceOperationSlotWithResponseAsync(
-        String resourceGroupName, String name, String operationId, String slot, Context context) {
+        String resourceGroupName, String name, String slot, String operationId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -8481,24 +8499,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<List<NetworkTraceInner>> getNetworkTraceOperationSlotAsync(String resourceGroupName, String name,
-        String operationId, String slot) {
-        return getNetworkTraceOperationSlotWithResponseAsync(resourceGroupName, name, operationId, slot)
+        String slot, String operationId) {
+        return getNetworkTraceOperationSlotWithResponseAsync(resourceGroupName, name, slot, operationId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<NetworkTraceInner>> getNetworkTraceOperationSlotWithResponse(String resourceGroupName,
-        String name, String operationId, String slot, Context context) {
-        return getNetworkTraceOperationSlotWithResponseAsync(resourceGroupName, name, operationId, slot, context)
+        String name, String slot, String operationId, Context context) {
+        return getNetworkTraceOperationSlotWithResponseAsync(resourceGroupName, name, slot, operationId, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<NetworkTraceInner> getNetworkTraceOperationSlot(String resourceGroupName, String name,
-        String operationId, String slot) {
-        return getNetworkTraceOperationSlotWithResponse(resourceGroupName, name, operationId, slot, Context.NONE)
+    public List<NetworkTraceInner> getNetworkTraceOperationSlot(String resourceGroupName, String name, String slot,
+        String operationId) {
+        return getNetworkTraceOperationSlotWithResponse(resourceGroupName, name, slot, operationId, Context.NONE)
             .getValue();
     }
 
@@ -8868,18 +8886,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<NetworkTraceInner>>> getNetworkTracesSlotWithResponseAsync(String resourceGroupName,
-        String name, String operationId, String slot) {
+        String name, String slot, String operationId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -8895,8 +8916,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -8908,18 +8929,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<NetworkTraceInner>>> getNetworkTracesSlotWithResponseAsync(String resourceGroupName,
-        String name, String operationId, String slot, Context context) {
+        String name, String slot, String operationId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -8929,41 +8953,44 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<NetworkTraceInner>> getNetworkTracesSlotAsync(String resourceGroupName, String name,
-        String operationId, String slot) {
-        return getNetworkTracesSlotWithResponseAsync(resourceGroupName, name, operationId, slot)
+    public Mono<List<NetworkTraceInner>> getNetworkTracesSlotAsync(String resourceGroupName, String name, String slot,
+        String operationId) {
+        return getNetworkTracesSlotWithResponseAsync(resourceGroupName, name, slot, operationId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<NetworkTraceInner>> getNetworkTracesSlotWithResponse(String resourceGroupName, String name,
-        String operationId, String slot, Context context) {
-        return getNetworkTracesSlotWithResponseAsync(resourceGroupName, name, operationId, slot, context).block();
+        String slot, String operationId, Context context) {
+        return getNetworkTracesSlotWithResponseAsync(resourceGroupName, name, slot, operationId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<NetworkTraceInner> getNetworkTracesSlot(String resourceGroupName, String name, String operationId,
-        String slot) {
-        return getNetworkTracesSlotWithResponse(resourceGroupName, name, operationId, slot, Context.NONE).getValue();
+    public List<NetworkTraceInner> getNetworkTracesSlot(String resourceGroupName, String name, String slot,
+        String operationId) {
+        return getNetworkTracesSlotWithResponse(resourceGroupName, name, slot, operationId, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<NetworkTraceInner>>> getNetworkTraceOperationSlotV2WithResponseAsync(
-        String resourceGroupName, String name, String operationId, String slot) {
+        String resourceGroupName, String name, String slot, String operationId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -8979,8 +9006,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -8992,18 +9019,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<NetworkTraceInner>>> getNetworkTraceOperationSlotV2WithResponseAsync(
-        String resourceGroupName, String name, String operationId, String slot, Context context) {
+        String resourceGroupName, String name, String slot, String operationId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -9014,42 +9044,45 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<List<NetworkTraceInner>> getNetworkTraceOperationSlotV2Async(String resourceGroupName, String name,
-        String operationId, String slot) {
-        return getNetworkTraceOperationSlotV2WithResponseAsync(resourceGroupName, name, operationId, slot)
+        String slot, String operationId) {
+        return getNetworkTraceOperationSlotV2WithResponseAsync(resourceGroupName, name, slot, operationId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<NetworkTraceInner>> getNetworkTraceOperationSlotV2WithResponse(String resourceGroupName,
-        String name, String operationId, String slot, Context context) {
-        return getNetworkTraceOperationSlotV2WithResponseAsync(resourceGroupName, name, operationId, slot, context)
+        String name, String slot, String operationId, Context context) {
+        return getNetworkTraceOperationSlotV2WithResponseAsync(resourceGroupName, name, slot, operationId, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<NetworkTraceInner> getNetworkTraceOperationSlotV2(String resourceGroupName, String name,
-        String operationId, String slot) {
-        return getNetworkTraceOperationSlotV2WithResponse(resourceGroupName, name, operationId, slot, Context.NONE)
+    public List<NetworkTraceInner> getNetworkTraceOperationSlotV2(String resourceGroupName, String name, String slot,
+        String operationId) {
+        return getNetworkTraceOperationSlotV2WithResponse(resourceGroupName, name, slot, operationId, Context.NONE)
             .getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<List<NetworkTraceInner>>> getNetworkTracesSlotV2WithResponseAsync(String resourceGroupName,
-        String name, String operationId, String slot) {
+        String name, String slot, String operationId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -9065,8 +9098,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -9078,18 +9111,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<List<NetworkTraceInner>>> getNetworkTracesSlotV2WithResponseAsync(String resourceGroupName,
-        String name, String operationId, String slot, Context context) {
+        String name, String slot, String operationId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(operationId, "operationId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -9099,24 +9135,24 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<List<NetworkTraceInner>> getNetworkTracesSlotV2Async(String resourceGroupName, String name,
-        String operationId, String slot) {
-        return getNetworkTracesSlotV2WithResponseAsync(resourceGroupName, name, operationId, slot)
+    public Mono<List<NetworkTraceInner>> getNetworkTracesSlotV2Async(String resourceGroupName, String name, String slot,
+        String operationId) {
+        return getNetworkTracesSlotV2WithResponseAsync(resourceGroupName, name, slot, operationId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<List<NetworkTraceInner>> getNetworkTracesSlotV2WithResponse(String resourceGroupName, String name,
-        String operationId, String slot, Context context) {
-        return getNetworkTracesSlotV2WithResponseAsync(resourceGroupName, name, operationId, slot, context).block();
+        String slot, String operationId, Context context) {
+        return getNetworkTracesSlotV2WithResponseAsync(resourceGroupName, name, slot, operationId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<NetworkTraceInner> getNetworkTracesSlotV2(String resourceGroupName, String name, String operationId,
-        String slot) {
-        return getNetworkTracesSlotV2WithResponse(resourceGroupName, name, operationId, slot, Context.NONE).getValue();
+    public List<NetworkTraceInner> getNetworkTracesSlotV2(String resourceGroupName, String name, String slot,
+        String operationId) {
+        return getNetworkTracesSlotV2WithResponse(resourceGroupName, name, slot, operationId, Context.NONE).getValue();
     }
 
     @Override
@@ -12327,20 +12363,23 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RemotePrivateEndpointConnectionArmResourceInner>>
-        getPrivateEndpointConnectionSlotWithResponseAsync(String resourceGroupName, String name,
-            String privateEndpointConnectionName, String slot) {
+        getPrivateEndpointConnectionSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+            String privateEndpointConnectionName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(privateEndpointConnectionName, "privateEndpointConnectionName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(privateEndpointConnectionName, "privateEndpointConnectionName"))
+            != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getPrivateEndpointConnectionSlot(this.client.getEndpoint(),
@@ -12355,8 +12394,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -12368,20 +12407,23 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RemotePrivateEndpointConnectionArmResourceInner>>
-        getPrivateEndpointConnectionSlotWithResponseAsync(String resourceGroupName, String name,
-            String privateEndpointConnectionName, String slot, Context context) {
+        getPrivateEndpointConnectionSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+            String privateEndpointConnectionName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(privateEndpointConnectionName, "privateEndpointConnectionName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(privateEndpointConnectionName, "privateEndpointConnectionName"))
+            != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -12393,44 +12435,47 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RemotePrivateEndpointConnectionArmResourceInner> getPrivateEndpointConnectionSlotAsync(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot) {
-        return getPrivateEndpointConnectionSlotWithResponseAsync(resourceGroupName, name, privateEndpointConnectionName,
-            slot).flatMap(res -> Mono.justOrEmpty(res.getValue()));
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName) {
+        return getPrivateEndpointConnectionSlotWithResponseAsync(resourceGroupName, name, slot,
+            privateEndpointConnectionName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RemotePrivateEndpointConnectionArmResourceInner> getPrivateEndpointConnectionSlotWithResponse(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot, Context context) {
-        return getPrivateEndpointConnectionSlotWithResponseAsync(resourceGroupName, name, privateEndpointConnectionName,
-            slot, context).block();
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName, Context context) {
+        return getPrivateEndpointConnectionSlotWithResponseAsync(resourceGroupName, name, slot,
+            privateEndpointConnectionName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RemotePrivateEndpointConnectionArmResourceInner getPrivateEndpointConnectionSlot(String resourceGroupName,
-        String name, String privateEndpointConnectionName, String slot) {
-        return getPrivateEndpointConnectionSlotWithResponse(resourceGroupName, name, privateEndpointConnectionName,
-            slot, Context.NONE).getValue();
+        String name, String slot, String privateEndpointConnectionName) {
+        return getPrivateEndpointConnectionSlotWithResponse(resourceGroupName, name, slot,
+            privateEndpointConnectionName, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> approveOrRejectPrivateEndpointConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot,
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName,
         RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(privateEndpointConnectionName, "privateEndpointConnectionName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(privateEndpointConnectionName, "privateEndpointConnectionName"))
+            != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(privateEndpointWrapper, "privateEndpointWrapper")) != null) {
@@ -12452,8 +12497,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param privateEndpointWrapper The privateEndpointWrapper parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -12464,20 +12509,23 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> approveOrRejectPrivateEndpointConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot,
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName,
         RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(privateEndpointConnectionName, "privateEndpointConnectionName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(privateEndpointConnectionName, "privateEndpointConnectionName"))
+            != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(privateEndpointWrapper, "privateEndpointWrapper")) != null) {
@@ -12495,11 +12543,11 @@ public final class WebAppsClientImpl
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         PollerFlux<PollResult<RemotePrivateEndpointConnectionArmResourceInner>, RemotePrivateEndpointConnectionArmResourceInner>
-        beginApproveOrRejectPrivateEndpointConnectionSlotAsync(String resourceGroupName, String name,
-            String privateEndpointConnectionName, String slot,
+        beginApproveOrRejectPrivateEndpointConnectionSlotAsync(String resourceGroupName, String name, String slot,
+            String privateEndpointConnectionName,
             RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper) {
         Mono<Response<Flux<ByteBuffer>>> mono = approveOrRejectPrivateEndpointConnectionSlotWithResponseAsync(
-            resourceGroupName, name, privateEndpointConnectionName, slot, privateEndpointWrapper);
+            resourceGroupName, name, slot, privateEndpointConnectionName, privateEndpointWrapper);
         return this.client
             .<RemotePrivateEndpointConnectionArmResourceInner, RemotePrivateEndpointConnectionArmResourceInner>getLroResult(
                 mono, this.client.getHttpPipeline(), RemotePrivateEndpointConnectionArmResourceInner.class,
@@ -12513,8 +12561,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param privateEndpointWrapper The privateEndpointWrapper parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -12525,12 +12573,12 @@ public final class WebAppsClientImpl
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private
         PollerFlux<PollResult<RemotePrivateEndpointConnectionArmResourceInner>, RemotePrivateEndpointConnectionArmResourceInner>
-        beginApproveOrRejectPrivateEndpointConnectionSlotAsync(String resourceGroupName, String name,
-            String privateEndpointConnectionName, String slot,
+        beginApproveOrRejectPrivateEndpointConnectionSlotAsync(String resourceGroupName, String name, String slot,
+            String privateEndpointConnectionName,
             RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper, Context context) {
         context = this.client.mergeContext(context);
         Mono<Response<Flux<ByteBuffer>>> mono = approveOrRejectPrivateEndpointConnectionSlotWithResponseAsync(
-            resourceGroupName, name, privateEndpointConnectionName, slot, privateEndpointWrapper, context);
+            resourceGroupName, name, slot, privateEndpointConnectionName, privateEndpointWrapper, context);
         return this.client
             .<RemotePrivateEndpointConnectionArmResourceInner, RemotePrivateEndpointConnectionArmResourceInner>getLroResult(
                 mono, this.client.getHttpPipeline(), RemotePrivateEndpointConnectionArmResourceInner.class,
@@ -12541,12 +12589,12 @@ public final class WebAppsClientImpl
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<RemotePrivateEndpointConnectionArmResourceInner>, RemotePrivateEndpointConnectionArmResourceInner>
-        beginApproveOrRejectPrivateEndpointConnectionSlot(String resourceGroupName, String name,
-            String privateEndpointConnectionName, String slot,
+        beginApproveOrRejectPrivateEndpointConnectionSlot(String resourceGroupName, String name, String slot,
+            String privateEndpointConnectionName,
             RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper) {
         return this
-            .beginApproveOrRejectPrivateEndpointConnectionSlotAsync(resourceGroupName, name,
-                privateEndpointConnectionName, slot, privateEndpointWrapper)
+            .beginApproveOrRejectPrivateEndpointConnectionSlotAsync(resourceGroupName, name, slot,
+                privateEndpointConnectionName, privateEndpointWrapper)
             .getSyncPoller();
     }
 
@@ -12554,22 +12602,22 @@ public final class WebAppsClientImpl
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public
         SyncPoller<PollResult<RemotePrivateEndpointConnectionArmResourceInner>, RemotePrivateEndpointConnectionArmResourceInner>
-        beginApproveOrRejectPrivateEndpointConnectionSlot(String resourceGroupName, String name,
-            String privateEndpointConnectionName, String slot,
+        beginApproveOrRejectPrivateEndpointConnectionSlot(String resourceGroupName, String name, String slot,
+            String privateEndpointConnectionName,
             RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper, Context context) {
         return this
-            .beginApproveOrRejectPrivateEndpointConnectionSlotAsync(resourceGroupName, name,
-                privateEndpointConnectionName, slot, privateEndpointWrapper, context)
+            .beginApproveOrRejectPrivateEndpointConnectionSlotAsync(resourceGroupName, name, slot,
+                privateEndpointConnectionName, privateEndpointWrapper, context)
             .getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RemotePrivateEndpointConnectionArmResourceInner> approveOrRejectPrivateEndpointConnectionSlotAsync(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot,
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName,
         RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper) {
-        return beginApproveOrRejectPrivateEndpointConnectionSlotAsync(resourceGroupName, name,
-            privateEndpointConnectionName, slot, privateEndpointWrapper).last()
+        return beginApproveOrRejectPrivateEndpointConnectionSlotAsync(resourceGroupName, name, slot,
+            privateEndpointConnectionName, privateEndpointWrapper).last()
                 .flatMap(this.client::getLroFinalResultOrError);
     }
 
@@ -12580,8 +12628,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param privateEndpointWrapper The privateEndpointWrapper parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -12591,47 +12639,50 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<RemotePrivateEndpointConnectionArmResourceInner> approveOrRejectPrivateEndpointConnectionSlotAsync(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot,
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName,
         RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper, Context context) {
-        return beginApproveOrRejectPrivateEndpointConnectionSlotAsync(resourceGroupName, name,
-            privateEndpointConnectionName, slot, privateEndpointWrapper, context).last()
+        return beginApproveOrRejectPrivateEndpointConnectionSlotAsync(resourceGroupName, name, slot,
+            privateEndpointConnectionName, privateEndpointWrapper, context).last()
                 .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RemotePrivateEndpointConnectionArmResourceInner approveOrRejectPrivateEndpointConnectionSlot(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot,
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName,
         RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper) {
-        return approveOrRejectPrivateEndpointConnectionSlotAsync(resourceGroupName, name, privateEndpointConnectionName,
-            slot, privateEndpointWrapper).block();
+        return approveOrRejectPrivateEndpointConnectionSlotAsync(resourceGroupName, name, slot,
+            privateEndpointConnectionName, privateEndpointWrapper).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RemotePrivateEndpointConnectionArmResourceInner approveOrRejectPrivateEndpointConnectionSlot(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot,
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName,
         RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper, Context context) {
-        return approveOrRejectPrivateEndpointConnectionSlotAsync(resourceGroupName, name, privateEndpointConnectionName,
-            slot, privateEndpointWrapper, context).block();
+        return approveOrRejectPrivateEndpointConnectionSlotAsync(resourceGroupName, name, slot,
+            privateEndpointConnectionName, privateEndpointWrapper, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deletePrivateEndpointConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot) {
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(privateEndpointConnectionName, "privateEndpointConnectionName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(privateEndpointConnectionName, "privateEndpointConnectionName"))
+            != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.deletePrivateEndpointConnectionSlot(this.client.getEndpoint(),
@@ -12646,8 +12697,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -12656,19 +12707,22 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deletePrivateEndpointConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot, Context context) {
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(privateEndpointConnectionName, "privateEndpointConnectionName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(privateEndpointConnectionName, "privateEndpointConnectionName"))
+            != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -12680,9 +12734,9 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeletePrivateEndpointConnectionSlotAsync(String resourceGroupName,
-        String name, String privateEndpointConnectionName, String slot) {
+        String name, String slot, String privateEndpointConnectionName) {
         Mono<Response<Flux<ByteBuffer>>> mono = deletePrivateEndpointConnectionSlotWithResponseAsync(resourceGroupName,
-            name, privateEndpointConnectionName, slot);
+            name, slot, privateEndpointConnectionName);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
     }
@@ -12694,8 +12748,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -12704,10 +12758,10 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<Void>, Void> beginDeletePrivateEndpointConnectionSlotAsync(String resourceGroupName,
-        String name, String privateEndpointConnectionName, String slot, Context context) {
+        String name, String slot, String privateEndpointConnectionName, Context context) {
         context = this.client.mergeContext(context);
         Mono<Response<Flux<ByteBuffer>>> mono = deletePrivateEndpointConnectionSlotWithResponseAsync(resourceGroupName,
-            name, privateEndpointConnectionName, slot, context);
+            name, slot, privateEndpointConnectionName, context);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             context);
     }
@@ -12715,28 +12769,28 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDeletePrivateEndpointConnectionSlot(String resourceGroupName,
-        String name, String privateEndpointConnectionName, String slot) {
+        String name, String slot, String privateEndpointConnectionName) {
         return this
-            .beginDeletePrivateEndpointConnectionSlotAsync(resourceGroupName, name, privateEndpointConnectionName, slot)
+            .beginDeletePrivateEndpointConnectionSlotAsync(resourceGroupName, name, slot, privateEndpointConnectionName)
             .getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDeletePrivateEndpointConnectionSlot(String resourceGroupName,
-        String name, String privateEndpointConnectionName, String slot, Context context) {
+        String name, String slot, String privateEndpointConnectionName, Context context) {
         return this
-            .beginDeletePrivateEndpointConnectionSlotAsync(resourceGroupName, name, privateEndpointConnectionName, slot,
+            .beginDeletePrivateEndpointConnectionSlotAsync(resourceGroupName, name, slot, privateEndpointConnectionName,
                 context)
             .getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deletePrivateEndpointConnectionSlotAsync(String resourceGroupName, String name,
-        String privateEndpointConnectionName, String slot) {
-        return beginDeletePrivateEndpointConnectionSlotAsync(resourceGroupName, name, privateEndpointConnectionName,
-            slot).last().flatMap(this.client::getLroFinalResultOrError);
+    public Mono<Void> deletePrivateEndpointConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String privateEndpointConnectionName) {
+        return beginDeletePrivateEndpointConnectionSlotAsync(resourceGroupName, name, slot,
+            privateEndpointConnectionName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
     /**
@@ -12746,8 +12800,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -12755,24 +12809,24 @@ public final class WebAppsClientImpl
      * @return anything on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Void> deletePrivateEndpointConnectionSlotAsync(String resourceGroupName, String name,
-        String privateEndpointConnectionName, String slot, Context context) {
-        return beginDeletePrivateEndpointConnectionSlotAsync(resourceGroupName, name, privateEndpointConnectionName,
-            slot, context).last().flatMap(this.client::getLroFinalResultOrError);
+    private Mono<Void> deletePrivateEndpointConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String privateEndpointConnectionName, Context context) {
+        return beginDeletePrivateEndpointConnectionSlotAsync(resourceGroupName, name, slot,
+            privateEndpointConnectionName, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deletePrivateEndpointConnectionSlot(String resourceGroupName, String name,
-        String privateEndpointConnectionName, String slot) {
-        deletePrivateEndpointConnectionSlotAsync(resourceGroupName, name, privateEndpointConnectionName, slot).block();
+    public void deletePrivateEndpointConnectionSlot(String resourceGroupName, String name, String slot,
+        String privateEndpointConnectionName) {
+        deletePrivateEndpointConnectionSlotAsync(resourceGroupName, name, slot, privateEndpointConnectionName).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deletePrivateEndpointConnectionSlot(String resourceGroupName, String name,
-        String privateEndpointConnectionName, String slot, Context context) {
-        deletePrivateEndpointConnectionSlotAsync(resourceGroupName, name, privateEndpointConnectionName, slot, context)
+    public void deletePrivateEndpointConnectionSlot(String resourceGroupName, String name, String slot,
+        String privateEndpointConnectionName, Context context) {
+        deletePrivateEndpointConnectionSlotAsync(resourceGroupName, name, slot, privateEndpointConnectionName, context)
             .block();
     }
 
@@ -13289,21 +13343,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<HybridConnectionInner>> getHybridConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String namespaceName, String relayName, String slot) {
+        String name, String slot, String namespaceName, String relayName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(relayName, "relayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getHybridConnectionSlot(this.client.getEndpoint(),
@@ -13318,9 +13375,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -13329,21 +13386,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HybridConnectionInner>> getHybridConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String namespaceName, String relayName, String slot, Context context) {
+        String name, String slot, String namespaceName, String relayName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(relayName, "relayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -13354,47 +13414,50 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<HybridConnectionInner> getHybridConnectionSlotAsync(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot) {
-        return getHybridConnectionSlotWithResponseAsync(resourceGroupName, name, namespaceName, relayName, slot)
+    public Mono<HybridConnectionInner> getHybridConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName) {
+        return getHybridConnectionSlotWithResponseAsync(resourceGroupName, name, slot, namespaceName, relayName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HybridConnectionInner> getHybridConnectionSlotWithResponse(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot, Context context) {
-        return getHybridConnectionSlotWithResponseAsync(resourceGroupName, name, namespaceName, relayName, slot,
+        String slot, String namespaceName, String relayName, Context context) {
+        return getHybridConnectionSlotWithResponseAsync(resourceGroupName, name, slot, namespaceName, relayName,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public HybridConnectionInner getHybridConnectionSlot(String resourceGroupName, String name, String namespaceName,
-        String relayName, String slot) {
-        return getHybridConnectionSlotWithResponse(resourceGroupName, name, namespaceName, relayName, slot,
+    public HybridConnectionInner getHybridConnectionSlot(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName) {
+        return getHybridConnectionSlotWithResponse(resourceGroupName, name, slot, namespaceName, relayName,
             Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<HybridConnectionInner>> createOrUpdateHybridConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String namespaceName, String relayName, String slot,
+        String resourceGroupName, String name, String slot, String namespaceName, String relayName,
         HybridConnectionInner connectionEnvelope) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(relayName, "relayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -13416,9 +13479,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param connectionEnvelope The details of the hybrid connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -13428,22 +13491,25 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HybridConnectionInner>> createOrUpdateHybridConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String namespaceName, String relayName, String slot,
+        String resourceGroupName, String name, String slot, String namespaceName, String relayName,
         HybridConnectionInner connectionEnvelope, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(relayName, "relayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -13460,46 +13526,49 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<HybridConnectionInner> createOrUpdateHybridConnectionSlotAsync(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope) {
-        return createOrUpdateHybridConnectionSlotWithResponseAsync(resourceGroupName, name, namespaceName, relayName,
-            slot, connectionEnvelope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
+        String slot, String namespaceName, String relayName, HybridConnectionInner connectionEnvelope) {
+        return createOrUpdateHybridConnectionSlotWithResponseAsync(resourceGroupName, name, slot, namespaceName,
+            relayName, connectionEnvelope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HybridConnectionInner> createOrUpdateHybridConnectionSlotWithResponse(String resourceGroupName,
-        String name, String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope,
+        String name, String slot, String namespaceName, String relayName, HybridConnectionInner connectionEnvelope,
         Context context) {
-        return createOrUpdateHybridConnectionSlotWithResponseAsync(resourceGroupName, name, namespaceName, relayName,
-            slot, connectionEnvelope, context).block();
+        return createOrUpdateHybridConnectionSlotWithResponseAsync(resourceGroupName, name, slot, namespaceName,
+            relayName, connectionEnvelope, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public HybridConnectionInner createOrUpdateHybridConnectionSlot(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope) {
-        return createOrUpdateHybridConnectionSlotWithResponse(resourceGroupName, name, namespaceName, relayName, slot,
+    public HybridConnectionInner createOrUpdateHybridConnectionSlot(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName, HybridConnectionInner connectionEnvelope) {
+        return createOrUpdateHybridConnectionSlotWithResponse(resourceGroupName, name, slot, namespaceName, relayName,
             connectionEnvelope, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<HybridConnectionInner>> updateHybridConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope) {
+        String name, String slot, String namespaceName, String relayName, HybridConnectionInner connectionEnvelope) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(relayName, "relayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -13520,9 +13589,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param connectionEnvelope The details of the hybrid connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -13532,22 +13601,25 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HybridConnectionInner>> updateHybridConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope,
+        String name, String slot, String namespaceName, String relayName, HybridConnectionInner connectionEnvelope,
         Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(relayName, "relayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -13564,46 +13636,49 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<HybridConnectionInner> updateHybridConnectionSlotAsync(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope) {
-        return updateHybridConnectionSlotWithResponseAsync(resourceGroupName, name, namespaceName, relayName, slot,
+        String slot, String namespaceName, String relayName, HybridConnectionInner connectionEnvelope) {
+        return updateHybridConnectionSlotWithResponseAsync(resourceGroupName, name, slot, namespaceName, relayName,
             connectionEnvelope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HybridConnectionInner> updateHybridConnectionSlotWithResponse(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope,
+        String slot, String namespaceName, String relayName, HybridConnectionInner connectionEnvelope,
         Context context) {
-        return updateHybridConnectionSlotWithResponseAsync(resourceGroupName, name, namespaceName, relayName, slot,
+        return updateHybridConnectionSlotWithResponseAsync(resourceGroupName, name, slot, namespaceName, relayName,
             connectionEnvelope, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public HybridConnectionInner updateHybridConnectionSlot(String resourceGroupName, String name, String namespaceName,
-        String relayName, String slot, HybridConnectionInner connectionEnvelope) {
-        return updateHybridConnectionSlotWithResponse(resourceGroupName, name, namespaceName, relayName, slot,
+    public HybridConnectionInner updateHybridConnectionSlot(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName, HybridConnectionInner connectionEnvelope) {
+        return updateHybridConnectionSlotWithResponse(resourceGroupName, name, slot, namespaceName, relayName,
             connectionEnvelope, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteHybridConnectionSlotWithResponseAsync(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot) {
+        String slot, String namespaceName, String relayName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(relayName, "relayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -13619,9 +13694,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -13631,21 +13706,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteHybridConnectionSlotWithResponseAsync(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot, Context context) {
+        String slot, String namespaceName, String relayName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(namespaceName, "namespaceName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(relayName, "relayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -13655,42 +13733,45 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteHybridConnectionSlotAsync(String resourceGroupName, String name, String namespaceName,
-        String relayName, String slot) {
-        return deleteHybridConnectionSlotWithResponseAsync(resourceGroupName, name, namespaceName, relayName, slot)
+    public Mono<Void> deleteHybridConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName) {
+        return deleteHybridConnectionSlotWithResponseAsync(resourceGroupName, name, slot, namespaceName, relayName)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteHybridConnectionSlotWithResponse(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot, Context context) {
-        return deleteHybridConnectionSlotWithResponseAsync(resourceGroupName, name, namespaceName, relayName, slot,
+    public Response<Void> deleteHybridConnectionSlotWithResponse(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName, Context context) {
+        return deleteHybridConnectionSlotWithResponseAsync(resourceGroupName, name, slot, namespaceName, relayName,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteHybridConnectionSlot(String resourceGroupName, String name, String namespaceName,
-        String relayName, String slot) {
-        deleteHybridConnectionSlotWithResponse(resourceGroupName, name, namespaceName, relayName, slot, Context.NONE);
+    public void deleteHybridConnectionSlot(String resourceGroupName, String name, String slot, String namespaceName,
+        String relayName) {
+        deleteHybridConnectionSlotWithResponse(resourceGroupName, name, slot, namespaceName, relayName, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VnetInfoResourceInner>> getVnetConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String slot) {
+        String name, String slot, String vnetName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -13706,9 +13787,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -13720,18 +13801,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VnetInfoResourceInner>> getVnetConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String slot, Context context) {
+        String name, String slot, String vnetName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -13741,41 +13825,44 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<VnetInfoResourceInner> getVnetConnectionSlotAsync(String resourceGroupName, String name,
-        String vnetName, String slot) {
-        return getVnetConnectionSlotWithResponseAsync(resourceGroupName, name, vnetName, slot)
+    public Mono<VnetInfoResourceInner> getVnetConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String vnetName) {
+        return getVnetConnectionSlotWithResponseAsync(resourceGroupName, name, slot, vnetName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VnetInfoResourceInner> getVnetConnectionSlotWithResponse(String resourceGroupName, String name,
-        String vnetName, String slot, Context context) {
-        return getVnetConnectionSlotWithResponseAsync(resourceGroupName, name, vnetName, slot, context).block();
+        String slot, String vnetName, Context context) {
+        return getVnetConnectionSlotWithResponseAsync(resourceGroupName, name, slot, vnetName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public VnetInfoResourceInner getVnetConnectionSlot(String resourceGroupName, String name, String vnetName,
-        String slot) {
-        return getVnetConnectionSlotWithResponse(resourceGroupName, name, vnetName, slot, Context.NONE).getValue();
+    public VnetInfoResourceInner getVnetConnectionSlot(String resourceGroupName, String name, String slot,
+        String vnetName) {
+        return getVnetConnectionSlotWithResponse(resourceGroupName, name, slot, vnetName, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VnetInfoResourceInner>> createOrUpdateVnetConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String vnetName, String slot, VnetInfoResourceInner connectionEnvelope) {
+        String resourceGroupName, String name, String slot, String vnetName, VnetInfoResourceInner connectionEnvelope) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -13796,9 +13883,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param connectionEnvelope Properties of the Virtual Network connection. See example.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -13809,19 +13896,22 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VnetInfoResourceInner>> createOrUpdateVnetConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String vnetName, String slot, VnetInfoResourceInner connectionEnvelope,
+        String resourceGroupName, String name, String slot, String vnetName, VnetInfoResourceInner connectionEnvelope,
         Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -13838,42 +13928,45 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VnetInfoResourceInner> createOrUpdateVnetConnectionSlotAsync(String resourceGroupName, String name,
-        String vnetName, String slot, VnetInfoResourceInner connectionEnvelope) {
-        return createOrUpdateVnetConnectionSlotWithResponseAsync(resourceGroupName, name, vnetName, slot,
+        String slot, String vnetName, VnetInfoResourceInner connectionEnvelope) {
+        return createOrUpdateVnetConnectionSlotWithResponseAsync(resourceGroupName, name, slot, vnetName,
             connectionEnvelope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VnetInfoResourceInner> createOrUpdateVnetConnectionSlotWithResponse(String resourceGroupName,
-        String name, String vnetName, String slot, VnetInfoResourceInner connectionEnvelope, Context context) {
-        return createOrUpdateVnetConnectionSlotWithResponseAsync(resourceGroupName, name, vnetName, slot,
+        String name, String slot, String vnetName, VnetInfoResourceInner connectionEnvelope, Context context) {
+        return createOrUpdateVnetConnectionSlotWithResponseAsync(resourceGroupName, name, slot, vnetName,
             connectionEnvelope, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public VnetInfoResourceInner createOrUpdateVnetConnectionSlot(String resourceGroupName, String name,
-        String vnetName, String slot, VnetInfoResourceInner connectionEnvelope) {
-        return createOrUpdateVnetConnectionSlotWithResponse(resourceGroupName, name, vnetName, slot, connectionEnvelope,
+    public VnetInfoResourceInner createOrUpdateVnetConnectionSlot(String resourceGroupName, String name, String slot,
+        String vnetName, VnetInfoResourceInner connectionEnvelope) {
+        return createOrUpdateVnetConnectionSlotWithResponse(resourceGroupName, name, slot, vnetName, connectionEnvelope,
             Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VnetInfoResourceInner>> updateVnetConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String slot, VnetInfoResourceInner connectionEnvelope) {
+        String name, String slot, String vnetName, VnetInfoResourceInner connectionEnvelope) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -13894,9 +13987,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param connectionEnvelope Properties of the Virtual Network connection. See example.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -13907,18 +14000,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VnetInfoResourceInner>> updateVnetConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String slot, VnetInfoResourceInner connectionEnvelope, Context context) {
+        String name, String slot, String vnetName, VnetInfoResourceInner connectionEnvelope, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -13934,43 +14030,46 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<VnetInfoResourceInner> updateVnetConnectionSlotAsync(String resourceGroupName, String name,
-        String vnetName, String slot, VnetInfoResourceInner connectionEnvelope) {
-        return updateVnetConnectionSlotWithResponseAsync(resourceGroupName, name, vnetName, slot, connectionEnvelope)
+    public Mono<VnetInfoResourceInner> updateVnetConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String vnetName, VnetInfoResourceInner connectionEnvelope) {
+        return updateVnetConnectionSlotWithResponseAsync(resourceGroupName, name, slot, vnetName, connectionEnvelope)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VnetInfoResourceInner> updateVnetConnectionSlotWithResponse(String resourceGroupName, String name,
-        String vnetName, String slot, VnetInfoResourceInner connectionEnvelope, Context context) {
-        return updateVnetConnectionSlotWithResponseAsync(resourceGroupName, name, vnetName, slot, connectionEnvelope,
+        String slot, String vnetName, VnetInfoResourceInner connectionEnvelope, Context context) {
+        return updateVnetConnectionSlotWithResponseAsync(resourceGroupName, name, slot, vnetName, connectionEnvelope,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public VnetInfoResourceInner updateVnetConnectionSlot(String resourceGroupName, String name, String vnetName,
-        String slot, VnetInfoResourceInner connectionEnvelope) {
-        return updateVnetConnectionSlotWithResponse(resourceGroupName, name, vnetName, slot, connectionEnvelope,
+    public VnetInfoResourceInner updateVnetConnectionSlot(String resourceGroupName, String name, String slot,
+        String vnetName, VnetInfoResourceInner connectionEnvelope) {
+        return updateVnetConnectionSlotWithResponse(resourceGroupName, name, slot, vnetName, connectionEnvelope,
             Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteVnetConnectionSlotWithResponseAsync(String resourceGroupName, String name,
-        String vnetName, String slot) {
+        String slot, String vnetName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -13986,9 +14085,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -13998,18 +14097,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteVnetConnectionSlotWithResponseAsync(String resourceGroupName, String name,
-        String vnetName, String slot, Context context) {
+        String slot, String vnetName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -14019,23 +14121,23 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteVnetConnectionSlotAsync(String resourceGroupName, String name, String vnetName,
-        String slot) {
-        return deleteVnetConnectionSlotWithResponseAsync(resourceGroupName, name, vnetName, slot)
+    public Mono<Void> deleteVnetConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String vnetName) {
+        return deleteVnetConnectionSlotWithResponseAsync(resourceGroupName, name, slot, vnetName)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteVnetConnectionSlotWithResponse(String resourceGroupName, String name, String vnetName,
-        String slot, Context context) {
-        return deleteVnetConnectionSlotWithResponseAsync(resourceGroupName, name, vnetName, slot, context).block();
+    public Response<Void> deleteVnetConnectionSlotWithResponse(String resourceGroupName, String name, String slot,
+        String vnetName, Context context) {
+        return deleteVnetConnectionSlotWithResponseAsync(resourceGroupName, name, slot, vnetName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteVnetConnectionSlot(String resourceGroupName, String name, String vnetName, String slot) {
-        deleteVnetConnectionSlotWithResponse(resourceGroupName, name, vnetName, slot, Context.NONE);
+    public void deleteVnetConnectionSlot(String resourceGroupName, String name, String slot, String vnetName) {
+        deleteVnetConnectionSlotWithResponse(resourceGroupName, name, slot, vnetName, Context.NONE);
     }
 
     @Override
@@ -14549,21 +14651,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VnetGatewayInner>> getVnetConnectionGatewaySlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String gatewayName, String slot) {
+        String name, String slot, String vnetName, String gatewayName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getVnetConnectionGatewaySlot(this.client.getEndpoint(),
@@ -14578,10 +14683,10 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -14594,21 +14699,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VnetGatewayInner>> getVnetConnectionGatewaySlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String gatewayName, String slot, Context context) {
+        String name, String slot, String vnetName, String gatewayName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -14619,47 +14727,50 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<VnetGatewayInner> getVnetConnectionGatewaySlotAsync(String resourceGroupName, String name,
-        String vnetName, String gatewayName, String slot) {
-        return getVnetConnectionGatewaySlotWithResponseAsync(resourceGroupName, name, vnetName, gatewayName, slot)
+    public Mono<VnetGatewayInner> getVnetConnectionGatewaySlotAsync(String resourceGroupName, String name, String slot,
+        String vnetName, String gatewayName) {
+        return getVnetConnectionGatewaySlotWithResponseAsync(resourceGroupName, name, slot, vnetName, gatewayName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VnetGatewayInner> getVnetConnectionGatewaySlotWithResponse(String resourceGroupName, String name,
-        String vnetName, String gatewayName, String slot, Context context) {
-        return getVnetConnectionGatewaySlotWithResponseAsync(resourceGroupName, name, vnetName, gatewayName, slot,
+        String slot, String vnetName, String gatewayName, Context context) {
+        return getVnetConnectionGatewaySlotWithResponseAsync(resourceGroupName, name, slot, vnetName, gatewayName,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public VnetGatewayInner getVnetConnectionGatewaySlot(String resourceGroupName, String name, String vnetName,
-        String gatewayName, String slot) {
-        return getVnetConnectionGatewaySlotWithResponse(resourceGroupName, name, vnetName, gatewayName, slot,
+    public VnetGatewayInner getVnetConnectionGatewaySlot(String resourceGroupName, String name, String slot,
+        String vnetName, String gatewayName) {
+        return getVnetConnectionGatewaySlotWithResponse(resourceGroupName, name, slot, vnetName, gatewayName,
             Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VnetGatewayInner>> createOrUpdateVnetConnectionGatewaySlotWithResponseAsync(
-        String resourceGroupName, String name, String vnetName, String gatewayName, String slot,
+        String resourceGroupName, String name, String slot, String vnetName, String gatewayName,
         VnetGatewayInner connectionEnvelope) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -14681,10 +14792,10 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param connectionEnvelope The properties to update this gateway with.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -14695,22 +14806,25 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VnetGatewayInner>> createOrUpdateVnetConnectionGatewaySlotWithResponseAsync(
-        String resourceGroupName, String name, String vnetName, String gatewayName, String slot,
+        String resourceGroupName, String name, String slot, String vnetName, String gatewayName,
         VnetGatewayInner connectionEnvelope, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -14727,46 +14841,49 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VnetGatewayInner> createOrUpdateVnetConnectionGatewaySlotAsync(String resourceGroupName, String name,
-        String vnetName, String gatewayName, String slot, VnetGatewayInner connectionEnvelope) {
-        return createOrUpdateVnetConnectionGatewaySlotWithResponseAsync(resourceGroupName, name, vnetName, gatewayName,
-            slot, connectionEnvelope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
+        String slot, String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope) {
+        return createOrUpdateVnetConnectionGatewaySlotWithResponseAsync(resourceGroupName, name, slot, vnetName,
+            gatewayName, connectionEnvelope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VnetGatewayInner> createOrUpdateVnetConnectionGatewaySlotWithResponse(String resourceGroupName,
-        String name, String vnetName, String gatewayName, String slot, VnetGatewayInner connectionEnvelope,
+        String name, String slot, String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope,
         Context context) {
-        return createOrUpdateVnetConnectionGatewaySlotWithResponseAsync(resourceGroupName, name, vnetName, gatewayName,
-            slot, connectionEnvelope, context).block();
+        return createOrUpdateVnetConnectionGatewaySlotWithResponseAsync(resourceGroupName, name, slot, vnetName,
+            gatewayName, connectionEnvelope, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public VnetGatewayInner createOrUpdateVnetConnectionGatewaySlot(String resourceGroupName, String name,
-        String vnetName, String gatewayName, String slot, VnetGatewayInner connectionEnvelope) {
-        return createOrUpdateVnetConnectionGatewaySlotWithResponse(resourceGroupName, name, vnetName, gatewayName, slot,
+    public VnetGatewayInner createOrUpdateVnetConnectionGatewaySlot(String resourceGroupName, String name, String slot,
+        String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope) {
+        return createOrUpdateVnetConnectionGatewaySlotWithResponse(resourceGroupName, name, slot, vnetName, gatewayName,
             connectionEnvelope, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VnetGatewayInner>> updateVnetConnectionGatewaySlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String gatewayName, String slot, VnetGatewayInner connectionEnvelope) {
+        String name, String slot, String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -14787,10 +14904,10 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param connectionEnvelope The properties to update this gateway with.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -14801,22 +14918,25 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VnetGatewayInner>> updateVnetConnectionGatewaySlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String gatewayName, String slot, VnetGatewayInner connectionEnvelope,
+        String name, String slot, String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope,
         Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(vnetName, "vnetName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(gatewayName, "gatewayName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -14833,24 +14953,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VnetGatewayInner> updateVnetConnectionGatewaySlotAsync(String resourceGroupName, String name,
-        String vnetName, String gatewayName, String slot, VnetGatewayInner connectionEnvelope) {
-        return updateVnetConnectionGatewaySlotWithResponseAsync(resourceGroupName, name, vnetName, gatewayName, slot,
+        String slot, String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope) {
+        return updateVnetConnectionGatewaySlotWithResponseAsync(resourceGroupName, name, slot, vnetName, gatewayName,
             connectionEnvelope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VnetGatewayInner> updateVnetConnectionGatewaySlotWithResponse(String resourceGroupName, String name,
-        String vnetName, String gatewayName, String slot, VnetGatewayInner connectionEnvelope, Context context) {
-        return updateVnetConnectionGatewaySlotWithResponseAsync(resourceGroupName, name, vnetName, gatewayName, slot,
+        String slot, String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope, Context context) {
+        return updateVnetConnectionGatewaySlotWithResponseAsync(resourceGroupName, name, slot, vnetName, gatewayName,
             connectionEnvelope, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public VnetGatewayInner updateVnetConnectionGatewaySlot(String resourceGroupName, String name, String vnetName,
-        String gatewayName, String slot, VnetGatewayInner connectionEnvelope) {
-        return updateVnetConnectionGatewaySlotWithResponse(resourceGroupName, name, vnetName, gatewayName, slot,
+    public VnetGatewayInner updateVnetConnectionGatewaySlot(String resourceGroupName, String name, String slot,
+        String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope) {
+        return updateVnetConnectionGatewaySlotWithResponse(resourceGroupName, name, slot, vnetName, gatewayName,
             connectionEnvelope, Context.NONE).getValue();
     }
 
@@ -15378,7 +15498,7 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String name,
+    public Mono<Response<SiteInner>> updateWithResponseAsync(String resourceGroupName, String name,
         SitePatchResourceInner siteEnvelope) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
@@ -15416,7 +15536,7 @@ public final class WebAppsClientImpl
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String name,
+    private Mono<Response<SiteInner>> updateWithResponseAsync(String resourceGroupName, String name,
         SitePatchResourceInner siteEnvelope, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
@@ -15439,90 +15559,23 @@ public final class WebAppsClientImpl
     }
 
     @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<PollResult<SiteInner>, SiteInner> beginUpdateAsync(String resourceGroupName, String name,
-        SitePatchResourceInner siteEnvelope) {
-        Mono<Response<Flux<ByteBuffer>>> mono = updateWithResponseAsync(resourceGroupName, name, siteEnvelope);
-        return this.client.<SiteInner, SiteInner>getLroResult(mono, this.client.getHttpPipeline(), SiteInner.class,
-            SiteInner.class, this.client.getContext());
-    }
-
-    /**
-     * Creates a new web, mobile, or API app in an existing resource group, or updates an existing app.
-     * 
-     * Description for Creates a new web, mobile, or API app in an existing resource group, or updates an existing app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param siteEnvelope A JSON representation of the app properties. See example.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of a web app, a mobile app backend, or an API app.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<SiteInner>, SiteInner> beginUpdateAsync(String resourceGroupName, String name,
-        SitePatchResourceInner siteEnvelope, Context context) {
-        context = this.client.mergeContext(context);
-        Mono<Response<Flux<ByteBuffer>>> mono = updateWithResponseAsync(resourceGroupName, name, siteEnvelope, context);
-        return this.client.<SiteInner, SiteInner>getLroResult(mono, this.client.getHttpPipeline(), SiteInner.class,
-            SiteInner.class, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SiteInner>, SiteInner> beginUpdate(String resourceGroupName, String name,
-        SitePatchResourceInner siteEnvelope) {
-        return this.beginUpdateAsync(resourceGroupName, name, siteEnvelope).getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SiteInner>, SiteInner> beginUpdate(String resourceGroupName, String name,
-        SitePatchResourceInner siteEnvelope, Context context) {
-        return this.beginUpdateAsync(resourceGroupName, name, siteEnvelope, context).getSyncPoller();
-    }
-
-    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SiteInner> updateAsync(String resourceGroupName, String name, SitePatchResourceInner siteEnvelope) {
-        return beginUpdateAsync(resourceGroupName, name, siteEnvelope).last()
-            .flatMap(this.client::getLroFinalResultOrError);
+        return updateWithResponseAsync(resourceGroupName, name, siteEnvelope)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates a new web, mobile, or API app in an existing resource group, or updates an existing app.
-     * 
-     * Description for Creates a new web, mobile, or API app in an existing resource group, or updates an existing app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param siteEnvelope A JSON representation of the app properties. See example.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a web app, a mobile app backend, or an API app on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SiteInner> updateAsync(String resourceGroupName, String name, SitePatchResourceInner siteEnvelope,
-        Context context) {
-        return beginUpdateAsync(resourceGroupName, name, siteEnvelope, context).last()
-            .flatMap(this.client::getLroFinalResultOrError);
+    public Response<SiteInner> updateWithResponse(String resourceGroupName, String name,
+        SitePatchResourceInner siteEnvelope, Context context) {
+        return updateWithResponseAsync(resourceGroupName, name, siteEnvelope, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SiteInner update(String resourceGroupName, String name, SitePatchResourceInner siteEnvelope) {
-        return updateAsync(resourceGroupName, name, siteEnvelope).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public SiteInner update(String resourceGroupName, String name, SitePatchResourceInner siteEnvelope,
-        Context context) {
-        return updateAsync(resourceGroupName, name, siteEnvelope, context).block();
+        return updateWithResponse(resourceGroupName, name, siteEnvelope, Context.NONE).getValue();
     }
 
     @Override
@@ -15933,7 +15986,7 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Flux<ByteBuffer>>> updateApplicationSettingsWithResponseAsync(String resourceGroupName,
+    public Mono<Response<StringDictionaryInner>> updateApplicationSettingsWithResponseAsync(String resourceGroupName,
         String name, StringDictionaryInner appSettings) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
@@ -15970,7 +16023,7 @@ public final class WebAppsClientImpl
      * @return string dictionary resource along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Flux<ByteBuffer>>> updateApplicationSettingsWithResponseAsync(String resourceGroupName,
+    private Mono<Response<StringDictionaryInner>> updateApplicationSettingsWithResponseAsync(String resourceGroupName,
         String name, StringDictionaryInner appSettings, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
@@ -15994,95 +16047,25 @@ public final class WebAppsClientImpl
     }
 
     @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<PollResult<StringDictionaryInner>, StringDictionaryInner>
-        beginUpdateApplicationSettingsAsync(String resourceGroupName, String name, StringDictionaryInner appSettings) {
-        Mono<Response<Flux<ByteBuffer>>> mono
-            = updateApplicationSettingsWithResponseAsync(resourceGroupName, name, appSettings);
-        return this.client.<StringDictionaryInner, StringDictionaryInner>getLroResult(mono,
-            this.client.getHttpPipeline(), StringDictionaryInner.class, StringDictionaryInner.class,
-            this.client.getContext());
-    }
-
-    /**
-     * Replaces the application settings of an app.
-     * 
-     * Description for Replaces the application settings of an app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param appSettings Application settings of the app.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of string dictionary resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<StringDictionaryInner>, StringDictionaryInner> beginUpdateApplicationSettingsAsync(
-        String resourceGroupName, String name, StringDictionaryInner appSettings, Context context) {
-        context = this.client.mergeContext(context);
-        Mono<Response<Flux<ByteBuffer>>> mono
-            = updateApplicationSettingsWithResponseAsync(resourceGroupName, name, appSettings, context);
-        return this.client.<StringDictionaryInner, StringDictionaryInner>getLroResult(mono,
-            this.client.getHttpPipeline(), StringDictionaryInner.class, StringDictionaryInner.class, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<StringDictionaryInner>, StringDictionaryInner>
-        beginUpdateApplicationSettings(String resourceGroupName, String name, StringDictionaryInner appSettings) {
-        return this.beginUpdateApplicationSettingsAsync(resourceGroupName, name, appSettings).getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<StringDictionaryInner>, StringDictionaryInner> beginUpdateApplicationSettings(
-        String resourceGroupName, String name, StringDictionaryInner appSettings, Context context) {
-        return this.beginUpdateApplicationSettingsAsync(resourceGroupName, name, appSettings, context).getSyncPoller();
-    }
-
-    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<StringDictionaryInner> updateApplicationSettingsAsync(String resourceGroupName, String name,
         StringDictionaryInner appSettings) {
-        return beginUpdateApplicationSettingsAsync(resourceGroupName, name, appSettings).last()
-            .flatMap(this.client::getLroFinalResultOrError);
+        return updateApplicationSettingsWithResponseAsync(resourceGroupName, name, appSettings)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Replaces the application settings of an app.
-     * 
-     * Description for Replaces the application settings of an app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param appSettings Application settings of the app.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return string dictionary resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<StringDictionaryInner> updateApplicationSettingsAsync(String resourceGroupName, String name,
+    public Response<StringDictionaryInner> updateApplicationSettingsWithResponse(String resourceGroupName, String name,
         StringDictionaryInner appSettings, Context context) {
-        return beginUpdateApplicationSettingsAsync(resourceGroupName, name, appSettings, context).last()
-            .flatMap(this.client::getLroFinalResultOrError);
+        return updateApplicationSettingsWithResponseAsync(resourceGroupName, name, appSettings, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StringDictionaryInner updateApplicationSettings(String resourceGroupName, String name,
         StringDictionaryInner appSettings) {
-        return updateApplicationSettingsAsync(resourceGroupName, name, appSettings).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public StringDictionaryInner updateApplicationSettings(String resourceGroupName, String name,
-        StringDictionaryInner appSettings, Context context) {
-        return updateApplicationSettingsAsync(resourceGroupName, name, appSettings, context).block();
+        return updateApplicationSettingsWithResponse(resourceGroupName, name, appSettings, Context.NONE).getValue();
     }
 
     @Override
@@ -18616,16 +18599,19 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Flux<ByteBuffer>>> migrateStorageWithResponseAsync(String subscriptionName,
-        String resourceGroupName, String name, StorageMigrationOptions migrationOptions) {
+    public Mono<Response<Flux<ByteBuffer>>> migrateStorageWithResponseAsync(String resourceGroupName, String name,
+        String subscriptionName, StorageMigrationOptions migrationOptions) {
         IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(subscriptionName, "subscriptionName")) != null) {
+        if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(subscriptionName, "subscriptionName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(migrationOptions, "migrationOptions")) != null) {
@@ -18643,9 +18629,9 @@ public final class WebAppsClientImpl
      * 
      * Description for Restores a web app.
      * 
-     * @param subscriptionName Azure subscription.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param subscriptionName Azure subscription.
      * @param migrationOptions Migration migrationOptions.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -18655,16 +18641,19 @@ public final class WebAppsClientImpl
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Flux<ByteBuffer>>> migrateStorageWithResponseAsync(String subscriptionName,
-        String resourceGroupName, String name, StorageMigrationOptions migrationOptions, Context context) {
+    private Mono<Response<Flux<ByteBuffer>>> migrateStorageWithResponseAsync(String resourceGroupName, String name,
+        String subscriptionName, StorageMigrationOptions migrationOptions, Context context) {
         IllegalArgumentException validationError;
-        if ((validationError = validateNotNull(subscriptionName, "subscriptionName")) != null) {
+        if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(subscriptionName, "subscriptionName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(migrationOptions, "migrationOptions")) != null) {
@@ -18681,10 +18670,10 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<StorageMigrationResponseInner>, StorageMigrationResponseInner>
-        beginMigrateStorageAsync(String subscriptionName, String resourceGroupName, String name,
+        beginMigrateStorageAsync(String resourceGroupName, String name, String subscriptionName,
             StorageMigrationOptions migrationOptions) {
         Mono<Response<Flux<ByteBuffer>>> mono
-            = migrateStorageWithResponseAsync(subscriptionName, resourceGroupName, name, migrationOptions);
+            = migrateStorageWithResponseAsync(resourceGroupName, name, subscriptionName, migrationOptions);
         return this.client.<StorageMigrationResponseInner, StorageMigrationResponseInner>getLroResult(mono,
             this.client.getHttpPipeline(), StorageMigrationResponseInner.class, StorageMigrationResponseInner.class,
             this.client.getContext());
@@ -18695,9 +18684,9 @@ public final class WebAppsClientImpl
      * 
      * Description for Restores a web app.
      * 
-     * @param subscriptionName Azure subscription.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param subscriptionName Azure subscription.
      * @param migrationOptions Migration migrationOptions.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -18707,11 +18696,11 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<StorageMigrationResponseInner>, StorageMigrationResponseInner>
-        beginMigrateStorageAsync(String subscriptionName, String resourceGroupName, String name,
+        beginMigrateStorageAsync(String resourceGroupName, String name, String subscriptionName,
             StorageMigrationOptions migrationOptions, Context context) {
         context = this.client.mergeContext(context);
         Mono<Response<Flux<ByteBuffer>>> mono
-            = migrateStorageWithResponseAsync(subscriptionName, resourceGroupName, name, migrationOptions, context);
+            = migrateStorageWithResponseAsync(resourceGroupName, name, subscriptionName, migrationOptions, context);
         return this.client.<StorageMigrationResponseInner, StorageMigrationResponseInner>getLroResult(mono,
             this.client.getHttpPipeline(), StorageMigrationResponseInner.class, StorageMigrationResponseInner.class,
             context);
@@ -18720,25 +18709,25 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StorageMigrationResponseInner>, StorageMigrationResponseInner> beginMigrateStorage(
-        String subscriptionName, String resourceGroupName, String name, StorageMigrationOptions migrationOptions) {
-        return this.beginMigrateStorageAsync(subscriptionName, resourceGroupName, name, migrationOptions)
+        String resourceGroupName, String name, String subscriptionName, StorageMigrationOptions migrationOptions) {
+        return this.beginMigrateStorageAsync(resourceGroupName, name, subscriptionName, migrationOptions)
             .getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StorageMigrationResponseInner>, StorageMigrationResponseInner> beginMigrateStorage(
-        String subscriptionName, String resourceGroupName, String name, StorageMigrationOptions migrationOptions,
+        String resourceGroupName, String name, String subscriptionName, StorageMigrationOptions migrationOptions,
         Context context) {
-        return this.beginMigrateStorageAsync(subscriptionName, resourceGroupName, name, migrationOptions, context)
+        return this.beginMigrateStorageAsync(resourceGroupName, name, subscriptionName, migrationOptions, context)
             .getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<StorageMigrationResponseInner> migrateStorageAsync(String subscriptionName, String resourceGroupName,
-        String name, StorageMigrationOptions migrationOptions) {
-        return beginMigrateStorageAsync(subscriptionName, resourceGroupName, name, migrationOptions).last()
+    public Mono<StorageMigrationResponseInner> migrateStorageAsync(String resourceGroupName, String name,
+        String subscriptionName, StorageMigrationOptions migrationOptions) {
+        return beginMigrateStorageAsync(resourceGroupName, name, subscriptionName, migrationOptions).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
@@ -18747,9 +18736,9 @@ public final class WebAppsClientImpl
      * 
      * Description for Restores a web app.
      * 
-     * @param subscriptionName Azure subscription.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param subscriptionName Azure subscription.
      * @param migrationOptions Migration migrationOptions.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -18758,24 +18747,24 @@ public final class WebAppsClientImpl
      * @return response for a migration of app content request on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<StorageMigrationResponseInner> migrateStorageAsync(String subscriptionName, String resourceGroupName,
-        String name, StorageMigrationOptions migrationOptions, Context context) {
-        return beginMigrateStorageAsync(subscriptionName, resourceGroupName, name, migrationOptions, context).last()
+    private Mono<StorageMigrationResponseInner> migrateStorageAsync(String resourceGroupName, String name,
+        String subscriptionName, StorageMigrationOptions migrationOptions, Context context) {
+        return beginMigrateStorageAsync(resourceGroupName, name, subscriptionName, migrationOptions, context).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public StorageMigrationResponseInner migrateStorage(String subscriptionName, String resourceGroupName, String name,
+    public StorageMigrationResponseInner migrateStorage(String resourceGroupName, String name, String subscriptionName,
         StorageMigrationOptions migrationOptions) {
-        return migrateStorageAsync(subscriptionName, resourceGroupName, name, migrationOptions).block();
+        return migrateStorageAsync(resourceGroupName, name, subscriptionName, migrationOptions).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public StorageMigrationResponseInner migrateStorage(String subscriptionName, String resourceGroupName, String name,
+    public StorageMigrationResponseInner migrateStorage(String resourceGroupName, String name, String subscriptionName,
         StorageMigrationOptions migrationOptions, Context context) {
-        return migrateStorageAsync(subscriptionName, resourceGroupName, name, migrationOptions, context).block();
+        return migrateStorageAsync(resourceGroupName, name, subscriptionName, migrationOptions, context).block();
     }
 
     @Override
@@ -22532,18 +22521,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BackupItemInner>> getBackupStatusSlotWithResponseAsync(String resourceGroupName, String name,
-        String backupId, String slot) {
+        String slot, String backupId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -22559,9 +22551,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -22573,18 +22565,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BackupItemInner>> getBackupStatusSlotWithResponseAsync(String resourceGroupName, String name,
-        String backupId, String slot, Context context) {
+        String slot, String backupId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -22594,40 +22589,43 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<BackupItemInner> getBackupStatusSlotAsync(String resourceGroupName, String name, String backupId,
-        String slot) {
-        return getBackupStatusSlotWithResponseAsync(resourceGroupName, name, backupId, slot)
+    public Mono<BackupItemInner> getBackupStatusSlotAsync(String resourceGroupName, String name, String slot,
+        String backupId) {
+        return getBackupStatusSlotWithResponseAsync(resourceGroupName, name, slot, backupId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BackupItemInner> getBackupStatusSlotWithResponse(String resourceGroupName, String name,
-        String backupId, String slot, Context context) {
-        return getBackupStatusSlotWithResponseAsync(resourceGroupName, name, backupId, slot, context).block();
+    public Response<BackupItemInner> getBackupStatusSlotWithResponse(String resourceGroupName, String name, String slot,
+        String backupId, Context context) {
+        return getBackupStatusSlotWithResponseAsync(resourceGroupName, name, slot, backupId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public BackupItemInner getBackupStatusSlot(String resourceGroupName, String name, String backupId, String slot) {
-        return getBackupStatusSlotWithResponse(resourceGroupName, name, backupId, slot, Context.NONE).getValue();
+    public BackupItemInner getBackupStatusSlot(String resourceGroupName, String name, String slot, String backupId) {
+        return getBackupStatusSlotWithResponse(resourceGroupName, name, slot, backupId, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> deleteBackupSlotWithResponseAsync(String resourceGroupName, String name,
-        String backupId, String slot) {
+    public Mono<Response<Void>> deleteBackupSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String backupId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -22643,9 +22641,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -22654,19 +22652,22 @@ public final class WebAppsClientImpl
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Void>> deleteBackupSlotWithResponseAsync(String resourceGroupName, String name,
-        String backupId, String slot, Context context) {
+    private Mono<Response<Void>> deleteBackupSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String backupId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -22676,22 +22677,22 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteBackupSlotAsync(String resourceGroupName, String name, String backupId, String slot) {
-        return deleteBackupSlotWithResponseAsync(resourceGroupName, name, backupId, slot)
+    public Mono<Void> deleteBackupSlotAsync(String resourceGroupName, String name, String slot, String backupId) {
+        return deleteBackupSlotWithResponseAsync(resourceGroupName, name, slot, backupId)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteBackupSlotWithResponse(String resourceGroupName, String name, String backupId,
-        String slot, Context context) {
-        return deleteBackupSlotWithResponseAsync(resourceGroupName, name, backupId, slot, context).block();
+    public Response<Void> deleteBackupSlotWithResponse(String resourceGroupName, String name, String slot,
+        String backupId, Context context) {
+        return deleteBackupSlotWithResponseAsync(resourceGroupName, name, slot, backupId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteBackupSlot(String resourceGroupName, String name, String backupId, String slot) {
-        deleteBackupSlotWithResponse(resourceGroupName, name, backupId, slot, Context.NONE);
+    public void deleteBackupSlot(String resourceGroupName, String name, String slot, String backupId) {
+        deleteBackupSlotWithResponse(resourceGroupName, name, slot, backupId, Context.NONE);
     }
 
     /**
@@ -22823,18 +22824,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BackupItemInner>> listBackupStatusSecretsSlotWithResponseAsync(String resourceGroupName,
-        String name, String backupId, String slot, BackupRequestInner request) {
+        String name, String slot, String backupId, BackupRequestInner request) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(request, "request")) != null) {
@@ -22858,9 +22862,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on backup request.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -22871,18 +22875,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BackupItemInner>> listBackupStatusSecretsSlotWithResponseAsync(String resourceGroupName,
-        String name, String backupId, String slot, BackupRequestInner request, Context context) {
+        String name, String slot, String backupId, BackupRequestInner request, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(request, "request")) != null) {
@@ -22898,43 +22905,46 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<BackupItemInner> listBackupStatusSecretsSlotAsync(String resourceGroupName, String name,
-        String backupId, String slot, BackupRequestInner request) {
-        return listBackupStatusSecretsSlotWithResponseAsync(resourceGroupName, name, backupId, slot, request)
+    public Mono<BackupItemInner> listBackupStatusSecretsSlotAsync(String resourceGroupName, String name, String slot,
+        String backupId, BackupRequestInner request) {
+        return listBackupStatusSecretsSlotWithResponseAsync(resourceGroupName, name, slot, backupId, request)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BackupItemInner> listBackupStatusSecretsSlotWithResponse(String resourceGroupName, String name,
-        String backupId, String slot, BackupRequestInner request, Context context) {
-        return listBackupStatusSecretsSlotWithResponseAsync(resourceGroupName, name, backupId, slot, request, context)
+        String slot, String backupId, BackupRequestInner request, Context context) {
+        return listBackupStatusSecretsSlotWithResponseAsync(resourceGroupName, name, slot, backupId, request, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public BackupItemInner listBackupStatusSecretsSlot(String resourceGroupName, String name, String backupId,
-        String slot, BackupRequestInner request) {
-        return listBackupStatusSecretsSlotWithResponse(resourceGroupName, name, backupId, slot, request, Context.NONE)
+    public BackupItemInner listBackupStatusSecretsSlot(String resourceGroupName, String name, String slot,
+        String backupId, BackupRequestInner request) {
+        return listBackupStatusSecretsSlotWithResponse(resourceGroupName, name, slot, backupId, request, Context.NONE)
             .getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> restoreSlotWithResponseAsync(String resourceGroupName, String name,
-        String backupId, String slot, RestoreRequestInner request) {
+        String slot, String backupId, RestoreRequestInner request) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(request, "request")) != null) {
@@ -22954,9 +22964,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on restore request .
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -22966,18 +22976,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> restoreSlotWithResponseAsync(String resourceGroupName, String name,
-        String backupId, String slot, RestoreRequestInner request, Context context) {
+        String slot, String backupId, RestoreRequestInner request, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(backupId, "backupId")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(request, "request")) != null) {
@@ -22993,10 +23006,10 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<PollResult<Void>, Void> beginRestoreSlotAsync(String resourceGroupName, String name,
-        String backupId, String slot, RestoreRequestInner request) {
+    public PollerFlux<PollResult<Void>, Void> beginRestoreSlotAsync(String resourceGroupName, String name, String slot,
+        String backupId, RestoreRequestInner request) {
         Mono<Response<Flux<ByteBuffer>>> mono
-            = restoreSlotWithResponseAsync(resourceGroupName, name, backupId, slot, request);
+            = restoreSlotWithResponseAsync(resourceGroupName, name, slot, backupId, request);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
     }
@@ -23008,9 +23021,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on restore request .
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -23019,34 +23032,34 @@ public final class WebAppsClientImpl
      * @return the {@link PollerFlux} for polling of long-running operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<Void>, Void> beginRestoreSlotAsync(String resourceGroupName, String name,
-        String backupId, String slot, RestoreRequestInner request, Context context) {
+    private PollerFlux<PollResult<Void>, Void> beginRestoreSlotAsync(String resourceGroupName, String name, String slot,
+        String backupId, RestoreRequestInner request, Context context) {
         context = this.client.mergeContext(context);
         Mono<Response<Flux<ByteBuffer>>> mono
-            = restoreSlotWithResponseAsync(resourceGroupName, name, backupId, slot, request, context);
+            = restoreSlotWithResponseAsync(resourceGroupName, name, slot, backupId, request, context);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             context);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginRestoreSlot(String resourceGroupName, String name, String backupId,
-        String slot, RestoreRequestInner request) {
-        return this.beginRestoreSlotAsync(resourceGroupName, name, backupId, slot, request).getSyncPoller();
+    public SyncPoller<PollResult<Void>, Void> beginRestoreSlot(String resourceGroupName, String name, String slot,
+        String backupId, RestoreRequestInner request) {
+        return this.beginRestoreSlotAsync(resourceGroupName, name, slot, backupId, request).getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginRestoreSlot(String resourceGroupName, String name, String backupId,
-        String slot, RestoreRequestInner request, Context context) {
-        return this.beginRestoreSlotAsync(resourceGroupName, name, backupId, slot, request, context).getSyncPoller();
+    public SyncPoller<PollResult<Void>, Void> beginRestoreSlot(String resourceGroupName, String name, String slot,
+        String backupId, RestoreRequestInner request, Context context) {
+        return this.beginRestoreSlotAsync(resourceGroupName, name, slot, backupId, request, context).getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> restoreSlotAsync(String resourceGroupName, String name, String backupId, String slot,
+    public Mono<Void> restoreSlotAsync(String resourceGroupName, String name, String slot, String backupId,
         RestoreRequestInner request) {
-        return beginRestoreSlotAsync(resourceGroupName, name, backupId, slot, request).last()
+        return beginRestoreSlotAsync(resourceGroupName, name, slot, backupId, request).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
@@ -23057,9 +23070,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on restore request .
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -23068,24 +23081,24 @@ public final class WebAppsClientImpl
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Void> restoreSlotAsync(String resourceGroupName, String name, String backupId, String slot,
+    private Mono<Void> restoreSlotAsync(String resourceGroupName, String name, String slot, String backupId,
         RestoreRequestInner request, Context context) {
-        return beginRestoreSlotAsync(resourceGroupName, name, backupId, slot, request, context).last()
+        return beginRestoreSlotAsync(resourceGroupName, name, slot, backupId, request, context).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void restoreSlot(String resourceGroupName, String name, String backupId, String slot,
+    public void restoreSlot(String resourceGroupName, String name, String slot, String backupId,
         RestoreRequestInner request) {
-        restoreSlotAsync(resourceGroupName, name, backupId, slot, request).block();
+        restoreSlotAsync(resourceGroupName, name, slot, backupId, request).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void restoreSlot(String resourceGroupName, String name, String backupId, String slot,
+    public void restoreSlot(String resourceGroupName, String name, String slot, String backupId,
         RestoreRequestInner request, Context context) {
-        restoreSlotAsync(resourceGroupName, name, backupId, slot, request, context).block();
+        restoreSlotAsync(resourceGroupName, name, slot, backupId, request, context).block();
     }
 
     @Override
@@ -24904,18 +24917,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ApiKVReferenceInner>> getAppSettingKeyVaultReferenceSlotWithResponseAsync(
-        String resourceGroupName, String name, String appSettingKey, String slot) {
+        String resourceGroupName, String name, String slot, String appSettingKey) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(appSettingKey, "appSettingKey")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(appSettingKey, "appSettingKey")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getAppSettingKeyVaultReferenceSlot(this.client.getEndpoint(),
@@ -24930,8 +24946,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param appSettingKey App Setting key name.
      * @param slot The slot parameter.
+     * @param appSettingKey App Setting key name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -24943,18 +24959,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApiKVReferenceInner>> getAppSettingKeyVaultReferenceSlotWithResponseAsync(
-        String resourceGroupName, String name, String appSettingKey, String slot, Context context) {
+        String resourceGroupName, String name, String slot, String appSettingKey, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(appSettingKey, "appSettingKey")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(appSettingKey, "appSettingKey")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -24965,24 +24984,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ApiKVReferenceInner> getAppSettingKeyVaultReferenceSlotAsync(String resourceGroupName, String name,
-        String appSettingKey, String slot) {
-        return getAppSettingKeyVaultReferenceSlotWithResponseAsync(resourceGroupName, name, appSettingKey, slot)
+        String slot, String appSettingKey) {
+        return getAppSettingKeyVaultReferenceSlotWithResponseAsync(resourceGroupName, name, slot, appSettingKey)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApiKVReferenceInner> getAppSettingKeyVaultReferenceSlotWithResponse(String resourceGroupName,
-        String name, String appSettingKey, String slot, Context context) {
-        return getAppSettingKeyVaultReferenceSlotWithResponseAsync(resourceGroupName, name, appSettingKey, slot,
+        String name, String slot, String appSettingKey, Context context) {
+        return getAppSettingKeyVaultReferenceSlotWithResponseAsync(resourceGroupName, name, slot, appSettingKey,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ApiKVReferenceInner getAppSettingKeyVaultReferenceSlot(String resourceGroupName, String name,
-        String appSettingKey, String slot) {
-        return getAppSettingKeyVaultReferenceSlotWithResponse(resourceGroupName, name, appSettingKey, slot,
+    public ApiKVReferenceInner getAppSettingKeyVaultReferenceSlot(String resourceGroupName, String name, String slot,
+        String appSettingKey) {
+        return getAppSettingKeyVaultReferenceSlotWithResponse(resourceGroupName, name, slot, appSettingKey,
             Context.NONE).getValue();
     }
 
@@ -25116,18 +25135,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ApiKVReferenceInner>> getSiteConnectionStringKeyVaultReferenceSlotWithResponseAsync(
-        String resourceGroupName, String name, String connectionStringKey, String slot) {
+        String resourceGroupName, String name, String slot, String connectionStringKey) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(connectionStringKey, "connectionStringKey")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(connectionStringKey, "connectionStringKey")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getSiteConnectionStringKeyVaultReferenceSlot(this.client.getEndpoint(),
@@ -25142,8 +25164,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param connectionStringKey The connectionStringKey parameter.
      * @param slot The slot parameter.
+     * @param connectionStringKey The connectionStringKey parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -25155,18 +25177,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApiKVReferenceInner>> getSiteConnectionStringKeyVaultReferenceSlotWithResponseAsync(
-        String resourceGroupName, String name, String connectionStringKey, String slot, Context context) {
+        String resourceGroupName, String name, String slot, String connectionStringKey, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(connectionStringKey, "connectionStringKey")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(connectionStringKey, "connectionStringKey")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -25178,25 +25203,25 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ApiKVReferenceInner> getSiteConnectionStringKeyVaultReferenceSlotAsync(String resourceGroupName,
-        String name, String connectionStringKey, String slot) {
-        return getSiteConnectionStringKeyVaultReferenceSlotWithResponseAsync(resourceGroupName, name,
-            connectionStringKey, slot).flatMap(res -> Mono.justOrEmpty(res.getValue()));
+        String name, String slot, String connectionStringKey) {
+        return getSiteConnectionStringKeyVaultReferenceSlotWithResponseAsync(resourceGroupName, name, slot,
+            connectionStringKey).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApiKVReferenceInner> getSiteConnectionStringKeyVaultReferenceSlotWithResponse(
-        String resourceGroupName, String name, String connectionStringKey, String slot, Context context) {
-        return getSiteConnectionStringKeyVaultReferenceSlotWithResponseAsync(resourceGroupName, name,
-            connectionStringKey, slot, context).block();
+        String resourceGroupName, String name, String slot, String connectionStringKey, Context context) {
+        return getSiteConnectionStringKeyVaultReferenceSlotWithResponseAsync(resourceGroupName, name, slot,
+            connectionStringKey, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApiKVReferenceInner getSiteConnectionStringKeyVaultReferenceSlot(String resourceGroupName, String name,
-        String connectionStringKey, String slot) {
-        return getSiteConnectionStringKeyVaultReferenceSlotWithResponse(resourceGroupName, name, connectionStringKey,
-            slot, Context.NONE).getValue();
+        String slot, String connectionStringKey) {
+        return getSiteConnectionStringKeyVaultReferenceSlotWithResponse(resourceGroupName, name, slot,
+            connectionStringKey, Context.NONE).getValue();
     }
 
     /**
@@ -25905,8 +25930,8 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Flux<ByteBuffer>>> createOrUpdateConfigurationWithResponseAsync(String resourceGroupName,
-        String name, SiteConfigResourceInner siteConfig) {
+    public Mono<Response<SiteConfigResourceInner>> createOrUpdateConfigurationWithResponseAsync(
+        String resourceGroupName, String name, SiteConfigResourceInner siteConfig) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
@@ -25942,8 +25967,8 @@ public final class WebAppsClientImpl
      * @return web app configuration ARM resource along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Flux<ByteBuffer>>> createOrUpdateConfigurationWithResponseAsync(String resourceGroupName,
-        String name, SiteConfigResourceInner siteConfig, Context context) {
+    private Mono<Response<SiteConfigResourceInner>> createOrUpdateConfigurationWithResponseAsync(
+        String resourceGroupName, String name, SiteConfigResourceInner siteConfig, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
@@ -25966,97 +25991,25 @@ public final class WebAppsClientImpl
     }
 
     @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<PollResult<SiteConfigResourceInner>, SiteConfigResourceInner>
-        beginCreateOrUpdateConfigurationAsync(String resourceGroupName, String name,
-            SiteConfigResourceInner siteConfig) {
-        Mono<Response<Flux<ByteBuffer>>> mono
-            = createOrUpdateConfigurationWithResponseAsync(resourceGroupName, name, siteConfig);
-        return this.client.<SiteConfigResourceInner, SiteConfigResourceInner>getLroResult(mono,
-            this.client.getHttpPipeline(), SiteConfigResourceInner.class, SiteConfigResourceInner.class,
-            this.client.getContext());
-    }
-
-    /**
-     * Updates the configuration of an app.
-     * 
-     * Description for Updates the configuration of an app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param siteConfig JSON representation of a SiteConfig object. See example.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of web app configuration ARM resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<SiteConfigResourceInner>, SiteConfigResourceInner>
-        beginCreateOrUpdateConfigurationAsync(String resourceGroupName, String name, SiteConfigResourceInner siteConfig,
-            Context context) {
-        context = this.client.mergeContext(context);
-        Mono<Response<Flux<ByteBuffer>>> mono
-            = createOrUpdateConfigurationWithResponseAsync(resourceGroupName, name, siteConfig, context);
-        return this.client.<SiteConfigResourceInner, SiteConfigResourceInner>getLroResult(mono,
-            this.client.getHttpPipeline(), SiteConfigResourceInner.class, SiteConfigResourceInner.class, context);
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SiteConfigResourceInner>, SiteConfigResourceInner>
-        beginCreateOrUpdateConfiguration(String resourceGroupName, String name, SiteConfigResourceInner siteConfig) {
-        return this.beginCreateOrUpdateConfigurationAsync(resourceGroupName, name, siteConfig).getSyncPoller();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SiteConfigResourceInner>, SiteConfigResourceInner> beginCreateOrUpdateConfiguration(
-        String resourceGroupName, String name, SiteConfigResourceInner siteConfig, Context context) {
-        return this.beginCreateOrUpdateConfigurationAsync(resourceGroupName, name, siteConfig, context).getSyncPoller();
-    }
-
-    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SiteConfigResourceInner> createOrUpdateConfigurationAsync(String resourceGroupName, String name,
         SiteConfigResourceInner siteConfig) {
-        return beginCreateOrUpdateConfigurationAsync(resourceGroupName, name, siteConfig).last()
-            .flatMap(this.client::getLroFinalResultOrError);
+        return createOrUpdateConfigurationWithResponseAsync(resourceGroupName, name, siteConfig)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Updates the configuration of an app.
-     * 
-     * Description for Updates the configuration of an app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param siteConfig JSON representation of a SiteConfig object. See example.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return web app configuration ARM resource on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SiteConfigResourceInner> createOrUpdateConfigurationAsync(String resourceGroupName, String name,
-        SiteConfigResourceInner siteConfig, Context context) {
-        return beginCreateOrUpdateConfigurationAsync(resourceGroupName, name, siteConfig, context).last()
-            .flatMap(this.client::getLroFinalResultOrError);
+    public Response<SiteConfigResourceInner> createOrUpdateConfigurationWithResponse(String resourceGroupName,
+        String name, SiteConfigResourceInner siteConfig, Context context) {
+        return createOrUpdateConfigurationWithResponseAsync(resourceGroupName, name, siteConfig, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SiteConfigResourceInner createOrUpdateConfiguration(String resourceGroupName, String name,
         SiteConfigResourceInner siteConfig) {
-        return createOrUpdateConfigurationAsync(resourceGroupName, name, siteConfig).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public SiteConfigResourceInner createOrUpdateConfiguration(String resourceGroupName, String name,
-        SiteConfigResourceInner siteConfig, Context context) {
-        return createOrUpdateConfigurationAsync(resourceGroupName, name, siteConfig, context).block();
+        return createOrUpdateConfigurationWithResponse(resourceGroupName, name, siteConfig, Context.NONE).getValue();
     }
 
     @Override
@@ -26930,18 +26883,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SiteConfigResourceInner>> getConfigurationSnapshotSlotWithResponseAsync(
-        String resourceGroupName, String name, String snapshotId, String slot) {
+        String resourceGroupName, String name, String slot, String snapshotId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(snapshotId, "snapshotId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(snapshotId, "snapshotId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -26957,9 +26913,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param snapshotId The ID of the snapshot to read.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will return configuration for the
      * production slot.
+     * @param snapshotId The ID of the snapshot to read.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -26971,18 +26927,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SiteConfigResourceInner>> getConfigurationSnapshotSlotWithResponseAsync(
-        String resourceGroupName, String name, String snapshotId, String slot, Context context) {
+        String resourceGroupName, String name, String slot, String snapshotId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(snapshotId, "snapshotId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(snapshotId, "snapshotId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -26993,24 +26952,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SiteConfigResourceInner> getConfigurationSnapshotSlotAsync(String resourceGroupName, String name,
-        String snapshotId, String slot) {
-        return getConfigurationSnapshotSlotWithResponseAsync(resourceGroupName, name, snapshotId, slot)
+        String slot, String snapshotId) {
+        return getConfigurationSnapshotSlotWithResponseAsync(resourceGroupName, name, slot, snapshotId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SiteConfigResourceInner> getConfigurationSnapshotSlotWithResponse(String resourceGroupName,
-        String name, String snapshotId, String slot, Context context) {
-        return getConfigurationSnapshotSlotWithResponseAsync(resourceGroupName, name, snapshotId, slot, context)
+        String name, String slot, String snapshotId, Context context) {
+        return getConfigurationSnapshotSlotWithResponseAsync(resourceGroupName, name, slot, snapshotId, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SiteConfigResourceInner getConfigurationSnapshotSlot(String resourceGroupName, String name,
-        String snapshotId, String slot) {
-        return getConfigurationSnapshotSlotWithResponse(resourceGroupName, name, snapshotId, slot, Context.NONE)
+    public SiteConfigResourceInner getConfigurationSnapshotSlot(String resourceGroupName, String name, String slot,
+        String snapshotId) {
+        return getConfigurationSnapshotSlotWithResponse(resourceGroupName, name, slot, snapshotId, Context.NONE)
             .getValue();
     }
 
@@ -27139,18 +27098,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> recoverSiteConfigurationSnapshotSlotWithResponseAsync(String resourceGroupName,
-        String name, String snapshotId, String slot) {
+        String name, String slot, String snapshotId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(snapshotId, "snapshotId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(snapshotId, "snapshotId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.recoverSiteConfigurationSnapshotSlot(this.client.getEndpoint(),
@@ -27165,9 +27127,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param snapshotId The ID of the snapshot to read.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will return configuration for the
      * production slot.
+     * @param snapshotId The ID of the snapshot to read.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -27176,18 +27138,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> recoverSiteConfigurationSnapshotSlotWithResponseAsync(String resourceGroupName,
-        String name, String snapshotId, String slot, Context context) {
+        String name, String slot, String snapshotId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(snapshotId, "snapshotId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(snapshotId, "snapshotId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -27197,25 +27162,25 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> recoverSiteConfigurationSnapshotSlotAsync(String resourceGroupName, String name,
-        String snapshotId, String slot) {
-        return recoverSiteConfigurationSnapshotSlotWithResponseAsync(resourceGroupName, name, snapshotId, slot)
+    public Mono<Void> recoverSiteConfigurationSnapshotSlotAsync(String resourceGroupName, String name, String slot,
+        String snapshotId) {
+        return recoverSiteConfigurationSnapshotSlotWithResponseAsync(resourceGroupName, name, slot, snapshotId)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> recoverSiteConfigurationSnapshotSlotWithResponse(String resourceGroupName, String name,
-        String snapshotId, String slot, Context context) {
-        return recoverSiteConfigurationSnapshotSlotWithResponseAsync(resourceGroupName, name, snapshotId, slot, context)
+        String slot, String snapshotId, Context context) {
+        return recoverSiteConfigurationSnapshotSlotWithResponseAsync(resourceGroupName, name, slot, snapshotId, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void recoverSiteConfigurationSnapshotSlot(String resourceGroupName, String name, String snapshotId,
-        String slot) {
-        recoverSiteConfigurationSnapshotSlotWithResponse(resourceGroupName, name, snapshotId, slot, Context.NONE);
+    public void recoverSiteConfigurationSnapshotSlot(String resourceGroupName, String name, String slot,
+        String snapshotId) {
+        recoverSiteConfigurationSnapshotSlotWithResponse(resourceGroupName, name, slot, snapshotId, Context.NONE);
     }
 
     @Override
@@ -27648,18 +27613,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ContinuousWebJobInner>> getContinuousWebJobSlotWithResponseAsync(String resourceGroupName,
-        String name, String webJobName, String slot) {
+        String name, String slot, String webJobName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -27675,9 +27643,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -27690,18 +27658,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ContinuousWebJobInner>> getContinuousWebJobSlotWithResponseAsync(String resourceGroupName,
-        String name, String webJobName, String slot, Context context) {
+        String name, String slot, String webJobName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -27711,41 +27682,44 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ContinuousWebJobInner> getContinuousWebJobSlotAsync(String resourceGroupName, String name,
-        String webJobName, String slot) {
-        return getContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot)
+    public Mono<ContinuousWebJobInner> getContinuousWebJobSlotAsync(String resourceGroupName, String name, String slot,
+        String webJobName) {
+        return getContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ContinuousWebJobInner> getContinuousWebJobSlotWithResponse(String resourceGroupName, String name,
-        String webJobName, String slot, Context context) {
-        return getContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot, context).block();
+        String slot, String webJobName, Context context) {
+        return getContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ContinuousWebJobInner getContinuousWebJobSlot(String resourceGroupName, String name, String webJobName,
-        String slot) {
-        return getContinuousWebJobSlotWithResponse(resourceGroupName, name, webJobName, slot, Context.NONE).getValue();
+    public ContinuousWebJobInner getContinuousWebJobSlot(String resourceGroupName, String name, String slot,
+        String webJobName) {
+        return getContinuousWebJobSlotWithResponse(resourceGroupName, name, slot, webJobName, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteContinuousWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot) {
+        String slot, String webJobName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -27761,9 +27735,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -27772,18 +27746,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteContinuousWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot, Context context) {
+        String slot, String webJobName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -27793,23 +27770,23 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteContinuousWebJobSlotAsync(String resourceGroupName, String name, String webJobName,
-        String slot) {
-        return deleteContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot)
+    public Mono<Void> deleteContinuousWebJobSlotAsync(String resourceGroupName, String name, String slot,
+        String webJobName) {
+        return deleteContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteContinuousWebJobSlotWithResponse(String resourceGroupName, String name,
-        String webJobName, String slot, Context context) {
-        return deleteContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot, context).block();
+    public Response<Void> deleteContinuousWebJobSlotWithResponse(String resourceGroupName, String name, String slot,
+        String webJobName, Context context) {
+        return deleteContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteContinuousWebJobSlot(String resourceGroupName, String name, String webJobName, String slot) {
-        deleteContinuousWebJobSlotWithResponse(resourceGroupName, name, webJobName, slot, Context.NONE);
+    public void deleteContinuousWebJobSlot(String resourceGroupName, String name, String slot, String webJobName) {
+        deleteContinuousWebJobSlotWithResponse(resourceGroupName, name, slot, webJobName, Context.NONE);
     }
 
     /**
@@ -27937,18 +27914,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> startContinuousWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot) {
+        String slot, String webJobName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -27964,9 +27944,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -27976,18 +27956,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> startContinuousWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot, Context context) {
+        String slot, String webJobName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -27997,40 +27980,43 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> startContinuousWebJobSlotAsync(String resourceGroupName, String name, String webJobName,
-        String slot) {
-        return startContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot)
+    public Mono<Void> startContinuousWebJobSlotAsync(String resourceGroupName, String name, String slot,
+        String webJobName) {
+        return startContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> startContinuousWebJobSlotWithResponse(String resourceGroupName, String name,
-        String webJobName, String slot, Context context) {
-        return startContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot, context).block();
+    public Response<Void> startContinuousWebJobSlotWithResponse(String resourceGroupName, String name, String slot,
+        String webJobName, Context context) {
+        return startContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void startContinuousWebJobSlot(String resourceGroupName, String name, String webJobName, String slot) {
-        startContinuousWebJobSlotWithResponse(resourceGroupName, name, webJobName, slot, Context.NONE);
+    public void startContinuousWebJobSlot(String resourceGroupName, String name, String slot, String webJobName) {
+        startContinuousWebJobSlotWithResponse(resourceGroupName, name, slot, webJobName, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> stopContinuousWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot) {
+        String slot, String webJobName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -28046,9 +28032,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -28058,18 +28044,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> stopContinuousWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot, Context context) {
+        String slot, String webJobName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -28079,23 +28068,23 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> stopContinuousWebJobSlotAsync(String resourceGroupName, String name, String webJobName,
-        String slot) {
-        return stopContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot)
+    public Mono<Void> stopContinuousWebJobSlotAsync(String resourceGroupName, String name, String slot,
+        String webJobName) {
+        return stopContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> stopContinuousWebJobSlotWithResponse(String resourceGroupName, String name, String webJobName,
-        String slot, Context context) {
-        return stopContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot, context).block();
+    public Response<Void> stopContinuousWebJobSlotWithResponse(String resourceGroupName, String name, String slot,
+        String webJobName, Context context) {
+        return stopContinuousWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void stopContinuousWebJobSlot(String resourceGroupName, String name, String webJobName, String slot) {
-        stopContinuousWebJobSlotWithResponse(resourceGroupName, name, webJobName, slot, Context.NONE);
+    public void stopContinuousWebJobSlot(String resourceGroupName, String name, String slot, String webJobName) {
+        stopContinuousWebJobSlotWithResponse(resourceGroupName, name, slot, webJobName, Context.NONE);
     }
 
     @Override
@@ -29062,18 +29051,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DeploymentInner>> getDeploymentSlotWithResponseAsync(String resourceGroupName, String name,
-        String id, String slot) {
+        String slot, String id) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(id, "id")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(id, "id")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -29089,9 +29081,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -29103,18 +29095,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentInner>> getDeploymentSlotWithResponseAsync(String resourceGroupName, String name,
-        String id, String slot, Context context) {
+        String slot, String id, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(id, "id")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(id, "id")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -29124,39 +29119,42 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<DeploymentInner> getDeploymentSlotAsync(String resourceGroupName, String name, String id, String slot) {
-        return getDeploymentSlotWithResponseAsync(resourceGroupName, name, id, slot)
+    public Mono<DeploymentInner> getDeploymentSlotAsync(String resourceGroupName, String name, String slot, String id) {
+        return getDeploymentSlotWithResponseAsync(resourceGroupName, name, slot, id)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<DeploymentInner> getDeploymentSlotWithResponse(String resourceGroupName, String name, String id,
-        String slot, Context context) {
-        return getDeploymentSlotWithResponseAsync(resourceGroupName, name, id, slot, context).block();
+    public Response<DeploymentInner> getDeploymentSlotWithResponse(String resourceGroupName, String name, String slot,
+        String id, Context context) {
+        return getDeploymentSlotWithResponseAsync(resourceGroupName, name, slot, id, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public DeploymentInner getDeploymentSlot(String resourceGroupName, String name, String id, String slot) {
-        return getDeploymentSlotWithResponse(resourceGroupName, name, id, slot, Context.NONE).getValue();
+    public DeploymentInner getDeploymentSlot(String resourceGroupName, String name, String slot, String id) {
+        return getDeploymentSlotWithResponse(resourceGroupName, name, slot, id, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DeploymentInner>> createDeploymentSlotWithResponseAsync(String resourceGroupName, String name,
-        String id, String slot, DeploymentInner deployment) {
+        String slot, String id, DeploymentInner deployment) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(id, "id")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(id, "id")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(deployment, "deployment")) != null) {
@@ -29176,9 +29174,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @param deployment Deployment details.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -29189,18 +29187,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentInner>> createDeploymentSlotWithResponseAsync(String resourceGroupName, String name,
-        String id, String slot, DeploymentInner deployment, Context context) {
+        String slot, String id, DeploymentInner deployment, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(id, "id")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(id, "id")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(deployment, "deployment")) != null) {
@@ -29216,41 +29217,44 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<DeploymentInner> createDeploymentSlotAsync(String resourceGroupName, String name, String id,
-        String slot, DeploymentInner deployment) {
-        return createDeploymentSlotWithResponseAsync(resourceGroupName, name, id, slot, deployment)
+    public Mono<DeploymentInner> createDeploymentSlotAsync(String resourceGroupName, String name, String slot,
+        String id, DeploymentInner deployment) {
+        return createDeploymentSlotWithResponseAsync(resourceGroupName, name, slot, id, deployment)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<DeploymentInner> createDeploymentSlotWithResponse(String resourceGroupName, String name, String id,
-        String slot, DeploymentInner deployment, Context context) {
-        return createDeploymentSlotWithResponseAsync(resourceGroupName, name, id, slot, deployment, context).block();
+    public Response<DeploymentInner> createDeploymentSlotWithResponse(String resourceGroupName, String name,
+        String slot, String id, DeploymentInner deployment, Context context) {
+        return createDeploymentSlotWithResponseAsync(resourceGroupName, name, slot, id, deployment, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public DeploymentInner createDeploymentSlot(String resourceGroupName, String name, String id, String slot,
+    public DeploymentInner createDeploymentSlot(String resourceGroupName, String name, String slot, String id,
         DeploymentInner deployment) {
-        return createDeploymentSlotWithResponse(resourceGroupName, name, id, slot, deployment, Context.NONE).getValue();
+        return createDeploymentSlotWithResponse(resourceGroupName, name, slot, id, deployment, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> deleteDeploymentSlotWithResponseAsync(String resourceGroupName, String name, String id,
-        String slot) {
+    public Mono<Response<Void>> deleteDeploymentSlotWithResponseAsync(String resourceGroupName, String name,
+        String slot, String id) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(id, "id")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(id, "id")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -29266,9 +29270,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -29276,19 +29280,22 @@ public final class WebAppsClientImpl
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Void>> deleteDeploymentSlotWithResponseAsync(String resourceGroupName, String name, String id,
-        String slot, Context context) {
+    private Mono<Response<Void>> deleteDeploymentSlotWithResponseAsync(String resourceGroupName, String name,
+        String slot, String id, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(id, "id")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(id, "id")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -29298,22 +29305,22 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteDeploymentSlotAsync(String resourceGroupName, String name, String id, String slot) {
-        return deleteDeploymentSlotWithResponseAsync(resourceGroupName, name, id, slot)
+    public Mono<Void> deleteDeploymentSlotAsync(String resourceGroupName, String name, String slot, String id) {
+        return deleteDeploymentSlotWithResponseAsync(resourceGroupName, name, slot, id)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteDeploymentSlotWithResponse(String resourceGroupName, String name, String id,
-        String slot, Context context) {
-        return deleteDeploymentSlotWithResponseAsync(resourceGroupName, name, id, slot, context).block();
+    public Response<Void> deleteDeploymentSlotWithResponse(String resourceGroupName, String name, String slot,
+        String id, Context context) {
+        return deleteDeploymentSlotWithResponseAsync(resourceGroupName, name, slot, id, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteDeploymentSlot(String resourceGroupName, String name, String id, String slot) {
-        deleteDeploymentSlotWithResponse(resourceGroupName, name, id, slot, Context.NONE);
+    public void deleteDeploymentSlot(String resourceGroupName, String name, String slot, String id) {
+        deleteDeploymentSlotWithResponse(resourceGroupName, name, slot, id, Context.NONE);
     }
 
     /**
@@ -29437,18 +29444,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<DeploymentInner>> listDeploymentLogSlotWithResponseAsync(String resourceGroupName, String name,
-        String id, String slot) {
+        String slot, String id) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(id, "id")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(id, "id")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -29464,9 +29474,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -29476,18 +29486,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentInner>> listDeploymentLogSlotWithResponseAsync(String resourceGroupName,
-        String name, String id, String slot, Context context) {
+        String name, String slot, String id, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(id, "id")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(id, "id")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -29497,23 +29510,23 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<DeploymentInner> listDeploymentLogSlotAsync(String resourceGroupName, String name, String id,
-        String slot) {
-        return listDeploymentLogSlotWithResponseAsync(resourceGroupName, name, id, slot)
+    public Mono<DeploymentInner> listDeploymentLogSlotAsync(String resourceGroupName, String name, String slot,
+        String id) {
+        return listDeploymentLogSlotWithResponseAsync(resourceGroupName, name, slot, id)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<DeploymentInner> listDeploymentLogSlotWithResponse(String resourceGroupName, String name, String id,
-        String slot, Context context) {
-        return listDeploymentLogSlotWithResponseAsync(resourceGroupName, name, id, slot, context).block();
+    public Response<DeploymentInner> listDeploymentLogSlotWithResponse(String resourceGroupName, String name,
+        String slot, String id, Context context) {
+        return listDeploymentLogSlotWithResponseAsync(resourceGroupName, name, slot, id, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public DeploymentInner listDeploymentLogSlot(String resourceGroupName, String name, String id, String slot) {
-        return listDeploymentLogSlotWithResponse(resourceGroupName, name, id, slot, Context.NONE).getValue();
+    public DeploymentInner listDeploymentLogSlot(String resourceGroupName, String name, String slot, String id) {
+        return listDeploymentLogSlotWithResponse(resourceGroupName, name, slot, id, Context.NONE).getValue();
     }
 
     @Override
@@ -29994,19 +30007,22 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<IdentifierInner>> getDomainOwnershipIdentifierSlotWithResponseAsync(String resourceGroupName,
-        String name, String domainOwnershipIdentifierName, String slot) {
+        String name, String slot, String domainOwnershipIdentifierName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
+            != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getDomainOwnershipIdentifierSlot(this.client.getEndpoint(),
@@ -30021,9 +30037,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -30035,19 +30051,22 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IdentifierInner>> getDomainOwnershipIdentifierSlotWithResponseAsync(String resourceGroupName,
-        String name, String domainOwnershipIdentifierName, String slot, Context context) {
+        String name, String slot, String domainOwnershipIdentifierName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
+            != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -30059,44 +30078,47 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<IdentifierInner> getDomainOwnershipIdentifierSlotAsync(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot) {
-        return getDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name, domainOwnershipIdentifierName,
-            slot).flatMap(res -> Mono.justOrEmpty(res.getValue()));
+        String slot, String domainOwnershipIdentifierName) {
+        return getDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name, slot,
+            domainOwnershipIdentifierName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IdentifierInner> getDomainOwnershipIdentifierSlotWithResponse(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, Context context) {
-        return getDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name, domainOwnershipIdentifierName,
-            slot, context).block();
+        String slot, String domainOwnershipIdentifierName, Context context) {
+        return getDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name, slot,
+            domainOwnershipIdentifierName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public IdentifierInner getDomainOwnershipIdentifierSlot(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot) {
-        return getDomainOwnershipIdentifierSlotWithResponse(resourceGroupName, name, domainOwnershipIdentifierName,
-            slot, Context.NONE).getValue();
+    public IdentifierInner getDomainOwnershipIdentifierSlot(String resourceGroupName, String name, String slot,
+        String domainOwnershipIdentifierName) {
+        return getDomainOwnershipIdentifierSlotWithResponse(resourceGroupName, name, slot,
+            domainOwnershipIdentifierName, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<IdentifierInner>> createOrUpdateDomainOwnershipIdentifierSlotWithResponseAsync(
-        String resourceGroupName, String name, String domainOwnershipIdentifierName, String slot,
+        String resourceGroupName, String name, String slot, String domainOwnershipIdentifierName,
         IdentifierInner domainOwnershipIdentifier) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
+            != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(domainOwnershipIdentifier, "domainOwnershipIdentifier")) != null) {
@@ -30118,9 +30140,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param domainOwnershipIdentifier A JSON representation of the domain ownership properties.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -30131,20 +30153,23 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IdentifierInner>> createOrUpdateDomainOwnershipIdentifierSlotWithResponseAsync(
-        String resourceGroupName, String name, String domainOwnershipIdentifierName, String slot,
+        String resourceGroupName, String name, String slot, String domainOwnershipIdentifierName,
         IdentifierInner domainOwnershipIdentifier, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
+            != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(domainOwnershipIdentifier, "domainOwnershipIdentifier")) != null) {
@@ -30161,46 +30186,48 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<IdentifierInner> createOrUpdateDomainOwnershipIdentifierSlotAsync(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier) {
-        return createOrUpdateDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name,
-            domainOwnershipIdentifierName, slot, domainOwnershipIdentifier)
-                .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+        String slot, String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier) {
+        return createOrUpdateDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name, slot,
+            domainOwnershipIdentifierName, domainOwnershipIdentifier).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IdentifierInner> createOrUpdateDomainOwnershipIdentifierSlotWithResponse(String resourceGroupName,
-        String name, String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier,
+        String name, String slot, String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier,
         Context context) {
-        return createOrUpdateDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name,
-            domainOwnershipIdentifierName, slot, domainOwnershipIdentifier, context).block();
+        return createOrUpdateDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name, slot,
+            domainOwnershipIdentifierName, domainOwnershipIdentifier, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public IdentifierInner createOrUpdateDomainOwnershipIdentifierSlot(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier) {
-        return createOrUpdateDomainOwnershipIdentifierSlotWithResponse(resourceGroupName, name,
-            domainOwnershipIdentifierName, slot, domainOwnershipIdentifier, Context.NONE).getValue();
+        String slot, String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier) {
+        return createOrUpdateDomainOwnershipIdentifierSlotWithResponse(resourceGroupName, name, slot,
+            domainOwnershipIdentifierName, domainOwnershipIdentifier, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<IdentifierInner>> updateDomainOwnershipIdentifierSlotWithResponseAsync(
-        String resourceGroupName, String name, String domainOwnershipIdentifierName, String slot,
+        String resourceGroupName, String name, String slot, String domainOwnershipIdentifierName,
         IdentifierInner domainOwnershipIdentifier) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
+            != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(domainOwnershipIdentifier, "domainOwnershipIdentifier")) != null) {
@@ -30222,9 +30249,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param domainOwnershipIdentifier A JSON representation of the domain ownership properties.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -30235,20 +30262,23 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<IdentifierInner>> updateDomainOwnershipIdentifierSlotWithResponseAsync(
-        String resourceGroupName, String name, String domainOwnershipIdentifierName, String slot,
+        String resourceGroupName, String name, String slot, String domainOwnershipIdentifierName,
         IdentifierInner domainOwnershipIdentifier, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
+            != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(domainOwnershipIdentifier, "domainOwnershipIdentifier")) != null) {
@@ -30265,45 +30295,47 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<IdentifierInner> updateDomainOwnershipIdentifierSlotAsync(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier) {
-        return updateDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name,
-            domainOwnershipIdentifierName, slot, domainOwnershipIdentifier)
-                .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+        String slot, String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier) {
+        return updateDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name, slot,
+            domainOwnershipIdentifierName, domainOwnershipIdentifier).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<IdentifierInner> updateDomainOwnershipIdentifierSlotWithResponse(String resourceGroupName,
-        String name, String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier,
+        String name, String slot, String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier,
         Context context) {
-        return updateDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name,
-            domainOwnershipIdentifierName, slot, domainOwnershipIdentifier, context).block();
+        return updateDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name, slot,
+            domainOwnershipIdentifierName, domainOwnershipIdentifier, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public IdentifierInner updateDomainOwnershipIdentifierSlot(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier) {
-        return updateDomainOwnershipIdentifierSlotWithResponse(resourceGroupName, name, domainOwnershipIdentifierName,
-            slot, domainOwnershipIdentifier, Context.NONE).getValue();
+    public IdentifierInner updateDomainOwnershipIdentifierSlot(String resourceGroupName, String name, String slot,
+        String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier) {
+        return updateDomainOwnershipIdentifierSlotWithResponse(resourceGroupName, name, slot,
+            domainOwnershipIdentifierName, domainOwnershipIdentifier, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteDomainOwnershipIdentifierSlotWithResponseAsync(String resourceGroupName,
-        String name, String domainOwnershipIdentifierName, String slot) {
+        String name, String slot, String domainOwnershipIdentifierName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
+            != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.deleteDomainOwnershipIdentifierSlot(this.client.getEndpoint(),
@@ -30318,9 +30350,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -30329,19 +30361,22 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteDomainOwnershipIdentifierSlotWithResponseAsync(String resourceGroupName,
-        String name, String domainOwnershipIdentifierName, String slot, Context context) {
+        String name, String slot, String domainOwnershipIdentifierName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
-            != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(domainOwnershipIdentifierName, "domainOwnershipIdentifierName"))
+            != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -30351,25 +30386,25 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteDomainOwnershipIdentifierSlotAsync(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot) {
-        return deleteDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name,
-            domainOwnershipIdentifierName, slot).flatMap(ignored -> Mono.empty());
+    public Mono<Void> deleteDomainOwnershipIdentifierSlotAsync(String resourceGroupName, String name, String slot,
+        String domainOwnershipIdentifierName) {
+        return deleteDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name, slot,
+            domainOwnershipIdentifierName).flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteDomainOwnershipIdentifierSlotWithResponse(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, Context context) {
-        return deleteDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name,
-            domainOwnershipIdentifierName, slot, context).block();
+        String slot, String domainOwnershipIdentifierName, Context context) {
+        return deleteDomainOwnershipIdentifierSlotWithResponseAsync(resourceGroupName, name, slot,
+            domainOwnershipIdentifierName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteDomainOwnershipIdentifierSlot(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot) {
-        deleteDomainOwnershipIdentifierSlotWithResponse(resourceGroupName, name, domainOwnershipIdentifierName, slot,
+    public void deleteDomainOwnershipIdentifierSlot(String resourceGroupName, String name, String slot,
+        String domainOwnershipIdentifierName) {
+        deleteDomainOwnershipIdentifierSlotWithResponse(resourceGroupName, name, slot, domainOwnershipIdentifierName,
             Context.NONE);
     }
 
@@ -32612,18 +32647,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<FunctionEnvelopeInner>> getInstanceFunctionSlotWithResponseAsync(String resourceGroupName,
-        String name, String functionName, String slot) {
+        String name, String slot, String functionName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getInstanceFunctionSlot(this.client.getEndpoint(),
@@ -32638,8 +32676,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -32652,18 +32690,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FunctionEnvelopeInner>> getInstanceFunctionSlotWithResponseAsync(String resourceGroupName,
-        String name, String functionName, String slot, Context context) {
+        String name, String slot, String functionName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -32673,42 +32714,45 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<FunctionEnvelopeInner> getInstanceFunctionSlotAsync(String resourceGroupName, String name,
-        String functionName, String slot) {
-        return getInstanceFunctionSlotWithResponseAsync(resourceGroupName, name, functionName, slot)
+    public Mono<FunctionEnvelopeInner> getInstanceFunctionSlotAsync(String resourceGroupName, String name, String slot,
+        String functionName) {
+        return getInstanceFunctionSlotWithResponseAsync(resourceGroupName, name, slot, functionName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FunctionEnvelopeInner> getInstanceFunctionSlotWithResponse(String resourceGroupName, String name,
-        String functionName, String slot, Context context) {
-        return getInstanceFunctionSlotWithResponseAsync(resourceGroupName, name, functionName, slot, context).block();
+        String slot, String functionName, Context context) {
+        return getInstanceFunctionSlotWithResponseAsync(resourceGroupName, name, slot, functionName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public FunctionEnvelopeInner getInstanceFunctionSlot(String resourceGroupName, String name, String functionName,
-        String slot) {
-        return getInstanceFunctionSlotWithResponse(resourceGroupName, name, functionName, slot, Context.NONE)
+    public FunctionEnvelopeInner getInstanceFunctionSlot(String resourceGroupName, String name, String slot,
+        String functionName) {
+        return getInstanceFunctionSlotWithResponse(resourceGroupName, name, slot, functionName, Context.NONE)
             .getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createInstanceFunctionSlotWithResponseAsync(String resourceGroupName,
-        String name, String functionName, String slot, FunctionEnvelopeInner functionEnvelope) {
+        String name, String slot, String functionName, FunctionEnvelopeInner functionEnvelope) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(functionEnvelope, "functionEnvelope")) != null) {
@@ -32728,8 +32772,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param functionEnvelope Function details.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -32739,18 +32783,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createInstanceFunctionSlotWithResponseAsync(String resourceGroupName,
-        String name, String functionName, String slot, FunctionEnvelopeInner functionEnvelope, Context context) {
+        String name, String slot, String functionName, FunctionEnvelopeInner functionEnvelope, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(functionEnvelope, "functionEnvelope")) != null) {
@@ -32767,10 +32814,10 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<FunctionEnvelopeInner>, FunctionEnvelopeInner> beginCreateInstanceFunctionSlotAsync(
-        String resourceGroupName, String name, String functionName, String slot,
+        String resourceGroupName, String name, String slot, String functionName,
         FunctionEnvelopeInner functionEnvelope) {
         Mono<Response<Flux<ByteBuffer>>> mono = createInstanceFunctionSlotWithResponseAsync(resourceGroupName, name,
-            functionName, slot, functionEnvelope);
+            slot, functionName, functionEnvelope);
         return this.client.<FunctionEnvelopeInner, FunctionEnvelopeInner>getLroResult(mono,
             this.client.getHttpPipeline(), FunctionEnvelopeInner.class, FunctionEnvelopeInner.class,
             this.client.getContext());
@@ -32783,8 +32830,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param functionEnvelope Function details.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -32794,11 +32841,11 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<FunctionEnvelopeInner>, FunctionEnvelopeInner> beginCreateInstanceFunctionSlotAsync(
-        String resourceGroupName, String name, String functionName, String slot, FunctionEnvelopeInner functionEnvelope,
+        String resourceGroupName, String name, String slot, String functionName, FunctionEnvelopeInner functionEnvelope,
         Context context) {
         context = this.client.mergeContext(context);
         Mono<Response<Flux<ByteBuffer>>> mono = createInstanceFunctionSlotWithResponseAsync(resourceGroupName, name,
-            functionName, slot, functionEnvelope, context);
+            slot, functionName, functionEnvelope, context);
         return this.client.<FunctionEnvelopeInner, FunctionEnvelopeInner>getLroResult(mono,
             this.client.getHttpPipeline(), FunctionEnvelopeInner.class, FunctionEnvelopeInner.class, context);
     }
@@ -32806,19 +32853,19 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FunctionEnvelopeInner>, FunctionEnvelopeInner> beginCreateInstanceFunctionSlot(
-        String resourceGroupName, String name, String functionName, String slot,
+        String resourceGroupName, String name, String slot, String functionName,
         FunctionEnvelopeInner functionEnvelope) {
-        return this.beginCreateInstanceFunctionSlotAsync(resourceGroupName, name, functionName, slot, functionEnvelope)
+        return this.beginCreateInstanceFunctionSlotAsync(resourceGroupName, name, slot, functionName, functionEnvelope)
             .getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<FunctionEnvelopeInner>, FunctionEnvelopeInner> beginCreateInstanceFunctionSlot(
-        String resourceGroupName, String name, String functionName, String slot, FunctionEnvelopeInner functionEnvelope,
+        String resourceGroupName, String name, String slot, String functionName, FunctionEnvelopeInner functionEnvelope,
         Context context) {
         return this
-            .beginCreateInstanceFunctionSlotAsync(resourceGroupName, name, functionName, slot, functionEnvelope,
+            .beginCreateInstanceFunctionSlotAsync(resourceGroupName, name, slot, functionName, functionEnvelope,
                 context)
             .getSyncPoller();
     }
@@ -32826,8 +32873,8 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<FunctionEnvelopeInner> createInstanceFunctionSlotAsync(String resourceGroupName, String name,
-        String functionName, String slot, FunctionEnvelopeInner functionEnvelope) {
-        return beginCreateInstanceFunctionSlotAsync(resourceGroupName, name, functionName, slot, functionEnvelope)
+        String slot, String functionName, FunctionEnvelopeInner functionEnvelope) {
+        return beginCreateInstanceFunctionSlotAsync(resourceGroupName, name, slot, functionName, functionEnvelope)
             .last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
@@ -32839,8 +32886,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param functionEnvelope Function details.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -32850,41 +32897,44 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<FunctionEnvelopeInner> createInstanceFunctionSlotAsync(String resourceGroupName, String name,
-        String functionName, String slot, FunctionEnvelopeInner functionEnvelope, Context context) {
-        return beginCreateInstanceFunctionSlotAsync(resourceGroupName, name, functionName, slot, functionEnvelope,
+        String slot, String functionName, FunctionEnvelopeInner functionEnvelope, Context context) {
+        return beginCreateInstanceFunctionSlotAsync(resourceGroupName, name, slot, functionName, functionEnvelope,
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public FunctionEnvelopeInner createInstanceFunctionSlot(String resourceGroupName, String name, String functionName,
-        String slot, FunctionEnvelopeInner functionEnvelope) {
-        return createInstanceFunctionSlotAsync(resourceGroupName, name, functionName, slot, functionEnvelope).block();
+    public FunctionEnvelopeInner createInstanceFunctionSlot(String resourceGroupName, String name, String slot,
+        String functionName, FunctionEnvelopeInner functionEnvelope) {
+        return createInstanceFunctionSlotAsync(resourceGroupName, name, slot, functionName, functionEnvelope).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public FunctionEnvelopeInner createInstanceFunctionSlot(String resourceGroupName, String name, String functionName,
-        String slot, FunctionEnvelopeInner functionEnvelope, Context context) {
-        return createInstanceFunctionSlotAsync(resourceGroupName, name, functionName, slot, functionEnvelope, context)
+    public FunctionEnvelopeInner createInstanceFunctionSlot(String resourceGroupName, String name, String slot,
+        String functionName, FunctionEnvelopeInner functionEnvelope, Context context) {
+        return createInstanceFunctionSlotAsync(resourceGroupName, name, slot, functionName, functionEnvelope, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteInstanceFunctionSlotWithResponseAsync(String resourceGroupName, String name,
-        String functionName, String slot) {
+        String slot, String functionName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -32900,8 +32950,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -32911,18 +32961,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteInstanceFunctionSlotWithResponseAsync(String resourceGroupName, String name,
-        String functionName, String slot, Context context) {
+        String slot, String functionName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -32932,24 +32985,24 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteInstanceFunctionSlotAsync(String resourceGroupName, String name, String functionName,
-        String slot) {
-        return deleteInstanceFunctionSlotWithResponseAsync(resourceGroupName, name, functionName, slot)
+    public Mono<Void> deleteInstanceFunctionSlotAsync(String resourceGroupName, String name, String slot,
+        String functionName) {
+        return deleteInstanceFunctionSlotWithResponseAsync(resourceGroupName, name, slot, functionName)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteInstanceFunctionSlotWithResponse(String resourceGroupName, String name,
-        String functionName, String slot, Context context) {
-        return deleteInstanceFunctionSlotWithResponseAsync(resourceGroupName, name, functionName, slot, context)
+    public Response<Void> deleteInstanceFunctionSlotWithResponse(String resourceGroupName, String name, String slot,
+        String functionName, Context context) {
+        return deleteInstanceFunctionSlotWithResponseAsync(resourceGroupName, name, slot, functionName, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteInstanceFunctionSlot(String resourceGroupName, String name, String functionName, String slot) {
-        deleteInstanceFunctionSlotWithResponse(resourceGroupName, name, functionName, slot, Context.NONE);
+    public void deleteInstanceFunctionSlot(String resourceGroupName, String name, String slot, String functionName) {
+        deleteInstanceFunctionSlotWithResponse(resourceGroupName, name, slot, functionName, Context.NONE);
     }
 
     /**
@@ -33077,21 +33130,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<KeyInfoInner>> createOrUpdateFunctionSecretSlotWithResponseAsync(String resourceGroupName,
-        String name, String functionName, String keyName, String slot, KeyInfoInner key) {
+        String name, String slot, String functionName, String keyName, KeyInfoInner key) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(keyName, "keyName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(key, "key")) != null) {
@@ -33111,9 +33167,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
+     * @param slot The slot parameter.
      * @param functionName The functionName parameter.
      * @param keyName The keyName parameter.
-     * @param slot The slot parameter.
      * @param key The key to create or update.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -33123,21 +33179,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<KeyInfoInner>> createOrUpdateFunctionSecretSlotWithResponseAsync(String resourceGroupName,
-        String name, String functionName, String keyName, String slot, KeyInfoInner key, Context context) {
+        String name, String slot, String functionName, String keyName, KeyInfoInner key, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(keyName, "keyName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(key, "key")) != null) {
@@ -33153,46 +33212,49 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<KeyInfoInner> createOrUpdateFunctionSecretSlotAsync(String resourceGroupName, String name,
-        String functionName, String keyName, String slot, KeyInfoInner key) {
-        return createOrUpdateFunctionSecretSlotWithResponseAsync(resourceGroupName, name, functionName, keyName, slot,
+    public Mono<KeyInfoInner> createOrUpdateFunctionSecretSlotAsync(String resourceGroupName, String name, String slot,
+        String functionName, String keyName, KeyInfoInner key) {
+        return createOrUpdateFunctionSecretSlotWithResponseAsync(resourceGroupName, name, slot, functionName, keyName,
             key).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<KeyInfoInner> createOrUpdateFunctionSecretSlotWithResponse(String resourceGroupName, String name,
-        String functionName, String keyName, String slot, KeyInfoInner key, Context context) {
-        return createOrUpdateFunctionSecretSlotWithResponseAsync(resourceGroupName, name, functionName, keyName, slot,
+        String slot, String functionName, String keyName, KeyInfoInner key, Context context) {
+        return createOrUpdateFunctionSecretSlotWithResponseAsync(resourceGroupName, name, slot, functionName, keyName,
             key, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public KeyInfoInner createOrUpdateFunctionSecretSlot(String resourceGroupName, String name, String functionName,
-        String keyName, String slot, KeyInfoInner key) {
-        return createOrUpdateFunctionSecretSlotWithResponse(resourceGroupName, name, functionName, keyName, slot, key,
+    public KeyInfoInner createOrUpdateFunctionSecretSlot(String resourceGroupName, String name, String slot,
+        String functionName, String keyName, KeyInfoInner key) {
+        return createOrUpdateFunctionSecretSlotWithResponse(resourceGroupName, name, slot, functionName, keyName, key,
             Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteFunctionSecretSlotWithResponseAsync(String resourceGroupName, String name,
-        String functionName, String keyName, String slot) {
+        String slot, String functionName, String keyName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(keyName, "keyName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -33208,9 +33270,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
+     * @param slot The slot parameter.
      * @param functionName The functionName parameter.
      * @param keyName The keyName parameter.
-     * @param slot The slot parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -33220,21 +33282,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteFunctionSecretSlotWithResponseAsync(String resourceGroupName, String name,
-        String functionName, String keyName, String slot, Context context) {
+        String slot, String functionName, String keyName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(keyName, "keyName")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -33244,42 +33309,45 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteFunctionSecretSlotAsync(String resourceGroupName, String name, String functionName,
-        String keyName, String slot) {
-        return deleteFunctionSecretSlotWithResponseAsync(resourceGroupName, name, functionName, keyName, slot)
+    public Mono<Void> deleteFunctionSecretSlotAsync(String resourceGroupName, String name, String slot,
+        String functionName, String keyName) {
+        return deleteFunctionSecretSlotWithResponseAsync(resourceGroupName, name, slot, functionName, keyName)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteFunctionSecretSlotWithResponse(String resourceGroupName, String name,
-        String functionName, String keyName, String slot, Context context) {
-        return deleteFunctionSecretSlotWithResponseAsync(resourceGroupName, name, functionName, keyName, slot, context)
+    public Response<Void> deleteFunctionSecretSlotWithResponse(String resourceGroupName, String name, String slot,
+        String functionName, String keyName, Context context) {
+        return deleteFunctionSecretSlotWithResponseAsync(resourceGroupName, name, slot, functionName, keyName, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteFunctionSecretSlot(String resourceGroupName, String name, String functionName, String keyName,
-        String slot) {
-        deleteFunctionSecretSlotWithResponse(resourceGroupName, name, functionName, keyName, slot, Context.NONE);
+    public void deleteFunctionSecretSlot(String resourceGroupName, String name, String slot, String functionName,
+        String keyName) {
+        deleteFunctionSecretSlotWithResponse(resourceGroupName, name, slot, functionName, keyName, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<StringDictionaryInner>> listFunctionKeysSlotWithResponseAsync(String resourceGroupName,
-        String name, String functionName, String slot) {
+        String name, String slot, String functionName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.listFunctionKeysSlot(this.client.getEndpoint(),
@@ -33294,8 +33362,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
-     * @param functionName The functionName parameter.
      * @param slot The slot parameter.
+     * @param functionName The functionName parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -33307,18 +33375,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StringDictionaryInner>> listFunctionKeysSlotWithResponseAsync(String resourceGroupName,
-        String name, String functionName, String slot, Context context) {
+        String name, String slot, String functionName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -33328,41 +33399,44 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<StringDictionaryInner> listFunctionKeysSlotAsync(String resourceGroupName, String name,
-        String functionName, String slot) {
-        return listFunctionKeysSlotWithResponseAsync(resourceGroupName, name, functionName, slot)
+    public Mono<StringDictionaryInner> listFunctionKeysSlotAsync(String resourceGroupName, String name, String slot,
+        String functionName) {
+        return listFunctionKeysSlotWithResponseAsync(resourceGroupName, name, slot, functionName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StringDictionaryInner> listFunctionKeysSlotWithResponse(String resourceGroupName, String name,
-        String functionName, String slot, Context context) {
-        return listFunctionKeysSlotWithResponseAsync(resourceGroupName, name, functionName, slot, context).block();
+        String slot, String functionName, Context context) {
+        return listFunctionKeysSlotWithResponseAsync(resourceGroupName, name, slot, functionName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public StringDictionaryInner listFunctionKeysSlot(String resourceGroupName, String name, String functionName,
-        String slot) {
-        return listFunctionKeysSlotWithResponse(resourceGroupName, name, functionName, slot, Context.NONE).getValue();
+    public StringDictionaryInner listFunctionKeysSlot(String resourceGroupName, String name, String slot,
+        String functionName) {
+        return listFunctionKeysSlotWithResponse(resourceGroupName, name, slot, functionName, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<FunctionSecretsInner>> listFunctionSecretsSlotWithResponseAsync(String resourceGroupName,
-        String name, String functionName, String slot) {
+        String name, String slot, String functionName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.listFunctionSecretsSlot(this.client.getEndpoint(),
@@ -33377,8 +33451,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -33390,18 +33464,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<FunctionSecretsInner>> listFunctionSecretsSlotWithResponseAsync(String resourceGroupName,
-        String name, String functionName, String slot, Context context) {
+        String name, String slot, String functionName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(functionName, "functionName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -33411,24 +33488,24 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<FunctionSecretsInner> listFunctionSecretsSlotAsync(String resourceGroupName, String name,
-        String functionName, String slot) {
-        return listFunctionSecretsSlotWithResponseAsync(resourceGroupName, name, functionName, slot)
+    public Mono<FunctionSecretsInner> listFunctionSecretsSlotAsync(String resourceGroupName, String name, String slot,
+        String functionName) {
+        return listFunctionSecretsSlotWithResponseAsync(resourceGroupName, name, slot, functionName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<FunctionSecretsInner> listFunctionSecretsSlotWithResponse(String resourceGroupName, String name,
-        String functionName, String slot, Context context) {
-        return listFunctionSecretsSlotWithResponseAsync(resourceGroupName, name, functionName, slot, context).block();
+        String slot, String functionName, Context context) {
+        return listFunctionSecretsSlotWithResponseAsync(resourceGroupName, name, slot, functionName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public FunctionSecretsInner listFunctionSecretsSlot(String resourceGroupName, String name, String functionName,
-        String slot) {
-        return listFunctionSecretsSlotWithResponse(resourceGroupName, name, functionName, slot, Context.NONE)
+    public FunctionSecretsInner listFunctionSecretsSlot(String resourceGroupName, String name, String slot,
+        String functionName) {
+        return listFunctionSecretsSlotWithResponse(resourceGroupName, name, slot, functionName, Context.NONE)
             .getValue();
     }
 
@@ -33893,18 +33970,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<HostnameBindingInner>> createOrUpdateHostnameBindingSlotWithResponseAsync(
-        String resourceGroupName, String name, String hostName, String slot, HostnameBindingInner hostNameBinding) {
+        String resourceGroupName, String name, String slot, String hostName, HostnameBindingInner hostNameBinding) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(hostNameBinding, "hostNameBinding")) != null) {
@@ -33924,9 +34004,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param hostName Hostname in the hostname binding.
      * @param slot Name of the deployment slot. If a slot is not specified, the API the named binding for the production
      * slot.
+     * @param hostName Hostname in the hostname binding.
      * @param hostNameBinding Binding details. This is the JSON representation of a HostNameBinding object.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -33936,19 +34016,22 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<HostnameBindingInner>> createOrUpdateHostnameBindingSlotWithResponseAsync(
-        String resourceGroupName, String name, String hostName, String slot, HostnameBindingInner hostNameBinding,
+        String resourceGroupName, String name, String slot, String hostName, HostnameBindingInner hostNameBinding,
         Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(hostName, "hostName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(hostNameBinding, "hostNameBinding")) != null) {
@@ -33965,24 +34048,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<HostnameBindingInner> createOrUpdateHostnameBindingSlotAsync(String resourceGroupName, String name,
-        String hostName, String slot, HostnameBindingInner hostNameBinding) {
-        return createOrUpdateHostnameBindingSlotWithResponseAsync(resourceGroupName, name, hostName, slot,
+        String slot, String hostName, HostnameBindingInner hostNameBinding) {
+        return createOrUpdateHostnameBindingSlotWithResponseAsync(resourceGroupName, name, slot, hostName,
             hostNameBinding).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<HostnameBindingInner> createOrUpdateHostnameBindingSlotWithResponse(String resourceGroupName,
-        String name, String hostName, String slot, HostnameBindingInner hostNameBinding, Context context) {
-        return createOrUpdateHostnameBindingSlotWithResponseAsync(resourceGroupName, name, hostName, slot,
+        String name, String slot, String hostName, HostnameBindingInner hostNameBinding, Context context) {
+        return createOrUpdateHostnameBindingSlotWithResponseAsync(resourceGroupName, name, slot, hostName,
             hostNameBinding, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public HostnameBindingInner createOrUpdateHostnameBindingSlot(String resourceGroupName, String name,
-        String hostName, String slot, HostnameBindingInner hostNameBinding) {
-        return createOrUpdateHostnameBindingSlotWithResponse(resourceGroupName, name, hostName, slot, hostNameBinding,
+    public HostnameBindingInner createOrUpdateHostnameBindingSlot(String resourceGroupName, String name, String slot,
+        String hostName, HostnameBindingInner hostNameBinding) {
+        return createOrUpdateHostnameBindingSlotWithResponse(resourceGroupName, name, slot, hostName, hostNameBinding,
             Context.NONE).getValue();
     }
 
@@ -34561,18 +34644,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RelayServiceConnectionEntityInner>> getRelayServiceConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String entityName, String slot) {
+        String resourceGroupName, String name, String slot, String entityName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -34588,9 +34674,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -34602,18 +34688,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RelayServiceConnectionEntityInner>> getRelayServiceConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String entityName, String slot, Context context) {
+        String resourceGroupName, String name, String slot, String entityName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -34624,43 +34713,46 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RelayServiceConnectionEntityInner> getRelayServiceConnectionSlotAsync(String resourceGroupName,
-        String name, String entityName, String slot) {
-        return getRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, entityName, slot)
+        String name, String slot, String entityName) {
+        return getRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, slot, entityName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RelayServiceConnectionEntityInner> getRelayServiceConnectionSlotWithResponse(
-        String resourceGroupName, String name, String entityName, String slot, Context context) {
-        return getRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, entityName, slot, context)
+        String resourceGroupName, String name, String slot, String entityName, Context context) {
+        return getRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, slot, entityName, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RelayServiceConnectionEntityInner getRelayServiceConnectionSlot(String resourceGroupName, String name,
-        String entityName, String slot) {
-        return getRelayServiceConnectionSlotWithResponse(resourceGroupName, name, entityName, slot, Context.NONE)
+        String slot, String entityName) {
+        return getRelayServiceConnectionSlotWithResponse(resourceGroupName, name, slot, entityName, Context.NONE)
             .getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RelayServiceConnectionEntityInner>> createOrUpdateRelayServiceConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String entityName, String slot,
+        String resourceGroupName, String name, String slot, String entityName,
         RelayServiceConnectionEntityInner connectionEnvelope) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -34680,9 +34772,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param connectionEnvelope Details of the hybrid connection configuration.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -34693,19 +34785,22 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RelayServiceConnectionEntityInner>> createOrUpdateRelayServiceConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String entityName, String slot,
+        String resourceGroupName, String name, String slot, String entityName,
         RelayServiceConnectionEntityInner connectionEnvelope, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -34722,45 +34817,48 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RelayServiceConnectionEntityInner> createOrUpdateRelayServiceConnectionSlotAsync(
-        String resourceGroupName, String name, String entityName, String slot,
+        String resourceGroupName, String name, String slot, String entityName,
         RelayServiceConnectionEntityInner connectionEnvelope) {
-        return createOrUpdateRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, entityName, slot,
+        return createOrUpdateRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, slot, entityName,
             connectionEnvelope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RelayServiceConnectionEntityInner> createOrUpdateRelayServiceConnectionSlotWithResponse(
-        String resourceGroupName, String name, String entityName, String slot,
+        String resourceGroupName, String name, String slot, String entityName,
         RelayServiceConnectionEntityInner connectionEnvelope, Context context) {
-        return createOrUpdateRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, entityName, slot,
+        return createOrUpdateRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, slot, entityName,
             connectionEnvelope, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RelayServiceConnectionEntityInner createOrUpdateRelayServiceConnectionSlot(String resourceGroupName,
-        String name, String entityName, String slot, RelayServiceConnectionEntityInner connectionEnvelope) {
-        return createOrUpdateRelayServiceConnectionSlotWithResponse(resourceGroupName, name, entityName, slot,
+        String name, String slot, String entityName, RelayServiceConnectionEntityInner connectionEnvelope) {
+        return createOrUpdateRelayServiceConnectionSlotWithResponse(resourceGroupName, name, slot, entityName,
             connectionEnvelope, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<RelayServiceConnectionEntityInner>> updateRelayServiceConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String entityName, String slot,
+        String resourceGroupName, String name, String slot, String entityName,
         RelayServiceConnectionEntityInner connectionEnvelope) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -34780,9 +34878,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param connectionEnvelope Details of the hybrid connection configuration.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -34793,19 +34891,22 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RelayServiceConnectionEntityInner>> updateRelayServiceConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String entityName, String slot,
+        String resourceGroupName, String name, String slot, String entityName,
         RelayServiceConnectionEntityInner connectionEnvelope, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(connectionEnvelope, "connectionEnvelope")) != null) {
@@ -34822,43 +34923,46 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<RelayServiceConnectionEntityInner> updateRelayServiceConnectionSlotAsync(String resourceGroupName,
-        String name, String entityName, String slot, RelayServiceConnectionEntityInner connectionEnvelope) {
-        return updateRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, entityName, slot,
+        String name, String slot, String entityName, RelayServiceConnectionEntityInner connectionEnvelope) {
+        return updateRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, slot, entityName,
             connectionEnvelope).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RelayServiceConnectionEntityInner> updateRelayServiceConnectionSlotWithResponse(
-        String resourceGroupName, String name, String entityName, String slot,
+        String resourceGroupName, String name, String slot, String entityName,
         RelayServiceConnectionEntityInner connectionEnvelope, Context context) {
-        return updateRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, entityName, slot,
+        return updateRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, slot, entityName,
             connectionEnvelope, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RelayServiceConnectionEntityInner updateRelayServiceConnectionSlot(String resourceGroupName, String name,
-        String entityName, String slot, RelayServiceConnectionEntityInner connectionEnvelope) {
-        return updateRelayServiceConnectionSlotWithResponse(resourceGroupName, name, entityName, slot,
+        String slot, String entityName, RelayServiceConnectionEntityInner connectionEnvelope) {
+        return updateRelayServiceConnectionSlotWithResponse(resourceGroupName, name, slot, entityName,
             connectionEnvelope, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteRelayServiceConnectionSlotWithResponseAsync(String resourceGroupName, String name,
-        String entityName, String slot) {
+        String slot, String entityName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -34874,9 +34978,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -34886,18 +34990,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteRelayServiceConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String entityName, String slot, Context context) {
+        String name, String slot, String entityName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(entityName, "entityName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -34907,25 +35014,25 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteRelayServiceConnectionSlotAsync(String resourceGroupName, String name, String entityName,
-        String slot) {
-        return deleteRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, entityName, slot)
+    public Mono<Void> deleteRelayServiceConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String entityName) {
+        return deleteRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, slot, entityName)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteRelayServiceConnectionSlotWithResponse(String resourceGroupName, String name,
-        String entityName, String slot, Context context) {
-        return deleteRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, entityName, slot, context)
+        String slot, String entityName, Context context) {
+        return deleteRelayServiceConnectionSlotWithResponseAsync(resourceGroupName, name, slot, entityName, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteRelayServiceConnectionSlot(String resourceGroupName, String name, String entityName,
-        String slot) {
-        deleteRelayServiceConnectionSlotWithResponse(resourceGroupName, name, entityName, slot, Context.NONE);
+    public void deleteRelayServiceConnectionSlot(String resourceGroupName, String name, String slot,
+        String entityName) {
+        deleteRelayServiceConnectionSlotWithResponse(resourceGroupName, name, slot, entityName, Context.NONE);
     }
 
     @Override
@@ -35127,18 +35234,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<WebSiteInstanceStatusInner>> getInstanceInfoSlotWithResponseAsync(String resourceGroupName,
-        String name, String instanceId, String slot) {
+        String name, String slot, String instanceId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -35154,8 +35264,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param instanceId The instanceId parameter.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets the production slot instances.
+     * @param instanceId The instanceId parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -35167,18 +35277,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WebSiteInstanceStatusInner>> getInstanceInfoSlotWithResponseAsync(String resourceGroupName,
-        String name, String instanceId, String slot, Context context) {
+        String name, String slot, String instanceId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -35188,24 +35301,24 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<WebSiteInstanceStatusInner> getInstanceInfoSlotAsync(String resourceGroupName, String name,
-        String instanceId, String slot) {
-        return getInstanceInfoSlotWithResponseAsync(resourceGroupName, name, instanceId, slot)
+    public Mono<WebSiteInstanceStatusInner> getInstanceInfoSlotAsync(String resourceGroupName, String name, String slot,
+        String instanceId) {
+        return getInstanceInfoSlotWithResponseAsync(resourceGroupName, name, slot, instanceId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WebSiteInstanceStatusInner> getInstanceInfoSlotWithResponse(String resourceGroupName, String name,
-        String instanceId, String slot, Context context) {
-        return getInstanceInfoSlotWithResponseAsync(resourceGroupName, name, instanceId, slot, context).block();
+        String slot, String instanceId, Context context) {
+        return getInstanceInfoSlotWithResponseAsync(resourceGroupName, name, slot, instanceId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public WebSiteInstanceStatusInner getInstanceInfoSlot(String resourceGroupName, String name, String instanceId,
-        String slot) {
-        return getInstanceInfoSlotWithResponse(resourceGroupName, name, instanceId, slot, Context.NONE).getValue();
+    public WebSiteInstanceStatusInner getInstanceInfoSlot(String resourceGroupName, String name, String slot,
+        String instanceId) {
+        return getInstanceInfoSlotWithResponse(resourceGroupName, name, slot, instanceId, Context.NONE).getValue();
     }
 
     /**
@@ -35336,18 +35449,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ProcessInfoInner>> getInstanceProcessWithResponseAsync(String resourceGroupName, String name,
-        String processId, String instanceId) {
+        String instanceId, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getInstanceProcess(this.client.getEndpoint(), this.client.getApiVersion(),
@@ -35362,9 +35478,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -35377,18 +35493,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProcessInfoInner>> getInstanceProcessWithResponseAsync(String resourceGroupName, String name,
-        String processId, String instanceId, Context context) {
+        String instanceId, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -35398,41 +35517,44 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ProcessInfoInner> getInstanceProcessAsync(String resourceGroupName, String name, String processId,
-        String instanceId) {
-        return getInstanceProcessWithResponseAsync(resourceGroupName, name, processId, instanceId)
+    public Mono<ProcessInfoInner> getInstanceProcessAsync(String resourceGroupName, String name, String instanceId,
+        String processId) {
+        return getInstanceProcessWithResponseAsync(resourceGroupName, name, instanceId, processId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProcessInfoInner> getInstanceProcessWithResponse(String resourceGroupName, String name,
-        String processId, String instanceId, Context context) {
-        return getInstanceProcessWithResponseAsync(resourceGroupName, name, processId, instanceId, context).block();
+        String instanceId, String processId, Context context) {
+        return getInstanceProcessWithResponseAsync(resourceGroupName, name, instanceId, processId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ProcessInfoInner getInstanceProcess(String resourceGroupName, String name, String processId,
-        String instanceId) {
-        return getInstanceProcessWithResponse(resourceGroupName, name, processId, instanceId, Context.NONE).getValue();
+    public ProcessInfoInner getInstanceProcess(String resourceGroupName, String name, String instanceId,
+        String processId) {
+        return getInstanceProcessWithResponse(resourceGroupName, name, instanceId, processId, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteInstanceProcessWithResponseAsync(String resourceGroupName, String name,
-        String processId, String instanceId) {
+        String instanceId, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -35450,9 +35572,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -35462,18 +35584,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteInstanceProcessWithResponseAsync(String resourceGroupName, String name,
-        String processId, String instanceId, Context context) {
+        String instanceId, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -35483,23 +35608,23 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteInstanceProcessAsync(String resourceGroupName, String name, String processId,
-        String instanceId) {
-        return deleteInstanceProcessWithResponseAsync(resourceGroupName, name, processId, instanceId)
+    public Mono<Void> deleteInstanceProcessAsync(String resourceGroupName, String name, String instanceId,
+        String processId) {
+        return deleteInstanceProcessWithResponseAsync(resourceGroupName, name, instanceId, processId)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteInstanceProcessWithResponse(String resourceGroupName, String name, String processId,
-        String instanceId, Context context) {
-        return deleteInstanceProcessWithResponseAsync(resourceGroupName, name, processId, instanceId, context).block();
+    public Response<Void> deleteInstanceProcessWithResponse(String resourceGroupName, String name, String instanceId,
+        String processId, Context context) {
+        return deleteInstanceProcessWithResponseAsync(resourceGroupName, name, instanceId, processId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteInstanceProcess(String resourceGroupName, String name, String processId, String instanceId) {
-        deleteInstanceProcessWithResponse(resourceGroupName, name, processId, instanceId, Context.NONE);
+    public void deleteInstanceProcess(String resourceGroupName, String name, String instanceId, String processId) {
+        deleteInstanceProcessWithResponse(resourceGroupName, name, instanceId, processId, Context.NONE);
     }
 
     /**
@@ -35643,18 +35768,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getInstanceProcessDumpWithResponseAsync(String resourceGroupName, String name,
-        String processId, String instanceId) {
+        String instanceId, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -35670,9 +35798,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -35685,18 +35813,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> getInstanceProcessDumpWithResponseAsync(String resourceGroupName, String name,
-        String processId, String instanceId, Context context) {
+        String instanceId, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -35706,24 +35837,24 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<BinaryData> getInstanceProcessDumpAsync(String resourceGroupName, String name, String processId,
-        String instanceId) {
-        return getInstanceProcessDumpWithResponseAsync(resourceGroupName, name, processId, instanceId)
+    public Mono<BinaryData> getInstanceProcessDumpAsync(String resourceGroupName, String name, String instanceId,
+        String processId) {
+        return getInstanceProcessDumpWithResponseAsync(resourceGroupName, name, instanceId, processId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getInstanceProcessDumpWithResponse(String resourceGroupName, String name,
-        String processId, String instanceId, Context context) {
-        return getInstanceProcessDumpWithResponseAsync(resourceGroupName, name, processId, instanceId, context).block();
+        String instanceId, String processId, Context context) {
+        return getInstanceProcessDumpWithResponseAsync(resourceGroupName, name, instanceId, processId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public BinaryData getInstanceProcessDump(String resourceGroupName, String name, String processId,
-        String instanceId) {
-        return getInstanceProcessDumpWithResponse(resourceGroupName, name, processId, instanceId, Context.NONE)
+    public BinaryData getInstanceProcessDump(String resourceGroupName, String name, String instanceId,
+        String processId) {
+        return getInstanceProcessDumpWithResponse(resourceGroupName, name, instanceId, processId, Context.NONE)
             .getValue();
     }
 
@@ -35734,9 +35865,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
      * @throws ManagementException thrown if the request is rejected by server on status code 404.
@@ -35746,18 +35877,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProcessThreadInfoInner>> listInstanceProcessThreadsSinglePageAsync(
-        String resourceGroupName, String name, String processId, String instanceId) {
+        String resourceGroupName, String name, String instanceId, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -35776,9 +35910,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -35789,18 +35923,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProcessThreadInfoInner>> listInstanceProcessThreadsSinglePageAsync(
-        String resourceGroupName, String name, String processId, String instanceId, Context context) {
+        String resourceGroupName, String name, String instanceId, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -35812,9 +35949,9 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ProcessThreadInfoInner> listInstanceProcessThreadsAsync(String resourceGroupName, String name,
-        String processId, String instanceId) {
+        String instanceId, String processId) {
         return new PagedFlux<>(
-            () -> listInstanceProcessThreadsSinglePageAsync(resourceGroupName, name, processId, instanceId),
+            () -> listInstanceProcessThreadsSinglePageAsync(resourceGroupName, name, instanceId, processId),
             nextLink -> listInstanceProcessThreadsNextSinglePageAsync(nextLink));
     }
 
@@ -35825,9 +35962,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -35837,25 +35974,25 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     private PagedFlux<ProcessThreadInfoInner> listInstanceProcessThreadsAsync(String resourceGroupName, String name,
-        String processId, String instanceId, Context context) {
+        String instanceId, String processId, Context context) {
         return new PagedFlux<>(
-            () -> listInstanceProcessThreadsSinglePageAsync(resourceGroupName, name, processId, instanceId, context),
+            () -> listInstanceProcessThreadsSinglePageAsync(resourceGroupName, name, instanceId, processId, context),
             nextLink -> listInstanceProcessThreadsNextSinglePageAsync(nextLink, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProcessThreadInfoInner> listInstanceProcessThreads(String resourceGroupName, String name,
-        String processId, String instanceId) {
-        return new PagedIterable<>(listInstanceProcessThreadsAsync(resourceGroupName, name, processId, instanceId));
+        String instanceId, String processId) {
+        return new PagedIterable<>(listInstanceProcessThreadsAsync(resourceGroupName, name, instanceId, processId));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProcessThreadInfoInner> listInstanceProcessThreads(String resourceGroupName, String name,
-        String processId, String instanceId, Context context) {
+        String instanceId, String processId, Context context) {
         return new PagedIterable<>(
-            listInstanceProcessThreadsAsync(resourceGroupName, name, processId, instanceId, context));
+            listInstanceProcessThreadsAsync(resourceGroupName, name, instanceId, processId, context));
     }
 
     @Override
@@ -36348,21 +36485,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ProcessInfoInner>> getInstanceProcessSlotWithResponseAsync(String resourceGroupName,
-        String name, String processId, String slot, String instanceId) {
+        String name, String slot, String instanceId, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
-            return Mono.error(validationError);
-        }
         if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getInstanceProcessSlot(this.client.getEndpoint(),
@@ -36377,11 +36517,11 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -36394,21 +36534,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProcessInfoInner>> getInstanceProcessSlotWithResponseAsync(String resourceGroupName,
-        String name, String processId, String slot, String instanceId, Context context) {
+        String name, String slot, String instanceId, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
-            return Mono.error(validationError);
-        }
         if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -36419,46 +36562,49 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ProcessInfoInner> getInstanceProcessSlotAsync(String resourceGroupName, String name, String processId,
-        String slot, String instanceId) {
-        return getInstanceProcessSlotWithResponseAsync(resourceGroupName, name, processId, slot, instanceId)
+    public Mono<ProcessInfoInner> getInstanceProcessSlotAsync(String resourceGroupName, String name, String slot,
+        String instanceId, String processId) {
+        return getInstanceProcessSlotWithResponseAsync(resourceGroupName, name, slot, instanceId, processId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProcessInfoInner> getInstanceProcessSlotWithResponse(String resourceGroupName, String name,
-        String processId, String slot, String instanceId, Context context) {
-        return getInstanceProcessSlotWithResponseAsync(resourceGroupName, name, processId, slot, instanceId, context)
+        String slot, String instanceId, String processId, Context context) {
+        return getInstanceProcessSlotWithResponseAsync(resourceGroupName, name, slot, instanceId, processId, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ProcessInfoInner getInstanceProcessSlot(String resourceGroupName, String name, String processId, String slot,
-        String instanceId) {
-        return getInstanceProcessSlotWithResponse(resourceGroupName, name, processId, slot, instanceId, Context.NONE)
+    public ProcessInfoInner getInstanceProcessSlot(String resourceGroupName, String name, String slot,
+        String instanceId, String processId) {
+        return getInstanceProcessSlotWithResponse(resourceGroupName, name, slot, instanceId, processId, Context.NONE)
             .getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteInstanceProcessSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot, String instanceId) {
+        String slot, String instanceId, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
-            return Mono.error(validationError);
-        }
         if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -36476,11 +36622,11 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -36490,21 +36636,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteInstanceProcessSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot, String instanceId, Context context) {
+        String slot, String instanceId, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
-            return Mono.error(validationError);
-        }
         if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -36514,25 +36663,25 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteInstanceProcessSlotAsync(String resourceGroupName, String name, String processId,
-        String slot, String instanceId) {
-        return deleteInstanceProcessSlotWithResponseAsync(resourceGroupName, name, processId, slot, instanceId)
+    public Mono<Void> deleteInstanceProcessSlotAsync(String resourceGroupName, String name, String slot,
+        String instanceId, String processId) {
+        return deleteInstanceProcessSlotWithResponseAsync(resourceGroupName, name, slot, instanceId, processId)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteInstanceProcessSlotWithResponse(String resourceGroupName, String name, String processId,
-        String slot, String instanceId, Context context) {
-        return deleteInstanceProcessSlotWithResponseAsync(resourceGroupName, name, processId, slot, instanceId, context)
+    public Response<Void> deleteInstanceProcessSlotWithResponse(String resourceGroupName, String name, String slot,
+        String instanceId, String processId, Context context) {
+        return deleteInstanceProcessSlotWithResponseAsync(resourceGroupName, name, slot, instanceId, processId, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteInstanceProcessSlot(String resourceGroupName, String name, String processId, String slot,
-        String instanceId) {
-        deleteInstanceProcessSlotWithResponse(resourceGroupName, name, processId, slot, instanceId, Context.NONE);
+    public void deleteInstanceProcessSlot(String resourceGroupName, String name, String slot, String instanceId,
+        String processId) {
+        deleteInstanceProcessSlotWithResponse(resourceGroupName, name, slot, instanceId, processId, Context.NONE);
     }
 
     /**
@@ -36689,21 +36838,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getInstanceProcessDumpSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot, String instanceId) {
+        String slot, String instanceId, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
-            return Mono.error(validationError);
-        }
         if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getInstanceProcessDumpSlot(this.client.getEndpoint(),
@@ -36718,11 +36870,11 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -36735,21 +36887,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> getInstanceProcessDumpSlotWithResponseAsync(String resourceGroupName,
-        String name, String processId, String slot, String instanceId, Context context) {
+        String name, String slot, String instanceId, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
-            return Mono.error(validationError);
-        }
         if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -36759,25 +36914,25 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<BinaryData> getInstanceProcessDumpSlotAsync(String resourceGroupName, String name, String processId,
-        String slot, String instanceId) {
-        return getInstanceProcessDumpSlotWithResponseAsync(resourceGroupName, name, processId, slot, instanceId)
+    public Mono<BinaryData> getInstanceProcessDumpSlotAsync(String resourceGroupName, String name, String slot,
+        String instanceId, String processId) {
+        return getInstanceProcessDumpSlotWithResponseAsync(resourceGroupName, name, slot, instanceId, processId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getInstanceProcessDumpSlotWithResponse(String resourceGroupName, String name,
-        String processId, String slot, String instanceId, Context context) {
-        return getInstanceProcessDumpSlotWithResponseAsync(resourceGroupName, name, processId, slot, instanceId,
+        String slot, String instanceId, String processId, Context context) {
+        return getInstanceProcessDumpSlotWithResponseAsync(resourceGroupName, name, slot, instanceId, processId,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public BinaryData getInstanceProcessDumpSlot(String resourceGroupName, String name, String processId, String slot,
-        String instanceId) {
-        return getInstanceProcessDumpSlotWithResponse(resourceGroupName, name, processId, slot, instanceId,
+    public BinaryData getInstanceProcessDumpSlot(String resourceGroupName, String name, String slot, String instanceId,
+        String processId) {
+        return getInstanceProcessDumpSlotWithResponse(resourceGroupName, name, slot, instanceId, processId,
             Context.NONE).getValue();
     }
 
@@ -36788,11 +36943,11 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
      * @throws ManagementException thrown if the request is rejected by server on status code 404.
@@ -36802,21 +36957,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProcessThreadInfoInner>> listInstanceProcessThreadsSlotSinglePageAsync(
-        String resourceGroupName, String name, String processId, String slot, String instanceId) {
+        String resourceGroupName, String name, String slot, String instanceId, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
-            return Mono.error(validationError);
-        }
         if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -36835,11 +36993,11 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -36850,21 +37008,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProcessThreadInfoInner>> listInstanceProcessThreadsSlotSinglePageAsync(
-        String resourceGroupName, String name, String processId, String slot, String instanceId, Context context) {
+        String resourceGroupName, String name, String slot, String instanceId, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
-            return Mono.error(validationError);
-        }
         if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -36878,9 +37039,9 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ProcessThreadInfoInner> listInstanceProcessThreadsSlotAsync(String resourceGroupName, String name,
-        String processId, String slot, String instanceId) {
+        String slot, String instanceId, String processId) {
         return new PagedFlux<>(
-            () -> listInstanceProcessThreadsSlotSinglePageAsync(resourceGroupName, name, processId, slot, instanceId),
+            () -> listInstanceProcessThreadsSlotSinglePageAsync(resourceGroupName, name, slot, instanceId, processId),
             nextLink -> listInstanceProcessThreadsSlotNextSinglePageAsync(nextLink));
     }
 
@@ -36891,11 +37052,11 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -36905,43 +37066,46 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     private PagedFlux<ProcessThreadInfoInner> listInstanceProcessThreadsSlotAsync(String resourceGroupName, String name,
-        String processId, String slot, String instanceId, Context context) {
-        return new PagedFlux<>(() -> listInstanceProcessThreadsSlotSinglePageAsync(resourceGroupName, name, processId,
-            slot, instanceId, context),
+        String slot, String instanceId, String processId, Context context) {
+        return new PagedFlux<>(() -> listInstanceProcessThreadsSlotSinglePageAsync(resourceGroupName, name, slot,
+            instanceId, processId, context),
             nextLink -> listInstanceProcessThreadsSlotNextSinglePageAsync(nextLink, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProcessThreadInfoInner> listInstanceProcessThreadsSlot(String resourceGroupName, String name,
-        String processId, String slot, String instanceId) {
+        String slot, String instanceId, String processId) {
         return new PagedIterable<>(
-            listInstanceProcessThreadsSlotAsync(resourceGroupName, name, processId, slot, instanceId));
+            listInstanceProcessThreadsSlotAsync(resourceGroupName, name, slot, instanceId, processId));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProcessThreadInfoInner> listInstanceProcessThreadsSlot(String resourceGroupName, String name,
-        String processId, String slot, String instanceId, Context context) {
+        String slot, String instanceId, String processId, Context context) {
         return new PagedIterable<>(
-            listInstanceProcessThreadsSlotAsync(resourceGroupName, name, processId, slot, instanceId, context));
+            listInstanceProcessThreadsSlotAsync(resourceGroupName, name, slot, instanceId, processId, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ProcessInfoInner>> getProcessSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot) {
+        String slot, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -36957,9 +37121,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -36972,18 +37136,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProcessInfoInner>> getProcessSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot, Context context) {
+        String slot, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -36993,40 +37160,43 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ProcessInfoInner> getProcessSlotAsync(String resourceGroupName, String name, String processId,
-        String slot) {
-        return getProcessSlotWithResponseAsync(resourceGroupName, name, processId, slot)
+    public Mono<ProcessInfoInner> getProcessSlotAsync(String resourceGroupName, String name, String slot,
+        String processId) {
+        return getProcessSlotWithResponseAsync(resourceGroupName, name, slot, processId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<ProcessInfoInner> getProcessSlotWithResponse(String resourceGroupName, String name,
-        String processId, String slot, Context context) {
-        return getProcessSlotWithResponseAsync(resourceGroupName, name, processId, slot, context).block();
+    public Response<ProcessInfoInner> getProcessSlotWithResponse(String resourceGroupName, String name, String slot,
+        String processId, Context context) {
+        return getProcessSlotWithResponseAsync(resourceGroupName, name, slot, processId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ProcessInfoInner getProcessSlot(String resourceGroupName, String name, String processId, String slot) {
-        return getProcessSlotWithResponse(resourceGroupName, name, processId, slot, Context.NONE).getValue();
+    public ProcessInfoInner getProcessSlot(String resourceGroupName, String name, String slot, String processId) {
+        return getProcessSlotWithResponse(resourceGroupName, name, slot, processId, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<Void>> deleteProcessSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot) {
+    public Mono<Response<Void>> deleteProcessSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -37044,9 +37214,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -37055,19 +37225,22 @@ public final class WebAppsClientImpl
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<Void>> deleteProcessSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot, Context context) {
+    private Mono<Response<Void>> deleteProcessSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -37077,22 +37250,22 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteProcessSlotAsync(String resourceGroupName, String name, String processId, String slot) {
-        return deleteProcessSlotWithResponseAsync(resourceGroupName, name, processId, slot)
+    public Mono<Void> deleteProcessSlotAsync(String resourceGroupName, String name, String slot, String processId) {
+        return deleteProcessSlotWithResponseAsync(resourceGroupName, name, slot, processId)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteProcessSlotWithResponse(String resourceGroupName, String name, String processId,
-        String slot, Context context) {
-        return deleteProcessSlotWithResponseAsync(resourceGroupName, name, processId, slot, context).block();
+    public Response<Void> deleteProcessSlotWithResponse(String resourceGroupName, String name, String slot,
+        String processId, Context context) {
+        return deleteProcessSlotWithResponseAsync(resourceGroupName, name, slot, processId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteProcessSlot(String resourceGroupName, String name, String processId, String slot) {
-        deleteProcessSlotWithResponse(resourceGroupName, name, processId, slot, Context.NONE);
+    public void deleteProcessSlot(String resourceGroupName, String name, String slot, String processId) {
+        deleteProcessSlotWithResponse(resourceGroupName, name, slot, processId, Context.NONE);
     }
 
     /**
@@ -37234,18 +37407,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getProcessDumpSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot) {
+        String slot, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -37261,9 +37437,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -37276,18 +37452,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> getProcessDumpSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot, Context context) {
+        String slot, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -37297,23 +37476,23 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<BinaryData> getProcessDumpSlotAsync(String resourceGroupName, String name, String processId,
-        String slot) {
-        return getProcessDumpSlotWithResponseAsync(resourceGroupName, name, processId, slot)
+    public Mono<BinaryData> getProcessDumpSlotAsync(String resourceGroupName, String name, String slot,
+        String processId) {
+        return getProcessDumpSlotWithResponseAsync(resourceGroupName, name, slot, processId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getProcessDumpSlotWithResponse(String resourceGroupName, String name, String processId,
-        String slot, Context context) {
-        return getProcessDumpSlotWithResponseAsync(resourceGroupName, name, processId, slot, context).block();
+    public Response<BinaryData> getProcessDumpSlotWithResponse(String resourceGroupName, String name, String slot,
+        String processId, Context context) {
+        return getProcessDumpSlotWithResponseAsync(resourceGroupName, name, slot, processId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public BinaryData getProcessDumpSlot(String resourceGroupName, String name, String processId, String slot) {
-        return getProcessDumpSlotWithResponse(resourceGroupName, name, processId, slot, Context.NONE).getValue();
+    public BinaryData getProcessDumpSlot(String resourceGroupName, String name, String slot, String processId) {
+        return getProcessDumpSlotWithResponse(resourceGroupName, name, slot, processId, Context.NONE).getValue();
     }
 
     /**
@@ -37323,9 +37502,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
      * @throws ManagementException thrown if the request is rejected by server on status code 404.
@@ -37335,18 +37514,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProcessThreadInfoInner>> listProcessThreadsSlotSinglePageAsync(String resourceGroupName,
-        String name, String processId, String slot) {
+        String name, String slot, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -37363,9 +37545,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -37376,18 +37558,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProcessThreadInfoInner>> listProcessThreadsSlotSinglePageAsync(String resourceGroupName,
-        String name, String processId, String slot, Context context) {
+        String name, String slot, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -37400,8 +37585,8 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ProcessThreadInfoInner> listProcessThreadsSlotAsync(String resourceGroupName, String name,
-        String processId, String slot) {
-        return new PagedFlux<>(() -> listProcessThreadsSlotSinglePageAsync(resourceGroupName, name, processId, slot),
+        String slot, String processId) {
+        return new PagedFlux<>(() -> listProcessThreadsSlotSinglePageAsync(resourceGroupName, name, slot, processId),
             nextLink -> listProcessThreadsSlotNextSinglePageAsync(nextLink));
     }
 
@@ -37412,9 +37597,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -37424,44 +37609,47 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     private PagedFlux<ProcessThreadInfoInner> listProcessThreadsSlotAsync(String resourceGroupName, String name,
-        String processId, String slot, Context context) {
+        String slot, String processId, Context context) {
         return new PagedFlux<>(
-            () -> listProcessThreadsSlotSinglePageAsync(resourceGroupName, name, processId, slot, context),
+            () -> listProcessThreadsSlotSinglePageAsync(resourceGroupName, name, slot, processId, context),
             nextLink -> listProcessThreadsSlotNextSinglePageAsync(nextLink, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProcessThreadInfoInner> listProcessThreadsSlot(String resourceGroupName, String name,
-        String processId, String slot) {
-        return new PagedIterable<>(listProcessThreadsSlotAsync(resourceGroupName, name, processId, slot));
+        String slot, String processId) {
+        return new PagedIterable<>(listProcessThreadsSlotAsync(resourceGroupName, name, slot, processId));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProcessThreadInfoInner> listProcessThreadsSlot(String resourceGroupName, String name,
-        String processId, String slot, Context context) {
-        return new PagedIterable<>(listProcessThreadsSlotAsync(resourceGroupName, name, processId, slot, context));
+        String slot, String processId, Context context) {
+        return new PagedIterable<>(listProcessThreadsSlotAsync(resourceGroupName, name, slot, processId, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ProcessModuleInfoInner>> getInstanceProcessModuleWithResponseAsync(String resourceGroupName,
-        String name, String processId, String baseAddress, String instanceId) {
+        String name, String instanceId, String processId, String baseAddress) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(baseAddress, "baseAddress")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getInstanceProcessModule(this.client.getEndpoint(),
@@ -37476,10 +37664,10 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -37492,21 +37680,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProcessModuleInfoInner>> getInstanceProcessModuleWithResponseAsync(String resourceGroupName,
-        String name, String processId, String baseAddress, String instanceId, Context context) {
+        String name, String instanceId, String processId, String baseAddress, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(baseAddress, "baseAddress")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -37518,24 +37709,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ProcessModuleInfoInner> getInstanceProcessModuleAsync(String resourceGroupName, String name,
-        String processId, String baseAddress, String instanceId) {
-        return getInstanceProcessModuleWithResponseAsync(resourceGroupName, name, processId, baseAddress, instanceId)
+        String instanceId, String processId, String baseAddress) {
+        return getInstanceProcessModuleWithResponseAsync(resourceGroupName, name, instanceId, processId, baseAddress)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProcessModuleInfoInner> getInstanceProcessModuleWithResponse(String resourceGroupName, String name,
-        String processId, String baseAddress, String instanceId, Context context) {
-        return getInstanceProcessModuleWithResponseAsync(resourceGroupName, name, processId, baseAddress, instanceId,
+        String instanceId, String processId, String baseAddress, Context context) {
+        return getInstanceProcessModuleWithResponseAsync(resourceGroupName, name, instanceId, processId, baseAddress,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ProcessModuleInfoInner getInstanceProcessModule(String resourceGroupName, String name, String processId,
-        String baseAddress, String instanceId) {
-        return getInstanceProcessModuleWithResponse(resourceGroupName, name, processId, baseAddress, instanceId,
+    public ProcessModuleInfoInner getInstanceProcessModule(String resourceGroupName, String name, String instanceId,
+        String processId, String baseAddress) {
+        return getInstanceProcessModuleWithResponse(resourceGroupName, name, instanceId, processId, baseAddress,
             Context.NONE).getValue();
     }
 
@@ -37546,9 +37737,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
      * @throws ManagementException thrown if the request is rejected by server on status code 404.
@@ -37558,18 +37749,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProcessModuleInfoInner>> listInstanceProcessModulesSinglePageAsync(
-        String resourceGroupName, String name, String processId, String instanceId) {
+        String resourceGroupName, String name, String instanceId, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -37588,9 +37782,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -37601,18 +37795,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProcessModuleInfoInner>> listInstanceProcessModulesSinglePageAsync(
-        String resourceGroupName, String name, String processId, String instanceId, Context context) {
+        String resourceGroupName, String name, String instanceId, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -37624,9 +37821,9 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ProcessModuleInfoInner> listInstanceProcessModulesAsync(String resourceGroupName, String name,
-        String processId, String instanceId) {
+        String instanceId, String processId) {
         return new PagedFlux<>(
-            () -> listInstanceProcessModulesSinglePageAsync(resourceGroupName, name, processId, instanceId),
+            () -> listInstanceProcessModulesSinglePageAsync(resourceGroupName, name, instanceId, processId),
             nextLink -> listInstanceProcessModulesNextSinglePageAsync(nextLink));
     }
 
@@ -37637,9 +37834,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -37649,25 +37846,25 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     private PagedFlux<ProcessModuleInfoInner> listInstanceProcessModulesAsync(String resourceGroupName, String name,
-        String processId, String instanceId, Context context) {
+        String instanceId, String processId, Context context) {
         return new PagedFlux<>(
-            () -> listInstanceProcessModulesSinglePageAsync(resourceGroupName, name, processId, instanceId, context),
+            () -> listInstanceProcessModulesSinglePageAsync(resourceGroupName, name, instanceId, processId, context),
             nextLink -> listInstanceProcessModulesNextSinglePageAsync(nextLink, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProcessModuleInfoInner> listInstanceProcessModules(String resourceGroupName, String name,
-        String processId, String instanceId) {
-        return new PagedIterable<>(listInstanceProcessModulesAsync(resourceGroupName, name, processId, instanceId));
+        String instanceId, String processId) {
+        return new PagedIterable<>(listInstanceProcessModulesAsync(resourceGroupName, name, instanceId, processId));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProcessModuleInfoInner> listInstanceProcessModules(String resourceGroupName, String name,
-        String processId, String instanceId, Context context) {
+        String instanceId, String processId, Context context) {
         return new PagedIterable<>(
-            listInstanceProcessModulesAsync(resourceGroupName, name, processId, instanceId, context));
+            listInstanceProcessModulesAsync(resourceGroupName, name, instanceId, processId, context));
     }
 
     @Override
@@ -37886,24 +38083,27 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ProcessModuleInfoInner>> getInstanceProcessModuleSlotWithResponseAsync(
-        String resourceGroupName, String name, String processId, String baseAddress, String slot, String instanceId) {
+        String resourceGroupName, String name, String slot, String instanceId, String processId, String baseAddress) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(baseAddress, "baseAddress")) != null) {
-            return Mono.error(validationError);
-        }
         if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(baseAddress, "baseAddress")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getInstanceProcessModuleSlot(this.client.getEndpoint(),
@@ -37918,12 +38118,12 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -37936,25 +38136,28 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProcessModuleInfoInner>> getInstanceProcessModuleSlotWithResponseAsync(
-        String resourceGroupName, String name, String processId, String baseAddress, String slot, String instanceId,
+        String resourceGroupName, String name, String slot, String instanceId, String processId, String baseAddress,
         Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(baseAddress, "baseAddress")) != null) {
-            return Mono.error(validationError);
-        }
         if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(baseAddress, "baseAddress")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -37966,25 +38169,25 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ProcessModuleInfoInner> getInstanceProcessModuleSlotAsync(String resourceGroupName, String name,
-        String processId, String baseAddress, String slot, String instanceId) {
-        return getInstanceProcessModuleSlotWithResponseAsync(resourceGroupName, name, processId, baseAddress, slot,
-            instanceId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
+        String slot, String instanceId, String processId, String baseAddress) {
+        return getInstanceProcessModuleSlotWithResponseAsync(resourceGroupName, name, slot, instanceId, processId,
+            baseAddress).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProcessModuleInfoInner> getInstanceProcessModuleSlotWithResponse(String resourceGroupName,
-        String name, String processId, String baseAddress, String slot, String instanceId, Context context) {
-        return getInstanceProcessModuleSlotWithResponseAsync(resourceGroupName, name, processId, baseAddress, slot,
-            instanceId, context).block();
+        String name, String slot, String instanceId, String processId, String baseAddress, Context context) {
+        return getInstanceProcessModuleSlotWithResponseAsync(resourceGroupName, name, slot, instanceId, processId,
+            baseAddress, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ProcessModuleInfoInner getInstanceProcessModuleSlot(String resourceGroupName, String name, String processId,
-        String baseAddress, String slot, String instanceId) {
-        return getInstanceProcessModuleSlotWithResponse(resourceGroupName, name, processId, baseAddress, slot,
-            instanceId, Context.NONE).getValue();
+    public ProcessModuleInfoInner getInstanceProcessModuleSlot(String resourceGroupName, String name, String slot,
+        String instanceId, String processId, String baseAddress) {
+        return getInstanceProcessModuleSlotWithResponse(resourceGroupName, name, slot, instanceId, processId,
+            baseAddress, Context.NONE).getValue();
     }
 
     /**
@@ -37994,11 +38197,11 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
      * @throws ManagementException thrown if the request is rejected by server on status code 404.
@@ -38008,21 +38211,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProcessModuleInfoInner>> listInstanceProcessModulesSlotSinglePageAsync(
-        String resourceGroupName, String name, String processId, String slot, String instanceId) {
+        String resourceGroupName, String name, String slot, String instanceId, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
-            return Mono.error(validationError);
-        }
         if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -38041,11 +38247,11 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -38056,21 +38262,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProcessModuleInfoInner>> listInstanceProcessModulesSlotSinglePageAsync(
-        String resourceGroupName, String name, String processId, String slot, String instanceId, Context context) {
+        String resourceGroupName, String name, String slot, String instanceId, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
-            return Mono.error(validationError);
-        }
         if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(instanceId, "instanceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -38084,9 +38293,9 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ProcessModuleInfoInner> listInstanceProcessModulesSlotAsync(String resourceGroupName, String name,
-        String processId, String slot, String instanceId) {
+        String slot, String instanceId, String processId) {
         return new PagedFlux<>(
-            () -> listInstanceProcessModulesSlotSinglePageAsync(resourceGroupName, name, processId, slot, instanceId),
+            () -> listInstanceProcessModulesSlotSinglePageAsync(resourceGroupName, name, slot, instanceId, processId),
             nextLink -> listInstanceProcessModulesSlotNextSinglePageAsync(nextLink));
     }
 
@@ -38097,11 +38306,11 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -38111,46 +38320,49 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     private PagedFlux<ProcessModuleInfoInner> listInstanceProcessModulesSlotAsync(String resourceGroupName, String name,
-        String processId, String slot, String instanceId, Context context) {
-        return new PagedFlux<>(() -> listInstanceProcessModulesSlotSinglePageAsync(resourceGroupName, name, processId,
-            slot, instanceId, context),
+        String slot, String instanceId, String processId, Context context) {
+        return new PagedFlux<>(() -> listInstanceProcessModulesSlotSinglePageAsync(resourceGroupName, name, slot,
+            instanceId, processId, context),
             nextLink -> listInstanceProcessModulesSlotNextSinglePageAsync(nextLink, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProcessModuleInfoInner> listInstanceProcessModulesSlot(String resourceGroupName, String name,
-        String processId, String slot, String instanceId) {
+        String slot, String instanceId, String processId) {
         return new PagedIterable<>(
-            listInstanceProcessModulesSlotAsync(resourceGroupName, name, processId, slot, instanceId));
+            listInstanceProcessModulesSlotAsync(resourceGroupName, name, slot, instanceId, processId));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProcessModuleInfoInner> listInstanceProcessModulesSlot(String resourceGroupName, String name,
-        String processId, String slot, String instanceId, Context context) {
+        String slot, String instanceId, String processId, Context context) {
         return new PagedIterable<>(
-            listInstanceProcessModulesSlotAsync(resourceGroupName, name, processId, slot, instanceId, context));
+            listInstanceProcessModulesSlotAsync(resourceGroupName, name, slot, instanceId, processId, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ProcessModuleInfoInner>> getProcessModuleSlotWithResponseAsync(String resourceGroupName,
-        String name, String processId, String baseAddress, String slot) {
+        String name, String slot, String processId, String baseAddress) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(baseAddress, "baseAddress")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getProcessModuleSlot(this.client.getEndpoint(),
@@ -38165,10 +38377,10 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -38181,21 +38393,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProcessModuleInfoInner>> getProcessModuleSlotWithResponseAsync(String resourceGroupName,
-        String name, String processId, String baseAddress, String slot, Context context) {
+        String name, String slot, String processId, String baseAddress, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(baseAddress, "baseAddress")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -38206,25 +38421,25 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<ProcessModuleInfoInner> getProcessModuleSlotAsync(String resourceGroupName, String name,
-        String processId, String baseAddress, String slot) {
-        return getProcessModuleSlotWithResponseAsync(resourceGroupName, name, processId, baseAddress, slot)
+    public Mono<ProcessModuleInfoInner> getProcessModuleSlotAsync(String resourceGroupName, String name, String slot,
+        String processId, String baseAddress) {
+        return getProcessModuleSlotWithResponseAsync(resourceGroupName, name, slot, processId, baseAddress)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProcessModuleInfoInner> getProcessModuleSlotWithResponse(String resourceGroupName, String name,
-        String processId, String baseAddress, String slot, Context context) {
-        return getProcessModuleSlotWithResponseAsync(resourceGroupName, name, processId, baseAddress, slot, context)
+        String slot, String processId, String baseAddress, Context context) {
+        return getProcessModuleSlotWithResponseAsync(resourceGroupName, name, slot, processId, baseAddress, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public ProcessModuleInfoInner getProcessModuleSlot(String resourceGroupName, String name, String processId,
-        String baseAddress, String slot) {
-        return getProcessModuleSlotWithResponse(resourceGroupName, name, processId, baseAddress, slot, Context.NONE)
+    public ProcessModuleInfoInner getProcessModuleSlot(String resourceGroupName, String name, String slot,
+        String processId, String baseAddress) {
+        return getProcessModuleSlotWithResponse(resourceGroupName, name, slot, processId, baseAddress, Context.NONE)
             .getValue();
     }
 
@@ -38235,9 +38450,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
      * @throws ManagementException thrown if the request is rejected by server on status code 404.
@@ -38247,18 +38462,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProcessModuleInfoInner>> listProcessModulesSlotSinglePageAsync(String resourceGroupName,
-        String name, String processId, String slot) {
+        String name, String slot, String processId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -38275,9 +38493,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -38288,18 +38506,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProcessModuleInfoInner>> listProcessModulesSlotSinglePageAsync(String resourceGroupName,
-        String name, String processId, String slot, Context context) {
+        String name, String slot, String processId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(processId, "processId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(processId, "processId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -38312,8 +38533,8 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<ProcessModuleInfoInner> listProcessModulesSlotAsync(String resourceGroupName, String name,
-        String processId, String slot) {
-        return new PagedFlux<>(() -> listProcessModulesSlotSinglePageAsync(resourceGroupName, name, processId, slot),
+        String slot, String processId) {
+        return new PagedFlux<>(() -> listProcessModulesSlotSinglePageAsync(resourceGroupName, name, slot, processId),
             nextLink -> listProcessModulesSlotNextSinglePageAsync(nextLink));
     }
 
@@ -38324,9 +38545,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -38336,24 +38557,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     private PagedFlux<ProcessModuleInfoInner> listProcessModulesSlotAsync(String resourceGroupName, String name,
-        String processId, String slot, Context context) {
+        String slot, String processId, Context context) {
         return new PagedFlux<>(
-            () -> listProcessModulesSlotSinglePageAsync(resourceGroupName, name, processId, slot, context),
+            () -> listProcessModulesSlotSinglePageAsync(resourceGroupName, name, slot, processId, context),
             nextLink -> listProcessModulesSlotNextSinglePageAsync(nextLink, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProcessModuleInfoInner> listProcessModulesSlot(String resourceGroupName, String name,
-        String processId, String slot) {
-        return new PagedIterable<>(listProcessModulesSlotAsync(resourceGroupName, name, processId, slot));
+        String slot, String processId) {
+        return new PagedIterable<>(listProcessModulesSlotAsync(resourceGroupName, name, slot, processId));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProcessModuleInfoInner> listProcessModulesSlot(String resourceGroupName, String name,
-        String processId, String slot, Context context) {
-        return new PagedIterable<>(listProcessModulesSlotAsync(resourceGroupName, name, processId, slot, context));
+        String slot, String processId, Context context) {
+        return new PagedIterable<>(listProcessModulesSlotAsync(resourceGroupName, name, slot, processId, context));
     }
 
     @Override
@@ -39286,18 +39507,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<NetworkFeaturesInner>> listNetworkFeaturesSlotWithResponseAsync(String resourceGroupName,
-        String name, String view, String slot) {
+        String name, String slot, String view) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(view, "view")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(view, "view")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -39313,9 +39537,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param view The type of view. Only "summary" is supported at this time.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get network features for the
      * production slot.
+     * @param view The type of view. Only "summary" is supported at this time.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -39328,18 +39552,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<NetworkFeaturesInner>> listNetworkFeaturesSlotWithResponseAsync(String resourceGroupName,
-        String name, String view, String slot, Context context) {
+        String name, String slot, String view, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(view, "view")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(view, "view")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -39349,24 +39576,24 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<NetworkFeaturesInner> listNetworkFeaturesSlotAsync(String resourceGroupName, String name, String view,
-        String slot) {
-        return listNetworkFeaturesSlotWithResponseAsync(resourceGroupName, name, view, slot)
+    public Mono<NetworkFeaturesInner> listNetworkFeaturesSlotAsync(String resourceGroupName, String name, String slot,
+        String view) {
+        return listNetworkFeaturesSlotWithResponseAsync(resourceGroupName, name, slot, view)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<NetworkFeaturesInner> listNetworkFeaturesSlotWithResponse(String resourceGroupName, String name,
-        String view, String slot, Context context) {
-        return listNetworkFeaturesSlotWithResponseAsync(resourceGroupName, name, view, slot, context).block();
+        String slot, String view, Context context) {
+        return listNetworkFeaturesSlotWithResponseAsync(resourceGroupName, name, slot, view, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public NetworkFeaturesInner listNetworkFeaturesSlot(String resourceGroupName, String name, String view,
-        String slot) {
-        return listNetworkFeaturesSlotWithResponse(resourceGroupName, name, view, slot, Context.NONE).getValue();
+    public NetworkFeaturesInner listNetworkFeaturesSlot(String resourceGroupName, String name, String slot,
+        String view) {
+        return listNetworkFeaturesSlotWithResponse(resourceGroupName, name, slot, view, Context.NONE).getValue();
     }
 
     @Override
@@ -39718,18 +39945,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<PremierAddOnInner>> getPremierAddOnSlotWithResponseAsync(String resourceGroupName, String name,
-        String premierAddOnName, String slot) {
+        String slot, String premierAddOnName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getPremierAddOnSlot(this.client.getEndpoint(),
@@ -39744,9 +39974,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -39758,18 +39988,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PremierAddOnInner>> getPremierAddOnSlotWithResponseAsync(String resourceGroupName,
-        String name, String premierAddOnName, String slot, Context context) {
+        String name, String slot, String premierAddOnName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -39780,42 +40013,45 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<PremierAddOnInner> getPremierAddOnSlotAsync(String resourceGroupName, String name,
-        String premierAddOnName, String slot) {
-        return getPremierAddOnSlotWithResponseAsync(resourceGroupName, name, premierAddOnName, slot)
+    public Mono<PremierAddOnInner> getPremierAddOnSlotAsync(String resourceGroupName, String name, String slot,
+        String premierAddOnName) {
+        return getPremierAddOnSlotWithResponseAsync(resourceGroupName, name, slot, premierAddOnName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PremierAddOnInner> getPremierAddOnSlotWithResponse(String resourceGroupName, String name,
-        String premierAddOnName, String slot, Context context) {
-        return getPremierAddOnSlotWithResponseAsync(resourceGroupName, name, premierAddOnName, slot, context).block();
+        String slot, String premierAddOnName, Context context) {
+        return getPremierAddOnSlotWithResponseAsync(resourceGroupName, name, slot, premierAddOnName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public PremierAddOnInner getPremierAddOnSlot(String resourceGroupName, String name, String premierAddOnName,
-        String slot) {
-        return getPremierAddOnSlotWithResponse(resourceGroupName, name, premierAddOnName, slot, Context.NONE)
+    public PremierAddOnInner getPremierAddOnSlot(String resourceGroupName, String name, String slot,
+        String premierAddOnName) {
+        return getPremierAddOnSlotWithResponse(resourceGroupName, name, slot, premierAddOnName, Context.NONE)
             .getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<PremierAddOnInner>> addPremierAddOnSlotWithResponseAsync(String resourceGroupName, String name,
-        String premierAddOnName, String slot, PremierAddOnInner premierAddOn) {
+        String slot, String premierAddOnName, PremierAddOnInner premierAddOn) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(premierAddOn, "premierAddOn")) != null) {
@@ -39836,9 +40072,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param premierAddOn A JSON representation of the edited premier add-on.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -39848,18 +40084,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PremierAddOnInner>> addPremierAddOnSlotWithResponseAsync(String resourceGroupName,
-        String name, String premierAddOnName, String slot, PremierAddOnInner premierAddOn, Context context) {
+        String name, String slot, String premierAddOnName, PremierAddOnInner premierAddOn, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(premierAddOn, "premierAddOn")) != null) {
@@ -39875,43 +40114,46 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<PremierAddOnInner> addPremierAddOnSlotAsync(String resourceGroupName, String name,
-        String premierAddOnName, String slot, PremierAddOnInner premierAddOn) {
-        return addPremierAddOnSlotWithResponseAsync(resourceGroupName, name, premierAddOnName, slot, premierAddOn)
+    public Mono<PremierAddOnInner> addPremierAddOnSlotAsync(String resourceGroupName, String name, String slot,
+        String premierAddOnName, PremierAddOnInner premierAddOn) {
+        return addPremierAddOnSlotWithResponseAsync(resourceGroupName, name, slot, premierAddOnName, premierAddOn)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PremierAddOnInner> addPremierAddOnSlotWithResponse(String resourceGroupName, String name,
-        String premierAddOnName, String slot, PremierAddOnInner premierAddOn, Context context) {
-        return addPremierAddOnSlotWithResponseAsync(resourceGroupName, name, premierAddOnName, slot, premierAddOn,
+        String slot, String premierAddOnName, PremierAddOnInner premierAddOn, Context context) {
+        return addPremierAddOnSlotWithResponseAsync(resourceGroupName, name, slot, premierAddOnName, premierAddOn,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public PremierAddOnInner addPremierAddOnSlot(String resourceGroupName, String name, String premierAddOnName,
-        String slot, PremierAddOnInner premierAddOn) {
-        return addPremierAddOnSlotWithResponse(resourceGroupName, name, premierAddOnName, slot, premierAddOn,
+    public PremierAddOnInner addPremierAddOnSlot(String resourceGroupName, String name, String slot,
+        String premierAddOnName, PremierAddOnInner premierAddOn) {
+        return addPremierAddOnSlotWithResponse(resourceGroupName, name, slot, premierAddOnName, premierAddOn,
             Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<PremierAddOnInner>> updatePremierAddOnSlotWithResponseAsync(String resourceGroupName,
-        String name, String premierAddOnName, String slot, PremierAddOnPatchResource premierAddOn) {
+        String name, String slot, String premierAddOnName, PremierAddOnPatchResource premierAddOn) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(premierAddOn, "premierAddOn")) != null) {
@@ -39932,9 +40174,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param premierAddOn A JSON representation of the edited premier add-on.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -39944,18 +40186,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PremierAddOnInner>> updatePremierAddOnSlotWithResponseAsync(String resourceGroupName,
-        String name, String premierAddOnName, String slot, PremierAddOnPatchResource premierAddOn, Context context) {
+        String name, String slot, String premierAddOnName, PremierAddOnPatchResource premierAddOn, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(premierAddOn, "premierAddOn")) != null) {
@@ -39971,43 +40216,46 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<PremierAddOnInner> updatePremierAddOnSlotAsync(String resourceGroupName, String name,
-        String premierAddOnName, String slot, PremierAddOnPatchResource premierAddOn) {
-        return updatePremierAddOnSlotWithResponseAsync(resourceGroupName, name, premierAddOnName, slot, premierAddOn)
+    public Mono<PremierAddOnInner> updatePremierAddOnSlotAsync(String resourceGroupName, String name, String slot,
+        String premierAddOnName, PremierAddOnPatchResource premierAddOn) {
+        return updatePremierAddOnSlotWithResponseAsync(resourceGroupName, name, slot, premierAddOnName, premierAddOn)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PremierAddOnInner> updatePremierAddOnSlotWithResponse(String resourceGroupName, String name,
-        String premierAddOnName, String slot, PremierAddOnPatchResource premierAddOn, Context context) {
-        return updatePremierAddOnSlotWithResponseAsync(resourceGroupName, name, premierAddOnName, slot, premierAddOn,
+        String slot, String premierAddOnName, PremierAddOnPatchResource premierAddOn, Context context) {
+        return updatePremierAddOnSlotWithResponseAsync(resourceGroupName, name, slot, premierAddOnName, premierAddOn,
             context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public PremierAddOnInner updatePremierAddOnSlot(String resourceGroupName, String name, String premierAddOnName,
-        String slot, PremierAddOnPatchResource premierAddOn) {
-        return updatePremierAddOnSlotWithResponse(resourceGroupName, name, premierAddOnName, slot, premierAddOn,
+    public PremierAddOnInner updatePremierAddOnSlot(String resourceGroupName, String name, String slot,
+        String premierAddOnName, PremierAddOnPatchResource premierAddOn) {
+        return updatePremierAddOnSlotWithResponse(resourceGroupName, name, slot, premierAddOnName, premierAddOn,
             Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deletePremierAddOnSlotWithResponseAsync(String resourceGroupName, String name,
-        String premierAddOnName, String slot) {
+        String slot, String premierAddOnName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -40023,9 +40271,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -40034,18 +40282,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deletePremierAddOnSlotWithResponseAsync(String resourceGroupName, String name,
-        String premierAddOnName, String slot, Context context) {
+        String slot, String premierAddOnName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(premierAddOnName, "premierAddOnName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -40055,24 +40306,24 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deletePremierAddOnSlotAsync(String resourceGroupName, String name, String premierAddOnName,
-        String slot) {
-        return deletePremierAddOnSlotWithResponseAsync(resourceGroupName, name, premierAddOnName, slot)
+    public Mono<Void> deletePremierAddOnSlotAsync(String resourceGroupName, String name, String slot,
+        String premierAddOnName) {
+        return deletePremierAddOnSlotWithResponseAsync(resourceGroupName, name, slot, premierAddOnName)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deletePremierAddOnSlotWithResponse(String resourceGroupName, String name,
-        String premierAddOnName, String slot, Context context) {
-        return deletePremierAddOnSlotWithResponseAsync(resourceGroupName, name, premierAddOnName, slot, context)
+    public Response<Void> deletePremierAddOnSlotWithResponse(String resourceGroupName, String name, String slot,
+        String premierAddOnName, Context context) {
+        return deletePremierAddOnSlotWithResponseAsync(resourceGroupName, name, slot, premierAddOnName, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deletePremierAddOnSlot(String resourceGroupName, String name, String premierAddOnName, String slot) {
-        deletePremierAddOnSlotWithResponse(resourceGroupName, name, premierAddOnName, slot, Context.NONE);
+    public void deletePremierAddOnSlot(String resourceGroupName, String name, String slot, String premierAddOnName) {
+        deletePremierAddOnSlotWithResponse(resourceGroupName, name, slot, premierAddOnName, Context.NONE);
     }
 
     @Override
@@ -40879,19 +41130,22 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<PublicCertificateInner>> createOrUpdatePublicCertificateSlotWithResponseAsync(
-        String resourceGroupName, String name, String publicCertificateName, String slot,
+        String resourceGroupName, String name, String slot, String publicCertificateName,
         PublicCertificateInner publicCertificate) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(publicCertificateName, "publicCertificateName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(publicCertificateName, "publicCertificateName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(publicCertificate, "publicCertificate")) != null) {
@@ -40913,9 +41167,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param publicCertificateName Public certificate name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API the named binding for the production
      * slot.
+     * @param publicCertificateName Public certificate name.
      * @param publicCertificate Public certificate details. This is the JSON representation of a PublicCertificate
      * object.
      * @param context The context to associate with this operation.
@@ -40926,19 +41180,22 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PublicCertificateInner>> createOrUpdatePublicCertificateSlotWithResponseAsync(
-        String resourceGroupName, String name, String publicCertificateName, String slot,
+        String resourceGroupName, String name, String slot, String publicCertificateName,
         PublicCertificateInner publicCertificate, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(publicCertificateName, "publicCertificateName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(publicCertificateName, "publicCertificateName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(publicCertificate, "publicCertificate")) != null) {
@@ -40955,25 +41212,25 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<PublicCertificateInner> createOrUpdatePublicCertificateSlotAsync(String resourceGroupName, String name,
-        String publicCertificateName, String slot, PublicCertificateInner publicCertificate) {
-        return createOrUpdatePublicCertificateSlotWithResponseAsync(resourceGroupName, name, publicCertificateName,
-            slot, publicCertificate).flatMap(res -> Mono.justOrEmpty(res.getValue()));
+        String slot, String publicCertificateName, PublicCertificateInner publicCertificate) {
+        return createOrUpdatePublicCertificateSlotWithResponseAsync(resourceGroupName, name, slot,
+            publicCertificateName, publicCertificate).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PublicCertificateInner> createOrUpdatePublicCertificateSlotWithResponse(String resourceGroupName,
-        String name, String publicCertificateName, String slot, PublicCertificateInner publicCertificate,
+        String name, String slot, String publicCertificateName, PublicCertificateInner publicCertificate,
         Context context) {
-        return createOrUpdatePublicCertificateSlotWithResponseAsync(resourceGroupName, name, publicCertificateName,
-            slot, publicCertificate, context).block();
+        return createOrUpdatePublicCertificateSlotWithResponseAsync(resourceGroupName, name, slot,
+            publicCertificateName, publicCertificate, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PublicCertificateInner createOrUpdatePublicCertificateSlot(String resourceGroupName, String name,
-        String publicCertificateName, String slot, PublicCertificateInner publicCertificate) {
-        return createOrUpdatePublicCertificateSlotWithResponse(resourceGroupName, name, publicCertificateName, slot,
+        String slot, String publicCertificateName, PublicCertificateInner publicCertificate) {
+        return createOrUpdatePublicCertificateSlotWithResponse(resourceGroupName, name, slot, publicCertificateName,
             publicCertificate, Context.NONE).getValue();
     }
 
@@ -42359,18 +42616,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<SiteExtensionInfoInner>> getSiteExtensionSlotWithResponseAsync(String resourceGroupName,
-        String name, String siteExtensionId, String slot) {
+        String name, String slot, String siteExtensionId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(siteExtensionId, "siteExtensionId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(siteExtensionId, "siteExtensionId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getSiteExtensionSlot(this.client.getEndpoint(),
@@ -42385,8 +42645,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -42399,18 +42659,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SiteExtensionInfoInner>> getSiteExtensionSlotWithResponseAsync(String resourceGroupName,
-        String name, String siteExtensionId, String slot, Context context) {
+        String name, String slot, String siteExtensionId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(siteExtensionId, "siteExtensionId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(siteExtensionId, "siteExtensionId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -42420,42 +42683,45 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<SiteExtensionInfoInner> getSiteExtensionSlotAsync(String resourceGroupName, String name,
-        String siteExtensionId, String slot) {
-        return getSiteExtensionSlotWithResponseAsync(resourceGroupName, name, siteExtensionId, slot)
+    public Mono<SiteExtensionInfoInner> getSiteExtensionSlotAsync(String resourceGroupName, String name, String slot,
+        String siteExtensionId) {
+        return getSiteExtensionSlotWithResponseAsync(resourceGroupName, name, slot, siteExtensionId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SiteExtensionInfoInner> getSiteExtensionSlotWithResponse(String resourceGroupName, String name,
-        String siteExtensionId, String slot, Context context) {
-        return getSiteExtensionSlotWithResponseAsync(resourceGroupName, name, siteExtensionId, slot, context).block();
+        String slot, String siteExtensionId, Context context) {
+        return getSiteExtensionSlotWithResponseAsync(resourceGroupName, name, slot, siteExtensionId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SiteExtensionInfoInner getSiteExtensionSlot(String resourceGroupName, String name, String siteExtensionId,
-        String slot) {
-        return getSiteExtensionSlotWithResponse(resourceGroupName, name, siteExtensionId, slot, Context.NONE)
+    public SiteExtensionInfoInner getSiteExtensionSlot(String resourceGroupName, String name, String slot,
+        String siteExtensionId) {
+        return getSiteExtensionSlotWithResponse(resourceGroupName, name, slot, siteExtensionId, Context.NONE)
             .getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> installSiteExtensionSlotWithResponseAsync(String resourceGroupName,
-        String name, String siteExtensionId, String slot) {
+        String name, String slot, String siteExtensionId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(siteExtensionId, "siteExtensionId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(siteExtensionId, "siteExtensionId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.installSiteExtensionSlot(this.client.getEndpoint(),
@@ -42470,8 +42736,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -42481,18 +42747,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> installSiteExtensionSlotWithResponseAsync(String resourceGroupName,
-        String name, String siteExtensionId, String slot, Context context) {
+        String name, String slot, String siteExtensionId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(siteExtensionId, "siteExtensionId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(siteExtensionId, "siteExtensionId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -42503,9 +42772,9 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<SiteExtensionInfoInner>, SiteExtensionInfoInner>
-        beginInstallSiteExtensionSlotAsync(String resourceGroupName, String name, String siteExtensionId, String slot) {
+        beginInstallSiteExtensionSlotAsync(String resourceGroupName, String name, String slot, String siteExtensionId) {
         Mono<Response<Flux<ByteBuffer>>> mono
-            = installSiteExtensionSlotWithResponseAsync(resourceGroupName, name, siteExtensionId, slot);
+            = installSiteExtensionSlotWithResponseAsync(resourceGroupName, name, slot, siteExtensionId);
         return this.client.<SiteExtensionInfoInner, SiteExtensionInfoInner>getLroResult(mono,
             this.client.getHttpPipeline(), SiteExtensionInfoInner.class, SiteExtensionInfoInner.class,
             this.client.getContext());
@@ -42518,8 +42787,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -42529,10 +42798,10 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<SiteExtensionInfoInner>, SiteExtensionInfoInner> beginInstallSiteExtensionSlotAsync(
-        String resourceGroupName, String name, String siteExtensionId, String slot, Context context) {
+        String resourceGroupName, String name, String slot, String siteExtensionId, Context context) {
         context = this.client.mergeContext(context);
         Mono<Response<Flux<ByteBuffer>>> mono
-            = installSiteExtensionSlotWithResponseAsync(resourceGroupName, name, siteExtensionId, slot, context);
+            = installSiteExtensionSlotWithResponseAsync(resourceGroupName, name, slot, siteExtensionId, context);
         return this.client.<SiteExtensionInfoInner, SiteExtensionInfoInner>getLroResult(mono,
             this.client.getHttpPipeline(), SiteExtensionInfoInner.class, SiteExtensionInfoInner.class, context);
     }
@@ -42540,23 +42809,23 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SiteExtensionInfoInner>, SiteExtensionInfoInner>
-        beginInstallSiteExtensionSlot(String resourceGroupName, String name, String siteExtensionId, String slot) {
-        return this.beginInstallSiteExtensionSlotAsync(resourceGroupName, name, siteExtensionId, slot).getSyncPoller();
+        beginInstallSiteExtensionSlot(String resourceGroupName, String name, String slot, String siteExtensionId) {
+        return this.beginInstallSiteExtensionSlotAsync(resourceGroupName, name, slot, siteExtensionId).getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SiteExtensionInfoInner>, SiteExtensionInfoInner> beginInstallSiteExtensionSlot(
-        String resourceGroupName, String name, String siteExtensionId, String slot, Context context) {
-        return this.beginInstallSiteExtensionSlotAsync(resourceGroupName, name, siteExtensionId, slot, context)
+        String resourceGroupName, String name, String slot, String siteExtensionId, Context context) {
+        return this.beginInstallSiteExtensionSlotAsync(resourceGroupName, name, slot, siteExtensionId, context)
             .getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<SiteExtensionInfoInner> installSiteExtensionSlotAsync(String resourceGroupName, String name,
-        String siteExtensionId, String slot) {
-        return beginInstallSiteExtensionSlotAsync(resourceGroupName, name, siteExtensionId, slot).last()
+        String slot, String siteExtensionId) {
+        return beginInstallSiteExtensionSlotAsync(resourceGroupName, name, slot, siteExtensionId).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
@@ -42567,8 +42836,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -42578,40 +42847,43 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<SiteExtensionInfoInner> installSiteExtensionSlotAsync(String resourceGroupName, String name,
-        String siteExtensionId, String slot, Context context) {
-        return beginInstallSiteExtensionSlotAsync(resourceGroupName, name, siteExtensionId, slot, context).last()
+        String slot, String siteExtensionId, Context context) {
+        return beginInstallSiteExtensionSlotAsync(resourceGroupName, name, slot, siteExtensionId, context).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SiteExtensionInfoInner installSiteExtensionSlot(String resourceGroupName, String name,
-        String siteExtensionId, String slot) {
-        return installSiteExtensionSlotAsync(resourceGroupName, name, siteExtensionId, slot).block();
+    public SiteExtensionInfoInner installSiteExtensionSlot(String resourceGroupName, String name, String slot,
+        String siteExtensionId) {
+        return installSiteExtensionSlotAsync(resourceGroupName, name, slot, siteExtensionId).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SiteExtensionInfoInner installSiteExtensionSlot(String resourceGroupName, String name,
-        String siteExtensionId, String slot, Context context) {
-        return installSiteExtensionSlotAsync(resourceGroupName, name, siteExtensionId, slot, context).block();
+    public SiteExtensionInfoInner installSiteExtensionSlot(String resourceGroupName, String name, String slot,
+        String siteExtensionId, Context context) {
+        return installSiteExtensionSlotAsync(resourceGroupName, name, slot, siteExtensionId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteSiteExtensionSlotWithResponseAsync(String resourceGroupName, String name,
-        String siteExtensionId, String slot) {
+        String slot, String siteExtensionId) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(siteExtensionId, "siteExtensionId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(siteExtensionId, "siteExtensionId")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -42627,8 +42899,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -42638,18 +42910,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteSiteExtensionSlotWithResponseAsync(String resourceGroupName, String name,
-        String siteExtensionId, String slot, Context context) {
+        String slot, String siteExtensionId, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(siteExtensionId, "siteExtensionId")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(siteExtensionId, "siteExtensionId")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -42659,24 +42934,24 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteSiteExtensionSlotAsync(String resourceGroupName, String name, String siteExtensionId,
-        String slot) {
-        return deleteSiteExtensionSlotWithResponseAsync(resourceGroupName, name, siteExtensionId, slot)
+    public Mono<Void> deleteSiteExtensionSlotAsync(String resourceGroupName, String name, String slot,
+        String siteExtensionId) {
+        return deleteSiteExtensionSlotWithResponseAsync(resourceGroupName, name, slot, siteExtensionId)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteSiteExtensionSlotWithResponse(String resourceGroupName, String name,
-        String siteExtensionId, String slot, Context context) {
-        return deleteSiteExtensionSlotWithResponseAsync(resourceGroupName, name, siteExtensionId, slot, context)
+    public Response<Void> deleteSiteExtensionSlotWithResponse(String resourceGroupName, String name, String slot,
+        String siteExtensionId, Context context) {
+        return deleteSiteExtensionSlotWithResponseAsync(resourceGroupName, name, slot, siteExtensionId, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteSiteExtensionSlot(String resourceGroupName, String name, String siteExtensionId, String slot) {
-        deleteSiteExtensionSlotWithResponse(resourceGroupName, name, siteExtensionId, slot, Context.NONE);
+    public void deleteSiteExtensionSlot(String resourceGroupName, String name, String slot, String siteExtensionId) {
+        deleteSiteExtensionSlotWithResponse(resourceGroupName, name, slot, siteExtensionId, Context.NONE);
     }
 
     /**
@@ -43635,18 +43910,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<TriggeredWebJobInner>> getTriggeredWebJobSlotWithResponseAsync(String resourceGroupName,
-        String name, String webJobName, String slot) {
+        String name, String slot, String webJobName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -43662,8 +43940,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -43676,18 +43954,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TriggeredWebJobInner>> getTriggeredWebJobSlotWithResponseAsync(String resourceGroupName,
-        String name, String webJobName, String slot, Context context) {
+        String name, String slot, String webJobName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -43697,41 +43978,44 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<TriggeredWebJobInner> getTriggeredWebJobSlotAsync(String resourceGroupName, String name,
-        String webJobName, String slot) {
-        return getTriggeredWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot)
+    public Mono<TriggeredWebJobInner> getTriggeredWebJobSlotAsync(String resourceGroupName, String name, String slot,
+        String webJobName) {
+        return getTriggeredWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TriggeredWebJobInner> getTriggeredWebJobSlotWithResponse(String resourceGroupName, String name,
-        String webJobName, String slot, Context context) {
-        return getTriggeredWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot, context).block();
+        String slot, String webJobName, Context context) {
+        return getTriggeredWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public TriggeredWebJobInner getTriggeredWebJobSlot(String resourceGroupName, String name, String webJobName,
-        String slot) {
-        return getTriggeredWebJobSlotWithResponse(resourceGroupName, name, webJobName, slot, Context.NONE).getValue();
+    public TriggeredWebJobInner getTriggeredWebJobSlot(String resourceGroupName, String name, String slot,
+        String webJobName) {
+        return getTriggeredWebJobSlotWithResponse(resourceGroupName, name, slot, webJobName, Context.NONE).getValue();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> deleteTriggeredWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot) {
+        String slot, String webJobName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -43747,8 +44031,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -43757,18 +44041,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteTriggeredWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot, Context context) {
+        String slot, String webJobName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -43778,23 +44065,23 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> deleteTriggeredWebJobSlotAsync(String resourceGroupName, String name, String webJobName,
-        String slot) {
-        return deleteTriggeredWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot)
+    public Mono<Void> deleteTriggeredWebJobSlotAsync(String resourceGroupName, String name, String slot,
+        String webJobName) {
+        return deleteTriggeredWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> deleteTriggeredWebJobSlotWithResponse(String resourceGroupName, String name,
-        String webJobName, String slot, Context context) {
-        return deleteTriggeredWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot, context).block();
+    public Response<Void> deleteTriggeredWebJobSlotWithResponse(String resourceGroupName, String name, String slot,
+        String webJobName, Context context) {
+        return deleteTriggeredWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void deleteTriggeredWebJobSlot(String resourceGroupName, String name, String webJobName, String slot) {
-        deleteTriggeredWebJobSlotWithResponse(resourceGroupName, name, webJobName, slot, Context.NONE);
+    public void deleteTriggeredWebJobSlot(String resourceGroupName, String name, String slot, String webJobName) {
+        deleteTriggeredWebJobSlotWithResponse(resourceGroupName, name, slot, webJobName, Context.NONE);
     }
 
     /**
@@ -43919,18 +44206,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> runTriggeredWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot) {
+        String slot, String webJobName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -43946,8 +44236,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -43957,18 +44247,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> runTriggeredWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot, Context context) {
+        String slot, String webJobName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -43978,23 +44271,23 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> runTriggeredWebJobSlotAsync(String resourceGroupName, String name, String webJobName,
-        String slot) {
-        return runTriggeredWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot)
+    public Mono<Void> runTriggeredWebJobSlotAsync(String resourceGroupName, String name, String slot,
+        String webJobName) {
+        return runTriggeredWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName)
             .flatMap(ignored -> Mono.empty());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<Void> runTriggeredWebJobSlotWithResponse(String resourceGroupName, String name, String webJobName,
-        String slot, Context context) {
-        return runTriggeredWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot, context).block();
+    public Response<Void> runTriggeredWebJobSlotWithResponse(String resourceGroupName, String name, String slot,
+        String webJobName, Context context) {
+        return runTriggeredWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void runTriggeredWebJobSlot(String resourceGroupName, String name, String webJobName, String slot) {
-        runTriggeredWebJobSlotWithResponse(resourceGroupName, name, webJobName, slot, Context.NONE);
+    public void runTriggeredWebJobSlot(String resourceGroupName, String name, String slot, String webJobName) {
+        runTriggeredWebJobSlotWithResponse(resourceGroupName, name, slot, webJobName, Context.NONE);
     }
 
     @Override
@@ -44348,21 +44641,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<TriggeredJobHistoryInner>> getTriggeredWebJobHistorySlotWithResponseAsync(
-        String resourceGroupName, String name, String webJobName, String id, String slot) {
+        String resourceGroupName, String name, String slot, String webJobName, String id) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(id, "id")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getTriggeredWebJobHistorySlot(this.client.getEndpoint(),
@@ -44377,9 +44673,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
+     * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
      * @param webJobName Name of Web Job.
      * @param id History ID.
-     * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -44392,21 +44688,24 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TriggeredJobHistoryInner>> getTriggeredWebJobHistorySlotWithResponseAsync(
-        String resourceGroupName, String name, String webJobName, String id, String slot, Context context) {
+        String resourceGroupName, String name, String slot, String webJobName, String id, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(id, "id")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -44417,24 +44716,24 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TriggeredJobHistoryInner> getTriggeredWebJobHistorySlotAsync(String resourceGroupName, String name,
-        String webJobName, String id, String slot) {
-        return getTriggeredWebJobHistorySlotWithResponseAsync(resourceGroupName, name, webJobName, id, slot)
+        String slot, String webJobName, String id) {
+        return getTriggeredWebJobHistorySlotWithResponseAsync(resourceGroupName, name, slot, webJobName, id)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TriggeredJobHistoryInner> getTriggeredWebJobHistorySlotWithResponse(String resourceGroupName,
-        String name, String webJobName, String id, String slot, Context context) {
-        return getTriggeredWebJobHistorySlotWithResponseAsync(resourceGroupName, name, webJobName, id, slot, context)
+        String name, String slot, String webJobName, String id, Context context) {
+        return getTriggeredWebJobHistorySlotWithResponseAsync(resourceGroupName, name, slot, webJobName, id, context)
             .block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public TriggeredJobHistoryInner getTriggeredWebJobHistorySlot(String resourceGroupName, String name,
-        String webJobName, String id, String slot) {
-        return getTriggeredWebJobHistorySlotWithResponse(resourceGroupName, name, webJobName, id, slot, Context.NONE)
+    public TriggeredJobHistoryInner getTriggeredWebJobHistorySlot(String resourceGroupName, String name, String slot,
+        String webJobName, String id) {
+        return getTriggeredWebJobHistorySlotWithResponse(resourceGroupName, name, slot, webJobName, id, Context.NONE)
             .getValue();
     }
 
@@ -44445,8 +44744,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
      * @throws ManagementException thrown if the request is rejected by server on status code 404.
@@ -44456,18 +44755,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TriggeredJobHistoryInner>> listTriggeredWebJobHistorySlotSinglePageAsync(
-        String resourceGroupName, String name, String webJobName, String slot) {
+        String resourceGroupName, String name, String slot, String webJobName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -44484,8 +44786,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -44496,18 +44798,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TriggeredJobHistoryInner>> listTriggeredWebJobHistorySlotSinglePageAsync(
-        String resourceGroupName, String name, String webJobName, String slot, Context context) {
+        String resourceGroupName, String name, String slot, String webJobName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -44520,9 +44825,9 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<TriggeredJobHistoryInner> listTriggeredWebJobHistorySlotAsync(String resourceGroupName,
-        String name, String webJobName, String slot) {
+        String name, String slot, String webJobName) {
         return new PagedFlux<>(
-            () -> listTriggeredWebJobHistorySlotSinglePageAsync(resourceGroupName, name, webJobName, slot),
+            () -> listTriggeredWebJobHistorySlotSinglePageAsync(resourceGroupName, name, slot, webJobName),
             nextLink -> listTriggeredWebJobHistorySlotNextSinglePageAsync(nextLink));
     }
 
@@ -44533,8 +44838,8 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -44544,25 +44849,25 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     private PagedFlux<TriggeredJobHistoryInner> listTriggeredWebJobHistorySlotAsync(String resourceGroupName,
-        String name, String webJobName, String slot, Context context) {
+        String name, String slot, String webJobName, Context context) {
         return new PagedFlux<>(
-            () -> listTriggeredWebJobHistorySlotSinglePageAsync(resourceGroupName, name, webJobName, slot, context),
+            () -> listTriggeredWebJobHistorySlotSinglePageAsync(resourceGroupName, name, slot, webJobName, context),
             nextLink -> listTriggeredWebJobHistorySlotNextSinglePageAsync(nextLink, context));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TriggeredJobHistoryInner> listTriggeredWebJobHistorySlot(String resourceGroupName, String name,
-        String webJobName, String slot) {
-        return new PagedIterable<>(listTriggeredWebJobHistorySlotAsync(resourceGroupName, name, webJobName, slot));
+        String slot, String webJobName) {
+        return new PagedIterable<>(listTriggeredWebJobHistorySlotAsync(resourceGroupName, name, slot, webJobName));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TriggeredJobHistoryInner> listTriggeredWebJobHistorySlot(String resourceGroupName, String name,
-        String webJobName, String slot, Context context) {
+        String slot, String webJobName, Context context) {
         return new PagedIterable<>(
-            listTriggeredWebJobHistorySlotAsync(resourceGroupName, name, webJobName, slot, context));
+            listTriggeredWebJobHistorySlotAsync(resourceGroupName, name, slot, webJobName, context));
     }
 
     @Override
@@ -44782,18 +45087,21 @@ public final class WebAppsClientImpl
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<WebJobInner>> getWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot) {
+        String slot, String webJobName) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -44809,9 +45117,9 @@ public final class WebAppsClientImpl
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of the web job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param webJobName Name of the web job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DefaultErrorResponseErrorException thrown if the request is rejected by server.
@@ -44823,18 +45131,21 @@ public final class WebAppsClientImpl
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WebJobInner>> getWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot, Context context) {
+        String slot, String webJobName, Context context) {
         IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
         if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
             return Mono.error(validationError);
         }
         if ((validationError = validateNotNull(name, "name")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
+        if ((validationError = validateNotNull(slot, "slot")) != null) {
             return Mono.error(validationError);
         }
-        if ((validationError = validateNotNull(slot, "slot")) != null) {
+        if ((validationError = validateNotNull(webJobName, "webJobName")) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -44844,22 +45155,22 @@ public final class WebAppsClientImpl
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<WebJobInner> getWebJobSlotAsync(String resourceGroupName, String name, String webJobName, String slot) {
-        return getWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot)
+    public Mono<WebJobInner> getWebJobSlotAsync(String resourceGroupName, String name, String slot, String webJobName) {
+        return getWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<WebJobInner> getWebJobSlotWithResponse(String resourceGroupName, String name, String webJobName,
-        String slot, Context context) {
-        return getWebJobSlotWithResponseAsync(resourceGroupName, name, webJobName, slot, context).block();
+    public Response<WebJobInner> getWebJobSlotWithResponse(String resourceGroupName, String name, String slot,
+        String webJobName, Context context) {
+        return getWebJobSlotWithResponseAsync(resourceGroupName, name, slot, webJobName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public WebJobInner getWebJobSlot(String resourceGroupName, String name, String webJobName, String slot) {
-        return getWebJobSlotWithResponse(resourceGroupName, name, webJobName, slot, Context.NONE).getValue();
+    public WebJobInner getWebJobSlot(String resourceGroupName, String name, String slot, String webJobName) {
+        return getWebJobSlotWithResponse(resourceGroupName, name, slot, webJobName, Context.NONE).getValue();
     }
 
     /**
@@ -48142,6 +48453,9 @@ public final class WebAppsClientImpl
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
         return withContext(
             context -> service
                 .listInstanceProcessThreadsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
@@ -48168,6 +48482,9 @@ public final class WebAppsClientImpl
         Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -48378,6 +48695,9 @@ public final class WebAppsClientImpl
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
         return withContext(
             context -> service
                 .listInstanceProcessThreadsSlotNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
@@ -48404,6 +48724,9 @@ public final class WebAppsClientImpl
         listInstanceProcessThreadsSlotNextSinglePageAsync(String nextLink, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -48494,6 +48817,9 @@ public final class WebAppsClientImpl
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
         return withContext(
             context -> service
                 .listProcessThreadsSlotNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
@@ -48522,6 +48848,9 @@ public final class WebAppsClientImpl
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
         context = this.client.mergeContext(context);
         return service.listProcessThreadsSlotNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
@@ -48544,6 +48873,9 @@ public final class WebAppsClientImpl
     private Mono<PagedResponse<ProcessModuleInfoInner>> listInstanceProcessModulesNextSinglePageAsync(String nextLink) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -48572,6 +48904,9 @@ public final class WebAppsClientImpl
         Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -48656,6 +48991,9 @@ public final class WebAppsClientImpl
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
         return withContext(
             context -> service
                 .listInstanceProcessModulesSlotNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
@@ -48684,6 +49022,9 @@ public final class WebAppsClientImpl
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
         context = this.client.mergeContext(context);
         return service
             .listInstanceProcessModulesSlotNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
@@ -48707,6 +49048,9 @@ public final class WebAppsClientImpl
     private Mono<PagedResponse<ProcessModuleInfoInner>> listProcessModulesSlotNextSinglePageAsync(String nextLink) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
             return Mono.error(validationError);
         }
         return withContext(
@@ -48735,6 +49079,9 @@ public final class WebAppsClientImpl
         Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
@@ -49223,6 +49570,9 @@ public final class WebAppsClientImpl
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
             return Mono.error(validationError);
         }
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
+        }
         return withContext(
             context -> service
                 .listTriggeredWebJobHistorySlotNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
@@ -49249,6 +49599,9 @@ public final class WebAppsClientImpl
         listTriggeredWebJobHistorySlotNextSinglePageAsync(String nextLink, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateClientProperties2()) != null) {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);

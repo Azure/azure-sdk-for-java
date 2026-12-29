@@ -25,7 +25,7 @@ public final class SalesforceV2Source extends TabularSource {
     /*
      * Deprecating, please use 'query' property instead. Type: string (or Expression with resultType string).
      */
-    private Object soqlQuery;
+    private Object sOQLQuery;
 
     /*
      * You can only use Salesforce Object Query Language (SOQL) query with limitations. For SOQL limitations, see this
@@ -71,24 +71,24 @@ public final class SalesforceV2Source extends TabularSource {
     }
 
     /**
-     * Get the soqlQuery property: Deprecating, please use 'query' property instead. Type: string (or Expression with
+     * Get the sOQLQuery property: Deprecating, please use 'query' property instead. Type: string (or Expression with
      * resultType string).
      * 
-     * @return the soqlQuery value.
+     * @return the sOQLQuery value.
      */
-    public Object soqlQuery() {
-        return this.soqlQuery;
+    public Object sOQLQuery() {
+        return this.sOQLQuery;
     }
 
     /**
-     * Set the soqlQuery property: Deprecating, please use 'query' property instead. Type: string (or Expression with
+     * Set the sOQLQuery property: Deprecating, please use 'query' property instead. Type: string (or Expression with
      * resultType string).
      * 
-     * @param soqlQuery the soqlQuery value to set.
+     * @param sOQLQuery the sOQLQuery value to set.
      * @return the SalesforceV2Source object itself.
      */
-    public SalesforceV2Source withSoqlQuery(Object soqlQuery) {
-        this.soqlQuery = soqlQuery;
+    public SalesforceV2Source withSOQLQuery(Object sOQLQuery) {
+        this.sOQLQuery = sOQLQuery;
         return this;
     }
 
@@ -265,8 +265,8 @@ public final class SalesforceV2Source extends TabularSource {
             jsonWriter.writeUntypedField("additionalColumns", additionalColumns());
         }
         jsonWriter.writeStringField("type", this.type);
-        if (this.soqlQuery != null) {
-            jsonWriter.writeUntypedField("SOQLQuery", this.soqlQuery);
+        if (this.sOQLQuery != null) {
+            jsonWriter.writeUntypedField("SOQLQuery", this.sOQLQuery);
         }
         if (this.query != null) {
             jsonWriter.writeUntypedField("query", this.query);
@@ -319,7 +319,7 @@ public final class SalesforceV2Source extends TabularSource {
                 } else if ("type".equals(fieldName)) {
                     deserializedSalesforceV2Source.type = reader.getString();
                 } else if ("SOQLQuery".equals(fieldName)) {
-                    deserializedSalesforceV2Source.soqlQuery = reader.readUntyped();
+                    deserializedSalesforceV2Source.sOQLQuery = reader.readUntyped();
                 } else if ("query".equals(fieldName)) {
                     deserializedSalesforceV2Source.query = reader.readUntyped();
                 } else if ("includeDeletedObjects".equals(fieldName)) {

@@ -54,24 +54,24 @@ public final class GatewaysClientImpl implements GatewaysClient {
     /**
      * The service client containing this operation class.
      */
-    private final ProgrammableConnectivityMgmtClientImpl client;
+    private final ProgrammableConnectivityManagementClientImpl client;
 
     /**
      * Initializes an instance of GatewaysClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    GatewaysClientImpl(ProgrammableConnectivityMgmtClientImpl client) {
+    GatewaysClientImpl(ProgrammableConnectivityManagementClientImpl client) {
         this.service = RestProxy.create(GatewaysService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ProgrammableConnectivityMgmtClientGateways to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for ProgrammableConnectivityManagementClientGateways to be used by the
+     * proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ProgrammableConnectivityMgmtClientGateways")
+    @ServiceInterface(name = "ProgrammableConnectivityManagementClientGateways")
     public interface GatewaysService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.ProgrammableConnectivity/gateways/{gatewayName}")

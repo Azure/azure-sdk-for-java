@@ -47,7 +47,7 @@ public final class FactoryInner extends ProxyResource {
      * tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26), and If-Range (section
      * 14.27) header fields.
      */
-    private String etag;
+    private String eTag;
 
     /*
      * Managed service identity of the factory.
@@ -135,15 +135,15 @@ public final class FactoryInner extends ProxyResource {
     }
 
     /**
-     * Get the etag property: If eTag is provided in the response body, it may also be provided as a header per the
+     * Get the eTag property: If eTag is provided in the response body, it may also be provided as a header per the
      * normal etag convention. Entity tags are used for comparing two or more entities from the same requested resource.
      * HTTP/1.1 uses entity tags in the etag (section 14.19), If-Match (section 14.24), If-None-Match (section 14.26),
      * and If-Range (section 14.27) header fields.
      * 
-     * @return the etag value.
+     * @return the eTag value.
      */
-    public String etag() {
-        return this.etag;
+    public String eTag() {
+        return this.eTag;
     }
 
     /**
@@ -416,7 +416,7 @@ public final class FactoryInner extends ProxyResource {
                 } else if ("location".equals(fieldName)) {
                     deserializedFactoryInner.location = reader.getString();
                 } else if ("eTag".equals(fieldName)) {
-                    deserializedFactoryInner.etag = reader.getString();
+                    deserializedFactoryInner.eTag = reader.getString();
                 } else if ("identity".equals(fieldName)) {
                     deserializedFactoryInner.identity = FactoryIdentity.fromJson(reader);
                 } else if ("systemData".equals(fieldName)) {

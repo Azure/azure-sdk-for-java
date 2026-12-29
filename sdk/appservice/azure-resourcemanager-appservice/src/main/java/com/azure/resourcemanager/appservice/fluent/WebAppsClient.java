@@ -2694,9 +2694,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param keyType The type of host key.
      * @param keyName The name of the key.
-     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param key The key to create or update.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -2706,7 +2706,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<KeyInfoInner>> createOrUpdateHostSecretSlotWithResponseAsync(String resourceGroupName, String name,
-        String keyType, String keyName, String slot, KeyInfoInner key);
+        String slot, String keyType, String keyName, KeyInfoInner key);
 
     /**
      * Add or update a host level secret.
@@ -2715,9 +2715,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param keyType The type of host key.
      * @param keyName The name of the key.
-     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param key The key to create or update.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -2726,8 +2726,8 @@ public interface WebAppsClient
      * @return function key info on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<KeyInfoInner> createOrUpdateHostSecretSlotAsync(String resourceGroupName, String name, String keyType,
-        String keyName, String slot, KeyInfoInner key);
+    Mono<KeyInfoInner> createOrUpdateHostSecretSlotAsync(String resourceGroupName, String name, String slot,
+        String keyType, String keyName, KeyInfoInner key);
 
     /**
      * Add or update a host level secret.
@@ -2736,9 +2736,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param keyType The type of host key.
      * @param keyName The name of the key.
-     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param key The key to create or update.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -2748,8 +2748,8 @@ public interface WebAppsClient
      * @return function key info along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<KeyInfoInner> createOrUpdateHostSecretSlotWithResponse(String resourceGroupName, String name,
-        String keyType, String keyName, String slot, KeyInfoInner key, Context context);
+    Response<KeyInfoInner> createOrUpdateHostSecretSlotWithResponse(String resourceGroupName, String name, String slot,
+        String keyType, String keyName, KeyInfoInner key, Context context);
 
     /**
      * Add or update a host level secret.
@@ -2758,9 +2758,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param keyType The type of host key.
      * @param keyName The name of the key.
-     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param key The key to create or update.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -2769,8 +2769,8 @@ public interface WebAppsClient
      * @return function key info.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    KeyInfoInner createOrUpdateHostSecretSlot(String resourceGroupName, String name, String keyType, String keyName,
-        String slot, KeyInfoInner key);
+    KeyInfoInner createOrUpdateHostSecretSlot(String resourceGroupName, String name, String slot, String keyType,
+        String keyName, KeyInfoInner key);
 
     /**
      * Delete a host level secret.
@@ -2779,9 +2779,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param keyType The type of host key.
      * @param keyName The name of the key.
-     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -2791,8 +2791,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteHostSecretSlotWithResponseAsync(String resourceGroupName, String name, String keyType,
-        String keyName, String slot);
+    Mono<Response<Void>> deleteHostSecretSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String keyType, String keyName);
 
     /**
      * Delete a host level secret.
@@ -2801,9 +2801,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param keyType The type of host key.
      * @param keyName The name of the key.
-     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -2813,8 +2813,8 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteHostSecretSlotAsync(String resourceGroupName, String name, String keyType, String keyName,
-        String slot);
+    Mono<Void> deleteHostSecretSlotAsync(String resourceGroupName, String name, String slot, String keyType,
+        String keyName);
 
     /**
      * Delete a host level secret.
@@ -2823,9 +2823,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param keyType The type of host key.
      * @param keyName The name of the key.
-     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -2836,8 +2836,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteHostSecretSlotWithResponse(String resourceGroupName, String name, String keyType,
-        String keyName, String slot, Context context);
+    Response<Void> deleteHostSecretSlotWithResponse(String resourceGroupName, String name, String slot, String keyType,
+        String keyName, Context context);
 
     /**
      * Delete a host level secret.
@@ -2846,9 +2846,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @param keyType The type of host key.
      * @param keyName The name of the key.
-     * @param slot Name of the deployment slot. By default, this API returns the production slot.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -2857,7 +2857,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteHostSecretSlot(String resourceGroupName, String name, String keyType, String keyName, String slot);
+    void deleteHostSecretSlot(String resourceGroupName, String name, String slot, String keyType, String keyName);
 
     /**
      * Retrieves all Service Bus Hybrid Connections used by this Web App.
@@ -3223,8 +3223,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -3236,7 +3236,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<List<NetworkTraceInner>>> getNetworkTraceOperationSlotWithResponseAsync(String resourceGroupName,
-        String name, String operationId, String slot);
+        String name, String slot, String operationId);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3245,8 +3245,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -3257,8 +3257,8 @@ public interface WebAppsClient
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<List<NetworkTraceInner>> getNetworkTraceOperationSlotAsync(String resourceGroupName, String name,
-        String operationId, String slot);
+    Mono<List<NetworkTraceInner>> getNetworkTraceOperationSlotAsync(String resourceGroupName, String name, String slot,
+        String operationId);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3267,8 +3267,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -3281,7 +3281,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<List<NetworkTraceInner>> getNetworkTraceOperationSlotWithResponse(String resourceGroupName, String name,
-        String operationId, String slot, Context context);
+        String slot, String operationId, Context context);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3290,8 +3290,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -3301,8 +3301,8 @@ public interface WebAppsClient
      * Description for Gets a named operation for a network trace capturing (or deployment slot, if specified).
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    List<NetworkTraceInner> getNetworkTraceOperationSlot(String resourceGroupName, String name, String operationId,
-        String slot);
+    List<NetworkTraceInner> getNetworkTraceOperationSlot(String resourceGroupName, String name, String slot,
+        String operationId);
 
     /**
      * Start capturing network packets for the site (To be deprecated).
@@ -3633,8 +3633,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -3646,7 +3646,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<List<NetworkTraceInner>>> getNetworkTracesSlotWithResponseAsync(String resourceGroupName, String name,
-        String operationId, String slot);
+        String slot, String operationId);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3655,8 +3655,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -3667,8 +3667,8 @@ public interface WebAppsClient
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<List<NetworkTraceInner>> getNetworkTracesSlotAsync(String resourceGroupName, String name, String operationId,
-        String slot);
+    Mono<List<NetworkTraceInner>> getNetworkTracesSlotAsync(String resourceGroupName, String name, String slot,
+        String operationId);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3677,8 +3677,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -3691,7 +3691,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<List<NetworkTraceInner>> getNetworkTracesSlotWithResponse(String resourceGroupName, String name,
-        String operationId, String slot, Context context);
+        String slot, String operationId, Context context);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3700,8 +3700,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -3711,8 +3711,8 @@ public interface WebAppsClient
      * Description for Gets a named operation for a network trace capturing (or deployment slot, if specified).
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    List<NetworkTraceInner> getNetworkTracesSlot(String resourceGroupName, String name, String operationId,
-        String slot);
+    List<NetworkTraceInner> getNetworkTracesSlot(String resourceGroupName, String name, String slot,
+        String operationId);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3721,8 +3721,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -3734,7 +3734,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<List<NetworkTraceInner>>> getNetworkTraceOperationSlotV2WithResponseAsync(String resourceGroupName,
-        String name, String operationId, String slot);
+        String name, String slot, String operationId);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3743,8 +3743,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -3756,7 +3756,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<List<NetworkTraceInner>> getNetworkTraceOperationSlotV2Async(String resourceGroupName, String name,
-        String operationId, String slot);
+        String slot, String operationId);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3765,8 +3765,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -3779,7 +3779,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<List<NetworkTraceInner>> getNetworkTraceOperationSlotV2WithResponse(String resourceGroupName, String name,
-        String operationId, String slot, Context context);
+        String slot, String operationId, Context context);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3788,8 +3788,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -3799,8 +3799,8 @@ public interface WebAppsClient
      * Description for Gets a named operation for a network trace capturing (or deployment slot, if specified).
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    List<NetworkTraceInner> getNetworkTraceOperationSlotV2(String resourceGroupName, String name, String operationId,
-        String slot);
+    List<NetworkTraceInner> getNetworkTraceOperationSlotV2(String resourceGroupName, String name, String slot,
+        String operationId);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3809,8 +3809,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -3822,7 +3822,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<List<NetworkTraceInner>>> getNetworkTracesSlotV2WithResponseAsync(String resourceGroupName,
-        String name, String operationId, String slot);
+        String name, String slot, String operationId);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3831,8 +3831,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -3843,8 +3843,8 @@ public interface WebAppsClient
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<List<NetworkTraceInner>> getNetworkTracesSlotV2Async(String resourceGroupName, String name, String operationId,
-        String slot);
+    Mono<List<NetworkTraceInner>> getNetworkTracesSlotV2Async(String resourceGroupName, String name, String slot,
+        String operationId);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3853,8 +3853,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -3867,7 +3867,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<List<NetworkTraceInner>> getNetworkTracesSlotV2WithResponse(String resourceGroupName, String name,
-        String operationId, String slot, Context context);
+        String slot, String operationId, Context context);
 
     /**
      * Gets a named operation for a network trace capturing (or deployment slot, if specified).
@@ -3876,8 +3876,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param operationId GUID of the operation.
      * @param slot Name of the deployment slot. By default, this API returns the production slot.
+     * @param operationId GUID of the operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -3887,8 +3887,8 @@ public interface WebAppsClient
      * Description for Gets a named operation for a network trace capturing (or deployment slot, if specified).
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    List<NetworkTraceInner> getNetworkTracesSlotV2(String resourceGroupName, String name, String operationId,
-        String slot);
+    List<NetworkTraceInner> getNetworkTracesSlotV2(String resourceGroupName, String name, String slot,
+        String operationId);
 
     /**
      * Generates a new publishing password for an app (or deployment slot, if specified).
@@ -6406,8 +6406,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -6419,7 +6419,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<RemotePrivateEndpointConnectionArmResourceInner>> getPrivateEndpointConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot);
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName);
 
     /**
      * Gets a private endpoint connection
@@ -6428,8 +6428,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -6440,7 +6440,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<RemotePrivateEndpointConnectionArmResourceInner> getPrivateEndpointConnectionSlotAsync(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot);
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName);
 
     /**
      * Gets a private endpoint connection
@@ -6449,8 +6449,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -6462,7 +6462,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<RemotePrivateEndpointConnectionArmResourceInner> getPrivateEndpointConnectionSlotWithResponse(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot, Context context);
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName, Context context);
 
     /**
      * Gets a private endpoint connection
@@ -6471,8 +6471,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -6483,7 +6483,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     RemotePrivateEndpointConnectionArmResourceInner getPrivateEndpointConnectionSlot(String resourceGroupName,
-        String name, String privateEndpointConnectionName, String slot);
+        String name, String slot, String privateEndpointConnectionName);
 
     /**
      * Approves or rejects a private endpoint connection
@@ -6492,8 +6492,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param privateEndpointWrapper The privateEndpointWrapper parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -6504,7 +6504,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<Flux<ByteBuffer>>> approveOrRejectPrivateEndpointConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot,
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName,
         RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper);
 
     /**
@@ -6514,8 +6514,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param privateEndpointWrapper The privateEndpointWrapper parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -6525,8 +6525,8 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     PollerFlux<PollResult<RemotePrivateEndpointConnectionArmResourceInner>, RemotePrivateEndpointConnectionArmResourceInner>
-        beginApproveOrRejectPrivateEndpointConnectionSlotAsync(String resourceGroupName, String name,
-            String privateEndpointConnectionName, String slot,
+        beginApproveOrRejectPrivateEndpointConnectionSlotAsync(String resourceGroupName, String name, String slot,
+            String privateEndpointConnectionName,
             RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper);
 
     /**
@@ -6536,8 +6536,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param privateEndpointWrapper The privateEndpointWrapper parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -6547,8 +6547,8 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<RemotePrivateEndpointConnectionArmResourceInner>, RemotePrivateEndpointConnectionArmResourceInner>
-        beginApproveOrRejectPrivateEndpointConnectionSlot(String resourceGroupName, String name,
-            String privateEndpointConnectionName, String slot,
+        beginApproveOrRejectPrivateEndpointConnectionSlot(String resourceGroupName, String name, String slot,
+            String privateEndpointConnectionName,
             RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper);
 
     /**
@@ -6558,8 +6558,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param privateEndpointWrapper The privateEndpointWrapper parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -6570,8 +6570,8 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<RemotePrivateEndpointConnectionArmResourceInner>, RemotePrivateEndpointConnectionArmResourceInner>
-        beginApproveOrRejectPrivateEndpointConnectionSlot(String resourceGroupName, String name,
-            String privateEndpointConnectionName, String slot,
+        beginApproveOrRejectPrivateEndpointConnectionSlot(String resourceGroupName, String name, String slot,
+            String privateEndpointConnectionName,
             RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper, Context context);
 
     /**
@@ -6581,8 +6581,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param privateEndpointWrapper The privateEndpointWrapper parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -6592,7 +6592,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<RemotePrivateEndpointConnectionArmResourceInner> approveOrRejectPrivateEndpointConnectionSlotAsync(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot,
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName,
         RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper);
 
     /**
@@ -6602,8 +6602,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param privateEndpointWrapper The privateEndpointWrapper parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -6613,7 +6613,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     RemotePrivateEndpointConnectionArmResourceInner approveOrRejectPrivateEndpointConnectionSlot(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot,
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName,
         RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper);
 
     /**
@@ -6623,8 +6623,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param privateEndpointWrapper The privateEndpointWrapper parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -6635,7 +6635,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     RemotePrivateEndpointConnectionArmResourceInner approveOrRejectPrivateEndpointConnectionSlot(
-        String resourceGroupName, String name, String privateEndpointConnectionName, String slot,
+        String resourceGroupName, String name, String slot, String privateEndpointConnectionName,
         RemotePrivateEndpointConnectionArmResourceInner privateEndpointWrapper, Context context);
 
     /**
@@ -6645,8 +6645,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -6655,7 +6655,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<Flux<ByteBuffer>>> deletePrivateEndpointConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String privateEndpointConnectionName, String slot);
+        String name, String slot, String privateEndpointConnectionName);
 
     /**
      * Deletes a private endpoint connection
@@ -6664,8 +6664,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -6674,7 +6674,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     PollerFlux<PollResult<Void>, Void> beginDeletePrivateEndpointConnectionSlotAsync(String resourceGroupName,
-        String name, String privateEndpointConnectionName, String slot);
+        String name, String slot, String privateEndpointConnectionName);
 
     /**
      * Deletes a private endpoint connection
@@ -6683,8 +6683,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -6693,7 +6693,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<Void>, Void> beginDeletePrivateEndpointConnectionSlot(String resourceGroupName, String name,
-        String privateEndpointConnectionName, String slot);
+        String slot, String privateEndpointConnectionName);
 
     /**
      * Deletes a private endpoint connection
@@ -6702,8 +6702,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -6713,7 +6713,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<Void>, Void> beginDeletePrivateEndpointConnectionSlot(String resourceGroupName, String name,
-        String privateEndpointConnectionName, String slot, Context context);
+        String slot, String privateEndpointConnectionName, Context context);
 
     /**
      * Deletes a private endpoint connection
@@ -6722,8 +6722,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -6731,8 +6731,8 @@ public interface WebAppsClient
      * @return anything on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deletePrivateEndpointConnectionSlotAsync(String resourceGroupName, String name,
-        String privateEndpointConnectionName, String slot);
+    Mono<Void> deletePrivateEndpointConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String privateEndpointConnectionName);
 
     /**
      * Deletes a private endpoint connection
@@ -6741,16 +6741,16 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deletePrivateEndpointConnectionSlot(String resourceGroupName, String name,
-        String privateEndpointConnectionName, String slot);
+    void deletePrivateEndpointConnectionSlot(String resourceGroupName, String name, String slot,
+        String privateEndpointConnectionName);
 
     /**
      * Deletes a private endpoint connection
@@ -6759,8 +6759,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the site.
-     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param slot Name of the site deployment slot.
+     * @param privateEndpointConnectionName Name of the private endpoint connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -6768,8 +6768,8 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deletePrivateEndpointConnectionSlot(String resourceGroupName, String name,
-        String privateEndpointConnectionName, String slot, Context context);
+    void deletePrivateEndpointConnectionSlot(String resourceGroupName, String name, String slot,
+        String privateEndpointConnectionName, Context context);
 
     /**
      * Gets the list of private endpoint connections associated with a site
@@ -7164,9 +7164,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -7175,7 +7175,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<HybridConnectionInner>> getHybridConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String namespaceName, String relayName, String slot);
+        String name, String slot, String namespaceName, String relayName);
 
     /**
      * Retrieves a specific Service Bus Hybrid Connection used by this Web App.
@@ -7184,9 +7184,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -7194,8 +7194,8 @@ public interface WebAppsClient
      * @return hybrid Connection contract on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<HybridConnectionInner> getHybridConnectionSlotAsync(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot);
+    Mono<HybridConnectionInner> getHybridConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName);
 
     /**
      * Retrieves a specific Service Bus Hybrid Connection used by this Web App.
@@ -7204,9 +7204,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7216,7 +7216,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<HybridConnectionInner> getHybridConnectionSlotWithResponse(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot, Context context);
+        String slot, String namespaceName, String relayName, Context context);
 
     /**
      * Retrieves a specific Service Bus Hybrid Connection used by this Web App.
@@ -7225,9 +7225,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -7235,8 +7235,8 @@ public interface WebAppsClient
      * @return hybrid Connection contract.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    HybridConnectionInner getHybridConnectionSlot(String resourceGroupName, String name, String namespaceName,
-        String relayName, String slot);
+    HybridConnectionInner getHybridConnectionSlot(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName);
 
     /**
      * Creates a new Hybrid Connection using a Service Bus relay.
@@ -7245,9 +7245,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param connectionEnvelope The details of the hybrid connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7257,7 +7257,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<HybridConnectionInner>> createOrUpdateHybridConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope);
+        String name, String slot, String namespaceName, String relayName, HybridConnectionInner connectionEnvelope);
 
     /**
      * Creates a new Hybrid Connection using a Service Bus relay.
@@ -7266,9 +7266,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param connectionEnvelope The details of the hybrid connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7278,7 +7278,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<HybridConnectionInner> createOrUpdateHybridConnectionSlotAsync(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope);
+        String slot, String namespaceName, String relayName, HybridConnectionInner connectionEnvelope);
 
     /**
      * Creates a new Hybrid Connection using a Service Bus relay.
@@ -7287,9 +7287,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param connectionEnvelope The details of the hybrid connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -7300,7 +7300,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<HybridConnectionInner> createOrUpdateHybridConnectionSlotWithResponse(String resourceGroupName,
-        String name, String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope,
+        String name, String slot, String namespaceName, String relayName, HybridConnectionInner connectionEnvelope,
         Context context);
 
     /**
@@ -7310,9 +7310,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param connectionEnvelope The details of the hybrid connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7321,8 +7321,8 @@ public interface WebAppsClient
      * @return hybrid Connection contract.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    HybridConnectionInner createOrUpdateHybridConnectionSlot(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope);
+    HybridConnectionInner createOrUpdateHybridConnectionSlot(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName, HybridConnectionInner connectionEnvelope);
 
     /**
      * Creates a new Hybrid Connection using a Service Bus relay.
@@ -7331,9 +7331,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param connectionEnvelope The details of the hybrid connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7343,7 +7343,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<HybridConnectionInner>> updateHybridConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope);
+        String name, String slot, String namespaceName, String relayName, HybridConnectionInner connectionEnvelope);
 
     /**
      * Creates a new Hybrid Connection using a Service Bus relay.
@@ -7352,9 +7352,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param connectionEnvelope The details of the hybrid connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7363,8 +7363,8 @@ public interface WebAppsClient
      * @return hybrid Connection contract on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<HybridConnectionInner> updateHybridConnectionSlotAsync(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope);
+    Mono<HybridConnectionInner> updateHybridConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName, HybridConnectionInner connectionEnvelope);
 
     /**
      * Creates a new Hybrid Connection using a Service Bus relay.
@@ -7373,9 +7373,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param connectionEnvelope The details of the hybrid connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -7386,7 +7386,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<HybridConnectionInner> updateHybridConnectionSlotWithResponse(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot, HybridConnectionInner connectionEnvelope, Context context);
+        String slot, String namespaceName, String relayName, HybridConnectionInner connectionEnvelope, Context context);
 
     /**
      * Creates a new Hybrid Connection using a Service Bus relay.
@@ -7395,9 +7395,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param connectionEnvelope The details of the hybrid connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7406,8 +7406,8 @@ public interface WebAppsClient
      * @return hybrid Connection contract.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    HybridConnectionInner updateHybridConnectionSlot(String resourceGroupName, String name, String namespaceName,
-        String relayName, String slot, HybridConnectionInner connectionEnvelope);
+    HybridConnectionInner updateHybridConnectionSlot(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName, HybridConnectionInner connectionEnvelope);
 
     /**
      * Removes a Hybrid Connection from this site.
@@ -7416,9 +7416,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -7428,8 +7428,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteHybridConnectionSlotWithResponseAsync(String resourceGroupName, String name,
-        String namespaceName, String relayName, String slot);
+    Mono<Response<Void>> deleteHybridConnectionSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName);
 
     /**
      * Removes a Hybrid Connection from this site.
@@ -7438,9 +7438,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -7450,8 +7450,8 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteHybridConnectionSlotAsync(String resourceGroupName, String name, String namespaceName,
-        String relayName, String slot);
+    Mono<Void> deleteHybridConnectionSlotAsync(String resourceGroupName, String name, String slot, String namespaceName,
+        String relayName);
 
     /**
      * Removes a Hybrid Connection from this site.
@@ -7460,9 +7460,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7473,8 +7473,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteHybridConnectionSlotWithResponse(String resourceGroupName, String name, String namespaceName,
-        String relayName, String slot, Context context);
+    Response<Void> deleteHybridConnectionSlotWithResponse(String resourceGroupName, String name, String slot,
+        String namespaceName, String relayName, Context context);
 
     /**
      * Removes a Hybrid Connection from this site.
@@ -7483,9 +7483,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name of the web app.
+     * @param slot The name of the slot for the web app.
      * @param namespaceName The namespace for this hybrid connection.
      * @param relayName The relay name for this hybrid connection.
-     * @param slot The name of the slot for the web app.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -7494,8 +7494,8 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteHybridConnectionSlot(String resourceGroupName, String name, String namespaceName, String relayName,
-        String slot);
+    void deleteHybridConnectionSlot(String resourceGroupName, String name, String slot, String namespaceName,
+        String relayName);
 
     /**
      * Gets a virtual network the app (or deployment slot) is connected to by name.
@@ -7504,9 +7504,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -7518,7 +7518,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<VnetInfoResourceInner>> getVnetConnectionSlotWithResponseAsync(String resourceGroupName, String name,
-        String vnetName, String slot);
+        String slot, String vnetName);
 
     /**
      * Gets a virtual network the app (or deployment slot) is connected to by name.
@@ -7527,9 +7527,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -7540,8 +7540,8 @@ public interface WebAppsClient
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<VnetInfoResourceInner> getVnetConnectionSlotAsync(String resourceGroupName, String name, String vnetName,
-        String slot);
+    Mono<VnetInfoResourceInner> getVnetConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String vnetName);
 
     /**
      * Gets a virtual network the app (or deployment slot) is connected to by name.
@@ -7550,9 +7550,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7565,7 +7565,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<VnetInfoResourceInner> getVnetConnectionSlotWithResponse(String resourceGroupName, String name,
-        String vnetName, String slot, Context context);
+        String slot, String vnetName, Context context);
 
     /**
      * Gets a virtual network the app (or deployment slot) is connected to by name.
@@ -7574,9 +7574,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -7586,7 +7586,7 @@ public interface WebAppsClient
      * Description for Gets a virtual network the app (or deployment slot) is connected to by name.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    VnetInfoResourceInner getVnetConnectionSlot(String resourceGroupName, String name, String vnetName, String slot);
+    VnetInfoResourceInner getVnetConnectionSlot(String resourceGroupName, String name, String slot, String vnetName);
 
     /**
      * Adds a Virtual Network connection to an app or slot (PUT) or updates the connection properties (PATCH).
@@ -7596,9 +7596,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param connectionEnvelope Properties of the Virtual Network connection. See example.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7609,7 +7609,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<VnetInfoResourceInner>> createOrUpdateVnetConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String slot, VnetInfoResourceInner connectionEnvelope);
+        String name, String slot, String vnetName, VnetInfoResourceInner connectionEnvelope);
 
     /**
      * Adds a Virtual Network connection to an app or slot (PUT) or updates the connection properties (PATCH).
@@ -7619,9 +7619,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param connectionEnvelope Properties of the Virtual Network connection. See example.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7631,7 +7631,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<VnetInfoResourceInner> createOrUpdateVnetConnectionSlotAsync(String resourceGroupName, String name,
-        String vnetName, String slot, VnetInfoResourceInner connectionEnvelope);
+        String slot, String vnetName, VnetInfoResourceInner connectionEnvelope);
 
     /**
      * Adds a Virtual Network connection to an app or slot (PUT) or updates the connection properties (PATCH).
@@ -7641,9 +7641,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param connectionEnvelope Properties of the Virtual Network connection. See example.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -7654,7 +7654,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<VnetInfoResourceInner> createOrUpdateVnetConnectionSlotWithResponse(String resourceGroupName, String name,
-        String vnetName, String slot, VnetInfoResourceInner connectionEnvelope, Context context);
+        String slot, String vnetName, VnetInfoResourceInner connectionEnvelope, Context context);
 
     /**
      * Adds a Virtual Network connection to an app or slot (PUT) or updates the connection properties (PATCH).
@@ -7664,9 +7664,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param connectionEnvelope Properties of the Virtual Network connection. See example.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7675,8 +7675,8 @@ public interface WebAppsClient
      * @return virtual Network information ARM resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    VnetInfoResourceInner createOrUpdateVnetConnectionSlot(String resourceGroupName, String name, String vnetName,
-        String slot, VnetInfoResourceInner connectionEnvelope);
+    VnetInfoResourceInner createOrUpdateVnetConnectionSlot(String resourceGroupName, String name, String slot,
+        String vnetName, VnetInfoResourceInner connectionEnvelope);
 
     /**
      * Adds a Virtual Network connection to an app or slot (PUT) or updates the connection properties (PATCH).
@@ -7686,9 +7686,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param connectionEnvelope Properties of the Virtual Network connection. See example.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7699,7 +7699,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<VnetInfoResourceInner>> updateVnetConnectionSlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String slot, VnetInfoResourceInner connectionEnvelope);
+        String name, String slot, String vnetName, VnetInfoResourceInner connectionEnvelope);
 
     /**
      * Adds a Virtual Network connection to an app or slot (PUT) or updates the connection properties (PATCH).
@@ -7709,9 +7709,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param connectionEnvelope Properties of the Virtual Network connection. See example.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7720,8 +7720,8 @@ public interface WebAppsClient
      * @return virtual Network information ARM resource on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<VnetInfoResourceInner> updateVnetConnectionSlotAsync(String resourceGroupName, String name, String vnetName,
-        String slot, VnetInfoResourceInner connectionEnvelope);
+    Mono<VnetInfoResourceInner> updateVnetConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String vnetName, VnetInfoResourceInner connectionEnvelope);
 
     /**
      * Adds a Virtual Network connection to an app or slot (PUT) or updates the connection properties (PATCH).
@@ -7731,9 +7731,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param connectionEnvelope Properties of the Virtual Network connection. See example.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -7744,7 +7744,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<VnetInfoResourceInner> updateVnetConnectionSlotWithResponse(String resourceGroupName, String name,
-        String vnetName, String slot, VnetInfoResourceInner connectionEnvelope, Context context);
+        String slot, String vnetName, VnetInfoResourceInner connectionEnvelope, Context context);
 
     /**
      * Adds a Virtual Network connection to an app or slot (PUT) or updates the connection properties (PATCH).
@@ -7754,9 +7754,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param connectionEnvelope Properties of the Virtual Network connection. See example.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7765,7 +7765,7 @@ public interface WebAppsClient
      * @return virtual Network information ARM resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    VnetInfoResourceInner updateVnetConnectionSlot(String resourceGroupName, String name, String vnetName, String slot,
+    VnetInfoResourceInner updateVnetConnectionSlot(String resourceGroupName, String name, String slot, String vnetName,
         VnetInfoResourceInner connectionEnvelope);
 
     /**
@@ -7775,9 +7775,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -7787,8 +7787,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteVnetConnectionSlotWithResponseAsync(String resourceGroupName, String name,
-        String vnetName, String slot);
+    Mono<Response<Void>> deleteVnetConnectionSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String vnetName);
 
     /**
      * Deletes a connection from an app (or deployment slot to a named virtual network.
@@ -7797,9 +7797,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -7809,7 +7809,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteVnetConnectionSlotAsync(String resourceGroupName, String name, String vnetName, String slot);
+    Mono<Void> deleteVnetConnectionSlotAsync(String resourceGroupName, String name, String slot, String vnetName);
 
     /**
      * Deletes a connection from an app (or deployment slot to a named virtual network.
@@ -7818,9 +7818,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -7831,8 +7831,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteVnetConnectionSlotWithResponse(String resourceGroupName, String name, String vnetName,
-        String slot, Context context);
+    Response<Void> deleteVnetConnectionSlotWithResponse(String resourceGroupName, String name, String slot,
+        String vnetName, Context context);
 
     /**
      * Deletes a connection from an app (or deployment slot to a named virtual network.
@@ -7841,9 +7841,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the virtual network.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named virtual network
      * for the production slot.
+     * @param vnetName Name of the virtual network.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -7852,7 +7852,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteVnetConnectionSlot(String resourceGroupName, String name, String vnetName, String slot);
+    void deleteVnetConnectionSlot(String resourceGroupName, String name, String slot, String vnetName);
 
     /**
      * Gets the virtual networks the app (or deployment slot) is connected to.
@@ -8348,10 +8348,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -8365,7 +8365,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<VnetGatewayInner>> getVnetConnectionGatewaySlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String gatewayName, String slot);
+        String name, String slot, String vnetName, String gatewayName);
 
     /**
      * Gets an app's Virtual Network gateway.
@@ -8374,10 +8374,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -8389,8 +8389,8 @@ public interface WebAppsClient
      * Description for Gets an app's Virtual Network gateway on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<VnetGatewayInner> getVnetConnectionGatewaySlotAsync(String resourceGroupName, String name, String vnetName,
-        String gatewayName, String slot);
+    Mono<VnetGatewayInner> getVnetConnectionGatewaySlotAsync(String resourceGroupName, String name, String slot,
+        String vnetName, String gatewayName);
 
     /**
      * Gets an app's Virtual Network gateway.
@@ -8399,10 +8399,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -8416,7 +8416,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<VnetGatewayInner> getVnetConnectionGatewaySlotWithResponse(String resourceGroupName, String name,
-        String vnetName, String gatewayName, String slot, Context context);
+        String slot, String vnetName, String gatewayName, Context context);
 
     /**
      * Gets an app's Virtual Network gateway.
@@ -8425,10 +8425,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -8440,8 +8440,8 @@ public interface WebAppsClient
      * Description for Gets an app's Virtual Network gateway.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    VnetGatewayInner getVnetConnectionGatewaySlot(String resourceGroupName, String name, String vnetName,
-        String gatewayName, String slot);
+    VnetGatewayInner getVnetConnectionGatewaySlot(String resourceGroupName, String name, String slot, String vnetName,
+        String gatewayName);
 
     /**
      * Adds a gateway to a connected Virtual Network (PUT) or updates it (PATCH).
@@ -8450,10 +8450,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param connectionEnvelope The properties to update this gateway with.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -8464,7 +8464,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<VnetGatewayInner>> createOrUpdateVnetConnectionGatewaySlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String gatewayName, String slot, VnetGatewayInner connectionEnvelope);
+        String name, String slot, String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope);
 
     /**
      * Adds a gateway to a connected Virtual Network (PUT) or updates it (PATCH).
@@ -8473,10 +8473,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param connectionEnvelope The properties to update this gateway with.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -8486,7 +8486,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<VnetGatewayInner> createOrUpdateVnetConnectionGatewaySlotAsync(String resourceGroupName, String name,
-        String vnetName, String gatewayName, String slot, VnetGatewayInner connectionEnvelope);
+        String slot, String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope);
 
     /**
      * Adds a gateway to a connected Virtual Network (PUT) or updates it (PATCH).
@@ -8495,10 +8495,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param connectionEnvelope The properties to update this gateway with.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -8509,7 +8509,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<VnetGatewayInner> createOrUpdateVnetConnectionGatewaySlotWithResponse(String resourceGroupName,
-        String name, String vnetName, String gatewayName, String slot, VnetGatewayInner connectionEnvelope,
+        String name, String slot, String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope,
         Context context);
 
     /**
@@ -8519,10 +8519,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param connectionEnvelope The properties to update this gateway with.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -8531,8 +8531,8 @@ public interface WebAppsClient
      * @return the Virtual Network gateway contract.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    VnetGatewayInner createOrUpdateVnetConnectionGatewaySlot(String resourceGroupName, String name, String vnetName,
-        String gatewayName, String slot, VnetGatewayInner connectionEnvelope);
+    VnetGatewayInner createOrUpdateVnetConnectionGatewaySlot(String resourceGroupName, String name, String slot,
+        String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope);
 
     /**
      * Adds a gateway to a connected Virtual Network (PUT) or updates it (PATCH).
@@ -8541,10 +8541,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param connectionEnvelope The properties to update this gateway with.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -8555,7 +8555,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<VnetGatewayInner>> updateVnetConnectionGatewaySlotWithResponseAsync(String resourceGroupName,
-        String name, String vnetName, String gatewayName, String slot, VnetGatewayInner connectionEnvelope);
+        String name, String slot, String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope);
 
     /**
      * Adds a gateway to a connected Virtual Network (PUT) or updates it (PATCH).
@@ -8564,10 +8564,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param connectionEnvelope The properties to update this gateway with.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -8576,8 +8576,8 @@ public interface WebAppsClient
      * @return the Virtual Network gateway contract on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<VnetGatewayInner> updateVnetConnectionGatewaySlotAsync(String resourceGroupName, String name, String vnetName,
-        String gatewayName, String slot, VnetGatewayInner connectionEnvelope);
+    Mono<VnetGatewayInner> updateVnetConnectionGatewaySlotAsync(String resourceGroupName, String name, String slot,
+        String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope);
 
     /**
      * Adds a gateway to a connected Virtual Network (PUT) or updates it (PATCH).
@@ -8586,10 +8586,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param connectionEnvelope The properties to update this gateway with.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -8600,7 +8600,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<VnetGatewayInner> updateVnetConnectionGatewaySlotWithResponse(String resourceGroupName, String name,
-        String vnetName, String gatewayName, String slot, VnetGatewayInner connectionEnvelope, Context context);
+        String slot, String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope, Context context);
 
     /**
      * Adds a gateway to a connected Virtual Network (PUT) or updates it (PATCH).
@@ -8609,10 +8609,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param vnetName Name of the Virtual Network.
-     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a gateway for the
      * production slot's Virtual Network.
+     * @param vnetName Name of the Virtual Network.
+     * @param gatewayName Name of the gateway. Currently, the only supported string is "primary".
      * @param connectionEnvelope The properties to update this gateway with.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -8621,8 +8621,8 @@ public interface WebAppsClient
      * @return the Virtual Network gateway contract.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    VnetGatewayInner updateVnetConnectionGatewaySlot(String resourceGroupName, String name, String vnetName,
-        String gatewayName, String slot, VnetGatewayInner connectionEnvelope);
+    VnetGatewayInner updateVnetConnectionGatewaySlot(String resourceGroupName, String name, String slot,
+        String vnetName, String gatewayName, VnetGatewayInner connectionEnvelope);
 
     /**
      * Gets an app's Virtual Network gateway.
@@ -9106,63 +9106,8 @@ public interface WebAppsClient
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String name,
+    Mono<Response<SiteInner>> updateWithResponseAsync(String resourceGroupName, String name,
         SitePatchResourceInner siteEnvelope);
-
-    /**
-     * Creates a new web, mobile, or API app in an existing resource group, or updates an existing app.
-     * 
-     * Description for Creates a new web, mobile, or API app in an existing resource group, or updates an existing app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param siteEnvelope A JSON representation of the app properties. See example.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
-     * rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of a web app, a mobile app backend, or an API app.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    PollerFlux<PollResult<SiteInner>, SiteInner> beginUpdateAsync(String resourceGroupName, String name,
-        SitePatchResourceInner siteEnvelope);
-
-    /**
-     * Creates a new web, mobile, or API app in an existing resource group, or updates an existing app.
-     * 
-     * Description for Creates a new web, mobile, or API app in an existing resource group, or updates an existing app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param siteEnvelope A JSON representation of the app properties. See example.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
-     * rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a web app, a mobile app backend, or an API app.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SiteInner>, SiteInner> beginUpdate(String resourceGroupName, String name,
-        SitePatchResourceInner siteEnvelope);
-
-    /**
-     * Creates a new web, mobile, or API app in an existing resource group, or updates an existing app.
-     * 
-     * Description for Creates a new web, mobile, or API app in an existing resource group, or updates an existing app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param siteEnvelope A JSON representation of the app properties. See example.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
-     * rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a web app, a mobile app backend, or an API app.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SiteInner>, SiteInner> beginUpdate(String resourceGroupName, String name,
-        SitePatchResourceInner siteEnvelope, Context context);
 
     /**
      * Creates a new web, mobile, or API app in an existing resource group, or updates an existing app.
@@ -9189,14 +9134,16 @@ public interface WebAppsClient
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
      * @param siteEnvelope A JSON representation of the app properties. See example.
+     * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a web app, a mobile app backend, or an API app.
+     * @return a web app, a mobile app backend, or an API app along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SiteInner update(String resourceGroupName, String name, SitePatchResourceInner siteEnvelope);
+    Response<SiteInner> updateWithResponse(String resourceGroupName, String name, SitePatchResourceInner siteEnvelope,
+        Context context);
 
     /**
      * Creates a new web, mobile, or API app in an existing resource group, or updates an existing app.
@@ -9206,7 +9153,6 @@ public interface WebAppsClient
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
      * @param siteEnvelope A JSON representation of the app properties. See example.
-     * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -9214,7 +9160,7 @@ public interface WebAppsClient
      * @return a web app, a mobile app backend, or an API app.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SiteInner update(String resourceGroupName, String name, SitePatchResourceInner siteEnvelope, Context context);
+    SiteInner update(String resourceGroupName, String name, SitePatchResourceInner siteEnvelope);
 
     /**
      * Deletes a web, mobile, or API app, or one of the deployment slots.
@@ -9568,63 +9514,8 @@ public interface WebAppsClient
      * @return string dictionary resource along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Flux<ByteBuffer>>> updateApplicationSettingsWithResponseAsync(String resourceGroupName, String name,
-        StringDictionaryInner appSettings);
-
-    /**
-     * Replaces the application settings of an app.
-     * 
-     * Description for Replaces the application settings of an app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param appSettings Application settings of the app.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
-     * rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of string dictionary resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    PollerFlux<PollResult<StringDictionaryInner>, StringDictionaryInner>
-        beginUpdateApplicationSettingsAsync(String resourceGroupName, String name, StringDictionaryInner appSettings);
-
-    /**
-     * Replaces the application settings of an app.
-     * 
-     * Description for Replaces the application settings of an app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param appSettings Application settings of the app.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
-     * rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of string dictionary resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<StringDictionaryInner>, StringDictionaryInner>
-        beginUpdateApplicationSettings(String resourceGroupName, String name, StringDictionaryInner appSettings);
-
-    /**
-     * Replaces the application settings of an app.
-     * 
-     * Description for Replaces the application settings of an app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param appSettings Application settings of the app.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
-     * rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of string dictionary resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<StringDictionaryInner>, StringDictionaryInner> beginUpdateApplicationSettings(
-        String resourceGroupName, String name, StringDictionaryInner appSettings, Context context);
+    Mono<Response<StringDictionaryInner>> updateApplicationSettingsWithResponseAsync(String resourceGroupName,
+        String name, StringDictionaryInner appSettings);
 
     /**
      * Replaces the application settings of an app.
@@ -9652,15 +9543,16 @@ public interface WebAppsClient
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
      * @param appSettings Application settings of the app.
+     * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return string dictionary resource.
+     * @return string dictionary resource along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    StringDictionaryInner updateApplicationSettings(String resourceGroupName, String name,
-        StringDictionaryInner appSettings);
+    Response<StringDictionaryInner> updateApplicationSettingsWithResponse(String resourceGroupName, String name,
+        StringDictionaryInner appSettings, Context context);
 
     /**
      * Replaces the application settings of an app.
@@ -9670,7 +9562,6 @@ public interface WebAppsClient
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
      * @param appSettings Application settings of the app.
-     * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -9679,7 +9570,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     StringDictionaryInner updateApplicationSettings(String resourceGroupName, String name,
-        StringDictionaryInner appSettings, Context context);
+        StringDictionaryInner appSettings);
 
     /**
      * Gets the application settings of an app.
@@ -12026,9 +11917,9 @@ public interface WebAppsClient
      * 
      * Description for Restores a web app.
      * 
-     * @param subscriptionName Azure subscription.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param subscriptionName Azure subscription.
      * @param migrationOptions Migration migrationOptions.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -12038,17 +11929,17 @@ public interface WebAppsClient
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Flux<ByteBuffer>>> migrateStorageWithResponseAsync(String subscriptionName, String resourceGroupName,
-        String name, StorageMigrationOptions migrationOptions);
+    Mono<Response<Flux<ByteBuffer>>> migrateStorageWithResponseAsync(String resourceGroupName, String name,
+        String subscriptionName, StorageMigrationOptions migrationOptions);
 
     /**
      * Restores a web app.
      * 
      * Description for Restores a web app.
      * 
-     * @param subscriptionName Azure subscription.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param subscriptionName Azure subscription.
      * @param migrationOptions Migration migrationOptions.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -12058,16 +11949,16 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     PollerFlux<PollResult<StorageMigrationResponseInner>, StorageMigrationResponseInner> beginMigrateStorageAsync(
-        String subscriptionName, String resourceGroupName, String name, StorageMigrationOptions migrationOptions);
+        String resourceGroupName, String name, String subscriptionName, StorageMigrationOptions migrationOptions);
 
     /**
      * Restores a web app.
      * 
      * Description for Restores a web app.
      * 
-     * @param subscriptionName Azure subscription.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param subscriptionName Azure subscription.
      * @param migrationOptions Migration migrationOptions.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -12077,16 +11968,16 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<StorageMigrationResponseInner>, StorageMigrationResponseInner> beginMigrateStorage(
-        String subscriptionName, String resourceGroupName, String name, StorageMigrationOptions migrationOptions);
+        String resourceGroupName, String name, String subscriptionName, StorageMigrationOptions migrationOptions);
 
     /**
      * Restores a web app.
      * 
      * Description for Restores a web app.
      * 
-     * @param subscriptionName Azure subscription.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param subscriptionName Azure subscription.
      * @param migrationOptions Migration migrationOptions.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -12097,7 +11988,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<StorageMigrationResponseInner>, StorageMigrationResponseInner> beginMigrateStorage(
-        String subscriptionName, String resourceGroupName, String name, StorageMigrationOptions migrationOptions,
+        String resourceGroupName, String name, String subscriptionName, StorageMigrationOptions migrationOptions,
         Context context);
 
     /**
@@ -12105,9 +11996,9 @@ public interface WebAppsClient
      * 
      * Description for Restores a web app.
      * 
-     * @param subscriptionName Azure subscription.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param subscriptionName Azure subscription.
      * @param migrationOptions Migration migrationOptions.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -12116,17 +12007,17 @@ public interface WebAppsClient
      * @return response for a migration of app content request on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<StorageMigrationResponseInner> migrateStorageAsync(String subscriptionName, String resourceGroupName,
-        String name, StorageMigrationOptions migrationOptions);
+    Mono<StorageMigrationResponseInner> migrateStorageAsync(String resourceGroupName, String name,
+        String subscriptionName, StorageMigrationOptions migrationOptions);
 
     /**
      * Restores a web app.
      * 
      * Description for Restores a web app.
      * 
-     * @param subscriptionName Azure subscription.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param subscriptionName Azure subscription.
      * @param migrationOptions Migration migrationOptions.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -12135,7 +12026,7 @@ public interface WebAppsClient
      * @return response for a migration of app content request.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    StorageMigrationResponseInner migrateStorage(String subscriptionName, String resourceGroupName, String name,
+    StorageMigrationResponseInner migrateStorage(String resourceGroupName, String name, String subscriptionName,
         StorageMigrationOptions migrationOptions);
 
     /**
@@ -12143,9 +12034,9 @@ public interface WebAppsClient
      * 
      * Description for Restores a web app.
      * 
-     * @param subscriptionName Azure subscription.
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
+     * @param subscriptionName Azure subscription.
      * @param migrationOptions Migration migrationOptions.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -12155,7 +12046,7 @@ public interface WebAppsClient
      * @return response for a migration of app content request.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    StorageMigrationResponseInner migrateStorage(String subscriptionName, String resourceGroupName, String name,
+    StorageMigrationResponseInner migrateStorage(String resourceGroupName, String name, String subscriptionName,
         StorageMigrationOptions migrationOptions, Context context);
 
     /**
@@ -15329,9 +15220,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -15343,7 +15234,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<BackupItemInner>> getBackupStatusSlotWithResponseAsync(String resourceGroupName, String name,
-        String backupId, String slot);
+        String slot, String backupId);
 
     /**
      * Gets a backup of an app by its ID.
@@ -15352,9 +15243,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -15364,7 +15255,7 @@ public interface WebAppsClient
      * Description for Gets a backup of an app by its ID on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<BackupItemInner> getBackupStatusSlotAsync(String resourceGroupName, String name, String backupId, String slot);
+    Mono<BackupItemInner> getBackupStatusSlotAsync(String resourceGroupName, String name, String slot, String backupId);
 
     /**
      * Gets a backup of an app by its ID.
@@ -15373,9 +15264,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -15386,8 +15277,8 @@ public interface WebAppsClient
      * Description for Gets a backup of an app by its ID along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<BackupItemInner> getBackupStatusSlotWithResponse(String resourceGroupName, String name, String backupId,
-        String slot, Context context);
+    Response<BackupItemInner> getBackupStatusSlotWithResponse(String resourceGroupName, String name, String slot,
+        String backupId, Context context);
 
     /**
      * Gets a backup of an app by its ID.
@@ -15396,9 +15287,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -15408,7 +15299,7 @@ public interface WebAppsClient
      * Description for Gets a backup of an app by its ID.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    BackupItemInner getBackupStatusSlot(String resourceGroupName, String name, String backupId, String slot);
+    BackupItemInner getBackupStatusSlot(String resourceGroupName, String name, String slot, String backupId);
 
     /**
      * Deletes a backup of an app by its ID.
@@ -15417,9 +15308,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -15429,8 +15320,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteBackupSlotWithResponseAsync(String resourceGroupName, String name, String backupId,
-        String slot);
+    Mono<Response<Void>> deleteBackupSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String backupId);
 
     /**
      * Deletes a backup of an app by its ID.
@@ -15439,9 +15330,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -15451,7 +15342,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteBackupSlotAsync(String resourceGroupName, String name, String backupId, String slot);
+    Mono<Void> deleteBackupSlotAsync(String resourceGroupName, String name, String slot, String backupId);
 
     /**
      * Deletes a backup of an app by its ID.
@@ -15460,9 +15351,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -15473,7 +15364,7 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteBackupSlotWithResponse(String resourceGroupName, String name, String backupId, String slot,
+    Response<Void> deleteBackupSlotWithResponse(String resourceGroupName, String name, String slot, String backupId,
         Context context);
 
     /**
@@ -15483,9 +15374,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -15494,7 +15385,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteBackupSlot(String resourceGroupName, String name, String backupId, String slot);
+    void deleteBackupSlot(String resourceGroupName, String name, String slot, String backupId);
 
     /**
      * Gets existing backups of an app.
@@ -15568,9 +15459,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on backup request.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -15581,7 +15472,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<BackupItemInner>> listBackupStatusSecretsSlotWithResponseAsync(String resourceGroupName, String name,
-        String backupId, String slot, BackupRequestInner request);
+        String slot, String backupId, BackupRequestInner request);
 
     /**
      * Gets status of a web app backup that may be in progress, including secrets associated with the backup, such as
@@ -15594,9 +15485,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on backup request.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -15606,8 +15497,8 @@ public interface WebAppsClient
      * the Azure Storage SAS URL on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<BackupItemInner> listBackupStatusSecretsSlotAsync(String resourceGroupName, String name, String backupId,
-        String slot, BackupRequestInner request);
+    Mono<BackupItemInner> listBackupStatusSecretsSlotAsync(String resourceGroupName, String name, String slot,
+        String backupId, BackupRequestInner request);
 
     /**
      * Gets status of a web app backup that may be in progress, including secrets associated with the backup, such as
@@ -15620,9 +15511,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on backup request.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -15634,7 +15525,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<BackupItemInner> listBackupStatusSecretsSlotWithResponse(String resourceGroupName, String name,
-        String backupId, String slot, BackupRequestInner request, Context context);
+        String slot, String backupId, BackupRequestInner request, Context context);
 
     /**
      * Gets status of a web app backup that may be in progress, including secrets associated with the backup, such as
@@ -15647,9 +15538,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on backup request.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -15659,7 +15550,7 @@ public interface WebAppsClient
      * the Azure Storage SAS URL.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    BackupItemInner listBackupStatusSecretsSlot(String resourceGroupName, String name, String backupId, String slot,
+    BackupItemInner listBackupStatusSecretsSlot(String resourceGroupName, String name, String slot, String backupId,
         BackupRequestInner request);
 
     /**
@@ -15669,9 +15560,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on restore request .
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -15680,8 +15571,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Flux<ByteBuffer>>> restoreSlotWithResponseAsync(String resourceGroupName, String name,
-        String backupId, String slot, RestoreRequestInner request);
+    Mono<Response<Flux<ByteBuffer>>> restoreSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String backupId, RestoreRequestInner request);
 
     /**
      * Restores a specific backup to another app (or deployment slot, if specified).
@@ -15690,9 +15581,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on restore request .
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -15701,8 +15592,8 @@ public interface WebAppsClient
      * @return the {@link PollerFlux} for polling of long-running operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    PollerFlux<PollResult<Void>, Void> beginRestoreSlotAsync(String resourceGroupName, String name, String backupId,
-        String slot, RestoreRequestInner request);
+    PollerFlux<PollResult<Void>, Void> beginRestoreSlotAsync(String resourceGroupName, String name, String slot,
+        String backupId, RestoreRequestInner request);
 
     /**
      * Restores a specific backup to another app (or deployment slot, if specified).
@@ -15711,9 +15602,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on restore request .
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -15722,8 +15613,8 @@ public interface WebAppsClient
      * @return the {@link SyncPoller} for polling of long-running operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<Void>, Void> beginRestoreSlot(String resourceGroupName, String name, String backupId,
-        String slot, RestoreRequestInner request);
+    SyncPoller<PollResult<Void>, Void> beginRestoreSlot(String resourceGroupName, String name, String slot,
+        String backupId, RestoreRequestInner request);
 
     /**
      * Restores a specific backup to another app (or deployment slot, if specified).
@@ -15732,9 +15623,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on restore request .
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -15744,8 +15635,8 @@ public interface WebAppsClient
      * @return the {@link SyncPoller} for polling of long-running operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<Void>, Void> beginRestoreSlot(String resourceGroupName, String name, String backupId,
-        String slot, RestoreRequestInner request, Context context);
+    SyncPoller<PollResult<Void>, Void> beginRestoreSlot(String resourceGroupName, String name, String slot,
+        String backupId, RestoreRequestInner request, Context context);
 
     /**
      * Restores a specific backup to another app (or deployment slot, if specified).
@@ -15754,9 +15645,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on restore request .
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -15765,7 +15656,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> restoreSlotAsync(String resourceGroupName, String name, String backupId, String slot,
+    Mono<Void> restoreSlotAsync(String resourceGroupName, String name, String slot, String backupId,
         RestoreRequestInner request);
 
     /**
@@ -15775,9 +15666,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on restore request .
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -15785,7 +15676,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void restoreSlot(String resourceGroupName, String name, String backupId, String slot, RestoreRequestInner request);
+    void restoreSlot(String resourceGroupName, String name, String slot, String backupId, RestoreRequestInner request);
 
     /**
      * Restores a specific backup to another app (or deployment slot, if specified).
@@ -15794,9 +15685,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param backupId ID of the backup.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a backup of the production
      * slot.
+     * @param backupId ID of the backup.
      * @param request Information on restore request .
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -15805,7 +15696,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void restoreSlot(String resourceGroupName, String name, String backupId, String slot, RestoreRequestInner request,
+    void restoreSlot(String resourceGroupName, String name, String slot, String backupId, RestoreRequestInner request,
         Context context);
 
     /**
@@ -17273,8 +17164,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param appSettingKey App Setting key name.
      * @param slot The slot parameter.
+     * @param appSettingKey App Setting key name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -17286,7 +17177,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<ApiKVReferenceInner>> getAppSettingKeyVaultReferenceSlotWithResponseAsync(String resourceGroupName,
-        String name, String appSettingKey, String slot);
+        String name, String slot, String appSettingKey);
 
     /**
      * Gets the config reference and status of an app
@@ -17295,8 +17186,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param appSettingKey App Setting key name.
      * @param slot The slot parameter.
+     * @param appSettingKey App Setting key name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -17307,7 +17198,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<ApiKVReferenceInner> getAppSettingKeyVaultReferenceSlotAsync(String resourceGroupName, String name,
-        String appSettingKey, String slot);
+        String slot, String appSettingKey);
 
     /**
      * Gets the config reference and status of an app
@@ -17316,8 +17207,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param appSettingKey App Setting key name.
      * @param slot The slot parameter.
+     * @param appSettingKey App Setting key name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -17329,7 +17220,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<ApiKVReferenceInner> getAppSettingKeyVaultReferenceSlotWithResponse(String resourceGroupName, String name,
-        String appSettingKey, String slot, Context context);
+        String slot, String appSettingKey, Context context);
 
     /**
      * Gets the config reference and status of an app
@@ -17338,8 +17229,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param appSettingKey App Setting key name.
      * @param slot The slot parameter.
+     * @param appSettingKey App Setting key name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -17349,8 +17240,8 @@ public interface WebAppsClient
      * Description for Gets the config reference and status of an app.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ApiKVReferenceInner getAppSettingKeyVaultReferenceSlot(String resourceGroupName, String name, String appSettingKey,
-        String slot);
+    ApiKVReferenceInner getAppSettingKeyVaultReferenceSlot(String resourceGroupName, String name, String slot,
+        String appSettingKey);
 
     /**
      * Gets the config reference app settings and status of an app
@@ -17423,8 +17314,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param connectionStringKey The connectionStringKey parameter.
      * @param slot The slot parameter.
+     * @param connectionStringKey The connectionStringKey parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -17436,7 +17327,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<ApiKVReferenceInner>> getSiteConnectionStringKeyVaultReferenceSlotWithResponseAsync(
-        String resourceGroupName, String name, String connectionStringKey, String slot);
+        String resourceGroupName, String name, String slot, String connectionStringKey);
 
     /**
      * Gets the config reference and status of an app
@@ -17445,8 +17336,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param connectionStringKey The connectionStringKey parameter.
      * @param slot The slot parameter.
+     * @param connectionStringKey The connectionStringKey parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -17457,7 +17348,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<ApiKVReferenceInner> getSiteConnectionStringKeyVaultReferenceSlotAsync(String resourceGroupName, String name,
-        String connectionStringKey, String slot);
+        String slot, String connectionStringKey);
 
     /**
      * Gets the config reference and status of an app
@@ -17466,8 +17357,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param connectionStringKey The connectionStringKey parameter.
      * @param slot The slot parameter.
+     * @param connectionStringKey The connectionStringKey parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -17479,7 +17370,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<ApiKVReferenceInner> getSiteConnectionStringKeyVaultReferenceSlotWithResponse(String resourceGroupName,
-        String name, String connectionStringKey, String slot, Context context);
+        String name, String slot, String connectionStringKey, Context context);
 
     /**
      * Gets the config reference and status of an app
@@ -17488,8 +17379,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param connectionStringKey The connectionStringKey parameter.
      * @param slot The slot parameter.
+     * @param connectionStringKey The connectionStringKey parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -17499,8 +17390,8 @@ public interface WebAppsClient
      * Description for Gets the config reference and status of an app.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ApiKVReferenceInner getSiteConnectionStringKeyVaultReferenceSlot(String resourceGroupName, String name,
-        String connectionStringKey, String slot);
+    ApiKVReferenceInner getSiteConnectionStringKeyVaultReferenceSlot(String resourceGroupName, String name, String slot,
+        String connectionStringKey);
 
     /**
      * Gets the config reference app settings and status of an app
@@ -18151,63 +18042,8 @@ public interface WebAppsClient
      * @return web app configuration ARM resource along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Flux<ByteBuffer>>> createOrUpdateConfigurationWithResponseAsync(String resourceGroupName, String name,
-        SiteConfigResourceInner siteConfig);
-
-    /**
-     * Updates the configuration of an app.
-     * 
-     * Description for Updates the configuration of an app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param siteConfig JSON representation of a SiteConfig object. See example.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
-     * rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of web app configuration ARM resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    PollerFlux<PollResult<SiteConfigResourceInner>, SiteConfigResourceInner> beginCreateOrUpdateConfigurationAsync(
-        String resourceGroupName, String name, SiteConfigResourceInner siteConfig);
-
-    /**
-     * Updates the configuration of an app.
-     * 
-     * Description for Updates the configuration of an app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param siteConfig JSON representation of a SiteConfig object. See example.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
-     * rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of web app configuration ARM resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SiteConfigResourceInner>, SiteConfigResourceInner>
-        beginCreateOrUpdateConfiguration(String resourceGroupName, String name, SiteConfigResourceInner siteConfig);
-
-    /**
-     * Updates the configuration of an app.
-     * 
-     * Description for Updates the configuration of an app.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param name Name of the app.
-     * @param siteConfig JSON representation of a SiteConfig object. See example.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
-     * rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of web app configuration ARM resource.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SiteConfigResourceInner>, SiteConfigResourceInner> beginCreateOrUpdateConfiguration(
-        String resourceGroupName, String name, SiteConfigResourceInner siteConfig, Context context);
+    Mono<Response<SiteConfigResourceInner>> createOrUpdateConfigurationWithResponseAsync(String resourceGroupName,
+        String name, SiteConfigResourceInner siteConfig);
 
     /**
      * Updates the configuration of an app.
@@ -18235,15 +18071,16 @@ public interface WebAppsClient
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
      * @param siteConfig JSON representation of a SiteConfig object. See example.
+     * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return web app configuration ARM resource.
+     * @return web app configuration ARM resource along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SiteConfigResourceInner createOrUpdateConfiguration(String resourceGroupName, String name,
-        SiteConfigResourceInner siteConfig);
+    Response<SiteConfigResourceInner> createOrUpdateConfigurationWithResponse(String resourceGroupName, String name,
+        SiteConfigResourceInner siteConfig, Context context);
 
     /**
      * Updates the configuration of an app.
@@ -18253,7 +18090,6 @@ public interface WebAppsClient
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
      * @param siteConfig JSON representation of a SiteConfig object. See example.
-     * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -18262,7 +18098,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     SiteConfigResourceInner createOrUpdateConfiguration(String resourceGroupName, String name,
-        SiteConfigResourceInner siteConfig, Context context);
+        SiteConfigResourceInner siteConfig);
 
     /**
      * Updates the configuration of an app.
@@ -18929,9 +18765,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param snapshotId The ID of the snapshot to read.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will return configuration for the
      * production slot.
+     * @param snapshotId The ID of the snapshot to read.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -18943,7 +18779,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<SiteConfigResourceInner>> getConfigurationSnapshotSlotWithResponseAsync(String resourceGroupName,
-        String name, String snapshotId, String slot);
+        String name, String slot, String snapshotId);
 
     /**
      * Gets a snapshot of the configuration of an app at a previous point in time.
@@ -18952,9 +18788,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param snapshotId The ID of the snapshot to read.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will return configuration for the
      * production slot.
+     * @param snapshotId The ID of the snapshot to read.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -18965,8 +18801,8 @@ public interface WebAppsClient
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<SiteConfigResourceInner> getConfigurationSnapshotSlotAsync(String resourceGroupName, String name,
-        String snapshotId, String slot);
+    Mono<SiteConfigResourceInner> getConfigurationSnapshotSlotAsync(String resourceGroupName, String name, String slot,
+        String snapshotId);
 
     /**
      * Gets a snapshot of the configuration of an app at a previous point in time.
@@ -18975,9 +18811,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param snapshotId The ID of the snapshot to read.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will return configuration for the
      * production slot.
+     * @param snapshotId The ID of the snapshot to read.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -18990,7 +18826,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<SiteConfigResourceInner> getConfigurationSnapshotSlotWithResponse(String resourceGroupName, String name,
-        String snapshotId, String slot, Context context);
+        String slot, String snapshotId, Context context);
 
     /**
      * Gets a snapshot of the configuration of an app at a previous point in time.
@@ -18999,9 +18835,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param snapshotId The ID of the snapshot to read.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will return configuration for the
      * production slot.
+     * @param snapshotId The ID of the snapshot to read.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19011,8 +18847,8 @@ public interface WebAppsClient
      * Description for Gets a snapshot of the configuration of an app at a previous point in time.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SiteConfigResourceInner getConfigurationSnapshotSlot(String resourceGroupName, String name, String snapshotId,
-        String slot);
+    SiteConfigResourceInner getConfigurationSnapshotSlot(String resourceGroupName, String name, String slot,
+        String snapshotId);
 
     /**
      * List the configurations of an app
@@ -19077,9 +18913,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param snapshotId The ID of the snapshot to read.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will return configuration for the
      * production slot.
+     * @param snapshotId The ID of the snapshot to read.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19088,7 +18924,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<Void>> recoverSiteConfigurationSnapshotSlotWithResponseAsync(String resourceGroupName, String name,
-        String snapshotId, String slot);
+        String slot, String snapshotId);
 
     /**
      * Reverts the configuration of an app to a previous snapshot.
@@ -19097,9 +18933,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param snapshotId The ID of the snapshot to read.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will return configuration for the
      * production slot.
+     * @param snapshotId The ID of the snapshot to read.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19107,8 +18943,8 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> recoverSiteConfigurationSnapshotSlotAsync(String resourceGroupName, String name, String snapshotId,
-        String slot);
+    Mono<Void> recoverSiteConfigurationSnapshotSlotAsync(String resourceGroupName, String name, String slot,
+        String snapshotId);
 
     /**
      * Reverts the configuration of an app to a previous snapshot.
@@ -19117,9 +18953,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param snapshotId The ID of the snapshot to read.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will return configuration for the
      * production slot.
+     * @param snapshotId The ID of the snapshot to read.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -19128,8 +18964,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> recoverSiteConfigurationSnapshotSlotWithResponse(String resourceGroupName, String name,
-        String snapshotId, String slot, Context context);
+    Response<Void> recoverSiteConfigurationSnapshotSlotWithResponse(String resourceGroupName, String name, String slot,
+        String snapshotId, Context context);
 
     /**
      * Reverts the configuration of an app to a previous snapshot.
@@ -19138,16 +18974,16 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param snapshotId The ID of the snapshot to read.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will return configuration for the
      * production slot.
+     * @param snapshotId The ID of the snapshot to read.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void recoverSiteConfigurationSnapshotSlot(String resourceGroupName, String name, String snapshotId, String slot);
+    void recoverSiteConfigurationSnapshotSlot(String resourceGroupName, String name, String slot, String snapshotId);
 
     /**
      * Gets a continuous web job by its ID for an app, or a deployment slot.
@@ -19522,9 +19358,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19538,7 +19374,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<ContinuousWebJobInner>> getContinuousWebJobSlotWithResponseAsync(String resourceGroupName,
-        String name, String webJobName, String slot);
+        String name, String slot, String webJobName);
 
     /**
      * Gets a continuous web job by its ID for an app, or a deployment slot.
@@ -19547,9 +19383,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19562,8 +19398,8 @@ public interface WebAppsClient
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<ContinuousWebJobInner> getContinuousWebJobSlotAsync(String resourceGroupName, String name, String webJobName,
-        String slot);
+    Mono<ContinuousWebJobInner> getContinuousWebJobSlotAsync(String resourceGroupName, String name, String slot,
+        String webJobName);
 
     /**
      * Gets a continuous web job by its ID for an app, or a deployment slot.
@@ -19572,9 +19408,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -19588,7 +19424,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<ContinuousWebJobInner> getContinuousWebJobSlotWithResponse(String resourceGroupName, String name,
-        String webJobName, String slot, Context context);
+        String slot, String webJobName, Context context);
 
     /**
      * Gets a continuous web job by its ID for an app, or a deployment slot.
@@ -19597,9 +19433,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19611,8 +19447,8 @@ public interface WebAppsClient
      * Description for Gets a continuous web job by its ID for an app, or a deployment slot.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ContinuousWebJobInner getContinuousWebJobSlot(String resourceGroupName, String name, String webJobName,
-        String slot);
+    ContinuousWebJobInner getContinuousWebJobSlot(String resourceGroupName, String name, String slot,
+        String webJobName);
 
     /**
      * Delete a continuous web job by its ID for an app, or a deployment slot.
@@ -19621,9 +19457,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19631,8 +19467,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteContinuousWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot);
+    Mono<Response<Void>> deleteContinuousWebJobSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String webJobName);
 
     /**
      * Delete a continuous web job by its ID for an app, or a deployment slot.
@@ -19641,9 +19477,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19651,7 +19487,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteContinuousWebJobSlotAsync(String resourceGroupName, String name, String webJobName, String slot);
+    Mono<Void> deleteContinuousWebJobSlotAsync(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * Delete a continuous web job by its ID for an app, or a deployment slot.
@@ -19660,9 +19496,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -19671,8 +19507,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteContinuousWebJobSlotWithResponse(String resourceGroupName, String name, String webJobName,
-        String slot, Context context);
+    Response<Void> deleteContinuousWebJobSlotWithResponse(String resourceGroupName, String name, String slot,
+        String webJobName, Context context);
 
     /**
      * Delete a continuous web job by its ID for an app, or a deployment slot.
@@ -19681,16 +19517,16 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteContinuousWebJobSlot(String resourceGroupName, String name, String webJobName, String slot);
+    void deleteContinuousWebJobSlot(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * List continuous web jobs for an app, or a deployment slot.
@@ -19757,9 +19593,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19769,8 +19605,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> startContinuousWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot);
+    Mono<Response<Void>> startContinuousWebJobSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String webJobName);
 
     /**
      * Start a continuous web job for an app, or a deployment slot.
@@ -19779,9 +19615,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19791,7 +19627,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> startContinuousWebJobSlotAsync(String resourceGroupName, String name, String webJobName, String slot);
+    Mono<Void> startContinuousWebJobSlotAsync(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * Start a continuous web job for an app, or a deployment slot.
@@ -19800,9 +19636,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -19813,8 +19649,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> startContinuousWebJobSlotWithResponse(String resourceGroupName, String name, String webJobName,
-        String slot, Context context);
+    Response<Void> startContinuousWebJobSlotWithResponse(String resourceGroupName, String name, String slot,
+        String webJobName, Context context);
 
     /**
      * Start a continuous web job for an app, or a deployment slot.
@@ -19823,9 +19659,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19834,7 +19670,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void startContinuousWebJobSlot(String resourceGroupName, String name, String webJobName, String slot);
+    void startContinuousWebJobSlot(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * Stop a continuous web job for an app, or a deployment slot.
@@ -19843,9 +19679,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19855,8 +19691,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> stopContinuousWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot);
+    Mono<Response<Void>> stopContinuousWebJobSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String webJobName);
 
     /**
      * Stop a continuous web job for an app, or a deployment slot.
@@ -19865,9 +19701,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19877,7 +19713,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> stopContinuousWebJobSlotAsync(String resourceGroupName, String name, String webJobName, String slot);
+    Mono<Void> stopContinuousWebJobSlotAsync(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * Stop a continuous web job for an app, or a deployment slot.
@@ -19886,9 +19722,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -19899,8 +19735,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> stopContinuousWebJobSlotWithResponse(String resourceGroupName, String name, String webJobName,
-        String slot, Context context);
+    Response<Void> stopContinuousWebJobSlotWithResponse(String resourceGroupName, String name, String slot,
+        String webJobName, Context context);
 
     /**
      * Stop a continuous web job for an app, or a deployment slot.
@@ -19909,9 +19745,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API deletes a deployment for the
      * production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -19920,7 +19756,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void stopContinuousWebJobSlot(String resourceGroupName, String name, String webJobName, String slot);
+    void stopContinuousWebJobSlot(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * Gets the deployment status for an app (or deployment slot, if specified).
@@ -20623,9 +20459,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -20636,8 +20472,8 @@ public interface WebAppsClient
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<DeploymentInner>> getDeploymentSlotWithResponseAsync(String resourceGroupName, String name, String id,
-        String slot);
+    Mono<Response<DeploymentInner>> getDeploymentSlotWithResponseAsync(String resourceGroupName, String name,
+        String slot, String id);
 
     /**
      * Get a deployment by its ID for an app, or a deployment slot.
@@ -20646,9 +20482,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -20659,7 +20495,7 @@ public interface WebAppsClient
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<DeploymentInner> getDeploymentSlotAsync(String resourceGroupName, String name, String id, String slot);
+    Mono<DeploymentInner> getDeploymentSlotAsync(String resourceGroupName, String name, String slot, String id);
 
     /**
      * Get a deployment by its ID for an app, or a deployment slot.
@@ -20668,9 +20504,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -20681,8 +20517,8 @@ public interface WebAppsClient
      * Description for Get a deployment by its ID for an app, or a deployment slot along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<DeploymentInner> getDeploymentSlotWithResponse(String resourceGroupName, String name, String id,
-        String slot, Context context);
+    Response<DeploymentInner> getDeploymentSlotWithResponse(String resourceGroupName, String name, String slot,
+        String id, Context context);
 
     /**
      * Get a deployment by its ID for an app, or a deployment slot.
@@ -20691,9 +20527,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -20703,7 +20539,7 @@ public interface WebAppsClient
      * Description for Get a deployment by its ID for an app, or a deployment slot.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    DeploymentInner getDeploymentSlot(String resourceGroupName, String name, String id, String slot);
+    DeploymentInner getDeploymentSlot(String resourceGroupName, String name, String slot, String id);
 
     /**
      * Create a deployment for an app, or a deployment slot.
@@ -20712,9 +20548,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @param deployment Deployment details.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -20725,7 +20561,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<DeploymentInner>> createDeploymentSlotWithResponseAsync(String resourceGroupName, String name,
-        String id, String slot, DeploymentInner deployment);
+        String slot, String id, DeploymentInner deployment);
 
     /**
      * Create a deployment for an app, or a deployment slot.
@@ -20734,9 +20570,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @param deployment Deployment details.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -20745,7 +20581,7 @@ public interface WebAppsClient
      * @return user credentials used for publishing activity on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<DeploymentInner> createDeploymentSlotAsync(String resourceGroupName, String name, String id, String slot,
+    Mono<DeploymentInner> createDeploymentSlotAsync(String resourceGroupName, String name, String slot, String id,
         DeploymentInner deployment);
 
     /**
@@ -20755,9 +20591,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @param deployment Deployment details.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -20767,8 +20603,8 @@ public interface WebAppsClient
      * @return user credentials used for publishing activity along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<DeploymentInner> createDeploymentSlotWithResponse(String resourceGroupName, String name, String id,
-        String slot, DeploymentInner deployment, Context context);
+    Response<DeploymentInner> createDeploymentSlotWithResponse(String resourceGroupName, String name, String slot,
+        String id, DeploymentInner deployment, Context context);
 
     /**
      * Create a deployment for an app, or a deployment slot.
@@ -20777,9 +20613,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @param deployment Deployment details.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -20788,7 +20624,7 @@ public interface WebAppsClient
      * @return user credentials used for publishing activity.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    DeploymentInner createDeploymentSlot(String resourceGroupName, String name, String id, String slot,
+    DeploymentInner createDeploymentSlot(String resourceGroupName, String name, String slot, String id,
         DeploymentInner deployment);
 
     /**
@@ -20798,9 +20634,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -20808,8 +20644,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteDeploymentSlotWithResponseAsync(String resourceGroupName, String name, String id,
-        String slot);
+    Mono<Response<Void>> deleteDeploymentSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String id);
 
     /**
      * Delete a deployment by its ID for an app, or a deployment slot.
@@ -20818,9 +20654,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -20828,7 +20664,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteDeploymentSlotAsync(String resourceGroupName, String name, String id, String slot);
+    Mono<Void> deleteDeploymentSlotAsync(String resourceGroupName, String name, String slot, String id);
 
     /**
      * Delete a deployment by its ID for an app, or a deployment slot.
@@ -20837,9 +20673,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -20848,7 +20684,7 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteDeploymentSlotWithResponse(String resourceGroupName, String name, String id, String slot,
+    Response<Void> deleteDeploymentSlotWithResponse(String resourceGroupName, String name, String slot, String id,
         Context context);
 
     /**
@@ -20858,16 +20694,16 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteDeploymentSlot(String resourceGroupName, String name, String id, String slot);
+    void deleteDeploymentSlot(String resourceGroupName, String name, String slot, String id);
 
     /**
      * List deployments for an app, or a deployment slot.
@@ -20932,9 +20768,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -20944,7 +20780,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<DeploymentInner>> listDeploymentLogSlotWithResponseAsync(String resourceGroupName, String name,
-        String id, String slot);
+        String slot, String id);
 
     /**
      * List deployment log for specific deployment for an app, or a deployment slot.
@@ -20953,9 +20789,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -20963,7 +20799,7 @@ public interface WebAppsClient
      * @return user credentials used for publishing activity on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<DeploymentInner> listDeploymentLogSlotAsync(String resourceGroupName, String name, String id, String slot);
+    Mono<DeploymentInner> listDeploymentLogSlotAsync(String resourceGroupName, String name, String slot, String id);
 
     /**
      * List deployment log for specific deployment for an app, or a deployment slot.
@@ -20972,9 +20808,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -20983,8 +20819,8 @@ public interface WebAppsClient
      * @return user credentials used for publishing activity along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<DeploymentInner> listDeploymentLogSlotWithResponse(String resourceGroupName, String name, String id,
-        String slot, Context context);
+    Response<DeploymentInner> listDeploymentLogSlotWithResponse(String resourceGroupName, String name, String slot,
+        String id, Context context);
 
     /**
      * List deployment log for specific deployment for an app, or a deployment slot.
@@ -20993,9 +20829,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param id Deployment ID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets a deployment for the production
      * slot.
+     * @param id Deployment ID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -21003,7 +20839,7 @@ public interface WebAppsClient
      * @return user credentials used for publishing activity.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    DeploymentInner listDeploymentLogSlot(String resourceGroupName, String name, String id, String slot);
+    DeploymentInner listDeploymentLogSlot(String resourceGroupName, String name, String slot, String id);
 
     /**
      * Get domain ownership identifier for web app.
@@ -21371,9 +21207,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -21385,7 +21221,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<IdentifierInner>> getDomainOwnershipIdentifierSlotWithResponseAsync(String resourceGroupName,
-        String name, String domainOwnershipIdentifierName, String slot);
+        String name, String slot, String domainOwnershipIdentifierName);
 
     /**
      * Get domain ownership identifier for web app.
@@ -21394,9 +21230,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -21406,8 +21242,8 @@ public interface WebAppsClient
      * Description for Get domain ownership identifier for web app on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<IdentifierInner> getDomainOwnershipIdentifierSlotAsync(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot);
+    Mono<IdentifierInner> getDomainOwnershipIdentifierSlotAsync(String resourceGroupName, String name, String slot,
+        String domainOwnershipIdentifierName);
 
     /**
      * Get domain ownership identifier for web app.
@@ -21416,9 +21252,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -21430,7 +21266,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<IdentifierInner> getDomainOwnershipIdentifierSlotWithResponse(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, Context context);
+        String slot, String domainOwnershipIdentifierName, Context context);
 
     /**
      * Get domain ownership identifier for web app.
@@ -21439,9 +21275,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -21451,8 +21287,8 @@ public interface WebAppsClient
      * Description for Get domain ownership identifier for web app.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    IdentifierInner getDomainOwnershipIdentifierSlot(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot);
+    IdentifierInner getDomainOwnershipIdentifierSlot(String resourceGroupName, String name, String slot,
+        String domainOwnershipIdentifierName);
 
     /**
      * Creates a domain ownership identifier for web app, or updates an existing ownership identifier.
@@ -21461,9 +21297,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param domainOwnershipIdentifier A JSON representation of the domain ownership properties.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -21474,7 +21310,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<IdentifierInner>> createOrUpdateDomainOwnershipIdentifierSlotWithResponseAsync(
-        String resourceGroupName, String name, String domainOwnershipIdentifierName, String slot,
+        String resourceGroupName, String name, String slot, String domainOwnershipIdentifierName,
         IdentifierInner domainOwnershipIdentifier);
 
     /**
@@ -21484,9 +21320,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param domainOwnershipIdentifier A JSON representation of the domain ownership properties.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -21496,7 +21332,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<IdentifierInner> createOrUpdateDomainOwnershipIdentifierSlotAsync(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier);
+        String slot, String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier);
 
     /**
      * Creates a domain ownership identifier for web app, or updates an existing ownership identifier.
@@ -21505,9 +21341,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param domainOwnershipIdentifier A JSON representation of the domain ownership properties.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -21518,7 +21354,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<IdentifierInner> createOrUpdateDomainOwnershipIdentifierSlotWithResponse(String resourceGroupName,
-        String name, String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier,
+        String name, String slot, String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier,
         Context context);
 
     /**
@@ -21528,9 +21364,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param domainOwnershipIdentifier A JSON representation of the domain ownership properties.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -21539,8 +21375,8 @@ public interface WebAppsClient
      * @return a domain specific resource identifier.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    IdentifierInner createOrUpdateDomainOwnershipIdentifierSlot(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier);
+    IdentifierInner createOrUpdateDomainOwnershipIdentifierSlot(String resourceGroupName, String name, String slot,
+        String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier);
 
     /**
      * Creates a domain ownership identifier for web app, or updates an existing ownership identifier.
@@ -21549,9 +21385,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param domainOwnershipIdentifier A JSON representation of the domain ownership properties.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -21562,7 +21398,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<IdentifierInner>> updateDomainOwnershipIdentifierSlotWithResponseAsync(String resourceGroupName,
-        String name, String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier);
+        String name, String slot, String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier);
 
     /**
      * Creates a domain ownership identifier for web app, or updates an existing ownership identifier.
@@ -21571,9 +21407,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param domainOwnershipIdentifier A JSON representation of the domain ownership properties.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -21582,8 +21418,8 @@ public interface WebAppsClient
      * @return a domain specific resource identifier on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<IdentifierInner> updateDomainOwnershipIdentifierSlotAsync(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier);
+    Mono<IdentifierInner> updateDomainOwnershipIdentifierSlotAsync(String resourceGroupName, String name, String slot,
+        String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier);
 
     /**
      * Creates a domain ownership identifier for web app, or updates an existing ownership identifier.
@@ -21592,9 +21428,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param domainOwnershipIdentifier A JSON representation of the domain ownership properties.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -21605,7 +21441,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<IdentifierInner> updateDomainOwnershipIdentifierSlotWithResponse(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier, Context context);
+        String slot, String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier, Context context);
 
     /**
      * Creates a domain ownership identifier for web app, or updates an existing ownership identifier.
@@ -21614,9 +21450,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param domainOwnershipIdentifier A JSON representation of the domain ownership properties.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -21625,8 +21461,8 @@ public interface WebAppsClient
      * @return a domain specific resource identifier.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    IdentifierInner updateDomainOwnershipIdentifierSlot(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, IdentifierInner domainOwnershipIdentifier);
+    IdentifierInner updateDomainOwnershipIdentifierSlot(String resourceGroupName, String name, String slot,
+        String domainOwnershipIdentifierName, IdentifierInner domainOwnershipIdentifier);
 
     /**
      * Deletes a domain ownership identifier for a web app.
@@ -21635,9 +21471,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -21646,7 +21482,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<Void>> deleteDomainOwnershipIdentifierSlotWithResponseAsync(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot);
+        String slot, String domainOwnershipIdentifierName);
 
     /**
      * Deletes a domain ownership identifier for a web app.
@@ -21655,9 +21491,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -21665,8 +21501,8 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteDomainOwnershipIdentifierSlotAsync(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot);
+    Mono<Void> deleteDomainOwnershipIdentifierSlotAsync(String resourceGroupName, String name, String slot,
+        String domainOwnershipIdentifierName);
 
     /**
      * Deletes a domain ownership identifier for a web app.
@@ -21675,9 +21511,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -21686,8 +21522,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteDomainOwnershipIdentifierSlotWithResponse(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot, Context context);
+    Response<Void> deleteDomainOwnershipIdentifierSlotWithResponse(String resourceGroupName, String name, String slot,
+        String domainOwnershipIdentifierName, Context context);
 
     /**
      * Deletes a domain ownership identifier for a web app.
@@ -21696,17 +21532,17 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will delete the binding for the
      * production slot.
+     * @param domainOwnershipIdentifierName Name of domain ownership identifier.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteDomainOwnershipIdentifierSlot(String resourceGroupName, String name,
-        String domainOwnershipIdentifierName, String slot);
+    void deleteDomainOwnershipIdentifierSlot(String resourceGroupName, String name, String slot,
+        String domainOwnershipIdentifierName);
 
     /**
      * Lists ownership identifiers for domain associated with web app.
@@ -23721,8 +23557,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -23736,7 +23572,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<FunctionEnvelopeInner>> getInstanceFunctionSlotWithResponseAsync(String resourceGroupName,
-        String name, String functionName, String slot);
+        String name, String slot, String functionName);
 
     /**
      * Get function information by its ID for web site, or a deployment slot.
@@ -23745,8 +23581,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -23759,8 +23595,8 @@ public interface WebAppsClient
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<FunctionEnvelopeInner> getInstanceFunctionSlotAsync(String resourceGroupName, String name, String functionName,
-        String slot);
+    Mono<FunctionEnvelopeInner> getInstanceFunctionSlotAsync(String resourceGroupName, String name, String slot,
+        String functionName);
 
     /**
      * Get function information by its ID for web site, or a deployment slot.
@@ -23769,8 +23605,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -23785,7 +23621,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<FunctionEnvelopeInner> getInstanceFunctionSlotWithResponse(String resourceGroupName, String name,
-        String functionName, String slot, Context context);
+        String slot, String functionName, Context context);
 
     /**
      * Get function information by its ID for web site, or a deployment slot.
@@ -23794,8 +23630,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -23807,8 +23643,8 @@ public interface WebAppsClient
      * Description for Get function information by its ID for web site, or a deployment slot.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    FunctionEnvelopeInner getInstanceFunctionSlot(String resourceGroupName, String name, String functionName,
-        String slot);
+    FunctionEnvelopeInner getInstanceFunctionSlot(String resourceGroupName, String name, String slot,
+        String functionName);
 
     /**
      * Create function for web site, or a deployment slot.
@@ -23817,8 +23653,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param functionEnvelope Function details.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -23828,7 +23664,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<Flux<ByteBuffer>>> createInstanceFunctionSlotWithResponseAsync(String resourceGroupName, String name,
-        String functionName, String slot, FunctionEnvelopeInner functionEnvelope);
+        String slot, String functionName, FunctionEnvelopeInner functionEnvelope);
 
     /**
      * Create function for web site, or a deployment slot.
@@ -23837,8 +23673,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param functionEnvelope Function details.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -23848,7 +23684,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     PollerFlux<PollResult<FunctionEnvelopeInner>, FunctionEnvelopeInner> beginCreateInstanceFunctionSlotAsync(
-        String resourceGroupName, String name, String functionName, String slot,
+        String resourceGroupName, String name, String slot, String functionName,
         FunctionEnvelopeInner functionEnvelope);
 
     /**
@@ -23858,8 +23694,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param functionEnvelope Function details.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -23869,7 +23705,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<FunctionEnvelopeInner>, FunctionEnvelopeInner> beginCreateInstanceFunctionSlot(
-        String resourceGroupName, String name, String functionName, String slot,
+        String resourceGroupName, String name, String slot, String functionName,
         FunctionEnvelopeInner functionEnvelope);
 
     /**
@@ -23879,8 +23715,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param functionEnvelope Function details.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -23891,7 +23727,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<FunctionEnvelopeInner>, FunctionEnvelopeInner> beginCreateInstanceFunctionSlot(
-        String resourceGroupName, String name, String functionName, String slot, FunctionEnvelopeInner functionEnvelope,
+        String resourceGroupName, String name, String slot, String functionName, FunctionEnvelopeInner functionEnvelope,
         Context context);
 
     /**
@@ -23901,8 +23737,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param functionEnvelope Function details.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -23911,8 +23747,8 @@ public interface WebAppsClient
      * @return function information on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<FunctionEnvelopeInner> createInstanceFunctionSlotAsync(String resourceGroupName, String name,
-        String functionName, String slot, FunctionEnvelopeInner functionEnvelope);
+    Mono<FunctionEnvelopeInner> createInstanceFunctionSlotAsync(String resourceGroupName, String name, String slot,
+        String functionName, FunctionEnvelopeInner functionEnvelope);
 
     /**
      * Create function for web site, or a deployment slot.
@@ -23921,8 +23757,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param functionEnvelope Function details.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -23931,8 +23767,8 @@ public interface WebAppsClient
      * @return function information.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    FunctionEnvelopeInner createInstanceFunctionSlot(String resourceGroupName, String name, String functionName,
-        String slot, FunctionEnvelopeInner functionEnvelope);
+    FunctionEnvelopeInner createInstanceFunctionSlot(String resourceGroupName, String name, String slot,
+        String functionName, FunctionEnvelopeInner functionEnvelope);
 
     /**
      * Create function for web site, or a deployment slot.
@@ -23941,8 +23777,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param functionEnvelope Function details.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -23952,8 +23788,8 @@ public interface WebAppsClient
      * @return function information.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    FunctionEnvelopeInner createInstanceFunctionSlot(String resourceGroupName, String name, String functionName,
-        String slot, FunctionEnvelopeInner functionEnvelope, Context context);
+    FunctionEnvelopeInner createInstanceFunctionSlot(String resourceGroupName, String name, String slot,
+        String functionName, FunctionEnvelopeInner functionEnvelope, Context context);
 
     /**
      * Delete a function for web site, or a deployment slot.
@@ -23962,8 +23798,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -23973,8 +23809,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteInstanceFunctionSlotWithResponseAsync(String resourceGroupName, String name,
-        String functionName, String slot);
+    Mono<Response<Void>> deleteInstanceFunctionSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String functionName);
 
     /**
      * Delete a function for web site, or a deployment slot.
@@ -23983,8 +23819,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -23994,7 +23830,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteInstanceFunctionSlotAsync(String resourceGroupName, String name, String functionName, String slot);
+    Mono<Void> deleteInstanceFunctionSlotAsync(String resourceGroupName, String name, String slot, String functionName);
 
     /**
      * Delete a function for web site, or a deployment slot.
@@ -24003,8 +23839,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -24015,8 +23851,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteInstanceFunctionSlotWithResponse(String resourceGroupName, String name, String functionName,
-        String slot, Context context);
+    Response<Void> deleteInstanceFunctionSlotWithResponse(String resourceGroupName, String name, String slot,
+        String functionName, Context context);
 
     /**
      * Delete a function for web site, or a deployment slot.
@@ -24025,8 +23861,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -24035,7 +23871,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteInstanceFunctionSlot(String resourceGroupName, String name, String functionName, String slot);
+    void deleteInstanceFunctionSlot(String resourceGroupName, String name, String slot, String functionName);
 
     /**
      * List the functions for a web site, or a deployment slot.
@@ -24103,9 +23939,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
+     * @param slot The slot parameter.
      * @param functionName The functionName parameter.
      * @param keyName The keyName parameter.
-     * @param slot The slot parameter.
      * @param key The key to create or update.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -24115,7 +23951,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<KeyInfoInner>> createOrUpdateFunctionSecretSlotWithResponseAsync(String resourceGroupName,
-        String name, String functionName, String keyName, String slot, KeyInfoInner key);
+        String name, String slot, String functionName, String keyName, KeyInfoInner key);
 
     /**
      * Add or update a function secret.
@@ -24124,9 +23960,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
+     * @param slot The slot parameter.
      * @param functionName The functionName parameter.
      * @param keyName The keyName parameter.
-     * @param slot The slot parameter.
      * @param key The key to create or update.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -24135,8 +23971,8 @@ public interface WebAppsClient
      * @return function key info on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<KeyInfoInner> createOrUpdateFunctionSecretSlotAsync(String resourceGroupName, String name, String functionName,
-        String keyName, String slot, KeyInfoInner key);
+    Mono<KeyInfoInner> createOrUpdateFunctionSecretSlotAsync(String resourceGroupName, String name, String slot,
+        String functionName, String keyName, KeyInfoInner key);
 
     /**
      * Add or update a function secret.
@@ -24145,9 +23981,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
+     * @param slot The slot parameter.
      * @param functionName The functionName parameter.
      * @param keyName The keyName parameter.
-     * @param slot The slot parameter.
      * @param key The key to create or update.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -24158,7 +23994,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<KeyInfoInner> createOrUpdateFunctionSecretSlotWithResponse(String resourceGroupName, String name,
-        String functionName, String keyName, String slot, KeyInfoInner key, Context context);
+        String slot, String functionName, String keyName, KeyInfoInner key, Context context);
 
     /**
      * Add or update a function secret.
@@ -24167,9 +24003,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
+     * @param slot The slot parameter.
      * @param functionName The functionName parameter.
      * @param keyName The keyName parameter.
-     * @param slot The slot parameter.
      * @param key The key to create or update.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -24178,8 +24014,8 @@ public interface WebAppsClient
      * @return function key info.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    KeyInfoInner createOrUpdateFunctionSecretSlot(String resourceGroupName, String name, String functionName,
-        String keyName, String slot, KeyInfoInner key);
+    KeyInfoInner createOrUpdateFunctionSecretSlot(String resourceGroupName, String name, String slot,
+        String functionName, String keyName, KeyInfoInner key);
 
     /**
      * Delete a function secret.
@@ -24188,9 +24024,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
+     * @param slot The slot parameter.
      * @param functionName The functionName parameter.
      * @param keyName The keyName parameter.
-     * @param slot The slot parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -24200,8 +24036,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteFunctionSecretSlotWithResponseAsync(String resourceGroupName, String name,
-        String functionName, String keyName, String slot);
+    Mono<Response<Void>> deleteFunctionSecretSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String functionName, String keyName);
 
     /**
      * Delete a function secret.
@@ -24210,9 +24046,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
+     * @param slot The slot parameter.
      * @param functionName The functionName parameter.
      * @param keyName The keyName parameter.
-     * @param slot The slot parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -24222,8 +24058,8 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteFunctionSecretSlotAsync(String resourceGroupName, String name, String functionName, String keyName,
-        String slot);
+    Mono<Void> deleteFunctionSecretSlotAsync(String resourceGroupName, String name, String slot, String functionName,
+        String keyName);
 
     /**
      * Delete a function secret.
@@ -24232,9 +24068,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
+     * @param slot The slot parameter.
      * @param functionName The functionName parameter.
      * @param keyName The keyName parameter.
-     * @param slot The slot parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -24245,8 +24081,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteFunctionSecretSlotWithResponse(String resourceGroupName, String name, String functionName,
-        String keyName, String slot, Context context);
+    Response<Void> deleteFunctionSecretSlotWithResponse(String resourceGroupName, String name, String slot,
+        String functionName, String keyName, Context context);
 
     /**
      * Delete a function secret.
@@ -24255,9 +24091,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
+     * @param slot The slot parameter.
      * @param functionName The functionName parameter.
      * @param keyName The keyName parameter.
-     * @param slot The slot parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -24266,8 +24102,8 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteFunctionSecretSlot(String resourceGroupName, String name, String functionName, String keyName,
-        String slot);
+    void deleteFunctionSecretSlot(String resourceGroupName, String name, String slot, String functionName,
+        String keyName);
 
     /**
      * Get function keys for a function in a web site, or a deployment slot.
@@ -24276,8 +24112,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
-     * @param functionName The functionName parameter.
      * @param slot The slot parameter.
+     * @param functionName The functionName parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -24289,7 +24125,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<StringDictionaryInner>> listFunctionKeysSlotWithResponseAsync(String resourceGroupName, String name,
-        String functionName, String slot);
+        String slot, String functionName);
 
     /**
      * Get function keys for a function in a web site, or a deployment slot.
@@ -24298,8 +24134,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
-     * @param functionName The functionName parameter.
      * @param slot The slot parameter.
+     * @param functionName The functionName parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -24310,8 +24146,8 @@ public interface WebAppsClient
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<StringDictionaryInner> listFunctionKeysSlotAsync(String resourceGroupName, String name, String functionName,
-        String slot);
+    Mono<StringDictionaryInner> listFunctionKeysSlotAsync(String resourceGroupName, String name, String slot,
+        String functionName);
 
     /**
      * Get function keys for a function in a web site, or a deployment slot.
@@ -24320,8 +24156,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
-     * @param functionName The functionName parameter.
      * @param slot The slot parameter.
+     * @param functionName The functionName parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -24332,8 +24168,8 @@ public interface WebAppsClient
      * Description for Get function keys for a function in a web site, or a deployment slot along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<StringDictionaryInner> listFunctionKeysSlotWithResponse(String resourceGroupName, String name,
-        String functionName, String slot, Context context);
+    Response<StringDictionaryInner> listFunctionKeysSlotWithResponse(String resourceGroupName, String name, String slot,
+        String functionName, Context context);
 
     /**
      * Get function keys for a function in a web site, or a deployment slot.
@@ -24342,8 +24178,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name The name parameter.
-     * @param functionName The functionName parameter.
      * @param slot The slot parameter.
+     * @param functionName The functionName parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -24353,7 +24189,7 @@ public interface WebAppsClient
      * Description for Get function keys for a function in a web site, or a deployment slot.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    StringDictionaryInner listFunctionKeysSlot(String resourceGroupName, String name, String functionName, String slot);
+    StringDictionaryInner listFunctionKeysSlot(String resourceGroupName, String name, String slot, String functionName);
 
     /**
      * Get function secrets for a function in a web site, or a deployment slot.
@@ -24362,8 +24198,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -24375,7 +24211,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<FunctionSecretsInner>> listFunctionSecretsSlotWithResponseAsync(String resourceGroupName, String name,
-        String functionName, String slot);
+        String slot, String functionName);
 
     /**
      * Get function secrets for a function in a web site, or a deployment slot.
@@ -24384,8 +24220,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -24396,8 +24232,8 @@ public interface WebAppsClient
      * of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<FunctionSecretsInner> listFunctionSecretsSlotAsync(String resourceGroupName, String name, String functionName,
-        String slot);
+    Mono<FunctionSecretsInner> listFunctionSecretsSlotAsync(String resourceGroupName, String name, String slot,
+        String functionName);
 
     /**
      * Get function secrets for a function in a web site, or a deployment slot.
@@ -24406,8 +24242,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -24420,7 +24256,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<FunctionSecretsInner> listFunctionSecretsSlotWithResponse(String resourceGroupName, String name,
-        String functionName, String slot, Context context);
+        String slot, String functionName, Context context);
 
     /**
      * Get function secrets for a function in a web site, or a deployment slot.
@@ -24429,8 +24265,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param functionName Function name.
      * @param slot Name of the deployment slot.
+     * @param functionName Function name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -24440,8 +24276,8 @@ public interface WebAppsClient
      * Description for Get function secrets for a function in a web site, or a deployment slot.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    FunctionSecretsInner listFunctionSecretsSlot(String resourceGroupName, String name, String functionName,
-        String slot);
+    FunctionSecretsInner listFunctionSecretsSlot(String resourceGroupName, String name, String slot,
+        String functionName);
 
     /**
      * Get the named hostname binding for an app (or deployment slot, if specified).
@@ -24827,9 +24663,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param hostName Hostname in the hostname binding.
      * @param slot Name of the deployment slot. If a slot is not specified, the API the named binding for the production
      * slot.
+     * @param hostName Hostname in the hostname binding.
      * @param hostNameBinding Binding details. This is the JSON representation of a HostNameBinding object.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -24839,7 +24675,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<HostnameBindingInner>> createOrUpdateHostnameBindingSlotWithResponseAsync(String resourceGroupName,
-        String name, String hostName, String slot, HostnameBindingInner hostNameBinding);
+        String name, String slot, String hostName, HostnameBindingInner hostNameBinding);
 
     /**
      * Creates a hostname binding for an app.
@@ -24848,9 +24684,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param hostName Hostname in the hostname binding.
      * @param slot Name of the deployment slot. If a slot is not specified, the API the named binding for the production
      * slot.
+     * @param hostName Hostname in the hostname binding.
      * @param hostNameBinding Binding details. This is the JSON representation of a HostNameBinding object.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -24860,7 +24696,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<HostnameBindingInner> createOrUpdateHostnameBindingSlotAsync(String resourceGroupName, String name,
-        String hostName, String slot, HostnameBindingInner hostNameBinding);
+        String slot, String hostName, HostnameBindingInner hostNameBinding);
 
     /**
      * Creates a hostname binding for an app.
@@ -24869,9 +24705,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param hostName Hostname in the hostname binding.
      * @param slot Name of the deployment slot. If a slot is not specified, the API the named binding for the production
      * slot.
+     * @param hostName Hostname in the hostname binding.
      * @param hostNameBinding Binding details. This is the JSON representation of a HostNameBinding object.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -24882,7 +24718,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<HostnameBindingInner> createOrUpdateHostnameBindingSlotWithResponse(String resourceGroupName, String name,
-        String hostName, String slot, HostnameBindingInner hostNameBinding, Context context);
+        String slot, String hostName, HostnameBindingInner hostNameBinding, Context context);
 
     /**
      * Creates a hostname binding for an app.
@@ -24891,9 +24727,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param hostName Hostname in the hostname binding.
      * @param slot Name of the deployment slot. If a slot is not specified, the API the named binding for the production
      * slot.
+     * @param hostName Hostname in the hostname binding.
      * @param hostNameBinding Binding details. This is the JSON representation of a HostNameBinding object.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -24902,8 +24738,8 @@ public interface WebAppsClient
      * @return a hostname binding object.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    HostnameBindingInner createOrUpdateHostnameBindingSlot(String resourceGroupName, String name, String hostName,
-        String slot, HostnameBindingInner hostNameBinding);
+    HostnameBindingInner createOrUpdateHostnameBindingSlot(String resourceGroupName, String name, String slot,
+        String hostName, HostnameBindingInner hostNameBinding);
 
     /**
      * Deletes a hostname binding for an app.
@@ -25372,9 +25208,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -25386,7 +25222,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<RelayServiceConnectionEntityInner>> getRelayServiceConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String entityName, String slot);
+        String resourceGroupName, String name, String slot, String entityName);
 
     /**
      * Gets a hybrid connection configuration by its name.
@@ -25395,9 +25231,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -25408,7 +25244,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<RelayServiceConnectionEntityInner> getRelayServiceConnectionSlotAsync(String resourceGroupName, String name,
-        String entityName, String slot);
+        String slot, String entityName);
 
     /**
      * Gets a hybrid connection configuration by its name.
@@ -25417,9 +25253,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -25431,7 +25267,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<RelayServiceConnectionEntityInner> getRelayServiceConnectionSlotWithResponse(String resourceGroupName,
-        String name, String entityName, String slot, Context context);
+        String name, String slot, String entityName, Context context);
 
     /**
      * Gets a hybrid connection configuration by its name.
@@ -25440,9 +25276,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -25452,8 +25288,8 @@ public interface WebAppsClient
      * Description for Gets a hybrid connection configuration by its name.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    RelayServiceConnectionEntityInner getRelayServiceConnectionSlot(String resourceGroupName, String name,
-        String entityName, String slot);
+    RelayServiceConnectionEntityInner getRelayServiceConnectionSlot(String resourceGroupName, String name, String slot,
+        String entityName);
 
     /**
      * Creates a new hybrid connection configuration (PUT), or updates an existing one (PATCH).
@@ -25462,9 +25298,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param connectionEnvelope Details of the hybrid connection configuration.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -25475,7 +25311,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<RelayServiceConnectionEntityInner>> createOrUpdateRelayServiceConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String entityName, String slot,
+        String resourceGroupName, String name, String slot, String entityName,
         RelayServiceConnectionEntityInner connectionEnvelope);
 
     /**
@@ -25485,9 +25321,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param connectionEnvelope Details of the hybrid connection configuration.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -25497,7 +25333,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<RelayServiceConnectionEntityInner> createOrUpdateRelayServiceConnectionSlotAsync(String resourceGroupName,
-        String name, String entityName, String slot, RelayServiceConnectionEntityInner connectionEnvelope);
+        String name, String slot, String entityName, RelayServiceConnectionEntityInner connectionEnvelope);
 
     /**
      * Creates a new hybrid connection configuration (PUT), or updates an existing one (PATCH).
@@ -25506,9 +25342,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param connectionEnvelope Details of the hybrid connection configuration.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -25519,7 +25355,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<RelayServiceConnectionEntityInner> createOrUpdateRelayServiceConnectionSlotWithResponse(
-        String resourceGroupName, String name, String entityName, String slot,
+        String resourceGroupName, String name, String slot, String entityName,
         RelayServiceConnectionEntityInner connectionEnvelope, Context context);
 
     /**
@@ -25529,9 +25365,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param connectionEnvelope Details of the hybrid connection configuration.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -25541,7 +25377,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     RelayServiceConnectionEntityInner createOrUpdateRelayServiceConnectionSlot(String resourceGroupName, String name,
-        String entityName, String slot, RelayServiceConnectionEntityInner connectionEnvelope);
+        String slot, String entityName, RelayServiceConnectionEntityInner connectionEnvelope);
 
     /**
      * Creates a new hybrid connection configuration (PUT), or updates an existing one (PATCH).
@@ -25550,9 +25386,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param connectionEnvelope Details of the hybrid connection configuration.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -25563,7 +25399,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<RelayServiceConnectionEntityInner>> updateRelayServiceConnectionSlotWithResponseAsync(
-        String resourceGroupName, String name, String entityName, String slot,
+        String resourceGroupName, String name, String slot, String entityName,
         RelayServiceConnectionEntityInner connectionEnvelope);
 
     /**
@@ -25573,9 +25409,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param connectionEnvelope Details of the hybrid connection configuration.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -25585,7 +25421,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<RelayServiceConnectionEntityInner> updateRelayServiceConnectionSlotAsync(String resourceGroupName, String name,
-        String entityName, String slot, RelayServiceConnectionEntityInner connectionEnvelope);
+        String slot, String entityName, RelayServiceConnectionEntityInner connectionEnvelope);
 
     /**
      * Creates a new hybrid connection configuration (PUT), or updates an existing one (PATCH).
@@ -25594,9 +25430,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param connectionEnvelope Details of the hybrid connection configuration.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -25607,7 +25443,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<RelayServiceConnectionEntityInner> updateRelayServiceConnectionSlotWithResponse(String resourceGroupName,
-        String name, String entityName, String slot, RelayServiceConnectionEntityInner connectionEnvelope,
+        String name, String slot, String entityName, RelayServiceConnectionEntityInner connectionEnvelope,
         Context context);
 
     /**
@@ -25617,9 +25453,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param connectionEnvelope Details of the hybrid connection configuration.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -25629,7 +25465,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     RelayServiceConnectionEntityInner updateRelayServiceConnectionSlot(String resourceGroupName, String name,
-        String entityName, String slot, RelayServiceConnectionEntityInner connectionEnvelope);
+        String slot, String entityName, RelayServiceConnectionEntityInner connectionEnvelope);
 
     /**
      * Deletes a relay service connection by its name.
@@ -25638,9 +25474,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -25651,7 +25487,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<Void>> deleteRelayServiceConnectionSlotWithResponseAsync(String resourceGroupName, String name,
-        String entityName, String slot);
+        String slot, String entityName);
 
     /**
      * Deletes a relay service connection by its name.
@@ -25660,9 +25496,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -25672,8 +25508,8 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteRelayServiceConnectionSlotAsync(String resourceGroupName, String name, String entityName,
-        String slot);
+    Mono<Void> deleteRelayServiceConnectionSlotAsync(String resourceGroupName, String name, String slot,
+        String entityName);
 
     /**
      * Deletes a relay service connection by its name.
@@ -25682,9 +25518,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -25695,8 +25531,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteRelayServiceConnectionSlotWithResponse(String resourceGroupName, String name,
-        String entityName, String slot, Context context);
+    Response<Void> deleteRelayServiceConnectionSlotWithResponse(String resourceGroupName, String name, String slot,
+        String entityName, Context context);
 
     /**
      * Deletes a relay service connection by its name.
@@ -25705,9 +25541,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param entityName Name of the hybrid connection.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get a hybrid connection for the
      * production slot.
+     * @param entityName Name of the hybrid connection.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -25716,7 +25552,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteRelayServiceConnectionSlot(String resourceGroupName, String name, String entityName, String slot);
+    void deleteRelayServiceConnectionSlot(String resourceGroupName, String name, String slot, String entityName);
 
     /**
      * Gets all scale-out instances of an app.
@@ -25861,8 +25697,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param instanceId The instanceId parameter.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets the production slot instances.
+     * @param instanceId The instanceId parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -25874,7 +25710,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<WebSiteInstanceStatusInner>> getInstanceInfoSlotWithResponseAsync(String resourceGroupName,
-        String name, String instanceId, String slot);
+        String name, String slot, String instanceId);
 
     /**
      * Gets all scale-out instances of an app.
@@ -25883,8 +25719,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param instanceId The instanceId parameter.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets the production slot instances.
+     * @param instanceId The instanceId parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -25894,8 +25730,8 @@ public interface WebAppsClient
      * Description for Gets all scale-out instances of an app on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<WebSiteInstanceStatusInner> getInstanceInfoSlotAsync(String resourceGroupName, String name, String instanceId,
-        String slot);
+    Mono<WebSiteInstanceStatusInner> getInstanceInfoSlotAsync(String resourceGroupName, String name, String slot,
+        String instanceId);
 
     /**
      * Gets all scale-out instances of an app.
@@ -25904,8 +25740,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param instanceId The instanceId parameter.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets the production slot instances.
+     * @param instanceId The instanceId parameter.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -25917,7 +25753,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<WebSiteInstanceStatusInner> getInstanceInfoSlotWithResponse(String resourceGroupName, String name,
-        String instanceId, String slot, Context context);
+        String slot, String instanceId, Context context);
 
     /**
      * Gets all scale-out instances of an app.
@@ -25926,8 +25762,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param instanceId The instanceId parameter.
      * @param slot Name of the deployment slot. If a slot is not specified, the API gets the production slot instances.
+     * @param instanceId The instanceId parameter.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -25937,8 +25773,8 @@ public interface WebAppsClient
      * Description for Gets all scale-out instances of an app.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    WebSiteInstanceStatusInner getInstanceInfoSlot(String resourceGroupName, String name, String instanceId,
-        String slot);
+    WebSiteInstanceStatusInner getInstanceInfoSlot(String resourceGroupName, String name, String slot,
+        String instanceId);
 
     /**
      * Gets all scale-out instances of an app.
@@ -26008,9 +25844,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26024,7 +25860,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<ProcessInfoInner>> getInstanceProcessWithResponseAsync(String resourceGroupName, String name,
-        String processId, String instanceId);
+        String instanceId, String processId);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -26033,9 +25869,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26048,8 +25884,8 @@ public interface WebAppsClient
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<ProcessInfoInner> getInstanceProcessAsync(String resourceGroupName, String name, String processId,
-        String instanceId);
+    Mono<ProcessInfoInner> getInstanceProcessAsync(String resourceGroupName, String name, String instanceId,
+        String processId);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -26058,9 +25894,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -26074,8 +25910,8 @@ public interface WebAppsClient
      * {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<ProcessInfoInner> getInstanceProcessWithResponse(String resourceGroupName, String name, String processId,
-        String instanceId, Context context);
+    Response<ProcessInfoInner> getInstanceProcessWithResponse(String resourceGroupName, String name, String instanceId,
+        String processId, Context context);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -26084,9 +25920,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26098,7 +25934,7 @@ public interface WebAppsClient
      * Description for Get process information by its ID for a specific scaled-out instance in a web site.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ProcessInfoInner getInstanceProcess(String resourceGroupName, String name, String processId, String instanceId);
+    ProcessInfoInner getInstanceProcess(String resourceGroupName, String name, String instanceId, String processId);
 
     /**
      * Terminate a process by its ID for a web site, or a deployment slot, or specific scaled-out instance in a web
@@ -26109,9 +25945,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26121,8 +25957,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteInstanceProcessWithResponseAsync(String resourceGroupName, String name, String processId,
-        String instanceId);
+    Mono<Response<Void>> deleteInstanceProcessWithResponseAsync(String resourceGroupName, String name,
+        String instanceId, String processId);
 
     /**
      * Terminate a process by its ID for a web site, or a deployment slot, or specific scaled-out instance in a web
@@ -26133,9 +25969,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26145,7 +25981,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteInstanceProcessAsync(String resourceGroupName, String name, String processId, String instanceId);
+    Mono<Void> deleteInstanceProcessAsync(String resourceGroupName, String name, String instanceId, String processId);
 
     /**
      * Terminate a process by its ID for a web site, or a deployment slot, or specific scaled-out instance in a web
@@ -26156,9 +25992,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -26169,8 +26005,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteInstanceProcessWithResponse(String resourceGroupName, String name, String processId,
-        String instanceId, Context context);
+    Response<Void> deleteInstanceProcessWithResponse(String resourceGroupName, String name, String instanceId,
+        String processId, Context context);
 
     /**
      * Terminate a process by its ID for a web site, or a deployment slot, or specific scaled-out instance in a web
@@ -26181,9 +26017,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26192,7 +26028,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteInstanceProcess(String resourceGroupName, String name, String processId, String instanceId);
+    void deleteInstanceProcess(String resourceGroupName, String name, String instanceId, String processId);
 
     /**
      * Get list of processes for a web site, or a deployment slot, or for a specific scaled-out instance in a web site.
@@ -26278,9 +26114,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26294,7 +26130,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<BinaryData>> getInstanceProcessDumpWithResponseAsync(String resourceGroupName, String name,
-        String processId, String instanceId);
+        String instanceId, String processId);
 
     /**
      * Get a memory dump of a process by its ID for a specific scaled-out instance in a web site.
@@ -26303,9 +26139,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26318,8 +26154,8 @@ public interface WebAppsClient
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<BinaryData> getInstanceProcessDumpAsync(String resourceGroupName, String name, String processId,
-        String instanceId);
+    Mono<BinaryData> getInstanceProcessDumpAsync(String resourceGroupName, String name, String instanceId,
+        String processId);
 
     /**
      * Get a memory dump of a process by its ID for a specific scaled-out instance in a web site.
@@ -26328,9 +26164,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -26344,8 +26180,8 @@ public interface WebAppsClient
      * with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<BinaryData> getInstanceProcessDumpWithResponse(String resourceGroupName, String name, String processId,
-        String instanceId, Context context);
+    Response<BinaryData> getInstanceProcessDumpWithResponse(String resourceGroupName, String name, String instanceId,
+        String processId, Context context);
 
     /**
      * Get a memory dump of a process by its ID for a specific scaled-out instance in a web site.
@@ -26354,9 +26190,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26368,7 +26204,7 @@ public interface WebAppsClient
      * Description for Get a memory dump of a process by its ID for a specific scaled-out instance in a web site.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    BinaryData getInstanceProcessDump(String resourceGroupName, String name, String processId, String instanceId);
+    BinaryData getInstanceProcessDump(String resourceGroupName, String name, String instanceId, String processId);
 
     /**
      * List the threads in a process by its ID for a specific scaled-out instance in a web site.
@@ -26377,9 +26213,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26390,7 +26226,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedFlux<ProcessThreadInfoInner> listInstanceProcessThreadsAsync(String resourceGroupName, String name,
-        String processId, String instanceId);
+        String instanceId, String processId);
 
     /**
      * List the threads in a process by its ID for a specific scaled-out instance in a web site.
@@ -26399,9 +26235,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26412,7 +26248,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedIterable<ProcessThreadInfoInner> listInstanceProcessThreads(String resourceGroupName, String name,
-        String processId, String instanceId);
+        String instanceId, String processId);
 
     /**
      * List the threads in a process by its ID for a specific scaled-out instance in a web site.
@@ -26421,9 +26257,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -26435,7 +26271,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedIterable<ProcessThreadInfoInner> listInstanceProcessThreads(String resourceGroupName, String name,
-        String processId, String instanceId, Context context);
+        String instanceId, String processId, Context context);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -26836,11 +26672,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26854,7 +26690,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<ProcessInfoInner>> getInstanceProcessSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot, String instanceId);
+        String slot, String instanceId, String processId);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -26863,11 +26699,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26880,8 +26716,8 @@ public interface WebAppsClient
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<ProcessInfoInner> getInstanceProcessSlotAsync(String resourceGroupName, String name, String processId,
-        String slot, String instanceId);
+    Mono<ProcessInfoInner> getInstanceProcessSlotAsync(String resourceGroupName, String name, String slot,
+        String instanceId, String processId);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -26890,11 +26726,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -26908,8 +26744,8 @@ public interface WebAppsClient
      * {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<ProcessInfoInner> getInstanceProcessSlotWithResponse(String resourceGroupName, String name,
-        String processId, String slot, String instanceId, Context context);
+    Response<ProcessInfoInner> getInstanceProcessSlotWithResponse(String resourceGroupName, String name, String slot,
+        String instanceId, String processId, Context context);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -26918,11 +26754,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26934,8 +26770,8 @@ public interface WebAppsClient
      * Description for Get process information by its ID for a specific scaled-out instance in a web site.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ProcessInfoInner getInstanceProcessSlot(String resourceGroupName, String name, String processId, String slot,
-        String instanceId);
+    ProcessInfoInner getInstanceProcessSlot(String resourceGroupName, String name, String slot, String instanceId,
+        String processId);
 
     /**
      * Terminate a process by its ID for a web site, or a deployment slot, or specific scaled-out instance in a web
@@ -26946,11 +26782,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26960,8 +26796,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteInstanceProcessSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot, String instanceId);
+    Mono<Response<Void>> deleteInstanceProcessSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String instanceId, String processId);
 
     /**
      * Terminate a process by its ID for a web site, or a deployment slot, or specific scaled-out instance in a web
@@ -26972,11 +26808,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -26986,8 +26822,8 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteInstanceProcessSlotAsync(String resourceGroupName, String name, String processId, String slot,
-        String instanceId);
+    Mono<Void> deleteInstanceProcessSlotAsync(String resourceGroupName, String name, String slot, String instanceId,
+        String processId);
 
     /**
      * Terminate a process by its ID for a web site, or a deployment slot, or specific scaled-out instance in a web
@@ -26998,11 +26834,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -27013,8 +26849,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteInstanceProcessSlotWithResponse(String resourceGroupName, String name, String processId,
-        String slot, String instanceId, Context context);
+    Response<Void> deleteInstanceProcessSlotWithResponse(String resourceGroupName, String name, String slot,
+        String instanceId, String processId, Context context);
 
     /**
      * Terminate a process by its ID for a web site, or a deployment slot, or specific scaled-out instance in a web
@@ -27025,11 +26861,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27038,8 +26874,8 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteInstanceProcessSlot(String resourceGroupName, String name, String processId, String slot,
-        String instanceId);
+    void deleteInstanceProcessSlot(String resourceGroupName, String name, String slot, String instanceId,
+        String processId);
 
     /**
      * Get list of processes for a web site, or a deployment slot, or for a specific scaled-out instance in a web site.
@@ -27133,11 +26969,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27151,7 +26987,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<BinaryData>> getInstanceProcessDumpSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot, String instanceId);
+        String slot, String instanceId, String processId);
 
     /**
      * Get a memory dump of a process by its ID for a specific scaled-out instance in a web site.
@@ -27160,11 +26996,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27177,8 +27013,8 @@ public interface WebAppsClient
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<BinaryData> getInstanceProcessDumpSlotAsync(String resourceGroupName, String name, String processId,
-        String slot, String instanceId);
+    Mono<BinaryData> getInstanceProcessDumpSlotAsync(String resourceGroupName, String name, String slot,
+        String instanceId, String processId);
 
     /**
      * Get a memory dump of a process by its ID for a specific scaled-out instance in a web site.
@@ -27187,11 +27023,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -27205,8 +27041,8 @@ public interface WebAppsClient
      * with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<BinaryData> getInstanceProcessDumpSlotWithResponse(String resourceGroupName, String name, String processId,
-        String slot, String instanceId, Context context);
+    Response<BinaryData> getInstanceProcessDumpSlotWithResponse(String resourceGroupName, String name, String slot,
+        String instanceId, String processId, Context context);
 
     /**
      * Get a memory dump of a process by its ID for a specific scaled-out instance in a web site.
@@ -27215,11 +27051,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27231,8 +27067,8 @@ public interface WebAppsClient
      * Description for Get a memory dump of a process by its ID for a specific scaled-out instance in a web site.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    BinaryData getInstanceProcessDumpSlot(String resourceGroupName, String name, String processId, String slot,
-        String instanceId);
+    BinaryData getInstanceProcessDumpSlot(String resourceGroupName, String name, String slot, String instanceId,
+        String processId);
 
     /**
      * List the threads in a process by its ID for a specific scaled-out instance in a web site.
@@ -27241,11 +27077,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27256,7 +27092,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedFlux<ProcessThreadInfoInner> listInstanceProcessThreadsSlotAsync(String resourceGroupName, String name,
-        String processId, String slot, String instanceId);
+        String slot, String instanceId, String processId);
 
     /**
      * List the threads in a process by its ID for a specific scaled-out instance in a web site.
@@ -27265,11 +27101,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27280,7 +27116,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedIterable<ProcessThreadInfoInner> listInstanceProcessThreadsSlot(String resourceGroupName, String name,
-        String processId, String slot, String instanceId);
+        String slot, String instanceId, String processId);
 
     /**
      * List the threads in a process by its ID for a specific scaled-out instance in a web site.
@@ -27289,11 +27125,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -27305,7 +27141,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedIterable<ProcessThreadInfoInner> listInstanceProcessThreadsSlot(String resourceGroupName, String name,
-        String processId, String slot, String instanceId, Context context);
+        String slot, String instanceId, String processId, Context context);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -27314,9 +27150,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27329,8 +27165,8 @@ public interface WebAppsClient
      * {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<ProcessInfoInner>> getProcessSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot);
+    Mono<Response<ProcessInfoInner>> getProcessSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String processId);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -27339,9 +27175,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27354,7 +27190,7 @@ public interface WebAppsClient
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<ProcessInfoInner> getProcessSlotAsync(String resourceGroupName, String name, String processId, String slot);
+    Mono<ProcessInfoInner> getProcessSlotAsync(String resourceGroupName, String name, String slot, String processId);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -27363,9 +27199,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -27379,8 +27215,8 @@ public interface WebAppsClient
      * {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<ProcessInfoInner> getProcessSlotWithResponse(String resourceGroupName, String name, String processId,
-        String slot, Context context);
+    Response<ProcessInfoInner> getProcessSlotWithResponse(String resourceGroupName, String name, String slot,
+        String processId, Context context);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -27389,9 +27225,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27403,7 +27239,7 @@ public interface WebAppsClient
      * Description for Get process information by its ID for a specific scaled-out instance in a web site.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ProcessInfoInner getProcessSlot(String resourceGroupName, String name, String processId, String slot);
+    ProcessInfoInner getProcessSlot(String resourceGroupName, String name, String slot, String processId);
 
     /**
      * Terminate a process by its ID for a web site, or a deployment slot, or specific scaled-out instance in a web
@@ -27414,9 +27250,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27426,8 +27262,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteProcessSlotWithResponseAsync(String resourceGroupName, String name, String processId,
-        String slot);
+    Mono<Response<Void>> deleteProcessSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String processId);
 
     /**
      * Terminate a process by its ID for a web site, or a deployment slot, or specific scaled-out instance in a web
@@ -27438,9 +27274,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27450,7 +27286,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteProcessSlotAsync(String resourceGroupName, String name, String processId, String slot);
+    Mono<Void> deleteProcessSlotAsync(String resourceGroupName, String name, String slot, String processId);
 
     /**
      * Terminate a process by its ID for a web site, or a deployment slot, or specific scaled-out instance in a web
@@ -27461,9 +27297,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -27474,7 +27310,7 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteProcessSlotWithResponse(String resourceGroupName, String name, String processId, String slot,
+    Response<Void> deleteProcessSlotWithResponse(String resourceGroupName, String name, String slot, String processId,
         Context context);
 
     /**
@@ -27486,9 +27322,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27497,7 +27333,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteProcessSlot(String resourceGroupName, String name, String processId, String slot);
+    void deleteProcessSlot(String resourceGroupName, String name, String slot, String processId);
 
     /**
      * Get list of processes for a web site, or a deployment slot, or for a specific scaled-out instance in a web site.
@@ -27583,9 +27419,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27598,8 +27434,8 @@ public interface WebAppsClient
      * with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<BinaryData>> getProcessDumpSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String slot);
+    Mono<Response<BinaryData>> getProcessDumpSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String processId);
 
     /**
      * Get a memory dump of a process by its ID for a specific scaled-out instance in a web site.
@@ -27608,9 +27444,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27623,7 +27459,7 @@ public interface WebAppsClient
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<BinaryData> getProcessDumpSlotAsync(String resourceGroupName, String name, String processId, String slot);
+    Mono<BinaryData> getProcessDumpSlotAsync(String resourceGroupName, String name, String slot, String processId);
 
     /**
      * Get a memory dump of a process by its ID for a specific scaled-out instance in a web site.
@@ -27632,9 +27468,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -27648,8 +27484,8 @@ public interface WebAppsClient
      * with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<BinaryData> getProcessDumpSlotWithResponse(String resourceGroupName, String name, String processId,
-        String slot, Context context);
+    Response<BinaryData> getProcessDumpSlotWithResponse(String resourceGroupName, String name, String slot,
+        String processId, Context context);
 
     /**
      * Get a memory dump of a process by its ID for a specific scaled-out instance in a web site.
@@ -27658,9 +27494,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27672,7 +27508,7 @@ public interface WebAppsClient
      * Description for Get a memory dump of a process by its ID for a specific scaled-out instance in a web site.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    BinaryData getProcessDumpSlot(String resourceGroupName, String name, String processId, String slot);
+    BinaryData getProcessDumpSlot(String resourceGroupName, String name, String slot, String processId);
 
     /**
      * List the threads in a process by its ID for a specific scaled-out instance in a web site.
@@ -27681,9 +27517,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27693,8 +27529,8 @@ public interface WebAppsClient
      * @return collection of Kudu thread information elements as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedFlux<ProcessThreadInfoInner> listProcessThreadsSlotAsync(String resourceGroupName, String name,
-        String processId, String slot);
+    PagedFlux<ProcessThreadInfoInner> listProcessThreadsSlotAsync(String resourceGroupName, String name, String slot,
+        String processId);
 
     /**
      * List the threads in a process by its ID for a specific scaled-out instance in a web site.
@@ -27703,9 +27539,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27715,8 +27551,8 @@ public interface WebAppsClient
      * @return collection of Kudu thread information elements as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<ProcessThreadInfoInner> listProcessThreadsSlot(String resourceGroupName, String name,
-        String processId, String slot);
+    PagedIterable<ProcessThreadInfoInner> listProcessThreadsSlot(String resourceGroupName, String name, String slot,
+        String processId);
 
     /**
      * List the threads in a process by its ID for a specific scaled-out instance in a web site.
@@ -27725,9 +27561,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -27738,8 +27574,8 @@ public interface WebAppsClient
      * @return collection of Kudu thread information elements as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<ProcessThreadInfoInner> listProcessThreadsSlot(String resourceGroupName, String name,
-        String processId, String slot, Context context);
+    PagedIterable<ProcessThreadInfoInner> listProcessThreadsSlot(String resourceGroupName, String name, String slot,
+        String processId, Context context);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -27748,10 +27584,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27765,7 +27601,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<ProcessModuleInfoInner>> getInstanceProcessModuleWithResponseAsync(String resourceGroupName,
-        String name, String processId, String baseAddress, String instanceId);
+        String name, String instanceId, String processId, String baseAddress);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -27774,10 +27610,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27790,8 +27626,8 @@ public interface WebAppsClient
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<ProcessModuleInfoInner> getInstanceProcessModuleAsync(String resourceGroupName, String name, String processId,
-        String baseAddress, String instanceId);
+    Mono<ProcessModuleInfoInner> getInstanceProcessModuleAsync(String resourceGroupName, String name, String instanceId,
+        String processId, String baseAddress);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -27800,10 +27636,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -27818,7 +27654,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<ProcessModuleInfoInner> getInstanceProcessModuleWithResponse(String resourceGroupName, String name,
-        String processId, String baseAddress, String instanceId, Context context);
+        String instanceId, String processId, String baseAddress, Context context);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -27827,10 +27663,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27842,8 +27678,8 @@ public interface WebAppsClient
      * Description for Get process information by its ID for a specific scaled-out instance in a web site.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ProcessModuleInfoInner getInstanceProcessModule(String resourceGroupName, String name, String processId,
-        String baseAddress, String instanceId);
+    ProcessModuleInfoInner getInstanceProcessModule(String resourceGroupName, String name, String instanceId,
+        String processId, String baseAddress);
 
     /**
      * List module information for a process by its ID for a specific scaled-out instance in a web site.
@@ -27852,9 +27688,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27865,7 +27701,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedFlux<ProcessModuleInfoInner> listInstanceProcessModulesAsync(String resourceGroupName, String name,
-        String processId, String instanceId);
+        String instanceId, String processId);
 
     /**
      * List module information for a process by its ID for a specific scaled-out instance in a web site.
@@ -27874,9 +27710,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -27887,7 +27723,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedIterable<ProcessModuleInfoInner> listInstanceProcessModules(String resourceGroupName, String name,
-        String processId, String instanceId);
+        String instanceId, String processId);
 
     /**
      * List module information for a process by its ID for a specific scaled-out instance in a web site.
@@ -27896,9 +27732,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -27910,7 +27746,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedIterable<ProcessModuleInfoInner> listInstanceProcessModules(String resourceGroupName, String name,
-        String processId, String instanceId, Context context);
+        String instanceId, String processId, Context context);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -28074,12 +27910,12 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -28093,7 +27929,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<ProcessModuleInfoInner>> getInstanceProcessModuleSlotWithResponseAsync(String resourceGroupName,
-        String name, String processId, String baseAddress, String slot, String instanceId);
+        String name, String slot, String instanceId, String processId, String baseAddress);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -28102,12 +27938,12 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -28120,8 +27956,8 @@ public interface WebAppsClient
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<ProcessModuleInfoInner> getInstanceProcessModuleSlotAsync(String resourceGroupName, String name,
-        String processId, String baseAddress, String slot, String instanceId);
+    Mono<ProcessModuleInfoInner> getInstanceProcessModuleSlotAsync(String resourceGroupName, String name, String slot,
+        String instanceId, String processId, String baseAddress);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -28130,12 +27966,12 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -28150,7 +27986,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<ProcessModuleInfoInner> getInstanceProcessModuleSlotWithResponse(String resourceGroupName, String name,
-        String processId, String baseAddress, String slot, String instanceId, Context context);
+        String slot, String instanceId, String processId, String baseAddress, Context context);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -28159,12 +27995,12 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -28176,8 +28012,8 @@ public interface WebAppsClient
      * Description for Get process information by its ID for a specific scaled-out instance in a web site.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ProcessModuleInfoInner getInstanceProcessModuleSlot(String resourceGroupName, String name, String processId,
-        String baseAddress, String slot, String instanceId);
+    ProcessModuleInfoInner getInstanceProcessModuleSlot(String resourceGroupName, String name, String slot,
+        String instanceId, String processId, String baseAddress);
 
     /**
      * List module information for a process by its ID for a specific scaled-out instance in a web site.
@@ -28186,11 +28022,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -28201,7 +28037,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedFlux<ProcessModuleInfoInner> listInstanceProcessModulesSlotAsync(String resourceGroupName, String name,
-        String processId, String slot, String instanceId);
+        String slot, String instanceId, String processId);
 
     /**
      * List module information for a process by its ID for a specific scaled-out instance in a web site.
@@ -28210,11 +28046,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -28225,7 +28061,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedIterable<ProcessModuleInfoInner> listInstanceProcessModulesSlot(String resourceGroupName, String name,
-        String processId, String slot, String instanceId);
+        String slot, String instanceId, String processId);
 
     /**
      * List module information for a process by its ID for a specific scaled-out instance in a web site.
@@ -28234,11 +28070,11 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
      * @param instanceId ID of a specific scaled-out instance. This is the value of the name property in the JSON
      * response from "GET api/sites/{siteName}/instances".
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -28250,7 +28086,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedIterable<ProcessModuleInfoInner> listInstanceProcessModulesSlot(String resourceGroupName, String name,
-        String processId, String slot, String instanceId, Context context);
+        String slot, String instanceId, String processId, Context context);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -28259,10 +28095,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -28276,7 +28112,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<ProcessModuleInfoInner>> getProcessModuleSlotWithResponseAsync(String resourceGroupName, String name,
-        String processId, String baseAddress, String slot);
+        String slot, String processId, String baseAddress);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -28285,10 +28121,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -28301,8 +28137,8 @@ public interface WebAppsClient
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<ProcessModuleInfoInner> getProcessModuleSlotAsync(String resourceGroupName, String name, String processId,
-        String baseAddress, String slot);
+    Mono<ProcessModuleInfoInner> getProcessModuleSlotAsync(String resourceGroupName, String name, String slot,
+        String processId, String baseAddress);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -28311,10 +28147,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -28329,7 +28165,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<ProcessModuleInfoInner> getProcessModuleSlotWithResponse(String resourceGroupName, String name,
-        String processId, String baseAddress, String slot, Context context);
+        String slot, String processId, String baseAddress, Context context);
 
     /**
      * Get process information by its ID for a specific scaled-out instance in a web site.
@@ -28338,10 +28174,10 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
-     * @param baseAddress Module base address.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
+     * @param baseAddress Module base address.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -28353,8 +28189,8 @@ public interface WebAppsClient
      * Description for Get process information by its ID for a specific scaled-out instance in a web site.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ProcessModuleInfoInner getProcessModuleSlot(String resourceGroupName, String name, String processId,
-        String baseAddress, String slot);
+    ProcessModuleInfoInner getProcessModuleSlot(String resourceGroupName, String name, String slot, String processId,
+        String baseAddress);
 
     /**
      * List module information for a process by its ID for a specific scaled-out instance in a web site.
@@ -28363,9 +28199,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -28375,8 +28211,8 @@ public interface WebAppsClient
      * @return collection of Kudu thread information elements as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedFlux<ProcessModuleInfoInner> listProcessModulesSlotAsync(String resourceGroupName, String name,
-        String processId, String slot);
+    PagedFlux<ProcessModuleInfoInner> listProcessModulesSlotAsync(String resourceGroupName, String name, String slot,
+        String processId);
 
     /**
      * List module information for a process by its ID for a specific scaled-out instance in a web site.
@@ -28385,9 +28221,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -28397,8 +28233,8 @@ public interface WebAppsClient
      * @return collection of Kudu thread information elements as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<ProcessModuleInfoInner> listProcessModulesSlot(String resourceGroupName, String name,
-        String processId, String slot);
+    PagedIterable<ProcessModuleInfoInner> listProcessModulesSlot(String resourceGroupName, String name, String slot,
+        String processId);
 
     /**
      * List module information for a process by its ID for a specific scaled-out instance in a web site.
@@ -28407,9 +28243,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param processId PID.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param processId PID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -28420,8 +28256,8 @@ public interface WebAppsClient
      * @return collection of Kudu thread information elements as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<ProcessModuleInfoInner> listProcessModulesSlot(String resourceGroupName, String name,
-        String processId, String slot, Context context);
+    PagedIterable<ProcessModuleInfoInner> listProcessModulesSlot(String resourceGroupName, String name, String slot,
+        String processId, Context context);
 
     /**
      * Returns the status of MySql in app migration, if one is active, and whether or not MySql in app is enabled
@@ -29355,9 +29191,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param view The type of view. Only "summary" is supported at this time.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get network features for the
      * production slot.
+     * @param view The type of view. Only "summary" is supported at this time.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -29371,7 +29207,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<NetworkFeaturesInner>> listNetworkFeaturesSlotWithResponseAsync(String resourceGroupName, String name,
-        String view, String slot);
+        String slot, String view);
 
     /**
      * Gets all network features used by the app (or deployment slot, if specified).
@@ -29380,9 +29216,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param view The type of view. Only "summary" is supported at this time.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get network features for the
      * production slot.
+     * @param view The type of view. Only "summary" is supported at this time.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -29395,8 +29231,8 @@ public interface WebAppsClient
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<NetworkFeaturesInner> listNetworkFeaturesSlotAsync(String resourceGroupName, String name, String view,
-        String slot);
+    Mono<NetworkFeaturesInner> listNetworkFeaturesSlotAsync(String resourceGroupName, String name, String slot,
+        String view);
 
     /**
      * Gets all network features used by the app (or deployment slot, if specified).
@@ -29405,9 +29241,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param view The type of view. Only "summary" is supported at this time.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get network features for the
      * production slot.
+     * @param view The type of view. Only "summary" is supported at this time.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -29422,7 +29258,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<NetworkFeaturesInner> listNetworkFeaturesSlotWithResponse(String resourceGroupName, String name,
-        String view, String slot, Context context);
+        String slot, String view, Context context);
 
     /**
      * Gets all network features used by the app (or deployment slot, if specified).
@@ -29431,9 +29267,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param view The type of view. Only "summary" is supported at this time.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get network features for the
      * production slot.
+     * @param view The type of view. Only "summary" is supported at this time.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -29445,7 +29281,7 @@ public interface WebAppsClient
      * Description for Gets all network features used by the app (or deployment slot, if specified).
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    NetworkFeaturesInner listNetworkFeaturesSlot(String resourceGroupName, String name, String view, String slot);
+    NetworkFeaturesInner listNetworkFeaturesSlot(String resourceGroupName, String name, String slot, String view);
 
     /**
      * Gets a named add-on of an app.
@@ -29758,9 +29594,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -29772,7 +29608,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<PremierAddOnInner>> getPremierAddOnSlotWithResponseAsync(String resourceGroupName, String name,
-        String premierAddOnName, String slot);
+        String slot, String premierAddOnName);
 
     /**
      * Gets a named add-on of an app.
@@ -29781,9 +29617,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -29793,8 +29629,8 @@ public interface WebAppsClient
      * Description for Gets a named add-on of an app on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<PremierAddOnInner> getPremierAddOnSlotAsync(String resourceGroupName, String name, String premierAddOnName,
-        String slot);
+    Mono<PremierAddOnInner> getPremierAddOnSlotAsync(String resourceGroupName, String name, String slot,
+        String premierAddOnName);
 
     /**
      * Gets a named add-on of an app.
@@ -29803,9 +29639,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -29816,8 +29652,8 @@ public interface WebAppsClient
      * Description for Gets a named add-on of an app along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<PremierAddOnInner> getPremierAddOnSlotWithResponse(String resourceGroupName, String name,
-        String premierAddOnName, String slot, Context context);
+    Response<PremierAddOnInner> getPremierAddOnSlotWithResponse(String resourceGroupName, String name, String slot,
+        String premierAddOnName, Context context);
 
     /**
      * Gets a named add-on of an app.
@@ -29826,9 +29662,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -29838,7 +29674,7 @@ public interface WebAppsClient
      * Description for Gets a named add-on of an app.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    PremierAddOnInner getPremierAddOnSlot(String resourceGroupName, String name, String premierAddOnName, String slot);
+    PremierAddOnInner getPremierAddOnSlot(String resourceGroupName, String name, String slot, String premierAddOnName);
 
     /**
      * Updates a named add-on of an app.
@@ -29847,9 +29683,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param premierAddOn A JSON representation of the edited premier add-on.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -29859,7 +29695,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<PremierAddOnInner>> addPremierAddOnSlotWithResponseAsync(String resourceGroupName, String name,
-        String premierAddOnName, String slot, PremierAddOnInner premierAddOn);
+        String slot, String premierAddOnName, PremierAddOnInner premierAddOn);
 
     /**
      * Updates a named add-on of an app.
@@ -29868,9 +29704,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param premierAddOn A JSON representation of the edited premier add-on.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -29879,8 +29715,8 @@ public interface WebAppsClient
      * @return premier add-on on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<PremierAddOnInner> addPremierAddOnSlotAsync(String resourceGroupName, String name, String premierAddOnName,
-        String slot, PremierAddOnInner premierAddOn);
+    Mono<PremierAddOnInner> addPremierAddOnSlotAsync(String resourceGroupName, String name, String slot,
+        String premierAddOnName, PremierAddOnInner premierAddOn);
 
     /**
      * Updates a named add-on of an app.
@@ -29889,9 +29725,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param premierAddOn A JSON representation of the edited premier add-on.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -29901,8 +29737,8 @@ public interface WebAppsClient
      * @return premier add-on along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<PremierAddOnInner> addPremierAddOnSlotWithResponse(String resourceGroupName, String name,
-        String premierAddOnName, String slot, PremierAddOnInner premierAddOn, Context context);
+    Response<PremierAddOnInner> addPremierAddOnSlotWithResponse(String resourceGroupName, String name, String slot,
+        String premierAddOnName, PremierAddOnInner premierAddOn, Context context);
 
     /**
      * Updates a named add-on of an app.
@@ -29911,9 +29747,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param premierAddOn A JSON representation of the edited premier add-on.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -29922,7 +29758,7 @@ public interface WebAppsClient
      * @return premier add-on.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    PremierAddOnInner addPremierAddOnSlot(String resourceGroupName, String name, String premierAddOnName, String slot,
+    PremierAddOnInner addPremierAddOnSlot(String resourceGroupName, String name, String slot, String premierAddOnName,
         PremierAddOnInner premierAddOn);
 
     /**
@@ -29932,9 +29768,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param premierAddOn A JSON representation of the edited premier add-on.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -29944,7 +29780,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<PremierAddOnInner>> updatePremierAddOnSlotWithResponseAsync(String resourceGroupName, String name,
-        String premierAddOnName, String slot, PremierAddOnPatchResource premierAddOn);
+        String slot, String premierAddOnName, PremierAddOnPatchResource premierAddOn);
 
     /**
      * Updates a named add-on of an app.
@@ -29953,9 +29789,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param premierAddOn A JSON representation of the edited premier add-on.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -29964,8 +29800,8 @@ public interface WebAppsClient
      * @return premier add-on on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<PremierAddOnInner> updatePremierAddOnSlotAsync(String resourceGroupName, String name, String premierAddOnName,
-        String slot, PremierAddOnPatchResource premierAddOn);
+    Mono<PremierAddOnInner> updatePremierAddOnSlotAsync(String resourceGroupName, String name, String slot,
+        String premierAddOnName, PremierAddOnPatchResource premierAddOn);
 
     /**
      * Updates a named add-on of an app.
@@ -29974,9 +29810,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param premierAddOn A JSON representation of the edited premier add-on.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -29986,8 +29822,8 @@ public interface WebAppsClient
      * @return premier add-on along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<PremierAddOnInner> updatePremierAddOnSlotWithResponse(String resourceGroupName, String name,
-        String premierAddOnName, String slot, PremierAddOnPatchResource premierAddOn, Context context);
+    Response<PremierAddOnInner> updatePremierAddOnSlotWithResponse(String resourceGroupName, String name, String slot,
+        String premierAddOnName, PremierAddOnPatchResource premierAddOn, Context context);
 
     /**
      * Updates a named add-on of an app.
@@ -29996,9 +29832,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param premierAddOn A JSON representation of the edited premier add-on.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -30007,8 +29843,8 @@ public interface WebAppsClient
      * @return premier add-on.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    PremierAddOnInner updatePremierAddOnSlot(String resourceGroupName, String name, String premierAddOnName,
-        String slot, PremierAddOnPatchResource premierAddOn);
+    PremierAddOnInner updatePremierAddOnSlot(String resourceGroupName, String name, String slot,
+        String premierAddOnName, PremierAddOnPatchResource premierAddOn);
 
     /**
      * Delete a premier add-on from an app.
@@ -30017,9 +29853,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -30027,8 +29863,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deletePremierAddOnSlotWithResponseAsync(String resourceGroupName, String name,
-        String premierAddOnName, String slot);
+    Mono<Response<Void>> deletePremierAddOnSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String premierAddOnName);
 
     /**
      * Delete a premier add-on from an app.
@@ -30037,9 +29873,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -30047,7 +29883,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deletePremierAddOnSlotAsync(String resourceGroupName, String name, String premierAddOnName, String slot);
+    Mono<Void> deletePremierAddOnSlotAsync(String resourceGroupName, String name, String slot, String premierAddOnName);
 
     /**
      * Delete a premier add-on from an app.
@@ -30056,9 +29892,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -30067,8 +29903,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deletePremierAddOnSlotWithResponse(String resourceGroupName, String name, String premierAddOnName,
-        String slot, Context context);
+    Response<Void> deletePremierAddOnSlotWithResponse(String resourceGroupName, String name, String slot,
+        String premierAddOnName, Context context);
 
     /**
      * Delete a premier add-on from an app.
@@ -30077,16 +29913,16 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param premierAddOnName Add-on name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API will get the named add-on for the
      * production slot.
+     * @param premierAddOnName Add-on name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deletePremierAddOnSlot(String resourceGroupName, String name, String premierAddOnName, String slot);
+    void deletePremierAddOnSlot(String resourceGroupName, String name, String slot, String premierAddOnName);
 
     /**
      * Gets data around private site access enablement and authorized Virtual Networks that can access the site.
@@ -30807,9 +30643,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param publicCertificateName Public certificate name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API the named binding for the production
      * slot.
+     * @param publicCertificateName Public certificate name.
      * @param publicCertificate Public certificate details. This is the JSON representation of a PublicCertificate
      * object.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -30820,7 +30656,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<PublicCertificateInner>> createOrUpdatePublicCertificateSlotWithResponseAsync(
-        String resourceGroupName, String name, String publicCertificateName, String slot,
+        String resourceGroupName, String name, String slot, String publicCertificateName,
         PublicCertificateInner publicCertificate);
 
     /**
@@ -30830,9 +30666,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param publicCertificateName Public certificate name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API the named binding for the production
      * slot.
+     * @param publicCertificateName Public certificate name.
      * @param publicCertificate Public certificate details. This is the JSON representation of a PublicCertificate
      * object.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -30843,7 +30679,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<PublicCertificateInner> createOrUpdatePublicCertificateSlotAsync(String resourceGroupName, String name,
-        String publicCertificateName, String slot, PublicCertificateInner publicCertificate);
+        String slot, String publicCertificateName, PublicCertificateInner publicCertificate);
 
     /**
      * Creates a hostname binding for an app.
@@ -30852,9 +30688,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param publicCertificateName Public certificate name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API the named binding for the production
      * slot.
+     * @param publicCertificateName Public certificate name.
      * @param publicCertificate Public certificate details. This is the JSON representation of a PublicCertificate
      * object.
      * @param context The context to associate with this operation.
@@ -30866,7 +30702,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<PublicCertificateInner> createOrUpdatePublicCertificateSlotWithResponse(String resourceGroupName,
-        String name, String publicCertificateName, String slot, PublicCertificateInner publicCertificate,
+        String name, String slot, String publicCertificateName, PublicCertificateInner publicCertificate,
         Context context);
 
     /**
@@ -30876,9 +30712,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Name of the app.
-     * @param publicCertificateName Public certificate name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API the named binding for the production
      * slot.
+     * @param publicCertificateName Public certificate name.
      * @param publicCertificate Public certificate details. This is the JSON representation of a PublicCertificate
      * object.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -30888,8 +30724,8 @@ public interface WebAppsClient
      * @return public certificate object.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    PublicCertificateInner createOrUpdatePublicCertificateSlot(String resourceGroupName, String name,
-        String publicCertificateName, String slot, PublicCertificateInner publicCertificate);
+    PublicCertificateInner createOrUpdatePublicCertificateSlot(String resourceGroupName, String name, String slot,
+        String publicCertificateName, PublicCertificateInner publicCertificate);
 
     /**
      * Deletes a hostname binding for an app.
@@ -31925,8 +31761,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -31940,7 +31776,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<SiteExtensionInfoInner>> getSiteExtensionSlotWithResponseAsync(String resourceGroupName, String name,
-        String siteExtensionId, String slot);
+        String slot, String siteExtensionId);
 
     /**
      * Get site extension information by its ID for a web site, or a deployment slot.
@@ -31949,8 +31785,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -31963,8 +31799,8 @@ public interface WebAppsClient
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<SiteExtensionInfoInner> getSiteExtensionSlotAsync(String resourceGroupName, String name,
-        String siteExtensionId, String slot);
+    Mono<SiteExtensionInfoInner> getSiteExtensionSlotAsync(String resourceGroupName, String name, String slot,
+        String siteExtensionId);
 
     /**
      * Get site extension information by its ID for a web site, or a deployment slot.
@@ -31973,8 +31809,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -31989,7 +31825,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<SiteExtensionInfoInner> getSiteExtensionSlotWithResponse(String resourceGroupName, String name,
-        String siteExtensionId, String slot, Context context);
+        String slot, String siteExtensionId, Context context);
 
     /**
      * Get site extension information by its ID for a web site, or a deployment slot.
@@ -31998,8 +31834,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -32011,8 +31847,8 @@ public interface WebAppsClient
      * Description for Get site extension information by its ID for a web site, or a deployment slot.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SiteExtensionInfoInner getSiteExtensionSlot(String resourceGroupName, String name, String siteExtensionId,
-        String slot);
+    SiteExtensionInfoInner getSiteExtensionSlot(String resourceGroupName, String name, String slot,
+        String siteExtensionId);
 
     /**
      * Install site extension on a web site, or a deployment slot.
@@ -32021,8 +31857,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -32033,7 +31869,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<Flux<ByteBuffer>>> installSiteExtensionSlotWithResponseAsync(String resourceGroupName, String name,
-        String siteExtensionId, String slot);
+        String slot, String siteExtensionId);
 
     /**
      * Install site extension on a web site, or a deployment slot.
@@ -32042,8 +31878,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -32054,7 +31890,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     PollerFlux<PollResult<SiteExtensionInfoInner>, SiteExtensionInfoInner>
-        beginInstallSiteExtensionSlotAsync(String resourceGroupName, String name, String siteExtensionId, String slot);
+        beginInstallSiteExtensionSlotAsync(String resourceGroupName, String name, String slot, String siteExtensionId);
 
     /**
      * Install site extension on a web site, or a deployment slot.
@@ -32063,8 +31899,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -32075,7 +31911,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<SiteExtensionInfoInner>, SiteExtensionInfoInner>
-        beginInstallSiteExtensionSlot(String resourceGroupName, String name, String siteExtensionId, String slot);
+        beginInstallSiteExtensionSlot(String resourceGroupName, String name, String slot, String siteExtensionId);
 
     /**
      * Install site extension on a web site, or a deployment slot.
@@ -32084,8 +31920,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -32097,7 +31933,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<SiteExtensionInfoInner>, SiteExtensionInfoInner> beginInstallSiteExtensionSlot(
-        String resourceGroupName, String name, String siteExtensionId, String slot, Context context);
+        String resourceGroupName, String name, String slot, String siteExtensionId, Context context);
 
     /**
      * Install site extension on a web site, or a deployment slot.
@@ -32106,8 +31942,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -32117,8 +31953,8 @@ public interface WebAppsClient
      * @return site Extension Information on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<SiteExtensionInfoInner> installSiteExtensionSlotAsync(String resourceGroupName, String name,
-        String siteExtensionId, String slot);
+    Mono<SiteExtensionInfoInner> installSiteExtensionSlotAsync(String resourceGroupName, String name, String slot,
+        String siteExtensionId);
 
     /**
      * Install site extension on a web site, or a deployment slot.
@@ -32127,8 +31963,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -32138,8 +31974,8 @@ public interface WebAppsClient
      * @return site Extension Information.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SiteExtensionInfoInner installSiteExtensionSlot(String resourceGroupName, String name, String siteExtensionId,
-        String slot);
+    SiteExtensionInfoInner installSiteExtensionSlot(String resourceGroupName, String name, String slot,
+        String siteExtensionId);
 
     /**
      * Install site extension on a web site, or a deployment slot.
@@ -32148,8 +31984,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -32160,8 +31996,8 @@ public interface WebAppsClient
      * @return site Extension Information.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SiteExtensionInfoInner installSiteExtensionSlot(String resourceGroupName, String name, String siteExtensionId,
-        String slot, Context context);
+    SiteExtensionInfoInner installSiteExtensionSlot(String resourceGroupName, String name, String slot,
+        String siteExtensionId, Context context);
 
     /**
      * Remove a site extension from a web site, or a deployment slot.
@@ -32170,8 +32006,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -32181,8 +32017,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteSiteExtensionSlotWithResponseAsync(String resourceGroupName, String name,
-        String siteExtensionId, String slot);
+    Mono<Response<Void>> deleteSiteExtensionSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String siteExtensionId);
 
     /**
      * Remove a site extension from a web site, or a deployment slot.
@@ -32191,8 +32027,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -32202,7 +32038,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteSiteExtensionSlotAsync(String resourceGroupName, String name, String siteExtensionId, String slot);
+    Mono<Void> deleteSiteExtensionSlotAsync(String resourceGroupName, String name, String slot, String siteExtensionId);
 
     /**
      * Remove a site extension from a web site, or a deployment slot.
@@ -32211,8 +32047,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -32223,8 +32059,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteSiteExtensionSlotWithResponse(String resourceGroupName, String name, String siteExtensionId,
-        String slot, Context context);
+    Response<Void> deleteSiteExtensionSlotWithResponse(String resourceGroupName, String name, String slot,
+        String siteExtensionId, Context context);
 
     /**
      * Remove a site extension from a web site, or a deployment slot.
@@ -32233,8 +32069,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param siteExtensionId Site extension name.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param siteExtensionId Site extension name.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -32243,7 +32079,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteSiteExtensionSlot(String resourceGroupName, String name, String siteExtensionId, String slot);
+    void deleteSiteExtensionSlot(String resourceGroupName, String name, String slot, String siteExtensionId);
 
     /**
      * Get list of siteextensions for a web site, or a deployment slot.
@@ -33067,8 +32903,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33082,7 +32918,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<TriggeredWebJobInner>> getTriggeredWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot);
+        String slot, String webJobName);
 
     /**
      * Gets a triggered web job by its ID for an app, or a deployment slot.
@@ -33091,8 +32927,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33105,8 +32941,8 @@ public interface WebAppsClient
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<TriggeredWebJobInner> getTriggeredWebJobSlotAsync(String resourceGroupName, String name, String webJobName,
-        String slot);
+    Mono<TriggeredWebJobInner> getTriggeredWebJobSlotAsync(String resourceGroupName, String name, String slot,
+        String webJobName);
 
     /**
      * Gets a triggered web job by its ID for an app, or a deployment slot.
@@ -33115,8 +32951,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -33130,7 +32966,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<TriggeredWebJobInner> getTriggeredWebJobSlotWithResponse(String resourceGroupName, String name,
-        String webJobName, String slot, Context context);
+        String slot, String webJobName, Context context);
 
     /**
      * Gets a triggered web job by its ID for an app, or a deployment slot.
@@ -33139,8 +32975,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33152,7 +32988,7 @@ public interface WebAppsClient
      * Description for Gets a triggered web job by its ID for an app, or a deployment slot.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    TriggeredWebJobInner getTriggeredWebJobSlot(String resourceGroupName, String name, String webJobName, String slot);
+    TriggeredWebJobInner getTriggeredWebJobSlot(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * Delete a triggered web job by its ID for an app, or a deployment slot.
@@ -33161,8 +32997,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33170,8 +33006,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> deleteTriggeredWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot);
+    Mono<Response<Void>> deleteTriggeredWebJobSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String webJobName);
 
     /**
      * Delete a triggered web job by its ID for an app, or a deployment slot.
@@ -33180,8 +33016,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33189,7 +33025,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> deleteTriggeredWebJobSlotAsync(String resourceGroupName, String name, String webJobName, String slot);
+    Mono<Void> deleteTriggeredWebJobSlotAsync(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * Delete a triggered web job by its ID for an app, or a deployment slot.
@@ -33198,8 +33034,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -33208,8 +33044,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> deleteTriggeredWebJobSlotWithResponse(String resourceGroupName, String name, String webJobName,
-        String slot, Context context);
+    Response<Void> deleteTriggeredWebJobSlotWithResponse(String resourceGroupName, String name, String slot,
+        String webJobName, Context context);
 
     /**
      * Delete a triggered web job by its ID for an app, or a deployment slot.
@@ -33218,15 +33054,15 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void deleteTriggeredWebJobSlot(String resourceGroupName, String name, String webJobName, String slot);
+    void deleteTriggeredWebJobSlot(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * List triggered web jobs for an app, or a deployment slot.
@@ -33290,8 +33126,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33301,8 +33137,8 @@ public interface WebAppsClient
      * @return the {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<Void>> runTriggeredWebJobSlotWithResponseAsync(String resourceGroupName, String name,
-        String webJobName, String slot);
+    Mono<Response<Void>> runTriggeredWebJobSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String webJobName);
 
     /**
      * Run a triggered web job for an app, or a deployment slot.
@@ -33311,8 +33147,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33322,7 +33158,7 @@ public interface WebAppsClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> runTriggeredWebJobSlotAsync(String resourceGroupName, String name, String webJobName, String slot);
+    Mono<Void> runTriggeredWebJobSlotAsync(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * Run a triggered web job for an app, or a deployment slot.
@@ -33331,8 +33167,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -33343,8 +33179,8 @@ public interface WebAppsClient
      * @return the {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<Void> runTriggeredWebJobSlotWithResponse(String resourceGroupName, String name, String webJobName,
-        String slot, Context context);
+    Response<Void> runTriggeredWebJobSlotWithResponse(String resourceGroupName, String name, String slot,
+        String webJobName, Context context);
 
     /**
      * Run a triggered web job for an app, or a deployment slot.
@@ -33353,8 +33189,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33363,7 +33199,7 @@ public interface WebAppsClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void runTriggeredWebJobSlot(String resourceGroupName, String name, String webJobName, String slot);
+    void runTriggeredWebJobSlot(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * Gets a triggered web job by its ID for an app, or a deployment slot.
@@ -33659,9 +33495,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
+     * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
      * @param webJobName Name of Web Job.
      * @param id History ID.
-     * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33675,7 +33511,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<TriggeredJobHistoryInner>> getTriggeredWebJobHistorySlotWithResponseAsync(String resourceGroupName,
-        String name, String webJobName, String id, String slot);
+        String name, String slot, String webJobName, String id);
 
     /**
      * Gets a triggered web job's history by its ID for an app, , or a deployment slot.
@@ -33684,9 +33520,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
+     * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
      * @param webJobName Name of Web Job.
      * @param id History ID.
-     * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33700,7 +33536,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<TriggeredJobHistoryInner> getTriggeredWebJobHistorySlotAsync(String resourceGroupName, String name,
-        String webJobName, String id, String slot);
+        String slot, String webJobName, String id);
 
     /**
      * Gets a triggered web job's history by its ID for an app, , or a deployment slot.
@@ -33709,9 +33545,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
+     * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
      * @param webJobName Name of Web Job.
      * @param id History ID.
-     * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -33726,7 +33562,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Response<TriggeredJobHistoryInner> getTriggeredWebJobHistorySlotWithResponse(String resourceGroupName, String name,
-        String webJobName, String id, String slot, Context context);
+        String slot, String webJobName, String id, Context context);
 
     /**
      * Gets a triggered web job's history by its ID for an app, , or a deployment slot.
@@ -33735,9 +33571,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
+     * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
      * @param webJobName Name of Web Job.
      * @param id History ID.
-     * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33749,8 +33585,8 @@ public interface WebAppsClient
      * Description for Gets a triggered web job's history by its ID for an app, , or a deployment slot.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    TriggeredJobHistoryInner getTriggeredWebJobHistorySlot(String resourceGroupName, String name, String webJobName,
-        String id, String slot);
+    TriggeredJobHistoryInner getTriggeredWebJobHistorySlot(String resourceGroupName, String name, String slot,
+        String webJobName, String id);
 
     /**
      * List a triggered web job's history for an app, or a deployment slot.
@@ -33759,8 +33595,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33771,7 +33607,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedFlux<TriggeredJobHistoryInner> listTriggeredWebJobHistorySlotAsync(String resourceGroupName, String name,
-        String webJobName, String slot);
+        String slot, String webJobName);
 
     /**
      * List a triggered web job's history for an app, or a deployment slot.
@@ -33780,8 +33616,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33793,7 +33629,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedIterable<TriggeredJobHistoryInner> listTriggeredWebJobHistorySlot(String resourceGroupName, String name,
-        String webJobName, String slot);
+        String slot, String webJobName);
 
     /**
      * List a triggered web job's history for an app, or a deployment slot.
@@ -33802,8 +33638,8 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of Web Job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API uses the production slot.
+     * @param webJobName Name of Web Job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -33816,7 +33652,7 @@ public interface WebAppsClient
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     PagedIterable<TriggeredJobHistoryInner> listTriggeredWebJobHistorySlot(String resourceGroupName, String name,
-        String webJobName, String slot, Context context);
+        String slot, String webJobName, Context context);
 
     /**
      * Gets a triggered web job's history by its ID for an app, , or a deployment slot.
@@ -33984,9 +33820,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of the web job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param webJobName Name of the web job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -33997,8 +33833,8 @@ public interface WebAppsClient
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Response<WebJobInner>> getWebJobSlotWithResponseAsync(String resourceGroupName, String name, String webJobName,
-        String slot);
+    Mono<Response<WebJobInner>> getWebJobSlotWithResponseAsync(String resourceGroupName, String name, String slot,
+        String webJobName);
 
     /**
      * Get webjob information for an app, or a deployment slot.
@@ -34007,9 +33843,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of the web job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param webJobName Name of the web job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -34019,7 +33855,7 @@ public interface WebAppsClient
      * Description for Get webjob information for an app, or a deployment slot on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<WebJobInner> getWebJobSlotAsync(String resourceGroupName, String name, String webJobName, String slot);
+    Mono<WebJobInner> getWebJobSlotAsync(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * Get webjob information for an app, or a deployment slot.
@@ -34028,9 +33864,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of the web job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param webJobName Name of the web job.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
@@ -34041,8 +33877,8 @@ public interface WebAppsClient
      * Description for Get webjob information for an app, or a deployment slot along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<WebJobInner> getWebJobSlotWithResponse(String resourceGroupName, String name, String webJobName,
-        String slot, Context context);
+    Response<WebJobInner> getWebJobSlotWithResponse(String resourceGroupName, String name, String slot,
+        String webJobName, Context context);
 
     /**
      * Get webjob information for an app, or a deployment slot.
@@ -34051,9 +33887,9 @@ public interface WebAppsClient
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param name Site name.
-     * @param webJobName Name of the web job.
      * @param slot Name of the deployment slot. If a slot is not specified, the API returns deployments for the
      * production slot.
+     * @param webJobName Name of the web job.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.resourcemanager.appservice.models.DefaultErrorResponseErrorException thrown if the request is
      * rejected by server.
@@ -34063,7 +33899,7 @@ public interface WebAppsClient
      * Description for Get webjob information for an app, or a deployment slot.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    WebJobInner getWebJobSlot(String resourceGroupName, String name, String webJobName, String slot);
+    WebJobInner getWebJobSlot(String resourceGroupName, String name, String slot, String webJobName);
 
     /**
      * List webjobs for an app, or a deployment slot.

@@ -23,7 +23,7 @@ public class RedisCommonProperties implements JsonSerializable<RedisCommonProper
      * maxmemory-policy,notify-keyspace-events, aof-backup-enabled, aof-storage-connection-string-0,
      * aof-storage-connection-string-1 etc.
      */
-    private RedisConfiguration redisConfiguration;
+    private RedisCommonPropertiesRedisConfiguration redisConfiguration;
 
     /*
      * Redis version. This should be in the form 'major[.minor]' (only 'major' is required) or the value 'latest' which
@@ -104,7 +104,7 @@ public class RedisCommonProperties implements JsonSerializable<RedisCommonProper
      * 
      * @return the redisConfiguration value.
      */
-    public RedisConfiguration redisConfiguration() {
+    public RedisCommonPropertiesRedisConfiguration redisConfiguration() {
         return this.redisConfiguration;
     }
 
@@ -117,7 +117,7 @@ public class RedisCommonProperties implements JsonSerializable<RedisCommonProper
      * @param redisConfiguration the redisConfiguration value to set.
      * @return the RedisCommonProperties object itself.
      */
-    public RedisCommonProperties withRedisConfiguration(RedisConfiguration redisConfiguration) {
+    public RedisCommonProperties withRedisConfiguration(RedisCommonPropertiesRedisConfiguration redisConfiguration) {
         this.redisConfiguration = redisConfiguration;
         return this;
     }
@@ -420,7 +420,8 @@ public class RedisCommonProperties implements JsonSerializable<RedisCommonProper
                 reader.nextToken();
 
                 if ("redisConfiguration".equals(fieldName)) {
-                    deserializedRedisCommonProperties.redisConfiguration = RedisConfiguration.fromJson(reader);
+                    deserializedRedisCommonProperties.redisConfiguration
+                        = RedisCommonPropertiesRedisConfiguration.fromJson(reader);
                 } else if ("redisVersion".equals(fieldName)) {
                     deserializedRedisCommonProperties.redisVersion = reader.getString();
                 } else if ("enableNonSslPort".equals(fieldName)) {

@@ -49,7 +49,7 @@ public final class NetworkFabricsCreateSamples {
                 "/subscriptions/1234ABCD-0A1B-1234-5678-123456ABCDEF/resourceGroups/example-rg/providers/Microsoft.ManagedNetworkFabric/networkFabricControllers/example-fabricController")
             .withServerCountPerRack(8)
             .withIpv4Prefix("10.18.0.0/19")
-            .withFabricAsn(29249L)
+            .withFabricASN(29249L)
             .withTerminalServerConfiguration(new TerminalServerConfiguration().withUsername("username")
                 .withPassword("fakeTokenPlaceholder")
                 .withSerialNumber("123456")

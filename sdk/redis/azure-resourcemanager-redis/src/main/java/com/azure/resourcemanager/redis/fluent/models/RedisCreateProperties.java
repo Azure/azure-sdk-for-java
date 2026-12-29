@@ -11,7 +11,7 @@ import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.redis.models.PublicNetworkAccess;
 import com.azure.resourcemanager.redis.models.RedisCommonProperties;
-import com.azure.resourcemanager.redis.models.RedisConfiguration;
+import com.azure.resourcemanager.redis.models.RedisCommonPropertiesRedisConfiguration;
 import com.azure.resourcemanager.redis.models.Sku;
 import com.azure.resourcemanager.redis.models.TlsVersion;
 import com.azure.resourcemanager.redis.models.UpdateChannel;
@@ -40,7 +40,7 @@ public class RedisCreateProperties extends RedisCommonProperties {
      * Static IP address. Optionally, may be specified when deploying a Redis cache inside an existing Azure Virtual
      * Network; auto assigned by default.
      */
-    private String staticIp;
+    private String staticIP;
 
     /**
      * Creates an instance of RedisCreateProperties class.
@@ -93,24 +93,24 @@ public class RedisCreateProperties extends RedisCommonProperties {
     }
 
     /**
-     * Get the staticIp property: Static IP address. Optionally, may be specified when deploying a Redis cache inside an
+     * Get the staticIP property: Static IP address. Optionally, may be specified when deploying a Redis cache inside an
      * existing Azure Virtual Network; auto assigned by default.
      * 
-     * @return the staticIp value.
+     * @return the staticIP value.
      */
-    public String staticIp() {
-        return this.staticIp;
+    public String staticIP() {
+        return this.staticIP;
     }
 
     /**
-     * Set the staticIp property: Static IP address. Optionally, may be specified when deploying a Redis cache inside an
+     * Set the staticIP property: Static IP address. Optionally, may be specified when deploying a Redis cache inside an
      * existing Azure Virtual Network; auto assigned by default.
      * 
-     * @param staticIp the staticIp value to set.
+     * @param staticIP the staticIP value to set.
      * @return the RedisCreateProperties object itself.
      */
-    public RedisCreateProperties withStaticIp(String staticIp) {
-        this.staticIp = staticIp;
+    public RedisCreateProperties withStaticIP(String staticIP) {
+        this.staticIP = staticIP;
         return this;
     }
 
@@ -118,7 +118,7 @@ public class RedisCreateProperties extends RedisCommonProperties {
      * {@inheritDoc}
      */
     @Override
-    public RedisCreateProperties withRedisConfiguration(RedisConfiguration redisConfiguration) {
+    public RedisCreateProperties withRedisConfiguration(RedisCommonPropertiesRedisConfiguration redisConfiguration) {
         super.withRedisConfiguration(redisConfiguration);
         return this;
     }
@@ -265,7 +265,7 @@ public class RedisCreateProperties extends RedisCommonProperties {
             zonalAllocationPolicy() == null ? null : zonalAllocationPolicy().toString());
         jsonWriter.writeJsonField("sku", this.sku);
         jsonWriter.writeStringField("subnetId", this.subnetId);
-        jsonWriter.writeStringField("staticIP", this.staticIp);
+        jsonWriter.writeStringField("staticIP", this.staticIP);
         return jsonWriter.writeEndObject();
     }
 
@@ -286,7 +286,8 @@ public class RedisCreateProperties extends RedisCommonProperties {
                 reader.nextToken();
 
                 if ("redisConfiguration".equals(fieldName)) {
-                    deserializedRedisCreateProperties.withRedisConfiguration(RedisConfiguration.fromJson(reader));
+                    deserializedRedisCreateProperties
+                        .withRedisConfiguration(RedisCommonPropertiesRedisConfiguration.fromJson(reader));
                 } else if ("redisVersion".equals(fieldName)) {
                     deserializedRedisCreateProperties.withRedisVersion(reader.getString());
                 } else if ("enableNonSslPort".equals(fieldName)) {
@@ -318,7 +319,7 @@ public class RedisCreateProperties extends RedisCommonProperties {
                 } else if ("subnetId".equals(fieldName)) {
                     deserializedRedisCreateProperties.subnetId = reader.getString();
                 } else if ("staticIP".equals(fieldName)) {
-                    deserializedRedisCreateProperties.staticIp = reader.getString();
+                    deserializedRedisCreateProperties.staticIP = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

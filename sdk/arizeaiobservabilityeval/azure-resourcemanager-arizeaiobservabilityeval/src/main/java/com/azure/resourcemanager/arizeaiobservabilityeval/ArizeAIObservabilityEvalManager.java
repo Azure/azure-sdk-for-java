@@ -24,8 +24,8 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.arizeaiobservabilityeval.fluent.ArizeAIObservabilityEvalMgmtClient;
-import com.azure.resourcemanager.arizeaiobservabilityeval.implementation.ArizeAIObservabilityEvalMgmtClientBuilder;
+import com.azure.resourcemanager.arizeaiobservabilityeval.fluent.ArizeAIObservabilityEvalManagementClient;
+import com.azure.resourcemanager.arizeaiobservabilityeval.implementation.ArizeAIObservabilityEvalManagementClientBuilder;
 import com.azure.resourcemanager.arizeaiobservabilityeval.implementation.OperationsImpl;
 import com.azure.resourcemanager.arizeaiobservabilityeval.implementation.OrganizationsImpl;
 import com.azure.resourcemanager.arizeaiobservabilityeval.models.Operations;
@@ -46,13 +46,13 @@ public final class ArizeAIObservabilityEvalManager {
 
     private Organizations organizations;
 
-    private final ArizeAIObservabilityEvalMgmtClient clientObject;
+    private final ArizeAIObservabilityEvalManagementClient clientObject;
 
     private ArizeAIObservabilityEvalManager(HttpPipeline httpPipeline, AzureProfile profile,
         Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new ArizeAIObservabilityEvalMgmtClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new ArizeAIObservabilityEvalManagementClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .subscriptionId(profile.getSubscriptionId())
             .defaultPollInterval(defaultPollInterval)
@@ -288,12 +288,12 @@ public final class ArizeAIObservabilityEvalManager {
     }
 
     /**
-     * Gets wrapped service client ArizeAIObservabilityEvalMgmtClient providing direct access to the underlying
+     * Gets wrapped service client ArizeAIObservabilityEvalManagementClient providing direct access to the underlying
      * auto-generated API implementation, based on Azure REST API.
      * 
-     * @return Wrapped service client ArizeAIObservabilityEvalMgmtClient.
+     * @return Wrapped service client ArizeAIObservabilityEvalManagementClient.
      */
-    public ArizeAIObservabilityEvalMgmtClient serviceClient() {
+    public ArizeAIObservabilityEvalManagementClient serviceClient() {
         return this.clientObject;
     }
 }

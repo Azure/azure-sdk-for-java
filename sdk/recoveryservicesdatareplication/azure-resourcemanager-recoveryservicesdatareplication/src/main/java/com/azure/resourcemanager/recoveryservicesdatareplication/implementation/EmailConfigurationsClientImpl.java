@@ -45,25 +45,25 @@ public final class EmailConfigurationsClientImpl implements EmailConfigurationsC
     /**
      * The service client containing this operation class.
      */
-    private final DataReplicationMgmtClientImpl client;
+    private final RecoveryServicesDataReplicationManagementClientImpl client;
 
     /**
      * Initializes an instance of EmailConfigurationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    EmailConfigurationsClientImpl(DataReplicationMgmtClientImpl client) {
+    EmailConfigurationsClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
         this.service = RestProxy.create(EmailConfigurationsService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for DataReplicationMgmtClientEmailConfigurations to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for RecoveryServicesDataReplicationManagementClientEmailConfigurations to
+     * be used by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DataReplicationMgmtClientEmailConfigurations")
+    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientEmailConfigurations")
     public interface EmailConfigurationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/alertSettings/{emailConfigurationName}")

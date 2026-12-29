@@ -174,25 +174,25 @@ public final class NetworkDeviceInner extends Resource {
     }
 
     /**
-     * Get the hostname property: The host name of the device.
+     * Get the hostName property: The host name of the device.
      * 
-     * @return the hostname value.
+     * @return the hostName value.
      */
-    public String hostname() {
-        return this.innerProperties() == null ? null : this.innerProperties().hostname();
+    public String hostName() {
+        return this.innerProperties() == null ? null : this.innerProperties().hostName();
     }
 
     /**
-     * Set the hostname property: The host name of the device.
+     * Set the hostName property: The host name of the device.
      * 
-     * @param hostname the hostname value to set.
+     * @param hostName the hostName value to set.
      * @return the NetworkDeviceInner object itself.
      */
-    public NetworkDeviceInner withHostname(String hostname) {
+    public NetworkDeviceInner withHostName(String hostName) {
         if (this.innerProperties() == null) {
             this.innerProperties = new NetworkDeviceProperties();
         }
-        this.innerProperties().withHostname(hostname);
+        this.innerProperties().withHostName(hostName);
         return this;
     }
 

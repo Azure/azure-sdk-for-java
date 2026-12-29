@@ -172,7 +172,7 @@ public interface Reports {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the check availability result along with {@link Response}.
      */
-    Response<CheckNameAvailabilityResponse> nestedResourceCheckNameAvailabilityWithResponse(String reportName,
+    Response<CheckNameAvailabilityResponse> checkNameAvailabilityWithResponse(String reportName,
         CheckNameAvailabilityRequest body, Context context);
 
     /**
@@ -185,8 +185,7 @@ public interface Reports {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the check availability result.
      */
-    CheckNameAvailabilityResponse nestedResourceCheckNameAvailability(String reportName,
-        CheckNameAvailabilityRequest body);
+    CheckNameAvailabilityResponse checkNameAvailability(String reportName, CheckNameAvailabilityRequest body);
 
     /**
      * Fix the AppComplianceAutomation report error. e.g: App Compliance Automation Tool service unregistered,

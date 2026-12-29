@@ -14,11 +14,11 @@ import java.io.IOException;
  * Deployment along with OS Configuration.
  */
 @Fluent
-public final class DeploymentWithOSConfiguration extends SapConfiguration {
+public final class DeploymentWithOSConfiguration extends SAPConfiguration {
     /*
      * The configuration type. Eg: Deployment/Discovery
      */
-    private SapConfigurationType configurationType = SapConfigurationType.DEPLOYMENT_WITH_OSCONFIG;
+    private SAPConfigurationType configurationType = SAPConfigurationType.DEPLOYMENT_WITH_OSCONFIG;
 
     /*
      * The geo-location where the SAP system is to be created.
@@ -52,7 +52,7 @@ public final class DeploymentWithOSConfiguration extends SapConfiguration {
      * @return the configurationType value.
      */
     @Override
-    public SapConfigurationType configurationType() {
+    public SAPConfigurationType configurationType() {
         return this.configurationType;
     }
 
@@ -170,7 +170,7 @@ public final class DeploymentWithOSConfiguration extends SapConfiguration {
 
                 if ("configurationType".equals(fieldName)) {
                     deserializedDeploymentWithOSConfiguration.configurationType
-                        = SapConfigurationType.fromString(reader.getString());
+                        = SAPConfigurationType.fromString(reader.getString());
                 } else if ("appLocation".equals(fieldName)) {
                     deserializedDeploymentWithOSConfiguration.appLocation = reader.getString();
                 } else if ("infrastructureConfiguration".equals(fieldName)) {

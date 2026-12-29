@@ -18,8 +18,8 @@ import com.azure.resourcemanager.redis.fluent.models.RedisForceRebootResponseInn
 import com.azure.resourcemanager.redis.fluent.models.RedisResourceInner;
 import com.azure.resourcemanager.redis.fluent.models.UpgradeNotificationInner;
 import com.azure.resourcemanager.redis.models.CheckNameAvailabilityParameters;
-import com.azure.resourcemanager.redis.models.ExportRdbParameters;
-import com.azure.resourcemanager.redis.models.ImportRdbParameters;
+import com.azure.resourcemanager.redis.models.ExportRDBParameters;
+import com.azure.resourcemanager.redis.models.ImportRDBParameters;
 import com.azure.resourcemanager.redis.models.OperationStatusResult;
 import com.azure.resourcemanager.redis.models.RedisCreateParameters;
 import com.azure.resourcemanager.redis.models.RedisRebootParameters;
@@ -698,7 +698,7 @@ public interface RedisClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<Flux<ByteBuffer>>> importDataWithResponseAsync(String resourceGroupName, String name,
-        ImportRdbParameters parameters);
+        ImportRDBParameters parameters);
 
     /**
      * Import data into Redis cache.
@@ -713,7 +713,7 @@ public interface RedisClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     PollerFlux<PollResult<Void>, Void> beginImportDataAsync(String resourceGroupName, String name,
-        ImportRdbParameters parameters);
+        ImportRDBParameters parameters);
 
     /**
      * Import data into Redis cache.
@@ -728,7 +728,7 @@ public interface RedisClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<Void>, Void> beginImportData(String resourceGroupName, String name,
-        ImportRdbParameters parameters);
+        ImportRDBParameters parameters);
 
     /**
      * Import data into Redis cache.
@@ -744,7 +744,7 @@ public interface RedisClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<Void>, Void> beginImportData(String resourceGroupName, String name,
-        ImportRdbParameters parameters, Context context);
+        ImportRDBParameters parameters, Context context);
 
     /**
      * Import data into Redis cache.
@@ -758,7 +758,7 @@ public interface RedisClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> importDataAsync(String resourceGroupName, String name, ImportRdbParameters parameters);
+    Mono<Void> importDataAsync(String resourceGroupName, String name, ImportRDBParameters parameters);
 
     /**
      * Import data into Redis cache.
@@ -771,7 +771,7 @@ public interface RedisClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void importData(String resourceGroupName, String name, ImportRdbParameters parameters);
+    void importData(String resourceGroupName, String name, ImportRDBParameters parameters);
 
     /**
      * Import data into Redis cache.
@@ -785,7 +785,7 @@ public interface RedisClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void importData(String resourceGroupName, String name, ImportRdbParameters parameters, Context context);
+    void importData(String resourceGroupName, String name, ImportRDBParameters parameters, Context context);
 
     /**
      * Export data from the redis cache to blobs in a container.
@@ -800,7 +800,7 @@ public interface RedisClient
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     Mono<Response<Flux<ByteBuffer>>> exportDataWithResponseAsync(String resourceGroupName, String name,
-        ExportRdbParameters parameters);
+        ExportRDBParameters parameters);
 
     /**
      * Export data from the redis cache to blobs in a container.
@@ -815,7 +815,7 @@ public interface RedisClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     PollerFlux<PollResult<Void>, Void> beginExportDataAsync(String resourceGroupName, String name,
-        ExportRdbParameters parameters);
+        ExportRDBParameters parameters);
 
     /**
      * Export data from the redis cache to blobs in a container.
@@ -830,7 +830,7 @@ public interface RedisClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<Void>, Void> beginExportData(String resourceGroupName, String name,
-        ExportRdbParameters parameters);
+        ExportRDBParameters parameters);
 
     /**
      * Export data from the redis cache to blobs in a container.
@@ -846,7 +846,7 @@ public interface RedisClient
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     SyncPoller<PollResult<Void>, Void> beginExportData(String resourceGroupName, String name,
-        ExportRdbParameters parameters, Context context);
+        ExportRDBParameters parameters, Context context);
 
     /**
      * Export data from the redis cache to blobs in a container.
@@ -860,7 +860,7 @@ public interface RedisClient
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<Void> exportDataAsync(String resourceGroupName, String name, ExportRdbParameters parameters);
+    Mono<Void> exportDataAsync(String resourceGroupName, String name, ExportRDBParameters parameters);
 
     /**
      * Export data from the redis cache to blobs in a container.
@@ -873,7 +873,7 @@ public interface RedisClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void exportData(String resourceGroupName, String name, ExportRdbParameters parameters);
+    void exportData(String resourceGroupName, String name, ExportRDBParameters parameters);
 
     /**
      * Export data from the redis cache to blobs in a container.
@@ -887,7 +887,7 @@ public interface RedisClient
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    void exportData(String resourceGroupName, String name, ExportRdbParameters parameters, Context context);
+    void exportData(String resourceGroupName, String name, ExportRDBParameters parameters, Context context);
 
     /**
      * Deletes all of the keys in a cache.

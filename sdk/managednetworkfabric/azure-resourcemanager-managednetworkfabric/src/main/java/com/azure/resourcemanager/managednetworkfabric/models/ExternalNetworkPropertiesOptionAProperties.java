@@ -50,12 +50,12 @@ public final class ExternalNetworkPropertiesOptionAProperties
     /*
      * Fabric ASN number. Example 65001
      */
-    private Long fabricAsn;
+    private Long fabricASN;
 
     /*
      * Peer ASN number.Example : 28
      */
-    private long peerAsn;
+    private long peerASN;
 
     /*
      * BFD configuration properties
@@ -224,31 +224,31 @@ public final class ExternalNetworkPropertiesOptionAProperties
     }
 
     /**
-     * Get the fabricAsn property: Fabric ASN number. Example 65001.
+     * Get the fabricASN property: Fabric ASN number. Example 65001.
      * 
-     * @return the fabricAsn value.
+     * @return the fabricASN value.
      */
-    public Long fabricAsn() {
-        return this.fabricAsn;
+    public Long fabricASN() {
+        return this.fabricASN;
     }
 
     /**
-     * Get the peerAsn property: Peer ASN number.Example : 28.
+     * Get the peerASN property: Peer ASN number.Example : 28.
      * 
-     * @return the peerAsn value.
+     * @return the peerASN value.
      */
-    public long peerAsn() {
-        return this.peerAsn;
+    public long peerASN() {
+        return this.peerASN;
     }
 
     /**
-     * Set the peerAsn property: Peer ASN number.Example : 28.
+     * Set the peerASN property: Peer ASN number.Example : 28.
      * 
-     * @param peerAsn the peerAsn value to set.
+     * @param peerASN the peerASN value to set.
      * @return the ExternalNetworkPropertiesOptionAProperties object itself.
      */
-    public ExternalNetworkPropertiesOptionAProperties withPeerAsn(long peerAsn) {
-        this.peerAsn = peerAsn;
+    public ExternalNetworkPropertiesOptionAProperties withPeerASN(long peerASN) {
+        this.peerASN = peerASN;
         return this;
     }
 
@@ -424,7 +424,7 @@ public final class ExternalNetworkPropertiesOptionAProperties
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeIntField("vlanId", this.vlanId);
-        jsonWriter.writeLongField("peerASN", this.peerAsn);
+        jsonWriter.writeLongField("peerASN", this.peerASN);
         jsonWriter.writeStringField("primaryIpv4Prefix", this.primaryIpv4Prefix);
         jsonWriter.writeStringField("primaryIpv6Prefix", this.primaryIpv6Prefix);
         jsonWriter.writeStringField("secondaryIpv4Prefix", this.secondaryIpv4Prefix);
@@ -463,7 +463,7 @@ public final class ExternalNetworkPropertiesOptionAProperties
                 if ("vlanId".equals(fieldName)) {
                     deserializedExternalNetworkPropertiesOptionAProperties.vlanId = reader.getInt();
                 } else if ("peerASN".equals(fieldName)) {
-                    deserializedExternalNetworkPropertiesOptionAProperties.peerAsn = reader.getLong();
+                    deserializedExternalNetworkPropertiesOptionAProperties.peerASN = reader.getLong();
                 } else if ("primaryIpv4Prefix".equals(fieldName)) {
                     deserializedExternalNetworkPropertiesOptionAProperties.primaryIpv4Prefix = reader.getString();
                 } else if ("primaryIpv6Prefix".equals(fieldName)) {
@@ -475,7 +475,7 @@ public final class ExternalNetworkPropertiesOptionAProperties
                 } else if ("mtu".equals(fieldName)) {
                     deserializedExternalNetworkPropertiesOptionAProperties.mtu = reader.getNullable(JsonReader::getInt);
                 } else if ("fabricASN".equals(fieldName)) {
-                    deserializedExternalNetworkPropertiesOptionAProperties.fabricAsn
+                    deserializedExternalNetworkPropertiesOptionAProperties.fabricASN
                         = reader.getNullable(JsonReader::getLong);
                 } else if ("bfdConfiguration".equals(fieldName)) {
                     deserializedExternalNetworkPropertiesOptionAProperties.bfdConfiguration

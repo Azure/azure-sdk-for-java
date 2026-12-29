@@ -38,7 +38,7 @@ public final class InformixLinkedServiceTypeProperties
     /*
      * User name for Basic authentication. Type: string (or Expression with resultType string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * Password for Basic authentication.
@@ -126,24 +126,24 @@ public final class InformixLinkedServiceTypeProperties
     }
 
     /**
-     * Get the username property: User name for Basic authentication. Type: string (or Expression with resultType
+     * Get the userName property: User name for Basic authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: User name for Basic authentication. Type: string (or Expression with resultType
+     * Set the userName property: User name for Basic authentication. Type: string (or Expression with resultType
      * string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the InformixLinkedServiceTypeProperties object itself.
      */
-    public InformixLinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public InformixLinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -200,8 +200,8 @@ public final class InformixLinkedServiceTypeProperties
             jsonWriter.writeUntypedField("authenticationType", this.authenticationType);
         }
         jsonWriter.writeJsonField("credential", this.credential);
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         jsonWriter.writeStringField("encryptedCredential", this.encryptedCredential);
@@ -232,7 +232,7 @@ public final class InformixLinkedServiceTypeProperties
                 } else if ("credential".equals(fieldName)) {
                     deserializedInformixLinkedServiceTypeProperties.credential = SecretBase.fromJson(reader);
                 } else if ("userName".equals(fieldName)) {
-                    deserializedInformixLinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedInformixLinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedInformixLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("encryptedCredential".equals(fieldName)) {

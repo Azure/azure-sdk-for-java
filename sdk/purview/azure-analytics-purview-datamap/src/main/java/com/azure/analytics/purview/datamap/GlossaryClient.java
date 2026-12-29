@@ -28,9 +28,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Initializes a new instance of the synchronous DataMapClient type.
+ * Initializes a new instance of the synchronous PurviewDataMapClient type.
  */
-@ServiceClient(builder = DataMapClientBuilder.class)
+@ServiceClient(builder = PurviewDataMapClientBuilder.class)
 public final class GlossaryClient {
     @Generated
     private final GlossariesImpl serviceClient;
@@ -131,8 +131,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> batchGetWithResponse(RequestOptions requestOptions) {
-        return this.serviceClient.batchGetWithResponse(requestOptions);
+    public Response<BinaryData> listWithResponse(RequestOptions requestOptions) {
+        return this.serviceClient.listWithResponse(requestOptions);
     }
 
     /**
@@ -940,8 +940,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getRelatedCategoriesWithResponse(String categoryId, RequestOptions requestOptions) {
-        return this.serviceClient.getRelatedCategoriesWithResponse(categoryId, requestOptions);
+    public Response<BinaryData> listRelatedCategoriesWithResponse(String categoryId, RequestOptions requestOptions) {
+        return this.serviceClient.listRelatedCategoriesWithResponse(categoryId, requestOptions);
     }
 
     /**
@@ -983,8 +983,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getCategoryTermsWithResponse(String categoryId, RequestOptions requestOptions) {
-        return this.serviceClient.getCategoryTermsWithResponse(categoryId, requestOptions);
+    public Response<BinaryData> listCategoryTermsWithResponse(String categoryId, RequestOptions requestOptions) {
+        return this.serviceClient.listCategoryTermsWithResponse(categoryId, requestOptions);
     }
 
     /**
@@ -2501,8 +2501,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getEntitiesAssignedWithTermWithResponse(String termId, RequestOptions requestOptions) {
-        return this.serviceClient.getEntitiesAssignedWithTermWithResponse(termId, requestOptions);
+    public Response<BinaryData> listEntitiesAssignedWithTermWithResponse(String termId, RequestOptions requestOptions) {
+        return this.serviceClient.listEntitiesAssignedWithTermWithResponse(termId, requestOptions);
     }
 
     /**
@@ -2644,8 +2644,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getRelatedTermsWithResponse(String termId, RequestOptions requestOptions) {
-        return this.serviceClient.getRelatedTermsWithResponse(termId, requestOptions);
+    public Response<BinaryData> listRelatedTermsWithResponse(String termId, RequestOptions requestOptions) {
+        return this.serviceClient.listRelatedTermsWithResponse(termId, requestOptions);
     }
 
     /**
@@ -2974,8 +2974,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getCategoriesWithResponse(String glossaryId, RequestOptions requestOptions) {
-        return this.serviceClient.getCategoriesWithResponse(glossaryId, requestOptions);
+    public Response<BinaryData> listCategoriesWithResponse(String glossaryId, RequestOptions requestOptions) {
+        return this.serviceClient.listCategoriesWithResponse(glossaryId, requestOptions);
     }
 
     /**
@@ -3016,8 +3016,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getCategoriesHeadersWithResponse(String glossaryId, RequestOptions requestOptions) {
-        return this.serviceClient.getCategoriesHeadersWithResponse(glossaryId, requestOptions);
+    public Response<BinaryData> listCategoriesHeadersWithResponse(String glossaryId, RequestOptions requestOptions) {
+        return this.serviceClient.listCategoriesHeadersWithResponse(glossaryId, requestOptions);
     }
 
     /**
@@ -3556,8 +3556,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getTermsWithResponse(String glossaryId, RequestOptions requestOptions) {
-        return this.serviceClient.getTermsWithResponse(glossaryId, requestOptions);
+    public Response<BinaryData> listTermsWithResponse(String glossaryId, RequestOptions requestOptions) {
+        return this.serviceClient.listTermsWithResponse(glossaryId, requestOptions);
     }
 
     /**
@@ -3600,8 +3600,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getTermHeadersWithResponse(String glossaryId, RequestOptions requestOptions) {
-        return this.serviceClient.getTermHeadersWithResponse(glossaryId, requestOptions);
+    public Response<BinaryData> listTermHeadersWithResponse(String glossaryId, RequestOptions requestOptions) {
+        return this.serviceClient.listTermHeadersWithResponse(glossaryId, requestOptions);
     }
 
     /**
@@ -3624,8 +3624,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasGlossary> batchGet(Integer limit, Integer offset, String sort, Boolean ignoreTermsAndCategories) {
-        // Generated convenience method for batchGetWithResponse
+    public List<AtlasGlossary> list(Integer limit, Integer offset, String sort, Boolean ignoreTermsAndCategories) {
+        // Generated convenience method for listWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -3639,7 +3639,7 @@ public final class GlossaryClient {
         if (ignoreTermsAndCategories != null) {
             requestOptions.addQueryParam("ignoreTermsAndCategories", String.valueOf(ignoreTermsAndCategories), false);
         }
-        return batchGetWithResponse(requestOptions).getValue().toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY);
+        return listWithResponse(requestOptions).getValue().toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY);
     }
 
     /**
@@ -3657,10 +3657,10 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasGlossary> batchGet() {
-        // Generated convenience method for batchGetWithResponse
+    public List<AtlasGlossary> list() {
+        // Generated convenience method for listWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return batchGetWithResponse(requestOptions).getValue().toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY);
+        return listWithResponse(requestOptions).getValue().toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY);
     }
 
     /**
@@ -3828,9 +3828,9 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Map<String, List<AtlasRelatedCategoryHeader>> getRelatedCategories(String categoryId, Integer limit,
+    public Map<String, List<AtlasRelatedCategoryHeader>> listRelatedCategories(String categoryId, Integer limit,
         Integer offset, String sort) {
-        // Generated convenience method for getRelatedCategoriesWithResponse
+        // Generated convenience method for listRelatedCategoriesWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -3841,7 +3841,7 @@ public final class GlossaryClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return getRelatedCategoriesWithResponse(categoryId, requestOptions).getValue()
+        return listRelatedCategoriesWithResponse(categoryId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_MAP_STRING_LIST_ATLAS_RELATED_CATEGORY_HEADER);
     }
 
@@ -3860,10 +3860,10 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Map<String, List<AtlasRelatedCategoryHeader>> getRelatedCategories(String categoryId) {
-        // Generated convenience method for getRelatedCategoriesWithResponse
+    public Map<String, List<AtlasRelatedCategoryHeader>> listRelatedCategories(String categoryId) {
+        // Generated convenience method for listRelatedCategoriesWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getRelatedCategoriesWithResponse(categoryId, requestOptions).getValue()
+        return listRelatedCategoriesWithResponse(categoryId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_MAP_STRING_LIST_ATLAS_RELATED_CATEGORY_HEADER);
     }
 
@@ -3884,9 +3884,9 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasRelatedTermHeader> getCategoryTerms(String categoryId, Integer limit, Integer offset,
+    public List<AtlasRelatedTermHeader> listCategoryTerms(String categoryId, Integer limit, Integer offset,
         String sort) {
-        // Generated convenience method for getCategoryTermsWithResponse
+        // Generated convenience method for listCategoryTermsWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -3897,7 +3897,7 @@ public final class GlossaryClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return getCategoryTermsWithResponse(categoryId, requestOptions).getValue()
+        return listCategoryTermsWithResponse(categoryId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_TERM_HEADER);
     }
 
@@ -3915,10 +3915,10 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasRelatedTermHeader> getCategoryTerms(String categoryId) {
-        // Generated convenience method for getCategoryTermsWithResponse
+    public List<AtlasRelatedTermHeader> listCategoryTerms(String categoryId) {
+        // Generated convenience method for listCategoryTermsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getCategoryTermsWithResponse(categoryId, requestOptions).getValue()
+        return listCategoryTermsWithResponse(categoryId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_TERM_HEADER);
     }
 
@@ -4171,9 +4171,9 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasRelatedObjectId> getEntitiesAssignedWithTerm(String termId, Integer limit, Integer offset,
+    public List<AtlasRelatedObjectId> listEntitiesAssignedWithTerm(String termId, Integer limit, Integer offset,
         String sort) {
-        // Generated convenience method for getEntitiesAssignedWithTermWithResponse
+        // Generated convenience method for listEntitiesAssignedWithTermWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -4184,7 +4184,7 @@ public final class GlossaryClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return getEntitiesAssignedWithTermWithResponse(termId, requestOptions).getValue()
+        return listEntitiesAssignedWithTermWithResponse(termId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_OBJECT_ID);
     }
 
@@ -4203,10 +4203,10 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasRelatedObjectId> getEntitiesAssignedWithTerm(String termId) {
-        // Generated convenience method for getEntitiesAssignedWithTermWithResponse
+    public List<AtlasRelatedObjectId> listEntitiesAssignedWithTerm(String termId) {
+        // Generated convenience method for listEntitiesAssignedWithTermWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getEntitiesAssignedWithTermWithResponse(termId, requestOptions).getValue()
+        return listEntitiesAssignedWithTermWithResponse(termId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_OBJECT_ID);
     }
 
@@ -4273,9 +4273,9 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Map<String, List<AtlasRelatedTermHeader>> getRelatedTerms(String termId, Integer limit, Integer offset,
+    public Map<String, List<AtlasRelatedTermHeader>> listRelatedTerms(String termId, Integer limit, Integer offset,
         String sort) {
-        // Generated convenience method for getRelatedTermsWithResponse
+        // Generated convenience method for listRelatedTermsWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -4286,7 +4286,7 @@ public final class GlossaryClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return getRelatedTermsWithResponse(termId, requestOptions).getValue()
+        return listRelatedTermsWithResponse(termId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_MAP_STRING_LIST_ATLAS_RELATED_TERM_HEADER);
     }
 
@@ -4305,10 +4305,10 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Map<String, List<AtlasRelatedTermHeader>> getRelatedTerms(String termId) {
-        // Generated convenience method for getRelatedTermsWithResponse
+    public Map<String, List<AtlasRelatedTermHeader>> listRelatedTerms(String termId) {
+        // Generated convenience method for listRelatedTermsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getRelatedTermsWithResponse(termId, requestOptions).getValue()
+        return listRelatedTermsWithResponse(termId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_MAP_STRING_LIST_ATLAS_RELATED_TERM_HEADER);
     }
 
@@ -4418,8 +4418,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasGlossaryCategory> getCategories(String glossaryId, Integer limit, Integer offset, String sort) {
-        // Generated convenience method for getCategoriesWithResponse
+    public List<AtlasGlossaryCategory> listCategories(String glossaryId, Integer limit, Integer offset, String sort) {
+        // Generated convenience method for listCategoriesWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -4430,7 +4430,7 @@ public final class GlossaryClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return getCategoriesWithResponse(glossaryId, requestOptions).getValue()
+        return listCategoriesWithResponse(glossaryId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY_CATEGORY);
     }
 
@@ -4449,10 +4449,10 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasGlossaryCategory> getCategories(String glossaryId) {
-        // Generated convenience method for getCategoriesWithResponse
+    public List<AtlasGlossaryCategory> listCategories(String glossaryId) {
+        // Generated convenience method for listCategoriesWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getCategoriesWithResponse(glossaryId, requestOptions).getValue()
+        return listCategoriesWithResponse(glossaryId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY_CATEGORY);
     }
 
@@ -4474,9 +4474,9 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasRelatedCategoryHeader> getCategoriesHeaders(String glossaryId, Integer limit, Integer offset,
+    public List<AtlasRelatedCategoryHeader> listCategoriesHeaders(String glossaryId, Integer limit, Integer offset,
         String sort) {
-        // Generated convenience method for getCategoriesHeadersWithResponse
+        // Generated convenience method for listCategoriesHeadersWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -4487,7 +4487,7 @@ public final class GlossaryClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return getCategoriesHeadersWithResponse(glossaryId, requestOptions).getValue()
+        return listCategoriesHeadersWithResponse(glossaryId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_CATEGORY_HEADER);
     }
 
@@ -4506,10 +4506,10 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasRelatedCategoryHeader> getCategoriesHeaders(String glossaryId) {
-        // Generated convenience method for getCategoriesHeadersWithResponse
+    public List<AtlasRelatedCategoryHeader> listCategoriesHeaders(String glossaryId) {
+        // Generated convenience method for listCategoriesHeadersWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getCategoriesHeadersWithResponse(glossaryId, requestOptions).getValue()
+        return listCategoriesHeadersWithResponse(glossaryId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_CATEGORY_HEADER);
     }
 
@@ -4622,8 +4622,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasGlossaryTerm> getTerms(String glossaryId, Integer limit, Integer offset, String sort) {
-        // Generated convenience method for getTermsWithResponse
+    public List<AtlasGlossaryTerm> listTerms(String glossaryId, Integer limit, Integer offset, String sort) {
+        // Generated convenience method for listTermsWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -4634,7 +4634,7 @@ public final class GlossaryClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return getTermsWithResponse(glossaryId, requestOptions).getValue()
+        return listTermsWithResponse(glossaryId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY_TERM);
     }
 
@@ -4653,10 +4653,10 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasGlossaryTerm> getTerms(String glossaryId) {
-        // Generated convenience method for getTermsWithResponse
+    public List<AtlasGlossaryTerm> listTerms(String glossaryId) {
+        // Generated convenience method for listTermsWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getTermsWithResponse(glossaryId, requestOptions).getValue()
+        return listTermsWithResponse(glossaryId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_ATLAS_GLOSSARY_TERM);
     }
 
@@ -4678,8 +4678,8 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasRelatedTermHeader> getTermHeaders(String glossaryId, Integer limit, Integer offset, String sort) {
-        // Generated convenience method for getTermHeadersWithResponse
+    public List<AtlasRelatedTermHeader> listTermHeaders(String glossaryId, Integer limit, Integer offset, String sort) {
+        // Generated convenience method for listTermHeadersWithResponse
         RequestOptions requestOptions = new RequestOptions();
         if (limit != null) {
             requestOptions.addQueryParam("limit", String.valueOf(limit), false);
@@ -4690,7 +4690,7 @@ public final class GlossaryClient {
         if (sort != null) {
             requestOptions.addQueryParam("sort", sort, false);
         }
-        return getTermHeadersWithResponse(glossaryId, requestOptions).getValue()
+        return listTermHeadersWithResponse(glossaryId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_TERM_HEADER);
     }
 
@@ -4709,10 +4709,10 @@ public final class GlossaryClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public List<AtlasRelatedTermHeader> getTermHeaders(String glossaryId) {
-        // Generated convenience method for getTermHeadersWithResponse
+    public List<AtlasRelatedTermHeader> listTermHeaders(String glossaryId) {
+        // Generated convenience method for listTermHeadersWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getTermHeadersWithResponse(glossaryId, requestOptions).getValue()
+        return listTermHeadersWithResponse(glossaryId, requestOptions).getValue()
             .toObject(TYPE_REFERENCE_LIST_ATLAS_RELATED_TERM_HEADER);
     }
 

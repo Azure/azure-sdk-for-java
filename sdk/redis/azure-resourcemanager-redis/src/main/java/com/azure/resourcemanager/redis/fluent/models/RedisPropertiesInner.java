@@ -4,14 +4,14 @@
 
 package com.azure.resourcemanager.redis.fluent.models;
 
-import com.azure.core.annotation.Fluent;
+import com.azure.core.annotation.Immutable;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.redis.models.ProvisioningState;
 import com.azure.resourcemanager.redis.models.PublicNetworkAccess;
-import com.azure.resourcemanager.redis.models.RedisConfiguration;
+import com.azure.resourcemanager.redis.models.RedisCommonPropertiesRedisConfiguration;
 import com.azure.resourcemanager.redis.models.RedisInstanceDetails;
 import com.azure.resourcemanager.redis.models.RedisLinkedServer;
 import com.azure.resourcemanager.redis.models.Sku;
@@ -25,7 +25,7 @@ import java.util.Map;
 /**
  * Properties of the redis cache.
  */
-@Fluent
+@Immutable
 public final class RedisPropertiesInner extends RedisCreateProperties {
     /*
      * Redis instance provisioning status.
@@ -35,7 +35,7 @@ public final class RedisPropertiesInner extends RedisCreateProperties {
     /*
      * Redis host name.
      */
-    private String hostname;
+    private String hostName;
 
     /*
      * Redis non-SSL port.
@@ -76,7 +76,7 @@ public final class RedisPropertiesInner extends RedisCreateProperties {
     /**
      * Creates an instance of RedisPropertiesInner class.
      */
-    public RedisPropertiesInner() {
+    private RedisPropertiesInner() {
     }
 
     /**
@@ -89,12 +89,12 @@ public final class RedisPropertiesInner extends RedisCreateProperties {
     }
 
     /**
-     * Get the hostname property: Redis host name.
+     * Get the hostName property: Redis host name.
      * 
-     * @return the hostname value.
+     * @return the hostName value.
      */
-    public String hostname() {
-        return this.hostname;
+    public String hostName() {
+        return this.hostName;
     }
 
     /**
@@ -164,141 +164,6 @@ public final class RedisPropertiesInner extends RedisCreateProperties {
     }
 
     /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withSku(Sku sku) {
-        super.withSku(sku);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withSubnetId(String subnetId) {
-        super.withSubnetId(subnetId);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withStaticIp(String staticIp) {
-        super.withStaticIp(staticIp);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withRedisConfiguration(RedisConfiguration redisConfiguration) {
-        super.withRedisConfiguration(redisConfiguration);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withRedisVersion(String redisVersion) {
-        super.withRedisVersion(redisVersion);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withEnableNonSslPort(Boolean enableNonSslPort) {
-        super.withEnableNonSslPort(enableNonSslPort);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withReplicasPerMaster(Integer replicasPerMaster) {
-        super.withReplicasPerMaster(replicasPerMaster);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withReplicasPerPrimary(Integer replicasPerPrimary) {
-        super.withReplicasPerPrimary(replicasPerPrimary);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withTenantSettings(Map<String, String> tenantSettings) {
-        super.withTenantSettings(tenantSettings);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withShardCount(Integer shardCount) {
-        super.withShardCount(shardCount);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withMinimumTlsVersion(TlsVersion minimumTlsVersion) {
-        super.withMinimumTlsVersion(minimumTlsVersion);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withPublicNetworkAccess(PublicNetworkAccess publicNetworkAccess) {
-        super.withPublicNetworkAccess(publicNetworkAccess);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withUpdateChannel(UpdateChannel updateChannel) {
-        super.withUpdateChannel(updateChannel);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withDisableAccessKeyAuthentication(Boolean disableAccessKeyAuthentication) {
-        super.withDisableAccessKeyAuthentication(disableAccessKeyAuthentication);
-        return this;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RedisPropertiesInner withZonalAllocationPolicy(ZonalAllocationPolicy zonalAllocationPolicy) {
-        super.withZonalAllocationPolicy(zonalAllocationPolicy);
-        return this;
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -353,7 +218,7 @@ public final class RedisPropertiesInner extends RedisCreateProperties {
         jsonWriter.writeStringField("zonalAllocationPolicy",
             zonalAllocationPolicy() == null ? null : zonalAllocationPolicy().toString());
         jsonWriter.writeStringField("subnetId", subnetId());
-        jsonWriter.writeStringField("staticIP", staticIp());
+        jsonWriter.writeStringField("staticIP", staticIP());
         return jsonWriter.writeEndObject();
     }
 
@@ -376,7 +241,8 @@ public final class RedisPropertiesInner extends RedisCreateProperties {
                 if ("sku".equals(fieldName)) {
                     deserializedRedisPropertiesInner.withSku(Sku.fromJson(reader));
                 } else if ("redisConfiguration".equals(fieldName)) {
-                    deserializedRedisPropertiesInner.withRedisConfiguration(RedisConfiguration.fromJson(reader));
+                    deserializedRedisPropertiesInner
+                        .withRedisConfiguration(RedisCommonPropertiesRedisConfiguration.fromJson(reader));
                 } else if ("redisVersion".equals(fieldName)) {
                     deserializedRedisPropertiesInner.withRedisVersion(reader.getString());
                 } else if ("enableNonSslPort".equals(fieldName)) {
@@ -406,12 +272,12 @@ public final class RedisPropertiesInner extends RedisCreateProperties {
                 } else if ("subnetId".equals(fieldName)) {
                     deserializedRedisPropertiesInner.withSubnetId(reader.getString());
                 } else if ("staticIP".equals(fieldName)) {
-                    deserializedRedisPropertiesInner.withStaticIp(reader.getString());
+                    deserializedRedisPropertiesInner.withStaticIP(reader.getString());
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedRedisPropertiesInner.provisioningState
                         = ProvisioningState.fromString(reader.getString());
                 } else if ("hostName".equals(fieldName)) {
-                    deserializedRedisPropertiesInner.hostname = reader.getString();
+                    deserializedRedisPropertiesInner.hostName = reader.getString();
                 } else if ("port".equals(fieldName)) {
                     deserializedRedisPropertiesInner.port = reader.getNullable(JsonReader::getInt);
                 } else if ("sslPort".equals(fieldName)) {

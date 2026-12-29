@@ -25,7 +25,7 @@ public final class IntegrationRuntimeSsisCatalogInfo implements JsonSerializable
     /*
      * The administrator user name of catalog database.
      */
-    private String catalogAdminUsername;
+    private String catalogAdminUserName;
 
     /*
      * The password of the administrator user account of the catalog database.
@@ -75,22 +75,22 @@ public final class IntegrationRuntimeSsisCatalogInfo implements JsonSerializable
     }
 
     /**
-     * Get the catalogAdminUsername property: The administrator user name of catalog database.
+     * Get the catalogAdminUserName property: The administrator user name of catalog database.
      * 
-     * @return the catalogAdminUsername value.
+     * @return the catalogAdminUserName value.
      */
-    public String catalogAdminUsername() {
-        return this.catalogAdminUsername;
+    public String catalogAdminUserName() {
+        return this.catalogAdminUserName;
     }
 
     /**
-     * Set the catalogAdminUsername property: The administrator user name of catalog database.
+     * Set the catalogAdminUserName property: The administrator user name of catalog database.
      * 
-     * @param catalogAdminUsername the catalogAdminUsername value to set.
+     * @param catalogAdminUserName the catalogAdminUserName value to set.
      * @return the IntegrationRuntimeSsisCatalogInfo object itself.
      */
-    public IntegrationRuntimeSsisCatalogInfo withCatalogAdminUsername(String catalogAdminUsername) {
-        this.catalogAdminUsername = catalogAdminUsername;
+    public IntegrationRuntimeSsisCatalogInfo withCatalogAdminUserName(String catalogAdminUserName) {
+        this.catalogAdminUserName = catalogAdminUserName;
         return this;
     }
 
@@ -186,7 +186,7 @@ public final class IntegrationRuntimeSsisCatalogInfo implements JsonSerializable
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("catalogServerEndpoint", this.catalogServerEndpoint);
-        jsonWriter.writeStringField("catalogAdminUserName", this.catalogAdminUsername);
+        jsonWriter.writeStringField("catalogAdminUserName", this.catalogAdminUserName);
         jsonWriter.writeJsonField("catalogAdminPassword", this.catalogAdminPassword);
         jsonWriter.writeStringField("catalogPricingTier",
             this.catalogPricingTier == null ? null : this.catalogPricingTier.toString());
@@ -214,7 +214,7 @@ public final class IntegrationRuntimeSsisCatalogInfo implements JsonSerializable
                 if ("catalogServerEndpoint".equals(fieldName)) {
                     deserializedIntegrationRuntimeSsisCatalogInfo.catalogServerEndpoint = reader.getString();
                 } else if ("catalogAdminUserName".equals(fieldName)) {
-                    deserializedIntegrationRuntimeSsisCatalogInfo.catalogAdminUsername = reader.getString();
+                    deserializedIntegrationRuntimeSsisCatalogInfo.catalogAdminUserName = reader.getString();
                 } else if ("catalogAdminPassword".equals(fieldName)) {
                     deserializedIntegrationRuntimeSsisCatalogInfo.catalogAdminPassword = SecureString.fromJson(reader);
                 } else if ("catalogPricingTier".equals(fieldName)) {

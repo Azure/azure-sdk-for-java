@@ -49,7 +49,7 @@ public final class SapTableLinkedServiceTypeProperties
      * Username to access the SAP server where the table is located. Type: string (or Expression with resultType
      * string).
      */
-    private Object username;
+    private Object userName;
 
     /*
      * Password to access the SAP server where the table is located.
@@ -224,24 +224,24 @@ public final class SapTableLinkedServiceTypeProperties
     }
 
     /**
-     * Get the username property: Username to access the SAP server where the table is located. Type: string (or
+     * Get the userName property: Username to access the SAP server where the table is located. Type: string (or
      * Expression with resultType string).
      * 
-     * @return the username value.
+     * @return the userName value.
      */
-    public Object username() {
-        return this.username;
+    public Object userName() {
+        return this.userName;
     }
 
     /**
-     * Set the username property: Username to access the SAP server where the table is located. Type: string (or
+     * Set the userName property: Username to access the SAP server where the table is located. Type: string (or
      * Expression with resultType string).
      * 
-     * @param username the username value to set.
+     * @param userName the userName value to set.
      * @return the SapTableLinkedServiceTypeProperties object itself.
      */
-    public SapTableLinkedServiceTypeProperties withUsername(Object username) {
-        this.username = username;
+    public SapTableLinkedServiceTypeProperties withUserName(Object userName) {
+        this.userName = userName;
         return this;
     }
 
@@ -484,8 +484,8 @@ public final class SapTableLinkedServiceTypeProperties
         if (this.systemId != null) {
             jsonWriter.writeUntypedField("systemId", this.systemId);
         }
-        if (this.username != null) {
-            jsonWriter.writeUntypedField("userName", this.username);
+        if (this.userName != null) {
+            jsonWriter.writeUntypedField("userName", this.userName);
         }
         jsonWriter.writeJsonField("password", this.password);
         if (this.messageServer != null) {
@@ -539,7 +539,7 @@ public final class SapTableLinkedServiceTypeProperties
                 } else if ("systemId".equals(fieldName)) {
                     deserializedSapTableLinkedServiceTypeProperties.systemId = reader.readUntyped();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedSapTableLinkedServiceTypeProperties.username = reader.readUntyped();
+                    deserializedSapTableLinkedServiceTypeProperties.userName = reader.readUntyped();
                 } else if ("password".equals(fieldName)) {
                     deserializedSapTableLinkedServiceTypeProperties.password = SecretBase.fromJson(reader);
                 } else if ("messageServer".equals(fieldName)) {

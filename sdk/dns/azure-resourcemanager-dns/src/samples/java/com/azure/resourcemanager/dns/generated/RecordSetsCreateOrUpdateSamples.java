@@ -42,7 +42,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.SRV,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withSrvRecords(Arrays
                         .asList(new SrvRecord().withPriority(0).withWeight(10).withPort(80).withTarget("contoso.com"))),
                 null, null, com.azure.core.util.Context.NONE);
@@ -61,7 +61,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.CNAME,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withCnameRecord(new CnameRecord().withCname("contoso.com")),
                 null, null, com.azure.core.util.Context.NONE);
     }
@@ -79,7 +79,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.AAAA,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withAaaaRecords(Arrays.asList(new AaaaRecord().withIpv6Address("::1"))),
                 null, null, com.azure.core.util.Context.NONE);
     }
@@ -97,7 +97,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.DS,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withDsRecords(
                         Arrays.asList(new DsRecord().withKeyTag(60485)
                             .withAlgorithm(5)
@@ -119,7 +119,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.NAPTR,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withNaptrRecords(Arrays.asList(new NaptrRecord().withOrder(100)
                         .withPreference(10)
                         .withFlags("U")
@@ -142,7 +142,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.NS,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withNsRecords(Arrays.asList(new NsRecord().withNsdname("ns1.contoso.com"))),
                 null, null, com.azure.core.util.Context.NONE);
     }
@@ -160,7 +160,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.A, new RecordSetInner()
                 .withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                .withTtl(3600L)
+                .withTTL(3600L)
                 .withTargetResource(new SubResource().withId(
                     "/subscriptions/726f8cd6-6459-4db4-8e6d-2cd2716904e2/resourceGroups/test/providers/Microsoft.Network/trafficManagerProfiles/testpp2")),
                 null, null, com.azure.core.util.Context.NONE);
@@ -179,7 +179,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.A,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withARecords(Arrays.asList(new ARecord().withIpv4Address("127.0.0.1"))),
                 null, null, com.azure.core.util.Context.NONE);
     }
@@ -198,7 +198,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.A, new RecordSetInner()
                 .withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                .withTtl(3600L)
+                .withTTL(3600L)
                 .withTrafficManagementProfile(new SubResource().withId(
                     "/subscriptions/726f8cd6-6459-4db4-8e6d-2cd2716904e2/resourceGroups/test/providers/Microsoft.Network/trafficManagerProfiles/testpp2")),
                 null, null, com.azure.core.util.Context.NONE);
@@ -217,7 +217,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.TLSA,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withTlsaRecords(Arrays.asList(new TlsaRecord().withUsage(3)
                         .withSelector(1)
                         .withMatchingType(1)
@@ -238,7 +238,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.TXT,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withTxtRecords(Arrays.asList(new TxtRecord().withValue(Arrays.asList("string1", "string2")))),
                 null, null, com.azure.core.util.Context.NONE);
     }
@@ -256,7 +256,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.CAA,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withCaaRecords(
                         Arrays.asList(new CaaRecord().withFlags(0).withTag("issue").withValue("ca.contoso.com"))),
                 null, null, com.azure.core.util.Context.NONE);
@@ -275,7 +275,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "0.0.127.in-addr.arpa", "1", RecordType.PTR,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withPtrRecords(Arrays.asList(new PtrRecord().withPtrdname("localhost"))),
                 null, null, com.azure.core.util.Context.NONE);
     }
@@ -293,7 +293,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "record1", RecordType.MX,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withMxRecords(Arrays.asList(new MxRecord().withPreference(0).withExchange("mail.contoso.com"))),
                 null, null, com.azure.core.util.Context.NONE);
     }
@@ -311,7 +311,7 @@ public final class RecordSetsCreateOrUpdateSamples {
             .getRecordSets()
             .createOrUpdateWithResponse("rg1", "zone1", "@", RecordType.SOA,
                 new RecordSetInner().withMetadata(mapOf("key1", "fakeTokenPlaceholder"))
-                    .withTtl(3600L)
+                    .withTTL(3600L)
                     .withSoaRecord(new SoaRecord().withHost("ns1.contoso.com")
                         .withEmail("hostmaster.contoso.com")
                         .withSerialNumber(1L)

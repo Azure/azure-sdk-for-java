@@ -65,5 +65,5 @@ public final class CreatedByType extends ExpandableStringEnum<CreatedByType> {
      * Entity was created by GitHub Workflows.
      */
     @Generated
-    public static final CreatedByType GITHUB_WORKFLOWS = fromString("GitHubWorkflows");
+    public static final CreatedByType GIT_HUB_WORKFLOWS = fromString("GitHubWorkflows");
 }

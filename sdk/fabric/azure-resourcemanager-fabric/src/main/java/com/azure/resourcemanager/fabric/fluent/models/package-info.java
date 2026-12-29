@@ -4,5 +4,6 @@
 
 /**
  * Package containing the inner data models for Fabric.
+ * Microsoft.Fabric Resource Provider management API.
  */
 package com.azure.resourcemanager.fabric.fluent.models;

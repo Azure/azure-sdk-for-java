@@ -24,7 +24,7 @@ public final class IpGroupPatchProperties implements JsonSerializable<IpGroupPat
     /*
      * IP Address type.
      */
-    private IpAddressType ipAddressType;
+    private IPAddressType ipAddressType;
 
     /*
      * List of IP Prefixes.
@@ -62,7 +62,7 @@ public final class IpGroupPatchProperties implements JsonSerializable<IpGroupPat
      * 
      * @return the ipAddressType value.
      */
-    public IpAddressType ipAddressType() {
+    public IPAddressType ipAddressType() {
         return this.ipAddressType;
     }
 
@@ -72,7 +72,7 @@ public final class IpGroupPatchProperties implements JsonSerializable<IpGroupPat
      * @param ipAddressType the ipAddressType value to set.
      * @return the IpGroupPatchProperties object itself.
      */
-    public IpGroupPatchProperties withIpAddressType(IpAddressType ipAddressType) {
+    public IpGroupPatchProperties withIpAddressType(IPAddressType ipAddressType) {
         this.ipAddressType = ipAddressType;
         return this;
     }
@@ -123,7 +123,7 @@ public final class IpGroupPatchProperties implements JsonSerializable<IpGroupPat
                 if ("name".equals(fieldName)) {
                     deserializedIpGroupPatchProperties.name = reader.getString();
                 } else if ("ipAddressType".equals(fieldName)) {
-                    deserializedIpGroupPatchProperties.ipAddressType = IpAddressType.fromString(reader.getString());
+                    deserializedIpGroupPatchProperties.ipAddressType = IPAddressType.fromString(reader.getString());
                 } else if ("ipPrefixes".equals(fieldName)) {
                     List<String> ipPrefixes = reader.readArray(reader1 -> reader1.getString());
                     deserializedIpGroupPatchProperties.ipPrefixes = ipPrefixes;

@@ -26,13 +26,13 @@ public final class RedisLinkedServerProperties extends RedisLinkedServerCreatePr
      * The changing DNS name that resolves to the current geo-primary cache among the linked redis caches before or
      * after the Geo Failover.
      */
-    private String primaryHostname;
+    private String primaryHostName;
 
     /*
      * The unchanging DNS name which will always point to current geo-primary cache among the linked redis caches for
      * seamless Geo Failover experience.
      */
-    private String geoReplicatedPrimaryHostname;
+    private String geoReplicatedPrimaryHostName;
 
     /**
      * Creates an instance of RedisLinkedServerProperties class.
@@ -50,25 +50,25 @@ public final class RedisLinkedServerProperties extends RedisLinkedServerCreatePr
     }
 
     /**
-     * Get the primaryHostname property: The changing DNS name that resolves to the current geo-primary cache among the
+     * Get the primaryHostName property: The changing DNS name that resolves to the current geo-primary cache among the
      * linked redis caches before or after the Geo Failover.
      * 
-     * @return the primaryHostname value.
+     * @return the primaryHostName value.
      */
     @Override
-    public String primaryHostname() {
-        return this.primaryHostname;
+    public String primaryHostName() {
+        return this.primaryHostName;
     }
 
     /**
-     * Get the geoReplicatedPrimaryHostname property: The unchanging DNS name which will always point to current
+     * Get the geoReplicatedPrimaryHostName property: The unchanging DNS name which will always point to current
      * geo-primary cache among the linked redis caches for seamless Geo Failover experience.
      * 
-     * @return the geoReplicatedPrimaryHostname value.
+     * @return the geoReplicatedPrimaryHostName value.
      */
     @Override
-    public String geoReplicatedPrimaryHostname() {
-        return this.geoReplicatedPrimaryHostname;
+    public String geoReplicatedPrimaryHostName() {
+        return this.geoReplicatedPrimaryHostName;
     }
 
     /**
@@ -133,9 +133,9 @@ public final class RedisLinkedServerProperties extends RedisLinkedServerCreatePr
                     deserializedRedisLinkedServerProperties
                         .withServerRole(ReplicationRole.fromString(reader.getString()));
                 } else if ("geoReplicatedPrimaryHostName".equals(fieldName)) {
-                    deserializedRedisLinkedServerProperties.geoReplicatedPrimaryHostname = reader.getString();
+                    deserializedRedisLinkedServerProperties.geoReplicatedPrimaryHostName = reader.getString();
                 } else if ("primaryHostName".equals(fieldName)) {
-                    deserializedRedisLinkedServerProperties.primaryHostname = reader.getString();
+                    deserializedRedisLinkedServerProperties.primaryHostName = reader.getString();
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedRedisLinkedServerProperties.provisioningState = reader.getString();
                 } else {

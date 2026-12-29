@@ -4,7 +4,7 @@
 
 package com.azure.resourcemanager.redis.generated;
 
-import com.azure.resourcemanager.redis.models.ImportRdbParameters;
+import com.azure.resourcemanager.redis.models.ImportRDBParameters;
 import java.util.Arrays;
 
 /**
@@ -23,7 +23,7 @@ public final class RedisImportDataSamples {
         manager.serviceClient()
             .getRedis()
             .importData("rg1", "cache1",
-                new ImportRdbParameters().withFormat("RDB")
+                new ImportRDBParameters().withFormat("RDB")
                     .withFiles(Arrays.asList("http://fileuris.contoso.com/pathtofile1"))
                     .withStorageSubscriptionId("storageSubId"),
                 com.azure.core.util.Context.NONE);
