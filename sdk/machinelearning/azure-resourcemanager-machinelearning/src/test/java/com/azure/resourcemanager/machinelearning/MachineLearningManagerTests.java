@@ -13,6 +13,7 @@ import com.azure.core.test.TestProxyTestBase;
 import com.azure.core.test.annotation.LiveOnly;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
+import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.test.utils.TestUtilities;
 import com.azure.resourcemanager.applicationinsights.ApplicationInsightsManager;
 import com.azure.resourcemanager.applicationinsights.models.ApplicationType;
@@ -34,6 +35,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Random;
 
 public class MachineLearningManagerTests extends TestProxyTestBase {
+    private static final ClientLogger LOGGER = new ClientLogger(MachineLearningManagerTests.class);
     private static final Random RANDOM = new Random();
     private static final Region REGION = Region.US_WEST2;
     private String resourceGroupName = "rg" + randomPadding();
@@ -98,6 +100,8 @@ public class MachineLearningManagerTests extends TestProxyTestBase {
     @LiveOnly
     public void testCreateWorkSpace() {
         Workspace workspace = null;
+        String storageAccountId = null;
+        boolean succeeded = false;
         String randomPadding = randomPadding();
         try {
             String workspaceName = "workspace" + randomPadding;
@@ -105,6 +109,18 @@ public class MachineLearningManagerTests extends TestProxyTestBase {
             String keyVaultName = "vault" + randomPadding;
             String insightName = "insight" + randomPadding;
             // @embedmeStart
+            storageAccountId = storageManager.storageAccounts()
+                .define(storageName)
+                .withRegion(REGION)
+                .withExistingResourceGroup(resourceGroupName)
+                .withSku(StorageAccountSkuType.STANDARD_LRS)
+                .withMinimumTlsVersion(MinimumTlsVersion.TLS1_2)
+                .withHnsEnabled(false)
+                .withAccessFromAzureServices()
+                .withOnlyHttpsTraffic()
+                .withGeneralPurposeAccountKindV2()
+                .create()
+                .id();
             workspace = machineLearningManager.workspaces()
                 .define(workspaceName)
                 .withExistingResourceGroup(resourceGroupName)
@@ -112,18 +128,7 @@ public class MachineLearningManagerTests extends TestProxyTestBase {
                 .withSku(new Sku().withName("Basic").withTier(SkuTier.BASIC))
                 .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED))
                 .withFriendlyName(workspaceName)
-                .withStorageAccount(storageManager.storageAccounts()
-                    .define(storageName)
-                    .withRegion(REGION)
-                    .withExistingResourceGroup(resourceGroupName)
-                    .withSku(StorageAccountSkuType.STANDARD_LRS)
-                    .withMinimumTlsVersion(MinimumTlsVersion.TLS1_2)
-                    .withHnsEnabled(false)
-                    .withAccessFromAzureServices()
-                    .withOnlyHttpsTraffic()
-                    .withGeneralPurposeAccountKindV2()
-                    .create()
-                    .id())
+                .withStorageAccount(storageAccountId)
                 .withKeyVault(keyVaultManager.vaults()
                     .define(keyVaultName)
                     .withRegion(REGION)
@@ -149,11 +154,42 @@ public class MachineLearningManagerTests extends TestProxyTestBase {
             Assertions.assertEquals(workspace.name(),
                 machineLearningManager.workspaces().getById(workspace.id()).name());
             Assertions.assertTrue(machineLearningManager.workspaces().list().stream().count() > 0);
+            succeeded = true;
         } finally {
-            if (workspace != null) {
-                machineLearningManager.workspaces().deleteById(workspace.id());
+            RuntimeException cleanupFailure = deleteResources(workspace, storageAccountId);
+            if (cleanupFailure != null) {
+                if (succeeded) {
+                    throw cleanupFailure;
+                }
+                // Keep the original test failure as the reported cause.
+                LOGGER.logThrowableAsWarning(cleanupFailure);
             }
         }
+    }
+
+    private RuntimeException deleteResources(Workspace workspace, String storageAccountId) {
+        // The storage account denies public network access by default. Delete it through ARM so shared
+        // test-resource cleanup does not need data-plane access to empty it.
+        RuntimeException failure = null;
+        if (workspace != null) {
+            try {
+                machineLearningManager.workspaces().deleteById(workspace.id());
+            } catch (RuntimeException e) {
+                failure = e;
+            }
+        }
+        if (!CoreUtils.isNullOrEmpty(storageAccountId)) {
+            try {
+                storageManager.storageAccounts().deleteById(storageAccountId);
+            } catch (RuntimeException e) {
+                if (failure == null) {
+                    failure = e;
+                } else {
+                    failure.addSuppressed(e);
+                }
+            }
+        }
+        return failure;
     }
 
     private static String randomPadding() {

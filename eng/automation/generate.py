@@ -246,7 +246,17 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
             if is_spec_validation and previous_ga_version and previous_ga_version != current_version:
                 revapi_result = check_revapi(os.path.join(sdk_root, output_folder), previous_ga_version)
                 if revapi_result is not None:
-                    breaking = revapi_result
+                    revapi_breaking, revapi_breaking_items = revapi_result
+                    if revapi_breaking and not breaking:
+                        logging.warning(
+                            "[Revapi] Breaking-change detection mismatch for %s: revapi=true, changelog=false "
+                            "(previous GA: %s, current: %s). Revapi findings:\n%s",
+                            module,
+                            previous_ga_version,
+                            current_version,
+                            "\n".join(f"- {item}" for item in revapi_breaking_items),
+                        )
+                    breaking = revapi_breaking
 
             # For changelog content update
             logging.info("[Changelog] Start generating changelog.")
