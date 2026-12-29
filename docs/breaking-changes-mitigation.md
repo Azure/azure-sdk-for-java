@@ -109,6 +109,38 @@ If the new symbol is a model, restore the previous Java name:
 
 If the model is not present, inspect the TypeSpec project’s back-compatibility customization file (if any) for an existing `@@clientName` mapping, and add a Java-specific override in `client.tsp`.
 
+## Existing Model Changes from Class to Interface
+
+**Changelog Pattern**:
+
+An existing public model changes from a concrete class to an interface, and its JSON methods disappear:
+
+```md
+* `models.Validation` changed from a class to an interface
+* `fromJson(com.azure.json.JsonReader)` was removed
+* `toJson(com.azure.json.JsonWriter)` was removed
+```
+
+**Spec Pattern**:
+
+A new GET or list operation starts returning a model that was previously generated as a concrete public class. The Java management emitter may convert the response model and related models to fluent interfaces with `Inner` implementations.
+
+**Breaking**:
+
+Callers that instantiate the class, call its JSON methods, or rely on class-specific signatures may no longer compile.
+
+**Resolution**:
+
+If the model should remain a concrete public class, exclude it from inner-model conversion in the TypeSpec project's `tspconfig.yaml`. Use the public Java model name without the generated `Inner` suffix:
+
+```yaml
+options:
+  "@azure-tools/typespec-java":
+    remove-inner: Validation
+```
+
+For multiple models, use a YAML array. Regenerate the SDK and verify the model remains a class with `fromJson` and `toJson`, and that the new operation still returns the intended public model.
+
 ## Property or Accessor Renaming
 
 **Changelog Pattern**:

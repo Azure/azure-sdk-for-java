@@ -231,7 +231,7 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
         # compile
         succeeded = compile_arm_package(sdk_root, module)
         if succeeded:
-            # For output breaking changes, useful in sdk validation pipeline
+            # Compare against the latest GA release for validation output.
             previous_ga_version = get_latest_ga_version(GROUP_ID, module, stable_version)
             logging.info("[Changelog] Start breaking change detection for SDK automation.")
             breaking, changelog, breaking_change_items = compare_with_maven_package(
@@ -246,9 +246,10 @@ def sdk_automation_typespec_project(tsp_project: str, config: dict) -> dict:
             if is_spec_validation and previous_ga_version and previous_ga_version != current_version:
                 revapi_result = check_revapi(os.path.join(sdk_root, output_folder), previous_ga_version)
                 if revapi_result is not None:
+                    # Override only the flag; preserve changelog-generated content and items.
                     breaking = revapi_result
 
-            # For changelog content update
+            # Regenerate CHANGELOG.md against the latest release, including betas.
             logging.info("[Changelog] Start generating changelog.")
             compare_with_maven_package(
                 sdk_root,
