@@ -27,7 +27,7 @@ public final class AccessConnectorsDeleteMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        manager.accessConnectors().delete("sdqrhzoymibmrq", "ibahwflus", com.azure.core.util.Context.NONE);
+        manager.accessConnectors().delete("mgxcxrslpm", "twuoegrpkhjwni", com.azure.core.util.Context.NONE);
 
     }
 }

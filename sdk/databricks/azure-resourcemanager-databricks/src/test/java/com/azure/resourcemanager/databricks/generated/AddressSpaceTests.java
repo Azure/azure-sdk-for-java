@@ -12,17 +12,16 @@ import org.junit.jupiter.api.Assertions;
 public final class AddressSpaceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AddressSpace model
-            = BinaryData.fromString("{\"addressPrefixes\":[\"py\",\"gklwn\",\"nhjdauw\",\"vylwzbtdhxuj\"]}")
-                .toObject(AddressSpace.class);
-        Assertions.assertEquals("py", model.addressPrefixes().get(0));
+        AddressSpace model = BinaryData.fromString("{\"addressPrefixes\":[\"oxuscrpabgyepsbj\",\"azqugxywpmueefj\"]}")
+            .toObject(AddressSpace.class);
+        Assertions.assertEquals("oxuscrpabgyepsbj", model.addressPrefixes().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AddressSpace model
-            = new AddressSpace().withAddressPrefixes(Arrays.asList("py", "gklwn", "nhjdauw", "vylwzbtdhxuj"));
+            = new AddressSpace().withAddressPrefixes(Arrays.asList("oxuscrpabgyepsbj", "azqugxywpmueefj"));
         model = BinaryData.fromObject(model).toObject(AddressSpace.class);
-        Assertions.assertEquals("py", model.addressPrefixes().get(0));
+        Assertions.assertEquals("oxuscrpabgyepsbj", model.addressPrefixes().get(0));
     }
 }

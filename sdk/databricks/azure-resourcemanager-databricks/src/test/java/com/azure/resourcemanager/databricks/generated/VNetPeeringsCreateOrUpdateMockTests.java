@@ -25,7 +25,7 @@ public final class VNetPeeringsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"allowVirtualNetworkAccess\":true,\"allowForwardedTraffic\":false,\"allowGatewayTransit\":true,\"useRemoteGateways\":true,\"databricksVirtualNetwork\":{\"id\":\"uhczbwemh\"},\"databricksAddressSpace\":{\"addressPrefixes\":[\"brgz\",\"wmsweypqwd\"]},\"remoteVirtualNetwork\":{\"id\":\"gicccnxqhuex\"},\"remoteAddressSpace\":{\"addressPrefixes\":[\"lstvlzywe\",\"hz\",\"ncsdtclusiyp\"]},\"peeringState\":\"Initiated\",\"provisioningState\":\"Succeeded\"},\"id\":\"gusl\",\"name\":\"eadcygqukyhejhz\",\"type\":\"sx\"}";
+            = "{\"properties\":{\"allowVirtualNetworkAccess\":true,\"allowForwardedTraffic\":true,\"allowGatewayTransit\":false,\"useRemoteGateways\":true,\"databricksVirtualNetwork\":{\"id\":\"erqf\"},\"databricksAddressSpace\":{\"addressPrefixes\":[\"znkbykutwpfhpagm\",\"r\"]},\"remoteVirtualNetwork\":{\"id\":\"dsnfdsdoakgtdl\"},\"remoteAddressSpace\":{\"addressPrefixes\":[\"evdlh\"]},\"peeringState\":\"Initiated\",\"provisioningState\":\"Succeeded\"},\"id\":\"sttwvogvbbe\",\"name\":\"dcngqqmoakufgmj\",\"type\":\"rwr\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,29 +35,29 @@ public final class VNetPeeringsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         VirtualNetworkPeering response = manager.vNetPeerings()
-            .define("kkze")
-            .withExistingWorkspace("r", "kdsnfdsdoakgtdl")
+            .define("zlxwabmqoefkifr")
+            .withExistingWorkspace("uwjuetaeburuvdmo", "s")
             .withRemoteVirtualNetwork(
-                new VirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork().withId("nuuzkopbm"))
-            .withAllowVirtualNetworkAccess(false)
+                new VirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork().withId("ouicybxarzgszu"))
+            .withAllowVirtualNetworkAccess(true)
             .withAllowForwardedTraffic(true)
             .withAllowGatewayTransit(false)
-            .withUseRemoteGateways(true)
+            .withUseRemoteGateways(false)
             .withDatabricksVirtualNetwork(
-                new VirtualNetworkPeeringPropertiesFormatDatabricksVirtualNetwork().withId("ttwvogvbbe"))
+                new VirtualNetworkPeeringPropertiesFormatDatabricksVirtualNetwork().withId("kfbtndoaongbjc"))
             .withDatabricksAddressSpace(
-                new AddressSpace().withAddressPrefixes(Arrays.asList("gqqmoakufgm", "zr", "rdgrtw")))
+                new AddressSpace().withAddressPrefixes(Arrays.asList("i", "c", "ed", "twwaezkojvdcpzf")))
             .withRemoteAddressSpace(
-                new AddressSpace().withAddressPrefixes(Arrays.asList("dwoyuhhziuiefoz", "hdmsmlmzqhoftrm")))
+                new AddressSpace().withAddressPrefixes(Arrays.asList("iqopidoamciod", "khazxkhnzbonlwn", "oegokdwbwh")))
             .create();
 
         Assertions.assertTrue(response.allowVirtualNetworkAccess());
-        Assertions.assertFalse(response.allowForwardedTraffic());
-        Assertions.assertTrue(response.allowGatewayTransit());
+        Assertions.assertTrue(response.allowForwardedTraffic());
+        Assertions.assertFalse(response.allowGatewayTransit());
         Assertions.assertTrue(response.useRemoteGateways());
-        Assertions.assertEquals("uhczbwemh", response.databricksVirtualNetwork().id());
-        Assertions.assertEquals("brgz", response.databricksAddressSpace().addressPrefixes().get(0));
-        Assertions.assertEquals("gicccnxqhuex", response.remoteVirtualNetwork().id());
-        Assertions.assertEquals("lstvlzywe", response.remoteAddressSpace().addressPrefixes().get(0));
+        Assertions.assertEquals("erqf", response.databricksVirtualNetwork().id());
+        Assertions.assertEquals("znkbykutwpfhpagm", response.databricksAddressSpace().addressPrefixes().get(0));
+        Assertions.assertEquals("dsnfdsdoakgtdl", response.remoteVirtualNetwork().id());
+        Assertions.assertEquals("evdlh", response.remoteAddressSpace().addressPrefixes().get(0));
     }
 }

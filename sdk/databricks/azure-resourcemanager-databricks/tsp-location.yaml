@@ -1,4 +1,4 @@
 directory: specification/databricks/resource-manager/Microsoft.Databricks/Databricks
-commit: 89ff93230e6905243555531544a94f85f48b5dac
+commit: 4ebefe2eac1269ba03c4bc5820b3f222f71d9707
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 

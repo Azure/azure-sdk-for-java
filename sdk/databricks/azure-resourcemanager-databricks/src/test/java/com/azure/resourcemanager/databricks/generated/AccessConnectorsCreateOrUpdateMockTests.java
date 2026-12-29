@@ -27,7 +27,7 @@ public final class AccessConnectorsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"referedBy\":[\"rvxaglrvimjwosy\",\"xitc\",\"kfcktqum\"]},\"identity\":{\"principalId\":\"ke\",\"tenantId\":\"ikh\",\"type\":\"None\",\"userAssignedIdentities\":{\"eqidbqfatpx\":{\"principalId\":\"dgqggebdu\",\"clientId\":\"g\"},\"jqbjhhy\":{\"principalId\":\"rxcyjmoad\",\"clientId\":\"varmywdmj\"},\"uhpkxkgymar\":{\"principalId\":\"rw\",\"clientId\":\"co\"},\"ssofwqmzqa\":{\"principalId\":\"n\",\"clientId\":\"xqugjhkycubedd\"}}},\"location\":\"rmnjijpx\",\"tags\":{\"byxbaaabjy\":\"qudf\"},\"id\":\"ayffim\",\"name\":\"zrtuzq\",\"type\":\"gsexne\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"referedBy\":[\"ukghimdblxgw\"]},\"identity\":{\"principalId\":\"njhf\",\"tenantId\":\"wmszkk\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"eaivxwczel\":{\"principalId\":\"yfkzik\",\"clientId\":\"aw\"}}},\"location\":\"irels\",\"tags\":{\"ddxbjhwuaanoz\":\"enwabfatk\",\"jrvxaglrv\":\"osphyoul\"},\"id\":\"mjwosytx\",\"name\":\"tcs\",\"type\":\"fcktqumiekke\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,18 +37,20 @@ public final class AccessConnectorsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AccessConnector response = manager.accessConnectors()
-            .define("z")
-            .withRegion("npkukghimdblx")
-            .withExistingResourceGroup("melwuipiccjz")
-            .withTags(mapOf("j", "mfnjh", "oqreyfkzikfjawn", "wmszkk", "vxwc", "a"))
+            .define("uu")
+            .withRegion("allatmelwuipic")
+            .withExistingResourceGroup("aeneqnzarrwl")
+            .withTags(mapOf("rnxxmueed", "kzivgvvcnayrh", "stkwqqtch", "drd", "mtdaa", "alm"))
             .withProperties(new AccessConnectorProperties())
-            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                .withUserAssignedIdentities(mapOf("epxgyqagvr", new UserAssignedIdentity())))
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
+                .withUserAssignedIdentities(
+                    mapOf("itsmypyyn", new UserAssignedIdentity(), "dtlwwrlkd", new UserAssignedIdentity(),
+                        "tdtbnnhadooc", new UserAssignedIdentity(), "zikywgg", new UserAssignedIdentity())))
             .create();
 
-        Assertions.assertEquals("rmnjijpx", response.location());
-        Assertions.assertEquals("qudf", response.tags().get("byxbaaabjy"));
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.identity().type());
+        Assertions.assertEquals("irels", response.location());
+        Assertions.assertEquals("enwabfatk", response.tags().get("ddxbjhwuaanoz"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
     }
 
     // Use "Map.of" if available

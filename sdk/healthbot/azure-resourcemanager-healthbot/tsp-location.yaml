@@ -1,4 +1,4 @@
-directory: specification/healthbot/HealthBot.Management
-commit: b0f9eae206e2260d2e20e04a0bc2df9774745893
+directory: specification/healthbot/resource-manager/Microsoft.HealthBot/HealthBot
+commit: 4ebefe2eac1269ba03c4bc5820b3f222f71d9707
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 

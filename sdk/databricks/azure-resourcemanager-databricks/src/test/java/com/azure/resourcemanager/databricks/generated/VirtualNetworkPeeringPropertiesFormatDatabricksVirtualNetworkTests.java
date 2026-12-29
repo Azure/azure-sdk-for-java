@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class VirtualNetworkPeeringPropertiesFormatDatabricksVirtualNetworkTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        VirtualNetworkPeeringPropertiesFormatDatabricksVirtualNetwork model = BinaryData.fromString("{\"id\":\"x\"}")
+        VirtualNetworkPeeringPropertiesFormatDatabricksVirtualNetwork model = BinaryData.fromString("{\"id\":\"clfp\"}")
             .toObject(VirtualNetworkPeeringPropertiesFormatDatabricksVirtualNetwork.class);
-        Assertions.assertEquals("x", model.id());
+        Assertions.assertEquals("clfp", model.id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VirtualNetworkPeeringPropertiesFormatDatabricksVirtualNetwork model
-            = new VirtualNetworkPeeringPropertiesFormatDatabricksVirtualNetwork().withId("x");
+            = new VirtualNetworkPeeringPropertiesFormatDatabricksVirtualNetwork().withId("clfp");
         model = BinaryData.fromObject(model)
             .toObject(VirtualNetworkPeeringPropertiesFormatDatabricksVirtualNetwork.class);
-        Assertions.assertEquals("x", model.id());
+        Assertions.assertEquals("clfp", model.id());
     }
 }

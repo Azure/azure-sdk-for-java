@@ -26,7 +26,7 @@ public final class PrivateEndpointConnectionsCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"privateEndpoint\":{\"id\":\"xclvit\"},\"groupIds\":[\"zonosgg\",\"hcohfwdsjnk\",\"ljuti\",\"swacffgdkzz\"],\"privateLinkServiceConnectionState\":{\"status\":\"Disconnected\",\"description\":\"fvhqc\",\"actionsRequired\":\"ilvpnppfuflrwd\"},\"provisioningState\":\"Succeeded\"},\"id\":\"xyjrxsagafcnih\",\"name\":\"wqapnedgfbcvk\",\"type\":\"vq\"}";
+            = "{\"properties\":{\"privateEndpoint\":{\"id\":\"nsikvmkqzeqqkdl\"},\"groupIds\":[\"xmhhvhgureo\",\"kwobdagxtibq\",\"xbxwa\"],\"privateLinkServiceConnectionState\":{\"status\":\"Disconnected\",\"description\":\"gqxndlkzgxhuripl\",\"actionsRequired\":\"odxun\"},\"provisioningState\":\"Succeeded\"},\"id\":\"xmubyyntwlrbq\",\"name\":\"koievseo\",\"type\":\"gqrlltmuwla\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,21 +37,21 @@ public final class PrivateEndpointConnectionsCreateMockTests {
 
         PrivateEndpointConnection response
             = manager.privateEndpointConnections()
-                .define("l")
-                .withExistingWorkspace("lrb", "tkoievseotgq")
+                .define("bhhxsrzdzuc")
+                .withExistingWorkspace("nvdfznuda", "dvxzbncblylpst")
                 .withProperties(new PrivateEndpointConnectionProperties().withPrivateEndpoint(new PrivateEndpoint())
-                    .withGroupIds(Arrays.asList("uwz", "zxb", "pgcjefuzmuvp"))
+                    .withGroupIds(Arrays.asList("sslswtmweriof", "pyqs"))
                     .withPrivateLinkServiceConnectionState(new PrivateLinkServiceConnectionState()
                         .withStatus(PrivateLinkServiceConnectionStatus.DISCONNECTED)
-                        .withDescription("d")
-                        .withActionsRequired("orppxebmnzbtb")))
+                        .withDescription("abnetshh")
+                        .withActionsRequired("h")))
                 .create();
 
-        Assertions.assertEquals("zonosgg", response.properties().groupIds().get(0));
+        Assertions.assertEquals("xmhhvhgureo", response.properties().groupIds().get(0));
         Assertions.assertEquals(PrivateLinkServiceConnectionStatus.DISCONNECTED,
             response.properties().privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("fvhqc", response.properties().privateLinkServiceConnectionState().description());
-        Assertions.assertEquals("ilvpnppfuflrwd",
-            response.properties().privateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("gqxndlkzgxhuripl",
+            response.properties().privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("odxun", response.properties().privateLinkServiceConnectionState().actionsRequired());
     }
 }

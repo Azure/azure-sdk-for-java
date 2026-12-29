@@ -22,7 +22,7 @@ public final class PrivateEndpointConnectionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"privateEndpoint\":{\"id\":\"cwyhzdxssa\"},\"groupIds\":[\"mnvdfzn\",\"daodvxzbncblyl\",\"stdbhhxsrzdzu\",\"erscdntne\"],\"privateLinkServiceConnectionState\":{\"status\":\"Disconnected\",\"description\":\"wjmy\",\"actionsRequired\":\"dsslswt\"},\"provisioningState\":\"Updating\"},\"id\":\"iofz\",\"name\":\"yqsemwa\",\"type\":\"n\"}";
+            = "{\"properties\":{\"privateEndpoint\":{\"id\":\"bcgjbirxbp\"},\"groupIds\":[\"rfbjf\",\"twss\",\"t\"],\"privateLinkServiceConnectionState\":{\"status\":\"Disconnected\",\"description\":\"vjz\",\"actionsRequired\":\"xilzznf\"},\"provisioningState\":\"Creating\"},\"id\":\"wpmqt\",\"name\":\"ruoujmk\",\"type\":\"jhwqytjrybnw\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class PrivateEndpointConnectionsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PrivateEndpointConnection response = manager.privateEndpointConnections()
-            .getWithResponse("r", "gccymvaolpssl", "lfmmdnbbglzpswi", com.azure.core.util.Context.NONE)
+            .getWithResponse("rn", "vshqjohxcr", "bfovasrruvwbhsq", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("mnvdfzn", response.properties().groupIds().get(0));
+        Assertions.assertEquals("rfbjf", response.properties().groupIds().get(0));
         Assertions.assertEquals(PrivateLinkServiceConnectionStatus.DISCONNECTED,
             response.properties().privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("wjmy", response.properties().privateLinkServiceConnectionState().description());
-        Assertions.assertEquals("dsslswt", response.properties().privateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("vjz", response.properties().privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("xilzznf", response.properties().privateLinkServiceConnectionState().actionsRequired());
     }
 }

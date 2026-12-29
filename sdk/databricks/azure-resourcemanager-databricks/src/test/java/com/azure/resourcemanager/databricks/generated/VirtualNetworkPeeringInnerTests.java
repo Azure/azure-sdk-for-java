@@ -16,38 +16,38 @@ public final class VirtualNetworkPeeringInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VirtualNetworkPeeringInner model = BinaryData.fromString(
-            "{\"properties\":{\"allowVirtualNetworkAccess\":false,\"allowForwardedTraffic\":true,\"allowGatewayTransit\":true,\"useRemoteGateways\":false,\"databricksVirtualNetwork\":{\"id\":\"uzbpzkafku\"},\"databricksAddressSpace\":{\"addressPrefixes\":[\"nwbmeh\"]},\"remoteVirtualNetwork\":{\"id\":\"eyvjusrtslhspkde\"},\"remoteAddressSpace\":{\"addressPrefixes\":[\"fm\",\"ag\",\"vt\",\"elmqk\"]},\"peeringState\":\"Connected\",\"provisioningState\":\"Updating\"},\"id\":\"juahaquhcdhmdual\",\"name\":\"exq\",\"type\":\"vfadmws\"}")
+            "{\"properties\":{\"allowVirtualNetworkAccess\":false,\"allowForwardedTraffic\":false,\"allowGatewayTransit\":true,\"useRemoteGateways\":true,\"databricksVirtualNetwork\":{\"id\":\"mhjjdhtldwkyzx\"},\"databricksAddressSpace\":{\"addressPrefixes\":[\"ncwscwsvlxoto\"]},\"remoteVirtualNetwork\":{\"id\":\"wrupqsxvnmicykvc\"},\"remoteAddressSpace\":{\"addressPrefixes\":[\"ilovnot\"]},\"peeringState\":\"Connected\",\"provisioningState\":\"Deleting\"},\"id\":\"jbkcnxdhbttkph\",\"name\":\"wpn\",\"type\":\"jtoqne\"}")
             .toObject(VirtualNetworkPeeringInner.class);
         Assertions.assertFalse(model.allowVirtualNetworkAccess());
-        Assertions.assertTrue(model.allowForwardedTraffic());
+        Assertions.assertFalse(model.allowForwardedTraffic());
         Assertions.assertTrue(model.allowGatewayTransit());
-        Assertions.assertFalse(model.useRemoteGateways());
-        Assertions.assertEquals("uzbpzkafku", model.databricksVirtualNetwork().id());
-        Assertions.assertEquals("nwbmeh", model.databricksAddressSpace().addressPrefixes().get(0));
-        Assertions.assertEquals("eyvjusrtslhspkde", model.remoteVirtualNetwork().id());
-        Assertions.assertEquals("fm", model.remoteAddressSpace().addressPrefixes().get(0));
+        Assertions.assertTrue(model.useRemoteGateways());
+        Assertions.assertEquals("mhjjdhtldwkyzx", model.databricksVirtualNetwork().id());
+        Assertions.assertEquals("ncwscwsvlxoto", model.databricksAddressSpace().addressPrefixes().get(0));
+        Assertions.assertEquals("wrupqsxvnmicykvc", model.remoteVirtualNetwork().id());
+        Assertions.assertEquals("ilovnot", model.remoteAddressSpace().addressPrefixes().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VirtualNetworkPeeringInner model = new VirtualNetworkPeeringInner().withAllowVirtualNetworkAccess(false)
-            .withAllowForwardedTraffic(true)
+            .withAllowForwardedTraffic(false)
             .withAllowGatewayTransit(true)
-            .withUseRemoteGateways(false)
+            .withUseRemoteGateways(true)
             .withDatabricksVirtualNetwork(
-                new VirtualNetworkPeeringPropertiesFormatDatabricksVirtualNetwork().withId("uzbpzkafku"))
-            .withDatabricksAddressSpace(new AddressSpace().withAddressPrefixes(Arrays.asList("nwbmeh")))
+                new VirtualNetworkPeeringPropertiesFormatDatabricksVirtualNetwork().withId("mhjjdhtldwkyzx"))
+            .withDatabricksAddressSpace(new AddressSpace().withAddressPrefixes(Arrays.asList("ncwscwsvlxoto")))
             .withRemoteVirtualNetwork(
-                new VirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork().withId("eyvjusrtslhspkde"))
-            .withRemoteAddressSpace(new AddressSpace().withAddressPrefixes(Arrays.asList("fm", "ag", "vt", "elmqk")));
+                new VirtualNetworkPeeringPropertiesFormatRemoteVirtualNetwork().withId("wrupqsxvnmicykvc"))
+            .withRemoteAddressSpace(new AddressSpace().withAddressPrefixes(Arrays.asList("ilovnot")));
         model = BinaryData.fromObject(model).toObject(VirtualNetworkPeeringInner.class);
         Assertions.assertFalse(model.allowVirtualNetworkAccess());
-        Assertions.assertTrue(model.allowForwardedTraffic());
+        Assertions.assertFalse(model.allowForwardedTraffic());
         Assertions.assertTrue(model.allowGatewayTransit());
-        Assertions.assertFalse(model.useRemoteGateways());
-        Assertions.assertEquals("uzbpzkafku", model.databricksVirtualNetwork().id());
-        Assertions.assertEquals("nwbmeh", model.databricksAddressSpace().addressPrefixes().get(0));
-        Assertions.assertEquals("eyvjusrtslhspkde", model.remoteVirtualNetwork().id());
-        Assertions.assertEquals("fm", model.remoteAddressSpace().addressPrefixes().get(0));
+        Assertions.assertTrue(model.useRemoteGateways());
+        Assertions.assertEquals("mhjjdhtldwkyzx", model.databricksVirtualNetwork().id());
+        Assertions.assertEquals("ncwscwsvlxoto", model.databricksAddressSpace().addressPrefixes().get(0));
+        Assertions.assertEquals("wrupqsxvnmicykvc", model.remoteVirtualNetwork().id());
+        Assertions.assertEquals("ilovnot", model.remoteAddressSpace().addressPrefixes().get(0));
     }
 }
