@@ -1918,8 +1918,11 @@ public class DataLakeFileAsyncClient extends DataLakePathAsyncClient {
         } else {
             pathExpiryOptions = PathExpiryOptions.NEVER_EXPIRE;
         }
+        LeaseAccessConditions leaseAccessConditions
+            = options == null ? null : new LeaseAccessConditions().setLeaseId(options.getLeaseId());
         return this.blobDataLakeStorage.getPaths()
-            .setExpiryNoCustomHeadersWithResponseAsync(pathExpiryOptions, null, null, expiresOn, context);
+            .setExpiryNoCustomHeadersWithResponseAsync(pathExpiryOptions, null, null, expiresOn, leaseAccessConditions,
+                context);
     }
 
 }

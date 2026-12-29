@@ -985,7 +985,8 @@ public final class PathsImpl {
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
             @HeaderParam("x-ms-expiry-option") PathExpiryOptions expiryOptions,
-            @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("x-ms-lease-id") String leaseId,
+            @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{filesystem}/{path}")
         @ExpectedResponses({ 200 })
@@ -995,7 +996,8 @@ public final class PathsImpl {
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
             @HeaderParam("x-ms-expiry-option") PathExpiryOptions expiryOptions,
-            @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("x-ms-lease-id") String leaseId,
+            @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{filesystem}/{path}")
         @ExpectedResponses({ 200 })
@@ -1005,7 +1007,8 @@ public final class PathsImpl {
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
             @HeaderParam("x-ms-expiry-option") PathExpiryOptions expiryOptions,
-            @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("x-ms-lease-id") String leaseId,
+            @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{filesystem}/{path}")
         @ExpectedResponses({ 200 })
@@ -1015,7 +1018,8 @@ public final class PathsImpl {
             @QueryParam("timeout") Integer timeout, @HeaderParam("x-ms-version") String version,
             @HeaderParam("x-ms-client-request-id") String requestId,
             @HeaderParam("x-ms-expiry-option") PathExpiryOptions expiryOptions,
-            @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("Accept") String accept, Context context);
+            @HeaderParam("x-ms-expiry-time") String expiresOn, @HeaderParam("x-ms-lease-id") String leaseId,
+            @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{filesystem}/{path}")
         @ExpectedResponses({ 200 })
@@ -8667,6 +8671,7 @@ public final class PathsImpl {
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
      * @param expiresOn The time to set the blob to expiry.
+     * @param leaseAccessConditions Parameter group.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DataLakeStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -8674,9 +8679,10 @@ public final class PathsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ResponseBase<PathsSetExpiryHeaders, Void>> setExpiryWithResponseAsync(PathExpiryOptions expiryOptions,
-        Integer timeout, String requestId, String expiresOn) {
+        Integer timeout, String requestId, String expiresOn, LeaseAccessConditions leaseAccessConditions) {
         return FluxUtil
-            .withContext(context -> setExpiryWithResponseAsync(expiryOptions, timeout, requestId, expiresOn, context))
+            .withContext(context -> setExpiryWithResponseAsync(expiryOptions, timeout, requestId, expiresOn,
+                leaseAccessConditions, context))
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -8690,6 +8696,7 @@ public final class PathsImpl {
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
      * @param expiresOn The time to set the blob to expiry.
+     * @param leaseAccessConditions Parameter group.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DataLakeStorageExceptionInternal thrown if the request is rejected by server.
@@ -8698,12 +8705,18 @@ public final class PathsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ResponseBase<PathsSetExpiryHeaders, Void>> setExpiryWithResponseAsync(PathExpiryOptions expiryOptions,
-        Integer timeout, String requestId, String expiresOn, Context context) {
+        Integer timeout, String requestId, String expiresOn, LeaseAccessConditions leaseAccessConditions,
+        Context context) {
         final String comp = "expiry";
         final String accept = "application/json";
+        String leaseIdInternal = null;
+        if (leaseAccessConditions != null) {
+            leaseIdInternal = leaseAccessConditions.getLeaseId();
+        }
+        String leaseId = leaseIdInternal;
         return service
             .setExpiry(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), comp, timeout,
-                this.client.getVersion(), requestId, expiryOptions, expiresOn, accept, context)
+                this.client.getVersion(), requestId, expiryOptions, expiresOn, leaseId, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -8717,6 +8730,7 @@ public final class PathsImpl {
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
      * @param expiresOn The time to set the blob to expiry.
+     * @param leaseAccessConditions Parameter group.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DataLakeStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -8724,8 +8738,8 @@ public final class PathsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> setExpiryAsync(PathExpiryOptions expiryOptions, Integer timeout, String requestId,
-        String expiresOn) {
-        return setExpiryWithResponseAsync(expiryOptions, timeout, requestId, expiresOn)
+        String expiresOn, LeaseAccessConditions leaseAccessConditions) {
+        return setExpiryWithResponseAsync(expiryOptions, timeout, requestId, expiresOn, leaseAccessConditions)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException)
             .flatMap(ignored -> Mono.empty());
     }
@@ -8740,6 +8754,7 @@ public final class PathsImpl {
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
      * @param expiresOn The time to set the blob to expiry.
+     * @param leaseAccessConditions Parameter group.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DataLakeStorageExceptionInternal thrown if the request is rejected by server.
@@ -8748,8 +8763,8 @@ public final class PathsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> setExpiryAsync(PathExpiryOptions expiryOptions, Integer timeout, String requestId,
-        String expiresOn, Context context) {
-        return setExpiryWithResponseAsync(expiryOptions, timeout, requestId, expiresOn, context)
+        String expiresOn, LeaseAccessConditions leaseAccessConditions, Context context) {
+        return setExpiryWithResponseAsync(expiryOptions, timeout, requestId, expiresOn, leaseAccessConditions, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException)
             .flatMap(ignored -> Mono.empty());
     }
@@ -8764,6 +8779,7 @@ public final class PathsImpl {
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
      * @param expiresOn The time to set the blob to expiry.
+     * @param leaseAccessConditions Parameter group.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DataLakeStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -8771,9 +8787,10 @@ public final class PathsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> setExpiryNoCustomHeadersWithResponseAsync(PathExpiryOptions expiryOptions,
-        Integer timeout, String requestId, String expiresOn) {
-        return FluxUtil.withContext(
-            context -> setExpiryNoCustomHeadersWithResponseAsync(expiryOptions, timeout, requestId, expiresOn, context))
+        Integer timeout, String requestId, String expiresOn, LeaseAccessConditions leaseAccessConditions) {
+        return FluxUtil
+            .withContext(context -> setExpiryNoCustomHeadersWithResponseAsync(expiryOptions, timeout, requestId,
+                expiresOn, leaseAccessConditions, context))
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -8787,6 +8804,7 @@ public final class PathsImpl {
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
      * @param expiresOn The time to set the blob to expiry.
+     * @param leaseAccessConditions Parameter group.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DataLakeStorageExceptionInternal thrown if the request is rejected by server.
@@ -8795,12 +8813,18 @@ public final class PathsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> setExpiryNoCustomHeadersWithResponseAsync(PathExpiryOptions expiryOptions,
-        Integer timeout, String requestId, String expiresOn, Context context) {
+        Integer timeout, String requestId, String expiresOn, LeaseAccessConditions leaseAccessConditions,
+        Context context) {
         final String comp = "expiry";
         final String accept = "application/json";
+        String leaseIdInternal = null;
+        if (leaseAccessConditions != null) {
+            leaseIdInternal = leaseAccessConditions.getLeaseId();
+        }
+        String leaseId = leaseIdInternal;
         return service
             .setExpiryNoCustomHeaders(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), comp,
-                timeout, this.client.getVersion(), requestId, expiryOptions, expiresOn, accept, context)
+                timeout, this.client.getVersion(), requestId, expiryOptions, expiresOn, leaseId, accept, context)
             .onErrorMap(DataLakeStorageExceptionInternal.class, ModelHelper::mapToDataLakeStorageException);
     }
 
@@ -8814,6 +8838,7 @@ public final class PathsImpl {
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
      * @param expiresOn The time to set the blob to expiry.
+     * @param leaseAccessConditions Parameter group.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DataLakeStorageExceptionInternal thrown if the request is rejected by server.
@@ -8822,12 +8847,18 @@ public final class PathsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResponseBase<PathsSetExpiryHeaders, Void> setExpiryWithResponse(PathExpiryOptions expiryOptions,
-        Integer timeout, String requestId, String expiresOn, Context context) {
+        Integer timeout, String requestId, String expiresOn, LeaseAccessConditions leaseAccessConditions,
+        Context context) {
         try {
             final String comp = "expiry";
             final String accept = "application/json";
+            String leaseIdInternal = null;
+            if (leaseAccessConditions != null) {
+                leaseIdInternal = leaseAccessConditions.getLeaseId();
+            }
+            String leaseId = leaseIdInternal;
             return service.setExpirySync(this.client.getUrl(), this.client.getFileSystem(), this.client.getPath(), comp,
-                timeout, this.client.getVersion(), requestId, expiryOptions, expiresOn, accept, context);
+                timeout, this.client.getVersion(), requestId, expiryOptions, expiresOn, leaseId, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }
@@ -8843,13 +8874,15 @@ public final class PathsImpl {
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
      * @param expiresOn The time to set the blob to expiry.
+     * @param leaseAccessConditions Parameter group.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DataLakeStorageExceptionInternal thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void setExpiry(PathExpiryOptions expiryOptions, Integer timeout, String requestId, String expiresOn) {
-        setExpiryWithResponse(expiryOptions, timeout, requestId, expiresOn, Context.NONE);
+    public void setExpiry(PathExpiryOptions expiryOptions, Integer timeout, String requestId, String expiresOn,
+        LeaseAccessConditions leaseAccessConditions) {
+        setExpiryWithResponse(expiryOptions, timeout, requestId, expiresOn, leaseAccessConditions, Context.NONE);
     }
 
     /**
@@ -8862,6 +8895,7 @@ public final class PathsImpl {
      * @param requestId Provides a client-generated, opaque value with a 1 KB character limit that is recorded in the
      * analytics logs when storage analytics logging is enabled.
      * @param expiresOn The time to set the blob to expiry.
+     * @param leaseAccessConditions Parameter group.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws DataLakeStorageExceptionInternal thrown if the request is rejected by server.
@@ -8870,13 +8904,18 @@ public final class PathsImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> setExpiryNoCustomHeadersWithResponse(PathExpiryOptions expiryOptions, Integer timeout,
-        String requestId, String expiresOn, Context context) {
+        String requestId, String expiresOn, LeaseAccessConditions leaseAccessConditions, Context context) {
         try {
             final String comp = "expiry";
             final String accept = "application/json";
+            String leaseIdInternal = null;
+            if (leaseAccessConditions != null) {
+                leaseIdInternal = leaseAccessConditions.getLeaseId();
+            }
+            String leaseId = leaseIdInternal;
             return service.setExpiryNoCustomHeadersSync(this.client.getUrl(), this.client.getFileSystem(),
                 this.client.getPath(), comp, timeout, this.client.getVersion(), requestId, expiryOptions, expiresOn,
-                accept, context);
+                leaseId, accept, context);
         } catch (DataLakeStorageExceptionInternal internalException) {
             throw ModelHelper.mapToDataLakeStorageException(internalException);
         }

@@ -4,6 +4,7 @@
 
 ### Features Added
 - Added support for service version 2026-12-06.
+- Added `FileScheduleDeletionOptions.setLeaseId(String)` and `getLeaseId()` to schedule the deletion of files with an active lease.
 
 ### Breaking Changes
 
