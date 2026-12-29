@@ -16,28 +16,29 @@ public final class DataflowGraphNodeConnectionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataflowGraphNodeConnection model = BinaryData.fromString(
-            "{\"from\":{\"name\":\"q\",\"schema\":{\"serializationFormat\":\"Delta\",\"schemaRef\":\"frvtpuqu\"}},\"to\":{\"name\":\"mqlgk\"}}")
+            "{\"from\":{\"name\":\"uximerqfobw\",\"schema\":{\"serializationFormat\":\"Delta\",\"schemaRef\":\"ykutwpf\"}},\"to\":{\"name\":\"pagmhrskdsnf\"}}")
             .toObject(DataflowGraphNodeConnection.class);
-        Assertions.assertEquals("q", model.from().name());
+        Assertions.assertEquals("uximerqfobw", model.from().name());
         Assertions.assertEquals(DataflowGraphConnectionSchemaSerializationFormat.DELTA,
             model.from().schema().serializationFormat());
-        Assertions.assertEquals("frvtpuqu", model.from().schema().schemaRef());
-        Assertions.assertEquals("mqlgk", model.to().name());
+        Assertions.assertEquals("ykutwpf", model.from().schema().schemaRef());
+        Assertions.assertEquals("pagmhrskdsnf", model.to().name());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DataflowGraphNodeConnection model
-            = new DataflowGraphNodeConnection().withFrom(new DataflowGraphConnectionInput().withName("q")
-                .withSchema(new DataflowGraphConnectionSchemaSettings()
-                    .withSerializationFormat(DataflowGraphConnectionSchemaSerializationFormat.DELTA)
-                    .withSchemaRef("frvtpuqu")))
-                .withTo(new DataflowGraphConnectionOutput().withName("mqlgk"));
+            = new DataflowGraphNodeConnection()
+                .withFrom(new DataflowGraphConnectionInput().withName("uximerqfobw")
+                    .withSchema(new DataflowGraphConnectionSchemaSettings()
+                        .withSerializationFormat(DataflowGraphConnectionSchemaSerializationFormat.DELTA)
+                        .withSchemaRef("ykutwpf")))
+                .withTo(new DataflowGraphConnectionOutput().withName("pagmhrskdsnf"));
         model = BinaryData.fromObject(model).toObject(DataflowGraphNodeConnection.class);
-        Assertions.assertEquals("q", model.from().name());
+        Assertions.assertEquals("uximerqfobw", model.from().name());
         Assertions.assertEquals(DataflowGraphConnectionSchemaSerializationFormat.DELTA,
             model.from().schema().serializationFormat());
-        Assertions.assertEquals("frvtpuqu", model.from().schema().schemaRef());
-        Assertions.assertEquals("mqlgk", model.to().name());
+        Assertions.assertEquals("ykutwpf", model.from().schema().schemaRef());
+        Assertions.assertEquals("pagmhrskdsnf", model.to().name());
     }
 }

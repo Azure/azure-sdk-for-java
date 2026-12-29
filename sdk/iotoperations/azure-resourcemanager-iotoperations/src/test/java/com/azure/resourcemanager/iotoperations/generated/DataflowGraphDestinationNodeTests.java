@@ -17,32 +17,33 @@ public final class DataflowGraphDestinationNodeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataflowGraphDestinationNode model = BinaryData.fromString(
-            "{\"nodeType\":\"Destination\",\"destinationSettings\":{\"endpointRef\":\"vtvudutncormr\",\"dataDestination\":\"xqtvcofu\",\"headers\":[{\"actionType\":\"DataflowGraphDestinationHeaderAction\"},{\"actionType\":\"DataflowGraphDestinationHeaderAction\"}],\"outputSchemaSettings\":{\"serializationFormat\":\"Delta\",\"schemaRef\":\"jub\"}},\"name\":\"dknnqvsazn\"}")
+            "{\"nodeType\":\"Destination\",\"destinationSettings\":{\"endpointRef\":\"rauwjuetaebu\",\"dataDestination\":\"u\",\"headers\":[{\"actionType\":\"DataflowGraphDestinationHeaderAction\"},{\"actionType\":\"DataflowGraphDestinationHeaderAction\"},{\"actionType\":\"DataflowGraphDestinationHeaderAction\"},{\"actionType\":\"DataflowGraphDestinationHeaderAction\"}],\"outputSchemaSettings\":{\"serializationFormat\":\"Delta\",\"schemaRef\":\"mz\"}},\"name\":\"xwabmqoe\"}")
             .toObject(DataflowGraphDestinationNode.class);
-        Assertions.assertEquals("dknnqvsazn", model.name());
-        Assertions.assertEquals("vtvudutncormr", model.destinationSettings().endpointRef());
-        Assertions.assertEquals("xqtvcofu", model.destinationSettings().dataDestination());
+        Assertions.assertEquals("xwabmqoe", model.name());
+        Assertions.assertEquals("rauwjuetaebu", model.destinationSettings().endpointRef());
+        Assertions.assertEquals("u", model.destinationSettings().dataDestination());
         Assertions.assertEquals(DataflowGraphDestinationSchemaSerializationFormat.DELTA,
             model.destinationSettings().outputSchemaSettings().serializationFormat());
-        Assertions.assertEquals("jub", model.destinationSettings().outputSchemaSettings().schemaRef());
+        Assertions.assertEquals("mz", model.destinationSettings().outputSchemaSettings().schemaRef());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataflowGraphDestinationNode model = new DataflowGraphDestinationNode().withName("dknnqvsazn")
-            .withDestinationSettings(new DataflowGraphDestinationNodeSettings().withEndpointRef("vtvudutncormr")
-                .withDataDestination("xqtvcofu")
+        DataflowGraphDestinationNode model = new DataflowGraphDestinationNode().withName("xwabmqoe")
+            .withDestinationSettings(new DataflowGraphDestinationNodeSettings().withEndpointRef("rauwjuetaebu")
+                .withDataDestination("u")
                 .withHeaders(Arrays.asList(new DataflowGraphDestinationHeaderAction(),
+                    new DataflowGraphDestinationHeaderAction(), new DataflowGraphDestinationHeaderAction(),
                     new DataflowGraphDestinationHeaderAction()))
                 .withOutputSchemaSettings(new DataflowGraphDestinationSchemaSettings()
                     .withSerializationFormat(DataflowGraphDestinationSchemaSerializationFormat.DELTA)
-                    .withSchemaRef("jub")));
+                    .withSchemaRef("mz")));
         model = BinaryData.fromObject(model).toObject(DataflowGraphDestinationNode.class);
-        Assertions.assertEquals("dknnqvsazn", model.name());
-        Assertions.assertEquals("vtvudutncormr", model.destinationSettings().endpointRef());
-        Assertions.assertEquals("xqtvcofu", model.destinationSettings().dataDestination());
+        Assertions.assertEquals("xwabmqoe", model.name());
+        Assertions.assertEquals("rauwjuetaebu", model.destinationSettings().endpointRef());
+        Assertions.assertEquals("u", model.destinationSettings().dataDestination());
         Assertions.assertEquals(DataflowGraphDestinationSchemaSerializationFormat.DELTA,
             model.destinationSettings().outputSchemaSettings().serializationFormat());
-        Assertions.assertEquals("jub", model.destinationSettings().outputSchemaSettings().schemaRef());
+        Assertions.assertEquals("mz", model.destinationSettings().outputSchemaSettings().schemaRef());
     }
 }

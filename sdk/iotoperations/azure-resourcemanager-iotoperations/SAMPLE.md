@@ -1,6 +1,48 @@
 # Code snippets and samples
 
 
+## AioApplicationConfiguration
+
+- [CreateOrUpdate](#aioapplicationconfiguration_createorupdate)
+- [Delete](#aioapplicationconfiguration_delete)
+- [Get](#aioapplicationconfiguration_get)
+- [ListByAioApplicationDefinitionResource](#aioapplicationconfiguration_listbyaioapplicationdefinitionresource)
+
+## AioApplicationConfigurationV1
+
+- [CreateOrUpdate](#aioapplicationconfigurationv1_createorupdate)
+- [Delete](#aioapplicationconfigurationv1_delete)
+- [Get](#aioapplicationconfigurationv1_get)
+- [ListByAioApplicationProfileResource](#aioapplicationconfigurationv1_listbyaioapplicationprofileresource)
+
+## AioApplicationDefinition
+
+- [CreateOrUpdate](#aioapplicationdefinition_createorupdate)
+- [Delete](#aioapplicationdefinition_delete)
+- [Get](#aioapplicationdefinition_get)
+- [ListByInstanceResource](#aioapplicationdefinition_listbyinstanceresource)
+
+## AioApplicationProfile
+
+- [CreateOrUpdate](#aioapplicationprofile_createorupdate)
+- [Delete](#aioapplicationprofile_delete)
+- [Get](#aioapplicationprofile_get)
+- [ListByInstanceResource](#aioapplicationprofile_listbyinstanceresource)
+
+## AioConnectorApplicationConfiguration
+
+- [CreateOrUpdate](#aioconnectorapplicationconfiguration_createorupdate)
+- [Delete](#aioconnectorapplicationconfiguration_delete)
+- [Get](#aioconnectorapplicationconfiguration_get)
+- [ListByAioApplicationProfileResource](#aioconnectorapplicationconfiguration_listbyaioapplicationprofileresource)
+
+## AioConnectorConfiguration
+
+- [CreateOrUpdate](#aioconnectorconfiguration_createorupdate)
+- [Delete](#aioconnectorconfiguration_delete)
+- [Get](#aioconnectorconfiguration_get)
+- [ListByAioApplicationDefinitionResource](#aioconnectorconfiguration_listbyaioapplicationdefinitionresource)
+
 ## AkriConnector
 
 - [CreateOrUpdate](#akriconnector_createorupdate)
@@ -78,6 +120,13 @@
 - [Get](#dataflowprofile_get)
 - [ListByResourceGroup](#dataflowprofile_listbyresourcegroup)
 
+## EdgeRegistry
+
+- [CreateOrUpdate](#edgeregistry_createorupdate)
+- [Delete](#edgeregistry_delete)
+- [Get](#edgeregistry_get)
+- [ListByInstanceResource](#edgeregistry_listbyinstanceresource)
+
 ## Instance
 
 - [CreateOrUpdate](#instance_createorupdate)
@@ -86,6 +135,27 @@
 - [List](#instance_list)
 - [ListByResourceGroup](#instance_listbyresourcegroup)
 - [Update](#instance_update)
+
+## McpAuthorizationPolicy
+
+- [CreateOrUpdate](#mcpauthorizationpolicy_createorupdate)
+- [Delete](#mcpauthorizationpolicy_delete)
+- [Get](#mcpauthorizationpolicy_get)
+- [ListByInstanceResource](#mcpauthorizationpolicy_listbyinstanceresource)
+
+## McpGateway
+
+- [CreateOrUpdate](#mcpgateway_createorupdate)
+- [Delete](#mcpgateway_delete)
+- [Get](#mcpgateway_get)
+- [ListByInstanceResource](#mcpgateway_listbyinstanceresource)
+
+## McpServerConnection
+
+- [CreateOrUpdate](#mcpserverconnection_createorupdate)
+- [Delete](#mcpserverconnection_delete)
+- [Get](#mcpserverconnection_get)
+- [ListByInstanceResource](#mcpserverconnection_listbyinstanceresource)
 
 ## Operations
 
@@ -97,6 +167,986 @@
 - [Delete](#registryendpoint_delete)
 - [Get](#registryendpoint_get)
 - [ListByInstanceResource](#registryendpoint_listbyinstanceresource)
+### AioApplicationConfiguration_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.iotoperations.models.AioApplicationConfigurationDiagnostics;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationConfigurationProperties;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationConfigurationResources;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationExposedService;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationExposedServicePort;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationExposedServiceProtocol;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationImageConfiguration;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationImageConfigurationSettings;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationIntegration;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationMqttBrokerAllAccess;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationResourceQuantities;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationStateStoreAllAccess;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsDiagnosticsLogs;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsImagePullPolicy;
+import java.util.Arrays;
+
+/**
+ * Samples for AioApplicationConfiguration CreateOrUpdate.
+ */
+public final class AioApplicationConfigurationCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioApplicationConfiguration_CreateOrUpdate_MinimumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationConfiguration_CreateOrUpdate_MinimumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioApplicationConfigurationCreateOrUpdateMinimumSet(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationConfigurations()
+            .define("edge-application-configuration-1")
+            .withExistingAioApplicationDefinition("rgiotoperations", "aio-instance", "application-definition-1")
+            .withProperties(new AioApplicationConfigurationProperties()
+                .withRuntimeConfiguration(new AioApplicationImageConfiguration()
+                    .withImageConfigurationSettings(new AioApplicationImageConfigurationSettings())))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioApplicationConfiguration_CreateOrUpdate_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationConfiguration_CreateOrUpdate.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioApplicationConfigurationCreateOrUpdate(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationConfigurations()
+            .define("edge-application-configuration-1")
+            .withExistingAioApplicationDefinition("rgiotoperations", "aio-instance", "application-definition-1")
+            .withProperties(new AioApplicationConfigurationProperties()
+                .withDiagnostics(new AioApplicationConfigurationDiagnostics()
+                    .withLogs(new AkriConnectorsDiagnosticsLogs().withLevel("info")))
+                .withServices(Arrays.asList(new AioApplicationExposedService().withName("http")
+                    .withPorts(Arrays.asList(new AioApplicationExposedServicePort().withName("http")
+                        .withPort(8080)
+                        .withProtocol(AioApplicationExposedServiceProtocol.HTTP)))))
+                .withAioIntegration(
+                    new AioApplicationIntegration().withMqttBroker(new AioApplicationMqttBrokerAllAccess())
+                        .withStateStore(new AioApplicationStateStoreAllAccess()))
+                .withRuntimeConfiguration(new AioApplicationImageConfiguration()
+                    .withImageConfigurationSettings(new AioApplicationImageConfigurationSettings()
+                        .withImagePullPolicy(AkriConnectorsImagePullPolicy.IF_NOT_PRESENT)
+                        .withReplicas(1)
+                        .withResources(new AioApplicationConfigurationResources()
+                            .withLimits(new AioApplicationResourceQuantities().withCpu("1").withMemory("1Gi"))))))
+            .create();
+    }
+}
+```
+
+### AioApplicationConfiguration_Delete
+
+```java
+/**
+ * Samples for AioApplicationConfiguration Delete.
+ */
+public final class AioApplicationConfigurationDeleteSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioApplicationConfiguration_Delete_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationConfiguration_Delete.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioApplicationConfigurationDelete(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationConfigurations()
+            .delete("rgiotoperations", "aio-instance", "application-definition-1", "edge-application-configuration-1",
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioApplicationConfiguration_Get
+
+```java
+/**
+ * Samples for AioApplicationConfiguration Get.
+ */
+public final class AioApplicationConfigurationGetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioApplicationConfiguration_Get_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationConfiguration_Get.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioApplicationConfigurationGet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationConfigurations()
+            .getWithResponse("rgiotoperations", "aio-instance", "application-definition-1",
+                "edge-application-configuration-1", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioApplicationConfiguration_ListByAioApplicationDefinitionResource
+
+```java
+/**
+ * Samples for AioApplicationConfiguration ListByAioApplicationDefinitionResource.
+ */
+public final class AioApplicationConfigurationListByAioApplicationDefinitionResourceSamples {
+    /*
+     * x-ms-original-file:
+     * 2026-12-01-preview/AioApplicationConfiguration_ListByAioApplicationDefinitionResource_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationConfiguration_ListByAioApplicationDefinitionResource.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioApplicationConfigurationListByAioApplicationDefinitionResource(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationConfigurations()
+            .listByAioApplicationDefinitionResource("rgiotoperations", "aio-instance", "application-definition-1",
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioApplicationConfigurationV1_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.iotoperations.models.AioApplicationConfigurationDiagnostics;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationConfigurationProperties;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationExposedService;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationExposedServicePort;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationExposedServiceProtocol;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationImageConfiguration;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationImageConfigurationSettings;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationIntegration;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationMqttBrokerAllAccess;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationStateStoreAllAccess;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsDiagnosticsLogs;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsImagePullPolicy;
+import java.util.Arrays;
+
+/**
+ * Samples for AioApplicationConfigurationV1 CreateOrUpdate.
+ */
+public final class AioApplicationConfigurationV1CreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioApplicationConfiguration_CreateOrUpdate_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationConfigurationV1_CreateOrUpdate.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioApplicationConfigurationV1CreateOrUpdate(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationConfigurationV1s()
+            .define("edge-application-configuration-1")
+            .withExistingAkriApplicationProfile("rgiotoperations", "aio-instance", "application-profile-1")
+            .withProperties(new AioApplicationConfigurationProperties()
+                .withDiagnostics(new AioApplicationConfigurationDiagnostics()
+                    .withLogs(new AkriConnectorsDiagnosticsLogs().withLevel("info")))
+                .withServices(Arrays.asList(new AioApplicationExposedService().withName("http")
+                    .withPorts(Arrays.asList(new AioApplicationExposedServicePort().withName("http")
+                        .withPort(8080)
+                        .withProtocol(AioApplicationExposedServiceProtocol.HTTP)))))
+                .withAioIntegration(
+                    new AioApplicationIntegration().withMqttBroker(new AioApplicationMqttBrokerAllAccess())
+                        .withStateStore(new AioApplicationStateStoreAllAccess()))
+                .withRuntimeConfiguration(new AioApplicationImageConfiguration()
+                    .withImageConfigurationSettings(new AioApplicationImageConfigurationSettings()
+                        .withImagePullPolicy(AkriConnectorsImagePullPolicy.IF_NOT_PRESENT)
+                        .withReplicas(1))))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioApplicationConfiguration_CreateOrUpdate_MinimumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationConfigurationV1_CreateOrUpdate_MinimumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioApplicationConfigurationV1CreateOrUpdateMinimumSet(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationConfigurationV1s()
+            .define("edge-application-configuration-1")
+            .withExistingAkriApplicationProfile("rgiotoperations", "aio-instance", "application-profile-1")
+            .withProperties(new AioApplicationConfigurationProperties()
+                .withRuntimeConfiguration(new AioApplicationImageConfiguration()
+                    .withImageConfigurationSettings(new AioApplicationImageConfigurationSettings())))
+            .create();
+    }
+}
+```
+
+### AioApplicationConfigurationV1_Delete
+
+```java
+/**
+ * Samples for AioApplicationConfigurationV1 Delete.
+ */
+public final class AioApplicationConfigurationV1DeleteSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioApplicationConfiguration_Delete_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationConfigurationV1_Delete.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioApplicationConfigurationV1Delete(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationConfigurationV1s()
+            .delete("rgiotoperations", "aio-instance", "application-profile-1", "edge-application-configuration-1",
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioApplicationConfigurationV1_Get
+
+```java
+/**
+ * Samples for AioApplicationConfigurationV1 Get.
+ */
+public final class AioApplicationConfigurationV1GetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioApplicationConfiguration_Get_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationConfigurationV1_Get.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioApplicationConfigurationV1Get(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationConfigurationV1s()
+            .getWithResponse("rgiotoperations", "aio-instance", "application-profile-1",
+                "edge-application-configuration-1", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioApplicationConfigurationV1_ListByAioApplicationProfileResource
+
+```java
+/**
+ * Samples for AioApplicationConfigurationV1 ListByAioApplicationProfileResource.
+ */
+public final class AioApplicationConfigurationV1ListByAioApplicationProfileResourceSamples {
+    /*
+     * x-ms-original-file:
+     * 2026-12-01-preview/V1_AioApplicationConfiguration_ListByAioApplicationProfileResource_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationConfigurationV1_ListByAioApplicationProfileResource.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioApplicationConfigurationV1ListByAioApplicationProfileResource(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationConfigurationV1s()
+            .listByAioApplicationProfileResource("rgiotoperations", "aio-instance", "application-profile-1",
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioApplicationDefinition_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.iotoperations.models.AioApplicationDefinitionImage;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationDefinitionMetadata;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationDefinitionProperties;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationDefinitionResources;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationResourceQuantities;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationSource;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationType;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsContainerRegistry;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsContainerRegistrySettings;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsImagePullSecret;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsTag;
+import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
+import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
+import java.util.Arrays;
+
+/**
+ * Samples for AioApplicationDefinition CreateOrUpdate.
+ */
+public final class AioApplicationDefinitionCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioApplicationDefinition_CreateOrUpdate_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationDefinition_CreateOrUpdate.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioApplicationDefinitionCreateOrUpdate(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationDefinitions()
+            .define("application-definition-1")
+            .withExistingInstance("rgiotoperations", "aio-instance")
+            .withProperties(new AioApplicationDefinitionProperties()
+                .withAioMetadata(
+                    new AioApplicationDefinitionMetadata().withAioMinVersion("1.2.0").withAioMaxVersion("1.4.0"))
+                .withApplicationMetadataRef("akri-connectors/rest-metadata:0.5.0")
+                .withImageDetails(new AioApplicationDefinitionImage().withImageName("akri-connectors/rest")
+                    .withRegistrySettings(new AkriConnectorsContainerRegistry().withContainerRegistrySettings(
+                        new AkriConnectorsContainerRegistrySettings().withRegistry("akribuilds.azurecr.io")
+                            .withImagePullSecrets(Arrays
+                                .asList(new AkriConnectorsImagePullSecret().withSecretRef("fakeTokenPlaceholder")))))
+                    .withTagDigestSettings(new AkriConnectorsTag().withTag("0.5.0-20250825.4")))
+                .withApplicationSource(AioApplicationSource.MARKETPLACE)
+                .withApplicationType(AioApplicationType.CONNECTOR)
+                .withResources(new AioApplicationDefinitionResources()
+                    .withRequests(new AioApplicationResourceQuantities().withCpu("250m").withMemory("512Mi"))))
+            .withExtendedLocation(new ExtendedLocation().withName(
+                "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/aio-cluster")
+                .withType(ExtendedLocationType.CUSTOM_LOCATION))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioApplicationDefinition_CreateOrUpdate_MinimumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationDefinition_CreateOrUpdate_MinimumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioApplicationDefinitionCreateOrUpdateMinimumSet(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationDefinitions()
+            .define("application-definition-1")
+            .withExistingInstance("rgiotoperations", "aio-instance")
+            .withProperties(new AioApplicationDefinitionProperties()
+                .withApplicationMetadataRef("applications/temperature-monitor:1.0.0")
+                .withImageDetails(new AioApplicationDefinitionImage().withImageName("applications/temperature-monitor"))
+                .withApplicationSource(AioApplicationSource.USER_DEFINED)
+                .withApplicationType(AioApplicationType.AIO_APPLICATION))
+            .create();
+    }
+}
+```
+
+### AioApplicationDefinition_Delete
+
+```java
+/**
+ * Samples for AioApplicationDefinition Delete.
+ */
+public final class AioApplicationDefinitionDeleteSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioApplicationDefinition_Delete_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationDefinition_Delete.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioApplicationDefinitionDelete(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationDefinitions()
+            .delete("rgiotoperations", "aio-instance", "application-definition-1", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioApplicationDefinition_Get
+
+```java
+/**
+ * Samples for AioApplicationDefinition Get.
+ */
+public final class AioApplicationDefinitionGetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioApplicationDefinition_Get_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationDefinition_Get.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioApplicationDefinitionGet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationDefinitions()
+            .getWithResponse("rgiotoperations", "aio-instance", "application-definition-1",
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioApplicationDefinition_ListByInstanceResource
+
+```java
+/**
+ * Samples for AioApplicationDefinition ListByInstanceResource.
+ */
+public final class AioApplicationDefinitionListByInstanceResourceSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioApplicationDefinition_ListByInstanceResource_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationDefinition_ListByInstanceResource.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioApplicationDefinitionListByInstanceResource(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationDefinitions()
+            .listByInstanceResource("rgiotoperations", "aio-instance", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioApplicationProfile_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.iotoperations.models.AioApplicationDefinitionImage;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationDefinitionMetadata;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationDefinitionProperties;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationDefinitionResources;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationResourceQuantities;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationSource;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationType;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsContainerRegistry;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsContainerRegistrySettings;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsImagePullSecret;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsTag;
+import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
+import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
+import java.util.Arrays;
+
+/**
+ * Samples for AioApplicationProfile CreateOrUpdate.
+ */
+public final class AioApplicationProfileCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioApplicationProfile_CreateOrUpdate_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationProfile_CreateOrUpdate.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioApplicationProfileCreateOrUpdate(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationProfiles()
+            .define("application-profile-1")
+            .withExistingInstance("rgiotoperations", "aio-instance")
+            .withProperties(new AioApplicationDefinitionProperties()
+                .withAioMetadata(
+                    new AioApplicationDefinitionMetadata().withAioMinVersion("1.2.0").withAioMaxVersion("1.4.0"))
+                .withApplicationMetadataRef("akri-connectors/rest-metadata:0.5.0")
+                .withImageDetails(new AioApplicationDefinitionImage().withImageName("akri-connectors/rest")
+                    .withRegistrySettings(new AkriConnectorsContainerRegistry().withContainerRegistrySettings(
+                        new AkriConnectorsContainerRegistrySettings().withRegistry("akribuilds.azurecr.io")
+                            .withImagePullSecrets(Arrays
+                                .asList(new AkriConnectorsImagePullSecret().withSecretRef("fakeTokenPlaceholder")))))
+                    .withTagDigestSettings(new AkriConnectorsTag().withTag("0.5.0-20250825.4")))
+                .withApplicationSource(AioApplicationSource.USER_DEFINED)
+                .withApplicationType(AioApplicationType.AIO_APPLICATION)
+                .withResources(new AioApplicationDefinitionResources()
+                    .withRequests(new AioApplicationResourceQuantities().withCpu("250m").withMemory("512Mi"))))
+            .withExtendedLocation(new ExtendedLocation().withName(
+                "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/aio-cluster")
+                .withType(ExtendedLocationType.CUSTOM_LOCATION))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioApplicationProfile_CreateOrUpdate_MinimumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationProfile_CreateOrUpdate_MinimumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioApplicationProfileCreateOrUpdateMinimumSet(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationProfiles()
+            .define("application-profile-1")
+            .withExistingInstance("rgiotoperations", "aio-instance")
+            .withProperties(new AioApplicationDefinitionProperties()
+                .withApplicationMetadataRef("applications/temperature-monitor:1.0.0")
+                .withImageDetails(new AioApplicationDefinitionImage().withImageName("applications/temperature-monitor"))
+                .withApplicationSource(AioApplicationSource.USER_DEFINED)
+                .withApplicationType(AioApplicationType.AIO_APPLICATION))
+            .create();
+    }
+}
+```
+
+### AioApplicationProfile_Delete
+
+```java
+/**
+ * Samples for AioApplicationProfile Delete.
+ */
+public final class AioApplicationProfileDeleteSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioApplicationProfile_Delete_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationProfile_Delete.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioApplicationProfileDelete(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationProfiles()
+            .delete("rgiotoperations", "aio-instance", "application-profile-1", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioApplicationProfile_Get
+
+```java
+/**
+ * Samples for AioApplicationProfile Get.
+ */
+public final class AioApplicationProfileGetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioApplicationProfile_Get_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationProfile_Get.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioApplicationProfileGet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationProfiles()
+            .getWithResponse("rgiotoperations", "aio-instance", "application-profile-1",
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioApplicationProfile_ListByInstanceResource
+
+```java
+/**
+ * Samples for AioApplicationProfile ListByInstanceResource.
+ */
+public final class AioApplicationProfileListByInstanceResourceSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioApplicationProfile_ListByInstanceResource_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioApplicationProfile_ListByInstanceResource.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioApplicationProfileListByInstanceResource(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioApplicationProfiles()
+            .listByInstanceResource("rgiotoperations", "aio-instance", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioConnectorApplicationConfiguration_CreateOrUpdate
+
+```java
+import com.azure.core.util.BinaryData;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationConfigurationDiagnostics;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationExposedService;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationExposedServicePort;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationExposedServiceProtocol;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationImageConfiguration;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationImageConfigurationSettings;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationIntegration;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationMqttBrokerAllAccess;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationPersistentVolumeClaim;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationStateStoreAllAccess;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationTrustList;
+import com.azure.resourcemanager.iotoperations.models.AioConnectorApplicationBucketizedAllocation;
+import com.azure.resourcemanager.iotoperations.models.AioConnectorApplicationConfigurationProperties;
+import com.azure.resourcemanager.iotoperations.models.AioConnectorApplicationDeviceConfiguration;
+import com.azure.resourcemanager.iotoperations.models.AioConnectorApplicationDeviceInboundEndpointType;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateExecAction;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateReadinessProbe;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsDiagnosticsLogs;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsImagePullPolicy;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsSecret;
+import com.azure.resourcemanager.iotoperations.models.ServiceType;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Samples for AioConnectorApplicationConfiguration CreateOrUpdate.
+ */
+public final class AioConnectorApplicationConfigurationCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioConnectorApplicationConfiguration_CreateOrUpdate_MinimumSet_Gen.json
+     */
+    /**
+     * Sample code: AioConnectorApplicationConfiguration_CreateOrUpdate_MinimumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioConnectorApplicationConfigurationCreateOrUpdateMinimumSet(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioConnectorApplicationConfigurations()
+            .define("connector-application-configuration-1")
+            .withExistingAkriApplicationProfile("rgiotoperations", "aio-instance", "application-profile-1")
+            .withProperties(new AioConnectorApplicationConfigurationProperties()
+                .withRuntimeConfiguration(new AioApplicationImageConfiguration()
+                    .withImageConfigurationSettings(new AioApplicationImageConfigurationSettings()))
+                .withDeviceConfiguration(new AioConnectorApplicationDeviceConfiguration()
+                    .withAllocation(new AioConnectorApplicationBucketizedAllocation())
+                    .withDeviceInboundEndpointTypes(Arrays.asList(
+                        new AioConnectorApplicationDeviceInboundEndpointType().withEndpointType("Microsoft.Rest")))))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioConnectorApplicationConfiguration_CreateOrUpdate_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioConnectorApplicationConfiguration_CreateOrUpdate.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioConnectorApplicationConfigurationCreateOrUpdate(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioConnectorApplicationConfigurations()
+            .define("connector-application-configuration-1")
+            .withExistingAkriApplicationProfile("rgiotoperations", "aio-instance", "application-profile-1")
+            .withProperties(new AioConnectorApplicationConfigurationProperties()
+                .withConfiguration(
+                    mapOf("configKey1", BinaryData.fromBytes("configValue1".getBytes(StandardCharsets.UTF_8)),
+                        "retryCount", BinaryData.fromBytes("3".getBytes(StandardCharsets.UTF_8)), "features",
+                        BinaryData.fromBytes("{telemetryEnabled=true}".getBytes(StandardCharsets.UTF_8))))
+                .withDiagnostics(new AioApplicationConfigurationDiagnostics()
+                    .withLogs(new AkriConnectorsDiagnosticsLogs().withLevel("info")))
+                .withServices(Arrays.asList(new AioApplicationExposedService().withName("http")
+                    .withServiceType(ServiceType.CLUSTER_IP)
+                    .withPorts(Arrays.asList(new AioApplicationExposedServicePort().withName("http")
+                        .withPort(8080)
+                        .withProtocol(AioApplicationExposedServiceProtocol.HTTP)))))
+                .withAioIntegration(
+                    new AioApplicationIntegration().withMqttBroker(new AioApplicationMqttBrokerAllAccess())
+                        .withStateStore(new AioApplicationStateStoreAllAccess()))
+                .withRuntimeConfiguration(new AioApplicationImageConfiguration()
+                    .withImageConfigurationSettings(new AioApplicationImageConfigurationSettings()
+                        .withImagePullPolicy(AkriConnectorsImagePullPolicy.IF_NOT_PRESENT)
+                        .withPersistentVolumeClaims(
+                            Arrays.asList(new AioApplicationPersistentVolumeClaim().withClaimName("akri-pvc-data")
+                                .withMountPath("/var/akri/data")))
+                        .withReadinessProbe(new AkriConnectorTemplateReadinessProbe().withExec(
+                            new AkriConnectorTemplateExecAction().withCommand(Arrays.asList("cat", "/tmp/ready"))))
+                        .withReplicas(1)
+                        .withSecrets(Arrays.asList(new AkriConnectorsSecret().withSecretKey("fakeTokenPlaceholder")
+                            .withSecretAlias("fakeTokenPlaceholder")
+                            .withSecretRef("fakeTokenPlaceholder")))
+                        .withTrustSettings(
+                            new AioApplicationTrustList().withTrustListSecretRef("fakeTokenPlaceholder"))))
+                .withDeviceConfiguration(new AioConnectorApplicationDeviceConfiguration()
+                    .withAllocation(new AioConnectorApplicationBucketizedAllocation().withBucketSize(10))
+                    .withDeviceInboundEndpointTypes(Arrays.asList(new AioConnectorApplicationDeviceInboundEndpointType()
+                        .withDisplayName("Microsoft REST connector")
+                        .withEndpointType("Microsoft.Rest")
+                        .withVersion("0.0.1")))))
+            .create();
+    }
+
+    // Use "Map.of" if available
+    @SuppressWarnings("unchecked")
+    private static <T> Map<String, T> mapOf(Object... inputs) {
+        Map<String, T> map = new HashMap<>();
+        for (int i = 0; i < inputs.length; i += 2) {
+            String key = (String) inputs[i];
+            T value = (T) inputs[i + 1];
+            map.put(key, value);
+        }
+        return map;
+    }
+}
+```
+
+### AioConnectorApplicationConfiguration_Delete
+
+```java
+/**
+ * Samples for AioConnectorApplicationConfiguration Delete.
+ */
+public final class AioConnectorApplicationConfigurationDeleteSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioConnectorApplicationConfiguration_Delete_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioConnectorApplicationConfiguration_Delete.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioConnectorApplicationConfigurationDelete(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioConnectorApplicationConfigurations()
+            .delete("rgiotoperations", "aio-instance", "application-profile-1", "connector-application-configuration-1",
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioConnectorApplicationConfiguration_Get
+
+```java
+/**
+ * Samples for AioConnectorApplicationConfiguration Get.
+ */
+public final class AioConnectorApplicationConfigurationGetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/V1_AioConnectorApplicationConfiguration_Get_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioConnectorApplicationConfiguration_Get.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioConnectorApplicationConfigurationGet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioConnectorApplicationConfigurations()
+            .getWithResponse("rgiotoperations", "aio-instance", "application-profile-1",
+                "connector-application-configuration-1", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioConnectorApplicationConfiguration_ListByAioApplicationProfileResource
+
+```java
+/**
+ * Samples for AioConnectorApplicationConfiguration ListByAioApplicationProfileResource.
+ */
+public final class AioConnectorApplicationConfigurationListByAioApplicationProfileResourceSamples {
+    /*
+     * x-ms-original-file:
+     * 2026-12-01-preview/V1_AioConnectorApplicationConfiguration_ListByAioApplicationProfileResource_MaximumSet_Gen.
+     * json
+     */
+    /**
+     * Sample code: AioConnectorApplicationConfiguration_ListByAioApplicationProfileResource.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioConnectorApplicationConfigurationListByAioApplicationProfileResource(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioConnectorApplicationConfigurations()
+            .listByAioApplicationProfileResource("rgiotoperations", "aio-instance", "application-profile-1",
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioConnectorConfiguration_CreateOrUpdate
+
+```java
+import com.azure.core.util.BinaryData;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationConfigurationDiagnostics;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationExposedService;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationExposedServicePort;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationExposedServiceProtocol;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationImageConfiguration;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationImageConfigurationSettings;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationIntegration;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationMqttBrokerAllAccess;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationPersistentVolumeClaim;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationStateStoreAllAccess;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationTrustList;
+import com.azure.resourcemanager.iotoperations.models.AioConnectorApplicationBucketizedAllocation;
+import com.azure.resourcemanager.iotoperations.models.AioConnectorApplicationDeviceConfiguration;
+import com.azure.resourcemanager.iotoperations.models.AioConnectorApplicationDeviceInboundEndpointType;
+import com.azure.resourcemanager.iotoperations.models.AioConnectorConfigurationProperties;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateExecAction;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateReadinessProbe;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsDiagnosticsLogs;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsImagePullPolicy;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsSecret;
+import com.azure.resourcemanager.iotoperations.models.ServiceType;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Samples for AioConnectorConfiguration CreateOrUpdate.
+ */
+public final class AioConnectorConfigurationCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioConnectorConfiguration_CreateOrUpdate_MinimumSet_Gen.json
+     */
+    /**
+     * Sample code: AioConnectorConfiguration_CreateOrUpdate_MinimumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioConnectorConfigurationCreateOrUpdateMinimumSet(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioConnectorConfigurations()
+            .define("connector-application-configuration-1")
+            .withExistingAioApplicationDefinition("rgiotoperations", "aio-instance", "application-definition-1")
+            .withProperties(new AioConnectorConfigurationProperties()
+                .withRuntimeConfiguration(new AioApplicationImageConfiguration()
+                    .withImageConfigurationSettings(new AioApplicationImageConfigurationSettings()))
+                .withDeviceConfiguration(new AioConnectorApplicationDeviceConfiguration()
+                    .withAllocation(new AioConnectorApplicationBucketizedAllocation())
+                    .withDeviceInboundEndpointTypes(Arrays.asList(
+                        new AioConnectorApplicationDeviceInboundEndpointType().withEndpointType("Microsoft.Rest")))))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioConnectorConfiguration_CreateOrUpdate_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioConnectorConfiguration_CreateOrUpdate.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioConnectorConfigurationCreateOrUpdate(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioConnectorConfigurations()
+            .define("connector-application-configuration-1")
+            .withExistingAioApplicationDefinition("rgiotoperations", "aio-instance", "application-definition-1")
+            .withProperties(new AioConnectorConfigurationProperties()
+                .withConfiguration(
+                    mapOf("configKey1", BinaryData.fromBytes("configValue1".getBytes(StandardCharsets.UTF_8)),
+                        "retryCount", BinaryData.fromBytes("3".getBytes(StandardCharsets.UTF_8)), "features",
+                        BinaryData.fromBytes("{telemetryEnabled=true}".getBytes(StandardCharsets.UTF_8))))
+                .withDiagnostics(new AioApplicationConfigurationDiagnostics()
+                    .withLogs(new AkriConnectorsDiagnosticsLogs().withLevel("info")))
+                .withServices(Arrays.asList(new AioApplicationExposedService().withName("http")
+                    .withServiceType(ServiceType.CLUSTER_IP)
+                    .withPorts(Arrays.asList(new AioApplicationExposedServicePort().withName("http")
+                        .withPort(8080)
+                        .withProtocol(AioApplicationExposedServiceProtocol.HTTP)))))
+                .withAioIntegration(
+                    new AioApplicationIntegration().withMqttBroker(new AioApplicationMqttBrokerAllAccess())
+                        .withStateStore(new AioApplicationStateStoreAllAccess()))
+                .withRuntimeConfiguration(new AioApplicationImageConfiguration()
+                    .withImageConfigurationSettings(new AioApplicationImageConfigurationSettings()
+                        .withImagePullPolicy(AkriConnectorsImagePullPolicy.IF_NOT_PRESENT)
+                        .withPersistentVolumeClaims(
+                            Arrays.asList(new AioApplicationPersistentVolumeClaim().withClaimName("akri-pvc-data")
+                                .withMountPath("/var/akri/data")))
+                        .withReadinessProbe(new AkriConnectorTemplateReadinessProbe().withExec(
+                            new AkriConnectorTemplateExecAction().withCommand(Arrays.asList("cat", "/tmp/ready"))))
+                        .withReplicas(1)
+                        .withSecrets(Arrays.asList(new AkriConnectorsSecret().withSecretKey("fakeTokenPlaceholder")
+                            .withSecretAlias("fakeTokenPlaceholder")
+                            .withSecretRef("fakeTokenPlaceholder")))
+                        .withTrustSettings(
+                            new AioApplicationTrustList().withTrustListSecretRef("fakeTokenPlaceholder"))))
+                .withDeviceConfiguration(new AioConnectorApplicationDeviceConfiguration()
+                    .withAllocation(new AioConnectorApplicationBucketizedAllocation().withBucketSize(10))
+                    .withDeviceInboundEndpointTypes(Arrays.asList(new AioConnectorApplicationDeviceInboundEndpointType()
+                        .withDisplayName("Microsoft REST connector")
+                        .withEndpointType("Microsoft.Rest")
+                        .withVersion("0.0.1")))))
+            .create();
+    }
+
+    // Use "Map.of" if available
+    @SuppressWarnings("unchecked")
+    private static <T> Map<String, T> mapOf(Object... inputs) {
+        Map<String, T> map = new HashMap<>();
+        for (int i = 0; i < inputs.length; i += 2) {
+            String key = (String) inputs[i];
+            T value = (T) inputs[i + 1];
+            map.put(key, value);
+        }
+        return map;
+    }
+}
+```
+
+### AioConnectorConfiguration_Delete
+
+```java
+/**
+ * Samples for AioConnectorConfiguration Delete.
+ */
+public final class AioConnectorConfigurationDeleteSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioConnectorConfiguration_Delete_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioConnectorConfiguration_Delete.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioConnectorConfigurationDelete(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioConnectorConfigurations()
+            .delete("rgiotoperations", "aio-instance", "application-definition-1",
+                "connector-application-configuration-1", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioConnectorConfiguration_Get
+
+```java
+/**
+ * Samples for AioConnectorConfiguration Get.
+ */
+public final class AioConnectorConfigurationGetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/AioConnectorConfiguration_Get_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioConnectorConfiguration_Get.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        aioConnectorConfigurationGet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioConnectorConfigurations()
+            .getWithResponse("rgiotoperations", "aio-instance", "application-definition-1",
+                "connector-application-configuration-1", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### AioConnectorConfiguration_ListByAioApplicationDefinitionResource
+
+```java
+/**
+ * Samples for AioConnectorConfiguration ListByAioApplicationDefinitionResource.
+ */
+public final class AioConnectorConfigurationListByAioApplicationDefinitionResourceSamples {
+    /*
+     * x-ms-original-file:
+     * 2026-12-01-preview/AioConnectorConfiguration_ListByAioApplicationDefinitionResource_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: AioConnectorConfiguration_ListByAioApplicationDefinitionResource.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void aioConnectorConfigurationListByAioApplicationDefinitionResource(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.aioConnectorConfigurations()
+            .listByAioApplicationDefinitionResource("rgiotoperations", "aio-instance", "application-definition-1",
+                com.azure.core.util.Context.NONE);
+    }
+}
+```
+
 ### AkriConnector_CreateOrUpdate
 
 ```java
@@ -109,7 +1159,7 @@ import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
  */
 public final class AkriConnectorCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriConnector_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriConnector_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: AkriConnector_CreateOrUpdate_MaximumSet.
@@ -138,7 +1188,7 @@ public final class AkriConnectorCreateOrUpdateSamples {
  */
 public final class AkriConnectorDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriConnector_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriConnector_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: AkriConnector_Delete_MaximumSet.
@@ -162,7 +1212,7 @@ public final class AkriConnectorDeleteSamples {
  */
 public final class AkriConnectorGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriConnector_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriConnector_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: AkriConnector_Get_MaximumSet.
@@ -186,7 +1236,7 @@ public final class AkriConnectorGetSamples {
  */
 public final class AkriConnectorListByTemplateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriConnector_ListByTemplate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriConnector_ListByTemplate_MaximumSet_Gen.json
      */
     /**
      * Sample code: AkriConnector_ListByTemplate_MaximumSet.
@@ -205,20 +1255,27 @@ public final class AkriConnectorListByTemplateSamples {
 ### AkriConnectorTemplate_CreateOrUpdate
 
 ```java
+import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateAioMetadata;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateBucketizedAllocation;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateDeviceInboundEndpointType;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateDiagnostics;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateExecAction;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateManagedConfiguration;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplatePersistentVolumeClaim;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateProperties;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateReadinessProbe;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateRuntimeImageConfiguration;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateRuntimeImageConfigurationSettings;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateTrustList;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsContainerRegistry;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsContainerRegistrySettings;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsDiagnosticsLogs;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsImagePullPolicy;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsImagePullSecret;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsMqttConnectionConfiguration;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsMqttProtocolType;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsSecret;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsServiceAccountAuthentication;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsServiceAccountTokenSettings;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsTag;
@@ -226,14 +1283,17 @@ import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
 import com.azure.resourcemanager.iotoperations.models.OperationalMode;
 import com.azure.resourcemanager.iotoperations.models.TlsProperties;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Samples for AkriConnectorTemplate CreateOrUpdate.
  */
 public final class AkriConnectorTemplateCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriConnectorTemplate_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriConnectorTemplate_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: AkriConnectorTemplate_CreateOrUpdate_MaximumSet.
@@ -250,8 +1310,23 @@ public final class AkriConnectorTemplateCreateOrUpdateSamples {
                     new AkriConnectorTemplateAioMetadata().withAioMinVersion("1.2.0").withAioMaxVersion("1.4.0"))
                 .withRuntimeConfiguration(new AkriConnectorTemplateManagedConfiguration()
                     .withManagedConfigurationSettings(new AkriConnectorTemplateRuntimeImageConfiguration()
+                        .withAllocation(new AkriConnectorTemplateBucketizedAllocation().withBucketSize(10))
+                        .withPersistentVolumeClaims(Arrays
+                            .asList(new AkriConnectorTemplatePersistentVolumeClaim().withClaimName("akri-pvc-data")
+                                .withMountPath("/var/akri/data")))
+                        .withAdditionalConfiguration(mapOf("configKey1", "fakeTokenPlaceholder"))
+                        .withPersistentVolumeClaimTemplates(Arrays.asList(mapOf("metadata",
+                            BinaryData.fromBytes("{name=akri-pvc-template}".getBytes(StandardCharsets.UTF_8)), "spec",
+                            BinaryData.fromBytes("{accessModes=[ReadWriteOnce], resources={requests={storage=1Gi}}}"
+                                .getBytes(StandardCharsets.UTF_8)))))
+                        .withSecrets(Arrays.asList(new AkriConnectorsSecret().withSecretKey("fakeTokenPlaceholder")
+                            .withSecretAlias("fakeTokenPlaceholder")
+                            .withSecretRef("fakeTokenPlaceholder")))
+                        .withTrustSettings(
+                            new AkriConnectorTemplateTrustList().withTrustListSecretRef("fakeTokenPlaceholder"))
                         .withImageConfigurationSettings(new AkriConnectorTemplateRuntimeImageConfigurationSettings()
                             .withImageName("akri-connectors/rest")
+                            .withImagePullPolicy(AkriConnectorsImagePullPolicy.IF_NOT_PRESENT)
                             .withReadinessProbe(new AkriConnectorTemplateReadinessProbe()
                                 .withExec(new AkriConnectorTemplateExecAction()
                                     .withCommand(Arrays.asList("cat", "/tmp/ready")))
@@ -260,13 +1335,17 @@ public final class AkriConnectorTemplateCreateOrUpdateSamples {
                                 .withPeriodSeconds(10)
                                 .withSuccessThreshold(1)
                                 .withTimeoutSeconds(2))
+                            .withReplicas(3)
                             .withRegistrySettings(new AkriConnectorsContainerRegistry().withContainerRegistrySettings(
-                                new AkriConnectorsContainerRegistrySettings().withRegistry("akribuilds.azurecr.io")))
+                                new AkriConnectorsContainerRegistrySettings().withRegistry("akribuilds.azurecr.io")
+                                    .withImagePullSecrets(Arrays.asList(
+                                        new AkriConnectorsImagePullSecret().withSecretRef("fakeTokenPlaceholder")))))
                             .withTagDigestSettings(new AkriConnectorsTag().withTag("0.5.0-20250825.4")))))
                 .withDiagnostics(new AkriConnectorTemplateDiagnostics()
                     .withLogs(new AkriConnectorsDiagnosticsLogs().withLevel("info")))
-                .withDeviceInboundEndpointTypes(Arrays
-                    .asList(new AkriConnectorTemplateDeviceInboundEndpointType().withEndpointType("Microsoft.Rest")
+                .withDeviceInboundEndpointTypes(Arrays.asList(
+                    new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("Microsoft REST connector")
+                        .withEndpointType("Microsoft.Rest")
                         .withVersion("0.0.1")))
                 .withMqttConnectionConfiguration(new AkriConnectorsMqttConnectionConfiguration()
                     .withAuthentication(
@@ -278,11 +1357,24 @@ public final class AkriConnectorTemplateCreateOrUpdateSamples {
                     .withMaxInflightMessages(10)
                     .withSessionExpirySeconds(60)
                     .withTls(new TlsProperties().withMode(OperationalMode.ENABLED)
-                        .withTrustedCaCertificateConfigMapRef("azure-iot-operations-aio-ca-trust-bundle"))))
+                        .withTrustedCaCertificateConfigMapRef("azure-iot-operations-aio-ca-trust-bundle")))
+                .withConnectorMetadataRef("akri-connectors/metadata:0.5.0"))
             .withExtendedLocation(new ExtendedLocation().withName(
                 "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
                 .withType(ExtendedLocationType.CUSTOM_LOCATION))
             .create();
+    }
+
+    // Use "Map.of" if available
+    @SuppressWarnings("unchecked")
+    private static <T> Map<String, T> mapOf(Object... inputs) {
+        Map<String, T> map = new HashMap<>();
+        for (int i = 0; i < inputs.length; i += 2) {
+            String key = (String) inputs[i];
+            T value = (T) inputs[i + 1];
+            map.put(key, value);
+        }
+        return map;
     }
 }
 ```
@@ -295,7 +1387,7 @@ public final class AkriConnectorTemplateCreateOrUpdateSamples {
  */
 public final class AkriConnectorTemplateDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriConnectorTemplate_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriConnectorTemplate_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: AkriConnectorTemplate_Delete_MaximumSet.
@@ -318,7 +1410,7 @@ public final class AkriConnectorTemplateDeleteSamples {
  */
 public final class AkriConnectorTemplateGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriConnectorTemplate_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriConnectorTemplate_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: AkriConnectorTemplate_Get_MaximumSet.
@@ -333,7 +1425,7 @@ public final class AkriConnectorTemplateGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/AkriConnectorTemplate_Get_Managed_Rest.json
+     * x-ms-original-file: 2026-12-01-preview/AkriConnectorTemplate_Get_Managed_Rest.json
      */
     /**
      * Sample code: AkriConnectorTemplate_Get_Managed_Rest.
@@ -357,7 +1449,7 @@ public final class AkriConnectorTemplateGetSamples {
  */
 public final class AkriConnectorTemplateListByInstanceResourceSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriConnectorTemplate_ListByInstanceResource_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriConnectorTemplate_ListByInstanceResource_MaximumSet_Gen.json
      */
     /**
      * Sample code: AkriConnectorTemplate_ListByInstanceResource_MaximumSet.
@@ -384,7 +1476,7 @@ import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
  */
 public final class AkriServiceCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriService_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriService_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: AkriService_CreateOrUpdate_MaximumSet - generated by [MaximumSet] rule.
@@ -397,7 +1489,8 @@ public final class AkriServiceCreateOrUpdateSamples {
             .define("resource-name123")
             .withExistingInstance("rgiotoperations", "resource-name123")
             .withProperties(new AkriServiceProperties())
-            .withExtendedLocation(new ExtendedLocation().withName("cseunvoinpjfvuyoewmzlr")
+            .withExtendedLocation(new ExtendedLocation().withName(
+                "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
                 .withType(ExtendedLocationType.CUSTOM_LOCATION))
             .create();
     }
@@ -412,15 +1505,15 @@ public final class AkriServiceCreateOrUpdateSamples {
  */
 public final class AkriServiceDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriService_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriService_Delete_MaximumSet_Gen.json
      */
     /**
-     * Sample code: AkriService_Delete_MaximumSet - generated by [MaximumSet] rule.
+     * Sample code: AkriService_Delete_MaximumSet.
      * 
      * @param manager Entry point to IoTOperationsManager.
      */
-    public static void akriServiceDeleteMaximumSetGeneratedByMaximumSetRule(
-        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+    public static void
+        akriServiceDeleteMaximumSet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
         manager.akriServices()
             .delete("rgiotoperations", "resource-name123", "resource-name123", com.azure.core.util.Context.NONE);
     }
@@ -435,15 +1528,14 @@ public final class AkriServiceDeleteSamples {
  */
 public final class AkriServiceGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriService_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriService_Get_MaximumSet_Gen.json
      */
     /**
-     * Sample code: AkriService_Get_MaximumSet - generated by [MaximumSet] rule.
+     * Sample code: AkriService_Get_MaximumSet.
      * 
      * @param manager Entry point to IoTOperationsManager.
      */
-    public static void akriServiceGetMaximumSetGeneratedByMaximumSetRule(
-        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+    public static void akriServiceGetMaximumSet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
         manager.akriServices()
             .getWithResponse("rgiotoperations", "resource-name123", "resource-name123",
                 com.azure.core.util.Context.NONE);
@@ -459,14 +1551,14 @@ public final class AkriServiceGetSamples {
  */
 public final class AkriServiceListByInstanceResourceSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriService_ListByInstanceResource_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriService_ListByInstanceResource_MaximumSet_Gen.json
      */
     /**
-     * Sample code: AkriService_ListByInstanceResource_MaximumSet - generated by [MaximumSet] rule.
+     * Sample code: AkriService_ListByInstanceResource_MaximumSet.
      * 
      * @param manager Entry point to IoTOperationsManager.
      */
-    public static void akriServiceListByInstanceResourceMaximumSetGeneratedByMaximumSetRule(
+    public static void akriServiceListByInstanceResourceMaximumSet(
         com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
         manager.akriServices()
             .listByInstanceResource("rgiotoperations", "resource-name123", com.azure.core.util.Context.NONE);
@@ -481,7 +1573,20 @@ import com.azure.resourcemanager.iotoperations.models.AdvancedSettings;
 import com.azure.resourcemanager.iotoperations.models.BackendChain;
 import com.azure.resourcemanager.iotoperations.models.BrokerDiagnostics;
 import com.azure.resourcemanager.iotoperations.models.BrokerMemoryProfile;
+import com.azure.resourcemanager.iotoperations.models.BrokerPersistence;
+import com.azure.resourcemanager.iotoperations.models.BrokerPersistenceEncryption;
 import com.azure.resourcemanager.iotoperations.models.BrokerProperties;
+import com.azure.resourcemanager.iotoperations.models.BrokerRetainMessagesCustomPolicy;
+import com.azure.resourcemanager.iotoperations.models.BrokerRetainMessagesDynamic;
+import com.azure.resourcemanager.iotoperations.models.BrokerRetainMessagesSettings;
+import com.azure.resourcemanager.iotoperations.models.BrokerStateStoreCustomPolicy;
+import com.azure.resourcemanager.iotoperations.models.BrokerStateStoreDynamic;
+import com.azure.resourcemanager.iotoperations.models.BrokerStateStoreKeyType;
+import com.azure.resourcemanager.iotoperations.models.BrokerStateStorePolicyResources;
+import com.azure.resourcemanager.iotoperations.models.BrokerStateStorePolicySettings;
+import com.azure.resourcemanager.iotoperations.models.BrokerSubscriberQueueCustomPolicy;
+import com.azure.resourcemanager.iotoperations.models.BrokerSubscriberQueueCustomPolicySettings;
+import com.azure.resourcemanager.iotoperations.models.BrokerSubscriberQueueDynamic;
 import com.azure.resourcemanager.iotoperations.models.Cardinality;
 import com.azure.resourcemanager.iotoperations.models.CertManagerCertOptions;
 import com.azure.resourcemanager.iotoperations.models.CertManagerPrivateKey;
@@ -506,6 +1611,7 @@ import com.azure.resourcemanager.iotoperations.models.SubscriberMessageDropStrat
 import com.azure.resourcemanager.iotoperations.models.SubscriberQueueLimit;
 import com.azure.resourcemanager.iotoperations.models.Traces;
 import com.azure.resourcemanager.iotoperations.models.VolumeClaimResourceRequirements;
+import com.azure.resourcemanager.iotoperations.models.VolumeClaimResourceRequirementsClaims;
 import com.azure.resourcemanager.iotoperations.models.VolumeClaimSpec;
 import com.azure.resourcemanager.iotoperations.models.VolumeClaimSpecSelector;
 import com.azure.resourcemanager.iotoperations.models.VolumeClaimSpecSelectorMatchExpressions;
@@ -518,7 +1624,7 @@ import java.util.Map;
  */
 public final class BrokerCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Broker_CreateOrUpdate_Minimal.json
+     * x-ms-original-file: 2026-12-01-preview/Broker_CreateOrUpdate_Minimal.json
      */
     /**
      * Sample code: Broker_CreateOrUpdate_Minimal.
@@ -538,7 +1644,7 @@ public final class BrokerCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Broker_CreateOrUpdate_Complex.json
+     * x-ms-original-file: 2026-12-01-preview/Broker_CreateOrUpdate_Complex.json
      */
     /**
      * Sample code: Broker_CreateOrUpdate_Complex.
@@ -564,7 +1670,7 @@ public final class BrokerCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Broker_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Broker_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: Broker_CreateOrUpdate.
@@ -618,7 +1724,9 @@ public final class BrokerCreateOrUpdateSamples {
                                 .withNamespace("etcfzvxqd"))
                             .withResources(new VolumeClaimResourceRequirements()
                                 .withLimits(mapOf("key2719", "fakeTokenPlaceholder"))
-                                .withRequests(mapOf("key2909", "fakeTokenPlaceholder")))
+                                .withRequests(mapOf("key2909", "fakeTokenPlaceholder"))
+                                .withClaims(Arrays
+                                    .asList(new VolumeClaimResourceRequirementsClaims().withName("ephemeral-claim"))))
                             .withSelector(new VolumeClaimSpecSelector()
                                 .withMatchExpressions(Arrays.asList(
                                     new VolumeClaimSpecSelectorMatchExpressions().withKey("fakeTokenPlaceholder")
@@ -638,7 +1746,9 @@ public final class BrokerCreateOrUpdateSamples {
                                 .withNamespace("etcfzvxqd"))
                             .withResources(new VolumeClaimResourceRequirements()
                                 .withLimits(mapOf("key2719", "fakeTokenPlaceholder"))
-                                .withRequests(mapOf("key2909", "fakeTokenPlaceholder")))
+                                .withRequests(mapOf("key2909", "fakeTokenPlaceholder"))
+                                .withClaims(Arrays
+                                    .asList(new VolumeClaimResourceRequirementsClaims().withName("persistent-claim"))))
                             .withSelector(new VolumeClaimSpecSelector()
                                 .withMatchExpressions(Arrays.asList(
                                     new VolumeClaimSpecSelectorMatchExpressions().withKey("fakeTokenPlaceholder")
@@ -647,7 +1757,28 @@ public final class BrokerCreateOrUpdateSamples {
                                 .withMatchLabels(mapOf("key6673", "fakeTokenPlaceholder")))))
                     .withGenerateResourceLimits(new GenerateResourceLimits().withCpu(OperationalMode.ENABLED))
                     .withHighPriorityMessagesBackpressureHandling(HighPriorityMessagesBackpressureHandling.ACCEPT)
-                    .withMemoryProfile(BrokerMemoryProfile.TINY))
+                    .withMemoryProfile(BrokerMemoryProfile.TINY)
+                    .withPersistence(new BrokerPersistence().withMaxSize("1G")
+                        .withPersistentVolumeClaimSpec(new VolumeClaimSpec().withStorageClassName("local-path")
+                            .withAccessModes(Arrays.asList("ReadWriteOncePod"))
+                            .withResources(new VolumeClaimResourceRequirements().withRequests(mapOf("storage", "1Gi"))
+                                .withClaims(Arrays.asList(
+                                    new VolumeClaimResourceRequirementsClaims().withName("persistence-claim")))))
+                        .withRetain(
+                            new BrokerRetainMessagesCustomPolicy().withRetainSettings(new BrokerRetainMessagesSettings()
+                                .withTopics(Arrays.asList("telemetry/#", "alerts/+/critical"))
+                                .withDynamic(new BrokerRetainMessagesDynamic().withMode(OperationalMode.ENABLED))))
+                        .withStateStore(new BrokerStateStoreCustomPolicy()
+                            .withStateStoreSettings(new BrokerStateStorePolicySettings()
+                                .withStateStoreResources(Arrays.asList(
+                                    new BrokerStateStorePolicyResources().withKeyType(BrokerStateStoreKeyType.PATTERN)
+                                        .withKeys(Arrays.asList("session/*"))))
+                                .withDynamic(new BrokerStateStoreDynamic().withMode(OperationalMode.ENABLED))))
+                        .withSubscriberQueue(new BrokerSubscriberQueueCustomPolicy()
+                            .withSubscriberQueueSettings(new BrokerSubscriberQueueCustomPolicySettings()
+                                .withSubscriberClientIds(Arrays.asList("telemetry-*"))
+                                .withDynamic(new BrokerSubscriberQueueDynamic().withMode(OperationalMode.ENABLED))))
+                        .withEncryption(new BrokerPersistenceEncryption().withMode(OperationalMode.ENABLED))))
             .withExtendedLocation(new ExtendedLocation().withName(
                 "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
                 .withType(ExtendedLocationType.CUSTOM_LOCATION))
@@ -655,7 +1786,7 @@ public final class BrokerCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Broker_CreateOrUpdate_Simple.json
+     * x-ms-original-file: 2026-12-01-preview/Broker_CreateOrUpdate_Simple.json
      */
     /**
      * Sample code: Broker_CreateOrUpdate_Simple.
@@ -701,7 +1832,7 @@ public final class BrokerCreateOrUpdateSamples {
  */
 public final class BrokerDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Broker_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Broker_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: Broker_Delete.
@@ -723,7 +1854,7 @@ public final class BrokerDeleteSamples {
  */
 public final class BrokerGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Broker_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Broker_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: Broker_Get.
@@ -746,7 +1877,7 @@ public final class BrokerGetSamples {
  */
 public final class BrokerListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Broker_ListByResourceGroup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Broker_ListByResourceGroup_MaximumSet_Gen.json
      */
     /**
      * Sample code: Broker_ListByResourceGroup.
@@ -770,6 +1901,7 @@ import com.azure.resourcemanager.iotoperations.models.BrokerAuthenticatorMethodS
 import com.azure.resourcemanager.iotoperations.models.BrokerAuthenticatorMethodX509;
 import com.azure.resourcemanager.iotoperations.models.BrokerAuthenticatorMethodX509Attributes;
 import com.azure.resourcemanager.iotoperations.models.BrokerAuthenticatorMethods;
+import com.azure.resourcemanager.iotoperations.models.BrokerAuthenticatorValidationMethods;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
 import com.azure.resourcemanager.iotoperations.models.X509ManualCertificate;
@@ -782,7 +1914,7 @@ import java.util.Map;
  */
 public final class BrokerAuthenticationCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthentication_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthentication_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerAuthentication_CreateOrUpdate.
@@ -794,25 +1926,23 @@ public final class BrokerAuthenticationCreateOrUpdateSamples {
         manager.brokerAuthentications()
             .define("resource-name123")
             .withExistingBroker("rgiotoperations", "resource-name123", "resource-name123")
-            .withProperties(
-                new BrokerAuthenticationProperties()
-                    .withAuthenticationMethods(
-                        Arrays
-                            .asList(new BrokerAuthenticatorMethods().withMethod(BrokerAuthenticationMethod.CUSTOM)
-                                .withCustomSettings(new BrokerAuthenticatorMethodCustom()
-                                    .withAuth(new BrokerAuthenticatorCustomAuth()
-                                        .withX509(new X509ManualCertificate().withSecretRef("fakeTokenPlaceholder")))
-                                    .withCaCertConfigMap("pdecudefqyolvncbus")
-                                    .withEndpoint("https://www.example.com")
-                                    .withHeaders(mapOf("key8518", "fakeTokenPlaceholder")))
-                                .withServiceAccountTokenSettings(
-                                    new BrokerAuthenticatorMethodSat().withAudiences(Arrays.asList("jqyhyqatuydg")))
-                                .withX509Settings(new BrokerAuthenticatorMethodX509()
-                                    .withAuthorizationAttributes(mapOf("key3384",
-                                        new BrokerAuthenticatorMethodX509Attributes()
-                                            .withAttributes(mapOf("key186", "fakeTokenPlaceholder"))
-                                            .withSubject("jpgwctfeixitptfgfnqhua")))
-                                    .withTrustedClientCaCert("vlctsqddl")))))
+            .withProperties(new BrokerAuthenticationProperties().withAuthenticationMethods(
+                Arrays.asList(new BrokerAuthenticatorMethods().withMethod(BrokerAuthenticationMethod.CUSTOM)
+                    .withCustomSettings(new BrokerAuthenticatorMethodCustom()
+                        .withAuth(new BrokerAuthenticatorCustomAuth()
+                            .withX509(new X509ManualCertificate().withSecretRef("fakeTokenPlaceholder")))
+                        .withCaCertConfigMap("pdecudefqyolvncbus")
+                        .withEndpoint("https://www.example.com")
+                        .withHeaders(mapOf("key8518", "fakeTokenPlaceholder")))
+                    .withServiceAccountTokenSettings(
+                        new BrokerAuthenticatorMethodSat().withAudiences(Arrays.asList("jqyhyqatuydg")))
+                    .withX509Settings(new BrokerAuthenticatorMethodX509()
+                        .withAuthorizationAttributes(mapOf("key3384",
+                            new BrokerAuthenticatorMethodX509Attributes()
+                                .withAttributes(mapOf("key186", "fakeTokenPlaceholder"))
+                                .withSubject("jpgwctfeixitptfgfnqhua")))
+                        .withTrustedClientCaCert("vlctsqddl")
+                        .withAdditionalValidation(BrokerAuthenticatorValidationMethods.AZURE_DEVICE_REGISTRY)))))
             .withExtendedLocation(new ExtendedLocation().withName(
                 "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
                 .withType(ExtendedLocationType.CUSTOM_LOCATION))
@@ -820,7 +1950,7 @@ public final class BrokerAuthenticationCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthentication_CreateOrUpdate_Complex.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthentication_CreateOrUpdate_Complex.json
      */
     /**
      * Sample code: BrokerAuthentication_CreateOrUpdate_Complex.
@@ -876,7 +2006,7 @@ public final class BrokerAuthenticationCreateOrUpdateSamples {
  */
 public final class BrokerAuthenticationDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthentication_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthentication_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerAuthentication_Delete.
@@ -900,7 +2030,7 @@ public final class BrokerAuthenticationDeleteSamples {
  */
 public final class BrokerAuthenticationGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthentication_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthentication_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerAuthentication_Get.
@@ -923,7 +2053,7 @@ public final class BrokerAuthenticationGetSamples {
  */
 public final class BrokerAuthenticationListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthentication_ListByResourceGroup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthentication_ListByResourceGroup_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerAuthentication_ListByResourceGroup.
@@ -963,7 +2093,7 @@ import java.util.Map;
  */
 public final class BrokerAuthorizationCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthorization_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthorization_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerAuthorization_CreateOrUpdate.
@@ -997,7 +2127,7 @@ public final class BrokerAuthorizationCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthorization_CreateOrUpdate_Simple.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthorization_CreateOrUpdate_Simple.json
      */
     /**
      * Sample code: BrokerAuthorization_CreateOrUpdate_Simple.
@@ -1030,7 +2160,7 @@ public final class BrokerAuthorizationCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthorization_CreateOrUpdate_Complex.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthorization_CreateOrUpdate_Complex.json
      */
     /**
      * Sample code: BrokerAuthorization_CreateOrUpdate_Complex.
@@ -1092,7 +2222,7 @@ public final class BrokerAuthorizationCreateOrUpdateSamples {
  */
 public final class BrokerAuthorizationDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthorization_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthorization_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerAuthorization_Delete.
@@ -1115,7 +2245,7 @@ public final class BrokerAuthorizationDeleteSamples {
  */
 public final class BrokerAuthorizationGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthorization_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthorization_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerAuthorization_Get.
@@ -1138,7 +2268,7 @@ public final class BrokerAuthorizationGetSamples {
  */
 public final class BrokerAuthorizationListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthorization_ListByResourceGroup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthorization_ListByResourceGroup_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerAuthorization_ListByResourceGroup.
@@ -1180,7 +2310,7 @@ import java.util.Arrays;
  */
 public final class BrokerListenerCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerListener_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerListener_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerListener_CreateOrUpdate.
@@ -1218,7 +2348,7 @@ public final class BrokerListenerCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/BrokerListener_CreateOrUpdate_Simple.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerListener_CreateOrUpdate_Simple.json
      */
     /**
      * Sample code: BrokerListener_CreateOrUpdate_Simple.
@@ -1238,7 +2368,7 @@ public final class BrokerListenerCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/BrokerListener_CreateOrUpdate_Complex.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerListener_CreateOrUpdate_Complex.json
      */
     /**
      * Sample code: BrokerListener_CreateOrUpdate_Complex.
@@ -1284,7 +2414,7 @@ public final class BrokerListenerCreateOrUpdateSamples {
  */
 public final class BrokerListenerDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerListener_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerListener_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerListener_Delete.
@@ -1307,7 +2437,7 @@ public final class BrokerListenerDeleteSamples {
  */
 public final class BrokerListenerGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerListener_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerListener_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerListener_Get.
@@ -1330,7 +2460,7 @@ public final class BrokerListenerGetSamples {
  */
 public final class BrokerListenerListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerListener_ListByResourceGroup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerListener_ListByResourceGroup_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerListener_ListByResourceGroup.
@@ -1353,7 +2483,10 @@ import com.azure.resourcemanager.iotoperations.models.DataflowBuiltInTransformat
 import com.azure.resourcemanager.iotoperations.models.DataflowBuiltInTransformationFilter;
 import com.azure.resourcemanager.iotoperations.models.DataflowBuiltInTransformationMap;
 import com.azure.resourcemanager.iotoperations.models.DataflowBuiltInTransformationSettings;
+import com.azure.resourcemanager.iotoperations.models.DataflowDestinationAddIfNotPresentHeaderAction;
+import com.azure.resourcemanager.iotoperations.models.DataflowDestinationAddOrReplaceHeaderAction;
 import com.azure.resourcemanager.iotoperations.models.DataflowDestinationOperationSettings;
+import com.azure.resourcemanager.iotoperations.models.DataflowDestinationRemoveHeaderAction;
 import com.azure.resourcemanager.iotoperations.models.DataflowMappingType;
 import com.azure.resourcemanager.iotoperations.models.DataflowOperation;
 import com.azure.resourcemanager.iotoperations.models.DataflowProperties;
@@ -1372,7 +2505,7 @@ import java.util.Arrays;
  */
 public final class DataflowCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_FilterToTopic.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_FilterToTopic.json
      */
     /**
      * Sample code: Dataflow_CreateOrUpdate_FilterToTopic.
@@ -1417,7 +2550,7 @@ public final class DataflowCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: Dataflow_CreateOrUpdate.
@@ -1461,7 +2594,13 @@ public final class DataflowCreateOrUpdateSamples {
                                     .withOutput("nvgtmkfl"))))
                         .withDestinationSettings(
                             new DataflowDestinationOperationSettings().withEndpointRef("kybkchnzimerguekuvqlqiqdvvrt")
-                                .withDataDestination("cbrh")))))
+                                .withDataDestination("cbrh")
+                                .withHeaders(Arrays.asList(
+                                    new DataflowDestinationAddIfNotPresentHeaderAction().withKey("fakeTokenPlaceholder")
+                                        .withValue("trace-12345"),
+                                    new DataflowDestinationRemoveHeaderAction().withKey("fakeTokenPlaceholder"),
+                                    new DataflowDestinationAddOrReplaceHeaderAction().withKey("fakeTokenPlaceholder")
+                                        .withValue("iot-operations")))))))
             .withExtendedLocation(new ExtendedLocation().withName(
                 "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
                 .withType(ExtendedLocationType.CUSTOM_LOCATION))
@@ -1469,7 +2608,7 @@ public final class DataflowCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_ComplexContextualization.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_ComplexContextualization.json
      */
     /**
      * Sample code: Dataflow_CreateOrUpdate_ComplexContextualization.
@@ -1514,7 +2653,7 @@ public final class DataflowCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_ComplexEventHub.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_ComplexEventHub.json
      */
     /**
      * Sample code: Dataflow_CreateOrUpdate_ComplexEventHub.
@@ -1579,7 +2718,7 @@ public final class DataflowCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_SimpleFabric.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_SimpleFabric.json
      */
     /**
      * Sample code: Dataflow_CreateOrUpdate_SimpleFabric.
@@ -1617,7 +2756,7 @@ public final class DataflowCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_SimpleEventGrid.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_SimpleEventGrid.json
      */
     /**
      * Sample code: Dataflow_CreateOrUpdate_SimpleEventGrid.
@@ -1657,7 +2796,7 @@ public final class DataflowCreateOrUpdateSamples {
  */
 public final class DataflowDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: Dataflow_Delete.
@@ -1680,7 +2819,7 @@ public final class DataflowDeleteSamples {
  */
 public final class DataflowGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: Dataflow_Get.
@@ -1703,7 +2842,7 @@ public final class DataflowGetSamples {
  */
 public final class DataflowListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_ListByProfileResource_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_ListByProfileResource_MaximumSet_Gen.json
      */
     /**
      * Sample code: Dataflow_ListByProfileResource.
@@ -1742,6 +2881,7 @@ import com.azure.resourcemanager.iotoperations.models.DataflowEndpointFabricOneL
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointFabricOneLakeAuthentication;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointFabricOneLakeNames;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointFabricPathType;
+import com.azure.resourcemanager.iotoperations.models.DataflowEndpointHostType;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointKafka;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointKafkaAcks;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointKafkaAuthentication;
@@ -1751,7 +2891,9 @@ import com.azure.resourcemanager.iotoperations.models.DataflowEndpointKafkaParti
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointLocalStorage;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointMqtt;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointMqttAuthentication;
+import com.azure.resourcemanager.iotoperations.models.DataflowEndpointOpenTelemetry;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointProperties;
+import com.azure.resourcemanager.iotoperations.models.DataflowOpenTelemetryServiceAccountAuthentication;
 import com.azure.resourcemanager.iotoperations.models.EndpointType;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
@@ -1767,7 +2909,7 @@ import com.azure.resourcemanager.iotoperations.models.TlsProperties;
  */
 public final class DataflowEndpointCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_EventGrid.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_EventGrid.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_EventGrid.
@@ -1794,7 +2936,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_ADLSv2.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_ADLSv2.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_ADLSv2.
@@ -1822,7 +2964,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_EventHub.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_EventHub.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_EventHub.
@@ -1850,7 +2992,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate.
@@ -1864,6 +3006,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
             .withExistingInstance("rgiotoperations", "resource-name123")
             .withProperties(
                 new DataflowEndpointProperties().withEndpointType(EndpointType.DATA_EXPLORER)
+                    .withHostType(DataflowEndpointHostType.FABRIC_RT)
                     .withDataExplorerSettings(
                         new DataflowEndpointDataExplorer()
                             .withAuthentication(
@@ -1968,7 +3111,14 @@ public final class DataflowEndpointCreateOrUpdateSamples {
                         .withSessionExpirySeconds(0)
                         .withTls(new TlsProperties().withMode(OperationalMode.ENABLED)
                             .withTrustedCaCertificateConfigMapRef("tectjjvukvelsreihwadh"))
-                        .withCloudEventAttributes(CloudEventAttributeType.fromString("PassThrough"))))
+                        .withCloudEventAttributes(CloudEventAttributeType.fromString("PassThrough")))
+                    .withOpenTelemetrySettings(new DataflowEndpointOpenTelemetry().withHost("otel-collector:4317")
+                        .withBatching(new BatchingConfiguration().withLatencySeconds(30).withMaxMessages(1000))
+                        .withTls(new TlsProperties().withMode(OperationalMode.ENABLED)
+                            .withTrustedCaCertificateConfigMapRef("otel-ca-bundle"))
+                        .withAuthentication(new DataflowOpenTelemetryServiceAccountAuthentication()
+                            .withServiceAccountTokenSettings(new DataflowEndpointAuthenticationServiceAccountToken()
+                                .withAudience("otel-collector")))))
             .withExtendedLocation(new ExtendedLocation().withName(
                 "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
                 .withType(ExtendedLocationType.CUSTOM_LOCATION))
@@ -1976,7 +3126,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_ADX.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_ADX.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_ADX.
@@ -2004,7 +3154,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_Fabric.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_Fabric.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_Fabric.
@@ -2033,7 +3183,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_LocalStorage.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_LocalStorage.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_LocalStorage.
@@ -2055,7 +3205,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_AIO.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_AIO.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_AIO.
@@ -2084,7 +3234,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_MQTT.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_MQTT.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_MQTT.
@@ -2118,7 +3268,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_Kafka.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_Kafka.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_Kafka.
@@ -2165,7 +3315,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
  */
 public final class DataflowEndpointDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowEndpoint_Delete.
@@ -2187,7 +3337,7 @@ public final class DataflowEndpointDeleteSamples {
  */
 public final class DataflowEndpointGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowEndpoint_Get.
@@ -2210,7 +3360,7 @@ public final class DataflowEndpointGetSamples {
  */
 public final class DataflowEndpointListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_ListByResourceGroup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_ListByResourceGroup_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowEndpoint_ListByResourceGroup.
@@ -2232,8 +3382,12 @@ import com.azure.resourcemanager.iotoperations.models.DataflowGraphConnectionInp
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphConnectionOutput;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphConnectionSchemaSerializationFormat;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphConnectionSchemaSettings;
+import com.azure.resourcemanager.iotoperations.models.DataflowGraphDestinationAddIfNotPresentHeaderAction;
+import com.azure.resourcemanager.iotoperations.models.DataflowGraphDestinationAddOrReplaceHeaderAction;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphDestinationNode;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphDestinationNodeSettings;
+import com.azure.resourcemanager.iotoperations.models.DataflowGraphDestinationRemoveHeaderAction;
+import com.azure.resourcemanager.iotoperations.models.DataflowGraphFileStore;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphGraphNode;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphGraphNodeConfiguration;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphNodeConnection;
@@ -2251,7 +3405,7 @@ import java.util.Arrays;
  */
 public final class DataflowGraphCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowGraph_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowGraph_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowGraph_CreateOrUpdate_MaximumSet.
@@ -2266,27 +3420,47 @@ public final class DataflowGraphCreateOrUpdateSamples {
             .withProperties(
                 new DataflowGraphProperties().withMode(OperationalMode.ENABLED)
                     .withRequestDiskPersistence(OperationalMode.ENABLED)
+                    .withFileStores(Arrays.asList(
+                        new DataflowGraphFileStore().withPersistentVolumeClaimRef("input-data")
+                            .withSubPath("models")
+                            .withId("models")
+                            .withReadOnly(true),
+                        new DataflowGraphFileStore().withPersistentVolumeClaimRef("output-data")
+                            .withSubPath("results")
+                            .withId("results")
+                            .withReadOnly(false)))
                     .withNodes(
-                        Arrays.asList(new DataflowGraphSourceNode().withName("temperature")
-                            .withSourceSettings(new DataflowGraphSourceSettings().withEndpointRef("default")
-                                .withDataSources(Arrays.asList("telemetry/temperature"))),
-                            new DataflowGraphGraphNode().withName("my-graph")
-                                .withGraphSettings(new DataflowGraphNodeGraphSettings().withRegistryEndpointRef(
-                                    "my-registry-endpoint")
-                                    .withArtifact("my-wasm-module:1.4.3")
-                                    .withConfiguration(Arrays.asList(
-                                        new DataflowGraphGraphNodeConfiguration().withKey("fakeTokenPlaceholder")
-                                            .withValue("value1"),
-                                        new DataflowGraphGraphNodeConfiguration().withKey("fakeTokenPlaceholder")
-                                            .withValue("value2")))),
-                            new DataflowGraphDestinationNode().withName("alert")
-                                .withDestinationSettings(
-                                    new DataflowGraphDestinationNodeSettings().withEndpointRef("default")
-                                        .withDataDestination("telemetry/temperature/alert")),
-                            new DataflowGraphDestinationNode().withName("fabric")
-                                .withDestinationSettings(
-                                    new DataflowGraphDestinationNodeSettings().withEndpointRef("fabric")
-                                        .withDataDestination("my-table"))))
+                        Arrays
+                            .asList(
+                                new DataflowGraphSourceNode().withName("temperature")
+                                    .withSourceSettings(new DataflowGraphSourceSettings().withEndpointRef("default")
+                                        .withDataSources(Arrays.asList("telemetry/temperature"))),
+                                new DataflowGraphGraphNode().withName("my-graph")
+                                    .withGraphSettings(new DataflowGraphNodeGraphSettings()
+                                        .withRegistryEndpointRef("my-registry-endpoint")
+                                        .withArtifact("my-wasm-module:1.4.3")
+                                        .withConfiguration(Arrays.asList(
+                                            new DataflowGraphGraphNodeConfiguration().withKey("fakeTokenPlaceholder")
+                                                .withValue("value1"),
+                                            new DataflowGraphGraphNodeConfiguration().withKey("fakeTokenPlaceholder")
+                                                .withValue("value2")))),
+                                new DataflowGraphDestinationNode().withName("alert")
+                                    .withDestinationSettings(
+                                        new DataflowGraphDestinationNodeSettings()
+                                            .withEndpointRef("default")
+                                            .withDataDestination("telemetry/temperature/alert")),
+                                new DataflowGraphDestinationNode().withName("fabric")
+                                    .withDestinationSettings(
+                                        new DataflowGraphDestinationNodeSettings().withEndpointRef("fabric")
+                                            .withDataDestination("my-table")
+                                            .withHeaders(Arrays.asList(
+                                                new DataflowGraphDestinationAddIfNotPresentHeaderAction().withKey(
+                                                    "fakeTokenPlaceholder").withValue("trace-12345"),
+                                                new DataflowGraphDestinationRemoveHeaderAction().withKey(
+                                                    "fakeTokenPlaceholder"),
+                                                new DataflowGraphDestinationAddOrReplaceHeaderAction()
+                                                    .withKey("fakeTokenPlaceholder")
+                                                    .withValue("iot-operations"))))))
                     .withNodeConnections(
                         Arrays
                             .asList(
@@ -2329,7 +3503,7 @@ public final class DataflowGraphCreateOrUpdateSamples {
  */
 public final class DataflowGraphDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowGraph_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowGraph_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowGraph_Delete_MaximumSet.
@@ -2353,7 +3527,7 @@ public final class DataflowGraphDeleteSamples {
  */
 public final class DataflowGraphGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowGraph_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowGraph_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowGraph_Get_MaximumSet.
@@ -2377,7 +3551,7 @@ public final class DataflowGraphGetSamples {
  */
 public final class DataflowGraphListByDataflowProfileSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowGraph_ListByDataflowProfile_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowGraph_ListByDataflowProfile_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowGraph_ListByDataflowProfile_MaximumSet.
@@ -2407,7 +3581,7 @@ import com.azure.resourcemanager.iotoperations.models.ProfileDiagnostics;
  */
 public final class DataflowProfileCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowProfile_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowProfile_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowProfile_CreateOrUpdate.
@@ -2430,7 +3604,7 @@ public final class DataflowProfileCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowProfile_CreateOrUpdate_Minimal.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowProfile_CreateOrUpdate_Minimal.json
      */
     /**
      * Sample code: DataflowProfile_CreateOrUpdate_Minimal.
@@ -2450,7 +3624,7 @@ public final class DataflowProfileCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowProfile_CreateOrUpdate_Multi.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowProfile_CreateOrUpdate_Multi.json
      */
     /**
      * Sample code: DataflowProfile_CreateOrUpdate_Multi.
@@ -2479,7 +3653,7 @@ public final class DataflowProfileCreateOrUpdateSamples {
  */
 public final class DataflowProfileDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowProfile_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowProfile_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowProfile_Delete.
@@ -2501,7 +3675,7 @@ public final class DataflowProfileDeleteSamples {
  */
 public final class DataflowProfileGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowProfile_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowProfile_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowProfile_Get.
@@ -2524,7 +3698,7 @@ public final class DataflowProfileGetSamples {
  */
 public final class DataflowProfileListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowProfile_ListByResourceGroup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowProfile_ListByResourceGroup_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowProfile_ListByResourceGroup.
@@ -2539,17 +3713,140 @@ public final class DataflowProfileListByResourceGroupSamples {
 }
 ```
 
+### EdgeRegistry_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.iotoperations.models.EdgeRegistryProperties;
+import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
+import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
+
+/**
+ * Samples for EdgeRegistry CreateOrUpdate.
+ */
+public final class EdgeRegistryCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/EdgeRegistry_CreateOrUpdate_MinimumSet_Gen.json
+     */
+    /**
+     * Sample code: EdgeRegistry_CreateOrUpdate_MinimumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        edgeRegistryCreateOrUpdateMinimumSet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.edgeRegistries()
+            .define("edge-registry")
+            .withExistingInstance("rgiotoperations", "aio-instance")
+            .withProperties(new EdgeRegistryProperties())
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/EdgeRegistry_CreateOrUpdate_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: EdgeRegistry_CreateOrUpdate_MaximumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        edgeRegistryCreateOrUpdateMaximumSet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.edgeRegistries()
+            .define("edge-registry")
+            .withExistingInstance("rgiotoperations", "aio-instance")
+            .withProperties(new EdgeRegistryProperties())
+            .withExtendedLocation(new ExtendedLocation().withName(
+                "/subscriptions/5ce7b0e2-8e44-4517-9151-43e3d7b6f985/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/aio-location")
+                .withType(ExtendedLocationType.CUSTOM_LOCATION))
+            .create();
+    }
+}
+```
+
+### EdgeRegistry_Delete
+
+```java
+/**
+ * Samples for EdgeRegistry Delete.
+ */
+public final class EdgeRegistryDeleteSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/EdgeRegistry_Delete_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: EdgeRegistry_Delete_MaximumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        edgeRegistryDeleteMaximumSet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.edgeRegistries()
+            .delete("rgiotoperations", "aio-instance", "edge-registry", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### EdgeRegistry_Get
+
+```java
+/**
+ * Samples for EdgeRegistry Get.
+ */
+public final class EdgeRegistryGetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/EdgeRegistry_Get_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: EdgeRegistry_Get_MaximumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void edgeRegistryGetMaximumSet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.edgeRegistries()
+            .getWithResponse("rgiotoperations", "aio-instance", "edge-registry", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### EdgeRegistry_ListByInstanceResource
+
+```java
+/**
+ * Samples for EdgeRegistry ListByInstanceResource.
+ */
+public final class EdgeRegistryListByInstanceResourceSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/EdgeRegistry_ListByInstanceResource_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: EdgeRegistry_ListByInstanceResource_MaximumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void edgeRegistryListByInstanceResourceMaximumSet(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.edgeRegistries()
+            .listByInstanceResource("rgiotoperations", "aio-instance", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
 ### Instance_CreateOrUpdate
 
 ```java
+import com.azure.resourcemanager.iotoperations.models.AzureDeviceRegistryNamespaceRef;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
+import com.azure.resourcemanager.iotoperations.models.InstanceFeature;
+import com.azure.resourcemanager.iotoperations.models.InstanceFeatureMode;
 import com.azure.resourcemanager.iotoperations.models.InstanceProperties;
 import com.azure.resourcemanager.iotoperations.models.InstanceSku;
 import com.azure.resourcemanager.iotoperations.models.InstanceSkuName;
 import com.azure.resourcemanager.iotoperations.models.ManagedServiceIdentity;
 import com.azure.resourcemanager.iotoperations.models.ManagedServiceIdentityType;
+import com.azure.resourcemanager.iotoperations.models.OperationalMode;
 import com.azure.resourcemanager.iotoperations.models.SchemaRegistryRef;
+import com.azure.resourcemanager.iotoperations.models.SecretProviderClassRef;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -2558,7 +3855,7 @@ import java.util.Map;
  */
 public final class InstanceCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Instance_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Instance_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: Instance_CreateOrUpdate.
@@ -2576,7 +3873,14 @@ public final class InstanceCreateOrUpdateSamples {
             .withTags(mapOf())
             .withProperties(new InstanceProperties().withDescription("kpqtgocs")
                 .withSchemaRegistryRef(new SchemaRegistryRef().withResourceId(
-                    "/subscriptions/0000000-0000-0000-0000-000000000000/resourceGroups/resourceGroup123/providers/Microsoft.DeviceRegistry/schemaRegistries/resource-name123")))
+                    "/subscriptions/0000000-0000-0000-0000-000000000000/resourceGroups/resourceGroup123/providers/Microsoft.DeviceRegistry/schemaRegistries/resource-name123"))
+                .withDefaultSecretProviderClassRef(new SecretProviderClassRef().withResourceId(
+                    "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.SecretSyncController/azureKeyVaultSecretProviderClasses/aio-default-spc"))
+                .withFeatures(mapOf("preview-feature-x",
+                    new InstanceFeature().withMode(InstanceFeatureMode.PREVIEW)
+                        .withSettings(mapOf("setting-a", OperationalMode.ENABLED))))
+                .withAdrNamespaceRef(new AzureDeviceRegistryNamespaceRef().withResourceId(
+                    "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.DeviceRegistry/namespaces/aio-namespace")))
             .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
                 .withUserAssignedIdentities(mapOf()))
             .withSku(new InstanceSku().withName(InstanceSkuName.STANDARD))
@@ -2605,7 +3909,7 @@ public final class InstanceCreateOrUpdateSamples {
  */
 public final class InstanceDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Instance_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Instance_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: Instance_Delete.
@@ -2626,7 +3930,7 @@ public final class InstanceDeleteSamples {
  */
 public final class InstanceGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Instance_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Instance_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: Instance_Get.
@@ -2648,7 +3952,7 @@ public final class InstanceGetByResourceGroupSamples {
  */
 public final class InstanceListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Instance_ListBySubscription_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Instance_ListBySubscription_MaximumSet_Gen.json
      */
     /**
      * Sample code: Instance_ListBySubscription.
@@ -2670,7 +3974,7 @@ public final class InstanceListSamples {
  */
 public final class InstanceListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Instance_ListByResourceGroup_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Instance_ListByResourceGroup_MaximumSet_Gen.json
      */
     /**
      * Sample code: Instance_ListByResourceGroup.
@@ -2698,7 +4002,7 @@ import java.util.Map;
  */
 public final class InstanceUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Instance_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Instance_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: Instance_Update.
@@ -2730,6 +4034,419 @@ public final class InstanceUpdateSamples {
 }
 ```
 
+### McpAuthorizationPolicy_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
+import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
+import com.azure.resourcemanager.iotoperations.models.McpAuthorizationAction;
+import com.azure.resourcemanager.iotoperations.models.McpAuthorizationPolicyProperties;
+import com.azure.resourcemanager.iotoperations.models.McpAuthorizationPolicyRule;
+import com.azure.resourcemanager.iotoperations.models.McpAuthorizationRolePrincipal;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Samples for McpAuthorizationPolicy CreateOrUpdate.
+ */
+public final class McpAuthorizationPolicyCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpAuthorizationPolicy_CreateOrUpdate_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: McpAuthorizationPolicy_CreateOrUpdate_MaximumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void mcpAuthorizationPolicyCreateOrUpdateMaximumSet(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpAuthorizationPolicies()
+            .define("resource-123")
+            .withExistingInstance("rgiotoperations", "resource-123")
+            .withProperties(new McpAuthorizationPolicyProperties().withPolicies(
+                Arrays.asList(new McpAuthorizationPolicyRule().withAction(McpAuthorizationAction.TOOL_CALL)
+                    .withPrincipal(new McpAuthorizationRolePrincipal().withRole("Reader"))
+                    .withResources(Arrays.asList("list_assets", "get_asset"))
+                    .withContext(mapOf()))))
+            .withExtendedLocation(new ExtendedLocation().withName(
+                "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
+                .withType(ExtendedLocationType.CUSTOM_LOCATION))
+            .create();
+    }
+
+    // Use "Map.of" if available
+    @SuppressWarnings("unchecked")
+    private static <T> Map<String, T> mapOf(Object... inputs) {
+        Map<String, T> map = new HashMap<>();
+        for (int i = 0; i < inputs.length; i += 2) {
+            String key = (String) inputs[i];
+            T value = (T) inputs[i + 1];
+            map.put(key, value);
+        }
+        return map;
+    }
+}
+```
+
+### McpAuthorizationPolicy_Delete
+
+```java
+/**
+ * Samples for McpAuthorizationPolicy Delete.
+ */
+public final class McpAuthorizationPolicyDeleteSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpAuthorizationPolicy_Delete_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: McpAuthorizationPolicy_Delete_MaximumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        mcpAuthorizationPolicyDeleteMaximumSet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpAuthorizationPolicies()
+            .delete("rgiotoperations", "resource-123", "resource-123", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### McpAuthorizationPolicy_Get
+
+```java
+/**
+ * Samples for McpAuthorizationPolicy Get.
+ */
+public final class McpAuthorizationPolicyGetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpAuthorizationPolicy_Get_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: McpAuthorizationPolicy_Get_MaximumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        mcpAuthorizationPolicyGetMaximumSet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpAuthorizationPolicies()
+            .getWithResponse("rgiotoperations", "resource-123", "resource-123", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### McpAuthorizationPolicy_ListByInstanceResource
+
+```java
+/**
+ * Samples for McpAuthorizationPolicy ListByInstanceResource.
+ */
+public final class McpAuthorizationPolicyListByInstanceResourceSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpAuthorizationPolicy_ListByInstanceResource_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: McpAuthorizationPolicy_ListByInstanceResource_MaximumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void mcpAuthorizationPolicyListByInstanceResourceMaximumSet(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpAuthorizationPolicies()
+            .listByInstanceResource("rgiotoperations", "resource-123", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### McpGateway_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.iotoperations.models.BrokerAuthenticatorMethodSat;
+import com.azure.resourcemanager.iotoperations.models.CertManagerCertificateSpec;
+import com.azure.resourcemanager.iotoperations.models.CertManagerIssuerKind;
+import com.azure.resourcemanager.iotoperations.models.CertManagerIssuerRef;
+import com.azure.resourcemanager.iotoperations.models.CertManagerPrivateKey;
+import com.azure.resourcemanager.iotoperations.models.McpGatewayAuthentication;
+import com.azure.resourcemanager.iotoperations.models.McpGatewayEndpoint;
+import com.azure.resourcemanager.iotoperations.models.McpGatewayProperties;
+import com.azure.resourcemanager.iotoperations.models.PrivateKeyAlgorithm;
+import com.azure.resourcemanager.iotoperations.models.PrivateKeyRotationPolicy;
+import com.azure.resourcemanager.iotoperations.models.SanForCert;
+import com.azure.resourcemanager.iotoperations.models.ServiceAccountTokenMethod;
+import com.azure.resourcemanager.iotoperations.models.TlsCertMethod;
+import com.azure.resourcemanager.iotoperations.models.TlsCertMethodMode;
+import com.azure.resourcemanager.iotoperations.models.X509ManualCertificate;
+import java.util.Arrays;
+
+/**
+ * Samples for McpGateway CreateOrUpdate.
+ */
+public final class McpGatewayCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpGateway_CreateOrUpdate_Manual.json
+     */
+    /**
+     * Sample code: McpGateway_CreateOrUpdate_Manual.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        mcpGatewayCreateOrUpdateManual(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpGateways()
+            .define("customer-gateway")
+            .withExistingInstance("rgiotoperations", "my-aio-instance")
+            .withProperties(new McpGatewayProperties().withEndpoint(new McpGatewayEndpoint().withServicePort(443)
+                .withAuthentication(
+                    new McpGatewayAuthentication().withMethod(ServiceAccountTokenMethod.SERVICE_ACCOUNT_TOKEN)
+                        .withServiceAccountTokenSettings(new BrokerAuthenticatorMethodSat()
+                            .withAudiences(Arrays.asList("aio-mcp-frontend", "customer-mcp-client"))))
+                .withTls(new TlsCertMethod().withMode(TlsCertMethodMode.MANUAL)
+                    .withManual(new X509ManualCertificate().withSecretRef("fakeTokenPlaceholder")))))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpGateway_CreateOrUpdate_Automatic.json
+     */
+    /**
+     * Sample code: McpGateway_CreateOrUpdate_Automatic.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        mcpGatewayCreateOrUpdateAutomatic(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpGateways()
+            .define("default")
+            .withExistingInstance("rgiotoperations", "my-aio-instance")
+            .withProperties(new McpGatewayProperties().withEndpoint(new McpGatewayEndpoint()
+                .withAuthentication(
+                    new McpGatewayAuthentication().withMethod(ServiceAccountTokenMethod.SERVICE_ACCOUNT_TOKEN)
+                        .withServiceAccountTokenSettings(
+                            new BrokerAuthenticatorMethodSat().withAudiences(Arrays.asList("aio-mcp-frontend"))))
+                .withTls(new TlsCertMethod().withMode(TlsCertMethodMode.AUTOMATIC)
+                    .withCertManagerCertificateSpec(new CertManagerCertificateSpec().withDuration("720h")
+                        .withSecretName("fakeTokenPlaceholder")
+                        .withRenewBefore("240h")
+                        .withIssuerRef(new CertManagerIssuerRef().withKind(CertManagerIssuerKind.ISSUER)
+                            .withName("customer-issuer"))
+                        .withPrivateKey(new CertManagerPrivateKey().withAlgorithm(PrivateKeyAlgorithm.EC256)
+                            .withRotationPolicy(PrivateKeyRotationPolicy.ALWAYS))
+                        .withSan(new SanForCert().withDns(Arrays.asList("mcp.example.com")).withIp(Arrays.asList()))))))
+            .create();
+    }
+}
+```
+
+### McpGateway_Delete
+
+```java
+/**
+ * Samples for McpGateway Delete.
+ */
+public final class McpGatewayDeleteSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpGateway_Delete.json
+     */
+    /**
+     * Sample code: McpGateway_Delete.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void mcpGatewayDelete(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpGateways().delete("rgiotoperations", "my-aio-instance", "default", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### McpGateway_Get
+
+```java
+/**
+ * Samples for McpGateway Get.
+ */
+public final class McpGatewayGetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpGateway_Get.json
+     */
+    /**
+     * Sample code: McpGateway_Get.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void mcpGatewayGet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpGateways()
+            .getWithResponse("rgiotoperations", "my-aio-instance", "default", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### McpGateway_ListByInstanceResource
+
+```java
+/**
+ * Samples for McpGateway ListByInstanceResource.
+ */
+public final class McpGatewayListByInstanceResourceSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpGateway_ListByInstanceResource.json
+     */
+    /**
+     * Sample code: McpGateway_ListByInstanceResource.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        mcpGatewayListByInstanceResource(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpGateways()
+            .listByInstanceResource("rgiotoperations", "my-aio-instance", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### McpServerConnection_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
+import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
+import com.azure.resourcemanager.iotoperations.models.McpAuthorizationPolicyReference;
+import com.azure.resourcemanager.iotoperations.models.McpServerConnectionAuthentication;
+import com.azure.resourcemanager.iotoperations.models.McpServerConnectionDisabledAuthorization;
+import com.azure.resourcemanager.iotoperations.models.McpServerConnectionPolicyBasedAuthorization;
+import com.azure.resourcemanager.iotoperations.models.McpServerConnectionProperties;
+import com.azure.resourcemanager.iotoperations.models.McpServerConnectionService;
+import com.azure.resourcemanager.iotoperations.models.McpServerConnectionServiceAccountTokenSettings;
+import com.azure.resourcemanager.iotoperations.models.ServiceAccountTokenMethod;
+
+/**
+ * Samples for McpServerConnection CreateOrUpdate.
+ */
+public final class McpServerConnectionCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpServerConnection_CreateOrUpdate_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: McpServerConnection_CreateOrUpdate_MaximumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void mcpServerConnectionCreateOrUpdateMaximumSet(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpServerConnections()
+            .define("resource-123")
+            .withExistingInstance("rgiotoperations", "resource-123")
+            .withProperties(
+                new McpServerConnectionProperties()
+                    .withService(new McpServerConnectionService().withName("aio-mcp")
+                        .withNamespace("azure-iot-operations")
+                        .withPort(443)
+                        .withPath("/mcp"))
+                    .withTrustedCaCertificateConfigMapRef("aio-trust-bundle-ca")
+                    .withMcpProtocolVersion("2026-07-28")
+                    .withAuthentication(new McpServerConnectionAuthentication()
+                        .withMethod(ServiceAccountTokenMethod.SERVICE_ACCOUNT_TOKEN)
+                        .withServiceAccountTokenSettings(
+                            new McpServerConnectionServiceAccountTokenSettings().withAudience("aio-internal")))
+                    .withAuthorization(new McpServerConnectionPolicyBasedAuthorization()
+                        .withPolicyRef(new McpAuthorizationPolicyReference().withName("aio-mcp-policy-v1"))))
+            .withExtendedLocation(new ExtendedLocation().withName(
+                "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
+                .withType(ExtendedLocationType.CUSTOM_LOCATION))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpServerConnection_CreateOrUpdate_Minimal.json
+     */
+    /**
+     * Sample code: McpServerConnection_CreateOrUpdate_Minimal.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        mcpServerConnectionCreateOrUpdateMinimal(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpServerConnections()
+            .define("resource-123")
+            .withExistingInstance("rgiotoperations", "resource-123")
+            .withProperties(
+                new McpServerConnectionProperties().withService(new McpServerConnectionService().withName("aio-mcp"))
+                    .withAuthorization(new McpServerConnectionDisabledAuthorization()))
+            .withExtendedLocation(new ExtendedLocation().withName(
+                "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
+                .withType(ExtendedLocationType.CUSTOM_LOCATION))
+            .create();
+    }
+}
+```
+
+### McpServerConnection_Delete
+
+```java
+/**
+ * Samples for McpServerConnection Delete.
+ */
+public final class McpServerConnectionDeleteSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpServerConnection_Delete_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: McpServerConnection_Delete_MaximumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        mcpServerConnectionDeleteMaximumSet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpServerConnections()
+            .delete("rgiotoperations", "resource-123", "resource-123", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### McpServerConnection_Get
+
+```java
+/**
+ * Samples for McpServerConnection Get.
+ */
+public final class McpServerConnectionGetSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpServerConnection_Get_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: McpServerConnection_Get_MaximumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void
+        mcpServerConnectionGetMaximumSet(com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpServerConnections()
+            .getWithResponse("rgiotoperations", "resource-123", "resource-123", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### McpServerConnection_ListByInstanceResource
+
+```java
+/**
+ * Samples for McpServerConnection ListByInstanceResource.
+ */
+public final class McpServerConnectionListByInstanceResourceSamples {
+    /*
+     * x-ms-original-file: 2026-12-01-preview/McpServerConnection_ListByInstanceResource_MaximumSet_Gen.json
+     */
+    /**
+     * Sample code: McpServerConnection_ListByInstanceResource_MaximumSet.
+     * 
+     * @param manager Entry point to IoTOperationsManager.
+     */
+    public static void mcpServerConnectionListByInstanceResourceMaximumSet(
+        com.azure.resourcemanager.iotoperations.IoTOperationsManager manager) {
+        manager.mcpServerConnections()
+            .listByInstanceResource("rgiotoperations", "resource-123", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
 ### Operations_List
 
 ```java
@@ -2738,7 +4455,7 @@ public final class InstanceUpdateSamples {
  */
 public final class OperationsListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Operations_List_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Operations_List_MaximumSet_Gen.json
      */
     /**
      * Sample code: Operations_List.
@@ -2756,11 +4473,11 @@ public final class OperationsListSamples {
 ```java
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
-import com.azure.resourcemanager.iotoperations.models.RegistryEndpointAnonymousAuthentication;
-import com.azure.resourcemanager.iotoperations.models.RegistryEndpointAnonymousSettings;
 import com.azure.resourcemanager.iotoperations.models.RegistryEndpointProperties;
 import com.azure.resourcemanager.iotoperations.models.RegistryEndpointTrustedSigningKeyConfigMap;
 import com.azure.resourcemanager.iotoperations.models.RegistryEndpointTrustedSigningKeySecret;
+import com.azure.resourcemanager.iotoperations.models.RegistryEndpointUserAssignedIdentityAuthentication;
+import com.azure.resourcemanager.iotoperations.models.RegistryEndpointUserAssignedManagedIdentitySettings;
 import java.util.Arrays;
 
 /**
@@ -2768,7 +4485,7 @@ import java.util.Arrays;
  */
 public final class RegistryEndpointCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/RegistryEndpoint_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/RegistryEndpoint_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: RegistryEndpoint_CreateOrUpdate_MaximumSet.
@@ -2781,8 +4498,11 @@ public final class RegistryEndpointCreateOrUpdateSamples {
             .define("resource-123")
             .withExistingInstance("rgiotoperations", "resource-123")
             .withProperties(new RegistryEndpointProperties().withHost("contoso.azurecr.io")
-                .withAuthentication(new RegistryEndpointAnonymousAuthentication()
-                    .withAnonymousSettings(new RegistryEndpointAnonymousSettings()))
+                .withAuthentication(new RegistryEndpointUserAssignedIdentityAuthentication()
+                    .withUserAssignedManagedIdentitySettings(new RegistryEndpointUserAssignedManagedIdentitySettings()
+                        .withClientId("fb90f267-8872-431a-a76a-a1cec5d3c4d2")
+                        .withScope("https://management.azure.com/.default")
+                        .withTenantId("ed060aa2-71ff-4d3f-99c4-a9138356fdec")))
                 .withCodeSigningCas(
                     Arrays.asList(new RegistryEndpointTrustedSigningKeySecret().withSecretRef("fakeTokenPlaceholder"),
                         new RegistryEndpointTrustedSigningKeyConfigMap().withConfigMapRef("my-configmap"))))
@@ -2802,7 +4522,7 @@ public final class RegistryEndpointCreateOrUpdateSamples {
  */
 public final class RegistryEndpointDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/RegistryEndpoint_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/RegistryEndpoint_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: RegistryEndpoint_Delete_MaximumSet.
@@ -2825,7 +4545,7 @@ public final class RegistryEndpointDeleteSamples {
  */
 public final class RegistryEndpointGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/RegistryEndpoint_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/RegistryEndpoint_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: RegistryEndpoint_Get_MaximumSet.
@@ -2848,7 +4568,7 @@ public final class RegistryEndpointGetSamples {
  */
 public final class RegistryEndpointListByInstanceResourceSamples {
     /*
-     * x-ms-original-file: 2026-10-01/RegistryEndpoint_ListByInstanceResource_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/RegistryEndpoint_ListByInstanceResource_MaximumSet_Gen.json
      */
     /**
      * Sample code: RegistryEndpoint_ListByInstanceResource_MaximumSet.

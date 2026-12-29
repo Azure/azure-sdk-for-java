@@ -28,6 +28,11 @@ public final class DataflowGraphProperties implements JsonSerializable<DataflowG
     private OperationalMode requestDiskPersistence;
 
     /*
+     * List of persistent volume claim-backed file stores exposed to graph nodes.
+     */
+    private List<DataflowGraphFileStore> fileStores;
+
+    /*
      * List of nodes in the dataflow graph.
      */
     private List<DataflowGraphNode> nodes;
@@ -95,6 +100,26 @@ public final class DataflowGraphProperties implements JsonSerializable<DataflowG
      */
     public DataflowGraphProperties withRequestDiskPersistence(OperationalMode requestDiskPersistence) {
         this.requestDiskPersistence = requestDiskPersistence;
+        return this;
+    }
+
+    /**
+     * Get the fileStores property: List of persistent volume claim-backed file stores exposed to graph nodes.
+     * 
+     * @return the fileStores value.
+     */
+    public List<DataflowGraphFileStore> fileStores() {
+        return this.fileStores;
+    }
+
+    /**
+     * Set the fileStores property: List of persistent volume claim-backed file stores exposed to graph nodes.
+     * 
+     * @param fileStores the fileStores value to set.
+     * @return the DataflowGraphProperties object itself.
+     */
+    public DataflowGraphProperties withFileStores(List<DataflowGraphFileStore> fileStores) {
+        this.fileStores = fileStores;
         return this;
     }
 
@@ -177,6 +202,7 @@ public final class DataflowGraphProperties implements JsonSerializable<DataflowG
         jsonWriter.writeStringField("mode", this.mode == null ? null : this.mode.toString());
         jsonWriter.writeStringField("requestDiskPersistence",
             this.requestDiskPersistence == null ? null : this.requestDiskPersistence.toString());
+        jsonWriter.writeArrayField("fileStores", this.fileStores, (writer, element) -> writer.writeJson(element));
         return jsonWriter.writeEndObject();
     }
 
@@ -208,6 +234,10 @@ public final class DataflowGraphProperties implements JsonSerializable<DataflowG
                 } else if ("requestDiskPersistence".equals(fieldName)) {
                     deserializedDataflowGraphProperties.requestDiskPersistence
                         = OperationalMode.fromString(reader.getString());
+                } else if ("fileStores".equals(fieldName)) {
+                    List<DataflowGraphFileStore> fileStores
+                        = reader.readArray(reader1 -> DataflowGraphFileStore.fromJson(reader1));
+                    deserializedDataflowGraphProperties.fileStores = fileStores;
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedDataflowGraphProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());

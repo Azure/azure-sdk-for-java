@@ -14,31 +14,31 @@ public final class AkriConnectorTemplateReadinessProbeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AkriConnectorTemplateReadinessProbe model = BinaryData.fromString(
-            "{\"exec\":{\"command\":[\"hqk\",\"htpwij\"]},\"failureThreshold\":1695369378,\"initialDelaySeconds\":441495179,\"periodSeconds\":3385554,\"successThreshold\":758254768,\"timeoutSeconds\":146536566}")
+            "{\"exec\":{\"command\":[\"volvtn\"]},\"failureThreshold\":1036527354,\"initialDelaySeconds\":1191725223,\"periodSeconds\":1960555856,\"successThreshold\":430792961,\"timeoutSeconds\":1069147931}")
             .toObject(AkriConnectorTemplateReadinessProbe.class);
-        Assertions.assertEquals("hqk", model.exec().command().get(0));
-        Assertions.assertEquals(1695369378, model.failureThreshold());
-        Assertions.assertEquals(441495179, model.initialDelaySeconds());
-        Assertions.assertEquals(3385554, model.periodSeconds());
-        Assertions.assertEquals(758254768, model.successThreshold());
-        Assertions.assertEquals(146536566, model.timeoutSeconds());
+        Assertions.assertEquals("volvtn", model.exec().command().get(0));
+        Assertions.assertEquals(1036527354, model.failureThreshold());
+        Assertions.assertEquals(1191725223, model.initialDelaySeconds());
+        Assertions.assertEquals(1960555856, model.periodSeconds());
+        Assertions.assertEquals(430792961, model.successThreshold());
+        Assertions.assertEquals(1069147931, model.timeoutSeconds());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AkriConnectorTemplateReadinessProbe model = new AkriConnectorTemplateReadinessProbe()
-            .withExec(new AkriConnectorTemplateExecAction().withCommand(Arrays.asList("hqk", "htpwij")))
-            .withFailureThreshold(1695369378)
-            .withInitialDelaySeconds(441495179)
-            .withPeriodSeconds(3385554)
-            .withSuccessThreshold(758254768)
-            .withTimeoutSeconds(146536566);
+            .withExec(new AkriConnectorTemplateExecAction().withCommand(Arrays.asList("volvtn")))
+            .withFailureThreshold(1036527354)
+            .withInitialDelaySeconds(1191725223)
+            .withPeriodSeconds(1960555856)
+            .withSuccessThreshold(430792961)
+            .withTimeoutSeconds(1069147931);
         model = BinaryData.fromObject(model).toObject(AkriConnectorTemplateReadinessProbe.class);
-        Assertions.assertEquals("hqk", model.exec().command().get(0));
-        Assertions.assertEquals(1695369378, model.failureThreshold());
-        Assertions.assertEquals(441495179, model.initialDelaySeconds());
-        Assertions.assertEquals(3385554, model.periodSeconds());
-        Assertions.assertEquals(758254768, model.successThreshold());
-        Assertions.assertEquals(146536566, model.timeoutSeconds());
+        Assertions.assertEquals("volvtn", model.exec().command().get(0));
+        Assertions.assertEquals(1036527354, model.failureThreshold());
+        Assertions.assertEquals(1191725223, model.initialDelaySeconds());
+        Assertions.assertEquals(1960555856, model.periodSeconds());
+        Assertions.assertEquals(430792961, model.successThreshold());
+        Assertions.assertEquals(1069147931, model.timeoutSeconds());
     }
 }

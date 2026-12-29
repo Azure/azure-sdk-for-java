@@ -12,14 +12,14 @@ public final class DataflowGraphConnectionOutputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataflowGraphConnectionOutput model
-            = BinaryData.fromString("{\"name\":\"twwaezkojvdcpzf\"}").toObject(DataflowGraphConnectionOutput.class);
-        Assertions.assertEquals("twwaezkojvdcpzf", model.name());
+            = BinaryData.fromString("{\"name\":\"gvbbejdcng\"}").toObject(DataflowGraphConnectionOutput.class);
+        Assertions.assertEquals("gvbbejdcng", model.name());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataflowGraphConnectionOutput model = new DataflowGraphConnectionOutput().withName("twwaezkojvdcpzf");
+        DataflowGraphConnectionOutput model = new DataflowGraphConnectionOutput().withName("gvbbejdcng");
         model = BinaryData.fromObject(model).toObject(DataflowGraphConnectionOutput.class);
-        Assertions.assertEquals("twwaezkojvdcpzf", model.name());
+        Assertions.assertEquals("gvbbejdcng", model.name());
     }
 }

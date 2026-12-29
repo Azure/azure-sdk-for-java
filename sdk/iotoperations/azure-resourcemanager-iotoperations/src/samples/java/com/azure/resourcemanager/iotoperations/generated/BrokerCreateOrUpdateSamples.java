@@ -8,7 +8,20 @@ import com.azure.resourcemanager.iotoperations.models.AdvancedSettings;
 import com.azure.resourcemanager.iotoperations.models.BackendChain;
 import com.azure.resourcemanager.iotoperations.models.BrokerDiagnostics;
 import com.azure.resourcemanager.iotoperations.models.BrokerMemoryProfile;
+import com.azure.resourcemanager.iotoperations.models.BrokerPersistence;
+import com.azure.resourcemanager.iotoperations.models.BrokerPersistenceEncryption;
 import com.azure.resourcemanager.iotoperations.models.BrokerProperties;
+import com.azure.resourcemanager.iotoperations.models.BrokerRetainMessagesCustomPolicy;
+import com.azure.resourcemanager.iotoperations.models.BrokerRetainMessagesDynamic;
+import com.azure.resourcemanager.iotoperations.models.BrokerRetainMessagesSettings;
+import com.azure.resourcemanager.iotoperations.models.BrokerStateStoreCustomPolicy;
+import com.azure.resourcemanager.iotoperations.models.BrokerStateStoreDynamic;
+import com.azure.resourcemanager.iotoperations.models.BrokerStateStoreKeyType;
+import com.azure.resourcemanager.iotoperations.models.BrokerStateStorePolicyResources;
+import com.azure.resourcemanager.iotoperations.models.BrokerStateStorePolicySettings;
+import com.azure.resourcemanager.iotoperations.models.BrokerSubscriberQueueCustomPolicy;
+import com.azure.resourcemanager.iotoperations.models.BrokerSubscriberQueueCustomPolicySettings;
+import com.azure.resourcemanager.iotoperations.models.BrokerSubscriberQueueDynamic;
 import com.azure.resourcemanager.iotoperations.models.Cardinality;
 import com.azure.resourcemanager.iotoperations.models.CertManagerCertOptions;
 import com.azure.resourcemanager.iotoperations.models.CertManagerPrivateKey;
@@ -33,6 +46,7 @@ import com.azure.resourcemanager.iotoperations.models.SubscriberMessageDropStrat
 import com.azure.resourcemanager.iotoperations.models.SubscriberQueueLimit;
 import com.azure.resourcemanager.iotoperations.models.Traces;
 import com.azure.resourcemanager.iotoperations.models.VolumeClaimResourceRequirements;
+import com.azure.resourcemanager.iotoperations.models.VolumeClaimResourceRequirementsClaims;
 import com.azure.resourcemanager.iotoperations.models.VolumeClaimSpec;
 import com.azure.resourcemanager.iotoperations.models.VolumeClaimSpecSelector;
 import com.azure.resourcemanager.iotoperations.models.VolumeClaimSpecSelectorMatchExpressions;
@@ -45,7 +59,7 @@ import java.util.Map;
  */
 public final class BrokerCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Broker_CreateOrUpdate_Minimal.json
+     * x-ms-original-file: 2026-12-01-preview/Broker_CreateOrUpdate_Minimal.json
      */
     /**
      * Sample code: Broker_CreateOrUpdate_Minimal.
@@ -65,7 +79,7 @@ public final class BrokerCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Broker_CreateOrUpdate_Complex.json
+     * x-ms-original-file: 2026-12-01-preview/Broker_CreateOrUpdate_Complex.json
      */
     /**
      * Sample code: Broker_CreateOrUpdate_Complex.
@@ -91,7 +105,7 @@ public final class BrokerCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Broker_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Broker_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: Broker_CreateOrUpdate.
@@ -145,7 +159,9 @@ public final class BrokerCreateOrUpdateSamples {
                                 .withNamespace("etcfzvxqd"))
                             .withResources(new VolumeClaimResourceRequirements()
                                 .withLimits(mapOf("key2719", "fakeTokenPlaceholder"))
-                                .withRequests(mapOf("key2909", "fakeTokenPlaceholder")))
+                                .withRequests(mapOf("key2909", "fakeTokenPlaceholder"))
+                                .withClaims(Arrays
+                                    .asList(new VolumeClaimResourceRequirementsClaims().withName("ephemeral-claim"))))
                             .withSelector(new VolumeClaimSpecSelector()
                                 .withMatchExpressions(Arrays.asList(
                                     new VolumeClaimSpecSelectorMatchExpressions().withKey("fakeTokenPlaceholder")
@@ -165,7 +181,9 @@ public final class BrokerCreateOrUpdateSamples {
                                 .withNamespace("etcfzvxqd"))
                             .withResources(new VolumeClaimResourceRequirements()
                                 .withLimits(mapOf("key2719", "fakeTokenPlaceholder"))
-                                .withRequests(mapOf("key2909", "fakeTokenPlaceholder")))
+                                .withRequests(mapOf("key2909", "fakeTokenPlaceholder"))
+                                .withClaims(Arrays
+                                    .asList(new VolumeClaimResourceRequirementsClaims().withName("persistent-claim"))))
                             .withSelector(new VolumeClaimSpecSelector()
                                 .withMatchExpressions(Arrays.asList(
                                     new VolumeClaimSpecSelectorMatchExpressions().withKey("fakeTokenPlaceholder")
@@ -174,7 +192,28 @@ public final class BrokerCreateOrUpdateSamples {
                                 .withMatchLabels(mapOf("key6673", "fakeTokenPlaceholder")))))
                     .withGenerateResourceLimits(new GenerateResourceLimits().withCpu(OperationalMode.ENABLED))
                     .withHighPriorityMessagesBackpressureHandling(HighPriorityMessagesBackpressureHandling.ACCEPT)
-                    .withMemoryProfile(BrokerMemoryProfile.TINY))
+                    .withMemoryProfile(BrokerMemoryProfile.TINY)
+                    .withPersistence(new BrokerPersistence().withMaxSize("1G")
+                        .withPersistentVolumeClaimSpec(new VolumeClaimSpec().withStorageClassName("local-path")
+                            .withAccessModes(Arrays.asList("ReadWriteOncePod"))
+                            .withResources(new VolumeClaimResourceRequirements().withRequests(mapOf("storage", "1Gi"))
+                                .withClaims(Arrays.asList(
+                                    new VolumeClaimResourceRequirementsClaims().withName("persistence-claim")))))
+                        .withRetain(
+                            new BrokerRetainMessagesCustomPolicy().withRetainSettings(new BrokerRetainMessagesSettings()
+                                .withTopics(Arrays.asList("telemetry/#", "alerts/+/critical"))
+                                .withDynamic(new BrokerRetainMessagesDynamic().withMode(OperationalMode.ENABLED))))
+                        .withStateStore(new BrokerStateStoreCustomPolicy()
+                            .withStateStoreSettings(new BrokerStateStorePolicySettings()
+                                .withStateStoreResources(Arrays.asList(
+                                    new BrokerStateStorePolicyResources().withKeyType(BrokerStateStoreKeyType.PATTERN)
+                                        .withKeys(Arrays.asList("session/*"))))
+                                .withDynamic(new BrokerStateStoreDynamic().withMode(OperationalMode.ENABLED))))
+                        .withSubscriberQueue(new BrokerSubscriberQueueCustomPolicy()
+                            .withSubscriberQueueSettings(new BrokerSubscriberQueueCustomPolicySettings()
+                                .withSubscriberClientIds(Arrays.asList("telemetry-*"))
+                                .withDynamic(new BrokerSubscriberQueueDynamic().withMode(OperationalMode.ENABLED))))
+                        .withEncryption(new BrokerPersistenceEncryption().withMode(OperationalMode.ENABLED))))
             .withExtendedLocation(new ExtendedLocation().withName(
                 "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
                 .withType(ExtendedLocationType.CUSTOM_LOCATION))
@@ -182,7 +221,7 @@ public final class BrokerCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Broker_CreateOrUpdate_Simple.json
+     * x-ms-original-file: 2026-12-01-preview/Broker_CreateOrUpdate_Simple.json
      */
     /**
      * Sample code: Broker_CreateOrUpdate_Simple.

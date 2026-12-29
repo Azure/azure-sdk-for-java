@@ -25,6 +25,12 @@ import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.iotoperations.fluent.IoTOperationsManagementClient;
+import com.azure.resourcemanager.iotoperations.implementation.AioApplicationConfigurationV1sImpl;
+import com.azure.resourcemanager.iotoperations.implementation.AioApplicationConfigurationsImpl;
+import com.azure.resourcemanager.iotoperations.implementation.AioApplicationDefinitionsImpl;
+import com.azure.resourcemanager.iotoperations.implementation.AioApplicationProfilesImpl;
+import com.azure.resourcemanager.iotoperations.implementation.AioConnectorApplicationConfigurationsImpl;
+import com.azure.resourcemanager.iotoperations.implementation.AioConnectorConfigurationsImpl;
 import com.azure.resourcemanager.iotoperations.implementation.AkriConnectorTemplatesImpl;
 import com.azure.resourcemanager.iotoperations.implementation.AkriConnectorsImpl;
 import com.azure.resourcemanager.iotoperations.implementation.AkriServicesImpl;
@@ -36,10 +42,20 @@ import com.azure.resourcemanager.iotoperations.implementation.DataflowEndpointsI
 import com.azure.resourcemanager.iotoperations.implementation.DataflowGraphsImpl;
 import com.azure.resourcemanager.iotoperations.implementation.DataflowProfilesImpl;
 import com.azure.resourcemanager.iotoperations.implementation.DataflowsImpl;
+import com.azure.resourcemanager.iotoperations.implementation.EdgeRegistriesImpl;
 import com.azure.resourcemanager.iotoperations.implementation.InstancesImpl;
 import com.azure.resourcemanager.iotoperations.implementation.IoTOperationsManagementClientBuilder;
+import com.azure.resourcemanager.iotoperations.implementation.McpAuthorizationPoliciesImpl;
+import com.azure.resourcemanager.iotoperations.implementation.McpGatewaysImpl;
+import com.azure.resourcemanager.iotoperations.implementation.McpServerConnectionsImpl;
 import com.azure.resourcemanager.iotoperations.implementation.OperationsImpl;
 import com.azure.resourcemanager.iotoperations.implementation.RegistryEndpointsImpl;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationConfigurationV1s;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationConfigurations;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationDefinitions;
+import com.azure.resourcemanager.iotoperations.models.AioApplicationProfiles;
+import com.azure.resourcemanager.iotoperations.models.AioConnectorApplicationConfigurations;
+import com.azure.resourcemanager.iotoperations.models.AioConnectorConfigurations;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplates;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectors;
 import com.azure.resourcemanager.iotoperations.models.AkriServices;
@@ -51,7 +67,11 @@ import com.azure.resourcemanager.iotoperations.models.DataflowEndpoints;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphs;
 import com.azure.resourcemanager.iotoperations.models.DataflowProfiles;
 import com.azure.resourcemanager.iotoperations.models.Dataflows;
+import com.azure.resourcemanager.iotoperations.models.EdgeRegistries;
 import com.azure.resourcemanager.iotoperations.models.Instances;
+import com.azure.resourcemanager.iotoperations.models.McpAuthorizationPolicies;
+import com.azure.resourcemanager.iotoperations.models.McpGateways;
+import com.azure.resourcemanager.iotoperations.models.McpServerConnections;
 import com.azure.resourcemanager.iotoperations.models.Operations;
 import com.azure.resourcemanager.iotoperations.models.RegistryEndpoints;
 import java.time.Duration;
@@ -89,11 +109,31 @@ public final class IoTOperationsManager {
 
     private RegistryEndpoints registryEndpoints;
 
+    private EdgeRegistries edgeRegistries;
+
+    private McpGateways mcpGateways;
+
     private AkriConnectorTemplates akriConnectorTemplates;
 
     private AkriConnectors akriConnectors;
 
     private AkriServices akriServices;
+
+    private McpServerConnections mcpServerConnections;
+
+    private McpAuthorizationPolicies mcpAuthorizationPolicies;
+
+    private AioApplicationProfiles aioApplicationProfiles;
+
+    private AioApplicationDefinitions aioApplicationDefinitions;
+
+    private AioConnectorApplicationConfigurations aioConnectorApplicationConfigurations;
+
+    private AioConnectorConfigurations aioConnectorConfigurations;
+
+    private AioApplicationConfigurationV1s aioApplicationConfigurationV1s;
+
+    private AioApplicationConfigurations aioApplicationConfigurations;
 
     private final IoTOperationsManagementClient clientObject;
 
@@ -443,6 +483,30 @@ public final class IoTOperationsManager {
     }
 
     /**
+     * Gets the resource collection API of EdgeRegistries. It manages EdgeRegistryResource.
+     * 
+     * @return Resource collection API of EdgeRegistries.
+     */
+    public EdgeRegistries edgeRegistries() {
+        if (this.edgeRegistries == null) {
+            this.edgeRegistries = new EdgeRegistriesImpl(clientObject.getEdgeRegistries(), this);
+        }
+        return edgeRegistries;
+    }
+
+    /**
+     * Gets the resource collection API of McpGateways. It manages McpGatewayResource.
+     * 
+     * @return Resource collection API of McpGateways.
+     */
+    public McpGateways mcpGateways() {
+        if (this.mcpGateways == null) {
+            this.mcpGateways = new McpGatewaysImpl(clientObject.getMcpGateways(), this);
+        }
+        return mcpGateways;
+    }
+
+    /**
      * Gets the resource collection API of AkriConnectorTemplates. It manages AkriConnectorTemplateResource.
      * 
      * @return Resource collection API of AkriConnectorTemplates.
@@ -477,6 +541,111 @@ public final class IoTOperationsManager {
             this.akriServices = new AkriServicesImpl(clientObject.getAkriServices(), this);
         }
         return akriServices;
+    }
+
+    /**
+     * Gets the resource collection API of McpServerConnections. It manages McpServerConnectionResource.
+     * 
+     * @return Resource collection API of McpServerConnections.
+     */
+    public McpServerConnections mcpServerConnections() {
+        if (this.mcpServerConnections == null) {
+            this.mcpServerConnections = new McpServerConnectionsImpl(clientObject.getMcpServerConnections(), this);
+        }
+        return mcpServerConnections;
+    }
+
+    /**
+     * Gets the resource collection API of McpAuthorizationPolicies. It manages McpAuthorizationPolicyResource.
+     * 
+     * @return Resource collection API of McpAuthorizationPolicies.
+     */
+    public McpAuthorizationPolicies mcpAuthorizationPolicies() {
+        if (this.mcpAuthorizationPolicies == null) {
+            this.mcpAuthorizationPolicies
+                = new McpAuthorizationPoliciesImpl(clientObject.getMcpAuthorizationPolicies(), this);
+        }
+        return mcpAuthorizationPolicies;
+    }
+
+    /**
+     * Gets the resource collection API of AioApplicationProfiles. It manages AioApplicationProfileResource.
+     * 
+     * @return Resource collection API of AioApplicationProfiles.
+     */
+    public AioApplicationProfiles aioApplicationProfiles() {
+        if (this.aioApplicationProfiles == null) {
+            this.aioApplicationProfiles
+                = new AioApplicationProfilesImpl(clientObject.getAioApplicationProfiles(), this);
+        }
+        return aioApplicationProfiles;
+    }
+
+    /**
+     * Gets the resource collection API of AioApplicationDefinitions. It manages AioApplicationDefinitionResource.
+     * 
+     * @return Resource collection API of AioApplicationDefinitions.
+     */
+    public AioApplicationDefinitions aioApplicationDefinitions() {
+        if (this.aioApplicationDefinitions == null) {
+            this.aioApplicationDefinitions
+                = new AioApplicationDefinitionsImpl(clientObject.getAioApplicationDefinitions(), this);
+        }
+        return aioApplicationDefinitions;
+    }
+
+    /**
+     * Gets the resource collection API of AioConnectorApplicationConfigurations. It manages
+     * AioConnectorApplicationConfigurationResource.
+     * 
+     * @return Resource collection API of AioConnectorApplicationConfigurations.
+     */
+    public AioConnectorApplicationConfigurations aioConnectorApplicationConfigurations() {
+        if (this.aioConnectorApplicationConfigurations == null) {
+            this.aioConnectorApplicationConfigurations = new AioConnectorApplicationConfigurationsImpl(
+                clientObject.getAioConnectorApplicationConfigurations(), this);
+        }
+        return aioConnectorApplicationConfigurations;
+    }
+
+    /**
+     * Gets the resource collection API of AioConnectorConfigurations. It manages AioConnectorConfigurationResource.
+     * 
+     * @return Resource collection API of AioConnectorConfigurations.
+     */
+    public AioConnectorConfigurations aioConnectorConfigurations() {
+        if (this.aioConnectorConfigurations == null) {
+            this.aioConnectorConfigurations
+                = new AioConnectorConfigurationsImpl(clientObject.getAioConnectorConfigurations(), this);
+        }
+        return aioConnectorConfigurations;
+    }
+
+    /**
+     * Gets the resource collection API of AioApplicationConfigurationV1s. It manages
+     * AioApplicationConfigurationV1Resource.
+     * 
+     * @return Resource collection API of AioApplicationConfigurationV1s.
+     */
+    public AioApplicationConfigurationV1s aioApplicationConfigurationV1s() {
+        if (this.aioApplicationConfigurationV1s == null) {
+            this.aioApplicationConfigurationV1s
+                = new AioApplicationConfigurationV1sImpl(clientObject.getAioApplicationConfigurationV1s(), this);
+        }
+        return aioApplicationConfigurationV1s;
+    }
+
+    /**
+     * Gets the resource collection API of AioApplicationConfigurations. It manages AioApplicationConfigurationResource.
+     * 
+     * @return Resource collection API of AioApplicationConfigurations.
+     */
+    public AioApplicationConfigurations aioApplicationConfigurations() {
+        if (this.aioApplicationConfigurations == null) {
+            this.aioApplicationConfigurations
+                = new AioApplicationConfigurationsImpl(clientObject.getAioApplicationConfigurations(), this);
+        }
+        return aioApplicationConfigurations;
     }
 
     /**

@@ -13,17 +13,17 @@ public final class RegistryEndpointSystemAssignedIdentityAuthenticationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegistryEndpointSystemAssignedIdentityAuthentication model = BinaryData.fromString(
-            "{\"method\":\"SystemAssignedManagedIdentity\",\"systemAssignedManagedIdentitySettings\":{\"audience\":\"uhhziuiefozbhdm\"}}")
+            "{\"method\":\"SystemAssignedManagedIdentity\",\"systemAssignedManagedIdentitySettings\":{\"audience\":\"cxnavv\"}}")
             .toObject(RegistryEndpointSystemAssignedIdentityAuthentication.class);
-        Assertions.assertEquals("uhhziuiefozbhdm", model.systemAssignedManagedIdentitySettings().audience());
+        Assertions.assertEquals("cxnavv", model.systemAssignedManagedIdentitySettings().audience());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RegistryEndpointSystemAssignedIdentityAuthentication model
             = new RegistryEndpointSystemAssignedIdentityAuthentication().withSystemAssignedManagedIdentitySettings(
-                new RegistryEndpointSystemAssignedManagedIdentitySettings().withAudience("uhhziuiefozbhdm"));
+                new RegistryEndpointSystemAssignedManagedIdentitySettings().withAudience("cxnavv"));
         model = BinaryData.fromObject(model).toObject(RegistryEndpointSystemAssignedIdentityAuthentication.class);
-        Assertions.assertEquals("uhhziuiefozbhdm", model.systemAssignedManagedIdentitySettings().audience());
+        Assertions.assertEquals("cxnavv", model.systemAssignedManagedIdentitySettings().audience());
     }
 }

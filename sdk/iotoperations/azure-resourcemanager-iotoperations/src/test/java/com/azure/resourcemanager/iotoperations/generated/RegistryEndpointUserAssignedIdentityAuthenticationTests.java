@@ -13,23 +13,23 @@ public final class RegistryEndpointUserAssignedIdentityAuthenticationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegistryEndpointUserAssignedIdentityAuthentication model = BinaryData.fromString(
-            "{\"method\":\"UserAssignedManagedIdentity\",\"userAssignedManagedIdentitySettings\":{\"clientId\":\"zqhof\",\"scope\":\"maequiahxicslfa\",\"tenantId\":\"qzpiyyl\"}}")
+            "{\"method\":\"UserAssignedManagedIdentity\",\"userAssignedManagedIdentitySettings\":{\"clientId\":\"xqi\",\"scope\":\"qunyowxwlmdjr\",\"tenantId\":\"vfgbvfvpdboda\"}}")
             .toObject(RegistryEndpointUserAssignedIdentityAuthentication.class);
-        Assertions.assertEquals("zqhof", model.userAssignedManagedIdentitySettings().clientId());
-        Assertions.assertEquals("maequiahxicslfa", model.userAssignedManagedIdentitySettings().scope());
-        Assertions.assertEquals("qzpiyyl", model.userAssignedManagedIdentitySettings().tenantId());
+        Assertions.assertEquals("xqi", model.userAssignedManagedIdentitySettings().clientId());
+        Assertions.assertEquals("qunyowxwlmdjr", model.userAssignedManagedIdentitySettings().scope());
+        Assertions.assertEquals("vfgbvfvpdboda", model.userAssignedManagedIdentitySettings().tenantId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RegistryEndpointUserAssignedIdentityAuthentication model
             = new RegistryEndpointUserAssignedIdentityAuthentication().withUserAssignedManagedIdentitySettings(
-                new RegistryEndpointUserAssignedManagedIdentitySettings().withClientId("zqhof")
-                    .withScope("maequiahxicslfa")
-                    .withTenantId("qzpiyyl"));
+                new RegistryEndpointUserAssignedManagedIdentitySettings().withClientId("xqi")
+                    .withScope("qunyowxwlmdjr")
+                    .withTenantId("vfgbvfvpdboda"));
         model = BinaryData.fromObject(model).toObject(RegistryEndpointUserAssignedIdentityAuthentication.class);
-        Assertions.assertEquals("zqhof", model.userAssignedManagedIdentitySettings().clientId());
-        Assertions.assertEquals("maequiahxicslfa", model.userAssignedManagedIdentitySettings().scope());
-        Assertions.assertEquals("qzpiyyl", model.userAssignedManagedIdentitySettings().tenantId());
+        Assertions.assertEquals("xqi", model.userAssignedManagedIdentitySettings().clientId());
+        Assertions.assertEquals("qunyowxwlmdjr", model.userAssignedManagedIdentitySettings().scope());
+        Assertions.assertEquals("vfgbvfvpdboda", model.userAssignedManagedIdentitySettings().tenantId());
     }
 }

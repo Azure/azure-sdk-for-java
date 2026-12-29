@@ -15,32 +15,33 @@ public final class AkriConnectorTemplateResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AkriConnectorTemplateResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"Canceled\",\"aioMetadata\":{\"aioMinVersion\":\"zh\",\"aioMaxVersion\":\"wesgogczh\"},\"runtimeConfiguration\":{\"runtimeConfigurationType\":\"AkriConnectorTemplateRuntimeConfiguration\"},\"diagnostics\":{\"logs\":{\"level\":\"xkr\"}},\"deviceInboundEndpointTypes\":[{\"displayName\":\"yhmossxkkg\",\"endpointType\":\"h\",\"version\":\"gh\"},{\"displayName\":\"bdhqxvcxgf\",\"endpointType\":\"pdso\",\"version\":\"shrnsvbuswdvz\"},{\"displayName\":\"bycnunvjsrtkf\",\"endpointType\":\"wnopqgikyzirtx\",\"version\":\"uxzejntpsew\"}],\"mqttConnectionConfiguration\":{\"authentication\":{\"method\":\"AkriConnectorsMqttAuthentication\"},\"host\":\"l\",\"protocol\":\"Mqtt\",\"keepAliveSeconds\":1456439071,\"maxInflightMessages\":381588306,\"sessionExpirySeconds\":793974310,\"tls\":{\"mode\":\"Disabled\",\"trustedCaCertificateConfigMapRef\":\"xorgg\"}},\"connectorMetadataRef\":\"hyaomtbghhavgr\",\"healthState\":\"Unavailable\"},\"extendedLocation\":{\"name\":\"ovjzhpjbibgjmfx\",\"type\":\"CustomLocation\"},\"id\":\"fcluyov\",\"name\":\"xnbkfezzxscyhwzd\",\"type\":\"irujbz\"}],\"nextLink\":\"mvzzbtdcqvp\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"Canceled\",\"aioMetadata\":{\"aioMinVersion\":\"kq\",\"aioMaxVersion\":\"qgzsles\"},\"runtimeConfiguration\":{\"runtimeConfigurationType\":\"AkriConnectorTemplateRuntimeConfiguration\"},\"diagnostics\":{\"logs\":{\"level\":\"hernntiewdjc\"}},\"deviceInboundEndpointTypes\":[{\"displayName\":\"uwrbehwagoh\",\"endpointType\":\"uffkmrqemvvh\",\"version\":\"tdrjfutacoebj\"},{\"displayName\":\"wzcjznmwcpmgua\",\"endpointType\":\"draufactkah\",\"version\":\"v\"},{\"displayName\":\"j\",\"endpointType\":\"iuxxpshneekulfg\",\"version\":\"qubkw\"}],\"mqttConnectionConfiguration\":{\"authentication\":{\"method\":\"AkriConnectorsMqttAuthentication\"},\"host\":\"rds\",\"protocol\":\"Mqtt\",\"keepAliveSeconds\":472031763,\"maxInflightMessages\":878682508,\"sessionExpirySeconds\":1391652347,\"tls\":{\"mode\":\"Disabled\",\"trustedCaCertificateConfigMapRef\":\"inyflnorwmduvwp\"}},\"connectorMetadataRef\":\"vxwmygd\",\"healthState\":\"Degraded\"},\"extendedLocation\":{\"name\":\"qchiszep\",\"type\":\"CustomLocation\"},\"id\":\"jcrxgibbdaxcon\",\"name\":\"ozauorsukokwb\",\"type\":\"plhlvnuuepzlrp\"}],\"nextLink\":\"zsoldwey\"}")
             .toObject(AkriConnectorTemplateResourceListResult.class);
-        Assertions.assertEquals("zh", model.value().get(0).properties().aioMetadata().aioMinVersion());
-        Assertions.assertEquals("wesgogczh", model.value().get(0).properties().aioMetadata().aioMaxVersion());
-        Assertions.assertEquals("xkr", model.value().get(0).properties().diagnostics().logs().level());
-        Assertions.assertEquals("yhmossxkkg",
+        Assertions.assertEquals("kq", model.value().get(0).properties().aioMetadata().aioMinVersion());
+        Assertions.assertEquals("qgzsles", model.value().get(0).properties().aioMetadata().aioMaxVersion());
+        Assertions.assertEquals("hernntiewdjc", model.value().get(0).properties().diagnostics().logs().level());
+        Assertions.assertEquals("uwrbehwagoh",
             model.value().get(0).properties().deviceInboundEndpointTypes().get(0).displayName());
-        Assertions.assertEquals("h",
+        Assertions.assertEquals("uffkmrqemvvh",
             model.value().get(0).properties().deviceInboundEndpointTypes().get(0).endpointType());
-        Assertions.assertEquals("gh", model.value().get(0).properties().deviceInboundEndpointTypes().get(0).version());
-        Assertions.assertEquals("l", model.value().get(0).properties().mqttConnectionConfiguration().host());
+        Assertions.assertEquals("tdrjfutacoebj",
+            model.value().get(0).properties().deviceInboundEndpointTypes().get(0).version());
+        Assertions.assertEquals("rds", model.value().get(0).properties().mqttConnectionConfiguration().host());
         Assertions.assertEquals(AkriConnectorsMqttProtocolType.MQTT,
             model.value().get(0).properties().mqttConnectionConfiguration().protocol());
-        Assertions.assertEquals(1456439071,
+        Assertions.assertEquals(472031763,
             model.value().get(0).properties().mqttConnectionConfiguration().keepAliveSeconds());
-        Assertions.assertEquals(381588306,
+        Assertions.assertEquals(878682508,
             model.value().get(0).properties().mqttConnectionConfiguration().maxInflightMessages());
-        Assertions.assertEquals(793974310,
+        Assertions.assertEquals(1391652347,
             model.value().get(0).properties().mqttConnectionConfiguration().sessionExpirySeconds());
         Assertions.assertEquals(OperationalMode.DISABLED,
             model.value().get(0).properties().mqttConnectionConfiguration().tls().mode());
-        Assertions.assertEquals("xorgg",
+        Assertions.assertEquals("inyflnorwmduvwp",
             model.value().get(0).properties().mqttConnectionConfiguration().tls().trustedCaCertificateConfigMapRef());
-        Assertions.assertEquals("hyaomtbghhavgr", model.value().get(0).properties().connectorMetadataRef());
-        Assertions.assertEquals("ovjzhpjbibgjmfx", model.value().get(0).extendedLocation().name());
+        Assertions.assertEquals("vxwmygd", model.value().get(0).properties().connectorMetadataRef());
+        Assertions.assertEquals("qchiszep", model.value().get(0).extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.value().get(0).extendedLocation().type());
-        Assertions.assertEquals("mvzzbtdcqvp", model.nextLink());
+        Assertions.assertEquals("zsoldwey", model.nextLink());
     }
 }

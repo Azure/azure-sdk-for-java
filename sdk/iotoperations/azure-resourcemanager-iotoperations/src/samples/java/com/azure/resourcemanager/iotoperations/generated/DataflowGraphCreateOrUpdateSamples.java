@@ -8,8 +8,12 @@ import com.azure.resourcemanager.iotoperations.models.DataflowGraphConnectionInp
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphConnectionOutput;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphConnectionSchemaSerializationFormat;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphConnectionSchemaSettings;
+import com.azure.resourcemanager.iotoperations.models.DataflowGraphDestinationAddIfNotPresentHeaderAction;
+import com.azure.resourcemanager.iotoperations.models.DataflowGraphDestinationAddOrReplaceHeaderAction;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphDestinationNode;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphDestinationNodeSettings;
+import com.azure.resourcemanager.iotoperations.models.DataflowGraphDestinationRemoveHeaderAction;
+import com.azure.resourcemanager.iotoperations.models.DataflowGraphFileStore;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphGraphNode;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphGraphNodeConfiguration;
 import com.azure.resourcemanager.iotoperations.models.DataflowGraphNodeConnection;
@@ -27,7 +31,7 @@ import java.util.Arrays;
  */
 public final class DataflowGraphCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowGraph_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowGraph_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowGraph_CreateOrUpdate_MaximumSet.
@@ -42,27 +46,47 @@ public final class DataflowGraphCreateOrUpdateSamples {
             .withProperties(
                 new DataflowGraphProperties().withMode(OperationalMode.ENABLED)
                     .withRequestDiskPersistence(OperationalMode.ENABLED)
+                    .withFileStores(Arrays.asList(
+                        new DataflowGraphFileStore().withPersistentVolumeClaimRef("input-data")
+                            .withSubPath("models")
+                            .withId("models")
+                            .withReadOnly(true),
+                        new DataflowGraphFileStore().withPersistentVolumeClaimRef("output-data")
+                            .withSubPath("results")
+                            .withId("results")
+                            .withReadOnly(false)))
                     .withNodes(
-                        Arrays.asList(new DataflowGraphSourceNode().withName("temperature")
-                            .withSourceSettings(new DataflowGraphSourceSettings().withEndpointRef("default")
-                                .withDataSources(Arrays.asList("telemetry/temperature"))),
-                            new DataflowGraphGraphNode().withName("my-graph")
-                                .withGraphSettings(new DataflowGraphNodeGraphSettings().withRegistryEndpointRef(
-                                    "my-registry-endpoint")
-                                    .withArtifact("my-wasm-module:1.4.3")
-                                    .withConfiguration(Arrays.asList(
-                                        new DataflowGraphGraphNodeConfiguration().withKey("fakeTokenPlaceholder")
-                                            .withValue("value1"),
-                                        new DataflowGraphGraphNodeConfiguration().withKey("fakeTokenPlaceholder")
-                                            .withValue("value2")))),
-                            new DataflowGraphDestinationNode().withName("alert")
-                                .withDestinationSettings(
-                                    new DataflowGraphDestinationNodeSettings().withEndpointRef("default")
-                                        .withDataDestination("telemetry/temperature/alert")),
-                            new DataflowGraphDestinationNode().withName("fabric")
-                                .withDestinationSettings(
-                                    new DataflowGraphDestinationNodeSettings().withEndpointRef("fabric")
-                                        .withDataDestination("my-table"))))
+                        Arrays
+                            .asList(
+                                new DataflowGraphSourceNode().withName("temperature")
+                                    .withSourceSettings(new DataflowGraphSourceSettings().withEndpointRef("default")
+                                        .withDataSources(Arrays.asList("telemetry/temperature"))),
+                                new DataflowGraphGraphNode().withName("my-graph")
+                                    .withGraphSettings(new DataflowGraphNodeGraphSettings()
+                                        .withRegistryEndpointRef("my-registry-endpoint")
+                                        .withArtifact("my-wasm-module:1.4.3")
+                                        .withConfiguration(Arrays.asList(
+                                            new DataflowGraphGraphNodeConfiguration().withKey("fakeTokenPlaceholder")
+                                                .withValue("value1"),
+                                            new DataflowGraphGraphNodeConfiguration().withKey("fakeTokenPlaceholder")
+                                                .withValue("value2")))),
+                                new DataflowGraphDestinationNode().withName("alert")
+                                    .withDestinationSettings(
+                                        new DataflowGraphDestinationNodeSettings()
+                                            .withEndpointRef("default")
+                                            .withDataDestination("telemetry/temperature/alert")),
+                                new DataflowGraphDestinationNode().withName("fabric")
+                                    .withDestinationSettings(
+                                        new DataflowGraphDestinationNodeSettings().withEndpointRef("fabric")
+                                            .withDataDestination("my-table")
+                                            .withHeaders(Arrays.asList(
+                                                new DataflowGraphDestinationAddIfNotPresentHeaderAction().withKey(
+                                                    "fakeTokenPlaceholder").withValue("trace-12345"),
+                                                new DataflowGraphDestinationRemoveHeaderAction().withKey(
+                                                    "fakeTokenPlaceholder"),
+                                                new DataflowGraphDestinationAddOrReplaceHeaderAction()
+                                                    .withKey("fakeTokenPlaceholder")
+                                                    .withValue("iot-operations"))))))
                     .withNodeConnections(
                         Arrays
                             .asList(

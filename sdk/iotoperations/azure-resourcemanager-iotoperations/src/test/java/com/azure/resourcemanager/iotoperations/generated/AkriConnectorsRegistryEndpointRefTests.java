@@ -11,17 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class AkriConnectorsRegistryEndpointRefTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AkriConnectorsRegistryEndpointRef model = BinaryData
-            .fromString("{\"registrySettingsType\":\"RegistryEndpointRef\",\"registryEndpointRef\":\"nsxkmcwaekrrjr\"}")
-            .toObject(AkriConnectorsRegistryEndpointRef.class);
-        Assertions.assertEquals("nsxkmcwaekrrjr", model.registryEndpointRef());
+        AkriConnectorsRegistryEndpointRef model
+            = BinaryData.fromString("{\"registrySettingsType\":\"RegistryEndpointRef\",\"registryEndpointRef\":\"o\"}")
+                .toObject(AkriConnectorsRegistryEndpointRef.class);
+        Assertions.assertEquals("o", model.registryEndpointRef());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AkriConnectorsRegistryEndpointRef model
-            = new AkriConnectorsRegistryEndpointRef().withRegistryEndpointRef("nsxkmcwaekrrjr");
+        AkriConnectorsRegistryEndpointRef model = new AkriConnectorsRegistryEndpointRef().withRegistryEndpointRef("o");
         model = BinaryData.fromObject(model).toObject(AkriConnectorsRegistryEndpointRef.class);
-        Assertions.assertEquals("nsxkmcwaekrrjr", model.registryEndpointRef());
+        Assertions.assertEquals("o", model.registryEndpointRef());
     }
 }

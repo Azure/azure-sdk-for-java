@@ -9,7 +9,7 @@ package com.azure.resourcemanager.iotoperations.generated;
  */
 public final class DataflowGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: Dataflow_Get.

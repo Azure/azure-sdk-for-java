@@ -11,16 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class RegistryEndpointSystemAssignedManagedIdentitySettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RegistryEndpointSystemAssignedManagedIdentitySettings model = BinaryData.fromString("{\"audience\":\"l\"}")
-            .toObject(RegistryEndpointSystemAssignedManagedIdentitySettings.class);
-        Assertions.assertEquals("l", model.audience());
+        RegistryEndpointSystemAssignedManagedIdentitySettings model
+            = BinaryData.fromString("{\"audience\":\"deibqip\"}")
+                .toObject(RegistryEndpointSystemAssignedManagedIdentitySettings.class);
+        Assertions.assertEquals("deibqip", model.audience());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RegistryEndpointSystemAssignedManagedIdentitySettings model
-            = new RegistryEndpointSystemAssignedManagedIdentitySettings().withAudience("l");
+            = new RegistryEndpointSystemAssignedManagedIdentitySettings().withAudience("deibqip");
         model = BinaryData.fromObject(model).toObject(RegistryEndpointSystemAssignedManagedIdentitySettings.class);
-        Assertions.assertEquals("l", model.audience());
+        Assertions.assertEquals("deibqip", model.audience());
     }
 }

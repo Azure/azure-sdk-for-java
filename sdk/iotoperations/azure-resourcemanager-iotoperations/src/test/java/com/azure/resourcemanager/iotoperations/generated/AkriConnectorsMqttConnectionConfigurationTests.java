@@ -16,35 +16,34 @@ public final class AkriConnectorsMqttConnectionConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AkriConnectorsMqttConnectionConfiguration model = BinaryData.fromString(
-            "{\"authentication\":{\"method\":\"AkriConnectorsMqttAuthentication\"},\"host\":\"npirgnepttw\",\"protocol\":\"Mqtt\",\"keepAliveSeconds\":1901745406,\"maxInflightMessages\":1579066306,\"sessionExpirySeconds\":584179057,\"tls\":{\"mode\":\"Disabled\",\"trustedCaCertificateConfigMapRef\":\"ojlpijnkrxf\"}}")
+            "{\"authentication\":{\"method\":\"AkriConnectorsMqttAuthentication\"},\"host\":\"oezbrhubsk\",\"protocol\":\"Mqtt\",\"keepAliveSeconds\":724220741,\"maxInflightMessages\":859061140,\"sessionExpirySeconds\":328293320,\"tls\":{\"mode\":\"Enabled\",\"trustedCaCertificateConfigMapRef\":\"jb\"}}")
             .toObject(AkriConnectorsMqttConnectionConfiguration.class);
-        Assertions.assertEquals("npirgnepttw", model.host());
+        Assertions.assertEquals("oezbrhubsk", model.host());
         Assertions.assertEquals(AkriConnectorsMqttProtocolType.MQTT, model.protocol());
-        Assertions.assertEquals(1901745406, model.keepAliveSeconds());
-        Assertions.assertEquals(1579066306, model.maxInflightMessages());
-        Assertions.assertEquals(584179057, model.sessionExpirySeconds());
-        Assertions.assertEquals(OperationalMode.DISABLED, model.tls().mode());
-        Assertions.assertEquals("ojlpijnkrxf", model.tls().trustedCaCertificateConfigMapRef());
+        Assertions.assertEquals(724220741, model.keepAliveSeconds());
+        Assertions.assertEquals(859061140, model.maxInflightMessages());
+        Assertions.assertEquals(328293320, model.sessionExpirySeconds());
+        Assertions.assertEquals(OperationalMode.ENABLED, model.tls().mode());
+        Assertions.assertEquals("jb", model.tls().trustedCaCertificateConfigMapRef());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AkriConnectorsMqttConnectionConfiguration model
-            = new AkriConnectorsMqttConnectionConfiguration().withAuthentication(new AkriConnectorsMqttAuthentication())
-                .withHost("npirgnepttw")
-                .withProtocol(AkriConnectorsMqttProtocolType.MQTT)
-                .withKeepAliveSeconds(1901745406)
-                .withMaxInflightMessages(1579066306)
-                .withSessionExpirySeconds(584179057)
-                .withTls(new TlsProperties().withMode(OperationalMode.DISABLED)
-                    .withTrustedCaCertificateConfigMapRef("ojlpijnkrxf"));
+        AkriConnectorsMqttConnectionConfiguration model = new AkriConnectorsMqttConnectionConfiguration()
+            .withAuthentication(new AkriConnectorsMqttAuthentication())
+            .withHost("oezbrhubsk")
+            .withProtocol(AkriConnectorsMqttProtocolType.MQTT)
+            .withKeepAliveSeconds(724220741)
+            .withMaxInflightMessages(859061140)
+            .withSessionExpirySeconds(328293320)
+            .withTls(new TlsProperties().withMode(OperationalMode.ENABLED).withTrustedCaCertificateConfigMapRef("jb"));
         model = BinaryData.fromObject(model).toObject(AkriConnectorsMqttConnectionConfiguration.class);
-        Assertions.assertEquals("npirgnepttw", model.host());
+        Assertions.assertEquals("oezbrhubsk", model.host());
         Assertions.assertEquals(AkriConnectorsMqttProtocolType.MQTT, model.protocol());
-        Assertions.assertEquals(1901745406, model.keepAliveSeconds());
-        Assertions.assertEquals(1579066306, model.maxInflightMessages());
-        Assertions.assertEquals(584179057, model.sessionExpirySeconds());
-        Assertions.assertEquals(OperationalMode.DISABLED, model.tls().mode());
-        Assertions.assertEquals("ojlpijnkrxf", model.tls().trustedCaCertificateConfigMapRef());
+        Assertions.assertEquals(724220741, model.keepAliveSeconds());
+        Assertions.assertEquals(859061140, model.maxInflightMessages());
+        Assertions.assertEquals(328293320, model.sessionExpirySeconds());
+        Assertions.assertEquals(OperationalMode.ENABLED, model.tls().mode());
+        Assertions.assertEquals("jb", model.tls().trustedCaCertificateConfigMapRef());
     }
 }

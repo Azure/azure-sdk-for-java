@@ -24,7 +24,7 @@ public final class AkriConnectorTemplatesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Deleting\",\"aioMetadata\":{\"aioMinVersion\":\"irudh\",\"aioMaxVersion\":\"mes\"},\"runtimeConfiguration\":{\"runtimeConfigurationType\":\"AkriConnectorTemplateRuntimeConfiguration\"},\"diagnostics\":{\"logs\":{\"level\":\"lpagzrcx\"}},\"deviceInboundEndpointTypes\":[{\"displayName\":\"lc\",\"endpointType\":\"xwmdboxd\",\"version\":\"sftufqobrjlna\"}],\"mqttConnectionConfiguration\":{\"authentication\":{\"method\":\"AkriConnectorsMqttAuthentication\"},\"host\":\"kknhxkizvytnrzv\",\"protocol\":\"Mqtt\",\"keepAliveSeconds\":1308211330,\"maxInflightMessages\":1841733117,\"sessionExpirySeconds\":1842483691,\"tls\":{\"mode\":\"Enabled\",\"trustedCaCertificateConfigMapRef\":\"gukkjqnvbroy\"}},\"connectorMetadataRef\":\"xxulcdi\",\"healthState\":\"Degraded\"},\"extendedLocation\":{\"name\":\"fj\",\"type\":\"CustomLocation\"},\"id\":\"vgjrwhr\",\"name\":\"vyc\",\"type\":\"t\"}";
+            = "{\"properties\":{\"provisioningState\":\"Canceled\",\"aioMetadata\":{\"aioMinVersion\":\"ehbhb\",\"aioMaxVersion\":\"sziryrandoyp\"},\"runtimeConfiguration\":{\"runtimeConfigurationType\":\"AkriConnectorTemplateRuntimeConfiguration\"},\"diagnostics\":{\"logs\":{\"level\":\"t\"}},\"deviceInboundEndpointTypes\":[{\"displayName\":\"mkfqlwxldy\",\"endpointType\":\"alsygao\",\"version\":\"jpnnbmjksibjgsj\"},{\"displayName\":\"xahmrnadzyqegxy\",\"endpointType\":\"vpinbmhwbj\",\"version\":\"kgqxn\"},{\"displayName\":\"bkezn\",\"endpointType\":\"aujvaa\",\"version\":\"ggiycwkdtaawxwf\"},{\"displayName\":\"aumrrqmbzmqkrat\",\"endpointType\":\"nxwbjsidbirkfp\",\"version\":\"okdgoge\"}],\"mqttConnectionConfiguration\":{\"authentication\":{\"method\":\"AkriConnectorsMqttAuthentication\"},\"host\":\"mrhbguzozkye\",\"protocol\":\"Mqtt\",\"keepAliveSeconds\":919967647,\"maxInflightMessages\":598717538,\"sessionExpirySeconds\":506406018,\"tls\":{\"mode\":\"Disabled\",\"trustedCaCertificateConfigMapRef\":\"fjkutycyarnroo\"}},\"connectorMetadataRef\":\"uabzoghkt\",\"healthState\":\"Degraded\"},\"extendedLocation\":{\"name\":\"z\",\"type\":\"CustomLocation\"},\"id\":\"eocnhzqrottj\",\"name\":\"cfyjzp\",\"type\":\"wrlohapqinfszpyg\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,27 +34,27 @@ public final class AkriConnectorTemplatesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AkriConnectorTemplateResource response = manager.akriConnectorTemplates()
-            .getWithResponse("q", "gsfjac", "slhhxudbxv", com.azure.core.util.Context.NONE)
+            .getWithResponse("mrdixtreki", "swyskbruffg", "lukkutvlxhrpqhvm", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("irudh", response.properties().aioMetadata().aioMinVersion());
-        Assertions.assertEquals("mes", response.properties().aioMetadata().aioMaxVersion());
-        Assertions.assertEquals("lpagzrcx", response.properties().diagnostics().logs().level());
-        Assertions.assertEquals("lc", response.properties().deviceInboundEndpointTypes().get(0).displayName());
-        Assertions.assertEquals("xwmdboxd", response.properties().deviceInboundEndpointTypes().get(0).endpointType());
-        Assertions.assertEquals("sftufqobrjlna", response.properties().deviceInboundEndpointTypes().get(0).version());
-        Assertions.assertEquals("kknhxkizvytnrzv", response.properties().mqttConnectionConfiguration().host());
+        Assertions.assertEquals("ehbhb", response.properties().aioMetadata().aioMinVersion());
+        Assertions.assertEquals("sziryrandoyp", response.properties().aioMetadata().aioMaxVersion());
+        Assertions.assertEquals("t", response.properties().diagnostics().logs().level());
+        Assertions.assertEquals("mkfqlwxldy", response.properties().deviceInboundEndpointTypes().get(0).displayName());
+        Assertions.assertEquals("alsygao", response.properties().deviceInboundEndpointTypes().get(0).endpointType());
+        Assertions.assertEquals("jpnnbmjksibjgsj", response.properties().deviceInboundEndpointTypes().get(0).version());
+        Assertions.assertEquals("mrhbguzozkye", response.properties().mqttConnectionConfiguration().host());
         Assertions.assertEquals(AkriConnectorsMqttProtocolType.MQTT,
             response.properties().mqttConnectionConfiguration().protocol());
-        Assertions.assertEquals(1308211330, response.properties().mqttConnectionConfiguration().keepAliveSeconds());
-        Assertions.assertEquals(1841733117, response.properties().mqttConnectionConfiguration().maxInflightMessages());
-        Assertions.assertEquals(1842483691, response.properties().mqttConnectionConfiguration().sessionExpirySeconds());
-        Assertions.assertEquals(OperationalMode.ENABLED,
+        Assertions.assertEquals(919967647, response.properties().mqttConnectionConfiguration().keepAliveSeconds());
+        Assertions.assertEquals(598717538, response.properties().mqttConnectionConfiguration().maxInflightMessages());
+        Assertions.assertEquals(506406018, response.properties().mqttConnectionConfiguration().sessionExpirySeconds());
+        Assertions.assertEquals(OperationalMode.DISABLED,
             response.properties().mqttConnectionConfiguration().tls().mode());
-        Assertions.assertEquals("gukkjqnvbroy",
+        Assertions.assertEquals("fjkutycyarnroo",
             response.properties().mqttConnectionConfiguration().tls().trustedCaCertificateConfigMapRef());
-        Assertions.assertEquals("xxulcdi", response.properties().connectorMetadataRef());
-        Assertions.assertEquals("fj", response.extendedLocation().name());
+        Assertions.assertEquals("uabzoghkt", response.properties().connectorMetadataRef());
+        Assertions.assertEquals("z", response.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, response.extendedLocation().type());
     }
 }

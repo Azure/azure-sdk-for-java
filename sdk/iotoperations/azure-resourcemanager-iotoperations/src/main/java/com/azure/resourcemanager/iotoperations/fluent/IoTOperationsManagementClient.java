@@ -124,6 +124,20 @@ public interface IoTOperationsManagementClient {
     RegistryEndpointsClient getRegistryEndpoints();
 
     /**
+     * Gets the EdgeRegistriesClient object to access its operations.
+     * 
+     * @return the EdgeRegistriesClient object.
+     */
+    EdgeRegistriesClient getEdgeRegistries();
+
+    /**
+     * Gets the McpGatewaysClient object to access its operations.
+     * 
+     * @return the McpGatewaysClient object.
+     */
+    McpGatewaysClient getMcpGateways();
+
+    /**
      * Gets the AkriConnectorTemplatesClient object to access its operations.
      * 
      * @return the AkriConnectorTemplatesClient object.
@@ -143,4 +157,60 @@ public interface IoTOperationsManagementClient {
      * @return the AkriServicesClient object.
      */
     AkriServicesClient getAkriServices();
+
+    /**
+     * Gets the McpServerConnectionsClient object to access its operations.
+     * 
+     * @return the McpServerConnectionsClient object.
+     */
+    McpServerConnectionsClient getMcpServerConnections();
+
+    /**
+     * Gets the McpAuthorizationPoliciesClient object to access its operations.
+     * 
+     * @return the McpAuthorizationPoliciesClient object.
+     */
+    McpAuthorizationPoliciesClient getMcpAuthorizationPolicies();
+
+    /**
+     * Gets the AioApplicationProfilesClient object to access its operations.
+     * 
+     * @return the AioApplicationProfilesClient object.
+     */
+    AioApplicationProfilesClient getAioApplicationProfiles();
+
+    /**
+     * Gets the AioApplicationDefinitionsClient object to access its operations.
+     * 
+     * @return the AioApplicationDefinitionsClient object.
+     */
+    AioApplicationDefinitionsClient getAioApplicationDefinitions();
+
+    /**
+     * Gets the AioConnectorApplicationConfigurationsClient object to access its operations.
+     * 
+     * @return the AioConnectorApplicationConfigurationsClient object.
+     */
+    AioConnectorApplicationConfigurationsClient getAioConnectorApplicationConfigurations();
+
+    /**
+     * Gets the AioConnectorConfigurationsClient object to access its operations.
+     * 
+     * @return the AioConnectorConfigurationsClient object.
+     */
+    AioConnectorConfigurationsClient getAioConnectorConfigurations();
+
+    /**
+     * Gets the AioApplicationConfigurationV1sClient object to access its operations.
+     * 
+     * @return the AioApplicationConfigurationV1sClient object.
+     */
+    AioApplicationConfigurationV1sClient getAioApplicationConfigurationV1s();
+
+    /**
+     * Gets the AioApplicationConfigurationsClient object to access its operations.
+     * 
+     * @return the AioApplicationConfigurationsClient object.
+     */
+    AioApplicationConfigurationsClient getAioApplicationConfigurations();
 }

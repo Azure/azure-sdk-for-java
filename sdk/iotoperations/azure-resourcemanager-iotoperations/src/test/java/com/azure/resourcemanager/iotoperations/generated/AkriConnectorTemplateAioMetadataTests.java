@@ -12,18 +12,18 @@ public final class AkriConnectorTemplateAioMetadataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AkriConnectorTemplateAioMetadata model
-            = BinaryData.fromString("{\"aioMinVersion\":\"ircgpikpz\",\"aioMaxVersion\":\"ejzanlfz\"}")
+            = BinaryData.fromString("{\"aioMinVersion\":\"ixexcc\",\"aioMaxVersion\":\"reaxhcexdr\"}")
                 .toObject(AkriConnectorTemplateAioMetadata.class);
-        Assertions.assertEquals("ircgpikpz", model.aioMinVersion());
-        Assertions.assertEquals("ejzanlfz", model.aioMaxVersion());
+        Assertions.assertEquals("ixexcc", model.aioMinVersion());
+        Assertions.assertEquals("reaxhcexdr", model.aioMaxVersion());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AkriConnectorTemplateAioMetadata model
-            = new AkriConnectorTemplateAioMetadata().withAioMinVersion("ircgpikpz").withAioMaxVersion("ejzanlfz");
+            = new AkriConnectorTemplateAioMetadata().withAioMinVersion("ixexcc").withAioMaxVersion("reaxhcexdr");
         model = BinaryData.fromObject(model).toObject(AkriConnectorTemplateAioMetadata.class);
-        Assertions.assertEquals("ircgpikpz", model.aioMinVersion());
-        Assertions.assertEquals("ejzanlfz", model.aioMaxVersion());
+        Assertions.assertEquals("ixexcc", model.aioMinVersion());
+        Assertions.assertEquals("reaxhcexdr", model.aioMaxVersion());
     }
 }

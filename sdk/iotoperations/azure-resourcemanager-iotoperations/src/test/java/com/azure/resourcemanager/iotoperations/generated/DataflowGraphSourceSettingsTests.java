@@ -13,21 +13,21 @@ public final class DataflowGraphSourceSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataflowGraphSourceSettings model = BinaryData.fromString(
-            "{\"endpointRef\":\"dxrbuukzcle\",\"dataSources\":[\"hmlwpaztzpo\",\"ncckw\",\"fz\"],\"assetRef\":\"hxx\"}")
+            "{\"endpointRef\":\"vtpuqujmqlgk\",\"dataSources\":[\"tndoaongbjc\",\"tujitcjedft\"],\"assetRef\":\"ae\"}")
             .toObject(DataflowGraphSourceSettings.class);
-        Assertions.assertEquals("dxrbuukzcle", model.endpointRef());
-        Assertions.assertEquals("hmlwpaztzpo", model.dataSources().get(0));
-        Assertions.assertEquals("hxx", model.assetRef());
+        Assertions.assertEquals("vtpuqujmqlgk", model.endpointRef());
+        Assertions.assertEquals("tndoaongbjc", model.dataSources().get(0));
+        Assertions.assertEquals("ae", model.assetRef());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataflowGraphSourceSettings model = new DataflowGraphSourceSettings().withEndpointRef("dxrbuukzcle")
-            .withDataSources(Arrays.asList("hmlwpaztzpo", "ncckw", "fz"))
-            .withAssetRef("hxx");
+        DataflowGraphSourceSettings model = new DataflowGraphSourceSettings().withEndpointRef("vtpuqujmqlgk")
+            .withDataSources(Arrays.asList("tndoaongbjc", "tujitcjedft"))
+            .withAssetRef("ae");
         model = BinaryData.fromObject(model).toObject(DataflowGraphSourceSettings.class);
-        Assertions.assertEquals("dxrbuukzcle", model.endpointRef());
-        Assertions.assertEquals("hmlwpaztzpo", model.dataSources().get(0));
-        Assertions.assertEquals("hxx", model.assetRef());
+        Assertions.assertEquals("vtpuqujmqlgk", model.endpointRef());
+        Assertions.assertEquals("tndoaongbjc", model.dataSources().get(0));
+        Assertions.assertEquals("ae", model.assetRef());
     }
 }

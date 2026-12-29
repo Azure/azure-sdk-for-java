@@ -12,18 +12,18 @@ public final class AkriConnectorTemplatePersistentVolumeClaimTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AkriConnectorTemplatePersistentVolumeClaim model
-            = BinaryData.fromString("{\"claimName\":\"curdoiwiitht\",\"mountPath\":\"wubxc\"}")
+            = BinaryData.fromString("{\"claimName\":\"gx\",\"mountPath\":\"wrck\"}")
                 .toObject(AkriConnectorTemplatePersistentVolumeClaim.class);
-        Assertions.assertEquals("curdoiwiitht", model.claimName());
-        Assertions.assertEquals("wubxc", model.mountPath());
+        Assertions.assertEquals("gx", model.claimName());
+        Assertions.assertEquals("wrck", model.mountPath());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AkriConnectorTemplatePersistentVolumeClaim model
-            = new AkriConnectorTemplatePersistentVolumeClaim().withClaimName("curdoiwiitht").withMountPath("wubxc");
+            = new AkriConnectorTemplatePersistentVolumeClaim().withClaimName("gx").withMountPath("wrck");
         model = BinaryData.fromObject(model).toObject(AkriConnectorTemplatePersistentVolumeClaim.class);
-        Assertions.assertEquals("curdoiwiitht", model.claimName());
-        Assertions.assertEquals("wubxc", model.mountPath());
+        Assertions.assertEquals("gx", model.claimName());
+        Assertions.assertEquals("wrck", model.mountPath());
     }
 }

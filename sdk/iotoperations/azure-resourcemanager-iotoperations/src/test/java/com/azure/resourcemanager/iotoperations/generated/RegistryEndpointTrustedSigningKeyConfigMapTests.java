@@ -12,16 +12,16 @@ public final class RegistryEndpointTrustedSigningKeyConfigMapTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegistryEndpointTrustedSigningKeyConfigMap model
-            = BinaryData.fromString("{\"type\":\"ConfigMap\",\"configMapRef\":\"wmsweypqwd\"}")
+            = BinaryData.fromString("{\"type\":\"ConfigMap\",\"configMapRef\":\"stawfsdjpvkv\"}")
                 .toObject(RegistryEndpointTrustedSigningKeyConfigMap.class);
-        Assertions.assertEquals("wmsweypqwd", model.configMapRef());
+        Assertions.assertEquals("stawfsdjpvkv", model.configMapRef());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RegistryEndpointTrustedSigningKeyConfigMap model
-            = new RegistryEndpointTrustedSigningKeyConfigMap().withConfigMapRef("wmsweypqwd");
+            = new RegistryEndpointTrustedSigningKeyConfigMap().withConfigMapRef("stawfsdjpvkv");
         model = BinaryData.fromObject(model).toObject(RegistryEndpointTrustedSigningKeyConfigMap.class);
-        Assertions.assertEquals("wmsweypqwd", model.configMapRef());
+        Assertions.assertEquals("stawfsdjpvkv", model.configMapRef());
     }
 }

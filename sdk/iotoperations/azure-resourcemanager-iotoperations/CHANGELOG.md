@@ -1,14 +1,265 @@
 # Release History
 
-## 1.4.0-beta.1 (Unreleased)
+## 1.4.0-beta.1 (2026-12-29)
+
+- Azure Resource Manager IoT Operations client library for Java. This package contains Microsoft Azure SDK for IoT Operations Management SDK. Microsoft.IoTOperations Resource Provider management API. Package api-version 2026-12-01-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: Microsoft.IoTOperations to `2026-12-01-preview`.
+* `models.AioApplicationConfigurations` was added
 
-### Bugs Fixed
+* `models.AioApplicationConfigurationResource` was added
 
-### Other Changes
+* `models.AioConnectorConfigurations` was added
+
+* `models.AioApplicationConfigurationDiagnostics` was added
+
+* `models.McpAuthorizationPolicyResource$Update` was added
+
+* `models.AioApplicationConfigurationV1Resource$DefinitionStages` was added
+
+* `models.McpServerConnectionPolicyBasedAuthorization` was added
+
+* `models.McpServerConnectionResource$DefinitionStages` was added
+
+* `models.EdgeRegistryResource$Update` was added
+
+* `models.EdgeRegistryResource$Definition` was added
+
+* `models.McpGatewayResource$UpdateStages` was added
+
+* `models.ServiceAccountTokenMethod` was added
+
+* `models.AioApplicationDefinitionResource$Definition` was added
+
+* `models.AioApplicationStateStoreAllAccess` was added
+
+* `models.McpAuthorizationPolicyResource$DefinitionStages` was added
+
+* `models.AioApplicationAccessMode` was added
+
+* `models.AioConnectorConfigurationResource$Update` was added
+
+* `models.AioConnectorConfigurationResource$UpdateStages` was added
+
+* `models.McpGatewayResource$DefinitionStages` was added
+
+* `models.McpGateways` was added
+
+* `models.McpAuthorizationAction` was added
+
+* `models.AioConnectorApplicationConfigurationProperties` was added
+
+* `models.AioApplicationProfileResource` was added
+
+* `models.McpGatewayEndpoint` was added
+
+* `models.McpServerConnectionResource` was added
+
+* `models.AioConnectorApplicationConfigurationResource$Definition` was added
+
+* `models.McpGatewayStatus` was added
+
+* `models.EdgeRegistryResource$DefinitionStages` was added
+
+* `models.McpServerConnectionServiceAccountTokenSettings` was added
+
+* `models.AioApplicationProfileResource$DefinitionStages` was added
+
+* `models.AioApplicationSource` was added
+
+* `models.McpGatewayResource` was added
+
+* `models.AioApplicationStateStoreAccess` was added
+
+* `models.AioApplicationExposedServiceProtocol` was added
+
+* `models.AioConnectorApplicationBucketizedAllocation` was added
+
+* `models.AioApplicationResourceQuantities` was added
+
+* `models.AioApplicationMqttBrokerAccess` was added
+
+* `models.AioConnectorApplicationConfigurations` was added
+
+* `models.EdgeRegistryProperties` was added
+
+* `models.AioApplicationDefinitionResource$UpdateStages` was added
+
+* `models.McpGatewayProperties` was added
+
+* `models.AioApplicationConfigurationResource$UpdateStages` was added
+
+* `models.AioApplicationDefinitionImage` was added
+
+* `models.AioApplicationType` was added
+
+* `models.McpServerConnectionAuthentication` was added
+
+* `models.AioApplicationConfigurationResource$DefinitionStages` was added
+
+* `models.AioApplicationConfigurationResource$Update` was added
+
+* `models.AioApplicationConfigurationV1s` was added
+
+* `models.McpAuthorizationPrincipal` was added
+
+* `models.AioApplicationDefinitionMetadata` was added
+
+* `models.McpServerConnectionDisabledAuthorization` was added
+
+* `models.AioApplicationImageConfiguration` was added
+
+* `models.AioApplicationProfileResource$Update` was added
+
+* `models.AioConnectorApplicationDeviceConfiguration` was added
+
+* `models.AioConnectorConfigurationProperties` was added
+
+* `models.AioConnectorApplicationConfigurationResource` was added
+
+* `models.AioConnectorApplicationAllocation` was added
+
+* `models.AioApplicationRuntimeConfiguration` was added
+
+* `models.McpServerConnectionAuthorization` was added
+
+* `models.AioConnectorApplicationConfigurationResource$UpdateStages` was added
+
+* `models.AioApplicationRuntimeConfigurationType` was added
+
+* `models.AioApplicationProfiles` was added
+
+* `models.AioApplicationDefinitionResource` was added
+
+* `models.AioApplicationConfigurationResource$Definition` was added
+
+* `models.AioApplicationDefinitionResource$Update` was added
+
+* `models.McpServerConnectionStatus` was added
+
+* `models.McpAuthorizationPrincipalType` was added
+
+* `models.AioApplicationExposedService` was added
+
+* `models.McpAuthorizationPolicyReference` was added
+
+* `models.EdgeRegistries` was added
+
+* `models.McpAuthorizationPolicies` was added
+
+* `models.McpAuthorizationIdentitiesPrincipal` was added
+
+* `models.AioApplicationDefinitionResources` was added
+
+* `models.McpServerConnections` was added
+
+* `models.AioConnectorApplicationDeviceInboundEndpointType` was added
+
+* `models.AioApplicationProfileResource$UpdateStages` was added
+
+* `models.McpAuthorizationRolePrincipal` was added
+
+* `models.AioConnectorConfigurationResource` was added
+
+* `models.ResourceProvisioningState` was added
+
+* `models.AioConnectorConfigurationResource$DefinitionStages` was added
+
+* `models.McpGatewayResource$Definition` was added
+
+* `models.AioConnectorApplicationConfigurationResource$Update` was added
+
+* `models.AioApplicationIntegration` was added
+
+* `models.McpServerConnectionResource$Definition` was added
+
+* `models.AioApplicationConfigurationResources` was added
+
+* `models.AioApplicationPersistentVolumeClaim` was added
+
+* `models.EdgeRegistryResource` was added
+
+* `models.AioApplicationConfigurationV1Resource$Definition` was added
+
+* `models.McpServerConnectionResource$UpdateStages` was added
+
+* `models.AioApplicationConfigurationV1Resource$Update` was added
+
+* `models.AioApplicationDefinitionProperties` was added
+
+* `models.McpAuthorizationPolicyProperties` was added
+
+* `models.AioApplicationMqttBrokerAllAccess` was added
+
+* `models.AioApplicationDefinitions` was added
+
+* `models.AioApplicationProfileResource$Definition` was added
+
+* `models.AioApplicationExposedServicePort` was added
+
+* `models.McpAuthorizationPolicyRule` was added
+
+* `models.DataflowGraphFileStore` was added
+
+* `models.McpServerConnectionService` was added
+
+* `models.AioConnectorConfigurationResource$Definition` was added
+
+* `models.McpGatewayAuthentication` was added
+
+* `models.AioApplicationConfigurationV1Resource` was added
+
+* `models.EdgeRegistryResource$UpdateStages` was added
+
+* `models.McpAuthorizationPolicyResource$Definition` was added
+
+* `models.AioConnectorApplicationAllocationPolicy` was added
+
+* `models.McpServerConnectionAuthorizationMode` was added
+
+* `models.AioApplicationDefinitionResource$DefinitionStages` was added
+
+* `models.McpAuthorizationPolicyResource$UpdateStages` was added
+
+* `models.McpServerConnectionProperties` was added
+
+* `models.AioApplicationTrustList` was added
+
+* `models.AioConnectorApplicationConfigurationResource$DefinitionStages` was added
+
+* `models.McpAuthorizationPolicyResource` was added
+
+* `models.EdgeRegistryStatus` was added
+
+* `models.AioApplicationConfigurationV1Resource$UpdateStages` was added
+
+* `models.AioApplicationImageConfigurationSettings` was added
+
+* `models.McpServerConnectionResource$Update` was added
+
+* `models.McpGatewayResource$Update` was added
+
+* `models.AioApplicationConfigurationProperties` was added
+
+#### `IoTOperationsManager` was modified
+
+* `aioApplicationDefinitions()` was added
+* `aioApplicationProfiles()` was added
+* `aioConnectorApplicationConfigurations()` was added
+* `aioApplicationConfigurations()` was added
+* `mcpGateways()` was added
+* `aioConnectorConfigurations()` was added
+* `mcpServerConnections()` was added
+* `aioApplicationConfigurationV1s()` was added
+* `edgeRegistries()` was added
+* `mcpAuthorizationPolicies()` was added
+
+#### `models.DataflowGraphProperties` was modified
+
+* `fileStores()` was added
+* `withFileStores(java.util.List)` was added
 
 ## 1.3.0 (2026-10-02)
 

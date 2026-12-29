@@ -14,24 +14,24 @@ public final class DataflowGraphConnectionInputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataflowGraphConnectionInput model = BinaryData
-            .fromString("{\"name\":\"btndo\",\"schema\":{\"serializationFormat\":\"Avro\",\"schemaRef\":\"jcntuj\"}}")
+            .fromString("{\"name\":\"sd\",\"schema\":{\"serializationFormat\":\"Json\",\"schemaRef\":\"dlmkkzevdl\"}}")
             .toObject(DataflowGraphConnectionInput.class);
-        Assertions.assertEquals("btndo", model.name());
-        Assertions.assertEquals(DataflowGraphConnectionSchemaSerializationFormat.AVRO,
+        Assertions.assertEquals("sd", model.name());
+        Assertions.assertEquals(DataflowGraphConnectionSchemaSerializationFormat.JSON,
             model.schema().serializationFormat());
-        Assertions.assertEquals("jcntuj", model.schema().schemaRef());
+        Assertions.assertEquals("dlmkkzevdl", model.schema().schemaRef());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataflowGraphConnectionInput model = new DataflowGraphConnectionInput().withName("btndo")
+        DataflowGraphConnectionInput model = new DataflowGraphConnectionInput().withName("sd")
             .withSchema(new DataflowGraphConnectionSchemaSettings()
-                .withSerializationFormat(DataflowGraphConnectionSchemaSerializationFormat.AVRO)
-                .withSchemaRef("jcntuj"));
+                .withSerializationFormat(DataflowGraphConnectionSchemaSerializationFormat.JSON)
+                .withSchemaRef("dlmkkzevdl"));
         model = BinaryData.fromObject(model).toObject(DataflowGraphConnectionInput.class);
-        Assertions.assertEquals("btndo", model.name());
-        Assertions.assertEquals(DataflowGraphConnectionSchemaSerializationFormat.AVRO,
+        Assertions.assertEquals("sd", model.name());
+        Assertions.assertEquals(DataflowGraphConnectionSchemaSerializationFormat.JSON,
             model.schema().serializationFormat());
-        Assertions.assertEquals("jcntuj", model.schema().schemaRef());
+        Assertions.assertEquals("dlmkkzevdl", model.schema().schemaRef());
     }
 }

@@ -24,6 +24,7 @@ import com.azure.resourcemanager.iotoperations.models.DataflowEndpointFabricOneL
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointFabricOneLakeAuthentication;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointFabricOneLakeNames;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointFabricPathType;
+import com.azure.resourcemanager.iotoperations.models.DataflowEndpointHostType;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointKafka;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointKafkaAcks;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointKafkaAuthentication;
@@ -33,7 +34,9 @@ import com.azure.resourcemanager.iotoperations.models.DataflowEndpointKafkaParti
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointLocalStorage;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointMqtt;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointMqttAuthentication;
+import com.azure.resourcemanager.iotoperations.models.DataflowEndpointOpenTelemetry;
 import com.azure.resourcemanager.iotoperations.models.DataflowEndpointProperties;
+import com.azure.resourcemanager.iotoperations.models.DataflowOpenTelemetryServiceAccountAuthentication;
 import com.azure.resourcemanager.iotoperations.models.EndpointType;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
@@ -49,7 +52,7 @@ import com.azure.resourcemanager.iotoperations.models.TlsProperties;
  */
 public final class DataflowEndpointCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_EventGrid.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_EventGrid.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_EventGrid.
@@ -76,7 +79,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_ADLSv2.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_ADLSv2.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_ADLSv2.
@@ -104,7 +107,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_EventHub.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_EventHub.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_EventHub.
@@ -132,7 +135,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate.
@@ -146,6 +149,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
             .withExistingInstance("rgiotoperations", "resource-name123")
             .withProperties(
                 new DataflowEndpointProperties().withEndpointType(EndpointType.DATA_EXPLORER)
+                    .withHostType(DataflowEndpointHostType.FABRIC_RT)
                     .withDataExplorerSettings(
                         new DataflowEndpointDataExplorer()
                             .withAuthentication(
@@ -250,7 +254,14 @@ public final class DataflowEndpointCreateOrUpdateSamples {
                         .withSessionExpirySeconds(0)
                         .withTls(new TlsProperties().withMode(OperationalMode.ENABLED)
                             .withTrustedCaCertificateConfigMapRef("tectjjvukvelsreihwadh"))
-                        .withCloudEventAttributes(CloudEventAttributeType.fromString("PassThrough"))))
+                        .withCloudEventAttributes(CloudEventAttributeType.fromString("PassThrough")))
+                    .withOpenTelemetrySettings(new DataflowEndpointOpenTelemetry().withHost("otel-collector:4317")
+                        .withBatching(new BatchingConfiguration().withLatencySeconds(30).withMaxMessages(1000))
+                        .withTls(new TlsProperties().withMode(OperationalMode.ENABLED)
+                            .withTrustedCaCertificateConfigMapRef("otel-ca-bundle"))
+                        .withAuthentication(new DataflowOpenTelemetryServiceAccountAuthentication()
+                            .withServiceAccountTokenSettings(new DataflowEndpointAuthenticationServiceAccountToken()
+                                .withAudience("otel-collector")))))
             .withExtendedLocation(new ExtendedLocation().withName(
                 "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
                 .withType(ExtendedLocationType.CUSTOM_LOCATION))
@@ -258,7 +269,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_ADX.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_ADX.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_ADX.
@@ -286,7 +297,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_Fabric.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_Fabric.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_Fabric.
@@ -315,7 +326,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_LocalStorage.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_LocalStorage.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_LocalStorage.
@@ -337,7 +348,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_AIO.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_AIO.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_AIO.
@@ -366,7 +377,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_MQTT.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_MQTT.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_MQTT.
@@ -400,7 +411,7 @@ public final class DataflowEndpointCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/DataflowEndpoint_CreateOrUpdate_Kafka.json
+     * x-ms-original-file: 2026-12-01-preview/DataflowEndpoint_CreateOrUpdate_Kafka.json
      */
     /**
      * Sample code: DataflowEndpoint_CreateOrUpdate_Kafka.
