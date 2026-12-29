@@ -388,7 +388,7 @@ public final class CostManagementManager {
 
     /**
      * Gets the resource collection API of GenerateDetailedCostReportOperationStatus.
-     * 
+     *
      * @return Resource collection API of GenerateDetailedCostReportOperationStatus.
      */
     public GenerateDetailedCostReportOperationStatus generateDetailedCostReportOperationStatus() {

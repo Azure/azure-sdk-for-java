@@ -196,7 +196,7 @@ public final class CostManagementManagementClientImpl implements CostManagementM
 
     /**
      * Gets the GenerateDetailedCostReportOperationStatusClient object to access its operations.
-     * 
+     *
      * @return the GenerateDetailedCostReportOperationStatusClient object.
      */
     public GenerateDetailedCostReportOperationStatusClient getGenerateDetailedCostReportOperationStatus() {

@@ -69,7 +69,7 @@ public interface CostManagementManagementClient {
 
     /**
      * Gets the GenerateDetailedCostReportOperationStatusClient object to access its operations.
-     * 
+     *
      * @return the GenerateDetailedCostReportOperationStatusClient object.
      */
     GenerateDetailedCostReportOperationStatusClient getGenerateDetailedCostReportOperationStatus();
