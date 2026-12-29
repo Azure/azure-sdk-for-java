@@ -1,5 +1,15 @@
 # Release History
 
+## 2.69.0-beta.2 (Unreleased)
+
+### Features Added
+
+### Breaking Changes
+
+### Bugs Fixed
+
+### Other Changes
+
 ## 2.69.0-beta.1 (2026-12-24)
 
 ### Features Added
