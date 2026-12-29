@@ -17,17 +17,27 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.util.BinaryData;
 import com.azure.developer.devcenter.implementation.DeploymentEnvironmentsClientImpl;
 import com.azure.developer.devcenter.implementation.DevBoxesClientImpl;
-import com.azure.developer.devcenter.implementation.DevCentersImpl;
-import com.azure.developer.devcenter.models.Project;
+import com.azure.developer.devcenter.implementation.DevCenterClientImpl;
+import com.azure.developer.devcenter.models.DevCenterProject;
 
 /**
- * Initializes a new instance of the synchronous DevCenterServiceClient type.
+ * Initializes a new instance of the synchronous DevCenterClient type.
  */
-@ServiceClient(builder = DevCenterServiceClientBuilder.class)
+@ServiceClient(builder = DevCenterClientBuilder.class)
 public final class DevCenterClient {
 
     @Generated
-    private final DevCentersImpl serviceClient;
+    private final DevCenterClientImpl serviceClient;
+
+    /**
+     * Initializes an instance of DevCenterClient class.
+     *
+     * @param serviceClient the service client implementation.
+     */
+    @Generated
+    DevCenterClient(DevCenterClientImpl serviceClient) {
+        this.serviceClient = serviceClient;
+    }
 
     /**
      * Initializes a new instance of DevBoxesClient from DevCenterClient.
@@ -116,11 +126,11 @@ public final class DevCenterClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<Project> listProjects() {
+    public PagedIterable<DevCenterProject> listProjects() {
         // Generated convenience method for listProjects
         RequestOptions requestOptions = new RequestOptions();
         return serviceClient.listProjects(requestOptions)
-            .mapPage(bodyItemValue -> bodyItemValue.toObject(Project.class));
+            .mapPage(bodyItemValue -> bodyItemValue.toObject(DevCenterProject.class));
     }
 
     /**
@@ -137,19 +147,9 @@ public final class DevCenterClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Project getProject(String projectName) {
+    public DevCenterProject getProject(String projectName) {
         // Generated convenience method for getProjectWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getProjectWithResponse(projectName, requestOptions).getValue().toObject(Project.class);
-    }
-
-    /**
-     * Initializes an instance of DevCenterClient class.
-     *
-     * @param serviceClient the service client implementation.
-     */
-    @Generated
-    DevCenterClient(DevCentersImpl serviceClient) {
-        this.serviceClient = serviceClient;
+        return getProjectWithResponse(projectName, requestOptions).getValue().toObject(DevCenterProject.class);
     }
 }

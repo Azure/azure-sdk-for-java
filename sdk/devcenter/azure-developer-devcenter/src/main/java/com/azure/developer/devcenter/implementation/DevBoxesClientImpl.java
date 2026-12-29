@@ -25,6 +25,10 @@ import com.azure.core.exception.ClientAuthenticationException;
 import com.azure.core.exception.HttpResponseException;
 import com.azure.core.exception.ResourceModifiedException;
 import com.azure.core.exception.ResourceNotFoundException;
+import com.azure.core.http.HttpPipeline;
+import com.azure.core.http.HttpPipelineBuilder;
+import com.azure.core.http.policy.RetryPolicy;
+import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
@@ -39,10 +43,12 @@ import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.PollingStrategyOptions;
 import com.azure.core.util.polling.SyncDefaultPollingStrategy;
 import com.azure.core.util.polling.SyncPoller;
+import com.azure.core.util.serializer.JacksonAdapter;
+import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.TypeReference;
 import com.azure.developer.devcenter.DevCenterServiceVersion;
 import com.azure.developer.devcenter.models.DevBox;
-import com.azure.developer.devcenter.models.OperationStatus;
+import com.azure.developer.devcenter.models.DevCenterOperationDetails;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -51,28 +57,32 @@ import java.util.stream.Collectors;
 import reactor.core.publisher.Mono;
 
 /**
- * An instance of this class provides access to all the operations defined in DevBoxes.
+ * Initializes a new instance of the DevBoxesClient type.
  */
-public final class DevBoxesImpl {
+public final class DevBoxesClientImpl {
     /**
      * The proxy service used to perform REST calls.
      */
-    private final DevBoxesService service;
+    private final DevBoxesClientService service;
 
     /**
-     * The service client containing this operation class.
+     * The DevCenter-specific URI to operate on.
      */
-    private final DevCenterServiceClientImpl client;
+    private final String endpoint;
 
     /**
-     * Initializes an instance of DevBoxesImpl.
+     * Gets The DevCenter-specific URI to operate on.
      * 
-     * @param client the instance of the service client containing this operation class.
+     * @return the endpoint value.
      */
-    DevBoxesImpl(DevCenterServiceClientImpl client) {
-        this.service = RestProxy.create(DevBoxesService.class, client.getHttpPipeline(), client.getSerializerAdapter());
-        this.client = client;
+    public String getEndpoint() {
+        return this.endpoint;
     }
+
+    /**
+     * Service version.
+     */
+    private final DevCenterServiceVersion serviceVersion;
 
     /**
      * Gets Service version.
@@ -80,16 +90,82 @@ public final class DevBoxesImpl {
      * @return the serviceVersion value.
      */
     public DevCenterServiceVersion getServiceVersion() {
-        return client.getServiceVersion();
+        return this.serviceVersion;
     }
 
     /**
-     * The interface defining all the services for DevCenterServiceClientDevBoxes to be used by the proxy service to
-     * perform REST calls.
+     * The HTTP pipeline to send requests through.
+     */
+    private final HttpPipeline httpPipeline;
+
+    /**
+     * Gets The HTTP pipeline to send requests through.
+     * 
+     * @return the httpPipeline value.
+     */
+    public HttpPipeline getHttpPipeline() {
+        return this.httpPipeline;
+    }
+
+    /**
+     * The serializer to serialize an object into a string.
+     */
+    private final SerializerAdapter serializerAdapter;
+
+    /**
+     * Gets The serializer to serialize an object into a string.
+     * 
+     * @return the serializerAdapter value.
+     */
+    public SerializerAdapter getSerializerAdapter() {
+        return this.serializerAdapter;
+    }
+
+    /**
+     * Initializes an instance of DevBoxesClient client.
+     * 
+     * @param endpoint The DevCenter-specific URI to operate on.
+     * @param serviceVersion Service version.
+     */
+    public DevBoxesClientImpl(String endpoint, DevCenterServiceVersion serviceVersion) {
+        this(new HttpPipelineBuilder().policies(new UserAgentPolicy(), new RetryPolicy()).build(),
+            JacksonAdapter.createDefaultSerializerAdapter(), endpoint, serviceVersion);
+    }
+
+    /**
+     * Initializes an instance of DevBoxesClient client.
+     * 
+     * @param httpPipeline The HTTP pipeline to send requests through.
+     * @param endpoint The DevCenter-specific URI to operate on.
+     * @param serviceVersion Service version.
+     */
+    public DevBoxesClientImpl(HttpPipeline httpPipeline, String endpoint, DevCenterServiceVersion serviceVersion) {
+        this(httpPipeline, JacksonAdapter.createDefaultSerializerAdapter(), endpoint, serviceVersion);
+    }
+
+    /**
+     * Initializes an instance of DevBoxesClient client.
+     * 
+     * @param httpPipeline The HTTP pipeline to send requests through.
+     * @param serializerAdapter The serializer to serialize an object into a string.
+     * @param endpoint The DevCenter-specific URI to operate on.
+     * @param serviceVersion Service version.
+     */
+    public DevBoxesClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter, String endpoint,
+        DevCenterServiceVersion serviceVersion) {
+        this.httpPipeline = httpPipeline;
+        this.serializerAdapter = serializerAdapter;
+        this.endpoint = endpoint;
+        this.serviceVersion = serviceVersion;
+        this.service = RestProxy.create(DevBoxesClientService.class, this.httpPipeline, this.getSerializerAdapter());
+    }
+
+    /**
+     * The interface defining all the services for DevBoxesClient to be used by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DevCenterServiceClientDevBoxes")
-    public interface DevBoxesService {
+    @ServiceInterface(name = "DevBoxesClient")
+    public interface DevBoxesClientService {
         @Get("/projects/{projectName}/pools")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
@@ -132,6 +208,50 @@ public final class DevBoxesImpl {
             @PathParam("poolName") String poolName, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
+        @Get("/projects/{projectName}/pools/{poolName}/schedules")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listSchedules(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
+            @PathParam("poolName") String poolName, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("/projects/{projectName}/pools/{poolName}/schedules")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listSchedulesSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
+            @PathParam("poolName") String poolName, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("/projects/{projectName}/pools/{poolName}/schedules/{scheduleName}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> getSchedule(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
+            @PathParam("poolName") String poolName, @PathParam("scheduleName") String scheduleName,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
+        @Get("/projects/{projectName}/pools/{poolName}/schedules/{scheduleName}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> getScheduleSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
+            @PathParam("poolName") String poolName, @PathParam("scheduleName") String scheduleName,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
         @Get("/devboxes")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
@@ -172,57 +292,13 @@ public final class DevBoxesImpl {
             @QueryParam("api-version") String apiVersion, @PathParam("userId") String userId,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
-        @Get("/projects/{projectName}/pools/{poolName}/schedules")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listSchedulesByPool(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
-            @PathParam("poolName") String poolName, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
-
-        @Get("/projects/{projectName}/pools/{poolName}/schedules")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listSchedulesByPoolSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
-            @PathParam("poolName") String poolName, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
-            Context context);
-
-        @Get("/projects/{projectName}/pools/{poolName}/schedules/{scheduleName}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getScheduleByPool(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
-            @PathParam("poolName") String poolName, @PathParam("scheduleName") String scheduleName,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("/projects/{projectName}/pools/{poolName}/schedules/{scheduleName}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getScheduleByPoolSync(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
-            @PathParam("poolName") String poolName, @PathParam("scheduleName") String scheduleName,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
         @Get("/projects/{projectName}/users/{userId}/devboxes")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listDevBoxesByUser(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listDevBoxes(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
@@ -233,7 +309,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listDevBoxesByUserSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listDevBoxesSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
@@ -244,7 +320,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getDevBoxByUser(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getDevBox(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @PathParam("devBoxName") String devBoxName,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
@@ -255,7 +331,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getDevBoxByUserSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getDevBoxSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @PathParam("devBoxName") String devBoxName,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
@@ -400,7 +476,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listActions(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listDevBoxActions(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @PathParam("devBoxName") String devBoxName,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
@@ -411,7 +487,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listActionsSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listDevBoxActionsSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @PathParam("devBoxName") String devBoxName,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
@@ -422,7 +498,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getAction(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getDevBoxAction(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @PathParam("devBoxName") String devBoxName,
             @PathParam("actionName") String actionName, @HeaderParam("Accept") String accept,
@@ -434,7 +510,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getActionSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getDevBoxActionSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @PathParam("devBoxName") String devBoxName,
             @PathParam("actionName") String actionName, @HeaderParam("Accept") String accept,
@@ -492,7 +568,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> delayActions(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> delayAllActions(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @PathParam("devBoxName") String devBoxName,
             @QueryParam("until") OffsetDateTime delayUntil, @HeaderParam("Accept") String accept,
@@ -504,7 +580,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> delayActionsSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> delayAllActionsSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @PathParam("devBoxName") String devBoxName,
             @QueryParam("until") OffsetDateTime delayUntil, @HeaderParam("Accept") String accept,
@@ -527,6 +603,26 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
         Response<BinaryData> listPoolsNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listSchedulesNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listSchedulesNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -576,17 +672,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listSchedulesByPoolNext(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("{nextLink}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listSchedulesByPoolNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+        Mono<Response<BinaryData>> listDevBoxesNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -596,17 +682,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listDevBoxesByUserNext(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("{nextLink}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listDevBoxesByUserNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+        Response<BinaryData> listDevBoxesNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -616,7 +692,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listActionsNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
+        Mono<Response<BinaryData>> listDevBoxActionsNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -626,7 +702,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listActionsNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+        Response<BinaryData> listDevBoxActionsNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -636,7 +712,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> delayActionsNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
+        Mono<Response<BinaryData>> delayAllActionsNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
 
@@ -646,7 +722,7 @@ public final class DevBoxesImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> delayActionsNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+        Response<BinaryData> delayAllActionsNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
     }
@@ -703,8 +779,8 @@ public final class DevBoxesImpl {
     private Mono<PagedResponse<BinaryData>> listPoolsSinglePageAsync(String projectName,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listPools(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listPools(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -812,8 +888,8 @@ public final class DevBoxesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listPoolsSinglePage(String projectName, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listPoolsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, Context.NONE);
+        Response<BinaryData> res = service.listPoolsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            projectName, APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -923,9 +999,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getPoolWithResponseAsync(String projectName, String poolName,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.getPool(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, poolName, APPLICATION_JSON, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getPool(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), projectName, poolName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -978,8 +1053,214 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getPoolWithResponse(String projectName, String poolName,
         RequestOptions requestOptions) {
-        return service.getPoolSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(), projectName,
-            poolName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return service.getPoolSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, poolName,
+            APPLICATION_JSON, requestOptions, Context.NONE);
+    }
+
+    /**
+     * Lists all schedules within a pool that are configured by your project administrator.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     type: String(StopDevBox) (Required)
+     *     frequency: String(Daily) (Required)
+     *     time: String (Required)
+     *     timeZone: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param projectName The DevCenter Project upon which to execute operations.
+     * @param poolName The name of a pool of Dev Boxes.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of Schedule items along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<BinaryData>> listSchedulesSinglePageAsync(String projectName, String poolName,
+        RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.listSchedules(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, poolName, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
+    }
+
+    /**
+     * Lists all schedules within a pool that are configured by your project administrator.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     type: String(StopDevBox) (Required)
+     *     frequency: String(Daily) (Required)
+     *     time: String (Required)
+     *     timeZone: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param projectName The DevCenter Project upon which to execute operations.
+     * @param poolName The name of a pool of Dev Boxes.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of Schedule items as paginated response with {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedFlux<BinaryData> listSchedulesAsync(String projectName, String poolName,
+        RequestOptions requestOptions) {
+        RequestOptions requestOptionsForNextPage = new RequestOptions();
+        requestOptionsForNextPage.setContext(
+            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
+        return new PagedFlux<>(() -> listSchedulesSinglePageAsync(projectName, poolName, requestOptions),
+            nextLink -> listSchedulesNextSinglePageAsync(nextLink, requestOptionsForNextPage));
+    }
+
+    /**
+     * Lists all schedules within a pool that are configured by your project administrator.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     type: String(StopDevBox) (Required)
+     *     frequency: String(Daily) (Required)
+     *     time: String (Required)
+     *     timeZone: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param projectName The DevCenter Project upon which to execute operations.
+     * @param poolName The name of a pool of Dev Boxes.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of Schedule items along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<BinaryData> listSchedulesSinglePage(String projectName, String poolName,
+        RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listSchedulesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            projectName, poolName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
+    }
+
+    /**
+     * Lists all schedules within a pool that are configured by your project administrator.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     type: String(StopDevBox) (Required)
+     *     frequency: String(Daily) (Required)
+     *     time: String (Required)
+     *     timeZone: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param projectName The DevCenter Project upon which to execute operations.
+     * @param poolName The name of a pool of Dev Boxes.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of Schedule items as paginated response with {@link PagedIterable}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<BinaryData> listSchedules(String projectName, String poolName, RequestOptions requestOptions) {
+        RequestOptions requestOptionsForNextPage = new RequestOptions();
+        requestOptionsForNextPage.setContext(
+            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
+        return new PagedIterable<>(() -> listSchedulesSinglePage(projectName, poolName, requestOptions),
+            nextLink -> listSchedulesNextSinglePage(nextLink, requestOptionsForNextPage));
+    }
+
+    /**
+     * Gets a schedule.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     type: String(StopDevBox) (Required)
+     *     frequency: String(Daily) (Required)
+     *     time: String (Required)
+     *     timeZone: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param projectName Name of the project.
+     * @param poolName Pool name.
+     * @param scheduleName Display name for the Schedule.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return a schedule along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> getScheduleWithResponseAsync(String projectName, String poolName,
+        String scheduleName, RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.getSchedule(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, poolName, scheduleName, APPLICATION_JSON, requestOptions, context));
+    }
+
+    /**
+     * Gets a schedule.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     type: String(StopDevBox) (Required)
+     *     frequency: String(Daily) (Required)
+     *     time: String (Required)
+     *     timeZone: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param projectName Name of the project.
+     * @param poolName Pool name.
+     * @param scheduleName Display name for the Schedule.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return a schedule along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> getScheduleWithResponse(String projectName, String poolName, String scheduleName,
+        RequestOptions requestOptions) {
+        return service.getScheduleSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, poolName,
+            scheduleName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -998,16 +1279,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -1046,8 +1318,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listAllDevBoxesSinglePageAsync(RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listAllDevBoxes(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listAllDevBoxes(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -1068,16 +1340,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -1137,16 +1400,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -1183,8 +1437,8 @@ public final class DevBoxesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listAllDevBoxesSinglePage(RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listAllDevBoxesSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        Response<BinaryData> res = service.listAllDevBoxesSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -1205,16 +1459,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -1274,16 +1519,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -1325,8 +1561,8 @@ public final class DevBoxesImpl {
     private Mono<PagedResponse<BinaryData>> listAllDevBoxesByUserSinglePageAsync(String userId,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listAllDevBoxesByUser(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), userId, APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listAllDevBoxesByUser(this.getEndpoint(),
+                this.getServiceVersion().getVersion(), userId, APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -1347,16 +1583,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -1418,16 +1645,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -1466,8 +1684,8 @@ public final class DevBoxesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listAllDevBoxesByUserSinglePage(String userId, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listAllDevBoxesByUserSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), userId, APPLICATION_JSON, requestOptions, Context.NONE);
+        Response<BinaryData> res = service.listAllDevBoxesByUserSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), userId, APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -1488,16 +1706,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -1544,215 +1753,6 @@ public final class DevBoxesImpl {
     }
 
     /**
-     * Lists all schedules within a pool that are configured by your project administrator.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     type: String(StopDevBox) (Required)
-     *     frequency: String(Daily) (Required)
-     *     time: String (Required)
-     *     timeZone: String (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param projectName The DevCenter Project upon which to execute operations.
-     * @param poolName The name of a pool of Dev Boxes.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of Schedule items along with {@link PagedResponse} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listSchedulesByPoolSinglePageAsync(String projectName, String poolName,
-        RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.listSchedulesByPool(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), projectName, poolName, APPLICATION_JSON, requestOptions,
-                context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
-    }
-
-    /**
-     * Lists all schedules within a pool that are configured by your project administrator.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     type: String(StopDevBox) (Required)
-     *     frequency: String(Daily) (Required)
-     *     time: String (Required)
-     *     timeZone: String (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param projectName The DevCenter Project upon which to execute operations.
-     * @param poolName The name of a pool of Dev Boxes.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of Schedule items as paginated response with {@link PagedFlux}.
-     */
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BinaryData> listSchedulesByPoolAsync(String projectName, String poolName,
-        RequestOptions requestOptions) {
-        RequestOptions requestOptionsForNextPage = new RequestOptions();
-        requestOptionsForNextPage.setContext(
-            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedFlux<>(() -> listSchedulesByPoolSinglePageAsync(projectName, poolName, requestOptions),
-            nextLink -> listSchedulesByPoolNextSinglePageAsync(nextLink, requestOptionsForNextPage));
-    }
-
-    /**
-     * Lists all schedules within a pool that are configured by your project administrator.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     type: String(StopDevBox) (Required)
-     *     frequency: String(Daily) (Required)
-     *     time: String (Required)
-     *     timeZone: String (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param projectName The DevCenter Project upon which to execute operations.
-     * @param poolName The name of a pool of Dev Boxes.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of Schedule items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listSchedulesByPoolSinglePage(String projectName, String poolName,
-        RequestOptions requestOptions) {
-        Response<BinaryData> res
-            = service.listSchedulesByPoolSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, poolName, APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
-    }
-
-    /**
-     * Lists all schedules within a pool that are configured by your project administrator.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     type: String(StopDevBox) (Required)
-     *     frequency: String(Daily) (Required)
-     *     time: String (Required)
-     *     timeZone: String (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param projectName The DevCenter Project upon which to execute operations.
-     * @param poolName The name of a pool of Dev Boxes.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of Schedule items as paginated response with {@link PagedIterable}.
-     */
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listSchedulesByPool(String projectName, String poolName,
-        RequestOptions requestOptions) {
-        RequestOptions requestOptionsForNextPage = new RequestOptions();
-        requestOptionsForNextPage.setContext(
-            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedIterable<>(() -> listSchedulesByPoolSinglePage(projectName, poolName, requestOptions),
-            nextLink -> listSchedulesByPoolNextSinglePage(nextLink, requestOptionsForNextPage));
-    }
-
-    /**
-     * Gets a schedule.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     type: String(StopDevBox) (Required)
-     *     frequency: String(Daily) (Required)
-     *     time: String (Required)
-     *     timeZone: String (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param projectName Name of the project.
-     * @param poolName Pool name.
-     * @param scheduleName Display name for the Schedule.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return a schedule along with {@link Response} on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getScheduleByPoolWithResponseAsync(String projectName, String poolName,
-        String scheduleName, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getScheduleByPool(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, poolName, scheduleName, APPLICATION_JSON,
-            requestOptions, context));
-    }
-
-    /**
-     * Gets a schedule.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     type: String(StopDevBox) (Required)
-     *     frequency: String(Daily) (Required)
-     *     time: String (Required)
-     *     timeZone: String (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param projectName Name of the project.
-     * @param poolName Pool name.
-     * @param scheduleName Display name for the Schedule.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return a schedule along with {@link Response}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getScheduleByPoolWithResponse(String projectName, String poolName, String scheduleName,
-        RequestOptions requestOptions) {
-        return service.getScheduleByPoolSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, poolName, scheduleName, APPLICATION_JSON, requestOptions, Context.NONE);
-    }
-
-    /**
      * Lists Dev Boxes in the project for a particular user.
      * <p><strong>Response Body Schema</strong></p>
      * 
@@ -1768,16 +1768,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -1817,12 +1808,11 @@ public final class DevBoxesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listDevBoxesByUserSinglePageAsync(String projectName, String userId,
+    private Mono<PagedResponse<BinaryData>> listDevBoxesSinglePageAsync(String projectName, String userId,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listDevBoxesByUser(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), projectName, userId, APPLICATION_JSON, requestOptions,
-                context))
+            .withContext(context -> service.listDevBoxes(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -1843,16 +1833,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -1891,13 +1872,12 @@ public final class DevBoxesImpl {
      * @return paged collection of DevBox items as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BinaryData> listDevBoxesByUserAsync(String projectName, String userId,
-        RequestOptions requestOptions) {
+    public PagedFlux<BinaryData> listDevBoxesAsync(String projectName, String userId, RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedFlux<>(() -> listDevBoxesByUserSinglePageAsync(projectName, userId, requestOptions),
-            nextLink -> listDevBoxesByUserNextSinglePageAsync(nextLink, requestOptionsForNextPage));
+        return new PagedFlux<>(() -> listDevBoxesSinglePageAsync(projectName, userId, requestOptions),
+            nextLink -> listDevBoxesNextSinglePageAsync(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -1916,16 +1896,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -1964,11 +1935,10 @@ public final class DevBoxesImpl {
      * @return paged collection of DevBox items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listDevBoxesByUserSinglePage(String projectName, String userId,
+    private PagedResponse<BinaryData> listDevBoxesSinglePage(String projectName, String userId,
         RequestOptions requestOptions) {
-        Response<BinaryData> res
-            = service.listDevBoxesByUserSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, userId, APPLICATION_JSON, requestOptions, Context.NONE);
+        Response<BinaryData> res = service.listDevBoxesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            projectName, userId, APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -1989,16 +1959,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2037,13 +1998,12 @@ public final class DevBoxesImpl {
      * @return paged collection of DevBox items as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listDevBoxesByUser(String projectName, String userId,
-        RequestOptions requestOptions) {
+    public PagedIterable<BinaryData> listDevBoxes(String projectName, String userId, RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedIterable<>(() -> listDevBoxesByUserSinglePage(projectName, userId, requestOptions),
-            nextLink -> listDevBoxesByUserNextSinglePage(nextLink, requestOptionsForNextPage));
+        return new PagedIterable<>(() -> listDevBoxesSinglePage(projectName, userId, requestOptions),
+            nextLink -> listDevBoxesNextSinglePage(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -2062,16 +2022,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2111,10 +2062,10 @@ public final class DevBoxesImpl {
      * @return a Dev Box along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getDevBoxByUserWithResponseAsync(String projectName, String userId,
-        String devBoxName, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.getDevBoxByUser(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+    public Mono<Response<BinaryData>> getDevBoxWithResponseAsync(String projectName, String userId, String devBoxName,
+        RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.getDevBox(this.getEndpoint(), this.getServiceVersion().getVersion(),
                 projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context));
     }
 
@@ -2134,16 +2085,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2183,10 +2125,10 @@ public final class DevBoxesImpl {
      * @return a Dev Box along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getDevBoxByUserWithResponse(String projectName, String userId, String devBoxName,
+    public Response<BinaryData> getDevBoxWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        return service.getDevBoxByUserSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return service.getDevBoxSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
+            devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2205,16 +2147,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2256,16 +2189,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2309,8 +2233,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> createDevBoxWithResponseAsync(String projectName, String userId,
         String devBoxName, BinaryData body, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.createDevBox(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+        return FluxUtil
+            .withContext(context -> service.createDevBox(this.getEndpoint(), this.getServiceVersion().getVersion(),
                 projectName, userId, devBoxName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, context));
     }
 
@@ -2330,16 +2254,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2381,16 +2296,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2434,8 +2340,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createDevBoxWithResponse(String projectName, String userId, String devBoxName,
         BinaryData body, RequestOptions requestOptions) {
-        return service.createDevBoxSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, userId, devBoxName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
+        return service.createDevBoxSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
+            devBoxName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions, Context.NONE);
     }
 
     /**
@@ -2454,16 +2360,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2505,16 +2402,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2556,17 +2444,17 @@ public final class DevBoxesImpl {
      * @return the {@link PollerFlux} for polling of a Dev Box.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<OperationStatus, DevBox> beginCreateDevBoxWithModelAsync(String projectName, String userId,
-        String devBoxName, BinaryData body, RequestOptions requestOptions) {
+    public PollerFlux<DevCenterOperationDetails, DevBox> beginCreateDevBoxWithModelAsync(String projectName,
+        String userId, String devBoxName, BinaryData body, RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
             () -> this.createDevBoxWithResponseAsync(projectName, userId, devBoxName, body, requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(DevBox.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class), TypeReference.createInstance(DevBox.class));
     }
 
     /**
@@ -2585,16 +2473,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2636,16 +2515,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2687,17 +2557,17 @@ public final class DevBoxesImpl {
      * @return the {@link SyncPoller} for polling of a Dev Box.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, DevBox> beginCreateDevBoxWithModel(String projectName, String userId,
+    public SyncPoller<DevCenterOperationDetails, DevBox> beginCreateDevBoxWithModel(String projectName, String userId,
         String devBoxName, BinaryData body, RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
             () -> this.createDevBoxWithResponse(projectName, userId, devBoxName, body, requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(DevBox.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class), TypeReference.createInstance(DevBox.class));
     }
 
     /**
@@ -2716,16 +2586,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2767,16 +2628,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2822,12 +2674,12 @@ public final class DevBoxesImpl {
         String devBoxName, BinaryData body, RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
             () -> this.createDevBoxWithResponseAsync(projectName, userId, devBoxName, body, requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(BinaryData.class));
     }
 
@@ -2847,16 +2699,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2898,16 +2741,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -2953,12 +2787,12 @@ public final class DevBoxesImpl {
         BinaryData body, RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
             () -> this.createDevBoxWithResponse(projectName, userId, devBoxName, body, requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(BinaryData.class));
     }
 
@@ -2978,16 +2812,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3008,8 +2833,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> deleteDevBoxWithResponseAsync(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.deleteDevBox(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+        return FluxUtil
+            .withContext(context -> service.deleteDevBox(this.getEndpoint(), this.getServiceVersion().getVersion(),
                 projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context));
     }
 
@@ -3029,16 +2854,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3058,8 +2874,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteDevBoxWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        return service.deleteDevBoxSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return service.deleteDevBoxSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
+            devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3078,16 +2894,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3105,17 +2912,17 @@ public final class DevBoxesImpl {
      * @return the {@link PollerFlux} for polling of the current status of an async operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<OperationStatus, Void> beginDeleteDevBoxWithModelAsync(String projectName, String userId,
-        String devBoxName, RequestOptions requestOptions) {
+    public PollerFlux<DevCenterOperationDetails, Void> beginDeleteDevBoxWithModelAsync(String projectName,
+        String userId, String devBoxName, RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
             () -> this.deleteDevBoxWithResponseAsync(projectName, userId, devBoxName, requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(Void.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class), TypeReference.createInstance(Void.class));
     }
 
     /**
@@ -3134,16 +2941,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3161,17 +2959,17 @@ public final class DevBoxesImpl {
      * @return the {@link SyncPoller} for polling of the current status of an async operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, Void> beginDeleteDevBoxWithModel(String projectName, String userId,
+    public SyncPoller<DevCenterOperationDetails, Void> beginDeleteDevBoxWithModel(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
             () -> this.deleteDevBoxWithResponse(projectName, userId, devBoxName, requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(Void.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class), TypeReference.createInstance(Void.class));
     }
 
     /**
@@ -3190,16 +2988,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3221,12 +3010,12 @@ public final class DevBoxesImpl {
         RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
             () -> this.deleteDevBoxWithResponseAsync(projectName, userId, devBoxName, requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(Void.class));
     }
 
@@ -3246,16 +3035,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3277,12 +3057,12 @@ public final class DevBoxesImpl {
         RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
             () -> this.deleteDevBoxWithResponse(projectName, userId, devBoxName, requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(Void.class));
     }
 
@@ -3302,16 +3082,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3332,8 +3103,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> startDevBoxWithResponseAsync(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.startDevBox(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+        return FluxUtil
+            .withContext(context -> service.startDevBox(this.getEndpoint(), this.getServiceVersion().getVersion(),
                 projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context));
     }
 
@@ -3353,16 +3124,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3382,8 +3144,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startDevBoxWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        return service.startDevBoxSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return service.startDevBoxSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
+            devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3402,16 +3164,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3429,17 +3182,17 @@ public final class DevBoxesImpl {
      * @return the {@link PollerFlux} for polling of the current status of an async operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<OperationStatus, Void> beginStartDevBoxWithModelAsync(String projectName, String userId,
+    public PollerFlux<DevCenterOperationDetails, Void> beginStartDevBoxWithModelAsync(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
             () -> this.startDevBoxWithResponseAsync(projectName, userId, devBoxName, requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(Void.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class), TypeReference.createInstance(Void.class));
     }
 
     /**
@@ -3458,16 +3211,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3485,17 +3229,17 @@ public final class DevBoxesImpl {
      * @return the {@link SyncPoller} for polling of the current status of an async operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, Void> beginStartDevBoxWithModel(String projectName, String userId,
+    public SyncPoller<DevCenterOperationDetails, Void> beginStartDevBoxWithModel(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
             () -> this.startDevBoxWithResponse(projectName, userId, devBoxName, requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(Void.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class), TypeReference.createInstance(Void.class));
     }
 
     /**
@@ -3514,16 +3258,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3545,12 +3280,12 @@ public final class DevBoxesImpl {
         String devBoxName, RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
             () -> this.startDevBoxWithResponseAsync(projectName, userId, devBoxName, requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(BinaryData.class));
     }
 
@@ -3570,16 +3305,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3601,12 +3327,12 @@ public final class DevBoxesImpl {
         RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
             () -> this.startDevBoxWithResponse(projectName, userId, devBoxName, requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(BinaryData.class));
     }
 
@@ -3633,16 +3359,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3663,8 +3380,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> stopDevBoxWithResponseAsync(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.stopDevBox(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+        return FluxUtil
+            .withContext(context -> service.stopDevBox(this.getEndpoint(), this.getServiceVersion().getVersion(),
                 projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context));
     }
 
@@ -3691,16 +3408,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3720,8 +3428,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> stopDevBoxWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        return service.stopDevBoxSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return service.stopDevBoxSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
+            devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -3747,16 +3455,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3774,17 +3473,17 @@ public final class DevBoxesImpl {
      * @return the {@link PollerFlux} for polling of the current status of an async operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<OperationStatus, Void> beginStopDevBoxWithModelAsync(String projectName, String userId,
+    public PollerFlux<DevCenterOperationDetails, Void> beginStopDevBoxWithModelAsync(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
             () -> this.stopDevBoxWithResponseAsync(projectName, userId, devBoxName, requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(Void.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class), TypeReference.createInstance(Void.class));
     }
 
     /**
@@ -3810,16 +3509,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3837,17 +3527,17 @@ public final class DevBoxesImpl {
      * @return the {@link SyncPoller} for polling of the current status of an async operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, Void> beginStopDevBoxWithModel(String projectName, String userId,
+    public SyncPoller<DevCenterOperationDetails, Void> beginStopDevBoxWithModel(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
             () -> this.stopDevBoxWithResponse(projectName, userId, devBoxName, requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(Void.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class), TypeReference.createInstance(Void.class));
     }
 
     /**
@@ -3873,16 +3563,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3904,12 +3585,12 @@ public final class DevBoxesImpl {
         RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
             () -> this.stopDevBoxWithResponseAsync(projectName, userId, devBoxName, requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(BinaryData.class));
     }
 
@@ -3936,16 +3617,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -3967,12 +3639,12 @@ public final class DevBoxesImpl {
         RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
             () -> this.stopDevBoxWithResponse(projectName, userId, devBoxName, requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(BinaryData.class));
     }
 
@@ -3992,16 +3664,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -4022,8 +3685,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> restartDevBoxWithResponseAsync(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.restartDevBox(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+        return FluxUtil
+            .withContext(context -> service.restartDevBox(this.getEndpoint(), this.getServiceVersion().getVersion(),
                 projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context));
     }
 
@@ -4043,16 +3706,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -4072,8 +3726,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> restartDevBoxWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        return service.restartDevBoxSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return service.restartDevBoxSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
+            devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4092,16 +3746,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -4119,17 +3764,17 @@ public final class DevBoxesImpl {
      * @return the {@link PollerFlux} for polling of the current status of an async operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<OperationStatus, Void> beginRestartDevBoxWithModelAsync(String projectName, String userId,
-        String devBoxName, RequestOptions requestOptions) {
+    public PollerFlux<DevCenterOperationDetails, Void> beginRestartDevBoxWithModelAsync(String projectName,
+        String userId, String devBoxName, RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
             () -> this.restartDevBoxWithResponseAsync(projectName, userId, devBoxName, requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(Void.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class), TypeReference.createInstance(Void.class));
     }
 
     /**
@@ -4148,16 +3793,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -4175,17 +3811,17 @@ public final class DevBoxesImpl {
      * @return the {@link SyncPoller} for polling of the current status of an async operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, Void> beginRestartDevBoxWithModel(String projectName, String userId,
+    public SyncPoller<DevCenterOperationDetails, Void> beginRestartDevBoxWithModel(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
             () -> this.restartDevBoxWithResponse(projectName, userId, devBoxName, requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(Void.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class), TypeReference.createInstance(Void.class));
     }
 
     /**
@@ -4204,16 +3840,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -4235,12 +3862,12 @@ public final class DevBoxesImpl {
         String devBoxName, RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
             () -> this.restartDevBoxWithResponseAsync(projectName, userId, devBoxName, requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(BinaryData.class));
     }
 
@@ -4260,16 +3887,7 @@ public final class DevBoxesImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -4291,12 +3909,12 @@ public final class DevBoxesImpl {
         RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
             () -> this.restartDevBoxWithResponse(projectName, userId, devBoxName, requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(BinaryData.class));
     }
 
@@ -4327,9 +3945,9 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRemoteConnectionWithResponseAsync(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getRemoteConnection(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, userId, devBoxName, APPLICATION_JSON,
-            requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getRemoteConnection(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -4359,8 +3977,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRemoteConnectionWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
-        return service.getRemoteConnectionSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return service.getRemoteConnectionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName,
+            userId, devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4394,12 +4012,11 @@ public final class DevBoxesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listActionsSinglePageAsync(String projectName, String userId,
+    private Mono<PagedResponse<BinaryData>> listDevBoxActionsSinglePageAsync(String projectName, String userId,
         String devBoxName, RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(
-                context -> service.listActions(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                    projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listDevBoxActions(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -4434,13 +4051,13 @@ public final class DevBoxesImpl {
      * @return paged collection of DevBoxAction items as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BinaryData> listActionsAsync(String projectName, String userId, String devBoxName,
+    public PagedFlux<BinaryData> listDevBoxActionsAsync(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedFlux<>(() -> listActionsSinglePageAsync(projectName, userId, devBoxName, requestOptions),
-            nextLink -> listActionsNextSinglePageAsync(nextLink, requestOptionsForNextPage));
+        return new PagedFlux<>(() -> listDevBoxActionsSinglePageAsync(projectName, userId, devBoxName, requestOptions),
+            nextLink -> listDevBoxActionsNextSinglePageAsync(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -4473,11 +4090,11 @@ public final class DevBoxesImpl {
      * @return paged collection of DevBoxAction items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listActionsSinglePage(String projectName, String userId, String devBoxName,
+    private PagedResponse<BinaryData> listDevBoxActionsSinglePage(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
         Response<BinaryData> res
-            = service.listActionsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, userId, devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
+            = service.listDevBoxActionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName,
+                userId, devBoxName, APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -4512,13 +4129,13 @@ public final class DevBoxesImpl {
      * @return paged collection of DevBoxAction items as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listActions(String projectName, String userId, String devBoxName,
+    public PagedIterable<BinaryData> listDevBoxActions(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedIterable<>(() -> listActionsSinglePage(projectName, userId, devBoxName, requestOptions),
-            nextLink -> listActionsNextSinglePage(nextLink, requestOptionsForNextPage));
+        return new PagedIterable<>(() -> listDevBoxActionsSinglePage(projectName, userId, devBoxName, requestOptions),
+            nextLink -> listDevBoxActionsNextSinglePage(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -4552,10 +4169,10 @@ public final class DevBoxesImpl {
      * @return an action along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getActionWithResponseAsync(String projectName, String userId, String devBoxName,
-        String actionName, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.getAction(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+    public Mono<Response<BinaryData>> getDevBoxActionWithResponseAsync(String projectName, String userId,
+        String devBoxName, String actionName, RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.getDevBoxAction(this.getEndpoint(), this.getServiceVersion().getVersion(),
                 projectName, userId, devBoxName, actionName, APPLICATION_JSON, requestOptions, context));
     }
 
@@ -4590,10 +4207,10 @@ public final class DevBoxesImpl {
      * @return an action along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getActionWithResponse(String projectName, String userId, String devBoxName,
+    public Response<BinaryData> getDevBoxActionWithResponse(String projectName, String userId, String devBoxName,
         String actionName, RequestOptions requestOptions) {
-        return service.getActionSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, userId, devBoxName, actionName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return service.getDevBoxActionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName,
+            userId, devBoxName, actionName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4614,8 +4231,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> skipActionWithResponseAsync(String projectName, String userId, String devBoxName,
         String actionName, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.skipAction(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+        return FluxUtil
+            .withContext(context -> service.skipAction(this.getEndpoint(), this.getServiceVersion().getVersion(),
                 projectName, userId, devBoxName, actionName, requestOptions, context));
     }
 
@@ -4637,8 +4254,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> skipActionWithResponse(String projectName, String userId, String devBoxName,
         String actionName, RequestOptions requestOptions) {
-        return service.skipActionSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, userId, devBoxName, actionName, requestOptions, Context.NONE);
+        return service.skipActionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
+            devBoxName, actionName, requestOptions, Context.NONE);
     }
 
     /**
@@ -4676,8 +4293,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> delayActionWithResponseAsync(String projectName, String userId, String devBoxName,
         String actionName, OffsetDateTime delayUntil, RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.delayAction(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+        return FluxUtil
+            .withContext(context -> service.delayAction(this.getEndpoint(), this.getServiceVersion().getVersion(),
                 projectName, userId, devBoxName, actionName, delayUntil, APPLICATION_JSON, requestOptions, context));
     }
 
@@ -4715,8 +4332,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> delayActionWithResponse(String projectName, String userId, String devBoxName,
         String actionName, OffsetDateTime delayUntil, RequestOptions requestOptions) {
-        return service.delayActionSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, userId, devBoxName, actionName, delayUntil, APPLICATION_JSON, requestOptions, Context.NONE);
+        return service.delayActionSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName, userId,
+            devBoxName, actionName, delayUntil, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -4738,16 +4355,7 @@ public final class DevBoxesImpl {
      *         }
      *     }
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -4767,12 +4375,11 @@ public final class DevBoxesImpl {
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> delayActionsSinglePageAsync(String projectName, String userId,
+    private Mono<PagedResponse<BinaryData>> delayAllActionsSinglePageAsync(String projectName, String userId,
         String devBoxName, OffsetDateTime delayUntil, RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(
-                context -> service.delayActions(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                    projectName, userId, devBoxName, delayUntil, APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.delayAllActions(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, devBoxName, delayUntil, APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -4796,16 +4403,7 @@ public final class DevBoxesImpl {
      *         }
      *     }
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -4824,14 +4422,14 @@ public final class DevBoxesImpl {
      * @return paged collection of DevBoxActionDelayResult items as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BinaryData> delayActionsAsync(String projectName, String userId, String devBoxName,
+    public PagedFlux<BinaryData> delayAllActionsAsync(String projectName, String userId, String devBoxName,
         OffsetDateTime delayUntil, RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
         return new PagedFlux<>(
-            () -> delayActionsSinglePageAsync(projectName, userId, devBoxName, delayUntil, requestOptions),
-            nextLink -> delayActionsNextSinglePageAsync(nextLink, requestOptionsForNextPage));
+            () -> delayAllActionsSinglePageAsync(projectName, userId, devBoxName, delayUntil, requestOptions),
+            nextLink -> delayAllActionsNextSinglePageAsync(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -4853,16 +4451,7 @@ public final class DevBoxesImpl {
      *         }
      *     }
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -4881,11 +4470,11 @@ public final class DevBoxesImpl {
      * @return paged collection of DevBoxActionDelayResult items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> delayActionsSinglePage(String projectName, String userId, String devBoxName,
+    private PagedResponse<BinaryData> delayAllActionsSinglePage(String projectName, String userId, String devBoxName,
         OffsetDateTime delayUntil, RequestOptions requestOptions) {
         Response<BinaryData> res
-            = service.delayActionsSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-                projectName, userId, devBoxName, delayUntil, APPLICATION_JSON, requestOptions, Context.NONE);
+            = service.delayAllActionsSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName,
+                userId, devBoxName, delayUntil, APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -4909,16 +4498,7 @@ public final class DevBoxesImpl {
      *         }
      *     }
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -4937,14 +4517,14 @@ public final class DevBoxesImpl {
      * @return paged collection of DevBoxActionDelayResult items as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> delayActions(String projectName, String userId, String devBoxName,
+    public PagedIterable<BinaryData> delayAllActions(String projectName, String userId, String devBoxName,
         OffsetDateTime delayUntil, RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
         return new PagedIterable<>(
-            () -> delayActionsSinglePage(projectName, userId, devBoxName, delayUntil, requestOptions),
-            nextLink -> delayActionsNextSinglePage(nextLink, requestOptionsForNextPage));
+            () -> delayAllActionsSinglePage(projectName, userId, devBoxName, delayUntil, requestOptions),
+            nextLink -> delayAllActionsNextSinglePage(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -4996,9 +4576,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listPoolsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.listPoolsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
-                requestOptions, context))
+        return FluxUtil.withContext(
+            context -> service.listPoolsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -5051,7 +4630,74 @@ public final class DevBoxesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listPoolsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listPoolsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+        Response<BinaryData> res
+            = service.listPoolsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
+    }
+
+    /**
+     * Get the next page of items.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     type: String(StopDevBox) (Required)
+     *     frequency: String(Daily) (Required)
+     *     time: String (Required)
+     *     timeZone: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of Schedule items along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<BinaryData>> listSchedulesNextSinglePageAsync(String nextLink,
+        RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.listSchedulesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
+    }
+
+    /**
+     * Get the next page of items.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     type: String(StopDevBox) (Required)
+     *     frequency: String(Daily) (Required)
+     *     time: String (Required)
+     *     timeZone: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * @param nextLink The URL to get the next list of items.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of Schedule items along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<BinaryData> listSchedulesNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listSchedulesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
             requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
@@ -5073,16 +4719,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -5123,7 +4760,7 @@ public final class DevBoxesImpl {
     private Mono<PagedResponse<BinaryData>> listAllDevBoxesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listAllDevBoxesNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+            .withContext(context -> service.listAllDevBoxesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
                 requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
@@ -5145,16 +4782,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -5192,8 +4820,8 @@ public final class DevBoxesImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listAllDevBoxesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listAllDevBoxesNextSync(nextLink, this.client.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
+        Response<BinaryData> res = service.listAllDevBoxesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -5214,16 +4842,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -5264,8 +4883,8 @@ public final class DevBoxesImpl {
     private Mono<PagedResponse<BinaryData>> listAllDevBoxesByUserNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listAllDevBoxesByUserNext(nextLink, this.client.getEndpoint(),
-                APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listAllDevBoxesByUserNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -5286,16 +4905,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -5334,76 +4944,8 @@ public final class DevBoxesImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listAllDevBoxesByUserNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listAllDevBoxesByUserNextSync(nextLink, this.client.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
-    }
-
-    /**
-     * Get the next page of items.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     type: String(StopDevBox) (Required)
-     *     frequency: String(Daily) (Required)
-     *     time: String (Required)
-     *     timeZone: String (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param nextLink The URL to get the next list of items.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of Schedule items along with {@link PagedResponse} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listSchedulesByPoolNextSinglePageAsync(String nextLink,
-        RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.listSchedulesByPoolNext(nextLink, this.client.getEndpoint(),
-                APPLICATION_JSON, requestOptions, context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
-    }
-
-    /**
-     * Get the next page of items.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     type: String(StopDevBox) (Required)
-     *     frequency: String(Daily) (Required)
-     *     time: String (Required)
-     *     timeZone: String (Required)
-     * }
-     * }
-     * </pre>
-     * 
-     * @param nextLink The URL to get the next list of items.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of Schedule items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listSchedulesByPoolNextSinglePage(String nextLink,
-        RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listSchedulesByPoolNextSync(nextLink, this.client.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
+        Response<BinaryData> res = service.listAllDevBoxesByUserNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -5424,16 +4966,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -5471,11 +5004,11 @@ public final class DevBoxesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listDevBoxesByUserNextSinglePageAsync(String nextLink,
+    private Mono<PagedResponse<BinaryData>> listDevBoxesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listDevBoxesByUserNext(nextLink, this.client.getEndpoint(),
-                APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listDevBoxesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -5496,16 +5029,7 @@ public final class DevBoxesImpl {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -5542,9 +5066,9 @@ public final class DevBoxesImpl {
      * @return paged collection of DevBox items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listDevBoxesByUserNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listDevBoxesByUserNextSync(nextLink, this.client.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
+    private PagedResponse<BinaryData> listDevBoxesNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listDevBoxesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -5577,10 +5101,10 @@ public final class DevBoxesImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listActionsNextSinglePageAsync(String nextLink,
+    private Mono<PagedResponse<BinaryData>> listDevBoxActionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listActionsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+            .withContext(context -> service.listDevBoxActionsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
                 requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
@@ -5613,8 +5137,8 @@ public final class DevBoxesImpl {
      * @return paged collection of DevBoxAction items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listActionsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listActionsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+    private PagedResponse<BinaryData> listDevBoxActionsNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listDevBoxActionsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
             requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
@@ -5639,16 +5163,7 @@ public final class DevBoxesImpl {
      *         }
      *     }
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -5664,10 +5179,10 @@ public final class DevBoxesImpl {
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> delayActionsNextSinglePageAsync(String nextLink,
+    private Mono<PagedResponse<BinaryData>> delayAllActionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.delayActionsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+            .withContext(context -> service.delayAllActionsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
                 requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
@@ -5692,16 +5207,7 @@ public final class DevBoxesImpl {
      *         }
      *     }
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -5716,8 +5222,8 @@ public final class DevBoxesImpl {
      * @return paged collection of DevBoxActionDelayResult items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> delayActionsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.delayActionsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+    private PagedResponse<BinaryData> delayAllActionsNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        Response<BinaryData> res = service.delayAllActionsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
             requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);

@@ -37,6 +37,19 @@ public final class EnvironmentDefinitionParameter implements JsonSerializable<En
     private String description;
 
     /*
+     * Default value of the parameter.
+     */
+    @Generated
+    private String defaultValue;
+
+    /*
+     * A string of one of the basic JSON types (number, integer, array, object,
+     * boolean, string).
+     */
+    @Generated
+    private final EnvironmentDefinitionParameterType parameterType;
+
+    /*
      * Whether or not this parameter is read-only. If true, default should have a
      * value.
      */
@@ -54,6 +67,21 @@ public final class EnvironmentDefinitionParameter implements JsonSerializable<En
      */
     @Generated
     private List<String> allowed;
+
+    /**
+     * Creates an instance of EnvironmentDefinitionParameter class.
+     *
+     * @param id the id value to set.
+     * @param parameterType the parameterType value to set.
+     * @param required the required value to set.
+     */
+    @Generated
+    private EnvironmentDefinitionParameter(String id, EnvironmentDefinitionParameterType parameterType,
+        boolean required) {
+        this.id = id;
+        this.parameterType = parameterType;
+        this.required = required;
+    }
 
     /**
      * Get the id property: Unique ID of the parameter.
@@ -83,6 +111,27 @@ public final class EnvironmentDefinitionParameter implements JsonSerializable<En
     @Generated
     public String getDescription() {
         return this.description;
+    }
+
+    /**
+     * Get the defaultValue property: Default value of the parameter.
+     *
+     * @return the defaultValue value.
+     */
+    @Generated
+    public String getDefaultValue() {
+        return this.defaultValue;
+    }
+
+    /**
+     * Get the parameterType property: A string of one of the basic JSON types (number, integer, array, object,
+     * boolean, string).
+     *
+     * @return the parameterType value.
+     */
+    @Generated
+    public EnvironmentDefinitionParameterType getParameterType() {
+        return this.parameterType;
     }
 
     /**
@@ -124,11 +173,11 @@ public final class EnvironmentDefinitionParameter implements JsonSerializable<En
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("id", this.id);
-        jsonWriter.writeStringField("type", this.type == null ? null : this.type.toString());
+        jsonWriter.writeStringField("type", this.parameterType == null ? null : this.parameterType.toString());
         jsonWriter.writeBooleanField("required", this.required);
         jsonWriter.writeStringField("name", this.name);
         jsonWriter.writeStringField("description", this.description);
-        jsonWriter.writeStringField("default", this.defaultProperty);
+        jsonWriter.writeStringField("default", this.defaultValue);
         jsonWriter.writeBooleanField("readOnly", this.readOnly);
         jsonWriter.writeArrayField("allowed", this.allowed, (writer, element) -> writer.writeString(element));
         return jsonWriter.writeEndObject();
@@ -147,11 +196,11 @@ public final class EnvironmentDefinitionParameter implements JsonSerializable<En
     public static EnvironmentDefinitionParameter fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
             String id = null;
-            ParameterType type = null;
+            EnvironmentDefinitionParameterType parameterType = null;
             boolean required = false;
             String name = null;
             String description = null;
-            String defaultProperty = null;
+            String defaultValue = null;
             Boolean readOnly = null;
             List<String> allowed = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
@@ -160,7 +209,7 @@ public final class EnvironmentDefinitionParameter implements JsonSerializable<En
                 if ("id".equals(fieldName)) {
                     id = reader.getString();
                 } else if ("type".equals(fieldName)) {
-                    type = ParameterType.fromString(reader.getString());
+                    parameterType = EnvironmentDefinitionParameterType.fromString(reader.getString());
                 } else if ("required".equals(fieldName)) {
                     required = reader.getBoolean();
                 } else if ("name".equals(fieldName)) {
@@ -168,7 +217,7 @@ public final class EnvironmentDefinitionParameter implements JsonSerializable<En
                 } else if ("description".equals(fieldName)) {
                     description = reader.getString();
                 } else if ("default".equals(fieldName)) {
-                    defaultProperty = reader.getString();
+                    defaultValue = reader.getString();
                 } else if ("readOnly".equals(fieldName)) {
                     readOnly = reader.getNullable(JsonReader::getBoolean);
                 } else if ("allowed".equals(fieldName)) {
@@ -178,61 +227,13 @@ public final class EnvironmentDefinitionParameter implements JsonSerializable<En
                 }
             }
             EnvironmentDefinitionParameter deserializedEnvironmentDefinitionParameter
-                = new EnvironmentDefinitionParameter(id, type, required);
+                = new EnvironmentDefinitionParameter(id, parameterType, required);
             deserializedEnvironmentDefinitionParameter.name = name;
             deserializedEnvironmentDefinitionParameter.description = description;
-            deserializedEnvironmentDefinitionParameter.defaultProperty = defaultProperty;
+            deserializedEnvironmentDefinitionParameter.defaultValue = defaultValue;
             deserializedEnvironmentDefinitionParameter.readOnly = readOnly;
             deserializedEnvironmentDefinitionParameter.allowed = allowed;
             return deserializedEnvironmentDefinitionParameter;
         });
-    }
-
-    /*
-     * Default value of the parameter.
-     */
-    @Generated
-    private String defaultProperty;
-
-    /*
-     * A string of one of the basic JSON types (number, integer, array, object,
-     * boolean, string).
-     */
-    @Generated
-    private final ParameterType type;
-
-    /**
-     * Creates an instance of EnvironmentDefinitionParameter class.
-     *
-     * @param id the id value to set.
-     * @param type the type value to set.
-     * @param required the required value to set.
-     */
-    @Generated
-    private EnvironmentDefinitionParameter(String id, ParameterType type, boolean required) {
-        this.id = id;
-        this.type = type;
-        this.required = required;
-    }
-
-    /**
-     * Get the defaultProperty property: Default value of the parameter.
-     *
-     * @return the defaultProperty value.
-     */
-    @Generated
-    public String getDefaultProperty() {
-        return this.defaultProperty;
-    }
-
-    /**
-     * Get the type property: A string of one of the basic JSON types (number, integer, array, object,
-     * boolean, string).
-     *
-     * @return the type value.
-     */
-    @Generated
-    public ParameterType getType() {
-        return this.type;
     }
 }

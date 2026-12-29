@@ -16,25 +16,34 @@ import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.polling.SyncPoller;
-import com.azure.developer.devcenter.implementation.DevBoxesImpl;
+import com.azure.developer.devcenter.implementation.DevBoxesClientImpl;
 import com.azure.developer.devcenter.models.DevBox;
 import com.azure.developer.devcenter.models.DevBoxAction;
 import com.azure.developer.devcenter.models.DevBoxActionDelayResult;
+import com.azure.developer.devcenter.models.DevBoxPool;
+import com.azure.developer.devcenter.models.DevBoxSchedule;
 import com.azure.developer.devcenter.models.DevCenterOperationDetails;
-import com.azure.developer.devcenter.models.OperationStatus;
-import com.azure.developer.devcenter.models.Pool;
 import com.azure.developer.devcenter.models.RemoteConnection;
-import com.azure.developer.devcenter.models.Schedule;
 import java.time.OffsetDateTime;
 
 /**
- * Initializes a new instance of the synchronous DevCenterServiceClient type.
+ * Initializes a new instance of the synchronous DevBoxesClient type.
  */
-@ServiceClient(builder = DevCenterServiceClientBuilder.class)
+@ServiceClient(builder = DevBoxesClientBuilder.class)
 public final class DevBoxesClient {
 
     @Generated
-    private final DevBoxesImpl serviceClient;
+    private final DevBoxesClientImpl serviceClient;
+
+    /**
+     * Initializes an instance of DevBoxesClient class.
+     *
+     * @param serviceClient the service client implementation.
+     */
+    @Generated
+    DevBoxesClient(DevBoxesClientImpl serviceClient) {
+        this.serviceClient = serviceClient;
+    }
 
     /**
      * Lists available pools.
@@ -143,6 +152,70 @@ public final class DevBoxesClient {
     }
 
     /**
+     * Lists all schedules within a pool that are configured by your project administrator.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     type: String(StopDevBox) (Required)
+     *     frequency: String(Daily) (Required)
+     *     time: String (Required)
+     *     timeZone: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param projectName The DevCenter Project upon which to execute operations.
+     * @param poolName The name of a pool of Dev Boxes.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of Schedule items as paginated response with {@link PagedIterable}.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<BinaryData> listSchedules(String projectName, String poolName, RequestOptions requestOptions) {
+        return this.serviceClient.listSchedules(projectName, poolName, requestOptions);
+    }
+
+    /**
+     * Gets a schedule.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     type: String(StopDevBox) (Required)
+     *     frequency: String(Daily) (Required)
+     *     time: String (Required)
+     *     timeZone: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param projectName Name of the project.
+     * @param poolName Pool name.
+     * @param scheduleName Display name for the Schedule.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return a schedule along with {@link Response}.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> getScheduleWithResponse(String projectName, String poolName, String scheduleName,
+        RequestOptions requestOptions) {
+        return this.serviceClient.getScheduleWithResponse(projectName, poolName, scheduleName, requestOptions);
+    }
+
+    /**
      * Lists Dev Boxes that the caller has access to in the DevCenter.
      * <p><strong>Response Body Schema</strong></p>
      * 
@@ -158,16 +231,7 @@ public final class DevBoxesClient {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -224,16 +288,7 @@ public final class DevBoxesClient {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -277,6 +332,128 @@ public final class DevBoxesClient {
     }
 
     /**
+     * Lists Dev Boxes in the project for a particular user.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     projectName: String (Optional)
+     *     poolName: String (Required)
+     *     hibernateSupport: String(Enabled/Disabled/OsUnsupported) (Optional)
+     *     provisioningState: String(Succeeded/Failed/Canceled/Creating/Deleting/Updating/Starting/Stopping/Provisioning/ProvisionedWithWarning/InGracePeriod/NotProvisioned) (Optional)
+     *     actionState: String (Optional)
+     *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
+     *     uniqueId: String (Optional)
+     *     error (Optional): {
+     *         error (Required): (recursive schema, see error above)
+     *     }
+     *     location: String (Optional)
+     *     osType: String(Windows) (Optional)
+     *     user: String (Optional)
+     *     hardwareProfile (Optional): {
+     *         skuName: String(general_i_8c32gb256ssd_v2/general_i_8c32gb512ssd_v2/general_i_8c32gb1024ssd_v2/general_i_8c32gb2048ssd_v2/general_i_16c64gb256ssd_v2/general_i_16c64gb512ssd_v2/general_i_16c64gb1024ssd_v2/general_i_16c64gb2048ssd_v2/general_i_32c128gb512ssd_v2/general_i_32c128gb1024ssd_v2/general_i_32c128gb2048ssd_v2/general_a_8c32gb256ssd_v2/general_a_8c32gb512ssd_v2/general_a_8c32gb1024ssd_v2/general_a_8c32gb2048ssd_v2/general_a_16c64gb256ssd_v2/general_a_16c64gb512ssd_v2/general_a_16c64gb1024ssd_v2/general_a_16c64gb2048ssd_v2/general_a_32c128gb512ssd_v2/general_a_32c128gb1024ssd_v2/general_a_32c128gb2048ssd_v2) (Optional)
+     *         vCPUs: Integer (Optional)
+     *         memoryGB: Integer (Optional)
+     *     }
+     *     storageProfile (Optional): {
+     *         osDisk (Optional): {
+     *             diskSizeGB: Integer (Optional)
+     *         }
+     *     }
+     *     imageReference (Optional): {
+     *         name: String (Optional)
+     *         version: String (Optional)
+     *         operatingSystem: String (Optional)
+     *         osBuildNumber: String (Optional)
+     *         publishedDate: OffsetDateTime (Optional)
+     *     }
+     *     createdTime: OffsetDateTime (Optional)
+     *     localAdministrator: String(Enabled/Disabled) (Optional)
+     * }
+     * }
+     * </pre>
+     *
+     * @param projectName The DevCenter Project upon which to execute operations.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of DevBox items as paginated response with {@link PagedIterable}.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<BinaryData> listDevBoxes(String projectName, String userId, RequestOptions requestOptions) {
+        return this.serviceClient.listDevBoxes(projectName, userId, requestOptions);
+    }
+
+    /**
+     * Gets a Dev Box.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     projectName: String (Optional)
+     *     poolName: String (Required)
+     *     hibernateSupport: String(Enabled/Disabled/OsUnsupported) (Optional)
+     *     provisioningState: String(Succeeded/Failed/Canceled/Creating/Deleting/Updating/Starting/Stopping/Provisioning/ProvisionedWithWarning/InGracePeriod/NotProvisioned) (Optional)
+     *     actionState: String (Optional)
+     *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
+     *     uniqueId: String (Optional)
+     *     error (Optional): {
+     *         error (Required): (recursive schema, see error above)
+     *     }
+     *     location: String (Optional)
+     *     osType: String(Windows) (Optional)
+     *     user: String (Optional)
+     *     hardwareProfile (Optional): {
+     *         skuName: String(general_i_8c32gb256ssd_v2/general_i_8c32gb512ssd_v2/general_i_8c32gb1024ssd_v2/general_i_8c32gb2048ssd_v2/general_i_16c64gb256ssd_v2/general_i_16c64gb512ssd_v2/general_i_16c64gb1024ssd_v2/general_i_16c64gb2048ssd_v2/general_i_32c128gb512ssd_v2/general_i_32c128gb1024ssd_v2/general_i_32c128gb2048ssd_v2/general_a_8c32gb256ssd_v2/general_a_8c32gb512ssd_v2/general_a_8c32gb1024ssd_v2/general_a_8c32gb2048ssd_v2/general_a_16c64gb256ssd_v2/general_a_16c64gb512ssd_v2/general_a_16c64gb1024ssd_v2/general_a_16c64gb2048ssd_v2/general_a_32c128gb512ssd_v2/general_a_32c128gb1024ssd_v2/general_a_32c128gb2048ssd_v2) (Optional)
+     *         vCPUs: Integer (Optional)
+     *         memoryGB: Integer (Optional)
+     *     }
+     *     storageProfile (Optional): {
+     *         osDisk (Optional): {
+     *             diskSizeGB: Integer (Optional)
+     *         }
+     *     }
+     *     imageReference (Optional): {
+     *         name: String (Optional)
+     *         version: String (Optional)
+     *         operatingSystem: String (Optional)
+     *         osBuildNumber: String (Optional)
+     *         publishedDate: OffsetDateTime (Optional)
+     *     }
+     *     createdTime: OffsetDateTime (Optional)
+     *     localAdministrator: String(Enabled/Disabled) (Optional)
+     * }
+     * }
+     * </pre>
+     *
+     * @param projectName Name of the project.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
+     * @param devBoxName Display name for the Dev Box.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return a Dev Box along with {@link Response}.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> getDevBoxWithResponse(String projectName, String userId, String devBoxName,
+        RequestOptions requestOptions) {
+        return this.serviceClient.getDevBoxWithResponse(projectName, userId, devBoxName, requestOptions);
+    }
+
+    /**
      * Creates or replaces a Dev Box.
      * <p><strong>Request Body Schema</strong></p>
      * 
@@ -292,16 +469,7 @@ public final class DevBoxesClient {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -343,16 +511,7 @@ public final class DevBoxesClient {
      *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
      *     uniqueId: String (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      *     location: String (Optional)
      *     osType: String(Windows) (Optional)
@@ -416,16 +575,7 @@ public final class DevBoxesClient {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -465,16 +615,7 @@ public final class DevBoxesClient {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -521,16 +662,7 @@ public final class DevBoxesClient {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -570,16 +702,7 @@ public final class DevBoxesClient {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -632,6 +755,80 @@ public final class DevBoxesClient {
     public Response<BinaryData> getRemoteConnectionWithResponse(String projectName, String userId, String devBoxName,
         RequestOptions requestOptions) {
         return this.serviceClient.getRemoteConnectionWithResponse(projectName, userId, devBoxName, requestOptions);
+    }
+
+    /**
+     * Lists actions on a Dev Box.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     actionType: String(Stop) (Required)
+     *     sourceId: String (Required)
+     *     suspendedUntil: OffsetDateTime (Optional)
+     *     next (Optional): {
+     *         scheduledTime: OffsetDateTime (Required)
+     *     }
+     * }
+     * }
+     * </pre>
+     *
+     * @param projectName Name of the project.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
+     * @param devBoxName Display name for the Dev Box.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of DevBoxAction items as paginated response with {@link PagedIterable}.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<BinaryData> listDevBoxActions(String projectName, String userId, String devBoxName,
+        RequestOptions requestOptions) {
+        return this.serviceClient.listDevBoxActions(projectName, userId, devBoxName, requestOptions);
+    }
+
+    /**
+     * Gets an action.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     actionType: String(Stop) (Required)
+     *     sourceId: String (Required)
+     *     suspendedUntil: OffsetDateTime (Optional)
+     *     next (Optional): {
+     *         scheduledTime: OffsetDateTime (Required)
+     *     }
+     * }
+     * }
+     * </pre>
+     *
+     * @param projectName Name of the project.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
+     * @param devBoxName Display name for the Dev Box.
+     * @param actionName The name of the action.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return an action along with {@link Response}.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> getDevBoxActionWithResponse(String projectName, String userId, String devBoxName,
+        String actionName, RequestOptions requestOptions) {
+        return this.serviceClient.getDevBoxActionWithResponse(projectName, userId, devBoxName, actionName,
+            requestOptions);
     }
 
     /**
@@ -696,6 +893,50 @@ public final class DevBoxesClient {
     }
 
     /**
+     * Delays all actions.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     name: String (Required)
+     *     result: String(Succeeded/Failed) (Required)
+     *     action (Optional): {
+     *         name: String (Required)
+     *         actionType: String(Stop) (Required)
+     *         sourceId: String (Required)
+     *         suspendedUntil: OffsetDateTime (Optional)
+     *         next (Optional): {
+     *             scheduledTime: OffsetDateTime (Required)
+     *         }
+     *     }
+     *     error (Optional): {
+     *         error (Required): (recursive schema, see error above)
+     *     }
+     * }
+     * }
+     * </pre>
+     *
+     * @param projectName Name of the project.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
+     * @param devBoxName Display name for the Dev Box.
+     * @param delayUntil The time to delay the Dev Box action or actions until, in RFC3339 format.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of DevBoxActionDelayResult items as paginated response with {@link PagedIterable}.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<BinaryData> delayAllActions(String projectName, String userId, String devBoxName,
+        OffsetDateTime delayUntil, RequestOptions requestOptions) {
+        return this.serviceClient.delayAllActions(projectName, userId, devBoxName, delayUntil, requestOptions);
+    }
+
+    /**
      * Lists available pools.
      *
      * @param projectName Name of the project.
@@ -709,11 +950,11 @@ public final class DevBoxesClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<Pool> listPools(String projectName) {
+    public PagedIterable<DevBoxPool> listPools(String projectName) {
         // Generated convenience method for listPools
         RequestOptions requestOptions = new RequestOptions();
         return serviceClient.listPools(projectName, requestOptions)
-            .mapPage(bodyItemValue -> bodyItemValue.toObject(Pool.class));
+            .mapPage(bodyItemValue -> bodyItemValue.toObject(DevBoxPool.class));
     }
 
     /**
@@ -731,10 +972,55 @@ public final class DevBoxesClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Pool getPool(String projectName, String poolName) {
+    public DevBoxPool getPool(String projectName, String poolName) {
         // Generated convenience method for getPoolWithResponse
         RequestOptions requestOptions = new RequestOptions();
-        return getPoolWithResponse(projectName, poolName, requestOptions).getValue().toObject(Pool.class);
+        return getPoolWithResponse(projectName, poolName, requestOptions).getValue().toObject(DevBoxPool.class);
+    }
+
+    /**
+     * Lists all schedules within a pool that are configured by your project administrator.
+     *
+     * @param projectName The DevCenter Project upon which to execute operations.
+     * @param poolName The name of a pool of Dev Boxes.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return paged collection of Schedule items as paginated response with {@link PagedIterable}.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<DevBoxSchedule> listSchedules(String projectName, String poolName) {
+        // Generated convenience method for listSchedules
+        RequestOptions requestOptions = new RequestOptions();
+        return serviceClient.listSchedules(projectName, poolName, requestOptions)
+            .mapPage(bodyItemValue -> bodyItemValue.toObject(DevBoxSchedule.class));
+    }
+
+    /**
+     * Gets a schedule.
+     *
+     * @param projectName Name of the project.
+     * @param poolName Pool name.
+     * @param scheduleName Display name for the Schedule.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a schedule.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public DevBoxSchedule getSchedule(String projectName, String poolName, String scheduleName) {
+        // Generated convenience method for getScheduleWithResponse
+        RequestOptions requestOptions = new RequestOptions();
+        return getScheduleWithResponse(projectName, poolName, scheduleName, requestOptions).getValue()
+            .toObject(DevBoxSchedule.class);
     }
 
     /**
@@ -779,6 +1065,52 @@ public final class DevBoxesClient {
     }
 
     /**
+     * Lists Dev Boxes in the project for a particular user.
+     *
+     * @param projectName The DevCenter Project upon which to execute operations.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return paged collection of DevBox items as paginated response with {@link PagedIterable}.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<DevBox> listDevBoxes(String projectName, String userId) {
+        // Generated convenience method for listDevBoxes
+        RequestOptions requestOptions = new RequestOptions();
+        return serviceClient.listDevBoxes(projectName, userId, requestOptions)
+            .mapPage(bodyItemValue -> bodyItemValue.toObject(DevBox.class));
+    }
+
+    /**
+     * Gets a Dev Box.
+     *
+     * @param projectName Name of the project.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
+     * @param devBoxName Display name for the Dev Box.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return a Dev Box.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public DevBox getDevBox(String projectName, String userId, String devBoxName) {
+        // Generated convenience method for getDevBoxWithResponse
+        RequestOptions requestOptions = new RequestOptions();
+        return getDevBoxWithResponse(projectName, userId, devBoxName, requestOptions).getValue().toObject(DevBox.class);
+    }
+
+    /**
      * Creates or replaces a Dev Box.
      *
      * @param projectName The DevCenter Project upon which to execute the operation.
@@ -820,7 +1152,8 @@ public final class DevBoxesClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, Void> beginDeleteDevBox(String projectName, String userId, String devBoxName) {
+    public SyncPoller<DevCenterOperationDetails, Void> beginDeleteDevBox(String projectName, String userId,
+        String devBoxName) {
         // Generated convenience method for beginDeleteDevBoxWithModel
         RequestOptions requestOptions = new RequestOptions();
         return serviceClient.beginDeleteDevBoxWithModel(projectName, userId, devBoxName, requestOptions);
@@ -843,7 +1176,8 @@ public final class DevBoxesClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, Void> beginStartDevBox(String projectName, String userId, String devBoxName) {
+    public SyncPoller<DevCenterOperationDetails, Void> beginStartDevBox(String projectName, String userId,
+        String devBoxName) {
         // Generated convenience method for beginStartDevBoxWithModel
         RequestOptions requestOptions = new RequestOptions();
         return serviceClient.beginStartDevBoxWithModel(projectName, userId, devBoxName, requestOptions);
@@ -867,8 +1201,8 @@ public final class DevBoxesClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, Void> beginStopDevBox(String projectName, String userId, String devBoxName,
-        Boolean hibernate) {
+    public SyncPoller<DevCenterOperationDetails, Void> beginStopDevBox(String projectName, String userId,
+        String devBoxName, Boolean hibernate) {
         // Generated convenience method for beginStopDevBoxWithModel
         RequestOptions requestOptions = new RequestOptions();
         if (hibernate != null) {
@@ -894,7 +1228,8 @@ public final class DevBoxesClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, Void> beginStopDevBox(String projectName, String userId, String devBoxName) {
+    public SyncPoller<DevCenterOperationDetails, Void> beginStopDevBox(String projectName, String userId,
+        String devBoxName) {
         // Generated convenience method for beginStopDevBoxWithModel
         RequestOptions requestOptions = new RequestOptions();
         return serviceClient.beginStopDevBoxWithModel(projectName, userId, devBoxName, requestOptions);
@@ -917,7 +1252,8 @@ public final class DevBoxesClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, Void> beginRestartDevBox(String projectName, String userId, String devBoxName) {
+    public SyncPoller<DevCenterOperationDetails, Void> beginRestartDevBox(String projectName, String userId,
+        String devBoxName) {
         // Generated convenience method for beginRestartDevBoxWithModel
         RequestOptions requestOptions = new RequestOptions();
         return serviceClient.beginRestartDevBoxWithModel(projectName, userId, devBoxName, requestOptions);
@@ -945,6 +1281,55 @@ public final class DevBoxesClient {
         RequestOptions requestOptions = new RequestOptions();
         return getRemoteConnectionWithResponse(projectName, userId, devBoxName, requestOptions).getValue()
             .toObject(RemoteConnection.class);
+    }
+
+    /**
+     * Lists actions on a Dev Box.
+     *
+     * @param projectName Name of the project.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
+     * @param devBoxName Display name for the Dev Box.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return paged collection of DevBoxAction items as paginated response with {@link PagedIterable}.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<DevBoxAction> listDevBoxActions(String projectName, String userId, String devBoxName) {
+        // Generated convenience method for listDevBoxActions
+        RequestOptions requestOptions = new RequestOptions();
+        return serviceClient.listDevBoxActions(projectName, userId, devBoxName, requestOptions)
+            .mapPage(bodyItemValue -> bodyItemValue.toObject(DevBoxAction.class));
+    }
+
+    /**
+     * Gets an action.
+     *
+     * @param projectName Name of the project.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
+     * @param devBoxName Display name for the Dev Box.
+     * @param actionName The name of the action.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return an action.
+     */
+    @Generated
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public DevBoxAction getDevBoxAction(String projectName, String userId, String devBoxName, String actionName) {
+        // Generated convenience method for getDevBoxActionWithResponse
+        RequestOptions requestOptions = new RequestOptions();
+        return getDevBoxActionWithResponse(projectName, userId, devBoxName, actionName, requestOptions).getValue()
+            .toObject(DevBoxAction.class);
     }
 
     /**
@@ -999,489 +1384,6 @@ public final class DevBoxesClient {
     }
 
     /**
-     * Initializes an instance of DevBoxesClient class.
-     *
-     * @param serviceClient the service client implementation.
-     */
-    @Generated
-    DevBoxesClient(DevBoxesImpl serviceClient) {
-        this.serviceClient = serviceClient;
-    }
-
-    /**
-     * Lists all schedules within a pool that are configured by your project administrator.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     type: String(StopDevBox) (Required)
-     *     frequency: String(Daily) (Required)
-     *     time: String (Required)
-     *     timeZone: String (Required)
-     * }
-     * }
-     * </pre>
-     *
-     * @param projectName The DevCenter Project upon which to execute operations.
-     * @param poolName The name of a pool of Dev Boxes.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of Schedule items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listSchedulesByPool(String projectName, String poolName,
-        RequestOptions requestOptions) {
-        return this.serviceClient.listSchedulesByPool(projectName, poolName, requestOptions);
-    }
-
-    /**
-     * Gets a schedule.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     type: String(StopDevBox) (Required)
-     *     frequency: String(Daily) (Required)
-     *     time: String (Required)
-     *     timeZone: String (Required)
-     * }
-     * }
-     * </pre>
-     *
-     * @param projectName Name of the project.
-     * @param poolName Pool name.
-     * @param scheduleName Display name for the Schedule.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return a schedule along with {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getScheduleByPoolWithResponse(String projectName, String poolName, String scheduleName,
-        RequestOptions requestOptions) {
-        return this.serviceClient.getScheduleByPoolWithResponse(projectName, poolName, scheduleName, requestOptions);
-    }
-
-    /**
-     * Lists Dev Boxes in the project for a particular user.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     projectName: String (Optional)
-     *     poolName: String (Required)
-     *     hibernateSupport: String(Enabled/Disabled/OsUnsupported) (Optional)
-     *     provisioningState: String(Succeeded/Failed/Canceled/Creating/Deleting/Updating/Starting/Stopping/Provisioning/ProvisionedWithWarning/InGracePeriod/NotProvisioned) (Optional)
-     *     actionState: String (Optional)
-     *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
-     *     uniqueId: String (Optional)
-     *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
-     *     }
-     *     location: String (Optional)
-     *     osType: String(Windows) (Optional)
-     *     user: String (Optional)
-     *     hardwareProfile (Optional): {
-     *         skuName: String(general_i_8c32gb256ssd_v2/general_i_8c32gb512ssd_v2/general_i_8c32gb1024ssd_v2/general_i_8c32gb2048ssd_v2/general_i_16c64gb256ssd_v2/general_i_16c64gb512ssd_v2/general_i_16c64gb1024ssd_v2/general_i_16c64gb2048ssd_v2/general_i_32c128gb512ssd_v2/general_i_32c128gb1024ssd_v2/general_i_32c128gb2048ssd_v2/general_a_8c32gb256ssd_v2/general_a_8c32gb512ssd_v2/general_a_8c32gb1024ssd_v2/general_a_8c32gb2048ssd_v2/general_a_16c64gb256ssd_v2/general_a_16c64gb512ssd_v2/general_a_16c64gb1024ssd_v2/general_a_16c64gb2048ssd_v2/general_a_32c128gb512ssd_v2/general_a_32c128gb1024ssd_v2/general_a_32c128gb2048ssd_v2) (Optional)
-     *         vCPUs: Integer (Optional)
-     *         memoryGB: Integer (Optional)
-     *     }
-     *     storageProfile (Optional): {
-     *         osDisk (Optional): {
-     *             diskSizeGB: Integer (Optional)
-     *         }
-     *     }
-     *     imageReference (Optional): {
-     *         name: String (Optional)
-     *         version: String (Optional)
-     *         operatingSystem: String (Optional)
-     *         osBuildNumber: String (Optional)
-     *         publishedDate: OffsetDateTime (Optional)
-     *     }
-     *     createdTime: OffsetDateTime (Optional)
-     *     localAdministrator: String(Enabled/Disabled) (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param projectName The DevCenter Project upon which to execute operations.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of DevBox items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listDevBoxesByUser(String projectName, String userId,
-        RequestOptions requestOptions) {
-        return this.serviceClient.listDevBoxesByUser(projectName, userId, requestOptions);
-    }
-
-    /**
-     * Gets a Dev Box.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     projectName: String (Optional)
-     *     poolName: String (Required)
-     *     hibernateSupport: String(Enabled/Disabled/OsUnsupported) (Optional)
-     *     provisioningState: String(Succeeded/Failed/Canceled/Creating/Deleting/Updating/Starting/Stopping/Provisioning/ProvisionedWithWarning/InGracePeriod/NotProvisioned) (Optional)
-     *     actionState: String (Optional)
-     *     powerState: String(Unknown/Running/Deallocated/PoweredOff/Hibernated) (Optional)
-     *     uniqueId: String (Optional)
-     *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
-     *     }
-     *     location: String (Optional)
-     *     osType: String(Windows) (Optional)
-     *     user: String (Optional)
-     *     hardwareProfile (Optional): {
-     *         skuName: String(general_i_8c32gb256ssd_v2/general_i_8c32gb512ssd_v2/general_i_8c32gb1024ssd_v2/general_i_8c32gb2048ssd_v2/general_i_16c64gb256ssd_v2/general_i_16c64gb512ssd_v2/general_i_16c64gb1024ssd_v2/general_i_16c64gb2048ssd_v2/general_i_32c128gb512ssd_v2/general_i_32c128gb1024ssd_v2/general_i_32c128gb2048ssd_v2/general_a_8c32gb256ssd_v2/general_a_8c32gb512ssd_v2/general_a_8c32gb1024ssd_v2/general_a_8c32gb2048ssd_v2/general_a_16c64gb256ssd_v2/general_a_16c64gb512ssd_v2/general_a_16c64gb1024ssd_v2/general_a_16c64gb2048ssd_v2/general_a_32c128gb512ssd_v2/general_a_32c128gb1024ssd_v2/general_a_32c128gb2048ssd_v2) (Optional)
-     *         vCPUs: Integer (Optional)
-     *         memoryGB: Integer (Optional)
-     *     }
-     *     storageProfile (Optional): {
-     *         osDisk (Optional): {
-     *             diskSizeGB: Integer (Optional)
-     *         }
-     *     }
-     *     imageReference (Optional): {
-     *         name: String (Optional)
-     *         version: String (Optional)
-     *         operatingSystem: String (Optional)
-     *         osBuildNumber: String (Optional)
-     *         publishedDate: OffsetDateTime (Optional)
-     *     }
-     *     createdTime: OffsetDateTime (Optional)
-     *     localAdministrator: String(Enabled/Disabled) (Optional)
-     * }
-     * }
-     * </pre>
-     *
-     * @param projectName Name of the project.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @param devBoxName Display name for the Dev Box.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return a Dev Box along with {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getDevBoxByUserWithResponse(String projectName, String userId, String devBoxName,
-        RequestOptions requestOptions) {
-        return this.serviceClient.getDevBoxByUserWithResponse(projectName, userId, devBoxName, requestOptions);
-    }
-
-    /**
-     * Lists actions on a Dev Box.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     actionType: String(Stop) (Required)
-     *     sourceId: String (Required)
-     *     suspendedUntil: OffsetDateTime (Optional)
-     *     next (Optional): {
-     *         scheduledTime: OffsetDateTime (Required)
-     *     }
-     * }
-     * }
-     * </pre>
-     *
-     * @param projectName Name of the project.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @param devBoxName Display name for the Dev Box.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of DevBoxAction items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listActions(String projectName, String userId, String devBoxName,
-        RequestOptions requestOptions) {
-        return this.serviceClient.listActions(projectName, userId, devBoxName, requestOptions);
-    }
-
-    /**
-     * Gets an action.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     actionType: String(Stop) (Required)
-     *     sourceId: String (Required)
-     *     suspendedUntil: OffsetDateTime (Optional)
-     *     next (Optional): {
-     *         scheduledTime: OffsetDateTime (Required)
-     *     }
-     * }
-     * }
-     * </pre>
-     *
-     * @param projectName Name of the project.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @param devBoxName Display name for the Dev Box.
-     * @param actionName The name of the action.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return an action along with {@link Response}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getActionWithResponse(String projectName, String userId, String devBoxName,
-        String actionName, RequestOptions requestOptions) {
-        return this.serviceClient.getActionWithResponse(projectName, userId, devBoxName, actionName, requestOptions);
-    }
-
-    /**
-     * Delays all actions.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     name: String (Required)
-     *     result: String(Succeeded/Failed) (Required)
-     *     action (Optional): {
-     *         name: String (Required)
-     *         actionType: String(Stop) (Required)
-     *         sourceId: String (Required)
-     *         suspendedUntil: OffsetDateTime (Optional)
-     *         next (Optional): {
-     *             scheduledTime: OffsetDateTime (Required)
-     *         }
-     *     }
-     *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
-     *     }
-     * }
-     * }
-     * </pre>
-     *
-     * @param projectName Name of the project.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @param devBoxName Display name for the Dev Box.
-     * @param delayUntil The time to delay the Dev Box action or actions until, in RFC3339 format.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of DevBoxActionDelayResult items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> delayActions(String projectName, String userId, String devBoxName,
-        OffsetDateTime delayUntil, RequestOptions requestOptions) {
-        return this.serviceClient.delayActions(projectName, userId, devBoxName, delayUntil, requestOptions);
-    }
-
-    /**
-     * Lists all schedules within a pool that are configured by your project administrator.
-     *
-     * @param projectName The DevCenter Project upon which to execute operations.
-     * @param poolName The name of a pool of Dev Boxes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of Schedule items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<Schedule> listSchedulesByPool(String projectName, String poolName) {
-        // Generated convenience method for listSchedulesByPool
-        RequestOptions requestOptions = new RequestOptions();
-        return serviceClient.listSchedulesByPool(projectName, poolName, requestOptions)
-            .mapPage(bodyItemValue -> bodyItemValue.toObject(Schedule.class));
-    }
-
-    /**
-     * Gets a schedule.
-     *
-     * @param projectName Name of the project.
-     * @param poolName Pool name.
-     * @param scheduleName Display name for the Schedule.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a schedule.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Schedule getScheduleByPool(String projectName, String poolName, String scheduleName) {
-        // Generated convenience method for getScheduleByPoolWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        return getScheduleByPoolWithResponse(projectName, poolName, scheduleName, requestOptions).getValue()
-            .toObject(Schedule.class);
-    }
-
-    /**
-     * Lists Dev Boxes in the project for a particular user.
-     *
-     * @param projectName The DevCenter Project upon which to execute operations.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of DevBox items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<DevBox> listDevBoxesByUser(String projectName, String userId) {
-        // Generated convenience method for listDevBoxesByUser
-        RequestOptions requestOptions = new RequestOptions();
-        return serviceClient.listDevBoxesByUser(projectName, userId, requestOptions)
-            .mapPage(bodyItemValue -> bodyItemValue.toObject(DevBox.class));
-    }
-
-    /**
-     * Gets a Dev Box.
-     *
-     * @param projectName Name of the project.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @param devBoxName Display name for the Dev Box.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Dev Box.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public DevBox getDevBoxByUser(String projectName, String userId, String devBoxName) {
-        // Generated convenience method for getDevBoxByUserWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        return getDevBoxByUserWithResponse(projectName, userId, devBoxName, requestOptions).getValue()
-            .toObject(DevBox.class);
-    }
-
-    /**
-     * Lists actions on a Dev Box.
-     *
-     * @param projectName Name of the project.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @param devBoxName Display name for the Dev Box.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return paged collection of DevBoxAction items as paginated response with {@link PagedIterable}.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<DevBoxAction> listActions(String projectName, String userId, String devBoxName) {
-        // Generated convenience method for listActions
-        RequestOptions requestOptions = new RequestOptions();
-        return serviceClient.listActions(projectName, userId, devBoxName, requestOptions)
-            .mapPage(bodyItemValue -> bodyItemValue.toObject(DevBoxAction.class));
-    }
-
-    /**
-     * Gets an action.
-     *
-     * @param projectName Name of the project.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @param devBoxName Display name for the Dev Box.
-     * @param actionName The name of the action.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an action.
-     */
-    @Generated
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public DevBoxAction getAction(String projectName, String userId, String devBoxName, String actionName) {
-        // Generated convenience method for getActionWithResponse
-        RequestOptions requestOptions = new RequestOptions();
-        return getActionWithResponse(projectName, userId, devBoxName, actionName, requestOptions).getValue()
-            .toObject(DevBoxAction.class);
-    }
-
-    /**
      * Delays all actions.
      *
      * @param projectName Name of the project.
@@ -1499,11 +1401,11 @@ public final class DevBoxesClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<DevBoxActionDelayResult> delayActions(String projectName, String userId, String devBoxName,
+    public PagedIterable<DevBoxActionDelayResult> delayAllActions(String projectName, String userId, String devBoxName,
         OffsetDateTime delayUntil) {
-        // Generated convenience method for delayActions
+        // Generated convenience method for delayAllActions
         RequestOptions requestOptions = new RequestOptions();
-        return serviceClient.delayActions(projectName, userId, devBoxName, delayUntil, requestOptions)
+        return serviceClient.delayAllActions(projectName, userId, devBoxName, delayUntil, requestOptions)
             .mapPage(bodyItemValue -> bodyItemValue.toObject(DevBoxActionDelayResult.class));
     }
 }

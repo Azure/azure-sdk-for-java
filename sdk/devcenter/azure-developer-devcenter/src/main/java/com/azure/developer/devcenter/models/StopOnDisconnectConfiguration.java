@@ -22,7 +22,17 @@ public final class StopOnDisconnectConfiguration implements JsonSerializable<Sto
      * period has lapsed is enabled.
      */
     @Generated
-    private final StopOnDisconnectEnableStatus status;
+    private final StopOnDisconnectStatus status;
+
+    /**
+     * Creates an instance of StopOnDisconnectConfiguration class.
+     *
+     * @param status the status value to set.
+     */
+    @Generated
+    private StopOnDisconnectConfiguration(StopOnDisconnectStatus status) {
+        this.status = status;
+    }
 
     /**
      * Get the status property: Indicates whether the feature to stop the devbox on disconnect once the grace
@@ -31,7 +41,7 @@ public final class StopOnDisconnectConfiguration implements JsonSerializable<Sto
      * @return the status value.
      */
     @Generated
-    public StopOnDisconnectEnableStatus getStatus() {
+    public StopOnDisconnectStatus getStatus() {
         return this.status;
     }
 
@@ -43,7 +53,7 @@ public final class StopOnDisconnectConfiguration implements JsonSerializable<Sto
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("status", this.status == null ? null : this.status.toString());
-        jsonWriter.writeNumberField("gracePeriodMinutes", this.gracePeriodMinutes);
+        jsonWriter.writeNumberField("gracePeriodMinutes", this.gracePeriodInMinutes);
         return jsonWriter.writeEndObject();
     }
 
@@ -59,22 +69,22 @@ public final class StopOnDisconnectConfiguration implements JsonSerializable<Sto
     @Generated
     public static StopOnDisconnectConfiguration fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            StopOnDisconnectEnableStatus status = null;
-            Integer gracePeriodMinutes = null;
+            StopOnDisconnectStatus status = null;
+            Integer gracePeriodInMinutes = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
                 if ("status".equals(fieldName)) {
-                    status = StopOnDisconnectEnableStatus.fromString(reader.getString());
+                    status = StopOnDisconnectStatus.fromString(reader.getString());
                 } else if ("gracePeriodMinutes".equals(fieldName)) {
-                    gracePeriodMinutes = reader.getNullable(JsonReader::getInt);
+                    gracePeriodInMinutes = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
             }
             StopOnDisconnectConfiguration deserializedStopOnDisconnectConfiguration
                 = new StopOnDisconnectConfiguration(status);
-            deserializedStopOnDisconnectConfiguration.gracePeriodMinutes = gracePeriodMinutes;
+            deserializedStopOnDisconnectConfiguration.gracePeriodInMinutes = gracePeriodInMinutes;
             return deserializedStopOnDisconnectConfiguration;
         });
     }
@@ -84,27 +94,17 @@ public final class StopOnDisconnectConfiguration implements JsonSerializable<Sto
      * is detected.
      */
     @Generated
-    private Integer gracePeriodMinutes;
+    private Integer gracePeriodInMinutes;
 
     /**
-     * Creates an instance of StopOnDisconnectConfiguration class.
-     *
-     * @param status the status value to set.
-     */
-    @Generated
-    private StopOnDisconnectConfiguration(StopOnDisconnectEnableStatus status) {
-        this.status = status;
-    }
-
-    /**
-     * Get the gracePeriodMinutes property: The specified time in minutes to wait before stopping a Dev Box once
+     * Get the gracePeriodInMinutes property: The specified time in minutes to wait before stopping a Dev Box once
      * disconnect
      * is detected.
      *
-     * @return the gracePeriodMinutes value.
+     * @return the gracePeriodInMinutes value.
      */
     @Generated
-    public Integer getGracePeriodMinutes() {
-        return this.gracePeriodMinutes;
+    public Integer getGracePeriodInMinutes() {
+        return this.gracePeriodInMinutes;
     }
 }

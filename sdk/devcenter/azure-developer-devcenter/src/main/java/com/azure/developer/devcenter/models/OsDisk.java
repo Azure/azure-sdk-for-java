@@ -46,7 +46,7 @@ public final class OsDisk implements JsonSerializable<OsDisk> {
         return com.azure.developer.devcenter.implementation.ClientUtils.readObject(jsonReader, OsDisk::new,
             (deserializedOsDisk, fieldName, reader) -> {
                 if ("diskSizeGB".equals(fieldName)) {
-                    deserializedOsDisk.diskSizeGB = reader.getNullable(JsonReader::getInt);
+                    deserializedOsDisk.diskSizeInGb = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
@@ -57,15 +57,15 @@ public final class OsDisk implements JsonSerializable<OsDisk> {
      * The size of the OS Disk in gigabytes.
      */
     @Generated
-    private Integer diskSizeGB;
+    private Integer diskSizeInGb;
 
     /**
-     * Get the diskSizeGB property: The size of the OS Disk in gigabytes.
+     * Get the diskSizeInGb property: The size of the OS Disk in gigabytes.
      *
-     * @return the diskSizeGB value.
+     * @return the diskSizeInGb value.
      */
     @Generated
-    public Integer getDiskSizeGB() {
-        return this.diskSizeGB;
+    public Integer getDiskSizeInGb() {
+        return this.diskSizeInGb;
     }
 }

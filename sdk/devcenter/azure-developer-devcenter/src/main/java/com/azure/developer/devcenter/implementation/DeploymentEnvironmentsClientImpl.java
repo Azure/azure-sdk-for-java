@@ -24,6 +24,10 @@ import com.azure.core.exception.ClientAuthenticationException;
 import com.azure.core.exception.HttpResponseException;
 import com.azure.core.exception.ResourceModifiedException;
 import com.azure.core.exception.ResourceNotFoundException;
+import com.azure.core.http.HttpPipeline;
+import com.azure.core.http.HttpPipelineBuilder;
+import com.azure.core.http.policy.RetryPolicy;
+import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
@@ -38,10 +42,12 @@ import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.PollingStrategyOptions;
 import com.azure.core.util.polling.SyncDefaultPollingStrategy;
 import com.azure.core.util.polling.SyncPoller;
+import com.azure.core.util.serializer.JacksonAdapter;
+import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.TypeReference;
 import com.azure.developer.devcenter.DevCenterServiceVersion;
-import com.azure.developer.devcenter.models.Environment;
-import com.azure.developer.devcenter.models.OperationStatus;
+import com.azure.developer.devcenter.models.DevCenterEnvironment;
+import com.azure.developer.devcenter.models.DevCenterOperationDetails;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -49,29 +55,32 @@ import java.util.stream.Collectors;
 import reactor.core.publisher.Mono;
 
 /**
- * An instance of this class provides access to all the operations defined in Environments.
+ * Initializes a new instance of the DeploymentEnvironmentsClient type.
  */
-public final class EnvironmentsImpl {
+public final class DeploymentEnvironmentsClientImpl {
     /**
      * The proxy service used to perform REST calls.
      */
-    private final EnvironmentsService service;
+    private final DeploymentEnvironmentsClientService service;
 
     /**
-     * The service client containing this operation class.
+     * The DevCenter-specific URI to operate on.
      */
-    private final DevCenterServiceClientImpl client;
+    private final String endpoint;
 
     /**
-     * Initializes an instance of EnvironmentsImpl.
+     * Gets The DevCenter-specific URI to operate on.
      * 
-     * @param client the instance of the service client containing this operation class.
+     * @return the endpoint value.
      */
-    EnvironmentsImpl(DevCenterServiceClientImpl client) {
-        this.service
-            = RestProxy.create(EnvironmentsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
-        this.client = client;
+    public String getEndpoint() {
+        return this.endpoint;
     }
+
+    /**
+     * Service version.
+     */
+    private final DevCenterServiceVersion serviceVersion;
 
     /**
      * Gets Service version.
@@ -79,23 +88,92 @@ public final class EnvironmentsImpl {
      * @return the serviceVersion value.
      */
     public DevCenterServiceVersion getServiceVersion() {
-        return client.getServiceVersion();
+        return this.serviceVersion;
     }
 
     /**
-     * The interface defining all the services for DevCenterServiceClientEnvironments to be used by the proxy service to
+     * The HTTP pipeline to send requests through.
+     */
+    private final HttpPipeline httpPipeline;
+
+    /**
+     * Gets The HTTP pipeline to send requests through.
+     * 
+     * @return the httpPipeline value.
+     */
+    public HttpPipeline getHttpPipeline() {
+        return this.httpPipeline;
+    }
+
+    /**
+     * The serializer to serialize an object into a string.
+     */
+    private final SerializerAdapter serializerAdapter;
+
+    /**
+     * Gets The serializer to serialize an object into a string.
+     * 
+     * @return the serializerAdapter value.
+     */
+    public SerializerAdapter getSerializerAdapter() {
+        return this.serializerAdapter;
+    }
+
+    /**
+     * Initializes an instance of DeploymentEnvironmentsClient client.
+     * 
+     * @param endpoint The DevCenter-specific URI to operate on.
+     * @param serviceVersion Service version.
+     */
+    public DeploymentEnvironmentsClientImpl(String endpoint, DevCenterServiceVersion serviceVersion) {
+        this(new HttpPipelineBuilder().policies(new UserAgentPolicy(), new RetryPolicy()).build(),
+            JacksonAdapter.createDefaultSerializerAdapter(), endpoint, serviceVersion);
+    }
+
+    /**
+     * Initializes an instance of DeploymentEnvironmentsClient client.
+     * 
+     * @param httpPipeline The HTTP pipeline to send requests through.
+     * @param endpoint The DevCenter-specific URI to operate on.
+     * @param serviceVersion Service version.
+     */
+    public DeploymentEnvironmentsClientImpl(HttpPipeline httpPipeline, String endpoint,
+        DevCenterServiceVersion serviceVersion) {
+        this(httpPipeline, JacksonAdapter.createDefaultSerializerAdapter(), endpoint, serviceVersion);
+    }
+
+    /**
+     * Initializes an instance of DeploymentEnvironmentsClient client.
+     * 
+     * @param httpPipeline The HTTP pipeline to send requests through.
+     * @param serializerAdapter The serializer to serialize an object into a string.
+     * @param endpoint The DevCenter-specific URI to operate on.
+     * @param serviceVersion Service version.
+     */
+    public DeploymentEnvironmentsClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+        String endpoint, DevCenterServiceVersion serviceVersion) {
+        this.httpPipeline = httpPipeline;
+        this.serializerAdapter = serializerAdapter;
+        this.endpoint = endpoint;
+        this.serviceVersion = serviceVersion;
+        this.service = RestProxy.create(DeploymentEnvironmentsClientService.class, this.httpPipeline,
+            this.getSerializerAdapter());
+    }
+
+    /**
+     * The interface defining all the services for DeploymentEnvironmentsClient to be used by the proxy service to
      * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DevCenterServiceClientEnvironments")
-    public interface EnvironmentsService {
+    @ServiceInterface(name = "DeploymentEnvironmentsClient")
+    public interface DeploymentEnvironmentsClientService {
         @Get("/projects/{projectName}/environments")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listEnvironments(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listAllEnvironments(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -105,7 +183,7 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listEnvironmentsSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listAllEnvironmentsSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -115,7 +193,7 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listEnvironmentsByUser(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listEnvironments(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
@@ -126,7 +204,7 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listEnvironmentsByUserSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listEnvironmentsSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
@@ -137,7 +215,7 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> getEnvironmentByUser(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> getEnvironment(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @PathParam("environmentName") String environmentName,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
@@ -148,7 +226,7 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> getEnvironmentByUserSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> getEnvironmentSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @PathParam("environmentName") String environmentName,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
@@ -159,7 +237,7 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> createOrReplaceEnvironment(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> createOrUpdateEnvironment(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @PathParam("environmentName") String environmentName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
@@ -171,7 +249,7 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> createOrReplaceEnvironmentSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> createOrUpdateEnvironmentSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @PathParam("userId") String userId, @PathParam("environmentName") String environmentName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
@@ -205,7 +283,7 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listCatalogsByProject(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listCatalogs(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -215,7 +293,7 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listCatalogsByProjectSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listCatalogsSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -247,7 +325,7 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listEnvironmentDefinitionsByProject(@HostParam("endpoint") String endpoint,
+        Mono<Response<BinaryData>> listEnvironmentDefinitions(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -257,7 +335,7 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listEnvironmentDefinitionsByProjectSync(@HostParam("endpoint") String endpoint,
+        Response<BinaryData> listEnvironmentDefinitionsSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("projectName") String projectName,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -331,6 +409,26 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listAllEnvironmentsNext(
+            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listAllEnvironmentsNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> listEnvironmentsNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
@@ -351,7 +449,27 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listEnvironmentsByUserNext(
+        Mono<Response<BinaryData>> listCatalogsNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listCatalogsNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listEnvironmentDefinitionsNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -361,47 +479,7 @@ public final class EnvironmentsImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listEnvironmentsByUserNextSync(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("{nextLink}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listCatalogsByProjectNext(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("{nextLink}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listCatalogsByProjectNextSync(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("{nextLink}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Mono<Response<BinaryData>> listEnvironmentDefinitionsByProjectNext(
-            @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
-            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
-
-        @Get("{nextLink}")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
-        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
-        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
-        @UnexpectedResponseExceptionType(HttpResponseException.class)
-        Response<BinaryData> listEnvironmentDefinitionsByProjectNextSync(
+        Response<BinaryData> listEnvironmentDefinitionsNextSync(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
@@ -466,16 +544,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -491,11 +560,11 @@ public final class EnvironmentsImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listEnvironmentsSinglePageAsync(String projectName,
+    private Mono<PagedResponse<BinaryData>> listAllEnvironmentsSinglePageAsync(String projectName,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listEnvironments(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listAllEnvironments(this.getEndpoint(),
+                this.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -518,16 +587,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -542,16 +602,186 @@ public final class EnvironmentsImpl {
      * @return paged collection of Environment items as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BinaryData> listEnvironmentsAsync(String projectName, RequestOptions requestOptions) {
+    public PagedFlux<BinaryData> listAllEnvironmentsAsync(String projectName, RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedFlux<>(() -> listEnvironmentsSinglePageAsync(projectName, requestOptions),
+        return new PagedFlux<>(() -> listAllEnvironmentsSinglePageAsync(projectName, requestOptions),
+            nextLink -> listAllEnvironmentsNextSinglePageAsync(nextLink, requestOptionsForNextPage));
+    }
+
+    /**
+     * Lists the environments for a project.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     parameters (Optional): {
+     *         String: Object (Required)
+     *     }
+     *     name: String (Required)
+     *     environmentType: String (Required)
+     *     user: String (Optional)
+     *     provisioningState: String(Succeeded/Failed/Canceled/Creating/Accepted/Deleting/Updating/Preparing/Running/Syncing/MovingResources/TransientFailure/StorageProvisioningFailed) (Optional)
+     *     resourceGroupId: String (Optional)
+     *     catalogName: String (Required)
+     *     environmentDefinitionName: String (Required)
+     *     error (Optional): {
+     *         error (Required): (recursive schema, see error above)
+     *     }
+     * }
+     * }
+     * </pre>
+     * 
+     * @param projectName The DevCenter Project upon which to execute operations.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of Environment items along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<BinaryData> listAllEnvironmentsSinglePage(String projectName, RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listAllEnvironmentsSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
+    }
+
+    /**
+     * Lists the environments for a project.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     parameters (Optional): {
+     *         String: Object (Required)
+     *     }
+     *     name: String (Required)
+     *     environmentType: String (Required)
+     *     user: String (Optional)
+     *     provisioningState: String(Succeeded/Failed/Canceled/Creating/Accepted/Deleting/Updating/Preparing/Running/Syncing/MovingResources/TransientFailure/StorageProvisioningFailed) (Optional)
+     *     resourceGroupId: String (Optional)
+     *     catalogName: String (Required)
+     *     environmentDefinitionName: String (Required)
+     *     error (Optional): {
+     *         error (Required): (recursive schema, see error above)
+     *     }
+     * }
+     * }
+     * </pre>
+     * 
+     * @param projectName The DevCenter Project upon which to execute operations.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of Environment items as paginated response with {@link PagedIterable}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<BinaryData> listAllEnvironments(String projectName, RequestOptions requestOptions) {
+        RequestOptions requestOptionsForNextPage = new RequestOptions();
+        requestOptionsForNextPage.setContext(
+            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
+        return new PagedIterable<>(() -> listAllEnvironmentsSinglePage(projectName, requestOptions),
+            nextLink -> listAllEnvironmentsNextSinglePage(nextLink, requestOptionsForNextPage));
+    }
+
+    /**
+     * Lists the environments for a project and user.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     parameters (Optional): {
+     *         String: Object (Required)
+     *     }
+     *     name: String (Required)
+     *     environmentType: String (Required)
+     *     user: String (Optional)
+     *     provisioningState: String(Succeeded/Failed/Canceled/Creating/Accepted/Deleting/Updating/Preparing/Running/Syncing/MovingResources/TransientFailure/StorageProvisioningFailed) (Optional)
+     *     resourceGroupId: String (Optional)
+     *     catalogName: String (Required)
+     *     environmentDefinitionName: String (Required)
+     *     error (Optional): {
+     *         error (Required): (recursive schema, see error above)
+     *     }
+     * }
+     * }
+     * </pre>
+     * 
+     * @param projectName The DevCenter Project upon which to execute operations.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of Environment items along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<BinaryData>> listEnvironmentsSinglePageAsync(String projectName, String userId,
+        RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.listEnvironments(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
+    }
+
+    /**
+     * Lists the environments for a project and user.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     parameters (Optional): {
+     *         String: Object (Required)
+     *     }
+     *     name: String (Required)
+     *     environmentType: String (Required)
+     *     user: String (Optional)
+     *     provisioningState: String(Succeeded/Failed/Canceled/Creating/Accepted/Deleting/Updating/Preparing/Running/Syncing/MovingResources/TransientFailure/StorageProvisioningFailed) (Optional)
+     *     resourceGroupId: String (Optional)
+     *     catalogName: String (Required)
+     *     environmentDefinitionName: String (Required)
+     *     error (Optional): {
+     *         error (Required): (recursive schema, see error above)
+     *     }
+     * }
+     * }
+     * </pre>
+     * 
+     * @param projectName The DevCenter Project upon which to execute operations.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of Environment items as paginated response with {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedFlux<BinaryData> listEnvironmentsAsync(String projectName, String userId,
+        RequestOptions requestOptions) {
+        RequestOptions requestOptionsForNextPage = new RequestOptions();
+        requestOptionsForNextPage.setContext(
+            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
+        return new PagedFlux<>(() -> listEnvironmentsSinglePageAsync(projectName, userId, requestOptions),
             nextLink -> listEnvironmentsNextSinglePageAsync(nextLink, requestOptionsForNextPage));
     }
 
     /**
-     * Lists the environments for a project.
+     * Lists the environments for a project and user.
      * <p><strong>Response Body Schema</strong></p>
      * 
      * <pre>
@@ -568,22 +798,15 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
      * </pre>
      * 
      * @param projectName The DevCenter Project upon which to execute operations.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -592,15 +815,16 @@ public final class EnvironmentsImpl {
      * @return paged collection of Environment items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listEnvironmentsSinglePage(String projectName, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listEnvironmentsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, Context.NONE);
+    private PagedResponse<BinaryData> listEnvironmentsSinglePage(String projectName, String userId,
+        RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listEnvironmentsSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), projectName, userId, APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
 
     /**
-     * Lists the environments for a project.
+     * Lists the environments for a project and user.
      * <p><strong>Response Body Schema</strong></p>
      * 
      * <pre>
@@ -617,22 +841,15 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
      * </pre>
      * 
      * @param projectName The DevCenter Project upon which to execute operations.
+     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
+     * context.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -641,226 +858,13 @@ public final class EnvironmentsImpl {
      * @return paged collection of Environment items as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listEnvironments(String projectName, RequestOptions requestOptions) {
+    public PagedIterable<BinaryData> listEnvironments(String projectName, String userId,
+        RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedIterable<>(() -> listEnvironmentsSinglePage(projectName, requestOptions),
+        return new PagedIterable<>(() -> listEnvironmentsSinglePage(projectName, userId, requestOptions),
             nextLink -> listEnvironmentsNextSinglePage(nextLink, requestOptionsForNextPage));
-    }
-
-    /**
-     * Lists the environments for a project and user.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     parameters (Optional): {
-     *         String: Object (Required)
-     *     }
-     *     name: String (Required)
-     *     environmentType: String (Required)
-     *     user: String (Optional)
-     *     provisioningState: String(Succeeded/Failed/Canceled/Creating/Accepted/Deleting/Updating/Preparing/Running/Syncing/MovingResources/TransientFailure/StorageProvisioningFailed) (Optional)
-     *     resourceGroupId: String (Optional)
-     *     catalogName: String (Required)
-     *     environmentDefinitionName: String (Required)
-     *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
-     *     }
-     * }
-     * }
-     * </pre>
-     * 
-     * @param projectName The DevCenter Project upon which to execute operations.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of Environment items along with {@link PagedResponse} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listEnvironmentsByUserSinglePageAsync(String projectName, String userId,
-        RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.listEnvironmentsByUser(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), projectName, userId, APPLICATION_JSON, requestOptions,
-                context))
-            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
-                getNextLink(res.getValue(), "nextLink"), null));
-    }
-
-    /**
-     * Lists the environments for a project and user.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     parameters (Optional): {
-     *         String: Object (Required)
-     *     }
-     *     name: String (Required)
-     *     environmentType: String (Required)
-     *     user: String (Optional)
-     *     provisioningState: String(Succeeded/Failed/Canceled/Creating/Accepted/Deleting/Updating/Preparing/Running/Syncing/MovingResources/TransientFailure/StorageProvisioningFailed) (Optional)
-     *     resourceGroupId: String (Optional)
-     *     catalogName: String (Required)
-     *     environmentDefinitionName: String (Required)
-     *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
-     *     }
-     * }
-     * }
-     * </pre>
-     * 
-     * @param projectName The DevCenter Project upon which to execute operations.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of Environment items as paginated response with {@link PagedFlux}.
-     */
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BinaryData> listEnvironmentsByUserAsync(String projectName, String userId,
-        RequestOptions requestOptions) {
-        RequestOptions requestOptionsForNextPage = new RequestOptions();
-        requestOptionsForNextPage.setContext(
-            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedFlux<>(() -> listEnvironmentsByUserSinglePageAsync(projectName, userId, requestOptions),
-            nextLink -> listEnvironmentsByUserNextSinglePageAsync(nextLink, requestOptionsForNextPage));
-    }
-
-    /**
-     * Lists the environments for a project and user.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     parameters (Optional): {
-     *         String: Object (Required)
-     *     }
-     *     name: String (Required)
-     *     environmentType: String (Required)
-     *     user: String (Optional)
-     *     provisioningState: String(Succeeded/Failed/Canceled/Creating/Accepted/Deleting/Updating/Preparing/Running/Syncing/MovingResources/TransientFailure/StorageProvisioningFailed) (Optional)
-     *     resourceGroupId: String (Optional)
-     *     catalogName: String (Required)
-     *     environmentDefinitionName: String (Required)
-     *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
-     *     }
-     * }
-     * }
-     * </pre>
-     * 
-     * @param projectName The DevCenter Project upon which to execute operations.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of Environment items along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listEnvironmentsByUserSinglePage(String projectName, String userId,
-        RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listEnvironmentsByUserSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, userId, APPLICATION_JSON, requestOptions,
-            Context.NONE);
-        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
-            null);
-    }
-
-    /**
-     * Lists the environments for a project and user.
-     * <p><strong>Response Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     parameters (Optional): {
-     *         String: Object (Required)
-     *     }
-     *     name: String (Required)
-     *     environmentType: String (Required)
-     *     user: String (Optional)
-     *     provisioningState: String(Succeeded/Failed/Canceled/Creating/Accepted/Deleting/Updating/Preparing/Running/Syncing/MovingResources/TransientFailure/StorageProvisioningFailed) (Optional)
-     *     resourceGroupId: String (Optional)
-     *     catalogName: String (Required)
-     *     environmentDefinitionName: String (Required)
-     *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
-     *     }
-     * }
-     * }
-     * </pre>
-     * 
-     * @param projectName The DevCenter Project upon which to execute operations.
-     * @param userId The AAD object id of the user. If value is 'me', the identity is taken from the authentication
-     * context.
-     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
-     * @throws HttpResponseException thrown if the request is rejected by server.
-     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
-     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
-     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return paged collection of Environment items as paginated response with {@link PagedIterable}.
-     */
-    @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listEnvironmentsByUser(String projectName, String userId,
-        RequestOptions requestOptions) {
-        RequestOptions requestOptionsForNextPage = new RequestOptions();
-        requestOptionsForNextPage.setContext(
-            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedIterable<>(() -> listEnvironmentsByUserSinglePage(projectName, userId, requestOptions),
-            nextLink -> listEnvironmentsByUserNextSinglePage(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -881,16 +885,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -908,11 +903,11 @@ public final class EnvironmentsImpl {
      * @return an environment along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> getEnvironmentByUserWithResponseAsync(String projectName, String userId,
+    public Mono<Response<BinaryData>> getEnvironmentWithResponseAsync(String projectName, String userId,
         String environmentName, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getEnvironmentByUser(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, userId, environmentName, APPLICATION_JSON,
-            requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getEnvironment(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, environmentName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -933,16 +928,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -960,10 +946,10 @@ public final class EnvironmentsImpl {
      * @return an environment along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> getEnvironmentByUserWithResponse(String projectName, String userId,
-        String environmentName, RequestOptions requestOptions) {
-        return service.getEnvironmentByUserSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, userId, environmentName, APPLICATION_JSON, requestOptions, Context.NONE);
+    public Response<BinaryData> getEnvironmentWithResponse(String projectName, String userId, String environmentName,
+        RequestOptions requestOptions) {
+        return service.getEnvironmentSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName,
+            userId, environmentName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -984,16 +970,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1015,16 +992,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1043,10 +1011,10 @@ public final class EnvironmentsImpl {
      * @return properties of an environment along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<BinaryData>> createOrReplaceEnvironmentWithResponseAsync(String projectName, String userId,
+    private Mono<Response<BinaryData>> createOrUpdateEnvironmentWithResponseAsync(String projectName, String userId,
         String environmentName, BinaryData body, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.createOrReplaceEnvironment(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, userId, environmentName, APPLICATION_JSON,
+        return FluxUtil.withContext(context -> service.createOrUpdateEnvironment(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), projectName, userId, environmentName, APPLICATION_JSON,
             APPLICATION_JSON, body, requestOptions, context));
     }
 
@@ -1068,16 +1036,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1099,16 +1058,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1127,11 +1077,11 @@ public final class EnvironmentsImpl {
      * @return properties of an environment along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Response<BinaryData> createOrReplaceEnvironmentWithResponse(String projectName, String userId,
+    private Response<BinaryData> createOrUpdateEnvironmentWithResponse(String projectName, String userId,
         String environmentName, BinaryData body, RequestOptions requestOptions) {
-        return service.createOrReplaceEnvironmentSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, userId, environmentName, APPLICATION_JSON,
-            APPLICATION_JSON, body, requestOptions, Context.NONE);
+        return service.createOrUpdateEnvironmentSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            projectName, userId, environmentName, APPLICATION_JSON, APPLICATION_JSON, body, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1152,16 +1102,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1183,16 +1124,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1211,18 +1143,19 @@ public final class EnvironmentsImpl {
      * @return the {@link PollerFlux} for polling of properties of an environment.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<OperationStatus, Environment> beginCreateOrReplaceEnvironmentWithModelAsync(String projectName,
-        String userId, String environmentName, BinaryData body, RequestOptions requestOptions) {
+    public PollerFlux<DevCenterOperationDetails, DevCenterEnvironment> beginCreateOrUpdateEnvironmentWithModelAsync(
+        String projectName, String userId, String environmentName, BinaryData body, RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
-            () -> this.createOrReplaceEnvironmentWithResponseAsync(projectName, userId, environmentName, body,
+            () -> this.createOrUpdateEnvironmentWithResponseAsync(projectName, userId, environmentName, body,
                 requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(Environment.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class),
+            TypeReference.createInstance(DevCenterEnvironment.class));
     }
 
     /**
@@ -1243,16 +1176,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1274,16 +1198,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1302,18 +1217,19 @@ public final class EnvironmentsImpl {
      * @return the {@link SyncPoller} for polling of properties of an environment.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, Environment> beginCreateOrReplaceEnvironmentWithModel(String projectName,
-        String userId, String environmentName, BinaryData body, RequestOptions requestOptions) {
+    public SyncPoller<DevCenterOperationDetails, DevCenterEnvironment> beginCreateOrUpdateEnvironmentWithModel(
+        String projectName, String userId, String environmentName, BinaryData body, RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
-            () -> this.createOrReplaceEnvironmentWithResponse(projectName, userId, environmentName, body,
+            () -> this.createOrUpdateEnvironmentWithResponse(projectName, userId, environmentName, body,
                 requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(Environment.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class),
+            TypeReference.createInstance(DevCenterEnvironment.class));
     }
 
     /**
@@ -1334,16 +1250,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1365,16 +1272,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1393,17 +1291,17 @@ public final class EnvironmentsImpl {
      * @return the {@link PollerFlux} for polling of properties of an environment.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<BinaryData, BinaryData> beginCreateOrReplaceEnvironmentAsync(String projectName, String userId,
+    public PollerFlux<BinaryData, BinaryData> beginCreateOrUpdateEnvironmentAsync(String projectName, String userId,
         String environmentName, BinaryData body, RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
-            () -> this.createOrReplaceEnvironmentWithResponseAsync(projectName, userId, environmentName, body,
+            () -> this.createOrUpdateEnvironmentWithResponseAsync(projectName, userId, environmentName, body,
                 requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(BinaryData.class));
     }
 
@@ -1425,16 +1323,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1456,16 +1345,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1484,17 +1364,17 @@ public final class EnvironmentsImpl {
      * @return the {@link SyncPoller} for polling of properties of an environment.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<BinaryData, BinaryData> beginCreateOrReplaceEnvironment(String projectName, String userId,
+    public SyncPoller<BinaryData, BinaryData> beginCreateOrUpdateEnvironment(String projectName, String userId,
         String environmentName, BinaryData body, RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
-            () -> this.createOrReplaceEnvironmentWithResponse(projectName, userId, environmentName, body,
+            () -> this.createOrUpdateEnvironmentWithResponse(projectName, userId, environmentName, body,
                 requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(BinaryData.class));
     }
 
@@ -1514,16 +1394,7 @@ public final class EnvironmentsImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1544,9 +1415,9 @@ public final class EnvironmentsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> deleteEnvironmentWithResponseAsync(String projectName, String userId,
         String environmentName, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.deleteEnvironment(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, userId, environmentName, APPLICATION_JSON,
-            requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.deleteEnvironment(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, userId, environmentName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1565,16 +1436,7 @@ public final class EnvironmentsImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1594,8 +1456,8 @@ public final class EnvironmentsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteEnvironmentWithResponse(String projectName, String userId,
         String environmentName, RequestOptions requestOptions) {
-        return service.deleteEnvironmentSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, userId, environmentName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return service.deleteEnvironmentSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName,
+            userId, environmentName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1614,16 +1476,7 @@ public final class EnvironmentsImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1641,17 +1494,17 @@ public final class EnvironmentsImpl {
      * @return the {@link PollerFlux} for polling of the current status of an async operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public PollerFlux<OperationStatus, Void> beginDeleteEnvironmentWithModelAsync(String projectName, String userId,
-        String environmentName, RequestOptions requestOptions) {
+    public PollerFlux<DevCenterOperationDetails, Void> beginDeleteEnvironmentWithModelAsync(String projectName,
+        String userId, String environmentName, RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
             () -> this.deleteEnvironmentWithResponseAsync(projectName, userId, environmentName, requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(Void.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class), TypeReference.createInstance(Void.class));
     }
 
     /**
@@ -1670,16 +1523,7 @@ public final class EnvironmentsImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1697,17 +1541,17 @@ public final class EnvironmentsImpl {
      * @return the {@link SyncPoller} for polling of the current status of an async operation.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<OperationStatus, Void> beginDeleteEnvironmentWithModel(String projectName, String userId,
-        String environmentName, RequestOptions requestOptions) {
+    public SyncPoller<DevCenterOperationDetails, Void> beginDeleteEnvironmentWithModel(String projectName,
+        String userId, String environmentName, RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
             () -> this.deleteEnvironmentWithResponse(projectName, userId, environmentName, requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
-            TypeReference.createInstance(OperationStatus.class), TypeReference.createInstance(Void.class));
+                .setServiceVersion(this.getServiceVersion().getVersion())),
+            TypeReference.createInstance(DevCenterOperationDetails.class), TypeReference.createInstance(Void.class));
     }
 
     /**
@@ -1726,16 +1570,7 @@ public final class EnvironmentsImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1757,12 +1592,12 @@ public final class EnvironmentsImpl {
         String environmentName, RequestOptions requestOptions) {
         return PollerFlux.create(Duration.ofSeconds(1),
             () -> this.deleteEnvironmentWithResponseAsync(projectName, userId, environmentName, requestOptions),
-            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new DefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(Void.class));
     }
 
@@ -1782,16 +1617,7 @@ public final class EnvironmentsImpl {
      *     percentComplete: Double (Optional)
      *     properties: Object (Optional)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -1813,12 +1639,12 @@ public final class EnvironmentsImpl {
         String environmentName, RequestOptions requestOptions) {
         return SyncPoller.createPoller(Duration.ofSeconds(1),
             () -> this.deleteEnvironmentWithResponse(projectName, userId, environmentName, requestOptions),
-            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.client.getHttpPipeline())
-                .setEndpoint("{endpoint}".replace("{endpoint}", this.client.getEndpoint()))
+            new SyncDefaultPollingStrategy<>(new PollingStrategyOptions(this.getHttpPipeline())
+                .setEndpoint("{endpoint}".replace("{endpoint}", this.getEndpoint()))
                 .setContext(requestOptions != null && requestOptions.getContext() != null
                     ? requestOptions.getContext()
                     : Context.NONE)
-                .setServiceVersion(this.client.getServiceVersion().getVersion())),
+                .setServiceVersion(this.getServiceVersion().getVersion())),
             TypeReference.createInstance(BinaryData.class), TypeReference.createInstance(Void.class));
     }
 
@@ -1844,11 +1670,11 @@ public final class EnvironmentsImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listCatalogsByProjectSinglePageAsync(String projectName,
+    private Mono<PagedResponse<BinaryData>> listCatalogsSinglePageAsync(String projectName,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listCatalogsByProject(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listCatalogs(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -1874,12 +1700,12 @@ public final class EnvironmentsImpl {
      * @return paged collection of Catalog items as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BinaryData> listCatalogsByProjectAsync(String projectName, RequestOptions requestOptions) {
+    public PagedFlux<BinaryData> listCatalogsAsync(String projectName, RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedFlux<>(() -> listCatalogsByProjectSinglePageAsync(projectName, requestOptions),
-            nextLink -> listCatalogsByProjectNextSinglePageAsync(nextLink, requestOptionsForNextPage));
+        return new PagedFlux<>(() -> listCatalogsSinglePageAsync(projectName, requestOptions),
+            nextLink -> listCatalogsNextSinglePageAsync(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -1903,10 +1729,9 @@ public final class EnvironmentsImpl {
      * @return paged collection of Catalog items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listCatalogsByProjectSinglePage(String projectName,
-        RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listCatalogsByProjectSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, Context.NONE);
+    private PagedResponse<BinaryData> listCatalogsSinglePage(String projectName, RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listCatalogsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            projectName, APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -1932,12 +1757,12 @@ public final class EnvironmentsImpl {
      * @return paged collection of Catalog items as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listCatalogsByProject(String projectName, RequestOptions requestOptions) {
+    public PagedIterable<BinaryData> listCatalogs(String projectName, RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedIterable<>(() -> listCatalogsByProjectSinglePage(projectName, requestOptions),
-            nextLink -> listCatalogsByProjectNextSinglePage(nextLink, requestOptionsForNextPage));
+        return new PagedIterable<>(() -> listCatalogsSinglePage(projectName, requestOptions),
+            nextLink -> listCatalogsNextSinglePage(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -1965,8 +1790,8 @@ public final class EnvironmentsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getCatalogWithResponseAsync(String projectName, String catalogName,
         RequestOptions requestOptions) {
-        return FluxUtil.withContext(
-            context -> service.getCatalog(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
+        return FluxUtil
+            .withContext(context -> service.getCatalog(this.getEndpoint(), this.getServiceVersion().getVersion(),
                 projectName, catalogName, APPLICATION_JSON, requestOptions, context));
     }
 
@@ -1994,8 +1819,8 @@ public final class EnvironmentsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getCatalogWithResponse(String projectName, String catalogName,
         RequestOptions requestOptions) {
-        return service.getCatalogSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, catalogName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return service.getCatalogSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName,
+            catalogName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2039,11 +1864,11 @@ public final class EnvironmentsImpl {
      * of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listEnvironmentDefinitionsByProjectSinglePageAsync(String projectName,
+    private Mono<PagedResponse<BinaryData>> listEnvironmentDefinitionsSinglePageAsync(String projectName,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listEnvironmentDefinitionsByProject(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listEnvironmentDefinitions(this.getEndpoint(),
+                this.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -2088,13 +1913,12 @@ public final class EnvironmentsImpl {
      * @return paged collection of EnvironmentDefinition items as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<BinaryData> listEnvironmentDefinitionsByProjectAsync(String projectName,
-        RequestOptions requestOptions) {
+    public PagedFlux<BinaryData> listEnvironmentDefinitionsAsync(String projectName, RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedFlux<>(() -> listEnvironmentDefinitionsByProjectSinglePageAsync(projectName, requestOptions),
-            nextLink -> listEnvironmentDefinitionsByProjectNextSinglePageAsync(nextLink, requestOptionsForNextPage));
+        return new PagedFlux<>(() -> listEnvironmentDefinitionsSinglePageAsync(projectName, requestOptions),
+            nextLink -> listEnvironmentDefinitionsNextSinglePageAsync(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -2137,10 +1961,10 @@ public final class EnvironmentsImpl {
      * @return paged collection of EnvironmentDefinition items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listEnvironmentDefinitionsByProjectSinglePage(String projectName,
+    private PagedResponse<BinaryData> listEnvironmentDefinitionsSinglePage(String projectName,
         RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listEnvironmentDefinitionsByProjectSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, Context.NONE);
+        Response<BinaryData> res = service.listEnvironmentDefinitionsSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -2185,13 +2009,12 @@ public final class EnvironmentsImpl {
      * @return paged collection of EnvironmentDefinition items as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<BinaryData> listEnvironmentDefinitionsByProject(String projectName,
-        RequestOptions requestOptions) {
+    public PagedIterable<BinaryData> listEnvironmentDefinitions(String projectName, RequestOptions requestOptions) {
         RequestOptions requestOptionsForNextPage = new RequestOptions();
         requestOptionsForNextPage.setContext(
             requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
-        return new PagedIterable<>(() -> listEnvironmentDefinitionsByProjectSinglePage(projectName, requestOptions),
-            nextLink -> listEnvironmentDefinitionsByProjectNextSinglePage(nextLink, requestOptionsForNextPage));
+        return new PagedIterable<>(() -> listEnvironmentDefinitionsSinglePage(projectName, requestOptions),
+            nextLink -> listEnvironmentDefinitionsNextSinglePage(nextLink, requestOptionsForNextPage));
     }
 
     /**
@@ -2238,10 +2061,8 @@ public final class EnvironmentsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listEnvironmentDefinitionsByCatalogSinglePageAsync(String projectName,
         String catalogName, RequestOptions requestOptions) {
-        return FluxUtil
-            .withContext(context -> service.listEnvironmentDefinitionsByCatalog(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), projectName, catalogName, APPLICATION_JSON,
-                requestOptions, context))
+        return FluxUtil.withContext(context -> service.listEnvironmentDefinitionsByCatalog(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), projectName, catalogName, APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -2340,9 +2161,9 @@ public final class EnvironmentsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listEnvironmentDefinitionsByCatalogSinglePage(String projectName,
         String catalogName, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listEnvironmentDefinitionsByCatalogSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, catalogName, APPLICATION_JSON, requestOptions,
-            Context.NONE);
+        Response<BinaryData> res
+            = service.listEnvironmentDefinitionsByCatalogSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, catalogName, APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -2443,9 +2264,9 @@ public final class EnvironmentsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getEnvironmentDefinitionWithResponseAsync(String projectName, String catalogName,
         String definitionName, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getEnvironmentDefinition(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, catalogName, definitionName, APPLICATION_JSON,
-            requestOptions, context));
+        return FluxUtil.withContext(
+            context -> service.getEnvironmentDefinition(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                projectName, catalogName, definitionName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2492,9 +2313,8 @@ public final class EnvironmentsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getEnvironmentDefinitionWithResponse(String projectName, String catalogName,
         String definitionName, RequestOptions requestOptions) {
-        return service.getEnvironmentDefinitionSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, catalogName, definitionName, APPLICATION_JSON,
-            requestOptions, Context.NONE);
+        return service.getEnvironmentDefinitionSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            projectName, catalogName, definitionName, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2524,8 +2344,8 @@ public final class EnvironmentsImpl {
     private Mono<PagedResponse<BinaryData>> listEnvironmentTypesSinglePageAsync(String projectName,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listEnvironmentTypes(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listEnvironmentTypes(this.getEndpoint(),
+                this.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -2586,8 +2406,8 @@ public final class EnvironmentsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listEnvironmentTypesSinglePage(String projectName,
         RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listEnvironmentTypesSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, Context.NONE);
+        Response<BinaryData> res = service.listEnvironmentTypesSync(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -2641,16 +2461,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -2666,10 +2477,10 @@ public final class EnvironmentsImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listEnvironmentsNextSinglePageAsync(String nextLink,
+    private Mono<PagedResponse<BinaryData>> listAllEnvironmentsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listEnvironmentsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+            .withContext(context -> service.listAllEnvironmentsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
                 requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
@@ -2693,16 +2504,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -2717,9 +2519,10 @@ public final class EnvironmentsImpl {
      * @return paged collection of Environment items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listEnvironmentsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listEnvironmentsNextSync(nextLink, this.client.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
+    private PagedResponse<BinaryData> listAllEnvironmentsNextSinglePage(String nextLink,
+        RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listAllEnvironmentsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -2742,16 +2545,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -2767,11 +2561,11 @@ public final class EnvironmentsImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listEnvironmentsByUserNextSinglePageAsync(String nextLink,
+    private Mono<PagedResponse<BinaryData>> listEnvironmentsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listEnvironmentsByUserNext(nextLink, this.client.getEndpoint(),
-                APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listEnvironmentsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -2794,16 +2588,7 @@ public final class EnvironmentsImpl {
      *     catalogName: String (Required)
      *     environmentDefinitionName: String (Required)
      *     error (Optional): {
-     *         code: String (Required)
-     *         message: String (Required)
-     *         target: String (Optional)
-     *         details (Optional): [
-     *             (recursive schema, see above)
-     *         ]
-     *         innererror (Optional): {
-     *             code: String (Optional)
-     *             innererror (Optional): (recursive schema, see innererror above)
-     *         }
+     *         error (Required): (recursive schema, see error above)
      *     }
      * }
      * }
@@ -2818,10 +2603,9 @@ public final class EnvironmentsImpl {
      * @return paged collection of Environment items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listEnvironmentsByUserNextSinglePage(String nextLink,
-        RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listEnvironmentsByUserNextSync(nextLink, this.client.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
+    private PagedResponse<BinaryData> listEnvironmentsNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listEnvironmentsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -2848,11 +2632,11 @@ public final class EnvironmentsImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listCatalogsByProjectNextSinglePageAsync(String nextLink,
+    private Mono<PagedResponse<BinaryData>> listCatalogsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listCatalogsByProjectNext(nextLink, this.client.getEndpoint(),
-                APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listCatalogsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -2878,10 +2662,9 @@ public final class EnvironmentsImpl {
      * @return paged collection of Catalog items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listCatalogsByProjectNextSinglePage(String nextLink,
-        RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listCatalogsByProjectNextSync(nextLink, this.client.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
+    private PagedResponse<BinaryData> listCatalogsNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listCatalogsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -2927,10 +2710,10 @@ public final class EnvironmentsImpl {
      * of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<BinaryData>> listEnvironmentDefinitionsByProjectNextSinglePageAsync(String nextLink,
+    private Mono<PagedResponse<BinaryData>> listEnvironmentDefinitionsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listEnvironmentDefinitionsByProjectNext(nextLink, this.client.getEndpoint(),
+            .withContext(context -> service.listEnvironmentDefinitionsNext(nextLink, this.getEndpoint(),
                 APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
@@ -2976,10 +2759,10 @@ public final class EnvironmentsImpl {
      * @return paged collection of EnvironmentDefinition items along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<BinaryData> listEnvironmentDefinitionsByProjectNextSinglePage(String nextLink,
+    private PagedResponse<BinaryData> listEnvironmentDefinitionsNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listEnvironmentDefinitionsByProjectNextSync(nextLink,
-            this.client.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        Response<BinaryData> res = service.listEnvironmentDefinitionsNextSync(nextLink, this.getEndpoint(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -3028,7 +2811,7 @@ public final class EnvironmentsImpl {
     private Mono<PagedResponse<BinaryData>> listEnvironmentDefinitionsByCatalogNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listEnvironmentDefinitionsByCatalogNext(nextLink, this.client.getEndpoint(),
+            .withContext(context -> service.listEnvironmentDefinitionsByCatalogNext(nextLink, this.getEndpoint(),
                 APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
@@ -3076,8 +2859,8 @@ public final class EnvironmentsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listEnvironmentDefinitionsByCatalogNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listEnvironmentDefinitionsByCatalogNextSync(nextLink,
-            this.client.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        Response<BinaryData> res = service.listEnvironmentDefinitionsByCatalogNextSync(nextLink, this.getEndpoint(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -3109,8 +2892,8 @@ public final class EnvironmentsImpl {
     private Mono<PagedResponse<BinaryData>> listEnvironmentTypesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listEnvironmentTypesNext(nextLink, this.client.getEndpoint(),
-                APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listEnvironmentTypesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -3140,8 +2923,8 @@ public final class EnvironmentsImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listEnvironmentTypesNextSinglePage(String nextLink,
         RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listEnvironmentTypesNextSync(nextLink, this.client.getEndpoint(),
-            APPLICATION_JSON, requestOptions, Context.NONE);
+        Response<BinaryData> res = service.listEnvironmentTypesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }

@@ -21,6 +21,10 @@ import com.azure.core.exception.ClientAuthenticationException;
 import com.azure.core.exception.HttpResponseException;
 import com.azure.core.exception.ResourceModifiedException;
 import com.azure.core.exception.ResourceNotFoundException;
+import com.azure.core.http.HttpPipeline;
+import com.azure.core.http.HttpPipelineBuilder;
+import com.azure.core.http.policy.RetryPolicy;
+import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
@@ -30,6 +34,8 @@ import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
 import com.azure.core.util.FluxUtil;
+import com.azure.core.util.serializer.JacksonAdapter;
+import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.developer.devcenter.DevCenterServiceVersion;
 import java.util.List;
 import java.util.Map;
@@ -37,29 +43,32 @@ import java.util.stream.Collectors;
 import reactor.core.publisher.Mono;
 
 /**
- * An instance of this class provides access to all the operations defined in DevCenters.
+ * Initializes a new instance of the DevCenterClient type.
  */
-public final class DevCentersImpl {
+public final class DevCenterClientImpl {
     /**
      * The proxy service used to perform REST calls.
      */
-    private final DevCentersService service;
+    private final DevCenterClientService service;
 
     /**
-     * The service client containing this operation class.
+     * The DevCenter-specific URI to operate on.
      */
-    private final DevCenterServiceClientImpl client;
+    private final String endpoint;
 
     /**
-     * Initializes an instance of DevCentersImpl.
+     * Gets The DevCenter-specific URI to operate on.
      * 
-     * @param client the instance of the service client containing this operation class.
+     * @return the endpoint value.
      */
-    DevCentersImpl(DevCenterServiceClientImpl client) {
-        this.service
-            = RestProxy.create(DevCentersService.class, client.getHttpPipeline(), client.getSerializerAdapter());
-        this.client = client;
+    public String getEndpoint() {
+        return this.endpoint;
     }
+
+    /**
+     * Service version.
+     */
+    private final DevCenterServiceVersion serviceVersion;
 
     /**
      * Gets Service version.
@@ -67,16 +76,83 @@ public final class DevCentersImpl {
      * @return the serviceVersion value.
      */
     public DevCenterServiceVersion getServiceVersion() {
-        return client.getServiceVersion();
+        return this.serviceVersion;
     }
 
     /**
-     * The interface defining all the services for DevCenterServiceClientDevCenters to be used by the proxy service to
-     * perform REST calls.
+     * The HTTP pipeline to send requests through.
+     */
+    private final HttpPipeline httpPipeline;
+
+    /**
+     * Gets The HTTP pipeline to send requests through.
+     * 
+     * @return the httpPipeline value.
+     */
+    public HttpPipeline getHttpPipeline() {
+        return this.httpPipeline;
+    }
+
+    /**
+     * The serializer to serialize an object into a string.
+     */
+    private final SerializerAdapter serializerAdapter;
+
+    /**
+     * Gets The serializer to serialize an object into a string.
+     * 
+     * @return the serializerAdapter value.
+     */
+    public SerializerAdapter getSerializerAdapter() {
+        return this.serializerAdapter;
+    }
+
+    /**
+     * Initializes an instance of DevCenterClient client.
+     * 
+     * @param endpoint The DevCenter-specific URI to operate on.
+     * @param serviceVersion Service version.
+     */
+    public DevCenterClientImpl(String endpoint, DevCenterServiceVersion serviceVersion) {
+        this(new HttpPipelineBuilder().policies(new UserAgentPolicy(), new RetryPolicy()).build(),
+            JacksonAdapter.createDefaultSerializerAdapter(), endpoint, serviceVersion);
+    }
+
+    /**
+     * Initializes an instance of DevCenterClient client.
+     * 
+     * @param httpPipeline The HTTP pipeline to send requests through.
+     * @param endpoint The DevCenter-specific URI to operate on.
+     * @param serviceVersion Service version.
+     */
+    public DevCenterClientImpl(HttpPipeline httpPipeline, String endpoint, DevCenterServiceVersion serviceVersion) {
+        this(httpPipeline, JacksonAdapter.createDefaultSerializerAdapter(), endpoint, serviceVersion);
+    }
+
+    /**
+     * Initializes an instance of DevCenterClient client.
+     * 
+     * @param httpPipeline The HTTP pipeline to send requests through.
+     * @param serializerAdapter The serializer to serialize an object into a string.
+     * @param endpoint The DevCenter-specific URI to operate on.
+     * @param serviceVersion Service version.
+     */
+    public DevCenterClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter, String endpoint,
+        DevCenterServiceVersion serviceVersion) {
+        this.httpPipeline = httpPipeline;
+        this.serializerAdapter = serializerAdapter;
+        this.endpoint = endpoint;
+        this.serviceVersion = serviceVersion;
+        this.service = RestProxy.create(DevCenterClientService.class, this.httpPipeline, this.getSerializerAdapter());
+    }
+
+    /**
+     * The interface defining all the services for DevCenterClient to be used by the proxy service to perform REST
+     * calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "DevCenterServiceClientDevCenters")
-    public interface DevCentersService {
+    @ServiceInterface(name = "DevCenterClient")
+    public interface DevCenterClientService {
         @Get("/projects")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
@@ -165,8 +241,8 @@ public final class DevCentersImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listProjectsSinglePageAsync(RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listProjects(this.client.getEndpoint(),
-                this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, context))
+            .withContext(context -> service.listProjects(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                APPLICATION_JSON, requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
     }
@@ -224,8 +300,8 @@ public final class DevCentersImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listProjectsSinglePage(RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listProjectsSync(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), APPLICATION_JSON, requestOptions, Context.NONE);
+        Response<BinaryData> res = service.listProjectsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            APPLICATION_JSON, requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);
     }
@@ -284,8 +360,8 @@ public final class DevCentersImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getProjectWithResponseAsync(String projectName, RequestOptions requestOptions) {
-        return FluxUtil.withContext(context -> service.getProject(this.client.getEndpoint(),
-            this.client.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context));
+        return FluxUtil.withContext(context -> service.getProject(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), projectName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -312,8 +388,8 @@ public final class DevCentersImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getProjectWithResponse(String projectName, RequestOptions requestOptions) {
-        return service.getProjectSync(this.client.getEndpoint(), this.client.getServiceVersion().getVersion(),
-            projectName, APPLICATION_JSON, requestOptions, Context.NONE);
+        return service.getProjectSync(this.getEndpoint(), this.getServiceVersion().getVersion(), projectName,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -343,7 +419,7 @@ public final class DevCentersImpl {
     private Mono<PagedResponse<BinaryData>> listProjectsNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
         return FluxUtil
-            .withContext(context -> service.listProjectsNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+            .withContext(context -> service.listProjectsNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
                 requestOptions, context))
             .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
                 getNextLink(res.getValue(), "nextLink"), null));
@@ -373,7 +449,7 @@ public final class DevCentersImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listProjectsNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        Response<BinaryData> res = service.listProjectsNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON,
+        Response<BinaryData> res = service.listProjectsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
             requestOptions, Context.NONE);
         return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
             null);

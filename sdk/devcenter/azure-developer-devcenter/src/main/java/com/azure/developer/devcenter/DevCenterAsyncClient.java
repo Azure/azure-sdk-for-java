@@ -20,20 +20,30 @@ import com.azure.core.util.BinaryData;
 import com.azure.core.util.FluxUtil;
 import com.azure.developer.devcenter.implementation.DeploymentEnvironmentsClientImpl;
 import com.azure.developer.devcenter.implementation.DevBoxesClientImpl;
-import com.azure.developer.devcenter.implementation.DevCentersImpl;
-import com.azure.developer.devcenter.models.Project;
+import com.azure.developer.devcenter.implementation.DevCenterClientImpl;
+import com.azure.developer.devcenter.models.DevCenterProject;
 import java.util.stream.Collectors;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the asynchronous DevCenterServiceClient type.
+ * Initializes a new instance of the asynchronous DevCenterClient type.
  */
-@ServiceClient(builder = DevCenterServiceClientBuilder.class, isAsync = true)
+@ServiceClient(builder = DevCenterClientBuilder.class, isAsync = true)
 public final class DevCenterAsyncClient {
 
     @Generated
-    private final DevCentersImpl serviceClient;
+    private final DevCenterClientImpl serviceClient;
+
+    /**
+     * Initializes an instance of DevCenterAsyncClient class.
+     *
+     * @param serviceClient the service client implementation.
+     */
+    @Generated
+    DevCenterAsyncClient(DevCenterClientImpl serviceClient) {
+        this.serviceClient = serviceClient;
+    }
 
     /**
      * Initializes a new instance of DevBoxesAsyncClient from DevCenterAsyncClient.
@@ -123,7 +133,7 @@ public final class DevCenterAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedFlux<Project> listProjects() {
+    public PagedFlux<DevCenterProject> listProjects() {
         // Generated convenience method for listProjects
         RequestOptions requestOptions = new RequestOptions();
         PagedFlux<BinaryData> pagedFluxResponse = listProjects(requestOptions);
@@ -138,11 +148,11 @@ public final class DevCenterAsyncClient {
                     ? pagedFluxResponse.byPage(pageSizeParam).take(1)
                     : pagedFluxResponse.byPage(continuationTokenParam, pageSizeParam).take(1);
             }
-            return flux.map(pagedResponse -> new PagedResponseBase<Void, Project>(pagedResponse.getRequest(),
+            return flux.map(pagedResponse -> new PagedResponseBase<Void, DevCenterProject>(pagedResponse.getRequest(),
                 pagedResponse.getStatusCode(), pagedResponse.getHeaders(),
                 pagedResponse.getValue()
                     .stream()
-                    .map(protocolMethodData -> protocolMethodData.toObject(Project.class))
+                    .map(protocolMethodData -> protocolMethodData.toObject(DevCenterProject.class))
                     .collect(Collectors.toList()),
                 pagedResponse.getContinuationToken(), null));
         });
@@ -162,20 +172,10 @@ public final class DevCenterAsyncClient {
      */
     @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Project> getProject(String projectName) {
+    public Mono<DevCenterProject> getProject(String projectName) {
         // Generated convenience method for getProjectWithResponse
         RequestOptions requestOptions = new RequestOptions();
         return getProjectWithResponse(projectName, requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(Project.class));
-    }
-
-    /**
-     * Initializes an instance of DevCenterAsyncClient class.
-     *
-     * @param serviceClient the service client implementation.
-     */
-    @Generated
-    DevCenterAsyncClient(DevCentersImpl serviceClient) {
-        this.serviceClient = serviceClient;
+            .map(protocolMethodData -> protocolMethodData.toObject(DevCenterProject.class));
     }
 }
