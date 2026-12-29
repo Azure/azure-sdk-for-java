@@ -27,7 +27,7 @@ import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
-import com.azure.resourcemanager.lambdatesthyperexecute.fluent.LambdaTestHyperExecuteManagementClient;
+import com.azure.resourcemanager.lambdatesthyperexecute.fluent.LambdaTestHyperExecuteMgmtClient;
 import com.azure.resourcemanager.lambdatesthyperexecute.fluent.OperationsClient;
 import com.azure.resourcemanager.lambdatesthyperexecute.fluent.OrganizationsClient;
 import java.io.IOException;
@@ -40,10 +40,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the LambdaTestHyperExecuteManagementClientImpl type.
+ * Initializes a new instance of the LambdaTestHyperExecuteMgmtClientImpl type.
  */
-@ServiceClient(builder = LambdaTestHyperExecuteManagementClientBuilder.class)
-public final class LambdaTestHyperExecuteManagementClientImpl implements LambdaTestHyperExecuteManagementClient {
+@ServiceClient(builder = LambdaTestHyperExecuteMgmtClientBuilder.class)
+public final class LambdaTestHyperExecuteMgmtClientImpl implements LambdaTestHyperExecuteMgmtClient {
     /**
      * Service host.
      */
@@ -157,7 +157,7 @@ public final class LambdaTestHyperExecuteManagementClientImpl implements LambdaT
     }
 
     /**
-     * Initializes an instance of LambdaTestHyperExecuteManagementClient client.
+     * Initializes an instance of LambdaTestHyperExecuteMgmtClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -166,7 +166,7 @@ public final class LambdaTestHyperExecuteManagementClientImpl implements LambdaT
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    LambdaTestHyperExecuteManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    LambdaTestHyperExecuteMgmtClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
@@ -346,5 +346,5 @@ public final class LambdaTestHyperExecuteManagementClientImpl implements LambdaT
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(LambdaTestHyperExecuteManagementClientImpl.class);
+    private static final ClientLogger LOGGER = new ClientLogger(LambdaTestHyperExecuteMgmtClientImpl.class);
 }

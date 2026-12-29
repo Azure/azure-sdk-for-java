@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the LambdaTestHyperExecuteManagementClientImpl type.
+ * A builder for creating a new instance of the LambdaTestHyperExecuteMgmtClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { LambdaTestHyperExecuteManagementClientImpl.class })
-public final class LambdaTestHyperExecuteManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { LambdaTestHyperExecuteMgmtClientImpl.class })
+public final class LambdaTestHyperExecuteMgmtClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class LambdaTestHyperExecuteManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the LambdaTestHyperExecuteManagementClientBuilder.
+     * @return the LambdaTestHyperExecuteMgmtClientBuilder.
      */
-    public LambdaTestHyperExecuteManagementClientBuilder endpoint(String endpoint) {
+    public LambdaTestHyperExecuteMgmtClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class LambdaTestHyperExecuteManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the LambdaTestHyperExecuteManagementClientBuilder.
+     * @return the LambdaTestHyperExecuteMgmtClientBuilder.
      */
-    public LambdaTestHyperExecuteManagementClientBuilder subscriptionId(String subscriptionId) {
+    public LambdaTestHyperExecuteMgmtClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class LambdaTestHyperExecuteManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the LambdaTestHyperExecuteManagementClientBuilder.
+     * @return the LambdaTestHyperExecuteMgmtClientBuilder.
      */
-    public LambdaTestHyperExecuteManagementClientBuilder environment(AzureEnvironment environment) {
+    public LambdaTestHyperExecuteMgmtClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class LambdaTestHyperExecuteManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the LambdaTestHyperExecuteManagementClientBuilder.
+     * @return the LambdaTestHyperExecuteMgmtClientBuilder.
      */
-    public LambdaTestHyperExecuteManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public LambdaTestHyperExecuteMgmtClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class LambdaTestHyperExecuteManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the LambdaTestHyperExecuteManagementClientBuilder.
+     * @return the LambdaTestHyperExecuteMgmtClientBuilder.
      */
-    public LambdaTestHyperExecuteManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public LambdaTestHyperExecuteMgmtClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class LambdaTestHyperExecuteManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the LambdaTestHyperExecuteManagementClientBuilder.
+     * @return the LambdaTestHyperExecuteMgmtClientBuilder.
      */
-    public LambdaTestHyperExecuteManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public LambdaTestHyperExecuteMgmtClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of LambdaTestHyperExecuteManagementClientImpl with the provided parameters.
+     * Builds an instance of LambdaTestHyperExecuteMgmtClientImpl with the provided parameters.
      * 
-     * @return an instance of LambdaTestHyperExecuteManagementClientImpl.
+     * @return an instance of LambdaTestHyperExecuteMgmtClientImpl.
      */
-    public LambdaTestHyperExecuteManagementClientImpl buildClient() {
+    public LambdaTestHyperExecuteMgmtClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,9 +131,8 @@ public final class LambdaTestHyperExecuteManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        LambdaTestHyperExecuteManagementClientImpl client
-            = new LambdaTestHyperExecuteManagementClientImpl(localPipeline, localSerializerAdapter,
-                localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
+        LambdaTestHyperExecuteMgmtClientImpl client = new LambdaTestHyperExecuteMgmtClientImpl(localPipeline,
+            localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }
 }

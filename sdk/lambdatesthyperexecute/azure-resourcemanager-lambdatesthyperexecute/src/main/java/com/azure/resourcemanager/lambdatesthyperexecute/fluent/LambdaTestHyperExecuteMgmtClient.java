@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for LambdaTestHyperExecuteManagementClient class.
+ * The interface for LambdaTestHyperExecuteMgmtClient class.
  */
-public interface LambdaTestHyperExecuteManagementClient {
+public interface LambdaTestHyperExecuteMgmtClient {
     /**
      * Gets Service host.
      * 

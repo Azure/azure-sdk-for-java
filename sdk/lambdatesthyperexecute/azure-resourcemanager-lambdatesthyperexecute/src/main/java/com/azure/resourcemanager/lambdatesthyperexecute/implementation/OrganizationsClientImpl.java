@@ -54,25 +54,25 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
     /**
      * The service client containing this operation class.
      */
-    private final LambdaTestHyperExecuteManagementClientImpl client;
+    private final LambdaTestHyperExecuteMgmtClientImpl client;
 
     /**
      * Initializes an instance of OrganizationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    OrganizationsClientImpl(LambdaTestHyperExecuteManagementClientImpl client) {
+    OrganizationsClientImpl(LambdaTestHyperExecuteMgmtClientImpl client) {
         this.service
             = RestProxy.create(OrganizationsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for LambdaTestHyperExecuteManagementClientOrganizations to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for LambdaTestHyperExecuteMgmtClientOrganizations to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "LambdaTestHyperExecuteManagementClientOrganizations")
+    @ServiceInterface(name = "LambdaTestHyperExecuteMgmtClientOrganizations")
     public interface OrganizationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/LambdaTest.HyperExecute/organizations/{organizationname}")

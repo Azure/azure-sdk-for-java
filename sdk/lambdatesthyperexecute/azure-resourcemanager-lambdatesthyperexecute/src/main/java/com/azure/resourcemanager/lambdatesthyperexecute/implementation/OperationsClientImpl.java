@@ -43,25 +43,25 @@ public final class OperationsClientImpl implements OperationsClient {
     /**
      * The service client containing this operation class.
      */
-    private final LambdaTestHyperExecuteManagementClientImpl client;
+    private final LambdaTestHyperExecuteMgmtClientImpl client;
 
     /**
      * Initializes an instance of OperationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    OperationsClientImpl(LambdaTestHyperExecuteManagementClientImpl client) {
+    OperationsClientImpl(LambdaTestHyperExecuteMgmtClientImpl client) {
         this.service
             = RestProxy.create(OperationsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for LambdaTestHyperExecuteManagementClientOperations to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for LambdaTestHyperExecuteMgmtClientOperations to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "LambdaTestHyperExecuteManagementClientOperations")
+    @ServiceInterface(name = "LambdaTestHyperExecuteMgmtClientOperations")
     public interface OperationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/providers/LambdaTest.HyperExecute/operations")
