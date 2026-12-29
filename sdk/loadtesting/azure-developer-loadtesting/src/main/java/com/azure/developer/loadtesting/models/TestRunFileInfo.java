@@ -35,7 +35,13 @@ public final class TestRunFileInfo implements JsonSerializable<TestRunFileInfo> 
      * File type
      */
     @Generated
-    private FileType fileType;
+    private LoadTestingFileType fileType;
+
+    /*
+     * Expiry time of the file (RFC 3339 literal format)
+     */
+    @Generated
+    private OffsetDateTime expiresOn;
 
     /*
      * Validation status of the file
@@ -82,8 +88,18 @@ public final class TestRunFileInfo implements JsonSerializable<TestRunFileInfo> 
      * @return the fileType value.
      */
     @Generated
-    public FileType getFileType() {
+    public LoadTestingFileType getFileType() {
         return this.fileType;
+    }
+
+    /**
+     * Get the expiresOn property: Expiry time of the file (RFC 3339 literal format).
+     *
+     * @return the expiresOn value.
+     */
+    @Generated
+    public OffsetDateTime getExpiresOn() {
+        return this.expiresOn;
     }
 
     /**
@@ -137,9 +153,9 @@ public final class TestRunFileInfo implements JsonSerializable<TestRunFileInfo> 
                 } else if ("url".equals(fieldName)) {
                     deserializedTestRunFileInfo.url = reader.getString();
                 } else if ("fileType".equals(fieldName)) {
-                    deserializedTestRunFileInfo.fileType = FileType.fromString(reader.getString());
+                    deserializedTestRunFileInfo.fileType = LoadTestingFileType.fromString(reader.getString());
                 } else if ("expireDateTime".equals(fieldName)) {
-                    deserializedTestRunFileInfo.expireDateTime = reader
+                    deserializedTestRunFileInfo.expiresOn = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("validationStatus".equals(fieldName)) {
                     deserializedTestRunFileInfo.validationStatus = FileValidationStatus.fromString(reader.getString());
@@ -151,21 +167,5 @@ public final class TestRunFileInfo implements JsonSerializable<TestRunFileInfo> 
             }
             return deserializedTestRunFileInfo;
         });
-    }
-
-    /*
-     * Expiry time of the file (RFC 3339 literal format)
-     */
-    @Generated
-    private OffsetDateTime expireDateTime;
-
-    /**
-     * Get the expireDateTime property: Expiry time of the file (RFC 3339 literal format).
-     *
-     * @return the expireDateTime value.
-     */
-    @Generated
-    public OffsetDateTime getExpireDateTime() {
-        return this.expireDateTime;
     }
 }
