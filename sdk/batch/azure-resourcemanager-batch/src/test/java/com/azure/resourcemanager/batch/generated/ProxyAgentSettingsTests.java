@@ -14,27 +14,27 @@ public final class ProxyAgentSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ProxyAgentSettings model = BinaryData.fromString(
-            "{\"enabled\":true,\"imds\":{\"mode\":\"Audit\",\"inVMAccessControlProfileReferenceId\":\"atrwyhqmibzyh\"},\"wireServer\":{\"mode\":\"Enforce\",\"inVMAccessControlProfileReferenceId\":\"ypyynpcdpumnzg\"}}")
+            "{\"enabled\":true,\"imds\":{\"mode\":\"Audit\",\"inVMAccessControlProfileReferenceId\":\"tmnubexkpzksmon\"},\"wireServer\":{\"mode\":\"Enforce\",\"inVMAccessControlProfileReferenceId\":\"xvy\"}}")
             .toObject(ProxyAgentSettings.class);
         Assertions.assertTrue(model.enabled());
         Assertions.assertEquals(HostEndpointSettingsModeTypes.AUDIT, model.imds().mode());
-        Assertions.assertEquals("atrwyhqmibzyh", model.imds().inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals("tmnubexkpzksmon", model.imds().inVMAccessControlProfileReferenceId());
         Assertions.assertEquals(HostEndpointSettingsModeTypes.ENFORCE, model.wireServer().mode());
-        Assertions.assertEquals("ypyynpcdpumnzg", model.wireServer().inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals("xvy", model.wireServer().inVMAccessControlProfileReferenceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ProxyAgentSettings model = new ProxyAgentSettings().withEnabled(true)
             .withImds(new HostEndpointSettings().withMode(HostEndpointSettingsModeTypes.AUDIT)
-                .withInVMAccessControlProfileReferenceId("atrwyhqmibzyh"))
+                .withInVMAccessControlProfileReferenceId("tmnubexkpzksmon"))
             .withWireServer(new HostEndpointSettings().withMode(HostEndpointSettingsModeTypes.ENFORCE)
-                .withInVMAccessControlProfileReferenceId("ypyynpcdpumnzg"));
+                .withInVMAccessControlProfileReferenceId("xvy"));
         model = BinaryData.fromObject(model).toObject(ProxyAgentSettings.class);
         Assertions.assertTrue(model.enabled());
         Assertions.assertEquals(HostEndpointSettingsModeTypes.AUDIT, model.imds().mode());
-        Assertions.assertEquals("atrwyhqmibzyh", model.imds().inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals("tmnubexkpzksmon", model.imds().inVMAccessControlProfileReferenceId());
         Assertions.assertEquals(HostEndpointSettingsModeTypes.ENFORCE, model.wireServer().mode());
-        Assertions.assertEquals("ypyynpcdpumnzg", model.wireServer().inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals("xvy", model.wireServer().inVMAccessControlProfileReferenceId());
     }
 }

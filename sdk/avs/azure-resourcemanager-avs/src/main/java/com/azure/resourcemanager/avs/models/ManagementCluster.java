@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -155,12 +154,8 @@ public final class ManagementCluster implements JsonSerializable<ManagementClust
      * @throws IOException If an error occurs while reading the ManagementCluster.
      */
     public static ManagementCluster fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagementCluster deserializedManagementCluster = new ManagementCluster();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagementCluster::new, (deserializedManagementCluster, fieldName, reader) -> {
                 if ("clusterSize".equals(fieldName)) {
                     deserializedManagementCluster.clusterSize = reader.getNullable(JsonReader::getInt);
                 } else if ("provisioningState".equals(fieldName)) {
@@ -176,9 +171,6 @@ public final class ManagementCluster implements JsonSerializable<ManagementClust
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagementCluster;
-        });
+            });
     }
 }

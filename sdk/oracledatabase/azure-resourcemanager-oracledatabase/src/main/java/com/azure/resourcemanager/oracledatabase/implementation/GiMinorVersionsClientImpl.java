@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.oracledatabase.implementation;
 
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.oracledatabase.fluent.GiMinorVersionsClient;
 import com.azure.resourcemanager.oracledatabase.fluent.models.GiMinorVersionInner;
 import com.azure.resourcemanager.oracledatabase.implementation.models.GiMinorVersionListResult;
@@ -127,6 +128,8 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List GiMinorVersion resources by GiVersion.
      * 
@@ -149,14 +152,13 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
     private Mono<PagedResponse<GiMinorVersionInner>> listByParentSinglePageAsync(String location, String giversionname,
         ShapeFamily shapeFamily, String zone, String shape, Boolean isGiVersionForProvisioning,
         GiMinorVersionSortOrder sortOrder) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, giversionname, shapeFamily, zone, shape,
-                isGiVersionForProvisioning, sortOrder, accept, context))
-            .<PagedResponse<GiMinorVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    location, giversionname, shapeFamily, zone, shape, isGiVersionForProvisioning, sortOrder,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -179,14 +181,13 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
         final String shape = null;
         final Boolean isGiVersionForProvisioning = null;
         final GiMinorVersionSortOrder sortOrder = null;
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, giversionname, shapeFamily, zone, shape,
-                isGiVersionForProvisioning, sortOrder, accept, context))
-            .<PagedResponse<GiMinorVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    location, giversionname, shapeFamily, zone, shape, isGiVersionForProvisioning, sortOrder,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -267,35 +268,6 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
      * @param isGiVersionForProvisioning If true, filters the results to GI minor versions supported during VM cluster
      * provisioning.
      * @param sortOrder Sort order for the returned GI minor versions.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GiMinorVersion list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<GiMinorVersionInner> listByParentSinglePage(String location, String giversionname,
-        ShapeFamily shapeFamily, String zone, String shape, Boolean isGiVersionForProvisioning,
-        GiMinorVersionSortOrder sortOrder) {
-        final String accept = "application/json";
-        Response<GiMinorVersionListResult> res = service.listByParentSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), location, giversionname, shapeFamily, zone,
-            shape, isGiVersionForProvisioning, sortOrder, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List GiMinorVersion resources by GiVersion.
-     * 
-     * @param location The name of the Azure region.
-     * @param giversionname GiVersion name.
-     * @param shapeFamily If provided, filters the results to the set of database versions which are supported for the
-     * given shape family.
-     * @param zone Filters the result for the given Azure Availability Zone.
-     * @param shape If provided, filters the results to the set of GI minor versions supported for the given shape.
-     * @param isGiVersionForProvisioning If true, filters the results to GI minor versions supported during VM cluster
-     * provisioning.
-     * @param sortOrder Sort order for the returned GI minor versions.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -306,12 +278,10 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
     private PagedResponse<GiMinorVersionInner> listByParentSinglePage(String location, String giversionname,
         ShapeFamily shapeFamily, String zone, String shape, Boolean isGiVersionForProvisioning,
         GiMinorVersionSortOrder sortOrder, Context context) {
-        final String accept = "application/json";
         Response<GiMinorVersionListResult> res = service.listByParentSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), location, giversionname, shapeFamily, zone,
-            shape, isGiVersionForProvisioning, sortOrder, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            shape, isGiVersionForProvisioning, sortOrder, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -334,24 +304,13 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
         final String shape = null;
         final Boolean isGiVersionForProvisioning = null;
         final GiMinorVersionSortOrder sortOrder = null;
-        final String accept = "application/json";
         Response<GiMinorVersionListResult> res = service.listByParentSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), location, giversionname, shapeFamily, zone,
-            shape, isGiVersionForProvisioning, sortOrder, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            shape, isGiVersionForProvisioning, sortOrder, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List GiMinorVersion resources by GiVersion.
-     * 
-     * @param location The name of the Azure region.
-     * @param giversionname GiVersion name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GiMinorVersion list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GiMinorVersionInner> listByParent(String location, String giversionname) {
         final ShapeFamily shapeFamily = null;
@@ -359,28 +318,11 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
         final String shape = null;
         final Boolean isGiVersionForProvisioning = null;
         final GiMinorVersionSortOrder sortOrder = null;
-        return new PagedIterable<>(() -> listByParentSinglePage(location, giversionname, shapeFamily, zone, shape,
-            isGiVersionForProvisioning, sortOrder), nextLink -> listByParentNextSinglePage(nextLink));
+        return listByParent(location, giversionname, shapeFamily, zone, shape, isGiVersionForProvisioning, sortOrder,
+            Context.NONE);
     }
 
-    /**
-     * List GiMinorVersion resources by GiVersion.
-     * 
-     * @param location The name of the Azure region.
-     * @param giversionname GiVersion name.
-     * @param shapeFamily If provided, filters the results to the set of database versions which are supported for the
-     * given shape family.
-     * @param zone Filters the result for the given Azure Availability Zone.
-     * @param shape If provided, filters the results to the set of GI minor versions supported for the given shape.
-     * @param isGiVersionForProvisioning If true, filters the results to GI minor versions supported during VM cluster
-     * provisioning.
-     * @param sortOrder Sort order for the returned GI minor versions.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GiMinorVersion list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GiMinorVersionInner> listByParent(String location, String giversionname,
         ShapeFamily shapeFamily, String zone, String shape, Boolean isGiVersionForProvisioning,
@@ -389,20 +331,7 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
             isGiVersionForProvisioning, sortOrder, context), nextLink -> listByParentNextSinglePage(nextLink, context));
     }
 
-    /**
-     * List GiMinorVersion resources by GiVersion.
-     * 
-     * @param location The name of the Azure region.
-     * @param giversionname GiVersion name.
-     * @param shapeFamily If provided, filters the results to the set of database versions which are supported for the
-     * given shape family.
-     * @param zone Filters the result for the given Azure Availability Zone.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a GiMinorVersion list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GiMinorVersionInner> listByParent(String location, String giversionname,
         ShapeFamily shapeFamily, String zone, Context context) {
@@ -424,11 +353,9 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GiMinorVersionInner>> getWithResponseAsync(String location, String giversionname,
         String giMinorVersionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), location, giversionname, giMinorVersionName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), location, giversionname, giMinorVersionName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -448,37 +375,15 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a GiMinorVersion.
-     * 
-     * @param location The name of the Azure region.
-     * @param giversionname GiVersion name.
-     * @param giMinorVersionName The name of the GiMinorVersion.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a GiMinorVersion along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GiMinorVersionInner> getWithResponse(String location, String giversionname,
         String giMinorVersionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            location, giversionname, giMinorVersionName, accept, context);
+            location, giversionname, giMinorVersionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a GiMinorVersion.
-     * 
-     * @param location The name of the Azure region.
-     * @param giversionname GiVersion name.
-     * @param giMinorVersionName The name of the GiMinorVersion.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a GiMinorVersion.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GiMinorVersionInner get(String location, String giversionname, String giMinorVersionName) {
         return getWithResponse(location, giversionname, giMinorVersionName, Context.NONE).getValue();
@@ -496,12 +401,10 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GiMinorVersionInner>> listByParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GiMinorVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -515,11 +418,7 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GiMinorVersionInner> listByParentNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<GiMinorVersionListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -534,10 +433,8 @@ public final class GiMinorVersionsClientImpl implements GiMinorVersionsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<GiMinorVersionInner> listByParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<GiMinorVersionListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

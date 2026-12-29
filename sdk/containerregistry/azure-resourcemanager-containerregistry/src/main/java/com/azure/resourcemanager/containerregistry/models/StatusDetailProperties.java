@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -42,16 +41,6 @@ public final class StatusDetailProperties implements JsonSerializable<StatusDeta
      * The correlation ID of the status.
      */
     private String correlationId;
-
-    /*
-     * The total disk space in gibibytes (Gib, base-2).
-     */
-    private Double totalGib;
-
-    /*
-     * The available disk space in gibibytes (Gib, base-2).
-     */
-    private Double availableGib;
 
     /**
      * Creates an instance of StatusDetailProperties class.
@@ -105,24 +94,6 @@ public final class StatusDetailProperties implements JsonSerializable<StatusDeta
     }
 
     /**
-     * Get the totalGib property: The total disk space in gibibytes (Gib, base-2).
-     * 
-     * @return the totalGib value.
-     */
-    public Double totalGib() {
-        return this.totalGib;
-    }
-
-    /**
-     * Get the availableGib property: The available disk space in gibibytes (Gib, base-2).
-     * 
-     * @return the availableGib value.
-     */
-    public Double availableGib() {
-        return this.availableGib;
-    }
-
-    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -148,12 +119,8 @@ public final class StatusDetailProperties implements JsonSerializable<StatusDeta
      * @throws IOException If an error occurs while reading the StatusDetailProperties.
      */
     public static StatusDetailProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StatusDetailProperties deserializedStatusDetailProperties = new StatusDetailProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StatusDetailProperties::new, (deserializedStatusDetailProperties, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedStatusDetailProperties.type = reader.getString();
                 } else if ("code".equals(fieldName)) {
@@ -165,16 +132,9 @@ public final class StatusDetailProperties implements JsonSerializable<StatusDeta
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("correlationId".equals(fieldName)) {
                     deserializedStatusDetailProperties.correlationId = reader.getString();
-                } else if ("totalGib".equals(fieldName)) {
-                    deserializedStatusDetailProperties.totalGib = reader.getNullable(JsonReader::getDouble);
-                } else if ("availableGib".equals(fieldName)) {
-                    deserializedStatusDetailProperties.availableGib = reader.getNullable(JsonReader::getDouble);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStatusDetailProperties;
-        });
+            });
     }
 }

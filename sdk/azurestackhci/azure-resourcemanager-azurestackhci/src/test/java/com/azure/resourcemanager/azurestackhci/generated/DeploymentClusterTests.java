@@ -13,30 +13,36 @@ public final class DeploymentClusterTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentCluster model = BinaryData.fromString(
-            "{\"name\":\"dvxzbncblylpst\",\"witnessType\":\"hh\",\"witnessPath\":\"rzdzucerscdnt\",\"cloudAccountName\":\"vfiwjmygtdss\",\"azureServiceEndpoint\":\"wtmwerio\",\"hardwareClass\":\"Small\",\"clusterPattern\":\"RackAware\"}")
+            "{\"name\":\"xhuri\",\"witnessType\":\"bpodxunkbebxm\",\"witnessPath\":\"yyntwl\",\"cloudAccountName\":\"qtkoievs\",\"azureServiceEndpoint\":\"tgqr\",\"hardwareClass\":\"Large\",\"clusterPattern\":\"Standard\",\"witnessLunId\":\"lauwzizxbmpgcjef\",\"useManagedIdentityForWitness\":false}")
             .toObject(DeploymentCluster.class);
-        Assertions.assertEquals("dvxzbncblylpst", model.name());
-        Assertions.assertEquals("hh", model.witnessType());
-        Assertions.assertEquals("rzdzucerscdnt", model.witnessPath());
-        Assertions.assertEquals("vfiwjmygtdss", model.cloudAccountName());
-        Assertions.assertEquals("wtmwerio", model.azureServiceEndpoint());
-        Assertions.assertEquals(ClusterPattern.RACK_AWARE, model.clusterPattern());
+        Assertions.assertEquals("xhuri", model.name());
+        Assertions.assertEquals("bpodxunkbebxm", model.witnessType());
+        Assertions.assertEquals("yyntwl", model.witnessPath());
+        Assertions.assertEquals("qtkoievs", model.cloudAccountName());
+        Assertions.assertEquals("tgqr", model.azureServiceEndpoint());
+        Assertions.assertEquals(ClusterPattern.STANDARD, model.clusterPattern());
+        Assertions.assertEquals("lauwzizxbmpgcjef", model.witnessLunId());
+        Assertions.assertFalse(model.useManagedIdentityForWitness());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DeploymentCluster model = new DeploymentCluster().withName("dvxzbncblylpst")
-            .withWitnessType("hh")
-            .withWitnessPath("rzdzucerscdnt")
-            .withCloudAccountName("vfiwjmygtdss")
-            .withAzureServiceEndpoint("wtmwerio")
-            .withClusterPattern(ClusterPattern.RACK_AWARE);
+        DeploymentCluster model = new DeploymentCluster().withName("xhuri")
+            .withWitnessType("bpodxunkbebxm")
+            .withWitnessPath("yyntwl")
+            .withCloudAccountName("qtkoievs")
+            .withAzureServiceEndpoint("tgqr")
+            .withClusterPattern(ClusterPattern.STANDARD)
+            .withWitnessLunId("lauwzizxbmpgcjef")
+            .withUseManagedIdentityForWitness(false);
         model = BinaryData.fromObject(model).toObject(DeploymentCluster.class);
-        Assertions.assertEquals("dvxzbncblylpst", model.name());
-        Assertions.assertEquals("hh", model.witnessType());
-        Assertions.assertEquals("rzdzucerscdnt", model.witnessPath());
-        Assertions.assertEquals("vfiwjmygtdss", model.cloudAccountName());
-        Assertions.assertEquals("wtmwerio", model.azureServiceEndpoint());
-        Assertions.assertEquals(ClusterPattern.RACK_AWARE, model.clusterPattern());
+        Assertions.assertEquals("xhuri", model.name());
+        Assertions.assertEquals("bpodxunkbebxm", model.witnessType());
+        Assertions.assertEquals("yyntwl", model.witnessPath());
+        Assertions.assertEquals("qtkoievs", model.cloudAccountName());
+        Assertions.assertEquals("tgqr", model.azureServiceEndpoint());
+        Assertions.assertEquals(ClusterPattern.STANDARD, model.clusterPattern());
+        Assertions.assertEquals("lauwzizxbmpgcjef", model.witnessLunId());
+        Assertions.assertFalse(model.useManagedIdentityForWitness());
     }
 }

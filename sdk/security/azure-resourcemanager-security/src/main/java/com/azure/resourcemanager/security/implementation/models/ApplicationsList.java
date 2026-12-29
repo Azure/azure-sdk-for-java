@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.fluent.models.ApplicationInner;
 import java.io.IOException;
@@ -81,12 +80,8 @@ public final class ApplicationsList implements JsonSerializable<ApplicationsList
      * @throws IOException If an error occurs while reading the ApplicationsList.
      */
     public static ApplicationsList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationsList deserializedApplicationsList = new ApplicationsList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationsList::new, (deserializedApplicationsList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ApplicationInner> value = reader.readArray(reader1 -> ApplicationInner.fromJson(reader1));
                     deserializedApplicationsList.value = value;
@@ -95,9 +90,6 @@ public final class ApplicationsList implements JsonSerializable<ApplicationsList
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationsList;
-        });
+            });
     }
 }

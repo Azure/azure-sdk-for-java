@@ -12,23 +12,22 @@ import org.junit.jupiter.api.Assertions;
 public final class PackageVersionInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        PackageVersionInfo model = BinaryData
-            .fromString(
-                "{\"packageType\":\"aebfsyrled\",\"version\":\"ustbvtqigdx\",\"lastUpdated\":\"2021-05-12T12:38:19Z\"}")
+        PackageVersionInfo model = BinaryData.fromString(
+            "{\"packageType\":\"wdogiyetesyp\",\"version\":\"dbztjhqtfbov\",\"lastUpdated\":\"2021-01-16T02:56:34Z\"}")
             .toObject(PackageVersionInfo.class);
-        Assertions.assertEquals("aebfsyrled", model.packageType());
-        Assertions.assertEquals("ustbvtqigdx", model.version());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-12T12:38:19Z"), model.lastUpdated());
+        Assertions.assertEquals("wdogiyetesyp", model.packageType());
+        Assertions.assertEquals("dbztjhqtfbov", model.version());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-16T02:56:34Z"), model.lastUpdated());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PackageVersionInfo model = new PackageVersionInfo().withPackageType("aebfsyrled")
-            .withVersion("ustbvtqigdx")
-            .withLastUpdated(OffsetDateTime.parse("2021-05-12T12:38:19Z"));
+        PackageVersionInfo model = new PackageVersionInfo().withPackageType("wdogiyetesyp")
+            .withVersion("dbztjhqtfbov")
+            .withLastUpdated(OffsetDateTime.parse("2021-01-16T02:56:34Z"));
         model = BinaryData.fromObject(model).toObject(PackageVersionInfo.class);
-        Assertions.assertEquals("aebfsyrled", model.packageType());
-        Assertions.assertEquals("ustbvtqigdx", model.version());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-12T12:38:19Z"), model.lastUpdated());
+        Assertions.assertEquals("wdogiyetesyp", model.packageType());
+        Assertions.assertEquals("dbztjhqtfbov", model.version());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-16T02:56:34Z"), model.lastUpdated());
     }
 }

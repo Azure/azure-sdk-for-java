@@ -7,7 +7,6 @@ package com.azure.resourcemanager.hybridcompute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -54,20 +53,13 @@ public final class CloudMetadata implements JsonSerializable<CloudMetadata> {
      * @throws IOException If an error occurs while reading the CloudMetadata.
      */
     public static CloudMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudMetadata deserializedCloudMetadata = new CloudMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudMetadata::new, (deserializedCloudMetadata, fieldName, reader) -> {
                 if ("provider".equals(fieldName)) {
                     deserializedCloudMetadata.provider = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudMetadata;
-        });
+            });
     }
 }

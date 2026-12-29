@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservices.implementation;
 
+import static com.azure.resourcemanager.recoveryservices.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservices.fluent.VaultExtendedInfoesClient;
 import com.azure.resourcemanager.recoveryservices.fluent.models.VaultExtendedInfoResourceInner;
 import reactor.core.publisher.Mono;
@@ -119,6 +120,8 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get the vault extended info.
      * 
@@ -132,11 +135,10 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VaultExtendedInfoResourceInner>> getWithResponseAsync(String resourceGroupName,
         String vaultName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -154,35 +156,15 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
         return getWithResponseAsync(resourceGroupName, vaultName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the vault extended info.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The name of the recovery services vault.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the vault extended info along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VaultExtendedInfoResourceInner> getWithResponse(String resourceGroupName, String vaultName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, accept, context);
+            resourceGroupName, vaultName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the vault extended info.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The name of the recovery services vault.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the vault extended info.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VaultExtendedInfoResourceInner get(String resourceGroupName, String vaultName) {
         return getWithResponse(resourceGroupName, vaultName, Context.NONE).getValue();
@@ -202,13 +184,9 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VaultExtendedInfoResourceInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String vaultName, VaultExtendedInfoResourceInner resourceResourceExtendedInfoDetails) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, contentType, accept,
-                resourceResourceExtendedInfoDetails, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, APPLICATION_JSON,
+            resourceResourceExtendedInfoDetails, context), () -> this.client.getContext());
     }
 
     /**
@@ -229,39 +207,16 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create vault extended info.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The name of the recovery services vault.
-     * @param resourceResourceExtendedInfoDetails Details of ResourceExtendedInfo.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return vault extended information along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VaultExtendedInfoResourceInner> createOrUpdateWithResponse(String resourceGroupName,
         String vaultName, VaultExtendedInfoResourceInner resourceResourceExtendedInfoDetails, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, APPLICATION_JSON,
             resourceResourceExtendedInfoDetails, context);
     }
 
-    /**
-     * Create vault extended info.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The name of the recovery services vault.
-     * @param resourceResourceExtendedInfoDetails Details of ResourceExtendedInfo.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return vault extended information.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VaultExtendedInfoResourceInner createOrUpdate(String resourceGroupName, String vaultName,
         VaultExtendedInfoResourceInner resourceResourceExtendedInfoDetails) {
@@ -283,13 +238,9 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VaultExtendedInfoResourceInner>> updateWithResponseAsync(String resourceGroupName,
         String vaultName, VaultExtendedInfoResourceInner resourceResourceExtendedInfoDetails) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, contentType, accept,
-                resourceResourceExtendedInfoDetails, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, APPLICATION_JSON,
+            resourceResourceExtendedInfoDetails, context), () -> this.client.getContext());
     }
 
     /**
@@ -310,39 +261,16 @@ public final class VaultExtendedInfoesClientImpl implements VaultExtendedInfoesC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update vault extended info.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The name of the recovery services vault.
-     * @param resourceResourceExtendedInfoDetails Details of ResourceExtendedInfo.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return vault extended information along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VaultExtendedInfoResourceInner> updateWithResponse(String resourceGroupName, String vaultName,
         VaultExtendedInfoResourceInner resourceResourceExtendedInfoDetails, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, contentType, accept,
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, APPLICATION_JSON, APPLICATION_JSON,
             resourceResourceExtendedInfoDetails, context);
     }
 
-    /**
-     * Update vault extended info.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The name of the recovery services vault.
-     * @param resourceResourceExtendedInfoDetails Details of ResourceExtendedInfo.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return vault extended information.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VaultExtendedInfoResourceInner update(String resourceGroupName, String vaultName,
         VaultExtendedInfoResourceInner resourceResourceExtendedInfoDetails) {

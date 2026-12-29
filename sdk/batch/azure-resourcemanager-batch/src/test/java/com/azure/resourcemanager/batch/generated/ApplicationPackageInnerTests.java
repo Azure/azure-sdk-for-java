@@ -14,17 +14,16 @@ public final class ApplicationPackageInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApplicationPackageInner model = BinaryData.fromString(
-            "{\"properties\":{\"state\":\"Pending\",\"format\":\"uesnzwdejbavo\",\"storageUrl\":\"zdmohctbqvu\",\"storageUrlExpiry\":\"2021-02-11T14:48:18Z\",\"lastActivationTime\":\"2021-10-27T15:38:07Z\"},\"etag\":\"nvowgujju\",\"tags\":{\"dyggdtjixhbku\":\"kcglhslaz\",\"fyexfwhy\":\"fqweykhmene\"},\"id\":\"i\",\"name\":\"vyvdcs\",\"type\":\"tynnaamdectehfi\"}")
+            "{\"properties\":{\"state\":\"Pending\",\"format\":\"tzlcuiywgqywgn\",\"storageUrl\":\"vynhzgpphrcg\",\"storageUrlExpiry\":\"2021-08-18T07:24:05Z\",\"lastActivationTime\":\"2021-08-14T07:53:58Z\"},\"etag\":\"ecfvmm\",\"tags\":{\"c\":\"fsxlzevgbmqjqa\"},\"id\":\"mivkwlzuvcc\",\"name\":\"wnfnbacf\",\"type\":\"onlebxetqgtzxdpn\"}")
             .toObject(ApplicationPackageInner.class);
-        Assertions.assertEquals("kcglhslaz", model.tags().get("dyggdtjixhbku"));
+        Assertions.assertEquals("fsxlzevgbmqjqa", model.tags().get("c"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ApplicationPackageInner model
-            = new ApplicationPackageInner().withTags(mapOf("dyggdtjixhbku", "kcglhslaz", "fyexfwhy", "fqweykhmene"));
+        ApplicationPackageInner model = new ApplicationPackageInner().withTags(mapOf("c", "fsxlzevgbmqjqa"));
         model = BinaryData.fromObject(model).toObject(ApplicationPackageInner.class);
-        Assertions.assertEquals("kcglhslaz", model.tags().get("dyggdtjixhbku"));
+        Assertions.assertEquals("fsxlzevgbmqjqa", model.tags().get("c"));
     }
 
     // Use "Map.of" if available

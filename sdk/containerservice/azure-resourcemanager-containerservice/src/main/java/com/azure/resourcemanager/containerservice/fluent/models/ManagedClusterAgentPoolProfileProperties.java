@@ -11,6 +11,7 @@ import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerservice.models.AgentPoolArtifactStreamingProfile;
 import com.azure.resourcemanager.containerservice.models.AgentPoolBlueGreenUpgradeSettings;
+import com.azure.resourcemanager.containerservice.models.AgentPoolFlexNodesProfile;
 import com.azure.resourcemanager.containerservice.models.AgentPoolGatewayProfile;
 import com.azure.resourcemanager.containerservice.models.AgentPoolMode;
 import com.azure.resourcemanager.containerservice.models.AgentPoolNetworkProfile;
@@ -417,6 +418,11 @@ public class ManagedClusterAgentPoolProfileProperties
      * Settings to determine the prepared image specification used to provision nodes in a pool.
      */
     private PreparedImageSpecificationProfile preparedImageSpecificationProfile;
+
+    /*
+     * FlexNode-only settings. Only valid when the pool type is FlexNodes.
+     */
+    private AgentPoolFlexNodesProfile flexNodesProfile;
 
     /**
      * Creates an instance of ManagedClusterAgentPoolProfileProperties class.
@@ -1796,6 +1802,26 @@ public class ManagedClusterAgentPoolProfileProperties
     }
 
     /**
+     * Get the flexNodesProfile property: FlexNode-only settings. Only valid when the pool type is FlexNodes.
+     * 
+     * @return the flexNodesProfile value.
+     */
+    public AgentPoolFlexNodesProfile flexNodesProfile() {
+        return this.flexNodesProfile;
+    }
+
+    /**
+     * Set the flexNodesProfile property: FlexNode-only settings. Only valid when the pool type is FlexNodes.
+     * 
+     * @param flexNodesProfile the flexNodesProfile value to set.
+     * @return the ManagedClusterAgentPoolProfileProperties object itself.
+     */
+    public ManagedClusterAgentPoolProfileProperties withFlexNodesProfile(AgentPoolFlexNodesProfile flexNodesProfile) {
+        this.flexNodesProfile = flexNodesProfile;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -1851,6 +1877,9 @@ public class ManagedClusterAgentPoolProfileProperties
         }
         if (preparedImageSpecificationProfile() != null) {
             preparedImageSpecificationProfile().validate();
+        }
+        if (flexNodesProfile() != null) {
+            flexNodesProfile().validate();
         }
     }
 
@@ -1927,6 +1956,7 @@ public class ManagedClusterAgentPoolProfileProperties
         jsonWriter.writeJsonField("status", this.status);
         jsonWriter.writeJsonField("localDNSProfile", this.localDnsProfile);
         jsonWriter.writeJsonField("preparedImageSpecificationProfile", this.preparedImageSpecificationProfile);
+        jsonWriter.writeJsonField("flexNodesProfile", this.flexNodesProfile);
         return jsonWriter.writeEndObject();
     }
 
@@ -2109,6 +2139,9 @@ public class ManagedClusterAgentPoolProfileProperties
                 } else if ("preparedImageSpecificationProfile".equals(fieldName)) {
                     deserializedManagedClusterAgentPoolProfileProperties.preparedImageSpecificationProfile
                         = PreparedImageSpecificationProfile.fromJson(reader);
+                } else if ("flexNodesProfile".equals(fieldName)) {
+                    deserializedManagedClusterAgentPoolProfileProperties.flexNodesProfile
+                        = AgentPoolFlexNodesProfile.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

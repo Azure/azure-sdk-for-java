@@ -7,12 +7,11 @@ package com.azure.resourcemanager.compute.recommender.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
 /**
- * The spot placement score for sku/region/zone combination.
+ * The placement score for a virtual machine SKU, region, and availability zone combination.
  */
 @Immutable
 public final class PlacementScore implements JsonSerializable<PlacementScore> {
@@ -32,15 +31,14 @@ public final class PlacementScore implements JsonSerializable<PlacementScore> {
     private String availabilityZone;
 
     /*
-     * A placement score indicating the likelihood of successfully allocating the specified Spot VM(s), as well as the
-     * expected lifetimes of the Spot VM(s) after allocation.
+     * A placement score indicating the likelihood of successfully allocating the specified virtual machines.
      */
-    private String score;
+    private PlacementScoreValue score;
 
     /*
-     * Whether the desired quota is available.
+     * Placement preference from 0 to 10 (inclusive). Higher is better.
      */
-    private Boolean isQuotaAvailable;
+    private Integer placementPreference;
 
     /**
      * Creates an instance of PlacementScore class.
@@ -76,22 +74,22 @@ public final class PlacementScore implements JsonSerializable<PlacementScore> {
     }
 
     /**
-     * Get the score property: A placement score indicating the likelihood of successfully allocating the specified Spot
-     * VM(s), as well as the expected lifetimes of the Spot VM(s) after allocation.
+     * Get the score property: A placement score indicating the likelihood of successfully allocating the specified
+     * virtual machines.
      * 
      * @return the score value.
      */
-    public String score() {
+    public PlacementScoreValue score() {
         return this.score;
     }
 
     /**
-     * Get the isQuotaAvailable property: Whether the desired quota is available.
+     * Get the placementPreference property: Placement preference from 0 to 10 (inclusive). Higher is better.
      * 
-     * @return the isQuotaAvailable value.
+     * @return the placementPreference value.
      */
-    public Boolean isQuotaAvailable() {
-        return this.isQuotaAvailable;
+    public Integer placementPreference() {
+        return this.placementPreference;
     }
 
     /**
@@ -103,8 +101,8 @@ public final class PlacementScore implements JsonSerializable<PlacementScore> {
         jsonWriter.writeStringField("sku", this.sku);
         jsonWriter.writeStringField("region", this.region);
         jsonWriter.writeStringField("availabilityZone", this.availabilityZone);
-        jsonWriter.writeStringField("score", this.score);
-        jsonWriter.writeBooleanField("isQuotaAvailable", this.isQuotaAvailable);
+        jsonWriter.writeStringField("score", this.score == null ? null : this.score.toString());
+        jsonWriter.writeNumberField("placementPreference", this.placementPreference);
         return jsonWriter.writeEndObject();
     }
 
@@ -117,12 +115,8 @@ public final class PlacementScore implements JsonSerializable<PlacementScore> {
      * @throws IOException If an error occurs while reading the PlacementScore.
      */
     public static PlacementScore fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PlacementScore deserializedPlacementScore = new PlacementScore();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.recommender.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PlacementScore::new, (deserializedPlacementScore, fieldName, reader) -> {
                 if ("sku".equals(fieldName)) {
                     deserializedPlacementScore.sku = reader.getString();
                 } else if ("region".equals(fieldName)) {
@@ -130,15 +124,12 @@ public final class PlacementScore implements JsonSerializable<PlacementScore> {
                 } else if ("availabilityZone".equals(fieldName)) {
                     deserializedPlacementScore.availabilityZone = reader.getString();
                 } else if ("score".equals(fieldName)) {
-                    deserializedPlacementScore.score = reader.getString();
-                } else if ("isQuotaAvailable".equals(fieldName)) {
-                    deserializedPlacementScore.isQuotaAvailable = reader.getNullable(JsonReader::getBoolean);
+                    deserializedPlacementScore.score = PlacementScoreValue.fromString(reader.getString());
+                } else if ("placementPreference".equals(fieldName)) {
+                    deserializedPlacementScore.placementPreference = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPlacementScore;
-        });
+            });
     }
 }

@@ -12,12 +12,12 @@ public final class ApiKeyResourceEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApiKeyResourceEntity model = BinaryData.fromString(
-            "{\"id\":\"wmfdatscmdvpjhul\",\"environment\":\"uvm\",\"related\":\"ozkrwfndiodjpslw\",\"resourceName\":\"dpvwryoqpsoaccta\",\"kind\":\"kljla\"}")
+            "{\"id\":\"njeaseipheofloke\",\"environment\":\"ienjbdlwtgr\",\"related\":\"djpjumasxazjpq\",\"resourceName\":\"gual\",\"kind\":\"xxhejjzzvd\"}")
             .toObject(ApiKeyResourceEntity.class);
-        Assertions.assertEquals("wmfdatscmdvpjhul", model.id());
-        Assertions.assertEquals("uvm", model.environment());
-        Assertions.assertEquals("ozkrwfndiodjpslw", model.related());
-        Assertions.assertEquals("dpvwryoqpsoaccta", model.resourceName());
-        Assertions.assertEquals("kljla", model.kind());
+        Assertions.assertEquals("njeaseipheofloke", model.id());
+        Assertions.assertEquals("ienjbdlwtgr", model.environment());
+        Assertions.assertEquals("djpjumasxazjpq", model.related());
+        Assertions.assertEquals("gual", model.resourceName());
+        Assertions.assertEquals("xxhejjzzvd", model.kind());
     }
 }

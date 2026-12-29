@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagesync.fluent.models.WorkflowInner;
 import java.io.IOException;
@@ -72,12 +71,8 @@ public final class WorkflowArray implements JsonSerializable<WorkflowArray> {
      * @throws IOException If an error occurs while reading the WorkflowArray.
      */
     public static WorkflowArray fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkflowArray deserializedWorkflowArray = new WorkflowArray();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WorkflowArray::new, (deserializedWorkflowArray, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<WorkflowInner> value = reader.readArray(reader1 -> WorkflowInner.fromJson(reader1));
                     deserializedWorkflowArray.value = value;
@@ -86,9 +81,6 @@ public final class WorkflowArray implements JsonSerializable<WorkflowArray> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkflowArray;
-        });
+            });
     }
 }

@@ -1,6 +1,6 @@
 # Release History
 
-## 1.2.0-beta.1 (Unreleased)
+## 1.3.0-beta.1 (Unreleased)
 
 ### Features Added
 
@@ -9,6 +9,24 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+## 1.2.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-communication-common` from `1.5.1` to version `1.5.2`.
+
+## 1.2.1 (2026-11-02)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-communication-common` from `1.4.9` to version `1.5.1`.
+- Upgraded `azure-core` from `1.60.0` to version `1.61.0`.
 
 ## 1.1.42 (2026-10-06)
 

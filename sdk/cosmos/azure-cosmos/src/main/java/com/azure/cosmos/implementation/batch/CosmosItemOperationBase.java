@@ -4,8 +4,13 @@
 package com.azure.cosmos.implementation.batch;
 
 import com.azure.cosmos.CosmosItemSerializer;
+import com.azure.cosmos.implementation.Configs;
+import com.azure.cosmos.implementation.Constants;
 import com.azure.cosmos.implementation.JsonSerializable;
+import com.azure.cosmos.implementation.Utils;
 import com.azure.cosmos.models.CosmosItemOperation;
+import com.azure.cosmos.models.CosmosItemOperationType;
+import com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -25,7 +30,19 @@ public abstract class CosmosItemOperationBase implements CosmosItemOperation {
 
     public JsonSerializable getSerializedOperation(CosmosItemSerializer effectiveItemSerializer) {
         if (this.serializedOperation.get() == null) {
-            this.serializedOperation.compareAndSet(null, this.getSerializedOperationInternal(effectiveItemSerializer));
+            JsonSerializable operation = this.getSerializedOperationInternal(effectiveItemSerializer);
+            if (Configs.isIdValueValidationEnabled()
+                && (this.getOperationType() == CosmosItemOperationType.CREATE
+                    || this.getOperationType() == CosmosItemOperationType.UPSERT)) {
+
+                JsonNode id = operation.getPropertyBag()
+                    .path(BatchRequestResponseConstants.FIELD_RESOURCE_BODY)
+                    .path(Constants.Properties.ID);
+                if (id.isTextual()) {
+                    Utils.validateIdValue(id.textValue());
+                }
+            }
+            this.serializedOperation.compareAndSet(null, operation);
         }
         return this.serializedOperation.get();
     }

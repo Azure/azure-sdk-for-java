@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -220,11 +219,8 @@ public final class AISearchIndexResource implements JsonSerializable<AISearchInd
      */
     @Generated
     public static AISearchIndexResource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AISearchIndexResource deserializedAISearchIndexResource = new AISearchIndexResource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.agents.implementation.ClientUtils.readObject(jsonReader, AISearchIndexResource::new,
+            (deserializedAISearchIndexResource, fieldName, reader) -> {
                 if ("project_connection_id".equals(fieldName)) {
                     deserializedAISearchIndexResource.projectConnectionId = reader.getString();
                 } else if ("index_name".equals(fieldName)) {
@@ -240,8 +236,6 @@ public final class AISearchIndexResource implements JsonSerializable<AISearchInd
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedAISearchIndexResource;
-        });
+            });
     }
 }

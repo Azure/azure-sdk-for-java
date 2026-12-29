@@ -13,15 +13,15 @@ import com.azure.json.JsonReader;
 import com.azure.monitor.opentelemetry.autoconfigure.AzureMonitorAutoConfigureOptions;
 import com.azure.monitor.opentelemetry.autoconfigure.implementation.models.*;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.resttestclient.TestRestTemplate;
 import org.springframework.context.annotation.Bean;
-import reactor.util.annotation.Nullable;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -37,7 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(
     classes = {Application.class, SpringMonitorTest.TestConfig.class},
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 class SpringMonitorTest {
 
     private static CountDownLatch countDownLatch;
@@ -45,7 +45,7 @@ class SpringMonitorTest {
     private static CustomValidationPolicy customValidationPolicy;
 
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     @TestConfiguration
     static class TestConfig {
@@ -74,8 +74,9 @@ class SpringMonitorTest {
         // we aren't sure why this is needed, seems to be a Logback issue with GraalVM native
         SpringMonitorTest.class.getResourceAsStream("/logback.xml");
 
-        String response = restTemplate.getForObject(Controller.URL, String.class);
-        assertThat(response).isEqualTo("OK!");
+        restTestClient.get().uri(Controller.URL).exchange()
+            .expectStatus().isOk()
+            .expectBody(String.class).isEqualTo("OK!");
 
         countDownLatch.await(10, SECONDS);
 

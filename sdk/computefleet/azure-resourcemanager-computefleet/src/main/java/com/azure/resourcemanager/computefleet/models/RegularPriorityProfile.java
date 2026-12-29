@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -124,12 +123,8 @@ public final class RegularPriorityProfile implements JsonSerializable<RegularPri
      * @throws IOException If an error occurs while reading the RegularPriorityProfile.
      */
     public static RegularPriorityProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RegularPriorityProfile deserializedRegularPriorityProfile = new RegularPriorityProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computefleet.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RegularPriorityProfile::new, (deserializedRegularPriorityProfile, fieldName, reader) -> {
                 if ("capacity".equals(fieldName)) {
                     deserializedRegularPriorityProfile.capacity = reader.getNullable(JsonReader::getInt);
                 } else if ("minCapacity".equals(fieldName)) {
@@ -140,9 +135,6 @@ public final class RegularPriorityProfile implements JsonSerializable<RegularPri
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRegularPriorityProfile;
-        });
+            });
     }
 }

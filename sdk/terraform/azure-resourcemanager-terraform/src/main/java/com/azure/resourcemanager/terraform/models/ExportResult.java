@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.management.exception.ManagementError;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -107,12 +106,8 @@ public final class ExportResult implements JsonSerializable<ExportResult> {
      * @throws IOException If an error occurs while reading the ExportResult.
      */
     public static ExportResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExportResult deserializedExportResult = new ExportResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.terraform.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExportResult::new, (deserializedExportResult, fieldName, reader) -> {
                 if ("configuration".equals(fieldName)) {
                     deserializedExportResult.configuration = reader.getString();
                 } else if ("import".equals(fieldName)) {
@@ -126,9 +121,6 @@ public final class ExportResult implements JsonSerializable<ExportResult> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExportResult;
-        });
+            });
     }
 }

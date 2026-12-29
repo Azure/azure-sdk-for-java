@@ -11,7 +11,7 @@ public final class FastProvisioningEditionCapabilityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FastProvisioningEditionCapability model = BinaryData.fromString(
-            "{\"supportedTier\":\"nlrariaawiuagy\",\"supportedSku\":\"qfby\",\"supportedStorageGb\":902070673,\"supportedServerVersions\":\"giagtcojo\",\"serverCount\":231719757,\"status\":\"Available\",\"reason\":\"nzjvusfzldm\"}")
+            "{\"supportedTier\":\"jddtvqct\",\"supportedSku\":\"dija\",\"supportedStorageGb\":778752924,\"supportedServerVersions\":\"rsiee\",\"serverCount\":513622258,\"status\":\"Disabled\",\"reason\":\"apm\"}")
             .toObject(FastProvisioningEditionCapability.class);
     }
 }

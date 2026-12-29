@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -79,12 +78,8 @@ public final class DedicatedHostSizeListResult implements JsonSerializable<Dedic
      * @throws IOException If an error occurs while reading the DedicatedHostSizeListResult.
      */
     public static DedicatedHostSizeListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DedicatedHostSizeListResult deserializedDedicatedHostSizeListResult = new DedicatedHostSizeListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DedicatedHostSizeListResult::new, (deserializedDedicatedHostSizeListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<String> value = reader.readArray(reader1 -> reader1.getString());
                     deserializedDedicatedHostSizeListResult.value = value;
@@ -93,9 +88,6 @@ public final class DedicatedHostSizeListResult implements JsonSerializable<Dedic
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDedicatedHostSizeListResult;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerservice.models.MaintenanceWindow;
 import com.azure.resourcemanager.containerservice.models.TimeInWeek;
@@ -178,13 +177,9 @@ public final class MaintenanceConfigurationProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the MaintenanceConfigurationProperties.
      */
     public static MaintenanceConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaintenanceConfigurationProperties deserializedMaintenanceConfigurationProperties
-                = new MaintenanceConfigurationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaintenanceConfigurationProperties::new,
+            (deserializedMaintenanceConfigurationProperties, fieldName, reader) -> {
                 if ("timeInWeek".equals(fieldName)) {
                     List<TimeInWeek> timeInWeek = reader.readArray(reader1 -> TimeInWeek.fromJson(reader1));
                     deserializedMaintenanceConfigurationProperties.timeInWeek = timeInWeek;
@@ -199,9 +194,6 @@ public final class MaintenanceConfigurationProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaintenanceConfigurationProperties;
-        });
+            });
     }
 }

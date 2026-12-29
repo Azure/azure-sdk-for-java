@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.containerservice.implementation;
 
+import static com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerservice.fluent.TrustedAccessRoleBindingsClient;
@@ -117,45 +119,40 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Get a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a trusted access role binding along with {@link Response} on successful completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<TrustedAccessRoleBindingInner>> getWithResponseAsync(String resourceGroupName,
         String resourceName, String trustedAccessRoleBindingName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(trustedAccessRoleBindingName, "trustedAccessRoleBindingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (trustedAccessRoleBindingName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter trustedAccessRoleBindingName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, trustedAccessRoleBindingName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, trustedAccessRoleBindingName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -173,42 +170,25 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<TrustedAccessRoleBindingInner>> getWithResponseAsync(String resourceGroupName,
         String resourceName, String trustedAccessRoleBindingName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(trustedAccessRoleBindingName, "trustedAccessRoleBindingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (trustedAccessRoleBindingName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter trustedAccessRoleBindingName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, resourceName, trustedAccessRoleBindingName, accept, context);
+            resourceGroupName, resourceName, trustedAccessRoleBindingName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a trusted access role binding on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TrustedAccessRoleBindingInner> getAsync(String resourceGroupName, String resourceName,
         String trustedAccessRoleBindingName) {
@@ -216,90 +196,46 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a trusted access role binding along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<TrustedAccessRoleBindingInner> getWithResponse(String resourceGroupName, String resourceName,
         String trustedAccessRoleBindingName, Context context) {
         return getWithResponseAsync(resourceGroupName, resourceName, trustedAccessRoleBindingName, context).block();
     }
 
-    /**
-     * Get a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a trusted access role binding.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TrustedAccessRoleBindingInner get(String resourceGroupName, String resourceName,
         String trustedAccessRoleBindingName) {
         return getWithResponse(resourceGroupName, resourceName, trustedAccessRoleBindingName, Context.NONE).getValue();
     }
 
-    /**
-     * Create or update a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @param trustedAccessRoleBinding A trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines binding between a resource and role along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String resourceName, String trustedAccessRoleBindingName,
         TrustedAccessRoleBindingInner trustedAccessRoleBinding) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(trustedAccessRoleBindingName, "trustedAccessRoleBindingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (trustedAccessRoleBindingName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter trustedAccessRoleBindingName is required and cannot be null."));
-        }
-        if (trustedAccessRoleBinding == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter trustedAccessRoleBinding is required and cannot be null."));
+        if ((validationError = validateNotNull(trustedAccessRoleBinding, "trustedAccessRoleBinding")) != null) {
+            return Mono.error(validationError);
         } else {
             trustedAccessRoleBinding.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, trustedAccessRoleBindingName,
-                contentType, accept, trustedAccessRoleBinding, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, trustedAccessRoleBindingName,
+            APPLICATION_JSON, APPLICATION_JSON, trustedAccessRoleBinding, context), () -> this.client.getContext());
     }
 
     /**
@@ -320,51 +256,31 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String resourceName, String trustedAccessRoleBindingName,
         TrustedAccessRoleBindingInner trustedAccessRoleBinding, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(trustedAccessRoleBindingName, "trustedAccessRoleBindingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (trustedAccessRoleBindingName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter trustedAccessRoleBindingName is required and cannot be null."));
-        }
-        if (trustedAccessRoleBinding == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter trustedAccessRoleBinding is required and cannot be null."));
+        if ((validationError = validateNotNull(trustedAccessRoleBinding, "trustedAccessRoleBinding")) != null) {
+            return Mono.error(validationError);
         } else {
             trustedAccessRoleBinding.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, trustedAccessRoleBindingName, contentType,
-            accept, trustedAccessRoleBinding, context);
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, trustedAccessRoleBindingName,
+            APPLICATION_JSON, APPLICATION_JSON, trustedAccessRoleBinding, context);
     }
 
-    /**
-     * Create or update a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @param trustedAccessRoleBinding A trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of defines binding between a resource and role.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<TrustedAccessRoleBindingInner>, TrustedAccessRoleBindingInner>
         beginCreateOrUpdateAsync(String resourceGroupName, String resourceName, String trustedAccessRoleBindingName,
@@ -401,18 +317,7 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
             context);
     }
 
-    /**
-     * Create or update a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @param trustedAccessRoleBinding A trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines binding between a resource and role.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TrustedAccessRoleBindingInner>, TrustedAccessRoleBindingInner> beginCreateOrUpdate(
         String resourceGroupName, String resourceName, String trustedAccessRoleBindingName,
@@ -423,19 +328,7 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
             .getSyncPoller();
     }
 
-    /**
-     * Create or update a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @param trustedAccessRoleBinding A trusted access role binding.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of defines binding between a resource and role.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<TrustedAccessRoleBindingInner>, TrustedAccessRoleBindingInner> beginCreateOrUpdate(
         String resourceGroupName, String resourceName, String trustedAccessRoleBindingName,
@@ -446,18 +339,7 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
             .getSyncPoller();
     }
 
-    /**
-     * Create or update a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @param trustedAccessRoleBinding A trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines binding between a resource and role on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<TrustedAccessRoleBindingInner> createOrUpdateAsync(String resourceGroupName, String resourceName,
         String trustedAccessRoleBindingName, TrustedAccessRoleBindingInner trustedAccessRoleBinding) {
@@ -485,18 +367,7 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
             trustedAccessRoleBinding, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @param trustedAccessRoleBinding A trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines binding between a resource and role.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TrustedAccessRoleBindingInner createOrUpdate(String resourceGroupName, String resourceName,
         String trustedAccessRoleBindingName, TrustedAccessRoleBindingInner trustedAccessRoleBinding) {
@@ -504,19 +375,7 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
             trustedAccessRoleBinding).block();
     }
 
-    /**
-     * Create or update a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @param trustedAccessRoleBinding A trusted access role binding.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return defines binding between a resource and role.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public TrustedAccessRoleBindingInner createOrUpdate(String resourceGroupName, String resourceName,
         String trustedAccessRoleBindingName, TrustedAccessRoleBindingInner trustedAccessRoleBinding, Context context) {
@@ -524,42 +383,26 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
             trustedAccessRoleBinding, context).block();
     }
 
-    /**
-     * Delete a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         String trustedAccessRoleBindingName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
+        if ((validationError = validateNotNull(trustedAccessRoleBindingName, "trustedAccessRoleBindingName")) != null) {
+            return Mono.error(validationError);
         }
-        if (trustedAccessRoleBindingName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter trustedAccessRoleBindingName is required and cannot be null."));
-        }
-        return FluxUtil.withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, resourceName, trustedAccessRoleBindingName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, resourceName, trustedAccessRoleBindingName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -577,41 +420,25 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String resourceName,
         String trustedAccessRoleBindingName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        if (trustedAccessRoleBindingName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter trustedAccessRoleBindingName is required and cannot be null."));
+        if ((validationError = validateNotNull(trustedAccessRoleBindingName, "trustedAccessRoleBindingName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, resourceName, trustedAccessRoleBindingName, context);
     }
 
-    /**
-     * Delete a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String resourceName,
         String trustedAccessRoleBindingName) {
@@ -643,35 +470,14 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
             context);
     }
 
-    /**
-     * Delete a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String resourceName,
         String trustedAccessRoleBindingName) {
         return this.beginDeleteAsync(resourceGroupName, resourceName, trustedAccessRoleBindingName).getSyncPoller();
     }
 
-    /**
-     * Delete a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String resourceName,
         String trustedAccessRoleBindingName, Context context) {
@@ -679,17 +485,7 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
             .getSyncPoller();
     }
 
-    /**
-     * Delete a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String resourceName, String trustedAccessRoleBindingName) {
         return beginDeleteAsync(resourceGroupName, resourceName, trustedAccessRoleBindingName).last()
@@ -715,32 +511,13 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String resourceName, String trustedAccessRoleBindingName) {
         deleteAsync(resourceGroupName, resourceName, trustedAccessRoleBindingName).block();
     }
 
-    /**
-     * Delete a trusted access role binding.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param trustedAccessRoleBindingName The name of trusted access role binding.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String resourceName, String trustedAccessRoleBindingName,
         Context context) {
@@ -761,28 +538,22 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TrustedAccessRoleBindingInner>> listSinglePageAsync(String resourceGroupName,
         String resourceName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, resourceName, accept, context))
-            .<PagedResponse<TrustedAccessRoleBindingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, resourceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -800,40 +571,24 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TrustedAccessRoleBindingInner>> listSinglePageAsync(String resourceGroupName,
         String resourceName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceName, "resourceName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter resourceName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, resourceName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, resourceName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * List trusted access role bindings.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TrustedAccessRoleBinding list operation as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<TrustedAccessRoleBindingInner> listAsync(String resourceGroupName, String resourceName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, resourceName),
@@ -858,34 +613,13 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * List trusted access role bindings.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TrustedAccessRoleBinding list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TrustedAccessRoleBindingInner> list(String resourceGroupName, String resourceName) {
         return new PagedIterable<>(listAsync(resourceGroupName, resourceName));
     }
 
-    /**
-     * List trusted access role bindings.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param resourceName The name of the managed cluster resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a TrustedAccessRoleBinding list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<TrustedAccessRoleBindingInner> list(String resourceGroupName, String resourceName,
         Context context) {
@@ -904,18 +638,17 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TrustedAccessRoleBindingInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<TrustedAccessRoleBindingInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -932,17 +665,15 @@ public final class TrustedAccessRoleBindingsClientImpl implements TrustedAccessR
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<TrustedAccessRoleBindingInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -22,7 +22,7 @@ public final class OffersListByPublisherMockTests {
     @Test
     public void testListByPublisher() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"audoej\",\"publisherId\":\"ghsxjpyt\",\"content\":\"qbalahovuuwxhme\",\"contentVersion\":\"nhjiotiffb\",\"skuMappings\":[{\"catalogPlanId\":\"kegxcypxbbfe\",\"marketplaceSkuId\":\"ilyrzoxp\",\"marketplaceSkuVersions\":[\"lfr\"]},{\"catalogPlanId\":\"qownkiuajewnahw\",\"marketplaceSkuId\":\"jjmztnlmsoodtmv\",\"marketplaceSkuVersions\":[\"hdyswcrptveajc\",\"xvl\",\"srg\",\"rfizr\"]},{\"catalogPlanId\":\"wlp\",\"marketplaceSkuId\":\"uqhrlmcskykp\",\"marketplaceSkuVersions\":[\"fixcnpcfykkpy\"]},{\"catalogPlanId\":\"pawmpjprdp\",\"marketplaceSkuId\":\"pcfpcfj\",\"marketplaceSkuVersions\":[\"lgzawkgyepeyamnn\",\"dmdiawpzxkzrntm\",\"ctdhuosgwq\",\"sq\"]}]},\"id\":\"i\",\"name\":\"qodvqgcnbhcbmj\",\"type\":\"ztibniyntsxjmfm\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"sqosecxlngou\",\"publisherId\":\"izp\",\"content\":\"fxzspfyvslazippl\",\"contentVersion\":\"tdumjtycildrzn\",\"skuMappings\":[{\"catalogPlanId\":\"z\",\"marketplaceSkuId\":\"hkwxfugfzi\",\"marketplaceSkuVersions\":[\"duyjnqzbr\",\"cakmfckviyjuca\",\"nsbqoitwhmuc\",\"iuh\"]},{\"catalogPlanId\":\"yvehyk\",\"marketplaceSkuId\":\"lyqdvpqfbxgyc\",\"marketplaceSkuVersions\":[\"sdmtxqlefnoh\",\"yw\"]},{\"catalogPlanId\":\"opkyllreyenjpw\",\"marketplaceSkuId\":\"sfwtwrsvev\",\"marketplaceSkuVersions\":[\"qswxhqhgkhtbzvul\"]},{\"catalogPlanId\":\"vvjncpmyhtxgdmv\",\"marketplaceSkuId\":\"cmixmlwkfefbcyjr\",\"marketplaceSkuVersions\":[\"qeebudfyimooaezk\",\"omsgoihlqwbywaaz\",\"aeeekfztvna\"]}]},\"id\":\"bbt\",\"name\":\"wnoljdkx\",\"type\":\"mewyaolclzxkr\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,14 @@ public final class OffersListByPublisherMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<Offer> response = manager.offers()
-            .listByPublisher("heu", "anlxunpq", "ckqiawzlzk", "aslgacizuxlrarwp", com.azure.core.util.Context.NONE);
+            .listByPublisher("gdobimor", "olxosgihtrxueqb", "xqfg", "znjqswshe", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ghsxjpyt", response.iterator().next().publisherId());
-        Assertions.assertEquals("qbalahovuuwxhme", response.iterator().next().content());
-        Assertions.assertEquals("nhjiotiffb", response.iterator().next().contentVersion());
-        Assertions.assertEquals("kegxcypxbbfe", response.iterator().next().skuMappings().get(0).catalogPlanId());
-        Assertions.assertEquals("ilyrzoxp", response.iterator().next().skuMappings().get(0).marketplaceSkuId());
-        Assertions.assertEquals("lfr", response.iterator().next().skuMappings().get(0).marketplaceSkuVersions().get(0));
+        Assertions.assertEquals("izp", response.iterator().next().publisherId());
+        Assertions.assertEquals("fxzspfyvslazippl", response.iterator().next().content());
+        Assertions.assertEquals("tdumjtycildrzn", response.iterator().next().contentVersion());
+        Assertions.assertEquals("z", response.iterator().next().skuMappings().get(0).catalogPlanId());
+        Assertions.assertEquals("hkwxfugfzi", response.iterator().next().skuMappings().get(0).marketplaceSkuId());
+        Assertions.assertEquals("duyjnqzbr",
+            response.iterator().next().skuMappings().get(0).marketplaceSkuVersions().get(0));
     }
 }

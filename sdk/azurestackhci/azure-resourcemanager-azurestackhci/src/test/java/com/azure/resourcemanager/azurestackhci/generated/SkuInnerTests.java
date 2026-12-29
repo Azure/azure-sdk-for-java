@@ -12,14 +12,14 @@ public final class SkuInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SkuInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"kxbbcbrwjiutgnj\",\"publisherId\":\"beewoi\",\"offerId\":\"rvzb\",\"content\":\"yrsrziuctixgb\",\"contentVersion\":\"uifr\",\"skuMappings\":[{\"catalogPlanId\":\"apezkiswqjmdghs\",\"marketplaceSkuId\":\"arybjufptbjc\",\"marketplaceSkuVersions\":[\"ciuiyqvldaswv\",\"pisqqzlgcndhzx\",\"rfc\",\"srhkhgsnxuwwkpph\"]},{\"catalogPlanId\":\"sbzxl\",\"marketplaceSkuId\":\"xomeikjclwzacn\",\"marketplaceSkuVersions\":[\"fsuqtaazyqbxy\",\"oyfpuq\",\"iqezxlhdj\"]},{\"catalogPlanId\":\"dcadwvpsozjiihjr\",\"marketplaceSkuId\":\"bmrzoepnx\",\"marketplaceSkuVersions\":[\"wnjkgvfn\"]},{\"catalogPlanId\":\"aursqftibtyi\",\"marketplaceSkuId\":\"yvp\",\"marketplaceSkuVersions\":[\"qjpnqnoowsbed\",\"nrexkxbhxv\"]}]},\"id\":\"nul\",\"name\":\"mnhjevdyzn\",\"type\":\"ajsvk\"}")
+            "{\"properties\":{\"provisioningState\":\"zna\",\"publisherId\":\"bannovvoxczytp\",\"offerId\":\"nwvroevytlyokrr\",\"content\":\"uuxvnsasbcry\",\"contentVersion\":\"dizr\",\"skuMappings\":[{\"catalogPlanId\":\"bdxnaz\",\"marketplaceSkuId\":\"kml\",\"marketplaceSkuVersions\":[\"vfxzopjh\",\"zxlioh\",\"d\",\"dtfgxqbawpcbb\"]},{\"catalogPlanId\":\"qcy\",\"marketplaceSkuId\":\"apqofyuicdhz\",\"marketplaceSkuVersions\":[\"bwwg\"]}]},\"id\":\"vibidmhmwffpl\",\"name\":\"muvapc\",\"type\":\"ccrrvweyoxoyyu\"}")
             .toObject(SkuInner.class);
-        Assertions.assertEquals("beewoi", model.publisherId());
-        Assertions.assertEquals("rvzb", model.offerId());
-        Assertions.assertEquals("yrsrziuctixgb", model.content());
-        Assertions.assertEquals("uifr", model.contentVersion());
-        Assertions.assertEquals("apezkiswqjmdghs", model.skuMappings().get(0).catalogPlanId());
-        Assertions.assertEquals("arybjufptbjc", model.skuMappings().get(0).marketplaceSkuId());
-        Assertions.assertEquals("ciuiyqvldaswv", model.skuMappings().get(0).marketplaceSkuVersions().get(0));
+        Assertions.assertEquals("bannovvoxczytp", model.publisherId());
+        Assertions.assertEquals("nwvroevytlyokrr", model.offerId());
+        Assertions.assertEquals("uuxvnsasbcry", model.content());
+        Assertions.assertEquals("dizr", model.contentVersion());
+        Assertions.assertEquals("bdxnaz", model.skuMappings().get(0).catalogPlanId());
+        Assertions.assertEquals("kml", model.skuMappings().get(0).marketplaceSkuId());
+        Assertions.assertEquals("vfxzopjh", model.skuMappings().get(0).marketplaceSkuVersions().get(0));
     }
 }

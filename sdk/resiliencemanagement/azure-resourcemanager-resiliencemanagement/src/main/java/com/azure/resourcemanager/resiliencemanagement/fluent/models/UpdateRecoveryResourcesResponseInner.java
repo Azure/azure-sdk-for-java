@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resiliencemanagement.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -59,13 +58,9 @@ public final class UpdateRecoveryResourcesResponseInner
      * @throws IOException If an error occurs while reading the UpdateRecoveryResourcesResponseInner.
      */
     public static UpdateRecoveryResourcesResponseInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateRecoveryResourcesResponseInner deserializedUpdateRecoveryResourcesResponseInner
-                = new UpdateRecoveryResourcesResponseInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UpdateRecoveryResourcesResponseInner::new,
+            (deserializedUpdateRecoveryResourcesResponseInner, fieldName, reader) -> {
                 if ("failedResources".equals(fieldName)) {
                     List<RecoveryResourceInner> failedResources
                         = reader.readArray(reader1 -> RecoveryResourceInner.fromJson(reader1));
@@ -73,9 +68,6 @@ public final class UpdateRecoveryResourcesResponseInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateRecoveryResourcesResponseInner;
-        });
+            });
     }
 }

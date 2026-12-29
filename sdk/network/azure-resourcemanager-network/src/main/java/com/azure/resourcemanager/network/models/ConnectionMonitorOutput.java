@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,12 +102,8 @@ public final class ConnectionMonitorOutput implements JsonSerializable<Connectio
      * @throws IOException If an error occurs while reading the ConnectionMonitorOutput.
      */
     public static ConnectionMonitorOutput fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectionMonitorOutput deserializedConnectionMonitorOutput = new ConnectionMonitorOutput();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectionMonitorOutput::new, (deserializedConnectionMonitorOutput, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedConnectionMonitorOutput.type = OutputType.fromString(reader.getString());
                 } else if ("workspaceSettings".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class ConnectionMonitorOutput implements JsonSerializable<Connectio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectionMonitorOutput;
-        });
+            });
     }
 }

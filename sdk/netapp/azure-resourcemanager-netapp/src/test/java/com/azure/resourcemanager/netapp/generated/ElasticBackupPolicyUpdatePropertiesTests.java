@@ -13,25 +13,25 @@ public final class ElasticBackupPolicyUpdatePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticBackupPolicyUpdateProperties model = BinaryData.fromString(
-            "{\"dailyBackupsToKeep\":1438070602,\"weeklyBackupsToKeep\":1334509935,\"monthlyBackupsToKeep\":1857867991,\"policyState\":\"Enabled\"}")
+            "{\"dailyBackupsToKeep\":348009513,\"weeklyBackupsToKeep\":1712162659,\"monthlyBackupsToKeep\":587777042,\"policyState\":\"Disabled\"}")
             .toObject(ElasticBackupPolicyUpdateProperties.class);
-        Assertions.assertEquals(1438070602, model.dailyBackupsToKeep());
-        Assertions.assertEquals(1334509935, model.weeklyBackupsToKeep());
-        Assertions.assertEquals(1857867991, model.monthlyBackupsToKeep());
-        Assertions.assertEquals(ElasticBackupPolicyState.ENABLED, model.policyState());
+        Assertions.assertEquals(348009513, model.dailyBackupsToKeep());
+        Assertions.assertEquals(1712162659, model.weeklyBackupsToKeep());
+        Assertions.assertEquals(587777042, model.monthlyBackupsToKeep());
+        Assertions.assertEquals(ElasticBackupPolicyState.DISABLED, model.policyState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ElasticBackupPolicyUpdateProperties model
-            = new ElasticBackupPolicyUpdateProperties().withDailyBackupsToKeep(1438070602)
-                .withWeeklyBackupsToKeep(1334509935)
-                .withMonthlyBackupsToKeep(1857867991)
-                .withPolicyState(ElasticBackupPolicyState.ENABLED);
+            = new ElasticBackupPolicyUpdateProperties().withDailyBackupsToKeep(348009513)
+                .withWeeklyBackupsToKeep(1712162659)
+                .withMonthlyBackupsToKeep(587777042)
+                .withPolicyState(ElasticBackupPolicyState.DISABLED);
         model = BinaryData.fromObject(model).toObject(ElasticBackupPolicyUpdateProperties.class);
-        Assertions.assertEquals(1438070602, model.dailyBackupsToKeep());
-        Assertions.assertEquals(1334509935, model.weeklyBackupsToKeep());
-        Assertions.assertEquals(1857867991, model.monthlyBackupsToKeep());
-        Assertions.assertEquals(ElasticBackupPolicyState.ENABLED, model.policyState());
+        Assertions.assertEquals(348009513, model.dailyBackupsToKeep());
+        Assertions.assertEquals(1712162659, model.weeklyBackupsToKeep());
+        Assertions.assertEquals(587777042, model.monthlyBackupsToKeep());
+        Assertions.assertEquals(ElasticBackupPolicyState.DISABLED, model.policyState());
     }
 }

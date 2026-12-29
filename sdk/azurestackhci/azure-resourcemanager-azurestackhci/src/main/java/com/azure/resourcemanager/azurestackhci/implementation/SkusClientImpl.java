@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.azurestackhci.implementation;
 
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.azurestackhci.fluent.SkusClient;
 import com.azure.resourcemanager.azurestackhci.fluent.models.SkuInner;
 import com.azure.resourcemanager.azurestackhci.implementation.models.SkuList;
@@ -118,6 +119,8 @@ public final class SkusClientImpl implements SkusClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get SKU resource details within a offer of HCI Cluster.
      * 
@@ -137,12 +140,9 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SkuInner>> getWithResponseAsync(String resourceGroupName, String clusterName,
         String publisherName, String offerName, String skuName, String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, publisherName, offerName, skuName,
-                expand, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, publisherName, offerName, skuName, expand,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -166,43 +166,15 @@ public final class SkusClientImpl implements SkusClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get SKU resource details within a offer of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param publisherName The name of the publisher available within HCI cluster.
-     * @param offerName The name of the offer available within HCI cluster.
-     * @param skuName The name of the SKU available within HCI cluster.
-     * @param expand Specify $expand=content,contentVersion to populate additional fields related to the marketplace
-     * offer.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return sKU resource details within a offer of HCI Cluster along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SkuInner> getWithResponse(String resourceGroupName, String clusterName, String publisherName,
         String offerName, String skuName, String expand, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterName, publisherName, offerName, skuName, expand, accept, context);
+            resourceGroupName, clusterName, publisherName, offerName, skuName, expand, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get SKU resource details within a offer of HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param publisherName The name of the publisher available within HCI cluster.
-     * @param offerName The name of the offer available within HCI cluster.
-     * @param skuName The name of the SKU available within HCI cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return sKU resource details within a offer of HCI Cluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SkuInner get(String resourceGroupName, String clusterName, String publisherName, String offerName,
         String skuName) {
@@ -229,14 +201,12 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SkuInner>> listByOfferSinglePageAsync(String resourceGroupName, String clusterName,
         String publisherName, String offerName, String expand) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByOffer(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterName, publisherName, offerName, expand,
-                accept, context))
-            .<PagedResponse<SkuInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByOffer(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, clusterName, publisherName, offerName, expand, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -291,31 +261,6 @@ public final class SkusClientImpl implements SkusClient {
      * @param offerName The name of the offer available within HCI cluster.
      * @param expand Specify $expand=content,contentVersion to populate additional fields related to the marketplace
      * offer.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of SKU proxy resources for the HCI cluster along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SkuInner> listByOfferSinglePage(String resourceGroupName, String clusterName,
-        String publisherName, String offerName, String expand) {
-        final String accept = "application/json";
-        Response<SkuList> res = service.listByOfferSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, publisherName, offerName, expand, accept,
-            Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Skus available for a offer within the HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param publisherName The name of the publisher available within HCI cluster.
-     * @param offerName The name of the offer available within HCI cluster.
-     * @param expand Specify $expand=content,contentVersion to populate additional fields related to the marketplace
-     * offer.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -325,50 +270,21 @@ public final class SkusClientImpl implements SkusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuInner> listByOfferSinglePage(String resourceGroupName, String clusterName,
         String publisherName, String offerName, String expand, Context context) {
-        final String accept = "application/json";
         Response<SkuList> res = service.listByOfferSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, clusterName, publisherName, offerName, expand, accept,
-            context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), resourceGroupName, clusterName, publisherName, offerName, expand,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Skus available for a offer within the HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param publisherName The name of the publisher available within HCI cluster.
-     * @param offerName The name of the offer available within HCI cluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of SKU proxy resources for the HCI cluster as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SkuInner> listByOffer(String resourceGroupName, String clusterName, String publisherName,
         String offerName) {
         final String expand = null;
-        return new PagedIterable<>(
-            () -> listByOfferSinglePage(resourceGroupName, clusterName, publisherName, offerName, expand),
-            nextLink -> listByOfferNextSinglePage(nextLink));
+        return listByOffer(resourceGroupName, clusterName, publisherName, offerName, expand, Context.NONE);
     }
 
-    /**
-     * List Skus available for a offer within the HCI Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterName The name of the cluster.
-     * @param publisherName The name of the publisher available within HCI cluster.
-     * @param offerName The name of the offer available within HCI cluster.
-     * @param expand Specify $expand=content,contentVersion to populate additional fields related to the marketplace
-     * offer.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of SKU proxy resources for the HCI cluster as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SkuInner> listByOffer(String resourceGroupName, String clusterName, String publisherName,
         String offerName, String expand, Context context) {
@@ -389,12 +305,10 @@ public final class SkusClientImpl implements SkusClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SkuInner>> listByOfferNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByOfferNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SkuInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByOfferNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -408,10 +322,7 @@ public final class SkusClientImpl implements SkusClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuInner> listByOfferNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<SkuList> res = service.listByOfferNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByOfferNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -426,9 +337,8 @@ public final class SkusClientImpl implements SkusClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SkuInner> listByOfferNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<SkuList> res = service.listByOfferNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<SkuList> res
+            = service.listByOfferNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

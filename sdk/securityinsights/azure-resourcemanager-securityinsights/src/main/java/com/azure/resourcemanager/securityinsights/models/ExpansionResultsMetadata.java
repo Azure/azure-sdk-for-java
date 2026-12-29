@@ -7,7 +7,6 @@ package com.azure.resourcemanager.securityinsights.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -56,12 +55,8 @@ public final class ExpansionResultsMetadata implements JsonSerializable<Expansio
      * @throws IOException If an error occurs while reading the ExpansionResultsMetadata.
      */
     public static ExpansionResultsMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExpansionResultsMetadata deserializedExpansionResultsMetadata = new ExpansionResultsMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExpansionResultsMetadata::new, (deserializedExpansionResultsMetadata, fieldName, reader) -> {
                 if ("aggregations".equals(fieldName)) {
                     List<ExpansionResultAggregation> aggregations
                         = reader.readArray(reader1 -> ExpansionResultAggregation.fromJson(reader1));
@@ -69,9 +64,6 @@ public final class ExpansionResultsMetadata implements JsonSerializable<Expansio
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExpansionResultsMetadata;
-        });
+            });
     }
 }

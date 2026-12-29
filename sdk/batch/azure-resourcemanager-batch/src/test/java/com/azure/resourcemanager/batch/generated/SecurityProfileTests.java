@@ -17,40 +17,40 @@ public final class SecurityProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SecurityProfile model = BinaryData.fromString(
-            "{\"securityType\":\"confidentialVM\",\"encryptionAtHost\":false,\"uefiSettings\":{\"secureBootEnabled\":true,\"vTpmEnabled\":false},\"proxyAgentSettings\":{\"enabled\":false,\"imds\":{\"mode\":\"Audit\",\"inVMAccessControlProfileReferenceId\":\"sjswsrms\"},\"wireServer\":{\"mode\":\"Enforce\",\"inVMAccessControlProfileReferenceId\":\"zbchckqqzqioxiy\"}}}")
+            "{\"securityType\":\"confidentialVM\",\"encryptionAtHost\":false,\"uefiSettings\":{\"secureBootEnabled\":true,\"vTpmEnabled\":true},\"proxyAgentSettings\":{\"enabled\":false,\"imds\":{\"mode\":\"Audit\",\"inVMAccessControlProfileReferenceId\":\"vuefywsbpfvmwyh\"},\"wireServer\":{\"mode\":\"Audit\",\"inVMAccessControlProfileReferenceId\":\"ft\"}}}")
             .toObject(SecurityProfile.class);
         Assertions.assertEquals(SecurityTypes.CONFIDENTIAL_VM, model.securityType());
         Assertions.assertFalse(model.encryptionAtHost());
         Assertions.assertTrue(model.uefiSettings().secureBootEnabled());
-        Assertions.assertFalse(model.uefiSettings().vTpmEnabled());
+        Assertions.assertTrue(model.uefiSettings().vTpmEnabled());
         Assertions.assertFalse(model.proxyAgentSettings().enabled());
         Assertions.assertEquals(HostEndpointSettingsModeTypes.AUDIT, model.proxyAgentSettings().imds().mode());
-        Assertions.assertEquals("sjswsrms", model.proxyAgentSettings().imds().inVMAccessControlProfileReferenceId());
-        Assertions.assertEquals(HostEndpointSettingsModeTypes.ENFORCE, model.proxyAgentSettings().wireServer().mode());
-        Assertions.assertEquals("zbchckqqzqioxiy",
-            model.proxyAgentSettings().wireServer().inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals("vuefywsbpfvmwyh",
+            model.proxyAgentSettings().imds().inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals(HostEndpointSettingsModeTypes.AUDIT, model.proxyAgentSettings().wireServer().mode());
+        Assertions.assertEquals("ft", model.proxyAgentSettings().wireServer().inVMAccessControlProfileReferenceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SecurityProfile model = new SecurityProfile().withSecurityType(SecurityTypes.CONFIDENTIAL_VM)
             .withEncryptionAtHost(false)
-            .withUefiSettings(new UefiSettings().withSecureBootEnabled(true).withVTpmEnabled(false))
+            .withUefiSettings(new UefiSettings().withSecureBootEnabled(true).withVTpmEnabled(true))
             .withProxyAgentSettings(new ProxyAgentSettings().withEnabled(false)
                 .withImds(new HostEndpointSettings().withMode(HostEndpointSettingsModeTypes.AUDIT)
-                    .withInVMAccessControlProfileReferenceId("sjswsrms"))
-                .withWireServer(new HostEndpointSettings().withMode(HostEndpointSettingsModeTypes.ENFORCE)
-                    .withInVMAccessControlProfileReferenceId("zbchckqqzqioxiy")));
+                    .withInVMAccessControlProfileReferenceId("vuefywsbpfvmwyh"))
+                .withWireServer(new HostEndpointSettings().withMode(HostEndpointSettingsModeTypes.AUDIT)
+                    .withInVMAccessControlProfileReferenceId("ft")));
         model = BinaryData.fromObject(model).toObject(SecurityProfile.class);
         Assertions.assertEquals(SecurityTypes.CONFIDENTIAL_VM, model.securityType());
         Assertions.assertFalse(model.encryptionAtHost());
         Assertions.assertTrue(model.uefiSettings().secureBootEnabled());
-        Assertions.assertFalse(model.uefiSettings().vTpmEnabled());
+        Assertions.assertTrue(model.uefiSettings().vTpmEnabled());
         Assertions.assertFalse(model.proxyAgentSettings().enabled());
         Assertions.assertEquals(HostEndpointSettingsModeTypes.AUDIT, model.proxyAgentSettings().imds().mode());
-        Assertions.assertEquals("sjswsrms", model.proxyAgentSettings().imds().inVMAccessControlProfileReferenceId());
-        Assertions.assertEquals(HostEndpointSettingsModeTypes.ENFORCE, model.proxyAgentSettings().wireServer().mode());
-        Assertions.assertEquals("zbchckqqzqioxiy",
-            model.proxyAgentSettings().wireServer().inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals("vuefywsbpfvmwyh",
+            model.proxyAgentSettings().imds().inVMAccessControlProfileReferenceId());
+        Assertions.assertEquals(HostEndpointSettingsModeTypes.AUDIT, model.proxyAgentSettings().wireServer().mode());
+        Assertions.assertEquals("ft", model.proxyAgentSettings().wireServer().inVMAccessControlProfileReferenceId());
     }
 }

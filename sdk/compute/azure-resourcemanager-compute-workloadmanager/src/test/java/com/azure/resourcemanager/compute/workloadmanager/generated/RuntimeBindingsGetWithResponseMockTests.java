@@ -24,7 +24,7 @@ public final class RuntimeBindingsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningMode\":\"RuntimeBindingProperties\",\"provisioningState\":\"Failed\",\"providerResourceId\":\"xuconu\",\"identityProfile\":{\"executionIdentity\":{\"provisioningMode\":\"ExecutionIdentity\",\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"eyp\",\"egressMode\":\"CustomerManaged\"}},\"kind\":\"Kubernetes\",\"location\":\"wv\",\"tags\":{\"xsenhwlr\":\"kt\",\"ihkaetcktvfc\":\"ffrzpwvlqdqgbiqy\"},\"id\":\"vf\",\"name\":\"nkymuctqhjfbebrj\",\"type\":\"xerf\"}";
+            = "{\"properties\":{\"provisioningMode\":\"RuntimeBindingProperties\",\"provisioningState\":\"Accepted\",\"providerResourceId\":\"ahzxctobgbk\",\"state\":\"Failed\",\"ownership\":\"Referenced\",\"message\":\"ostmgrcf\",\"identityProfile\":{\"executionIdentity\":{\"provisioningMode\":\"ExecutionIdentity\",\"scope\":\"SandboxGroup\"}},\"networkProfile\":{\"subnetResourceId\":\"fqjhhkxbpvjymj\",\"egressMode\":\"CustomerManaged\"}},\"kind\":\"Kubernetes\",\"id\":\"n\",\"name\":\"u\",\"type\":\"ivkrtsw\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,14 +34,12 @@ public final class RuntimeBindingsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RuntimeBinding response = manager.runtimeBindings()
-            .getWithResponse("w", "heun", "mqhgyxzkonocuk", com.azure.core.util.Context.NONE)
+            .getWithResponse("llwptfdy", "pfqbuaceopzf", "rhhuaopppcqeqx", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("wv", response.location());
-        Assertions.assertEquals("kt", response.tags().get("xsenhwlr"));
         Assertions.assertEquals(ExecutionIdentityScope.SANDBOX_GROUP,
             response.properties().identityProfile().executionIdentity().scope());
-        Assertions.assertEquals("eyp", response.properties().networkProfile().subnetResourceId());
+        Assertions.assertEquals("fqjhhkxbpvjymj", response.properties().networkProfile().subnetResourceId());
         Assertions.assertEquals(EgressMode.CUSTOMER_MANAGED, response.properties().networkProfile().egressMode());
         Assertions.assertEquals(RuntimeBindingKind.KUBERNETES, response.kind());
     }

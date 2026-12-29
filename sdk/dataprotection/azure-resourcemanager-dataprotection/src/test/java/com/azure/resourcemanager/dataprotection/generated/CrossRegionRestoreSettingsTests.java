@@ -13,14 +13,14 @@ public final class CrossRegionRestoreSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CrossRegionRestoreSettings model
-            = BinaryData.fromString("{\"state\":\"Disabled\"}").toObject(CrossRegionRestoreSettings.class);
-        Assertions.assertEquals(CrossRegionRestoreState.DISABLED, model.state());
+            = BinaryData.fromString("{\"state\":\"Enabled\"}").toObject(CrossRegionRestoreSettings.class);
+        Assertions.assertEquals(CrossRegionRestoreState.ENABLED, model.state());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CrossRegionRestoreSettings model = new CrossRegionRestoreSettings().withState(CrossRegionRestoreState.DISABLED);
+        CrossRegionRestoreSettings model = new CrossRegionRestoreSettings().withState(CrossRegionRestoreState.ENABLED);
         model = BinaryData.fromObject(model).toObject(CrossRegionRestoreSettings.class);
-        Assertions.assertEquals(CrossRegionRestoreState.DISABLED, model.state());
+        Assertions.assertEquals(CrossRegionRestoreState.ENABLED, model.state());
     }
 }

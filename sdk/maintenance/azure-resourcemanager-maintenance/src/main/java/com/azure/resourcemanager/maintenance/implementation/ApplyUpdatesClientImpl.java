@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.maintenance.implementation;
 
+import static com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.maintenance.fluent.ApplyUpdatesClient;
 import com.azure.resourcemanager.maintenance.fluent.models.ApplyUpdateInner;
 import com.azure.resourcemanager.maintenance.implementation.models.ListApplyUpdate;
@@ -207,6 +208,8 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Track maintenance updates to resource with parent.
      * 
@@ -226,12 +229,11 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
     private Mono<Response<ApplyUpdateInner>> getParentWithResponseAsync(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName,
         String applyUpdateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getParent(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.getParent(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType,
-                resourceParentName, resourceType, resourceName, applyUpdateName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                resourceParentName, resourceType, resourceName, applyUpdateName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -257,47 +259,17 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
             resourceType, resourceName, applyUpdateName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Track maintenance updates to resource with parent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
-     * @param applyUpdateName The name of the ApplyUpdate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return apply Update request along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplyUpdateInner> getParentWithResponse(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName,
         String applyUpdateName, Context context) {
-        final String accept = "application/json";
         return service.getParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType, resourceParentName,
-            resourceType, resourceName, applyUpdateName, accept, context);
+            resourceType, resourceName, applyUpdateName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Track maintenance updates to resource with parent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource name.
-     * @param applyUpdateName The name of the ApplyUpdate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return apply Update request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplyUpdateInner getParent(String resourceGroupName, String providerName, String resourceParentType,
         String resourceParentName, String resourceType, String resourceName, String applyUpdateName) {
@@ -321,12 +293,9 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApplyUpdateInner>> getWithResponseAsync(String resourceGroupName, String providerName,
         String resourceType, String resourceName, String applyUpdateName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
-                applyUpdateName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
+            applyUpdateName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -349,41 +318,15 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Track maintenance updates to resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource parent type.
-     * @param resourceName Resource parent name.
-     * @param applyUpdateName The name of the ApplyUpdate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return apply Update request along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplyUpdateInner> getWithResponse(String resourceGroupName, String providerName,
         String resourceType, String resourceName, String applyUpdateName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, providerName, resourceType, resourceName, applyUpdateName, accept, context);
+            resourceGroupName, providerName, resourceType, resourceName, applyUpdateName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Track maintenance updates to resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource parent type.
-     * @param resourceName Resource parent name.
-     * @param applyUpdateName The name of the ApplyUpdate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return apply Update request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplyUpdateInner get(String resourceGroupName, String providerName, String resourceType, String resourceName,
         String applyUpdateName) {
@@ -409,13 +352,11 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
     private Mono<Response<ApplyUpdateInner>> createOrUpdateOrCancelWithResponseAsync(String resourceGroupName,
         String providerName, String resourceType, String resourceName, String applyUpdateName,
         ApplyUpdateInner applyUpdate) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateOrCancel(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, providerName,
-                resourceType, resourceName, applyUpdateName, contentType, accept, applyUpdate, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdateOrCancel(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
+                applyUpdateName, APPLICATION_JSON, APPLICATION_JSON, applyUpdate, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -439,46 +380,17 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
             applyUpdateName, applyUpdate).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Apply maintenance updates to resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource parent type.
-     * @param resourceName Resource parent name.
-     * @param applyUpdateName The name of the ApplyUpdate.
-     * @param applyUpdate The ApplyUpdate.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return apply Update request along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApplyUpdateInner> createOrUpdateOrCancelWithResponse(String resourceGroupName, String providerName,
         String resourceType, String resourceName, String applyUpdateName, ApplyUpdateInner applyUpdate,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateOrCancelSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
-            applyUpdateName, contentType, accept, applyUpdate, context);
+            applyUpdateName, APPLICATION_JSON, APPLICATION_JSON, applyUpdate, context);
     }
 
-    /**
-     * Apply maintenance updates to resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource parent type.
-     * @param resourceName Resource parent name.
-     * @param applyUpdateName The name of the ApplyUpdate.
-     * @param applyUpdate The ApplyUpdate.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return apply Update request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplyUpdateInner createOrUpdateOrCancel(String resourceGroupName, String providerName, String resourceType,
         String resourceName, String applyUpdateName, ApplyUpdateInner applyUpdate) {
@@ -496,13 +408,12 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplyUpdateInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ApplyUpdateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -520,22 +431,6 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
     /**
      * Get Configuration records within a subscription.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration records within a subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ApplyUpdateInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<ListApplyUpdate> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get Configuration records within a subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -544,34 +439,18 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplyUpdateInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ListApplyUpdate> res = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get Configuration records within a subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration records within a subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ApplyUpdateInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * Get Configuration records within a subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return configuration records within a subscription as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ApplyUpdateInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context), nextLink -> listNextSinglePage(nextLink, context));
@@ -597,12 +476,11 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
     private Mono<ApplyUpdatesCreateOrUpdateParentResponse> createOrUpdateParentWithResponseAsync(
         String resourceGroupName, String providerName, String resourceParentType, String resourceParentName,
         String resourceType, String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdateParent(this.client.getEndpoint(), this.client.getApiVersion(),
+        return withContext(
+            context -> service.createOrUpdateParent(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType,
-                resourceParentName, resourceType, resourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+                resourceParentName, resourceType, resourceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -628,49 +506,17 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
             resourceParentName, resourceType, resourceName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Apply Updates to resource with parent
-     * 
-     * Apply maintenance updates to resource with parent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent identifier.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return apply Update request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplyUpdatesCreateOrUpdateParentResponse createOrUpdateParentWithResponse(String resourceGroupName,
         String providerName, String resourceParentType, String resourceParentName, String resourceType,
         String resourceName, Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateParentSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, providerName, resourceParentType, resourceParentName,
-            resourceType, resourceName, accept, context);
+            resourceType, resourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Apply Updates to resource with parent
-     * 
-     * Apply maintenance updates to resource with parent.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceParentType Resource parent type.
-     * @param resourceParentName Resource parent identifier.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return apply Update request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplyUpdateInner createOrUpdateParent(String resourceGroupName, String providerName,
         String resourceParentType, String resourceParentName, String resourceType, String resourceName) {
@@ -695,12 +541,9 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ApplyUpdatesCreateOrUpdateResponse> createOrUpdateWithResponseAsync(String resourceGroupName,
         String providerName, String resourceType, String resourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -724,44 +567,16 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Apply Updates to resource
-     * 
-     * Apply maintenance updates to resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return apply Update request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplyUpdatesCreateOrUpdateResponse createOrUpdateWithResponse(String resourceGroupName, String providerName,
         String resourceType, String resourceName, Context context) {
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName, accept,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, providerName, resourceType, resourceName,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Apply Updates to resource
-     * 
-     * Apply maintenance updates to resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param providerName Resource provider name.
-     * @param resourceType Resource type.
-     * @param resourceName Resource identifier.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return apply Update request.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApplyUpdateInner createOrUpdate(String resourceGroupName, String providerName, String resourceType,
         String resourceName) {
@@ -781,11 +596,10 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApplyUpdateInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ApplyUpdateInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -799,10 +613,7 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplyUpdateInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ListApplyUpdate> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -817,9 +628,8 @@ public final class ApplyUpdatesClientImpl implements ApplyUpdatesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApplyUpdateInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<ListApplyUpdate> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ListApplyUpdate> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

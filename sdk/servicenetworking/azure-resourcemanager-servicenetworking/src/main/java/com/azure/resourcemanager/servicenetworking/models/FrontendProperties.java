@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicenetworking.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -154,12 +153,8 @@ public final class FrontendProperties implements JsonSerializable<FrontendProper
      * @throws IOException If an error occurs while reading the FrontendProperties.
      */
     public static FrontendProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FrontendProperties deserializedFrontendProperties = new FrontendProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicenetworking.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FrontendProperties::new, (deserializedFrontendProperties, fieldName, reader) -> {
                 if ("fqdn".equals(fieldName)) {
                     deserializedFrontendProperties.fqdn = reader.getString();
                 } else if ("publicNetworkAccess".equals(fieldName)) {
@@ -175,9 +170,6 @@ public final class FrontendProperties implements JsonSerializable<FrontendProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFrontendProperties;
-        });
+            });
     }
 }

@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.kubernetesconfiguration.extensions.implementation;
 
+import static com.azure.resourcemanager.kubernetesconfiguration.extensions.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.kubernetesconfiguration.extensions.fluent.OperationStatusClient;
 import com.azure.resourcemanager.kubernetesconfiguration.extensions.fluent.models.OperationStatusResultInner;
 import reactor.core.publisher.Mono;
@@ -80,6 +81,8 @@ public final class OperationStatusClientImpl implements OperationStatusClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get Async Operation status.
      * 
@@ -99,12 +102,9 @@ public final class OperationStatusClientImpl implements OperationStatusClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<OperationStatusResultInner>> getWithResponseAsync(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
-                extensionName, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, clusterRp, clusterResourceName, clusterName,
+            extensionName, operationId, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -130,48 +130,16 @@ public final class OperationStatusClientImpl implements OperationStatusClient {
             operationId).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get Async Operation status.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param operationId The operationId parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return async Operation status along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<OperationStatusResultInner> getWithResponse(String resourceGroupName, String clusterRp,
         String clusterResourceName, String clusterName, String extensionName, String operationId, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, operationId, accept,
-            context);
+            resourceGroupName, clusterRp, clusterResourceName, clusterName, extensionName, operationId,
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get Async Operation status.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param clusterRp The Kubernetes cluster RP - i.e. Microsoft.ContainerService, Microsoft.Kubernetes,
-     * Microsoft.HybridContainerService.
-     * @param clusterResourceName The Kubernetes cluster resource name - i.e. managedClusters, connectedClusters,
-     * provisionedClusters, appliances.
-     * @param clusterName The name of the kubernetes cluster.
-     * @param extensionName Name of the Extension.
-     * @param operationId The operationId parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return async Operation status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResultInner get(String resourceGroupName, String clusterRp, String clusterResourceName,
         String clusterName, String extensionName, String operationId) {

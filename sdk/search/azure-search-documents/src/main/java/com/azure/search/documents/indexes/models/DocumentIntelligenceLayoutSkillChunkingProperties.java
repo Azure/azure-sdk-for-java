@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -132,12 +131,9 @@ public final class DocumentIntelligenceLayoutSkillChunkingProperties
      */
     @Generated
     public static DocumentIntelligenceLayoutSkillChunkingProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DocumentIntelligenceLayoutSkillChunkingProperties deserializedDocumentIntelligenceLayoutSkillChunkingProperties
-                = new DocumentIntelligenceLayoutSkillChunkingProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.search.documents.implementation.ClientUtils.readObject(jsonReader,
+            DocumentIntelligenceLayoutSkillChunkingProperties::new,
+            (deserializedDocumentIntelligenceLayoutSkillChunkingProperties, fieldName, reader) -> {
                 if ("unit".equals(fieldName)) {
                     deserializedDocumentIntelligenceLayoutSkillChunkingProperties.unit
                         = DocumentIntelligenceLayoutSkillChunkingUnit.fromString(reader.getString());
@@ -150,8 +146,6 @@ public final class DocumentIntelligenceLayoutSkillChunkingProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedDocumentIntelligenceLayoutSkillChunkingProperties;
-        });
+            });
     }
 }

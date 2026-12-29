@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -158,13 +157,9 @@ public final class BgpServiceLoadBalancerConfiguration
      * @throws IOException If an error occurs while reading the BgpServiceLoadBalancerConfiguration.
      */
     public static BgpServiceLoadBalancerConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BgpServiceLoadBalancerConfiguration deserializedBgpServiceLoadBalancerConfiguration
-                = new BgpServiceLoadBalancerConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BgpServiceLoadBalancerConfiguration::new,
+            (deserializedBgpServiceLoadBalancerConfiguration, fieldName, reader) -> {
                 if ("bgpAdvertisements".equals(fieldName)) {
                     List<BgpAdvertisement> bgpAdvertisements
                         = reader.readArray(reader1 -> BgpAdvertisement.fromJson(reader1));
@@ -182,9 +177,6 @@ public final class BgpServiceLoadBalancerConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBgpServiceLoadBalancerConfiguration;
-        });
+            });
     }
 }

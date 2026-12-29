@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dell.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -144,12 +143,8 @@ public final class Capacity implements JsonSerializable<Capacity> {
      * @throws IOException If an error occurs while reading the Capacity.
      */
     public static Capacity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Capacity deserializedCapacity = new Capacity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dell.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Capacity::new, (deserializedCapacity, fieldName, reader) -> {
                 if ("min".equals(fieldName)) {
                     deserializedCapacity.min = reader.getString();
                 } else if ("max".equals(fieldName)) {
@@ -161,9 +156,6 @@ public final class Capacity implements JsonSerializable<Capacity> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCapacity;
-        });
+            });
     }
 }

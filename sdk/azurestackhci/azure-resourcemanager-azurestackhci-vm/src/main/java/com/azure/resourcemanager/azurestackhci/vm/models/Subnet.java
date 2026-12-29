@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.vm.fluent.models.SubnetProperties;
 import java.io.IOException;
@@ -255,6 +254,15 @@ public final class Subnet implements JsonSerializable<Subnet> {
     }
 
     /**
+     * Get the provisioningState property: Provisioning state of the subnet resource.
+     * 
+     * @return the provisioningState value.
+     */
+    public ProvisioningStateEnum provisioningState() {
+        return this.innerProperties() == null ? null : this.innerProperties().provisioningState();
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -274,12 +282,8 @@ public final class Subnet implements JsonSerializable<Subnet> {
      * @throws IOException If an error occurs while reading the Subnet.
      */
     public static Subnet fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Subnet deserializedSubnet = new Subnet();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Subnet::new, (deserializedSubnet, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedSubnet.innerProperties = SubnetProperties.fromJson(reader);
                 } else if ("name".equals(fieldName)) {
@@ -287,9 +291,6 @@ public final class Subnet implements JsonSerializable<Subnet> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSubnet;
-        });
+            });
     }
 }

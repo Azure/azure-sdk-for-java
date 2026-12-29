@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -100,27 +99,17 @@ public final class ExecutePipelineActivityPolicy implements JsonSerializable<Exe
      * @throws IOException If an error occurs while reading the ExecutePipelineActivityPolicy.
      */
     public static ExecutePipelineActivityPolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExecutePipelineActivityPolicy deserializedExecutePipelineActivityPolicy
-                = new ExecutePipelineActivityPolicy();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExecutePipelineActivityPolicy::new, (deserializedExecutePipelineActivityPolicy, fieldName, reader) -> {
                 if ("secureInput".equals(fieldName)) {
                     deserializedExecutePipelineActivityPolicy.secureInput = reader.getNullable(JsonReader::getBoolean);
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedExecutePipelineActivityPolicy.additionalProperties == null) {
+                        deserializedExecutePipelineActivityPolicy.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedExecutePipelineActivityPolicy.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedExecutePipelineActivityPolicy.additionalProperties = additionalProperties;
-
-            return deserializedExecutePipelineActivityPolicy;
-        });
+            });
     }
 }

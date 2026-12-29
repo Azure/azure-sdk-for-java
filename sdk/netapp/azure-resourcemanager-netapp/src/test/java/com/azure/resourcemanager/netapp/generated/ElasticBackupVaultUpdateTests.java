@@ -13,17 +13,16 @@ import org.junit.jupiter.api.Assertions;
 public final class ElasticBackupVaultUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ElasticBackupVaultUpdate model = BinaryData.fromString("{\"tags\":{\"qxpxiwfcngjsaa\":\"ngwflqqmpizruwn\"}}")
+        ElasticBackupVaultUpdate model = BinaryData.fromString("{\"tags\":{\"snptfujgicgaao\":\"wpgj\"}}")
             .toObject(ElasticBackupVaultUpdate.class);
-        Assertions.assertEquals("ngwflqqmpizruwn", model.tags().get("qxpxiwfcngjsaa"));
+        Assertions.assertEquals("wpgj", model.tags().get("snptfujgicgaao"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ElasticBackupVaultUpdate model
-            = new ElasticBackupVaultUpdate().withTags(mapOf("qxpxiwfcngjsaa", "ngwflqqmpizruwn"));
+        ElasticBackupVaultUpdate model = new ElasticBackupVaultUpdate().withTags(mapOf("snptfujgicgaao", "wpgj"));
         model = BinaryData.fromObject(model).toObject(ElasticBackupVaultUpdate.class);
-        Assertions.assertEquals("ngwflqqmpizruwn", model.tags().get("qxpxiwfcngjsaa"));
+        Assertions.assertEquals("wpgj", model.tags().get("snptfujgicgaao"));
     }
 
     // Use "Map.of" if available

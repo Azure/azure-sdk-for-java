@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cognitiveservices.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.cognitiveservices.fluent.models.PrivateEndpointConnectionInner;
 import java.io.IOException;
@@ -221,6 +220,25 @@ public final class AccountProperties implements JsonSerializable<AccountProperti
      * configuration types defined by the requested API version.
      */
     private List<AgentHostingConfiguration> agentHostingConfigurations;
+
+    /*
+     * Private CA trust sources for supported features in an AIServices account with allowProjectManagement enabled.
+     * Supports one Azure Key Vault source containing version-pinned references to secrets with PEM-encoded CA
+     * certificates or certificate bundles. On PUT or PATCH, a non-null array replaces the complete configuration, so
+     * include all references to retain. Omit this property or send null to preserve the existing configuration; send an
+     * empty array to clear it.
+     */
+    private List<TrustedCertificateSource> trustedCertificateSources;
+
+    /*
+     * Account-level cost-control telemetry connections. Application Insights is optional.
+     * Budget notifications use their own Event Grid connection IDs; account-level Event Grid configuration is not
+     * exposed or accepted by this API version.
+     * Set this object to null in an account update to clear the Application Insights connection. Existing legacy Event
+     * Grid configuration is preserved.
+     * This property is available independently of Microsoft.CognitiveServices/CostControls subscription registration.
+     */
+    private CostControlConnections costControlConnections;
 
     /**
      * Creates an instance of AccountProperties class.
@@ -868,6 +886,66 @@ public final class AccountProperties implements JsonSerializable<AccountProperti
     }
 
     /**
+     * Get the trustedCertificateSources property: Private CA trust sources for supported features in an AIServices
+     * account with allowProjectManagement enabled. Supports one Azure Key Vault source containing version-pinned
+     * references to secrets with PEM-encoded CA certificates or certificate bundles. On PUT or PATCH, a non-null array
+     * replaces the complete configuration, so include all references to retain. Omit this property or send null to
+     * preserve the existing configuration; send an empty array to clear it.
+     * 
+     * @return the trustedCertificateSources value.
+     */
+    public List<TrustedCertificateSource> trustedCertificateSources() {
+        return this.trustedCertificateSources;
+    }
+
+    /**
+     * Set the trustedCertificateSources property: Private CA trust sources for supported features in an AIServices
+     * account with allowProjectManagement enabled. Supports one Azure Key Vault source containing version-pinned
+     * references to secrets with PEM-encoded CA certificates or certificate bundles. On PUT or PATCH, a non-null array
+     * replaces the complete configuration, so include all references to retain. Omit this property or send null to
+     * preserve the existing configuration; send an empty array to clear it.
+     * 
+     * @param trustedCertificateSources the trustedCertificateSources value to set.
+     * @return the AccountProperties object itself.
+     */
+    public AccountProperties withTrustedCertificateSources(List<TrustedCertificateSource> trustedCertificateSources) {
+        this.trustedCertificateSources = trustedCertificateSources;
+        return this;
+    }
+
+    /**
+     * Get the costControlConnections property: Account-level cost-control telemetry connections. Application Insights
+     * is optional.
+     * Budget notifications use their own Event Grid connection IDs; account-level Event Grid configuration is not
+     * exposed or accepted by this API version.
+     * Set this object to null in an account update to clear the Application Insights connection. Existing legacy Event
+     * Grid configuration is preserved.
+     * This property is available independently of Microsoft.CognitiveServices/CostControls subscription registration.
+     * 
+     * @return the costControlConnections value.
+     */
+    public CostControlConnections costControlConnections() {
+        return this.costControlConnections;
+    }
+
+    /**
+     * Set the costControlConnections property: Account-level cost-control telemetry connections. Application Insights
+     * is optional.
+     * Budget notifications use their own Event Grid connection IDs; account-level Event Grid configuration is not
+     * exposed or accepted by this API version.
+     * Set this object to null in an account update to clear the Application Insights connection. Existing legacy Event
+     * Grid configuration is preserved.
+     * This property is available independently of Microsoft.CognitiveServices/CostControls subscription registration.
+     * 
+     * @param costControlConnections the costControlConnections value to set.
+     * @return the AccountProperties object itself.
+     */
+    public AccountProperties withCostControlConnections(CostControlConnections costControlConnections) {
+        this.costControlConnections = costControlConnections;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -903,6 +981,9 @@ public final class AccountProperties implements JsonSerializable<AccountProperti
         jsonWriter.writeJsonField("capabilitySettings", this.capabilitySettings);
         jsonWriter.writeArrayField("agentHostingConfigurations", this.agentHostingConfigurations,
             (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeArrayField("trustedCertificateSources", this.trustedCertificateSources,
+            (writer, element) -> writer.writeJson(element));
+        jsonWriter.writeJsonField("costControlConnections", this.costControlConnections);
         return jsonWriter.writeEndObject();
     }
 
@@ -915,12 +996,8 @@ public final class AccountProperties implements JsonSerializable<AccountProperti
      * @throws IOException If an error occurs while reading the AccountProperties.
      */
     public static AccountProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccountProperties deserializedAccountProperties = new AccountProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cognitiveservices.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccountProperties::new, (deserializedAccountProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedAccountProperties.provisioningState = ProvisioningState.fromString(reader.getString());
                 } else if ("endpoint".equals(fieldName)) {
@@ -1016,12 +1093,15 @@ public final class AccountProperties implements JsonSerializable<AccountProperti
                     List<AgentHostingConfiguration> agentHostingConfigurations
                         = reader.readArray(reader1 -> AgentHostingConfiguration.fromJson(reader1));
                     deserializedAccountProperties.agentHostingConfigurations = agentHostingConfigurations;
+                } else if ("trustedCertificateSources".equals(fieldName)) {
+                    List<TrustedCertificateSource> trustedCertificateSources
+                        = reader.readArray(reader1 -> TrustedCertificateSource.fromJson(reader1));
+                    deserializedAccountProperties.trustedCertificateSources = trustedCertificateSources;
+                } else if ("costControlConnections".equals(fieldName)) {
+                    deserializedAccountProperties.costControlConnections = CostControlConnections.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccountProperties;
-        });
+            });
     }
 }

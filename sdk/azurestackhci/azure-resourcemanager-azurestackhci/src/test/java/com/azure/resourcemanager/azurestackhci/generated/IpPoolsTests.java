@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class IpPoolsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IpPools model = BinaryData.fromString("{\"startingAddress\":\"glkfg\",\"endingAddress\":\"dneu\"}")
+        IpPools model = BinaryData.fromString("{\"startingAddress\":\"wuoegrpk\",\"endingAddress\":\"wniyqsluicpd\"}")
             .toObject(IpPools.class);
-        Assertions.assertEquals("glkfg", model.startingAddress());
-        Assertions.assertEquals("dneu", model.endingAddress());
+        Assertions.assertEquals("wuoegrpk", model.startingAddress());
+        Assertions.assertEquals("wniyqsluicpd", model.endingAddress());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpPools model = new IpPools().withStartingAddress("glkfg").withEndingAddress("dneu");
+        IpPools model = new IpPools().withStartingAddress("wuoegrpk").withEndingAddress("wniyqsluicpd");
         model = BinaryData.fromObject(model).toObject(IpPools.class);
-        Assertions.assertEquals("glkfg", model.startingAddress());
-        Assertions.assertEquals("dneu", model.endingAddress());
+        Assertions.assertEquals("wuoegrpk", model.startingAddress());
+        Assertions.assertEquals("wniyqsluicpd", model.endingAddress());
     }
 }

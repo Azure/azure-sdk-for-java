@@ -11,7 +11,7 @@ public final class EndpointDependencyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EndpointDependency model = BinaryData.fromString(
-            "{\"domainName\":\"odgmaajrmvdjwz\",\"description\":\"ovmclwhijcoejct\",\"endpointDetails\":[{\"port\":21849341},{\"port\":2038129581},{\"port\":1712979680}]}")
+            "{\"domainName\":\"oifiyipjxsqwpgr\",\"description\":\"znorcj\",\"endpointDetails\":[{\"port\":1779331295}]}")
             .toObject(EndpointDependency.class);
     }
 }

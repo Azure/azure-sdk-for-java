@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -105,6 +104,11 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
      * The Capacity Reservation Group to provide virtual machines from a reserved group of Machines
      */
     private CapacityReservation capacityReservation;
+
+    /*
+     * The effective FlexNode-only settings for this machine. Returned only for FlexNode machines.
+     */
+    private MachineFlexNodesProfile flexNodesProfile;
 
     /**
      * Creates an instance of MachineProperties class.
@@ -408,6 +412,16 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
     }
 
     /**
+     * Get the flexNodesProfile property: The effective FlexNode-only settings for this machine. Returned only for
+     * FlexNode machines.
+     * 
+     * @return the flexNodesProfile value.
+     */
+    public MachineFlexNodesProfile flexNodesProfile() {
+        return this.flexNodesProfile;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -439,6 +453,9 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
         }
         if (capacityReservation() != null) {
             capacityReservation().validate();
+        }
+        if (flexNodesProfile() != null) {
+            flexNodesProfile().validate();
         }
     }
 
@@ -473,12 +490,8 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
      * @throws IOException If an error occurs while reading the MachineProperties.
      */
     public static MachineProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineProperties deserializedMachineProperties = new MachineProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineProperties::new, (deserializedMachineProperties, fieldName, reader) -> {
                 if ("network".equals(fieldName)) {
                     deserializedMachineProperties.network = MachineNetworkProperties.fromJson(reader);
                 } else if ("resourceId".equals(fieldName)) {
@@ -515,12 +528,11 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
                     deserializedMachineProperties.localDNSProfile = LocalDnsProfile.fromJson(reader);
                 } else if ("capacityReservation".equals(fieldName)) {
                     deserializedMachineProperties.capacityReservation = CapacityReservation.fromJson(reader);
+                } else if ("flexNodesProfile".equals(fieldName)) {
+                    deserializedMachineProperties.flexNodesProfile = MachineFlexNodesProfile.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineProperties;
-        });
+            });
     }
 }

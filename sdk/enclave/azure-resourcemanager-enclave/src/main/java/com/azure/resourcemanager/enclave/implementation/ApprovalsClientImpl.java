@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.enclave.implementation;
 
+import static com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.enclave.fluent.ApprovalsClient;
@@ -207,6 +208,8 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a ApprovalResource.
      * 
@@ -219,11 +222,8 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ApprovalResourceInner>> getWithResponseAsync(String resourceUri, String approvalName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                approvalName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            approvalName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -241,34 +241,14 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
         return getWithResponseAsync(resourceUri, approvalName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ApprovalResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ApprovalResourceInner> getWithResponse(String resourceUri, String approvalName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, approvalName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ApprovalResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApprovalResourceInner get(String resourceUri, String approvalName) {
         return getWithResponse(resourceUri, approvalName, Context.NONE).getValue();
@@ -288,12 +268,9 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceUri, String approvalName,
         ApprovalResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, approvalName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, approvalName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -310,10 +287,7 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, String approvalName,
         ApprovalResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            approvalName, contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceUri, approvalName, resource, Context.NONE);
     }
 
     /**
@@ -331,10 +305,8 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, String approvalName,
         ApprovalResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            approvalName, contentType, accept, resource, context);
+            approvalName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -357,37 +329,14 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
             this.client.getContext());
     }
 
-    /**
-     * Create a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of approval Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ApprovalResourceInner>, ApprovalResourceInner> beginCreateOrUpdate(String resourceUri,
         String approvalName, ApprovalResourceInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceUri, approvalName, resource);
-        return this.client.<ApprovalResourceInner, ApprovalResourceInner>getLroResult(response,
-            ApprovalResourceInner.class, ApprovalResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceUri, approvalName, resource, Context.NONE);
     }
 
-    /**
-     * Create a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of approval Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ApprovalResourceInner>, ApprovalResourceInner> beginCreateOrUpdate(String resourceUri,
         String approvalName, ApprovalResourceInner resource, Context context) {
@@ -414,39 +363,18 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return approval Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApprovalResourceInner createOrUpdate(String resourceUri, String approvalName,
         ApprovalResourceInner resource) {
-        return beginCreateOrUpdate(resourceUri, approvalName, resource).getFinalResult();
+        return createOrUpdate(resourceUri, approvalName, resource, Context.NONE);
     }
 
-    /**
-     * Create a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return approval Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApprovalResourceInner createOrUpdate(String resourceUri, String approvalName, ApprovalResourceInner resource,
         Context context) {
-        return beginCreateOrUpdate(resourceUri, approvalName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(resourceUri, approvalName, resource, context));
     }
 
     /**
@@ -461,13 +389,12 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApprovalResourceInner>> listByParentSinglePageAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParent(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, accept, context))
-            .<PagedResponse<ApprovalResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByParent(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON,
+                    context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -489,24 +416,6 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
      * List ApprovalResource resources by parent.
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ApprovalResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ApprovalResourceInner> listByParentSinglePage(String resourceUri) {
-        final String accept = "application/json";
-        Response<ApprovalResourceListResult> res = service.listByParentSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), resourceUri, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List ApprovalResource resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -515,38 +424,18 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApprovalResourceInner> listByParentSinglePage(String resourceUri, Context context) {
-        final String accept = "application/json";
         Response<ApprovalResourceListResult> res = service.listByParentSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), resourceUri, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List ApprovalResource resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ApprovalResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ApprovalResourceInner> listByParent(String resourceUri) {
-        return new PagedIterable<>(() -> listByParentSinglePage(resourceUri),
-            nextLink -> listByParentNextSinglePage(nextLink));
+        return listByParent(resourceUri, Context.NONE);
     }
 
-    /**
-     * List ApprovalResource resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ApprovalResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ApprovalResourceInner> listByParent(String resourceUri, Context context) {
         return new PagedIterable<>(() -> listByParentSinglePage(resourceUri, context),
@@ -567,12 +456,9 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceUri, String approvalName,
         ApprovalPatchModel properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                approvalName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, approvalName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -589,10 +475,7 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceUri, String approvalName,
         ApprovalPatchModel properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, approvalName,
-            contentType, accept, properties, Context.NONE);
+        return updateWithResponse(resourceUri, approvalName, properties, Context.NONE);
     }
 
     /**
@@ -610,10 +493,8 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceUri, String approvalName,
         ApprovalPatchModel properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, approvalName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -636,37 +517,14 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
             this.client.getContext());
     }
 
-    /**
-     * Update a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of approval Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ApprovalResourceInner>, ApprovalResourceInner> beginUpdate(String resourceUri,
         String approvalName, ApprovalPatchModel properties) {
-        Response<BinaryData> response = updateWithResponse(resourceUri, approvalName, properties);
-        return this.client.<ApprovalResourceInner, ApprovalResourceInner>getLroResult(response,
-            ApprovalResourceInner.class, ApprovalResourceInner.class, Context.NONE);
+        return beginUpdate(resourceUri, approvalName, properties, Context.NONE);
     }
 
-    /**
-     * Update a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of approval Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ApprovalResourceInner>, ApprovalResourceInner> beginUpdate(String resourceUri,
         String approvalName, ApprovalPatchModel properties, Context context) {
@@ -693,38 +551,17 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return approval Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApprovalResourceInner update(String resourceUri, String approvalName, ApprovalPatchModel properties) {
-        return beginUpdate(resourceUri, approvalName, properties).getFinalResult();
+        return update(resourceUri, approvalName, properties, Context.NONE);
     }
 
-    /**
-     * Update a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return approval Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApprovalResourceInner update(String resourceUri, String approvalName, ApprovalPatchModel properties,
         Context context) {
-        return beginUpdate(resourceUri, approvalName, properties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceUri, approvalName, properties, context));
     }
 
     /**
@@ -739,10 +576,8 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceUri, String approvalName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                approvalName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, approvalName, context), () -> this.client.getContext());
     }
 
     /**
@@ -757,8 +592,7 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceUri, String approvalName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, approvalName,
-            Context.NONE);
+        return deleteWithResponse(resourceUri, approvalName, Context.NONE);
     }
 
     /**
@@ -795,33 +629,13 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri, String approvalName) {
-        Response<BinaryData> response = deleteWithResponse(resourceUri, approvalName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceUri, approvalName, Context.NONE);
     }
 
-    /**
-     * Delete a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri, String approvalName, Context context) {
         Response<BinaryData> response = deleteWithResponse(resourceUri, approvalName, context);
@@ -843,33 +657,16 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
         return beginDeleteAsync(resourceUri, approvalName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, String approvalName) {
-        beginDelete(resourceUri, approvalName).getFinalResult();
+        delete(resourceUri, approvalName, Context.NONE);
     }
 
-    /**
-     * Delete a ApprovalResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, String approvalName, Context context) {
-        beginDelete(resourceUri, approvalName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceUri, approvalName, context));
     }
 
     /**
@@ -887,12 +684,9 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> notifyInitiatorWithResponseAsync(String resourceUri, String approvalName,
         ApprovalActionRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.notifyInitiator(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, approvalName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.notifyInitiator(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, approvalName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -909,10 +703,7 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> notifyInitiatorWithResponse(String resourceUri, String approvalName,
         ApprovalActionRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.notifyInitiatorSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            approvalName, contentType, accept, body, Context.NONE);
+        return notifyInitiatorWithResponse(resourceUri, approvalName, body, Context.NONE);
     }
 
     /**
@@ -930,10 +721,8 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> notifyInitiatorWithResponse(String resourceUri, String approvalName,
         ApprovalActionRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.notifyInitiatorSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            approvalName, contentType, accept, body, context);
+            approvalName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -956,37 +745,14 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
             this.client.getContext());
     }
 
-    /**
-     * Upon receiving approval or rejection from approver, this facilitates actions on approval resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response body after handling of approvalCallbackRequest.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ApprovalActionResponseInner>, ApprovalActionResponseInner>
         beginNotifyInitiator(String resourceUri, String approvalName, ApprovalActionRequest body) {
-        Response<BinaryData> response = notifyInitiatorWithResponse(resourceUri, approvalName, body);
-        return this.client.<ApprovalActionResponseInner, ApprovalActionResponseInner>getLroResult(response,
-            ApprovalActionResponseInner.class, ApprovalActionResponseInner.class, Context.NONE);
+        return beginNotifyInitiator(resourceUri, approvalName, body, Context.NONE);
     }
 
-    /**
-     * Upon receiving approval or rejection from approver, this facilitates actions on approval resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response body after handling of approvalCallbackRequest.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ApprovalActionResponseInner>, ApprovalActionResponseInner>
         beginNotifyInitiator(String resourceUri, String approvalName, ApprovalActionRequest body, Context context) {
@@ -1013,39 +779,18 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Upon receiving approval or rejection from approver, this facilitates actions on approval resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response body after handling of approvalCallbackRequest.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApprovalActionResponseInner notifyInitiator(String resourceUri, String approvalName,
         ApprovalActionRequest body) {
-        return beginNotifyInitiator(resourceUri, approvalName, body).getFinalResult();
+        return notifyInitiator(resourceUri, approvalName, body, Context.NONE);
     }
 
-    /**
-     * Upon receiving approval or rejection from approver, this facilitates actions on approval resource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param approvalName The name of the approvals resource.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response body after handling of approvalCallbackRequest.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApprovalActionResponseInner notifyInitiator(String resourceUri, String approvalName,
         ApprovalActionRequest body, Context context) {
-        return beginNotifyInitiator(resourceUri, approvalName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginNotifyInitiator(resourceUri, approvalName, body, context));
     }
 
     /**
@@ -1060,12 +805,10 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ApprovalResourceInner>> listByParentNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByParentNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ApprovalResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByParentNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1079,11 +822,7 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApprovalResourceInner> listByParentNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ApprovalResourceListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByParentNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1098,10 +837,8 @@ public final class ApprovalsClientImpl implements ApprovalsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ApprovalResourceInner> listByParentNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ApprovalResourceListResult> res
-            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByParentNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

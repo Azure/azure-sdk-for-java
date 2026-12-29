@@ -7,6 +7,8 @@ import io.clientcore.core.shared.TestConfigurationSource;
 import io.clientcore.core.utils.CoreUtilsTests;
 import io.clientcore.core.utils.configuration.Configuration;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -16,18 +18,25 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.AbstractMap;
+import java.util.Arrays;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.stream.Stream;
 
 import static io.clientcore.core.utils.TestUtils.assertArraysEqual;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit tests for {@link ImplUtils}.
@@ -123,6 +132,64 @@ public class ImplUtilsTests {
             // Configuration has a positive value.
             Arguments.of(Configuration.from(new TestConfigurationSource().put(TIMEOUT_PROPERTY_NAME, "42")),
                 Duration.ofMillis(10000), logger, Duration.ofMillis(42)));
+    }
+
+    @ParameterizedTest
+    @MethodSource("timeoutPrecedenceSupplier")
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    public void timeoutPrecedence(Duration explicit, String local, String global, long expectedMillis) {
+        String property = "ImplUtilsTests.timeout";
+        String previous = System.getProperty(property);
+        try {
+            System.setProperty(property, global == null ? "" : global);
+            Configuration configuration = local == null
+                ? Configuration.none()
+                : Configuration.from(new TestConfigurationSource().put(property, local));
+            assertEquals(Duration.ofMillis(expectedMillis),
+                ImplUtils.getTimeout(explicit, configuration, property, Duration.ofSeconds(10)));
+        } finally {
+            if (previous == null) {
+                System.clearProperty(property);
+            } else {
+                System.setProperty(property, previous);
+            }
+        }
+    }
+
+    private static Stream<Arguments> timeoutPrecedenceSupplier() {
+        return Stream.of(Arguments.of(Duration.ofSeconds(3), "2000", "1000", 3000),
+            Arguments.of(Duration.ZERO, "2000", "1000", 0), Arguments.of(Duration.ofNanos(-1), "2000", "1000", 0),
+            Arguments.of(Duration.ofNanos(1), "2000", "1000", 1), Arguments.of(null, "2000", "1000", 2000),
+            Arguments.of(null, "0", "1000", 0), Arguments.of(null, "-1", "1000", 0),
+            Arguments.of(null, null, "1000", 1000), Arguments.of(null, "", "1000", 1000),
+            Arguments.of(null, "invalid", "1000", 1000), Arguments.of(null, null, "0", 0),
+            Arguments.of(null, null, "-1", 0), Arguments.of(null, null, "invalid", 10000),
+            Arguments.of(null, null, null, 10000));
+    }
+
+    @Test
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    public void globalTimeoutIsResolvedOnEachCall() {
+        String property = "ImplUtilsTests.timeout";
+        String previous = System.getProperty(property);
+        try {
+            for (String value : new String[] { "1000", "2000" }) {
+                System.setProperty(property, value);
+                for (Configuration configuration : new Configuration[] {
+                    null,
+                    Configuration.getGlobalConfiguration(),
+                    Configuration.none() }) {
+                    assertEquals(Duration.ofMillis(Long.parseLong(value)),
+                        ImplUtils.getTimeout(null, configuration, property, Duration.ofSeconds(10)));
+                }
+            }
+        } finally {
+            if (previous == null) {
+                System.clearProperty(property);
+            } else {
+                System.setProperty(property, previous);
+            }
+        }
     }
 
     @Test
@@ -258,5 +325,35 @@ public class ImplUtilsTests {
 
         assertSame(shutdownThread, ImplUtils.addShutdownHookSafely(shutdownThread));
         assertDoesNotThrow(() -> ImplUtils.removeShutdownHookSafely(shutdownThread));
+    }
+
+    @Test
+    public void nativeImagePropertiesDoesNotForceBuildTimeInitialization() throws IOException {
+        String resourcePath = "/META-INF/native-image.io.clientcore.core/native-image.properties";
+        Properties properties = new Properties();
+        try (InputStream stream = ImplUtils.class.getResourceAsStream(resourcePath)) {
+            assertNotNull(stream, "Missing " + resourcePath);
+            properties.load(stream);
+        }
+
+        String args = properties.getProperty("Args");
+        assertNotNull(args, "Expected Args property in " + resourcePath);
+
+        List<String> tokens = Arrays.asList(args.trim().split("\\s+"));
+        assertTrue(tokens.contains("-H:+AddAllCharsets"), "Expected -H:+AddAllCharsets in native-image.properties");
+        assertFalse(args.contains("--initialize-at-build-time"),
+            "native-image.properties must not force build-time initialization");
+        assertFalse(args.contains("-H:+ReportExceptionStackTraces"),
+            "native-image.properties must not set builder diagnostic flags");
+        assertFalse(args.contains("ReportUnsupportedElementsAtRuntime"),
+            "native-image.properties must not set unsupported-elements flags");
+        assertFalse(args.contains("--report-unsupported-elements-at-runtime"),
+            "native-image.properties must not set unsupported-elements flags");
+    }
+
+    @Test
+    public void implUtilsDoesNotEagerlyHoldCharsets() {
+        assertTrue(Arrays.stream(ImplUtils.class.getDeclaredFields()).noneMatch(f -> f.getType() == Charset.class),
+            "ImplUtils should resolve non-standard charsets lazily rather than during <clinit>");
     }
 }

@@ -14,12 +14,12 @@ public final class DeploymentSettingListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentSettingListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"Error\",\"arcNodeResourceIds\":[\"vzvfvaawzqadfl\"],\"deploymentMode\":\"Validate\",\"operationType\":\"ClusterProvisioning\",\"deploymentConfiguration\":{\"version\":\"glae\",\"scaleUnits\":[{\"deploymentData\":{}},{\"deploymentData\":{}},{\"deploymentData\":{}},{\"deploymentData\":{}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"icokpv\",\"steps\":[{},{},{}]},\"deploymentStatus\":{\"status\":\"mldgxobfirc\",\"steps\":[{}]}}},\"id\":\"ciayzriykhya\",\"name\":\"fvjlboxqvkjlmx\",\"type\":\"omdynhdwdigum\"}],\"nextLink\":\"raauzzpt\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"Accepted\",\"arcNodeResourceIds\":[\"syqtfi\",\"whbotzingamv\"],\"deploymentMode\":\"Validate\",\"operationType\":\"ClusterProvisioning\",\"deploymentConfiguration\":{\"version\":\"zqzudph\",\"scaleUnits\":[{\"deploymentData\":{}},{\"deploymentData\":{}},{\"deploymentData\":{}},{\"deploymentData\":{}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"kfwynw\",\"steps\":[{},{},{},{}]},\"deploymentStatus\":{\"status\":\"kayh\",\"steps\":[{}]}}},\"id\":\"yqiatkzwp\",\"name\":\"npwzcjaes\",\"type\":\"vvsccyajguq\"},{\"properties\":{\"provisioningState\":\"PartiallySucceeded\",\"arcNodeResourceIds\":[\"zlvdnkfxusemdw\",\"rmuhapfcq\",\"psqxq\"],\"deploymentMode\":\"Deploy\",\"operationType\":\"ClusterProvisioning\",\"deploymentConfiguration\":{\"version\":\"oymgccelvezr\",\"scaleUnits\":[{\"deploymentData\":{}},{\"deploymentData\":{}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"feo\",\"steps\":[{},{}]},\"deploymentStatus\":{\"status\":\"kyhkobopg\",\"steps\":[{}]}}},\"id\":\"owepbqpcrfkb\",\"name\":\"ccsnjvcdwxlpq\",\"type\":\"kftnkhtjsyin\"}],\"nextLink\":\"fq\"}")
             .toObject(DeploymentSettingListResult.class);
-        Assertions.assertEquals("vzvfvaawzqadfl", model.value().get(0).arcNodeResourceIds().get(0));
+        Assertions.assertEquals("syqtfi", model.value().get(0).arcNodeResourceIds().get(0));
         Assertions.assertEquals(DeploymentMode.VALIDATE, model.value().get(0).deploymentMode());
         Assertions.assertEquals(OperationType.CLUSTER_PROVISIONING, model.value().get(0).operationType());
-        Assertions.assertEquals("glae", model.value().get(0).deploymentConfiguration().version());
-        Assertions.assertEquals("raauzzpt", model.nextLink());
+        Assertions.assertEquals("zqzudph", model.value().get(0).deploymentConfiguration().version());
+        Assertions.assertEquals("fq", model.nextLink());
     }
 }

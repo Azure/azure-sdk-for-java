@@ -12,14 +12,14 @@ public final class DiskEncryptionSetParametersContentTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DiskEncryptionSetParametersContent model
-            = BinaryData.fromString("{\"id\":\"xqpvfadmw\"}").toObject(DiskEncryptionSetParametersContent.class);
-        Assertions.assertEquals("xqpvfadmw", model.id());
+            = BinaryData.fromString("{\"id\":\"hvgyuguosvmk\"}").toObject(DiskEncryptionSetParametersContent.class);
+        Assertions.assertEquals("hvgyuguosvmk", model.id());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DiskEncryptionSetParametersContent model = new DiskEncryptionSetParametersContent().withId("xqpvfadmw");
+        DiskEncryptionSetParametersContent model = new DiskEncryptionSetParametersContent().withId("hvgyuguosvmk");
         model = BinaryData.fromObject(model).toObject(DiskEncryptionSetParametersContent.class);
-        Assertions.assertEquals("xqpvfadmw", model.id());
+        Assertions.assertEquals("hvgyuguosvmk", model.id());
     }
 }

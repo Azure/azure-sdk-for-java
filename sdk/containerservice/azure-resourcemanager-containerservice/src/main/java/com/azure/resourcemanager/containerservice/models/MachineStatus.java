@@ -9,7 +9,6 @@ import com.azure.core.management.exception.ManagementError;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -127,12 +126,8 @@ public final class MachineStatus implements JsonSerializable<MachineStatus> {
      * @throws IOException If an error occurs while reading the MachineStatus.
      */
     public static MachineStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineStatus deserializedMachineStatus = new MachineStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineStatus::new, (deserializedMachineStatus, fieldName, reader) -> {
                 if ("provisioningError".equals(fieldName)) {
                     deserializedMachineStatus.provisioningError = ManagementError.fromJson(reader);
                 } else if ("creationTimestamp".equals(fieldName)) {
@@ -147,9 +142,6 @@ public final class MachineStatus implements JsonSerializable<MachineStatus> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineStatus;
-        });
+            });
     }
 }

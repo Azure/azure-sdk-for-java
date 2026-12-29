@@ -7,7 +7,6 @@ package com.azure.resourcemanager.deviceprovisioningservices.implementation.mode
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.deviceprovisioningservices.fluent.models.CertificateResponseInner;
 import java.io.IOException;
@@ -57,12 +56,9 @@ public final class CertificateListDescription implements JsonSerializable<Certif
      * @throws IOException If an error occurs while reading the CertificateListDescription.
      */
     public static CertificateListDescription fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CertificateListDescription deserializedCertificateListDescription = new CertificateListDescription();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.deviceprovisioningservices.implementation.ResourceManagerUtils.readObject(
+            jsonReader, CertificateListDescription::new,
+            (deserializedCertificateListDescription, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<CertificateResponseInner> value
                         = reader.readArray(reader1 -> CertificateResponseInner.fromJson(reader1));
@@ -70,9 +66,6 @@ public final class CertificateListDescription implements JsonSerializable<Certif
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCertificateListDescription;
-        });
+            });
     }
 }

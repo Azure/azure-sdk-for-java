@@ -16,55 +16,55 @@ public final class DeploymentSettingIntentsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentSettingIntents model = BinaryData.fromString(
-            "{\"name\":\"kotl\",\"trafficType\":[\"yhgsy\"],\"adapter\":[\"gjltdtbnnhado\",\"crkvcikhnv\",\"amqgxqquezikyw\",\"gxk\"],\"overrideVirtualSwitchConfiguration\":false,\"virtualSwitchConfigurationOverrides\":{\"enableIov\":\"melwuipiccjz\",\"loadBalancingAlgorithm\":\"ivgvvcna\"},\"overrideQosPolicy\":false,\"qosPolicyOverrides\":{\"priorityValue8021Action_Cluster\":\"nxxmueedndrdv\",\"priorityValue8021Action_SMB\":\"kwqqtchealmf\",\"bandwidthPercentage_SMB\":\"d\"},\"overrideAdapterProperty\":false,\"adapterPropertyOverrides\":{\"jumboPacket\":\"v\",\"networkDirect\":\"gpiohgwxrtfudxe\",\"networkDirectTechnology\":\"gyqagvrvmnpkuk\"}}")
+            "{\"name\":\"tdaaygdvwvg\",\"trafficType\":[\"hgwxrtfudx\",\"pxgy\",\"agvrvmnpkuk\",\"himdbl\"],\"adapter\":[\"imfnjhfjx\"],\"overrideVirtualSwitchConfiguration\":true,\"virtualSwitchConfigurationOverrides\":{\"enableIov\":\"kfoqreyfkzikfj\",\"loadBalancingAlgorithm\":\"n\"},\"overrideQosPolicy\":false,\"qosPolicyOverrides\":{\"priorityValue8021Action_Cluster\":\"wczelpci\",\"priorityValue8021Action_SMB\":\"lsfeaenwabfatkld\",\"bandwidthPercentage_SMB\":\"bjhwuaan\"},\"overrideAdapterProperty\":false,\"adapterPropertyOverrides\":{\"jumboPacket\":\"ph\",\"networkDirect\":\"ulpjr\",\"networkDirectTechnology\":\"ag\"}}")
             .toObject(DeploymentSettingIntents.class);
-        Assertions.assertEquals("kotl", model.name());
-        Assertions.assertEquals("yhgsy", model.trafficType().get(0));
-        Assertions.assertEquals("gjltdtbnnhado", model.adapter().get(0));
-        Assertions.assertFalse(model.overrideVirtualSwitchConfiguration());
-        Assertions.assertEquals("melwuipiccjz", model.virtualSwitchConfigurationOverrides().enableIov());
-        Assertions.assertEquals("ivgvvcna", model.virtualSwitchConfigurationOverrides().loadBalancingAlgorithm());
+        Assertions.assertEquals("tdaaygdvwvg", model.name());
+        Assertions.assertEquals("hgwxrtfudx", model.trafficType().get(0));
+        Assertions.assertEquals("imfnjhfjx", model.adapter().get(0));
+        Assertions.assertTrue(model.overrideVirtualSwitchConfiguration());
+        Assertions.assertEquals("kfoqreyfkzikfj", model.virtualSwitchConfigurationOverrides().enableIov());
+        Assertions.assertEquals("n", model.virtualSwitchConfigurationOverrides().loadBalancingAlgorithm());
         Assertions.assertFalse(model.overrideQosPolicy());
-        Assertions.assertEquals("nxxmueedndrdv", model.qosPolicyOverrides().priorityValue8021ActionCluster());
-        Assertions.assertEquals("kwqqtchealmf", model.qosPolicyOverrides().priorityValue8021ActionSmb());
-        Assertions.assertEquals("d", model.qosPolicyOverrides().bandwidthPercentageSmb());
+        Assertions.assertEquals("wczelpci", model.qosPolicyOverrides().priorityValue8021ActionCluster());
+        Assertions.assertEquals("lsfeaenwabfatkld", model.qosPolicyOverrides().priorityValue8021ActionSmb());
+        Assertions.assertEquals("bjhwuaan", model.qosPolicyOverrides().bandwidthPercentageSmb());
         Assertions.assertFalse(model.overrideAdapterProperty());
-        Assertions.assertEquals("v", model.adapterPropertyOverrides().jumboPacket());
-        Assertions.assertEquals("gpiohgwxrtfudxe", model.adapterPropertyOverrides().networkDirect());
-        Assertions.assertEquals("gyqagvrvmnpkuk", model.adapterPropertyOverrides().networkDirectTechnology());
+        Assertions.assertEquals("ph", model.adapterPropertyOverrides().jumboPacket());
+        Assertions.assertEquals("ulpjr", model.adapterPropertyOverrides().networkDirect());
+        Assertions.assertEquals("ag", model.adapterPropertyOverrides().networkDirectTechnology());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DeploymentSettingIntents model = new DeploymentSettingIntents().withName("kotl")
-            .withTrafficType(Arrays.asList("yhgsy"))
-            .withAdapter(Arrays.asList("gjltdtbnnhado", "crkvcikhnv", "amqgxqquezikyw", "gxk"))
-            .withOverrideVirtualSwitchConfiguration(false)
+        DeploymentSettingIntents model = new DeploymentSettingIntents().withName("tdaaygdvwvg")
+            .withTrafficType(Arrays.asList("hgwxrtfudx", "pxgy", "agvrvmnpkuk", "himdbl"))
+            .withAdapter(Arrays.asList("imfnjhfjx"))
+            .withOverrideVirtualSwitchConfiguration(true)
             .withVirtualSwitchConfigurationOverrides(
-                new DeploymentSettingVirtualSwitchConfigurationOverrides().withEnableIov("melwuipiccjz")
-                    .withLoadBalancingAlgorithm("ivgvvcna"))
+                new DeploymentSettingVirtualSwitchConfigurationOverrides().withEnableIov("kfoqreyfkzikfj")
+                    .withLoadBalancingAlgorithm("n"))
             .withOverrideQosPolicy(false)
-            .withQosPolicyOverrides(new QosPolicyOverrides().withPriorityValue8021ActionCluster("nxxmueedndrdv")
-                .withPriorityValue8021ActionSmb("kwqqtchealmf")
-                .withBandwidthPercentageSmb("d"))
+            .withQosPolicyOverrides(new QosPolicyOverrides().withPriorityValue8021ActionCluster("wczelpci")
+                .withPriorityValue8021ActionSmb("lsfeaenwabfatkld")
+                .withBandwidthPercentageSmb("bjhwuaan"))
             .withOverrideAdapterProperty(false)
-            .withAdapterPropertyOverrides(new DeploymentSettingAdapterPropertyOverrides().withJumboPacket("v")
-                .withNetworkDirect("gpiohgwxrtfudxe")
-                .withNetworkDirectTechnology("gyqagvrvmnpkuk"));
+            .withAdapterPropertyOverrides(new DeploymentSettingAdapterPropertyOverrides().withJumboPacket("ph")
+                .withNetworkDirect("ulpjr")
+                .withNetworkDirectTechnology("ag"));
         model = BinaryData.fromObject(model).toObject(DeploymentSettingIntents.class);
-        Assertions.assertEquals("kotl", model.name());
-        Assertions.assertEquals("yhgsy", model.trafficType().get(0));
-        Assertions.assertEquals("gjltdtbnnhado", model.adapter().get(0));
-        Assertions.assertFalse(model.overrideVirtualSwitchConfiguration());
-        Assertions.assertEquals("melwuipiccjz", model.virtualSwitchConfigurationOverrides().enableIov());
-        Assertions.assertEquals("ivgvvcna", model.virtualSwitchConfigurationOverrides().loadBalancingAlgorithm());
+        Assertions.assertEquals("tdaaygdvwvg", model.name());
+        Assertions.assertEquals("hgwxrtfudx", model.trafficType().get(0));
+        Assertions.assertEquals("imfnjhfjx", model.adapter().get(0));
+        Assertions.assertTrue(model.overrideVirtualSwitchConfiguration());
+        Assertions.assertEquals("kfoqreyfkzikfj", model.virtualSwitchConfigurationOverrides().enableIov());
+        Assertions.assertEquals("n", model.virtualSwitchConfigurationOverrides().loadBalancingAlgorithm());
         Assertions.assertFalse(model.overrideQosPolicy());
-        Assertions.assertEquals("nxxmueedndrdv", model.qosPolicyOverrides().priorityValue8021ActionCluster());
-        Assertions.assertEquals("kwqqtchealmf", model.qosPolicyOverrides().priorityValue8021ActionSmb());
-        Assertions.assertEquals("d", model.qosPolicyOverrides().bandwidthPercentageSmb());
+        Assertions.assertEquals("wczelpci", model.qosPolicyOverrides().priorityValue8021ActionCluster());
+        Assertions.assertEquals("lsfeaenwabfatkld", model.qosPolicyOverrides().priorityValue8021ActionSmb());
+        Assertions.assertEquals("bjhwuaan", model.qosPolicyOverrides().bandwidthPercentageSmb());
         Assertions.assertFalse(model.overrideAdapterProperty());
-        Assertions.assertEquals("v", model.adapterPropertyOverrides().jumboPacket());
-        Assertions.assertEquals("gpiohgwxrtfudxe", model.adapterPropertyOverrides().networkDirect());
-        Assertions.assertEquals("gyqagvrvmnpkuk", model.adapterPropertyOverrides().networkDirectTechnology());
+        Assertions.assertEquals("ph", model.adapterPropertyOverrides().jumboPacket());
+        Assertions.assertEquals("ulpjr", model.adapterPropertyOverrides().networkDirect());
+        Assertions.assertEquals("ag", model.adapterPropertyOverrides().networkDirectTechnology());
     }
 }

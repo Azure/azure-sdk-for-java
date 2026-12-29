@@ -1,0 +1,58 @@
+# NOTE: Please refer to https://aka.ms/azsdk/engsys/ci-yaml before editing this file.
+
+trigger:
+  branches:
+    include:
+      - main
+      - hotfix/*
+      - release/*
+  paths:
+    include:
+      - sdk/marketplace/ci.yml
+      - sdk/marketplace/azure-resourcemanager-marketplace-professionalservice/
+      - sdk/marketplace/azure-resourcemanager-marketplace-saas/
+    exclude:
+      - sdk/marketplace/pom.xml
+      - sdk/marketplace/azure-resourcemanager-marketplace-professionalservice/pom.xml
+      - sdk/marketplace/azure-resourcemanager-marketplace-saas/pom.xml
+
+pr:
+  branches:
+    include:
+      - main
+      - feature/*
+      - hotfix/*
+      - release/*
+  paths:
+    include:
+      - sdk/marketplace/ci.yml
+      - sdk/marketplace/azure-resourcemanager-marketplace-professionalservice/
+      - sdk/marketplace/azure-resourcemanager-marketplace-saas/
+    exclude:
+      - sdk/marketplace/pom.xml
+      - sdk/marketplace/azure-resourcemanager-marketplace-professionalservice/pom.xml
+      - sdk/marketplace/azure-resourcemanager-marketplace-saas/pom.xml
+
+parameters:
+  - name: release_azureresourcemanagermarketplaceprofessionalservice
+    displayName: azure-resourcemanager-marketplace-professionalservice
+    type: boolean
+    default: false
+  - name: release_azureresourcemanagermarketplacesaas
+    displayName: azure-resourcemanager-marketplace-saas
+    type: boolean
+    default: false
+
+extends:
+  template: ../../eng/pipelines/templates/stages/archetype-sdk-client.yml
+  parameters:
+    ServiceDirectory: marketplace
+    Artifacts:
+      - name: azure-resourcemanager-marketplace-professionalservice
+        groupId: com.azure.resourcemanager
+        safeName: azureresourcemanagermarketplaceprofessionalservice
+        releaseInBatch: ${{ parameters.release_azureresourcemanagermarketplaceprofessionalservice }}
+      - name: azure-resourcemanager-marketplace-saas
+        groupId: com.azure.resourcemanager
+        safeName: azureresourcemanagermarketplacesaas
+        releaseInBatch: ${{ parameters.release_azureresourcemanagermarketplacesaas }}

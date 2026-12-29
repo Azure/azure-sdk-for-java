@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sitemanager.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -145,12 +144,8 @@ public final class SiteUpdateProperties implements JsonSerializable<SiteUpdatePr
      * @throws IOException If an error occurs while reading the SiteUpdateProperties.
      */
     public static SiteUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SiteUpdateProperties deserializedSiteUpdateProperties = new SiteUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sitemanager.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SiteUpdateProperties::new, (deserializedSiteUpdateProperties, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedSiteUpdateProperties.displayName = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -163,9 +158,6 @@ public final class SiteUpdateProperties implements JsonSerializable<SiteUpdatePr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSiteUpdateProperties;
-        });
+            });
     }
 }

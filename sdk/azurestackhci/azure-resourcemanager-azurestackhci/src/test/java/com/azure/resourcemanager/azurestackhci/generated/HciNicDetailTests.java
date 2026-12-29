@@ -11,7 +11,7 @@ public final class HciNicDetailTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         HciNicDetail model = BinaryData.fromString(
-            "{\"adapterName\":\"bcvex\",\"interfaceDescription\":\"uquowtljvfwhr\",\"componentId\":\"gkhyxvrqtvbczsu\",\"driverVersion\":\"dgglmepjpfs\",\"ip4Address\":\"kgsangpszng\",\"subnetMask\":\"p\",\"defaultGateway\":\"lkvec\",\"dnsServers\":[\"cngoadyedmzrg\",\"foknubnoitp\",\"pz\"],\"defaultIsolationId\":\"gdgxvcoqraswug\",\"macAddress\":\"pqitwe\",\"slot\":\"l\",\"switchName\":\"skbuhzaca\",\"nicType\":\"yltcoqcuj\",\"vlanId\":\"sxzakuejkm\",\"nicStatus\":\"iztjof\",\"rdmaCapability\":\"Disabled\"}")
+            "{\"adapterName\":\"waabzmifrygzn\",\"interfaceDescription\":\"axri\",\"componentId\":\"zob\",\"driverVersion\":\"pxl\",\"ip4Address\":\"lnelxieixynl\",\"subnetMask\":\"ecwcrojphslhcawj\",\"defaultGateway\":\"i\",\"dnsServers\":[\"fmvigorqjbttzh\",\"aglkafhon\",\"juj\"],\"defaultIsolationId\":\"ckpzvcpopmxeln\",\"macAddress\":\"ltyjedexxmlfmk\",\"slot\":\"cazuaw\",\"switchName\":\"z\",\"nicType\":\"uamwabzxrvxc\",\"vlanId\":\"hsphaivmxyas\",\"nicStatus\":\"vgsgzwywakoihkn\",\"rdmaCapability\":\"Disabled\"}")
             .toObject(HciNicDetail.class);
     }
 }

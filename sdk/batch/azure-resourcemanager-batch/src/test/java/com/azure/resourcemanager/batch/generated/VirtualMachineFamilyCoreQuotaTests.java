@@ -10,7 +10,7 @@ import com.azure.resourcemanager.batch.models.VirtualMachineFamilyCoreQuota;
 public final class VirtualMachineFamilyCoreQuotaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        VirtualMachineFamilyCoreQuota model = BinaryData.fromString("{\"name\":\"p\",\"coreQuota\":264024813}")
+        VirtualMachineFamilyCoreQuota model = BinaryData.fromString("{\"name\":\"appd\",\"coreQuota\":223251370}")
             .toObject(VirtualMachineFamilyCoreQuota.class);
     }
 }

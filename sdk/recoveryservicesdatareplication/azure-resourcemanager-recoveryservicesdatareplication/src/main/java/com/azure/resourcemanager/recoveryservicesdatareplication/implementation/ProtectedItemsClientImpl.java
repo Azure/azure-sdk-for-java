@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.recoveryservicesdatareplication.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.ProtectedItemsClient;
@@ -212,6 +213,8 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the details of the protected item.
      * 
@@ -226,11 +229,9 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProtectedItemModelInner>> getWithResponseAsync(String resourceGroupName, String vaultName,
         String protectedItemName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -251,37 +252,15 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the details of the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the protected item along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProtectedItemModelInner> getWithResponse(String resourceGroupName, String vaultName,
         String protectedItemName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, vaultName, protectedItemName, accept, context);
+            resourceGroupName, vaultName, protectedItemName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the details of the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the details of the protected item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectedItemModelInner get(String resourceGroupName, String vaultName, String protectedItemName) {
         return getWithResponse(resourceGroupName, vaultName, protectedItemName, Context.NONE).getValue();
@@ -302,13 +281,9 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName, String vaultName,
         String protectedItemName, ProtectedItemModelInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -326,11 +301,7 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String vaultName,
         String protectedItemName, ProtectedItemModelInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, contentType, accept,
-            resource, Context.NONE);
+        return createWithResponse(resourceGroupName, vaultName, protectedItemName, resource, Context.NONE);
     }
 
     /**
@@ -349,11 +320,9 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String vaultName,
         String protectedItemName, ProtectedItemModelInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -378,39 +347,14 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             this.client.getContext());
     }
 
-    /**
-     * Creates the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param resource Protected item model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of protected item model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProtectedItemModelInner>, ProtectedItemModelInner> beginCreate(
         String resourceGroupName, String vaultName, String protectedItemName, ProtectedItemModelInner resource) {
-        Response<BinaryData> response = createWithResponse(resourceGroupName, vaultName, protectedItemName, resource);
-        return this.client.<ProtectedItemModelInner, ProtectedItemModelInner>getLroResult(response,
-            ProtectedItemModelInner.class, ProtectedItemModelInner.class, Context.NONE);
+        return beginCreate(resourceGroupName, vaultName, protectedItemName, resource, Context.NONE);
     }
 
-    /**
-     * Creates the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param resource Protected item model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of protected item model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProtectedItemModelInner>, ProtectedItemModelInner> beginCreate(
         String resourceGroupName, String vaultName, String protectedItemName, ProtectedItemModelInner resource,
@@ -440,41 +384,19 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param resource Protected item model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return protected item model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectedItemModelInner create(String resourceGroupName, String vaultName, String protectedItemName,
         ProtectedItemModelInner resource) {
-        return beginCreate(resourceGroupName, vaultName, protectedItemName, resource).getFinalResult();
+        return create(resourceGroupName, vaultName, protectedItemName, resource, Context.NONE);
     }
 
-    /**
-     * Creates the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param resource Protected item model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return protected item model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectedItemModelInner create(String resourceGroupName, String vaultName, String protectedItemName,
         ProtectedItemModelInner resource, Context context) {
-        return beginCreate(resourceGroupName, vaultName, protectedItemName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreate(resourceGroupName, vaultName, protectedItemName, resource, context));
     }
 
     /**
@@ -492,13 +414,9 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String vaultName,
         String protectedItemName, ProtectedItemModelUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -516,11 +434,7 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String vaultName,
         String protectedItemName, ProtectedItemModelUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, contentType, accept,
-            properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, vaultName, protectedItemName, properties, Context.NONE);
     }
 
     /**
@@ -539,11 +453,9 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String vaultName,
         String protectedItemName, ProtectedItemModelUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -568,39 +480,14 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             this.client.getContext());
     }
 
-    /**
-     * Performs update on the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param properties Protected item model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of protected item model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProtectedItemModelInner>, ProtectedItemModelInner> beginUpdate(
         String resourceGroupName, String vaultName, String protectedItemName, ProtectedItemModelUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, vaultName, protectedItemName, properties);
-        return this.client.<ProtectedItemModelInner, ProtectedItemModelInner>getLroResult(response,
-            ProtectedItemModelInner.class, ProtectedItemModelInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, vaultName, protectedItemName, properties, Context.NONE);
     }
 
-    /**
-     * Performs update on the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param properties Protected item model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of protected item model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProtectedItemModelInner>, ProtectedItemModelInner> beginUpdate(
         String resourceGroupName, String vaultName, String protectedItemName, ProtectedItemModelUpdate properties,
@@ -630,41 +517,19 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Performs update on the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param properties Protected item model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return protected item model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectedItemModelInner update(String resourceGroupName, String vaultName, String protectedItemName,
         ProtectedItemModelUpdate properties) {
-        return beginUpdate(resourceGroupName, vaultName, protectedItemName, properties).getFinalResult();
+        return update(resourceGroupName, vaultName, protectedItemName, properties, Context.NONE);
     }
 
-    /**
-     * Performs update on the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param properties Protected item model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return protected item model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectedItemModelInner update(String resourceGroupName, String vaultName, String protectedItemName,
         ProtectedItemModelUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, vaultName, protectedItemName, properties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, vaultName, protectedItemName, properties, context));
     }
 
     /**
@@ -682,10 +547,10 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String vaultName,
         String protectedItemName, Boolean forceDelete) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, forceDelete, vaultName, protectedItemName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, forceDelete, vaultName, protectedItemName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -703,9 +568,7 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String vaultName,
         String protectedItemName, Boolean forceDelete) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, forceDelete, vaultName, protectedItemName,
-            Context.NONE);
+        return deleteWithResponse(resourceGroupName, vaultName, protectedItemName, forceDelete, Context.NONE);
     }
 
     /**
@@ -770,59 +633,15 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             this.client.getContext());
     }
 
-    /**
-     * Removes the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param forceDelete A flag indicating whether to do force delete or not.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
-    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String vaultName,
-        String protectedItemName, Boolean forceDelete) {
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, vaultName, protectedItemName, forceDelete);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
-    }
-
-    /**
-     * Removes the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String vaultName,
         String protectedItemName) {
         final Boolean forceDelete = null;
-        Response<BinaryData> response
-            = deleteWithResponse(resourceGroupName, vaultName, protectedItemName, forceDelete);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, vaultName, protectedItemName, forceDelete, Context.NONE);
     }
 
-    /**
-     * Removes the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param forceDelete A flag indicating whether to do force delete or not.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String vaultName,
         String protectedItemName, Boolean forceDelete, Context context) {
@@ -868,38 +687,19 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Removes the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String vaultName, String protectedItemName) {
         final Boolean forceDelete = null;
-        beginDelete(resourceGroupName, vaultName, protectedItemName, forceDelete).getFinalResult();
+        delete(resourceGroupName, vaultName, protectedItemName, forceDelete, Context.NONE);
     }
 
-    /**
-     * Removes the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param forceDelete A flag indicating whether to do force delete or not.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String vaultName, String protectedItemName, Boolean forceDelete,
         Context context) {
-        beginDelete(resourceGroupName, vaultName, protectedItemName, forceDelete, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginDelete(resourceGroupName, vaultName, protectedItemName, forceDelete, context));
     }
 
     /**
@@ -919,14 +719,12 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProtectedItemModelInner>> listSinglePageAsync(String resourceGroupName, String vaultName,
         String odataOptions, String continuationToken, Integer pageSize) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, odataOptions, continuationToken, pageSize,
-                vaultName, accept, context))
-            .<PagedResponse<ProtectedItemModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, odataOptions, continuationToken, pageSize, vaultName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -978,30 +776,6 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
      * @param odataOptions OData options.
      * @param continuationToken Continuation token.
      * @param pageSize Page size.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of protected items in the given vault along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ProtectedItemModelInner> listSinglePage(String resourceGroupName, String vaultName,
-        String odataOptions, String continuationToken, Integer pageSize) {
-        final String accept = "application/json";
-        Response<ProtectedItemModelListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, odataOptions, continuationToken, pageSize, vaultName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets the list of protected items in the given vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param odataOptions OData options.
-     * @param continuationToken Continuation token.
-     * @param pageSize Page size.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1011,48 +785,22 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProtectedItemModelInner> listSinglePage(String resourceGroupName, String vaultName,
         String odataOptions, String continuationToken, Integer pageSize, Context context) {
-        final String accept = "application/json";
         Response<ProtectedItemModelListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, odataOptions, continuationToken, pageSize, vaultName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, odataOptions, continuationToken, pageSize, vaultName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets the list of protected items in the given vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of protected items in the given vault as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProtectedItemModelInner> list(String resourceGroupName, String vaultName) {
         final String odataOptions = null;
         final String continuationToken = null;
         final Integer pageSize = null;
-        return new PagedIterable<>(
-            () -> listSinglePage(resourceGroupName, vaultName, odataOptions, continuationToken, pageSize),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, vaultName, odataOptions, continuationToken, pageSize, Context.NONE);
     }
 
-    /**
-     * Gets the list of protected items in the given vault.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param odataOptions OData options.
-     * @param continuationToken Continuation token.
-     * @param pageSize Page size.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the list of protected items in the given vault as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProtectedItemModelInner> list(String resourceGroupName, String vaultName, String odataOptions,
         String continuationToken, Integer pageSize, Context context) {
@@ -1076,13 +824,9 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> plannedFailoverWithResponseAsync(String resourceGroupName,
         String vaultName, String protectedItemName, PlannedFailoverModelInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.plannedFailover(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, contentType, accept,
-                body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.plannedFailover(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1100,11 +844,7 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> plannedFailoverWithResponse(String resourceGroupName, String vaultName,
         String protectedItemName, PlannedFailoverModelInner body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.plannedFailoverSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, contentType, accept, body,
-            Context.NONE);
+        return plannedFailoverWithResponse(resourceGroupName, vaultName, protectedItemName, body, Context.NONE);
     }
 
     /**
@@ -1123,11 +863,9 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> plannedFailoverWithResponse(String resourceGroupName, String vaultName,
         String protectedItemName, PlannedFailoverModelInner body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.plannedFailoverSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, contentType, accept, body,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, vaultName, protectedItemName, APPLICATION_JSON,
+            APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1152,40 +890,14 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             this.client.getContext());
     }
 
-    /**
-     * Performs the planned failover on the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param body Planned failover model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of planned failover model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PlannedFailoverModelInner>, PlannedFailoverModelInner> beginPlannedFailover(
         String resourceGroupName, String vaultName, String protectedItemName, PlannedFailoverModelInner body) {
-        Response<BinaryData> response
-            = plannedFailoverWithResponse(resourceGroupName, vaultName, protectedItemName, body);
-        return this.client.<PlannedFailoverModelInner, PlannedFailoverModelInner>getLroResult(response,
-            PlannedFailoverModelInner.class, PlannedFailoverModelInner.class, Context.NONE);
+        return beginPlannedFailover(resourceGroupName, vaultName, protectedItemName, body, Context.NONE);
     }
 
-    /**
-     * Performs the planned failover on the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param body Planned failover model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of planned failover model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PlannedFailoverModelInner>, PlannedFailoverModelInner> beginPlannedFailover(
         String resourceGroupName, String vaultName, String protectedItemName, PlannedFailoverModelInner body,
@@ -1215,41 +927,19 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Performs the planned failover on the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param body Planned failover model.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return planned failover model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PlannedFailoverModelInner plannedFailover(String resourceGroupName, String vaultName,
         String protectedItemName, PlannedFailoverModelInner body) {
-        return beginPlannedFailover(resourceGroupName, vaultName, protectedItemName, body).getFinalResult();
+        return plannedFailover(resourceGroupName, vaultName, protectedItemName, body, Context.NONE);
     }
 
-    /**
-     * Performs the planned failover on the protected item.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param vaultName The vault name.
-     * @param protectedItemName The protected item name.
-     * @param body Planned failover model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return planned failover model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PlannedFailoverModelInner plannedFailover(String resourceGroupName, String vaultName,
         String protectedItemName, PlannedFailoverModelInner body, Context context) {
-        return beginPlannedFailover(resourceGroupName, vaultName, protectedItemName, body, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginPlannedFailover(resourceGroupName, vaultName, protectedItemName, body, context));
     }
 
     /**
@@ -1264,11 +954,10 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProtectedItemModelInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ProtectedItemModelInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1282,11 +971,7 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProtectedItemModelInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ProtectedItemModelListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1301,10 +986,8 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProtectedItemModelInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ProtectedItemModelListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

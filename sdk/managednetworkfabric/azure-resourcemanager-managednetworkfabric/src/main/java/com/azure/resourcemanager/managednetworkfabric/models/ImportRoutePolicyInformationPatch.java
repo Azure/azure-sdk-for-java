@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,13 +91,9 @@ public final class ImportRoutePolicyInformationPatch implements JsonSerializable
      * @throws IOException If an error occurs while reading the ImportRoutePolicyInformationPatch.
      */
     public static ImportRoutePolicyInformationPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImportRoutePolicyInformationPatch deserializedImportRoutePolicyInformationPatch
-                = new ImportRoutePolicyInformationPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImportRoutePolicyInformationPatch::new,
+            (deserializedImportRoutePolicyInformationPatch, fieldName, reader) -> {
                 if ("importIpv4RoutePolicyId".equals(fieldName)) {
                     deserializedImportRoutePolicyInformationPatch.importIpv4RoutePolicyId = reader.getString();
                 } else if ("importIpv6RoutePolicyId".equals(fieldName)) {
@@ -106,9 +101,6 @@ public final class ImportRoutePolicyInformationPatch implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImportRoutePolicyInformationPatch;
-        });
+            });
     }
 }

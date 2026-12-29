@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -82,20 +81,13 @@ public final class MachineBillingProfile implements JsonSerializable<MachineBill
      * @throws IOException If an error occurs while reading the MachineBillingProfile.
      */
     public static MachineBillingProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MachineBillingProfile deserializedMachineBillingProfile = new MachineBillingProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MachineBillingProfile::new, (deserializedMachineBillingProfile, fieldName, reader) -> {
                 if ("spotMaxPrice".equals(fieldName)) {
                     deserializedMachineBillingProfile.spotMaxPrice = reader.getNullable(JsonReader::getFloat);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMachineBillingProfile;
-        });
+            });
     }
 }

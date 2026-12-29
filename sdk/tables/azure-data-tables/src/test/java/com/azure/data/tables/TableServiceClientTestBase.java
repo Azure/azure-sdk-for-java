@@ -11,14 +11,52 @@ import com.azure.core.test.TestProxyTestBase;
 import org.junit.jupiter.api.Test;
 
 import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.List;
 
 public abstract class TableServiceClientTestBase extends TestProxyTestBase {
     protected static final HttpClient DEFAULT_HTTP_CLIENT = HttpClient.createDefault();
+
+    private final List<String> tablesToDelete = new ArrayList<>();
 
     protected HttpPipelinePolicy recordPolicy;
     protected HttpClient playbackClient;
 
     protected abstract HttpClient buildAssertingClient(HttpClient httpClient);
+
+    protected abstract void deleteTableForCleanup(String tableName);
+
+    protected String trackTableForCleanup(String tableName) {
+        tablesToDelete.add(tableName);
+        return tableName;
+    }
+
+    @Override
+    protected void afterTest() {
+        // Existing recordings don't contain these cleanup requests, so cleanup only runs against a live service.
+        if (interceptorManager.isPlaybackMode()) {
+            tablesToDelete.clear();
+            return;
+        }
+
+        RuntimeException failure = null;
+        for (String tableName : tablesToDelete) {
+            try {
+                deleteTableForCleanup(tableName);
+            } catch (RuntimeException exception) {
+                if (failure == null) {
+                    failure = exception;
+                } else {
+                    failure.addSuppressed(exception);
+                }
+            }
+        }
+
+        tablesToDelete.clear();
+        if (failure != null) {
+            throw failure;
+        }
+    }
 
     /*
     protected TableServiceClientBuilder getClientBuilder(String connectionString) {

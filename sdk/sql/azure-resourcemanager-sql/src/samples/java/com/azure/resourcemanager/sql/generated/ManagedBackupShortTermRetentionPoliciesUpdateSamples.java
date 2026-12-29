@@ -12,7 +12,7 @@ import com.azure.resourcemanager.sql.models.ManagedShortTermRetentionPolicyName;
  */
 public final class ManagedBackupShortTermRetentionPoliciesUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-01-preview/UpdateManagedShortTermRetentionPolicy.json
+     * x-ms-original-file: 2026-11-01-preview/UpdateManagedShortTermRetentionPolicy.json
      */
     /**
      * Sample code: Update the short term retention policy for the database.

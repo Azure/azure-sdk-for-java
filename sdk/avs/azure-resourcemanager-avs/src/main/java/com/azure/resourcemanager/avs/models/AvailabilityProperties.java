@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -126,12 +125,8 @@ public final class AvailabilityProperties implements JsonSerializable<Availabili
      * @throws IOException If an error occurs while reading the AvailabilityProperties.
      */
     public static AvailabilityProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AvailabilityProperties deserializedAvailabilityProperties = new AvailabilityProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AvailabilityProperties::new, (deserializedAvailabilityProperties, fieldName, reader) -> {
                 if ("strategy".equals(fieldName)) {
                     deserializedAvailabilityProperties.strategy = AvailabilityStrategy.fromString(reader.getString());
                 } else if ("zone".equals(fieldName)) {
@@ -141,9 +136,6 @@ public final class AvailabilityProperties implements JsonSerializable<Availabili
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAvailabilityProperties;
-        });
+            });
     }
 }

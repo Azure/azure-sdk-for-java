@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -23,7 +22,11 @@ public final class RestorePointInstanceView implements JsonSerializable<RestoreP
     private List<DiskRestorePointInstanceView> diskRestorePoints;
 
     /*
-     * The resource status information.
+     * The aggregate status information for the restore point. The list may include separate aggregate entries for
+     * replication and, in supported API versions, Instant Access, as applicable. For more information about Instant
+     * Access, see [Use virtual machine restore
+     * points](https://learn.microsoft.com/azure/virtual-machines/virtual-machines-create-restore-points#instant-access)
+     * .
      */
     private List<InstanceViewStatus> statuses;
 
@@ -43,7 +46,10 @@ public final class RestorePointInstanceView implements JsonSerializable<RestoreP
     }
 
     /**
-     * Get the statuses property: The resource status information.
+     * Get the statuses property: The aggregate status information for the restore point. The list may include separate
+     * aggregate entries for replication and, in supported API versions, Instant Access, as applicable. For more
+     * information about Instant Access, see [Use virtual machine restore
+     * points](https://learn.microsoft.com/azure/virtual-machines/virtual-machines-create-restore-points#instant-access).
      * 
      * @return the statuses value.
      */
@@ -86,12 +92,8 @@ public final class RestorePointInstanceView implements JsonSerializable<RestoreP
      * @throws IOException If an error occurs while reading the RestorePointInstanceView.
      */
     public static RestorePointInstanceView fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RestorePointInstanceView deserializedRestorePointInstanceView = new RestorePointInstanceView();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RestorePointInstanceView::new, (deserializedRestorePointInstanceView, fieldName, reader) -> {
                 if ("diskRestorePoints".equals(fieldName)) {
                     List<DiskRestorePointInstanceView> diskRestorePoints
                         = reader.readArray(reader1 -> DiskRestorePointInstanceView.fromJson(reader1));
@@ -103,9 +105,6 @@ public final class RestorePointInstanceView implements JsonSerializable<RestoreP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRestorePointInstanceView;
-        });
+            });
     }
 }

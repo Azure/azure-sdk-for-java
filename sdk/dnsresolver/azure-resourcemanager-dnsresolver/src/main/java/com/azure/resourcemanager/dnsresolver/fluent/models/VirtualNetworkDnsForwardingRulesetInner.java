@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -81,13 +80,9 @@ public final class VirtualNetworkDnsForwardingRulesetInner
      * @throws IOException If an error occurs while reading the VirtualNetworkDnsForwardingRulesetInner.
      */
     public static VirtualNetworkDnsForwardingRulesetInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualNetworkDnsForwardingRulesetInner deserializedVirtualNetworkDnsForwardingRulesetInner
-                = new VirtualNetworkDnsForwardingRulesetInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dnsresolver.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualNetworkDnsForwardingRulesetInner::new,
+            (deserializedVirtualNetworkDnsForwardingRulesetInner, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedVirtualNetworkDnsForwardingRulesetInner.id = reader.getString();
                 } else if ("properties".equals(fieldName)) {
@@ -96,9 +91,6 @@ public final class VirtualNetworkDnsForwardingRulesetInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualNetworkDnsForwardingRulesetInner;
-        });
+            });
     }
 }

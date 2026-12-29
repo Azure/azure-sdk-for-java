@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.containerregistry.tasks.implementation;
 
+import static com.azure.resourcemanager.containerregistry.tasks.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.containerregistry.tasks.fluent.RegistriesClient;
 import com.azure.resourcemanager.containerregistry.tasks.fluent.models.RunInner;
 import com.azure.resourcemanager.containerregistry.tasks.fluent.models.SourceUploadDefinitionInner;
@@ -97,6 +98,8 @@ public final class RegistriesClientImpl implements RegistriesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Schedules a new run based on the request parameters and add it to the run queue.
      * 
@@ -111,13 +114,9 @@ public final class RegistriesClientImpl implements RegistriesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RunInner>> scheduleRunWithResponseAsync(String resourceGroupName, String registryName,
         RunRequest runRequest) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.scheduleRun(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, registryName, contentType, accept, runRequest,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.scheduleRun(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, registryName, APPLICATION_JSON, APPLICATION_JSON,
+            runRequest, context), () -> this.client.getContext());
     }
 
     /**
@@ -137,38 +136,16 @@ public final class RegistriesClientImpl implements RegistriesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Schedules a new run based on the request parameters and add it to the run queue.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the container registry.
-     * @param runRequest The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return run resource properties along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RunInner> scheduleRunWithResponse(String resourceGroupName, String registryName,
         RunRequest runRequest, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.scheduleRunSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, contentType, accept, runRequest, context);
+            this.client.getSubscriptionId(), resourceGroupName, registryName, APPLICATION_JSON, APPLICATION_JSON,
+            runRequest, context);
     }
 
-    /**
-     * Schedules a new run based on the request parameters and add it to the run queue.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the container registry.
-     * @param runRequest The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return run resource properties.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RunInner scheduleRun(String resourceGroupName, String registryName, RunRequest runRequest) {
         return scheduleRunWithResponse(resourceGroupName, registryName, runRequest, Context.NONE).getValue();
@@ -188,12 +165,10 @@ public final class RegistriesClientImpl implements RegistriesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SourceUploadDefinitionInner>>
         getBuildSourceUploadUrlWithResponseAsync(String resourceGroupName, String registryName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.getBuildSourceUploadUrl(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, registryName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getBuildSourceUploadUrl(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, registryName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -214,35 +189,15 @@ public final class RegistriesClientImpl implements RegistriesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get the upload location for the user to be able to upload the source.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the container registry.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the upload location for the user to be able to upload the source along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SourceUploadDefinitionInner> getBuildSourceUploadUrlWithResponse(String resourceGroupName,
         String registryName, Context context) {
-        final String accept = "application/json";
         return service.getBuildSourceUploadUrlSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, registryName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, registryName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get the upload location for the user to be able to upload the source.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param registryName The name of the container registry.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the upload location for the user to be able to upload the source.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SourceUploadDefinitionInner getBuildSourceUploadUrl(String resourceGroupName, String registryName) {
         return getBuildSourceUploadUrlWithResponse(resourceGroupName, registryName, Context.NONE).getValue();

@@ -625,6 +625,15 @@ public final class ManagedClusterAgentPoolProfile extends ManagedClusterAgentPoo
     }
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public ManagedClusterAgentPoolProfile withFlexNodesProfile(AgentPoolFlexNodesProfile flexNodesProfile) {
+        super.withFlexNodesProfile(flexNodesProfile);
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -686,6 +695,9 @@ public final class ManagedClusterAgentPoolProfile extends ManagedClusterAgentPoo
         }
         if (preparedImageSpecificationProfile() != null) {
             preparedImageSpecificationProfile().validate();
+        }
+        if (flexNodesProfile() != null) {
+            flexNodesProfile().validate();
         }
     }
 
@@ -761,6 +773,7 @@ public final class ManagedClusterAgentPoolProfile extends ManagedClusterAgentPoo
         jsonWriter.writeJsonField("status", status());
         jsonWriter.writeJsonField("localDNSProfile", localDnsProfile());
         jsonWriter.writeJsonField("preparedImageSpecificationProfile", preparedImageSpecificationProfile());
+        jsonWriter.writeJsonField("flexNodesProfile", flexNodesProfile());
         jsonWriter.writeStringField("name", this.name);
         return jsonWriter.writeEndObject();
     }
@@ -934,6 +947,9 @@ public final class ManagedClusterAgentPoolProfile extends ManagedClusterAgentPoo
                 } else if ("preparedImageSpecificationProfile".equals(fieldName)) {
                     deserializedManagedClusterAgentPoolProfile
                         .withPreparedImageSpecificationProfile(PreparedImageSpecificationProfile.fromJson(reader));
+                } else if ("flexNodesProfile".equals(fieldName)) {
+                    deserializedManagedClusterAgentPoolProfile
+                        .withFlexNodesProfile(AgentPoolFlexNodesProfile.fromJson(reader));
                 } else if ("name".equals(fieldName)) {
                     deserializedManagedClusterAgentPoolProfile.name = reader.getString();
                 } else {

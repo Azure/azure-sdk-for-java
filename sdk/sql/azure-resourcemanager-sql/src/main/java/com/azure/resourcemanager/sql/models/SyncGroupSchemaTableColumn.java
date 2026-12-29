@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -126,12 +125,8 @@ public final class SyncGroupSchemaTableColumn implements JsonSerializable<SyncGr
      * @throws IOException If an error occurs while reading the SyncGroupSchemaTableColumn.
      */
     public static SyncGroupSchemaTableColumn fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SyncGroupSchemaTableColumn deserializedSyncGroupSchemaTableColumn = new SyncGroupSchemaTableColumn();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SyncGroupSchemaTableColumn::new, (deserializedSyncGroupSchemaTableColumn, fieldName, reader) -> {
                 if ("quotedName".equals(fieldName)) {
                     deserializedSyncGroupSchemaTableColumn.quotedName = reader.getString();
                 } else if ("dataSize".equals(fieldName)) {
@@ -141,9 +136,6 @@ public final class SyncGroupSchemaTableColumn implements JsonSerializable<SyncGr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSyncGroupSchemaTableColumn;
-        });
+            });
     }
 }

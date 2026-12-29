@@ -7,7 +7,6 @@ package com.azure.resourcemanager.keyvault.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.keyvault.fluent.models.PrivateEndpointConnectionProperties;
 import java.io.IOException;
@@ -124,13 +123,8 @@ public final class PrivateEndpointConnectionItem implements JsonSerializable<Pri
      * @throws IOException If an error occurs while reading the PrivateEndpointConnectionItem.
      */
     public static PrivateEndpointConnectionItem fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PrivateEndpointConnectionItem deserializedPrivateEndpointConnectionItem
-                = new PrivateEndpointConnectionItem();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.keyvault.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PrivateEndpointConnectionItem::new, (deserializedPrivateEndpointConnectionItem, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedPrivateEndpointConnectionItem.id = reader.getString();
                 } else if ("etag".equals(fieldName)) {
@@ -141,9 +135,6 @@ public final class PrivateEndpointConnectionItem implements JsonSerializable<Pri
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPrivateEndpointConnectionItem;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicenetworking.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.servicenetworking.fluent.models.AssociationUpdateProperties;
 import java.io.IOException;
@@ -129,12 +128,8 @@ public final class AssociationUpdate implements JsonSerializable<AssociationUpda
      * @throws IOException If an error occurs while reading the AssociationUpdate.
      */
     public static AssociationUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AssociationUpdate deserializedAssociationUpdate = new AssociationUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicenetworking.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AssociationUpdate::new, (deserializedAssociationUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedAssociationUpdate.tags = tags;
@@ -143,9 +138,6 @@ public final class AssociationUpdate implements JsonSerializable<AssociationUpda
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAssociationUpdate;
-        });
+            });
     }
 }

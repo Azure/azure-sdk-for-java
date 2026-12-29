@@ -31,6 +31,125 @@ BeforeAll {
     . $bomHelpersPath
 }
 
+Describe "GeneratePatch release versions" {
+    BeforeEach {
+        $global:LASTEXITCODE = 0
+        $script:patchInfo = [ArtifactPatchInfo]::new()
+        $script:patchInfo.ArtifactId = "azure-example"
+        $script:patchInfo.LatestGAOrPatchVersion = "1.0.4"
+        $script:patchInfo.CurrentPomFileVersion = "1.1.0-beta.2"
+        $script:patchInfo.ArtifactDirPath = $TestDrive
+        $script:patchInfo.ChangeLogPath = Join-Path $TestDrive "CHANGELOG.md"
+        $script:patchInfo.PipelineName = "example"
+
+        Mock GetCurrentBranchName { "release/patch/test" }
+        Mock git {
+            $global:LASTEXITCODE = 0
+            if ($args -contains 'show') {
+                '<project><dependencies><dependency><artifactId>azure-sibling</artifactId><version>2.3.8</version></dependency></dependencies></project>'
+            }
+        }
+        Mock Invoke-WebRequest {
+            @{
+                Content = @'
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <dependencies>
+    <dependency>
+      <artifactId>azure-sibling</artifactId>
+      <version>2.3.9</version>
+    </dependency>
+    <dependency>
+      <artifactId>azure-removed</artifactId>
+      <version>1.0.0</version>
+    </dependency>
+  </dependencies>
+</project>
+'@
+            }
+        }
+        Mock GitCommit {}
+        Mock SetCurrentVersion { $global:LASTEXITCODE = 0 }
+        Mock UpdateDependencyOfClientSDK { $global:LASTEXITCODE = 0 }
+        Mock GetResolvedDependencyVersions { @{ "azure-sibling" = "2.4.0" } }
+        Mock Get-ChangeLogEntries { [ordered]@{} }
+        Mock UpdateChangeLogEntry {}
+    }
+
+    It "Prepares <Expected> while preserving the original stable source reset" -TestCases @(
+        @{ Minor = $false; Expected = "1.0.5" }
+        @{ Minor = $true; Expected = "1.1.0" }
+    ) {
+        param($Minor, $Expected)
+
+        GeneratePatch -PatchInfo $script:patchInfo -BranchName "release/patch/test" -RemoteName "origin" `
+            -IncrementMinorVersion:$Minor -PatchVersionOverrides @{ "com.azure:azure-sibling" = "2.4.0" }
+
+        Should -Invoke SetCurrentVersion -Times 1 -Exactly -ParameterFilter { $Version -eq $Expected }
+        Should -Invoke UpdateChangeLogEntry -Times 1 -Exactly -ParameterFilter {
+            $PatchVersion -eq $Expected -and $Content -contains '- Upgraded `azure-sibling` from `2.3.9` to version `2.4.0`.'
+        }
+        Should -Invoke git -Times 0 -Exactly -ParameterFilter { $args -contains 'show' }
+        Should -Invoke GitCommit -Times 1 -Exactly -ParameterFilter {
+            $Message -eq "Reset sources for azure-example to the release version 1.0.4."
+        }
+        Should -Invoke GetResolvedDependencyVersions -Times 1 -Exactly -ParameterFilter {
+            $PatchVersionOverrides["com.azure:azure-sibling"] -eq "2.4.0"
+        }
+    }
+
+    It "Preserves an explicitly supplied target in minor mode" {
+        $script:patchInfo.FutureReleasePatchVersion = "1.2.0"
+
+        GeneratePatch -PatchInfo $script:patchInfo -BranchName "release/patch/test" -RemoteName "origin" -IncrementMinorVersion
+
+        Should -Invoke SetCurrentVersion -Times 1 -Exactly -ParameterFilter { $Version -eq "1.2.0" }
+    }
+
+    It "Uses the published dependency baseline when the working POM was updated and sources are not reset" {
+        $script:patchInfo.CurrentPomFileVersion = "1.0.4"
+        @'
+<project>
+  <version>1.0.4</version>
+  <dependencies>
+    <dependency>
+      <artifactId>azure-sibling</artifactId>
+      <version>2.4.0</version>
+    </dependency>
+  </dependencies>
+</project>
+'@ | Set-Content -LiteralPath (Join-Path $TestDrive 'pom.xml')
+
+        GeneratePatch -PatchInfo $script:patchInfo -BranchName "release/patch/test" -RemoteName "origin" `
+            -GroupId "com.azure.resourcemanager"
+
+        Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter {
+            $Uri.AbsolutePath -like '*/com/azure/resourcemanager/azure-example/1.0.4/azure-example-1.0.4.pom'
+        }
+        Should -Invoke git -Times 0 -Exactly
+        Should -Invoke UpdateChangeLogEntry -Times 1 -Exactly -ParameterFilter {
+            $Content -contains '- Upgraded `azure-sibling` from `2.3.9` to version `2.4.0`.'
+        }
+    }
+
+    It "Stops before changing the package when the published POM is unavailable" {
+        Mock Invoke-WebRequest { throw "POM not found" }
+
+        {
+            GeneratePatch -PatchInfo $script:patchInfo -BranchName "release/patch/test" -RemoteName "origin"
+        } | Should -Throw "*published POM*com.azure:azure-example:1.0.4*"
+
+        Should -Invoke git -Times 0 -Exactly
+        Should -Invoke SetCurrentVersion -Times 0 -Exactly
+        Should -Invoke UpdateChangeLogEntry -Times 0 -Exactly
+    }
+
+    It "Forwards minor mode through GeneratePatches" {
+        GeneratePatches -ArtifactPatchInfos @($script:patchInfo) -BranchName "release/patch/test" -RemoteName "origin" -IncrementMinorVersion
+
+        Should -Invoke SetCurrentVersion -Times 1 -Exactly -ParameterFilter { $Version -eq "1.1.0" }
+    }
+}
+
 Describe "GetDependencyUpgradeChangeLogMessage" {
     It "Should return upgrade messages when dependencies have version changes" {
         $oldDeps = @{

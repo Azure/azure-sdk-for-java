@@ -10,6 +10,6 @@ import com.azure.resourcemanager.batch.models.EndpointDetail;
 public final class EndpointDetailTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EndpointDetail model = BinaryData.fromString("{\"port\":1302368966}").toObject(EndpointDetail.class);
+        EndpointDetail model = BinaryData.fromString("{\"port\":1282010157}").toObject(EndpointDetail.class);
     }
 }

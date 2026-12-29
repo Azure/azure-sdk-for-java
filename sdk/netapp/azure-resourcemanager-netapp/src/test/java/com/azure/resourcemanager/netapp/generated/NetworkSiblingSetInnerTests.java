@@ -13,12 +13,12 @@ public final class NetworkSiblingSetInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkSiblingSetInner model = BinaryData.fromString(
-            "{\"networkSiblingSetId\":\"djfbocyv\",\"subnetId\":\"ulrtywikdmh\",\"networkSiblingSetStateId\":\"kuflgbh\",\"networkFeatures\":\"Basic_Standard\",\"provisioningState\":\"Failed\",\"nicInfoList\":[{\"ipAddress\":\"mxu\",\"volumeResourceIds\":[\"ryjqgdkf\",\"ozo\",\"oqbvjhvefgwbmqj\"]},{\"ipAddress\":\"ntasfaymxbu\",\"volumeResourceIds\":[\"ealbmqkyo\",\"wyvf\",\"mbtsuahxsg\"]},{\"ipAddress\":\"cmmzrrs\",\"volumeResourceIds\":[\"i\",\"sd\"]},{\"ipAddress\":\"pxqwo\",\"volumeResourceIds\":[\"fjxcjrmmuabwibv\",\"ogjo\",\"mcyefoyzbam\",\"in\"]}]}")
+            "{\"networkSiblingSetId\":\"q\",\"subnetId\":\"yahluqwqulsutr\",\"networkSiblingSetStateId\":\"hxykfhyqez\",\"networkFeatures\":\"Standard_Basic\",\"provisioningState\":\"Succeeded\",\"nicInfoList\":[{\"ipAddress\":\"tb\",\"volumeResourceIds\":[\"xreuquowtlj\",\"fwhreagkhyxv\"]}]}")
             .toObject(NetworkSiblingSetInner.class);
-        Assertions.assertEquals("djfbocyv", model.networkSiblingSetId());
-        Assertions.assertEquals("ulrtywikdmh", model.subnetId());
-        Assertions.assertEquals("kuflgbh", model.networkSiblingSetStateId());
-        Assertions.assertEquals(NetworkFeatures.BASIC_STANDARD, model.networkFeatures());
-        Assertions.assertEquals("ryjqgdkf", model.nicInfoList().get(0).volumeResourceIds().get(0));
+        Assertions.assertEquals("q", model.networkSiblingSetId());
+        Assertions.assertEquals("yahluqwqulsutr", model.subnetId());
+        Assertions.assertEquals("hxykfhyqez", model.networkSiblingSetStateId());
+        Assertions.assertEquals(NetworkFeatures.STANDARD_BASIC, model.networkFeatures());
+        Assertions.assertEquals("xreuquowtlj", model.nicInfoList().get(0).volumeResourceIds().get(0));
     }
 }

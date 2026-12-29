@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.models.ProvisioningState;
 import com.azure.resourcemanager.azurestackhci.models.UpdateRunPropertiesState;
@@ -397,12 +396,8 @@ public final class UpdateRunProperties implements JsonSerializable<UpdateRunProp
      * @throws IOException If an error occurs while reading the UpdateRunProperties.
      */
     public static UpdateRunProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateRunProperties deserializedUpdateRunProperties = new UpdateRunProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UpdateRunProperties::new, (deserializedUpdateRunProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedUpdateRunProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -421,9 +416,6 @@ public final class UpdateRunProperties implements JsonSerializable<UpdateRunProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUpdateRunProperties;
-        });
+            });
     }
 }

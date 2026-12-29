@@ -11,18 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class StorageSanConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        StorageSanConfig model
-            = BinaryData.fromString("{\"infraVolLunId\":\"aokonzmnsik\",\"infraPerfLunId\":\"kqze\"}")
-                .toObject(StorageSanConfig.class);
-        Assertions.assertEquals("aokonzmnsik", model.infraVolLunId());
-        Assertions.assertEquals("kqze", model.infraPerfLunId());
+        StorageSanConfig model = BinaryData.fromString("{\"infraVolLunId\":\"el\",\"infraPerfLunId\":\"hsd\"}")
+            .toObject(StorageSanConfig.class);
+        Assertions.assertEquals("el", model.infraVolLunId());
+        Assertions.assertEquals("hsd", model.infraPerfLunId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        StorageSanConfig model = new StorageSanConfig().withInfraVolLunId("aokonzmnsik").withInfraPerfLunId("kqze");
+        StorageSanConfig model = new StorageSanConfig().withInfraVolLunId("el").withInfraPerfLunId("hsd");
         model = BinaryData.fromObject(model).toObject(StorageSanConfig.class);
-        Assertions.assertEquals("aokonzmnsik", model.infraVolLunId());
-        Assertions.assertEquals("kqze", model.infraPerfLunId());
+        Assertions.assertEquals("el", model.infraVolLunId());
+        Assertions.assertEquals("hsd", model.infraPerfLunId());
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.fabric.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class QuotaName implements JsonSerializable<QuotaName> {
      * @throws IOException If an error occurs while reading the QuotaName.
      */
     public static QuotaName fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QuotaName deserializedQuotaName = new QuotaName();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.fabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QuotaName::new, (deserializedQuotaName, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     deserializedQuotaName.value = reader.getString();
                 } else if ("localizedValue".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class QuotaName implements JsonSerializable<QuotaName> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQuotaName;
-        });
+            });
     }
 }

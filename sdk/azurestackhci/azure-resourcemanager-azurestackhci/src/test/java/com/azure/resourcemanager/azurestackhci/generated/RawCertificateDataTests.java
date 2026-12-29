@@ -13,16 +13,16 @@ public final class RawCertificateDataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RawCertificateData model
-            = BinaryData.fromString("{\"certificates\":[\"u\",\"ivkrtsw\",\"xqzvszjfa\",\"vjfdx\"]}")
+            = BinaryData.fromString("{\"certificates\":[\"tpvjzbexilzznfqq\",\"vwpm\",\"taruoujmkcj\"]}")
                 .toObject(RawCertificateData.class);
-        Assertions.assertEquals("u", model.certificates().get(0));
+        Assertions.assertEquals("tpvjzbexilzznfqq", model.certificates().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RawCertificateData model
-            = new RawCertificateData().withCertificates(Arrays.asList("u", "ivkrtsw", "xqzvszjfa", "vjfdx"));
+            = new RawCertificateData().withCertificates(Arrays.asList("tpvjzbexilzznfqq", "vwpm", "taruoujmkcj"));
         model = BinaryData.fromObject(model).toObject(RawCertificateData.class);
-        Assertions.assertEquals("u", model.certificates().get(0));
+        Assertions.assertEquals("tpvjzbexilzznfqq", model.certificates().get(0));
     }
 }

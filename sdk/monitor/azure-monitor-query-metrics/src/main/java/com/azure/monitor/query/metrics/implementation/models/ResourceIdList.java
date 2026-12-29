@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -74,19 +73,14 @@ public final class ResourceIdList implements JsonSerializable<ResourceIdList> {
      */
     @Generated
     public static ResourceIdList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceIdList deserializedResourceIdList = new ResourceIdList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.monitor.query.metrics.implementation.ClientUtils.readObject(jsonReader, ResourceIdList::new,
+            (deserializedResourceIdList, fieldName, reader) -> {
                 if ("resourceids".equals(fieldName)) {
                     List<String> resourceids = reader.readArray(reader1 -> reader1.getString());
                     deserializedResourceIdList.resourceids = resourceids;
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedResourceIdList;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicefabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -217,12 +216,8 @@ public final class ApplicationUpgradePolicy implements JsonSerializable<Applicat
      * @throws IOException If an error occurs while reading the ApplicationUpgradePolicy.
      */
     public static ApplicationUpgradePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationUpgradePolicy deserializedApplicationUpgradePolicy = new ApplicationUpgradePolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationUpgradePolicy::new, (deserializedApplicationUpgradePolicy, fieldName, reader) -> {
                 if ("upgradeReplicaSetCheckTimeout".equals(fieldName)) {
                     deserializedApplicationUpgradePolicy.upgradeReplicaSetCheckTimeout = reader.getString();
                 } else if ("forceRestart".equals(fieldName)) {
@@ -242,9 +237,6 @@ public final class ApplicationUpgradePolicy implements JsonSerializable<Applicat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationUpgradePolicy;
-        });
+            });
     }
 }

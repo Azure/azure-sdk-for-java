@@ -7,7 +7,6 @@ package com.azure.resourcemanager.kubernetesconfiguration.extensions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -170,12 +169,8 @@ public final class ExtensionStatus implements JsonSerializable<ExtensionStatus> 
      * @throws IOException If an error occurs while reading the ExtensionStatus.
      */
     public static ExtensionStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExtensionStatus deserializedExtensionStatus = new ExtensionStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.kubernetesconfiguration.extensions.implementation.ResourceManagerUtils
+            .readObject(jsonReader, ExtensionStatus::new, (deserializedExtensionStatus, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedExtensionStatus.code = reader.getString();
                 } else if ("displayStatus".equals(fieldName)) {
@@ -189,9 +184,6 @@ public final class ExtensionStatus implements JsonSerializable<ExtensionStatus> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExtensionStatus;
-        });
+            });
     }
 }

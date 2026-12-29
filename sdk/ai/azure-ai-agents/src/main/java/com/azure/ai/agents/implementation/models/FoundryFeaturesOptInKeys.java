@@ -29,11 +29,6 @@ public enum FoundryFeaturesOptInKeys {
     INSIGHTS_V1_PREVIEW("Insights=V1Preview"),
 
     /**
-     * Enum value AgentInsights=V1Preview.
-     */
-    AGENT_INSIGHTS_V1_PREVIEW("AgentInsights=V1Preview"),
-
-    /**
      * Enum value MemoryStores=V1Preview.
      */
     MEMORY_STORES_V1_PREVIEW("MemoryStores=V1Preview"),
@@ -42,11 +37,6 @@ public enum FoundryFeaturesOptInKeys {
      * Enum value Routines=V2Preview.
      */
     ROUTINES_V2_PREVIEW("Routines=V2Preview"),
-
-    /**
-     * Enum value Skills=V1Preview.
-     */
-    SKILLS_V1_PREVIEW("Skills=V1Preview"),
 
     /**
      * Enum value DataGenerationJobs=V1Preview.
@@ -61,7 +51,17 @@ public enum FoundryFeaturesOptInKeys {
     /**
      * Enum value ModelRouterControls=V1Preview.
      */
-    MODEL_ROUTER_CONTROLS_V1_PREVIEW("ModelRouterControls=V1Preview");
+    MODEL_ROUTER_CONTROLS_V1_PREVIEW("ModelRouterControls=V1Preview"),
+
+    /**
+     * Enum value FineTuningSessions=V1Preview.
+     */
+    FINETUNING_SESSIONS_V1_PREVIEW("FineTuningSessions=V1Preview"),
+
+    /**
+     * Connection authorizations preview: get, grant, and revoke a user's authorization of a connection for an agent.
+     */
+    CONNECTION_AUTHORIZATIONS_V1_PREVIEW("ConnectionAuthorizations=V1Preview");
 
     /**
      * The actual serialized value for a FoundryFeaturesOptInKeys instance.

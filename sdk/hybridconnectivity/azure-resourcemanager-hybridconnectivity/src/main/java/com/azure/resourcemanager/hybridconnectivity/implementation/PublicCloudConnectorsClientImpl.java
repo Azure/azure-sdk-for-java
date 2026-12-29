@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.hybridconnectivity.implementation;
 
+import static com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.hybridconnectivity.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.hybridconnectivity.fluent.PublicCloudConnectorsClient;
@@ -240,6 +241,8 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a PublicCloudConnector.
      * 
@@ -253,11 +256,10 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PublicCloudConnectorInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String publicCloudConnector) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -277,35 +279,15 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a PublicCloudConnector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a PublicCloudConnector along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PublicCloudConnectorInner> getByResourceGroupWithResponse(String resourceGroupName,
         String publicCloudConnector, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a PublicCloudConnector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a PublicCloudConnector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PublicCloudConnectorInner getByResourceGroup(String resourceGroupName, String publicCloudConnector) {
         return getByResourceGroupWithResponse(resourceGroupName, publicCloudConnector, Context.NONE).getValue();
@@ -325,13 +307,9 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String publicCloudConnector, PublicCloudConnectorInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -348,11 +326,7 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String publicCloudConnector,
         PublicCloudConnectorInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, publicCloudConnector, resource, Context.NONE);
     }
 
     /**
@@ -370,11 +344,9 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String publicCloudConnector,
         PublicCloudConnectorInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -398,37 +370,14 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
             this.client.getContext());
     }
 
-    /**
-     * Create a PublicCloudConnector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of public Cloud Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PublicCloudConnectorInner>, PublicCloudConnectorInner>
         beginCreateOrUpdate(String resourceGroupName, String publicCloudConnector, PublicCloudConnectorInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, publicCloudConnector, resource);
-        return this.client.<PublicCloudConnectorInner, PublicCloudConnectorInner>getLroResult(response,
-            PublicCloudConnectorInner.class, PublicCloudConnectorInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, publicCloudConnector, resource, Context.NONE);
     }
 
-    /**
-     * Create a PublicCloudConnector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of public Cloud Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<PublicCloudConnectorInner>, PublicCloudConnectorInner> beginCreateOrUpdate(
         String resourceGroupName, String publicCloudConnector, PublicCloudConnectorInner resource, Context context) {
@@ -456,39 +405,19 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a PublicCloudConnector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public Cloud Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PublicCloudConnectorInner createOrUpdate(String resourceGroupName, String publicCloudConnector,
         PublicCloudConnectorInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, publicCloudConnector, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, publicCloudConnector, resource, Context.NONE);
     }
 
-    /**
-     * Create a PublicCloudConnector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public Cloud Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PublicCloudConnectorInner createOrUpdate(String resourceGroupName, String publicCloudConnector,
         PublicCloudConnectorInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, publicCloudConnector, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, publicCloudConnector, resource, context));
     }
 
     /**
@@ -505,13 +434,9 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<PublicCloudConnectorInner>> updateWithResponseAsync(String resourceGroupName,
         String publicCloudConnector, PublicCloudConnectorUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -532,39 +457,16 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update a PublicCloudConnector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public Cloud Connector along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<PublicCloudConnectorInner> updateWithResponse(String resourceGroupName, String publicCloudConnector,
         PublicCloudConnectorUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * Update a PublicCloudConnector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return public Cloud Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public PublicCloudConnectorInner update(String resourceGroupName, String publicCloudConnector,
         PublicCloudConnectorUpdate properties) {
@@ -583,10 +485,10 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String publicCloudConnector) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -604,32 +506,14 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
         return deleteWithResponseAsync(resourceGroupName, publicCloudConnector).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete a PublicCloudConnector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String publicCloudConnector, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, context);
     }
 
-    /**
-     * Delete a PublicCloudConnector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String publicCloudConnector) {
         deleteWithResponse(resourceGroupName, publicCloudConnector, Context.NONE);
@@ -648,13 +532,12 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PublicCloudConnectorInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<PublicCloudConnectorInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -676,24 +559,6 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
      * List PublicCloudConnector resources by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PublicCloudConnector list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PublicCloudConnectorInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<PublicCloudConnectorListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List PublicCloudConnector resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -703,38 +568,18 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PublicCloudConnectorInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<PublicCloudConnectorListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List PublicCloudConnector resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PublicCloudConnector list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PublicCloudConnectorInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List PublicCloudConnector resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PublicCloudConnector list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PublicCloudConnectorInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -751,13 +596,12 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PublicCloudConnectorInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<PublicCloudConnectorInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -776,22 +620,6 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     /**
      * List PublicCloudConnector resources by subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PublicCloudConnector list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<PublicCloudConnectorInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<PublicCloudConnectorListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List PublicCloudConnector resources by subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -800,34 +628,18 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PublicCloudConnectorInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<PublicCloudConnectorListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List PublicCloudConnector resources by subscription ID.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PublicCloudConnector list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PublicCloudConnectorInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List PublicCloudConnector resources by subscription ID.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a PublicCloudConnector list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<PublicCloudConnectorInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -835,7 +647,7 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     }
 
     /**
-     * The testPermissions operation.
+     * A long-running resource action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param publicCloudConnector Represent public cloud connectors resource.
@@ -848,15 +660,14 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> testPermissionsWithResponseAsync(String resourceGroupName,
         String publicCloudConnector) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.testPermissions(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.testPermissions(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
-     * The testPermissions operation.
+     * A long-running resource action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param publicCloudConnector Represent public cloud connectors resource.
@@ -867,13 +678,11 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> testPermissionsWithResponse(String resourceGroupName, String publicCloudConnector) {
-        final String accept = "application/json";
-        return service.testPermissionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, accept, Context.NONE);
+        return testPermissionsWithResponse(resourceGroupName, publicCloudConnector, Context.NONE);
     }
 
     /**
-     * The testPermissions operation.
+     * A long-running resource action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param publicCloudConnector Represent public cloud connectors resource.
@@ -886,13 +695,12 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> testPermissionsWithResponse(String resourceGroupName, String publicCloudConnector,
         Context context) {
-        final String accept = "application/json";
         return service.testPermissionsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, publicCloudConnector, APPLICATION_JSON, context);
     }
 
     /**
-     * The testPermissions operation.
+     * A long-running resource action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param publicCloudConnector Represent public cloud connectors resource.
@@ -911,35 +719,14 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
             this.client.getContext());
     }
 
-    /**
-     * The testPermissions operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the current status of an async operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResultInner>, OperationStatusResultInner>
         beginTestPermissions(String resourceGroupName, String publicCloudConnector) {
-        Response<BinaryData> response = testPermissionsWithResponse(resourceGroupName, publicCloudConnector);
-        return this.client.<OperationStatusResultInner, OperationStatusResultInner>getLroResult(response,
-            OperationStatusResultInner.class, OperationStatusResultInner.class, Context.NONE);
+        return beginTestPermissions(resourceGroupName, publicCloudConnector, Context.NONE);
     }
 
-    /**
-     * The testPermissions operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of the current status of an async operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<OperationStatusResultInner>, OperationStatusResultInner>
         beginTestPermissions(String resourceGroupName, String publicCloudConnector, Context context) {
@@ -949,7 +736,7 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     }
 
     /**
-     * The testPermissions operation.
+     * A long-running resource action.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param publicCloudConnector Represent public cloud connectors resource.
@@ -965,36 +752,18 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * The testPermissions operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the current status of an async operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResultInner testPermissions(String resourceGroupName, String publicCloudConnector) {
-        return beginTestPermissions(resourceGroupName, publicCloudConnector).getFinalResult();
+        return testPermissions(resourceGroupName, publicCloudConnector, Context.NONE);
     }
 
-    /**
-     * The testPermissions operation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param publicCloudConnector Represent public cloud connectors resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the current status of an async operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public OperationStatusResultInner testPermissions(String resourceGroupName, String publicCloudConnector,
         Context context) {
-        return beginTestPermissions(resourceGroupName, publicCloudConnector, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginTestPermissions(resourceGroupName, publicCloudConnector, context));
     }
 
     /**
@@ -1009,13 +778,10 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PublicCloudConnectorInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PublicCloudConnectorInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1029,11 +795,7 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PublicCloudConnectorInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PublicCloudConnectorListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1049,11 +811,9 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PublicCloudConnectorInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<PublicCloudConnectorListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1068,13 +828,10 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<PublicCloudConnectorInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<PublicCloudConnectorInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1088,11 +845,7 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PublicCloudConnectorInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<PublicCloudConnectorListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1108,10 +861,8 @@ public final class PublicCloudConnectorsClientImpl implements PublicCloudConnect
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<PublicCloudConnectorInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<PublicCloudConnectorListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

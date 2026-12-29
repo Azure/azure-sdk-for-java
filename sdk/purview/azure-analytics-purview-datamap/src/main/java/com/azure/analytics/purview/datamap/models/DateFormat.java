@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -307,12 +306,8 @@ public final class DateFormat implements JsonSerializable<DateFormat> {
      */
     @Generated
     public static DateFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DateFormat deserializedDateFormat = new DateFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader, DateFormat::new,
+            (deserializedDateFormat, fieldName, reader) -> {
                 if ("availableLocales".equals(fieldName)) {
                     List<String> availableLocales = reader.readArray(reader1 -> reader1.getString());
                     deserializedDateFormat.availableLocales = availableLocales;
@@ -335,9 +330,6 @@ public final class DateFormat implements JsonSerializable<DateFormat> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDateFormat;
-        });
+            });
     }
 }

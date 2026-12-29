@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -153,12 +152,8 @@ public final class LinuxPatchSettings implements JsonSerializable<LinuxPatchSett
      * @throws IOException If an error occurs while reading the LinuxPatchSettings.
      */
     public static LinuxPatchSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LinuxPatchSettings deserializedLinuxPatchSettings = new LinuxPatchSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LinuxPatchSettings::new, (deserializedLinuxPatchSettings, fieldName, reader) -> {
                 if ("patchMode".equals(fieldName)) {
                     deserializedLinuxPatchSettings.patchMode = LinuxVMGuestPatchMode.fromString(reader.getString());
                 } else if ("assessmentMode".equals(fieldName)) {
@@ -170,9 +165,6 @@ public final class LinuxPatchSettings implements JsonSerializable<LinuxPatchSett
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLinuxPatchSettings;
-        });
+            });
     }
 }

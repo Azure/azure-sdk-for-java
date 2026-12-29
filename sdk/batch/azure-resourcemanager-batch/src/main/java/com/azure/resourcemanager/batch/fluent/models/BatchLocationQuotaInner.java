@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -63,20 +62,13 @@ public final class BatchLocationQuotaInner implements JsonSerializable<BatchLoca
      * @throws IOException If an error occurs while reading the BatchLocationQuotaInner.
      */
     public static BatchLocationQuotaInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchLocationQuotaInner deserializedBatchLocationQuotaInner = new BatchLocationQuotaInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BatchLocationQuotaInner::new, (deserializedBatchLocationQuotaInner, fieldName, reader) -> {
                 if ("accountQuota".equals(fieldName)) {
                     deserializedBatchLocationQuotaInner.accountQuota = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBatchLocationQuotaInner;
-        });
+            });
     }
 }

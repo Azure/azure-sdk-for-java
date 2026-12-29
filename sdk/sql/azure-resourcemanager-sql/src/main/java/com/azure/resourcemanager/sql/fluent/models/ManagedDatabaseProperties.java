@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.CatalogCollationType;
 import com.azure.resourcemanager.sql.models.ManagedDatabaseCreateMode;
@@ -60,8 +59,9 @@ public final class ManagedDatabaseProperties implements JsonSerializable<Managed
     private CatalogCollationType catalogCollation;
 
     /*
-     * Managed database create mode. PointInTimeRestore: Create a database by restoring a point in time backup of an
-     * existing database. SourceDatabaseName, SourceManagedInstanceName and PointInTime must be specified.
+     * Managed database create mode. PointInTimeRestore: Create a database by restoring a point in time backup. Specify
+     * sourceDatabaseId for an existing database or restorableDroppedDatabaseId for a dropped database, and specify
+     * restorePointInTime. The dropped database can be on an existing or dropped managed instance.
      * RestoreExternalBackup: Create a database by restoring from external backup files. Collation, StorageContainerUri
      * and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a geo-replicated
      * backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to restore.
@@ -88,7 +88,8 @@ public final class ManagedDatabaseProperties implements JsonSerializable<Managed
     private String crossSubscriptionSourceDatabaseId;
 
     /*
-     * The restorable dropped database resource id to restore when creating this database.
+     * The restorable dropped database resource id to restore when creating this database. This may identify a database
+     * on a dropped managed instance.
      */
     private String restorableDroppedDatabaseId;
 
@@ -259,8 +260,9 @@ public final class ManagedDatabaseProperties implements JsonSerializable<Managed
 
     /**
      * Get the createMode property: Managed database create mode. PointInTimeRestore: Create a database by restoring a
-     * point in time backup of an existing database. SourceDatabaseName, SourceManagedInstanceName and PointInTime must
-     * be specified. RestoreExternalBackup: Create a database by restoring from external backup files. Collation,
+     * point in time backup. Specify sourceDatabaseId for an existing database or restorableDroppedDatabaseId for a
+     * dropped database, and specify restorePointInTime. The dropped database can be on an existing or dropped managed
+     * instance. RestoreExternalBackup: Create a database by restoring from external backup files. Collation,
      * StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a
      * geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to
      * restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup
@@ -274,8 +276,9 @@ public final class ManagedDatabaseProperties implements JsonSerializable<Managed
 
     /**
      * Set the createMode property: Managed database create mode. PointInTimeRestore: Create a database by restoring a
-     * point in time backup of an existing database. SourceDatabaseName, SourceManagedInstanceName and PointInTime must
-     * be specified. RestoreExternalBackup: Create a database by restoring from external backup files. Collation,
+     * point in time backup. Specify sourceDatabaseId for an existing database or restorableDroppedDatabaseId for a
+     * dropped database, and specify restorePointInTime. The dropped database can be on an existing or dropped managed
+     * instance. RestoreExternalBackup: Create a database by restoring from external backup files. Collation,
      * StorageContainerUri and StorageContainerSasToken must be specified. Recovery: Creates a database by restoring a
      * geo-replicated backup. RecoverableDatabaseId must be specified as the recoverable database resource ID to
      * restore. RestoreLongTermRetentionBackup: Create a database by restoring from a long term retention backup
@@ -357,7 +360,7 @@ public final class ManagedDatabaseProperties implements JsonSerializable<Managed
 
     /**
      * Get the restorableDroppedDatabaseId property: The restorable dropped database resource id to restore when
-     * creating this database.
+     * creating this database. This may identify a database on a dropped managed instance.
      * 
      * @return the restorableDroppedDatabaseId value.
      */
@@ -367,7 +370,7 @@ public final class ManagedDatabaseProperties implements JsonSerializable<Managed
 
     /**
      * Set the restorableDroppedDatabaseId property: The restorable dropped database resource id to restore when
-     * creating this database.
+     * creating this database. This may identify a database on a dropped managed instance.
      * 
      * @param restorableDroppedDatabaseId the restorableDroppedDatabaseId value to set.
      * @return the ManagedDatabaseProperties object itself.
@@ -652,12 +655,8 @@ public final class ManagedDatabaseProperties implements JsonSerializable<Managed
      * @throws IOException If an error occurs while reading the ManagedDatabaseProperties.
      */
     public static ManagedDatabaseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedDatabaseProperties deserializedManagedDatabaseProperties = new ManagedDatabaseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedDatabaseProperties::new, (deserializedManagedDatabaseProperties, fieldName, reader) -> {
                 if ("collation".equals(fieldName)) {
                     deserializedManagedDatabaseProperties.collation = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -715,9 +714,6 @@ public final class ManagedDatabaseProperties implements JsonSerializable<Managed
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedDatabaseProperties;
-        });
+            });
     }
 }

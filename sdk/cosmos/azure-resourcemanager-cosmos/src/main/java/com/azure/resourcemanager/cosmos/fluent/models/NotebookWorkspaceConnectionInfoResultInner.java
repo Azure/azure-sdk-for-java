@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,13 +76,9 @@ public final class NotebookWorkspaceConnectionInfoResultInner
      * @throws IOException If an error occurs while reading the NotebookWorkspaceConnectionInfoResultInner.
      */
     public static NotebookWorkspaceConnectionInfoResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NotebookWorkspaceConnectionInfoResultInner deserializedNotebookWorkspaceConnectionInfoResultInner
-                = new NotebookWorkspaceConnectionInfoResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NotebookWorkspaceConnectionInfoResultInner::new,
+            (deserializedNotebookWorkspaceConnectionInfoResultInner, fieldName, reader) -> {
                 if ("authToken".equals(fieldName)) {
                     deserializedNotebookWorkspaceConnectionInfoResultInner.authToken = reader.getString();
                 } else if ("notebookServerEndpoint".equals(fieldName)) {
@@ -91,9 +86,6 @@ public final class NotebookWorkspaceConnectionInfoResultInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNotebookWorkspaceConnectionInfoResultInner;
-        });
+            });
     }
 }

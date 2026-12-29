@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +26,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.AssessmentsMetadatasClient;
 import com.azure.resourcemanager.security.fluent.models.SecurityAssessmentMetadataResponseInner;
 import com.azure.resourcemanager.security.implementation.models.SecurityAssessmentMetadataResponseList;
@@ -134,6 +136,22 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR = "2025-05-04";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Get metadata information on an assessment type in a specific subscription.
      * 
@@ -147,24 +165,17 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityAssessmentMetadataResponseInner>>
         getInSubscriptionWithResponseAsync(String assessmentMetadataName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentMetadataName, "assessmentMetadataName")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentMetadataName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter assessmentMetadataName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-05-04";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getInSubscription(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), assessmentMetadataName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getInSubscription(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR,
+                this.client.getSubscriptionId(), assessmentMetadataName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -181,23 +192,16 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityAssessmentMetadataResponseInner>>
         getInSubscriptionWithResponseAsync(String assessmentMetadataName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentMetadataName, "assessmentMetadataName")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentMetadataName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter assessmentMetadataName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-05-04";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getInSubscription(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            assessmentMetadataName, accept, context);
+        return service.getInSubscription(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR,
+            this.client.getSubscriptionId(), assessmentMetadataName, APPLICATION_JSON, context);
     }
 
     /**
@@ -216,31 +220,14 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get metadata information on an assessment type in a specific subscription.
-     * 
-     * @param assessmentMetadataName The Assessment Key - Unique key for the assessment type.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metadata information on an assessment type in a specific subscription along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SecurityAssessmentMetadataResponseInner>
         getInSubscriptionWithResponse(String assessmentMetadataName, Context context) {
         return getInSubscriptionWithResponseAsync(assessmentMetadataName, context).block();
     }
 
-    /**
-     * Get metadata information on an assessment type in a specific subscription.
-     * 
-     * @param assessmentMetadataName The Assessment Key - Unique key for the assessment type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metadata information on an assessment type in a specific subscription.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityAssessmentMetadataResponseInner getInSubscription(String assessmentMetadataName) {
         return getInSubscriptionWithResponse(assessmentMetadataName, Context.NONE).getValue();
@@ -260,30 +247,21 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityAssessmentMetadataResponseInner>> createInSubscriptionWithResponseAsync(
         String assessmentMetadataName, SecurityAssessmentMetadataResponseInner assessmentMetadata) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentMetadataName, "assessmentMetadataName")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentMetadataName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter assessmentMetadataName is required and cannot be null."));
-        }
-        if (assessmentMetadata == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter assessmentMetadata is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentMetadata, "assessmentMetadata")) != null) {
+            return Mono.error(validationError);
         } else {
             assessmentMetadata.validate();
         }
-        final String apiVersion = "2025-05-04";
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.createInSubscription(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), assessmentMetadataName, contentType, accept, assessmentMetadata, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createInSubscription(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR, this.client.getSubscriptionId(), assessmentMetadataName,
+            APPLICATION_JSON, APPLICATION_JSON, assessmentMetadata, context), () -> this.client.getContext());
     }
 
     /**
@@ -301,30 +279,22 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityAssessmentMetadataResponseInner>> createInSubscriptionWithResponseAsync(
         String assessmentMetadataName, SecurityAssessmentMetadataResponseInner assessmentMetadata, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentMetadataName, "assessmentMetadataName")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentMetadataName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter assessmentMetadataName is required and cannot be null."));
-        }
-        if (assessmentMetadata == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter assessmentMetadata is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentMetadata, "assessmentMetadata")) != null) {
+            return Mono.error(validationError);
         } else {
             assessmentMetadata.validate();
         }
-        final String apiVersion = "2025-05-04";
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.createInSubscription(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            assessmentMetadataName, contentType, accept, assessmentMetadata, context);
+        return service.createInSubscription(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR,
+            this.client.getSubscriptionId(), assessmentMetadataName, APPLICATION_JSON, APPLICATION_JSON,
+            assessmentMetadata, context);
     }
 
     /**
@@ -344,33 +314,14 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create metadata information on an assessment type in a specific subscription.
-     * 
-     * @param assessmentMetadataName The Assessment Key - Unique key for the assessment type.
-     * @param assessmentMetadata AssessmentMetadata object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security assessment metadata response along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SecurityAssessmentMetadataResponseInner> createInSubscriptionWithResponse(
         String assessmentMetadataName, SecurityAssessmentMetadataResponseInner assessmentMetadata, Context context) {
         return createInSubscriptionWithResponseAsync(assessmentMetadataName, assessmentMetadata, context).block();
     }
 
-    /**
-     * Create metadata information on an assessment type in a specific subscription.
-     * 
-     * @param assessmentMetadataName The Assessment Key - Unique key for the assessment type.
-     * @param assessmentMetadata AssessmentMetadata object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return security assessment metadata response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityAssessmentMetadataResponseInner createInSubscription(String assessmentMetadataName,
         SecurityAssessmentMetadataResponseInner assessmentMetadata) {
@@ -389,23 +340,16 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteInSubscriptionWithResponseAsync(String assessmentMetadataName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentMetadataName, "assessmentMetadataName")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentMetadataName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter assessmentMetadataName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-05-04";
-        return FluxUtil
-            .withContext(context -> service.deleteInSubscription(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), assessmentMetadataName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.deleteInSubscription(this.client.getEndpoint(),
+            TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR, this.client.getSubscriptionId(), assessmentMetadataName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -421,22 +365,16 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteInSubscriptionWithResponseAsync(String assessmentMetadataName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentMetadataName, "assessmentMetadataName")) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentMetadataName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter assessmentMetadataName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-05-04";
         context = this.client.mergeContext(context);
-        return service.deleteInSubscription(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            assessmentMetadataName, context);
+        return service.deleteInSubscription(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR,
+            this.client.getSubscriptionId(), assessmentMetadataName, context);
     }
 
     /**
@@ -454,31 +392,13 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
         return deleteInSubscriptionWithResponseAsync(assessmentMetadataName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete metadata information on an assessment type in a specific subscription, will cause the deletion of all the
-     * assessments of that type in that subscription.
-     * 
-     * @param assessmentMetadataName The Assessment Key - Unique key for the assessment type.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteInSubscriptionWithResponse(String assessmentMetadataName, Context context) {
         return deleteInSubscriptionWithResponseAsync(assessmentMetadataName, context).block();
     }
 
-    /**
-     * Delete metadata information on an assessment type in a specific subscription, will cause the deletion of all the
-     * assessments of that type in that subscription.
-     * 
-     * @param assessmentMetadataName The Assessment Key - Unique key for the assessment type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void deleteInSubscription(String assessmentMetadataName) {
         deleteInSubscriptionWithResponse(assessmentMetadataName, Context.NONE);
@@ -494,23 +414,16 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityAssessmentMetadataResponseInner>> listBySubscriptionSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2025-05-04";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscription(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<SecurityAssessmentMetadataResponseInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscription(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR,
+                    this.client.getSubscriptionId(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -526,21 +439,15 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityAssessmentMetadataResponseInner>>
         listBySubscriptionSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2025-05-04";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listBySubscription(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listBySubscription(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR,
+                this.client.getSubscriptionId(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -573,29 +480,13 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
             nextLink -> listBySubscriptionNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get metadata information on all assessment types in a specific subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metadata information on all assessment types in a specific subscription as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityAssessmentMetadataResponseInner> listBySubscription() {
         return new PagedIterable<>(listBySubscriptionAsync());
     }
 
-    /**
-     * Get metadata information on all assessment types in a specific subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metadata information on all assessment types in a specific subscription as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityAssessmentMetadataResponseInner> listBySubscription(Context context) {
         return new PagedIterable<>(listBySubscriptionAsync(context));
@@ -614,20 +505,15 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityAssessmentMetadataResponseInner>>
         getWithResponseAsync(String assessmentMetadataName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentMetadataName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter assessmentMetadataName is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentMetadataName, "assessmentMetadataName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-05-04";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.get(this.client.getEndpoint(), apiVersion, assessmentMetadataName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR,
+            assessmentMetadataName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -644,18 +530,16 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SecurityAssessmentMetadataResponseInner>> getWithResponseAsync(String assessmentMetadataName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (assessmentMetadataName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter assessmentMetadataName is required and cannot be null."));
+        if ((validationError = validateNotNull(assessmentMetadataName, "assessmentMetadataName")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-05-04";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, assessmentMetadataName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR, assessmentMetadataName,
+            APPLICATION_JSON, context);
     }
 
     /**
@@ -672,31 +556,14 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
         return getWithResponseAsync(assessmentMetadataName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get metadata information on an assessment type.
-     * 
-     * @param assessmentMetadataName The Assessment Key - Unique key for the assessment type.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metadata information on an assessment type along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SecurityAssessmentMetadataResponseInner> getWithResponse(String assessmentMetadataName,
         Context context) {
         return getWithResponseAsync(assessmentMetadataName, context).block();
     }
 
-    /**
-     * Get metadata information on an assessment type.
-     * 
-     * @param assessmentMetadataName The Assessment Key - Unique key for the assessment type.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metadata information on an assessment type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SecurityAssessmentMetadataResponseInner get(String assessmentMetadataName) {
         return getWithResponse(assessmentMetadataName, Context.NONE).getValue();
@@ -712,17 +579,15 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityAssessmentMetadataResponseInner>> listSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-05-04";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.list(this.client.getEndpoint(), apiVersion, accept, context))
-            .<PagedResponse<SecurityAssessmentMetadataResponseInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -737,16 +602,13 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityAssessmentMetadataResponseInner>> listSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2025-05-04";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_FIVE_ZERO_FOUR, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -776,27 +638,13 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Get metadata information on all assessment types.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metadata information on all assessment types as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityAssessmentMetadataResponseInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    /**
-     * Get metadata information on all assessment types.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return metadata information on all assessment types as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SecurityAssessmentMetadataResponseInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
@@ -815,21 +663,17 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityAssessmentMetadataResponseInner>>
         listBySubscriptionNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SecurityAssessmentMetadataResponseInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -846,18 +690,16 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityAssessmentMetadataResponseInner>>
         listBySubscriptionNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -872,19 +714,17 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityAssessmentMetadataResponseInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SecurityAssessmentMetadataResponseInner>>map(
-                res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                    res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -901,17 +741,15 @@ public final class AssessmentsMetadatasClientImpl implements AssessmentsMetadata
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SecurityAssessmentMetadataResponseInner>> listNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

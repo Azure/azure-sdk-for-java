@@ -7,7 +7,6 @@ package com.azure.resourcemanager.mongocluster.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class DataApiProperties implements JsonSerializable<DataApiProperti
      * @throws IOException If an error occurs while reading the DataApiProperties.
      */
     public static DataApiProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DataApiProperties deserializedDataApiProperties = new DataApiProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.mongocluster.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DataApiProperties::new, (deserializedDataApiProperties, fieldName, reader) -> {
                 if ("mode".equals(fieldName)) {
                     deserializedDataApiProperties.mode = DataApiMode.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDataApiProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dns.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -134,12 +133,8 @@ public final class DsRecord implements JsonSerializable<DsRecord> {
      * @throws IOException If an error occurs while reading the DsRecord.
      */
     public static DsRecord fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DsRecord deserializedDsRecord = new DsRecord();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dns.implementation.ResourceManagerUtils.readObject(jsonReader, DsRecord::new,
+            (deserializedDsRecord, fieldName, reader) -> {
                 if ("keyTag".equals(fieldName)) {
                     deserializedDsRecord.keyTag = reader.getNullable(JsonReader::getInt);
                 } else if ("algorithm".equals(fieldName)) {
@@ -149,9 +144,6 @@ public final class DsRecord implements JsonSerializable<DsRecord> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDsRecord;
-        });
+            });
     }
 }

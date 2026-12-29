@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class ResourceSizeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ResourceSize model = BinaryData.fromString("{\"sku\":\"xppbhtqqro\"}").toObject(ResourceSize.class);
-        Assertions.assertEquals("xppbhtqqro", model.sku());
+        ResourceSize model = BinaryData.fromString("{\"sku\":\"qwixjspro\"}").toObject(ResourceSize.class);
+        Assertions.assertEquals("qwixjspro", model.sku());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceSize model = new ResourceSize().withSku("xppbhtqqro");
+        ResourceSize model = new ResourceSize().withSku("qwixjspro");
         model = BinaryData.fromObject(model).toObject(ResourceSize.class);
-        Assertions.assertEquals("xppbhtqqro", model.sku());
+        Assertions.assertEquals("qwixjspro", model.sku());
     }
 }

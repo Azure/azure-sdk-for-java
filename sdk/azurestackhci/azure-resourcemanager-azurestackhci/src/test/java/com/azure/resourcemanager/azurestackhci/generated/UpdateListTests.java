@@ -19,49 +19,49 @@ public final class UpdateListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UpdateList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"Accepted\",\"installedDate\":\"2021-04-21T04:59:48Z\",\"description\":\"wg\",\"minSbeVersionRequired\":\"tmk\",\"state\":\"Preparing\",\"prerequisites\":[{\"updateType\":\"waqxofqovc\",\"version\":\"qbplvfiduszte\",\"packageName\":\"byjgmsfepx\"},{\"updateType\":\"hpqadagrhrdicxdw\",\"version\":\"fowxwyovcxjsgbi\",\"packageName\":\"ukdveksbuhoduc\"},{\"updateType\":\"lscrdpibfdyjduss\",\"version\":\"szekbh\",\"packageName\":\"kaaggkreh\"}],\"componentVersions\":[{\"packageType\":\"uybffljfiim\",\"version\":\"oags\",\"lastUpdated\":\"2021-10-28T18:29:57Z\"},{\"packageType\":\"dusr\",\"version\":\"xfavsqwudoh\",\"lastUpdated\":\"2021-05-08T17:26:42Z\"},{\"packageType\":\"mnlikpsi\",\"version\":\"feypofqpmb\",\"lastUpdated\":\"2021-04-29T20:00Z\"}],\"rebootRequired\":\"Unknown\",\"healthState\":\"InProgress\",\"healthCheckResult\":[{\"name\":\"tjxophgerhsmv\",\"displayName\":\"htwzmqilr\",\"tags\":{},\"healthCheckTags\":\"\\\"datasfnim\\\"\",\"title\":\"y\",\"status\":\"NotConnectedRecently\",\"severity\":\"Hidden\",\"description\":\"ruwaedry\",\"remediation\":\"mlqoinhzduew\",\"targetResourceID\":\"apfjiik\",\"targetResourceName\":\"diqfliejhpclbi\",\"targetResourceType\":\"fsbw\",\"timestamp\":\"2021-07-15T00:02:56Z\",\"additionalData\":\"bv\",\"healthCheckSource\":\"pbwxgoooxz\"},{\"name\":\"admskx\",\"displayName\":\"pdgzigjsugswhg\",\"tags\":{},\"healthCheckTags\":\"\\\"datadkwwn\\\"\",\"title\":\"foct\",\"status\":\"NotSpecified\",\"severity\":\"Hidden\",\"description\":\"uvwsxbgnvk\",\"remediation\":\"vqchoadhrs\",\"targetResourceID\":\"vzvsp\",\"targetResourceName\":\"dsrgfajg\",\"targetResourceType\":\"rsubklrxhjnl\",\"timestamp\":\"2021-06-10T19:55:50Z\",\"additionalData\":\"jdvqy\",\"healthCheckSource\":\"eqq\"},{\"name\":\"aruwdxvqzxoebw\",\"displayName\":\"xbibanbaupw\",\"tags\":{},\"healthCheckTags\":\"\\\"datapak\\\"\",\"title\":\"zkxbzrpejplss\",\"status\":\"ValidationSuccess\",\"severity\":\"Warning\",\"description\":\"kgsuxunrswgk\",\"remediation\":\"hboyikebhuhks\",\"targetResourceID\":\"wlokhueoijyzcq\",\"targetResourceName\":\"zqzu\",\"targetResourceType\":\"s\",\"timestamp\":\"2021-11-14T02:47:31Z\",\"additionalData\":\"y\",\"healthCheckSource\":\"wtfxpt\"}],\"healthCheckDate\":\"2021-07-05T16:10:08Z\",\"packagePath\":\"amkncfgy\",\"packageSizeInMb\":78.30618813295126,\"displayName\":\"xocuullojkpoyhgw\",\"version\":\"j\",\"publisher\":\"dbdljz\",\"releaseLink\":\"yrcvuqbsgzlrq\",\"availabilityType\":\"Online\",\"packageType\":\"qogdx\",\"additionalProperties\":\"sfpyxx\",\"updateStateProperties\":{\"progressPercentage\":76.25242672371442,\"notifyMessage\":\"cominxojjluxx\"}},\"location\":\"ilz\",\"id\":\"zzqjmu\",\"name\":\"za\",\"type\":\"ovribq\"},{\"properties\":{\"provisioningState\":\"Moving\",\"installedDate\":\"2021-07-04T10:51Z\",\"description\":\"vwta\",\"minSbeVersionRequired\":\"kcqwwxwjyofgwh\",\"state\":\"HealthCheckExpired\",\"prerequisites\":[{\"updateType\":\"ljssm\",\"version\":\"sn\",\"packageName\":\"kpwolg\"},{\"updateType\":\"ubxbteogfgfiijr\",\"version\":\"wlefksxqceazfpxg\",\"packageName\":\"qvzvlu\"}],\"componentVersions\":[{\"packageType\":\"ios\",\"version\":\"cyvaifppuacvfy\",\"lastUpdated\":\"2021-09-15T10:21:10Z\"}],\"rebootRequired\":\"True\",\"healthState\":\"Success\",\"healthCheckResult\":[{\"name\":\"hsoymhpvtyqf\",\"displayName\":\"ehdpboujstkfvvds\",\"tags\":{},\"healthCheckTags\":\"\\\"datadedsuenygnxcgjtf\\\"\",\"title\":\"quktrfnslnl\",\"status\":\"ConnectedRecently\",\"severity\":\"Critical\",\"description\":\"trwntfmtbgw\",\"remediation\":\"xwnaz\",\"targetResourceID\":\"rrdreyzjwhset\",\"targetResourceName\":\"jwzzqseuzu\",\"targetResourceType\":\"y\",\"timestamp\":\"2021-03-10T05:54:24Z\",\"additionalData\":\"hyqqzzdcy\",\"healthCheckSource\":\"ystewfopa\"},{\"name\":\"azgbsqgpe\",\"displayName\":\"c\",\"tags\":{},\"healthCheckTags\":\"\\\"datamdpv\\\"\",\"title\":\"glq\",\"status\":\"ValidationSuccess\",\"severity\":\"Critical\",\"description\":\"clctzey\",\"remediation\":\"mndcov\",\"targetResourceID\":\"zqauxzan\",\"targetResourceName\":\"kvfruwkudr\",\"targetResourceType\":\"pftxudqyeme\",\"timestamp\":\"2021-06-22T20:51:58Z\",\"additionalData\":\"ucmci\",\"healthCheckSource\":\"nee\"}],\"healthCheckDate\":\"2021-03-13T18:42:12Z\",\"packagePath\":\"uwcgxefnoha\",\"packageSizeInMb\":43.87312527239556,\"displayName\":\"izerw\",\"version\":\"dasmxu\",\"publisher\":\"fbngfcocef\",\"releaseLink\":\"riylfmpztra\",\"availabilityType\":\"Local\",\"packageType\":\"hlcdc\",\"additionalProperties\":\"regp\",\"updateStateProperties\":{\"progressPercentage\":31.933976701671753,\"notifyMessage\":\"vr\"}},\"location\":\"nvgyshqrdgrtwme\",\"id\":\"zlpykcfazzwjcay\",\"name\":\"rzrr\",\"type\":\"nsyby\"},{\"properties\":{\"provisioningState\":\"Deleting\",\"installedDate\":\"2021-09-20T13:23:20Z\",\"description\":\"ghsrleinkfscjfn\",\"minSbeVersionRequired\":\"wvuagfqwtl\",\"state\":\"Ready\",\"prerequisites\":[{\"updateType\":\"e\",\"version\":\"trklzmijajwol\",\"packageName\":\"s\"}],\"componentVersions\":[{\"packageType\":\"mpynwlslr\",\"version\":\"gtzjcv\",\"lastUpdated\":\"2021-06-29T16:13:51Z\"}],\"rebootRequired\":\"True\",\"healthState\":\"InProgress\",\"healthCheckResult\":[{\"name\":\"ovyxpavidnie\",\"displayName\":\"ffcvvyezslpuxgcb\",\"tags\":{},\"healthCheckTags\":\"\\\"dataalpnp\\\"\",\"title\":\"trkxgpazwu\",\"status\":\"DeploymentInProgress\",\"severity\":\"Hidden\",\"description\":\"jo\",\"remediation\":\"elhldi\",\"targetResourceID\":\"zz\",\"targetResourceName\":\"lmfaewzgiudjp\",\"targetResourceType\":\"qhttqhnmhkre\",\"timestamp\":\"2021-03-27T07:39:58Z\",\"additionalData\":\"uxh\",\"healthCheckSource\":\"dgcruxspinymm\"}],\"healthCheckDate\":\"2021-11-09T19:31:40Z\",\"packagePath\":\"kmikpaz\",\"packageSizeInMb\":91.17733727570042,\"displayName\":\"uvjipfd\",\"version\":\"axdvwzaehp\",\"publisher\":\"thd\",\"releaseLink\":\"mvetatlakfq\",\"availabilityType\":\"Notify\",\"packageType\":\"giksbbvto\",\"additionalProperties\":\"rpogwphchg\",\"updateStateProperties\":{\"progressPercentage\":39.18665867748948,\"notifyMessage\":\"kfac\"}},\"location\":\"mbf\",\"id\":\"umeezbxvqxb\",\"name\":\"uvwc\",\"type\":\"asgom\"}],\"nextLink\":\"jzwxuqgovsxpwwz\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"Deleting\",\"installedDate\":\"2021-08-06T08:09:40Z\",\"description\":\"lbl\",\"minSbeVersionRequired\":\"xltbsjuscvsf\",\"state\":\"HealthCheckExpired\",\"prerequisites\":[{\"updateType\":\"gxuupbezqccydrtc\",\"version\":\"kdqkkyihzt\",\"packageName\":\"qm\"},{\"updateType\":\"zgwldoychillcec\",\"version\":\"huwaoaguhic\",\"packageName\":\"lizst\"},{\"updateType\":\"sjvh\",\"version\":\"eftkwqe\",\"packageName\":\"mvss\"},{\"updateType\":\"aepwamcxtcz\",\"version\":\"peuknijd\",\"packageName\":\"yespydjfbocyv\"}],\"componentVersions\":[{\"packageType\":\"rtywi\",\"version\":\"mhlaku\",\"lastUpdated\":\"2021-06-12T20:26:25Z\"},{\"packageType\":\"hgauacdixmxufrs\",\"version\":\"jqgdkfnozoeo\",\"lastUpdated\":\"2021-05-07T02:55:15Z\"},{\"packageType\":\"h\",\"version\":\"f\",\"lastUpdated\":\"2021-10-26T00:53:28Z\"}],\"rebootRequired\":\"False\",\"healthState\":\"InProgress\",\"healthCheckResult\":[{\"name\":\"asfaymxbulpze\",\"displayName\":\"b\",\"tags\":{},\"healthCheckTags\":\"\\\"datayojwyvfkmbtsu\\\"\",\"title\":\"xsgxjcmmzrrs\",\"status\":\"NotConnectedRecently\",\"severity\":\"Hidden\",\"description\":\"drnpxqwodiff\",\"remediation\":\"cjrmmua\",\"targetResourceID\":\"ibvjogjonmcy\",\"targetResourceName\":\"oyzbamwineofvf\",\"targetResourceType\":\"kpoldtvevboc\",\"timestamp\":\"2021-03-19T15:36:01Z\",\"additionalData\":\"jknyu\",\"healthCheckSource\":\"vt\"},{\"name\":\"pnrupzaamrdi\",\"displayName\":\"rekidswysk\",\"tags\":{},\"healthCheckTags\":\"\\\"dataffg\\\"\",\"title\":\"ukkutvl\",\"status\":\"Disconnected\",\"severity\":\"Informational\",\"description\":\"vmblcouqe\",\"remediation\":\"hbcdsziry\",\"targetResourceID\":\"ndo\",\"targetResourceName\":\"mbltoo\",\"targetResourceType\":\"kfqlwx\",\"timestamp\":\"2021-06-15T00:32:51Z\",\"additionalData\":\"alsygao\",\"healthCheckSource\":\"jpnnbmjksibjgsj\"},{\"name\":\"xahmrnadzyqegxy\",\"displayName\":\"pinbmhwbjijkgqxn\",\"tags\":{},\"healthCheckTags\":\"\\\"datakeznjaujvaa\\\"\",\"title\":\"ggiycwkdtaawxwf\",\"status\":\"NotConnectedRecently\",\"severity\":\"Hidden\",\"description\":\"rq\",\"remediation\":\"zmqkratbnxwbjs\",\"targetResourceID\":\"birkfpksokdg\",\"targetResourceName\":\"ewijymrhbguz\",\"targetResourceType\":\"kyewnfnzhhhqo\",\"timestamp\":\"2021-01-04T18:23:18Z\",\"additionalData\":\"jkutycyarnr\",\"healthCheckSource\":\"hguabzoghktdp\"}],\"healthCheckDate\":\"2021-02-16T09:38:20Z\",\"packagePath\":\"coe\",\"packageSizeInMb\":79.81416652737079,\"displayName\":\"qr\",\"version\":\"tjzcfyjzpt\",\"publisher\":\"lohap\",\"releaseLink\":\"nfszpyglqdhmrjz\",\"availabilityType\":\"Online\",\"packageType\":\"xpjb\",\"additionalProperties\":\"psjoqcjenk\",\"updateStateProperties\":{\"progressPercentage\":23.822565490470637,\"notifyMessage\":\"sqxfxjelgcmpz\"}},\"location\":\"hhhqxuwyv\",\"id\":\"co\",\"name\":\"v\",\"type\":\"vbsizusjszlbscm\"}],\"nextLink\":\"zijiufehgmv\"}")
             .toObject(UpdateList.class);
-        Assertions.assertEquals("ilz", model.value().get(0).location());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-21T04:59:48Z"), model.value().get(0).installedDate());
-        Assertions.assertEquals("wg", model.value().get(0).description());
-        Assertions.assertEquals("tmk", model.value().get(0).minSbeVersionRequired());
-        Assertions.assertEquals(State.PREPARING, model.value().get(0).state());
-        Assertions.assertEquals("waqxofqovc", model.value().get(0).prerequisites().get(0).updateType());
-        Assertions.assertEquals("qbplvfiduszte", model.value().get(0).prerequisites().get(0).version());
-        Assertions.assertEquals("byjgmsfepx", model.value().get(0).prerequisites().get(0).packageName());
-        Assertions.assertEquals("uybffljfiim", model.value().get(0).componentVersions().get(0).packageType());
-        Assertions.assertEquals("oags", model.value().get(0).componentVersions().get(0).version());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-10-28T18:29:57Z"),
+        Assertions.assertEquals("hhhqxuwyv", model.value().get(0).location());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-06T08:09:40Z"), model.value().get(0).installedDate());
+        Assertions.assertEquals("lbl", model.value().get(0).description());
+        Assertions.assertEquals("xltbsjuscvsf", model.value().get(0).minSbeVersionRequired());
+        Assertions.assertEquals(State.HEALTH_CHECK_EXPIRED, model.value().get(0).state());
+        Assertions.assertEquals("gxuupbezqccydrtc", model.value().get(0).prerequisites().get(0).updateType());
+        Assertions.assertEquals("kdqkkyihzt", model.value().get(0).prerequisites().get(0).version());
+        Assertions.assertEquals("qm", model.value().get(0).prerequisites().get(0).packageName());
+        Assertions.assertEquals("rtywi", model.value().get(0).componentVersions().get(0).packageType());
+        Assertions.assertEquals("mhlaku", model.value().get(0).componentVersions().get(0).version());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-12T20:26:25Z"),
             model.value().get(0).componentVersions().get(0).lastUpdated());
-        Assertions.assertEquals(RebootRequirement.UNKNOWN, model.value().get(0).rebootRequired());
+        Assertions.assertEquals(RebootRequirement.FALSE, model.value().get(0).rebootRequired());
         Assertions.assertEquals(HealthState.IN_PROGRESS, model.value().get(0).healthState());
-        Assertions.assertEquals("tjxophgerhsmv", model.value().get(0).healthCheckResult().get(0).name());
-        Assertions.assertEquals("htwzmqilr", model.value().get(0).healthCheckResult().get(0).displayName());
-        Assertions.assertEquals("y", model.value().get(0).healthCheckResult().get(0).title());
+        Assertions.assertEquals("asfaymxbulpze", model.value().get(0).healthCheckResult().get(0).name());
+        Assertions.assertEquals("b", model.value().get(0).healthCheckResult().get(0).displayName());
+        Assertions.assertEquals("xsgxjcmmzrrs", model.value().get(0).healthCheckResult().get(0).title());
         Assertions.assertEquals(Status.NOT_CONNECTED_RECENTLY,
             model.value().get(0).healthCheckResult().get(0).status());
         Assertions.assertEquals(Severity.HIDDEN, model.value().get(0).healthCheckResult().get(0).severity());
-        Assertions.assertEquals("ruwaedry", model.value().get(0).healthCheckResult().get(0).description());
-        Assertions.assertEquals("mlqoinhzduew", model.value().get(0).healthCheckResult().get(0).remediation());
-        Assertions.assertEquals("apfjiik", model.value().get(0).healthCheckResult().get(0).targetResourceId());
-        Assertions.assertEquals("diqfliejhpclbi", model.value().get(0).healthCheckResult().get(0).targetResourceName());
-        Assertions.assertEquals("fsbw", model.value().get(0).healthCheckResult().get(0).targetResourceType());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-15T00:02:56Z"),
+        Assertions.assertEquals("drnpxqwodiff", model.value().get(0).healthCheckResult().get(0).description());
+        Assertions.assertEquals("cjrmmua", model.value().get(0).healthCheckResult().get(0).remediation());
+        Assertions.assertEquals("ibvjogjonmcy", model.value().get(0).healthCheckResult().get(0).targetResourceId());
+        Assertions.assertEquals("oyzbamwineofvf", model.value().get(0).healthCheckResult().get(0).targetResourceName());
+        Assertions.assertEquals("kpoldtvevboc", model.value().get(0).healthCheckResult().get(0).targetResourceType());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-03-19T15:36:01Z"),
             model.value().get(0).healthCheckResult().get(0).timestamp());
-        Assertions.assertEquals("bv", model.value().get(0).healthCheckResult().get(0).additionalData());
-        Assertions.assertEquals("pbwxgoooxz", model.value().get(0).healthCheckResult().get(0).healthCheckSource());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-05T16:10:08Z"), model.value().get(0).healthCheckDate());
-        Assertions.assertEquals("amkncfgy", model.value().get(0).packagePath());
-        Assertions.assertEquals(78.30618813295126D, model.value().get(0).packageSizeInMb());
-        Assertions.assertEquals("xocuullojkpoyhgw", model.value().get(0).displayName());
-        Assertions.assertEquals("j", model.value().get(0).version());
-        Assertions.assertEquals("dbdljz", model.value().get(0).publisher());
-        Assertions.assertEquals("yrcvuqbsgzlrq", model.value().get(0).releaseLink());
+        Assertions.assertEquals("jknyu", model.value().get(0).healthCheckResult().get(0).additionalData());
+        Assertions.assertEquals("vt", model.value().get(0).healthCheckResult().get(0).healthCheckSource());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-16T09:38:20Z"), model.value().get(0).healthCheckDate());
+        Assertions.assertEquals("coe", model.value().get(0).packagePath());
+        Assertions.assertEquals(79.81416652737079D, model.value().get(0).packageSizeInMb());
+        Assertions.assertEquals("qr", model.value().get(0).displayName());
+        Assertions.assertEquals("tjzcfyjzpt", model.value().get(0).version());
+        Assertions.assertEquals("lohap", model.value().get(0).publisher());
+        Assertions.assertEquals("nfszpyglqdhmrjz", model.value().get(0).releaseLink());
         Assertions.assertEquals(AvailabilityType.ONLINE, model.value().get(0).availabilityType());
-        Assertions.assertEquals("qogdx", model.value().get(0).packageType());
-        Assertions.assertEquals("sfpyxx", model.value().get(0).additionalProperties());
-        Assertions.assertEquals(76.25242672371442D, model.value().get(0).progressPercentage());
-        Assertions.assertEquals("cominxojjluxx", model.value().get(0).notifyMessage());
-        Assertions.assertEquals("jzwxuqgovsxpwwz", model.nextLink());
+        Assertions.assertEquals("xpjb", model.value().get(0).packageType());
+        Assertions.assertEquals("psjoqcjenk", model.value().get(0).additionalProperties());
+        Assertions.assertEquals(23.822565490470637D, model.value().get(0).progressPercentage());
+        Assertions.assertEquals("sqxfxjelgcmpz", model.value().get(0).notifyMessage());
+        Assertions.assertEquals("zijiufehgmv", model.nextLink());
     }
 }

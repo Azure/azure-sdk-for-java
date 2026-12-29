@@ -150,7 +150,7 @@ public class JobScheduleTests extends BatchClientTestBase {
             Assertions.assertEquals(BatchJobScheduleState.DELETING, jobScheduleDuringPoll.getState());
         }
 
-        poller.waitForCompletion();
+        poller.waitForCompletion(Duration.ofMinutes(10));
 
         PollResponse<BatchJobSchedule> finalResponse = poller.poll();
         Assertions.assertNotNull(finalResponse.getValue(),
@@ -213,8 +213,8 @@ public class JobScheduleTests extends BatchClientTestBase {
             SyncAsyncExtension.execute(() -> batchClient.beginTerminateJobSchedule(jobScheduleId), () -> Mono
                 .fromCallable(() -> batchAsyncClient.beginTerminateJobSchedule(jobScheduleId).getSyncPoller())));
 
-        terminatePoller.waitForCompletion();
-        jobSchedule = terminatePoller.getFinalResult();
+        terminatePoller.waitForCompletion(Duration.ofMinutes(15));
+        jobSchedule = terminatePoller.getFinalResult(Duration.ofMinutes(15));
         Assertions.assertNotNull(jobSchedule);
         Assertions.assertEquals(BatchJobScheduleState.COMPLETED, jobSchedule.getState());
 
@@ -224,7 +224,7 @@ public class JobScheduleTests extends BatchClientTestBase {
                 SyncAsyncExtension.execute(() -> batchClient.beginDeleteJobSchedule(jobScheduleId), () -> Mono
                     .fromCallable(() -> batchAsyncClient.beginDeleteJobSchedule(jobScheduleId).getSyncPoller())));
 
-            deletePoller.waitForCompletion();
+            deletePoller.waitForCompletion(Duration.ofMinutes(10));
         } catch (Exception e) {
             System.err.println("Cleanup failed for job schedule: " + jobScheduleId);
             e.printStackTrace();

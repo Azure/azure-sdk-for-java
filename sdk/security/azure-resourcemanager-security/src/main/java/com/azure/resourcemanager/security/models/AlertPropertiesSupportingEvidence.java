@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -83,27 +82,19 @@ public final class AlertPropertiesSupportingEvidence implements JsonSerializable
      * @throws IOException If an error occurs while reading the AlertPropertiesSupportingEvidence.
      */
     public static AlertPropertiesSupportingEvidence fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AlertPropertiesSupportingEvidence deserializedAlertPropertiesSupportingEvidence
-                = new AlertPropertiesSupportingEvidence();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AlertPropertiesSupportingEvidence::new,
+            (deserializedAlertPropertiesSupportingEvidence, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedAlertPropertiesSupportingEvidence.type = reader.getString();
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedAlertPropertiesSupportingEvidence.additionalProperties == null) {
+                        deserializedAlertPropertiesSupportingEvidence.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedAlertPropertiesSupportingEvidence.additionalProperties.put(fieldName,
+                        reader.readUntyped());
                 }
-            }
-            deserializedAlertPropertiesSupportingEvidence.additionalProperties = additionalProperties;
-
-            return deserializedAlertPropertiesSupportingEvidence;
-        });
+            });
     }
 }

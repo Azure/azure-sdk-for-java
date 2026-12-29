@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -221,12 +220,8 @@ public final class AtlasRelationshipEndDef implements JsonSerializable<AtlasRela
      */
     @Generated
     public static AtlasRelationshipEndDef fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AtlasRelationshipEndDef deserializedAtlasRelationshipEndDef = new AtlasRelationshipEndDef();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader,
+            AtlasRelationshipEndDef::new, (deserializedAtlasRelationshipEndDef, fieldName, reader) -> {
                 if ("cardinality".equals(fieldName)) {
                     deserializedAtlasRelationshipEndDef.cardinality = CardinalityValue.fromString(reader.getString());
                 } else if ("description".equals(fieldName)) {
@@ -242,9 +237,6 @@ public final class AtlasRelationshipEndDef implements JsonSerializable<AtlasRela
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAtlasRelationshipEndDef;
-        });
+            });
     }
 }

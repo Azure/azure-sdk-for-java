@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.avs.models.GlobalReachConnectionProvisioningState;
 import com.azure.resourcemanager.avs.models.GlobalReachConnectionStatus;
@@ -181,13 +180,8 @@ public final class GlobalReachConnectionProperties implements JsonSerializable<G
      * @throws IOException If an error occurs while reading the GlobalReachConnectionProperties.
      */
     public static GlobalReachConnectionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GlobalReachConnectionProperties deserializedGlobalReachConnectionProperties
-                = new GlobalReachConnectionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GlobalReachConnectionProperties::new, (deserializedGlobalReachConnectionProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedGlobalReachConnectionProperties.provisioningState
                         = GlobalReachConnectionProvisioningState.fromString(reader.getString());
@@ -205,9 +199,6 @@ public final class GlobalReachConnectionProperties implements JsonSerializable<G
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGlobalReachConnectionProperties;
-        });
+            });
     }
 }

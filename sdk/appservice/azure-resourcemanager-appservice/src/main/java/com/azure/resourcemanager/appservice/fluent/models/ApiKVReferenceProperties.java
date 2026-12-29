@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.ConfigReferenceSource;
 import com.azure.resourcemanager.appservice.models.ManagedServiceIdentity;
@@ -189,12 +188,8 @@ public final class ApiKVReferenceProperties implements JsonSerializable<ApiKVRef
      * @throws IOException If an error occurs while reading the ApiKVReferenceProperties.
      */
     public static ApiKVReferenceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApiKVReferenceProperties deserializedApiKVReferenceProperties = new ApiKVReferenceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApiKVReferenceProperties::new, (deserializedApiKVReferenceProperties, fieldName, reader) -> {
                 if ("reference".equals(fieldName)) {
                     deserializedApiKVReferenceProperties.reference = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -216,9 +211,6 @@ public final class ApiKVReferenceProperties implements JsonSerializable<ApiKVRef
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApiKVReferenceProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,13 +91,9 @@ public final class ControlPlaneAclPortMatchCondition implements JsonSerializable
      * @throws IOException If an error occurs while reading the ControlPlaneAclPortMatchCondition.
      */
     public static ControlPlaneAclPortMatchCondition fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ControlPlaneAclPortMatchCondition deserializedControlPlaneAclPortMatchCondition
-                = new ControlPlaneAclPortMatchCondition();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ControlPlaneAclPortMatchCondition::new,
+            (deserializedControlPlaneAclPortMatchCondition, fieldName, reader) -> {
                 if ("sourcePorts".equals(fieldName)) {
                     deserializedControlPlaneAclPortMatchCondition.sourcePorts
                         = ControlPlaneAclPortCondition.fromJson(reader);
@@ -108,9 +103,6 @@ public final class ControlPlaneAclPortMatchCondition implements JsonSerializable
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedControlPlaneAclPortMatchCondition;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.security.keyvault.certificates.models.PlatformManaged;
 import java.io.IOException;
@@ -269,11 +268,8 @@ public final class CertificatePolicy implements JsonSerializable<CertificatePoli
      */
     @Generated
     public static CertificatePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CertificatePolicy deserializedCertificatePolicy = new CertificatePolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.security.keyvault.certificates.implementation.ClientUtils.readObject(jsonReader,
+            CertificatePolicy::new, (deserializedCertificatePolicy, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedCertificatePolicy.id = reader.getString();
                 } else if ("key_props".equals(fieldName)) {
@@ -296,8 +292,6 @@ public final class CertificatePolicy implements JsonSerializable<CertificatePoli
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedCertificatePolicy;
-        });
+            });
     }
 }

@@ -12,6 +12,8 @@ import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequest
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.web.client.RestClient;
 
+import java.util.function.Supplier;
+
 import static com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestTemplateCreator.createOAuth2AccessTokenResponseClientRestTemplate;
 
 /**
@@ -25,9 +27,7 @@ public class AadB2cOidcLoginConfigurer extends AbstractHttpConfigurer<AadB2cOidc
 
     private final OAuth2AuthorizationRequestResolver resolver;
 
-    private final OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> accessTokenResponseClient;
-
-    private final RestTemplateBuilder restTemplateBuilder;
+    private final Supplier<OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest>> accessTokenResponseClient;
 
     /**
      * Creates a new instance of {@link AadB2cOidcLoginConfigurer}.
@@ -61,14 +61,36 @@ public class AadB2cOidcLoginConfigurer extends AbstractHttpConfigurer<AadB2cOidc
      * @param restTemplateBuilder the RestTemplateBuilder used to build OAuth2AccessTokenResponseClient.
      *                           It will be used only when accessTokenResponseClient is null.
      */
+    @SuppressWarnings("removal")
     public AadB2cOidcLoginConfigurer(LogoutSuccessHandler handler,
                                      OAuth2AuthorizationRequestResolver resolver,
                                      OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> accessTokenResponseClient,
                                      RestTemplateBuilder restTemplateBuilder) {
+        this(handler, resolver, () -> accessTokenResponseClient != null
+            ? accessTokenResponseClient
+            : createAuthorizationCodeClient(RestClient.create(
+                createOAuth2AccessTokenResponseClientRestTemplate(restTemplateBuilder))));
+    }
+
+    private AadB2cOidcLoginConfigurer(LogoutSuccessHandler handler,
+        OAuth2AuthorizationRequestResolver resolver,
+        Supplier<OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest>> accessTokenResponseClient) {
         this.handler = handler;
         this.resolver = resolver;
         this.accessTokenResponseClient = accessTokenResponseClient;
-        this.restTemplateBuilder = restTemplateBuilder;
+    }
+
+    /**
+     * Creates a login configurer with HTTP client creation deferred until security configuration.
+     *
+     * @param handler the logout success handler
+     * @param resolver the authorization request resolver
+     * @param tokenRestClient supplies the HTTP client used to exchange the authorization code
+     * @return the login configurer
+     */
+    public static AadB2cOidcLoginConfigurer withTokenRestClient(LogoutSuccessHandler handler,
+        OAuth2AuthorizationRequestResolver resolver, Supplier<RestClient> tokenRestClient) {
+        return new AadB2cOidcLoginConfigurer(handler, resolver, () -> createAuthorizationCodeClient(tokenRestClient.get()));
     }
 
     /**
@@ -93,12 +115,13 @@ public class AadB2cOidcLoginConfigurer extends AbstractHttpConfigurer<AadB2cOidc
      * @return the access token response client
      */
     protected OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> accessTokenResponseClient() {
-        if (accessTokenResponseClient != null) {
-            return accessTokenResponseClient;
-        }
-        RestClientAuthorizationCodeTokenResponseClient client = new  RestClientAuthorizationCodeTokenResponseClient();
+        return accessTokenResponseClient.get();
+    }
+
+    private static RestClientAuthorizationCodeTokenResponseClient createAuthorizationCodeClient(RestClient restClient) {
+        RestClientAuthorizationCodeTokenResponseClient client = new RestClientAuthorizationCodeTokenResponseClient();
         client.addHeadersConverter(new AadB2cOAuth2AuthorizationCodeGrantRequestHeadersConverter());
-        client.setRestClient(RestClient.create(createOAuth2AccessTokenResponseClientRestTemplate(restTemplateBuilder)));
+        client.setRestClient(restClient);
         return client;
     }
 }

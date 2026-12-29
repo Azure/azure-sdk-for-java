@@ -15,20 +15,19 @@ public final class BackupsLongTermRetentionRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupsLongTermRetentionRequest model = BinaryData.fromString(
-            "{\"targetDetails\":{\"sasUriList\":[\"dmxzr\",\"oaimlnw\",\"aaomylweazu\"]},\"backupSettings\":{\"backupName\":\"cse\"}}")
+            "{\"targetDetails\":{\"sasUriList\":[\"zsrzpgepq\",\"yb\"]},\"backupSettings\":{\"backupName\":\"wwpgdakchzyvlixq\"}}")
             .toObject(BackupsLongTermRetentionRequest.class);
-        Assertions.assertEquals("cse", model.backupSettings().backupName());
-        Assertions.assertEquals("dmxzr", model.targetDetails().sasUriList().get(0));
+        Assertions.assertEquals("wwpgdakchzyvlixq", model.backupSettings().backupName());
+        Assertions.assertEquals("zsrzpgepq", model.targetDetails().sasUriList().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupsLongTermRetentionRequest model
-            = new BackupsLongTermRetentionRequest().withBackupSettings(new BackupSettings().withBackupName("cse"))
-                .withTargetDetails(
-                    new BackupStoreDetails().withSasUriList(Arrays.asList("dmxzr", "oaimlnw", "aaomylweazu")));
+        BackupsLongTermRetentionRequest model = new BackupsLongTermRetentionRequest()
+            .withBackupSettings(new BackupSettings().withBackupName("wwpgdakchzyvlixq"))
+            .withTargetDetails(new BackupStoreDetails().withSasUriList(Arrays.asList("zsrzpgepq", "yb")));
         model = BinaryData.fromObject(model).toObject(BackupsLongTermRetentionRequest.class);
-        Assertions.assertEquals("cse", model.backupSettings().backupName());
-        Assertions.assertEquals("dmxzr", model.targetDetails().sasUriList().get(0));
+        Assertions.assertEquals("wwpgdakchzyvlixq", model.backupSettings().backupName());
+        Assertions.assertEquals("zsrzpgepq", model.targetDetails().sasUriList().get(0));
     }
 }

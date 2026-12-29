@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.portalservicescopilot.implementation;
 
+import static com.azure.resourcemanager.portalservicescopilot.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.portalservicescopilot.fluent.CopilotSettingsClient;
 import com.azure.resourcemanager.portalservicescopilot.fluent.models.CopilotSettingsResourceInner;
 import com.azure.resourcemanager.portalservicescopilot.models.CopilotSettingsResourceUpdate;
@@ -122,6 +123,8 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a CopilotSettingsResource.
      * 
@@ -131,11 +134,9 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CopilotSettingsResourceInner>> getWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -150,28 +151,13 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
         return getWithResponseAsync().flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a CopilotSettingsResource.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a CopilotSettingsResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CopilotSettingsResourceInner> getWithResponse(Context context) {
-        final String accept = "application/json";
-        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), accept, context);
+        return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a CopilotSettingsResource.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a CopilotSettingsResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CopilotSettingsResourceInner get() {
         return getWithResponse(Context.NONE).getValue();
@@ -190,12 +176,8 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CopilotSettingsResourceInner>>
         createOrUpdateWithResponseAsync(CopilotSettingsResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -212,34 +194,15 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
         return createOrUpdateWithResponseAsync(resource).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Create a CopilotSettingsResource.
-     * 
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the copilot settings tenant resource definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CopilotSettingsResourceInner> createOrUpdateWithResponse(CopilotSettingsResourceInner resource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType, accept,
-            resource, context);
+        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
-    /**
-     * Create a CopilotSettingsResource.
-     * 
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the copilot settings tenant resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CopilotSettingsResourceInner createOrUpdate(CopilotSettingsResourceInner resource) {
         return createOrUpdateWithResponse(resource, Context.NONE).getValue();
@@ -258,12 +221,8 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CopilotSettingsResourceInner>>
         updateWithResponseAsync(CopilotSettingsResourceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -280,34 +239,15 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
         return updateWithResponseAsync(properties).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Update a CopilotSettingsResource.
-     * 
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the copilot settings tenant resource definition along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CopilotSettingsResourceInner> updateWithResponse(CopilotSettingsResourceUpdate properties,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), contentType, accept,
-            properties, context);
+        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * Update a CopilotSettingsResource.
-     * 
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the copilot settings tenant resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CopilotSettingsResourceInner update(CopilotSettingsResourceUpdate properties) {
         return updateWithResponse(properties, Context.NONE).getValue();
@@ -322,9 +262,8 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync() {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -339,26 +278,13 @@ public final class CopilotSettingsClientImpl implements CopilotSettingsClient {
         return deleteWithResponseAsync().flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Delete a CopilotSettingsResource.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), context);
     }
 
-    /**
-     * Delete a CopilotSettingsResource.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete() {
         deleteWithResponse(Context.NONE);

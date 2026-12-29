@@ -7,7 +7,6 @@ package com.azure.resourcemanager.webpubsub.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,12 +67,8 @@ public final class UserAssignedIdentityProperty implements JsonSerializable<User
      * @throws IOException If an error occurs while reading the UserAssignedIdentityProperty.
      */
     public static UserAssignedIdentityProperty fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UserAssignedIdentityProperty deserializedUserAssignedIdentityProperty = new UserAssignedIdentityProperty();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            UserAssignedIdentityProperty::new, (deserializedUserAssignedIdentityProperty, fieldName, reader) -> {
                 if ("principalId".equals(fieldName)) {
                     deserializedUserAssignedIdentityProperty.principalId = reader.getString();
                 } else if ("clientId".equals(fieldName)) {
@@ -81,9 +76,6 @@ public final class UserAssignedIdentityProperty implements JsonSerializable<User
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUserAssignedIdentityProperty;
-        });
+            });
     }
 }

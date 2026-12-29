@@ -11,7 +11,7 @@ public final class HciEdgeDeviceStorageNetworksTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         HciEdgeDeviceStorageNetworks model = BinaryData.fromString(
-            "{\"name\":\"bmslzoyov\",\"networkAdapterName\":\"dbpqvybefgvm\",\"storageVlanId\":\"okcvtlubses\",\"storageAdapterIPInfo\":[{\"physicalNode\":\"artr\",\"ipv4Address\":\"nlp\",\"subnetMask\":\"ykycndzfqi\"}]}")
+            "{\"name\":\"lrmcaykg\",\"networkAdapterName\":\"oxuztrksx\",\"storageVlanId\":\"ndfcpfn\",\"storageAdapterIPInfo\":[{\"physicalNode\":\"jtwkjaos\",\"ipv4Address\":\"uzvoamktcqiosm\",\"subnetMask\":\"zah\"},{\"physicalNode\":\"qdlyrtl\",\"ipv4Address\":\"ap\",\"subnetMask\":\"tz\"}]}")
             .toObject(HciEdgeDeviceStorageNetworks.class);
     }
 }

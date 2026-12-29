@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.models.AuthCredential;
 import com.azure.resourcemanager.containerregistry.models.ProvisioningState;
@@ -140,12 +139,8 @@ public final class CredentialSetProperties implements JsonSerializable<Credentia
      * @throws IOException If an error occurs while reading the CredentialSetProperties.
      */
     public static CredentialSetProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CredentialSetProperties deserializedCredentialSetProperties = new CredentialSetProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CredentialSetProperties::new, (deserializedCredentialSetProperties, fieldName, reader) -> {
                 if ("loginServer".equals(fieldName)) {
                     deserializedCredentialSetProperties.loginServer = reader.getString();
                 } else if ("authCredentials".equals(fieldName)) {
@@ -161,9 +156,6 @@ public final class CredentialSetProperties implements JsonSerializable<Credentia
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCredentialSetProperties;
-        });
+            });
     }
 }

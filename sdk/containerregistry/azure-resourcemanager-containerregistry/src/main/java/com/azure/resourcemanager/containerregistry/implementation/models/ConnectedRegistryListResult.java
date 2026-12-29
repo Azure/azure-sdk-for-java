@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerregistry.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerregistry.fluent.models.ConnectedRegistryInner;
 import java.io.IOException;
@@ -85,12 +84,8 @@ public final class ConnectedRegistryListResult implements JsonSerializable<Conne
      * @throws IOException If an error occurs while reading the ConnectedRegistryListResult.
      */
     public static ConnectedRegistryListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ConnectedRegistryListResult deserializedConnectedRegistryListResult = new ConnectedRegistryListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerregistry.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ConnectedRegistryListResult::new, (deserializedConnectedRegistryListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<ConnectedRegistryInner> value
                         = reader.readArray(reader1 -> ConnectedRegistryInner.fromJson(reader1));
@@ -100,9 +95,6 @@ public final class ConnectedRegistryListResult implements JsonSerializable<Conne
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedConnectedRegistryListResult;
-        });
+            });
     }
 }

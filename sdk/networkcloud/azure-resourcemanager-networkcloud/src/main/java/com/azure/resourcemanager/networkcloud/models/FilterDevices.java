@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -94,12 +93,8 @@ public final class FilterDevices implements JsonSerializable<FilterDevices> {
      * @throws IOException If an error occurs while reading the FilterDevices.
      */
     public static FilterDevices fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FilterDevices deserializedFilterDevices = new FilterDevices();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FilterDevices::new, (deserializedFilterDevices, fieldName, reader) -> {
                 if ("bareMetalMachineNames".equals(fieldName)) {
                     List<String> bareMetalMachineNames = reader.readArray(reader1 -> reader1.getString());
                     deserializedFilterDevices.bareMetalMachineNames = bareMetalMachineNames;
@@ -109,9 +104,6 @@ public final class FilterDevices implements JsonSerializable<FilterDevices> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFilterDevices;
-        });
+            });
     }
 }

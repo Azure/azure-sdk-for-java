@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.privatedns.implementation;
 
+import static com.azure.resourcemanager.privatedns.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.privatedns.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.privatedns.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,13 +27,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.privatedns.fluent.VirtualNetworkLinksClient;
@@ -135,47 +137,40 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    /**
-     * Gets a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual network link to the specified Private DNS zone along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<VirtualNetworkLinkInner>> getWithResponseAsync(String resourceGroupName,
         String privateZoneName, String virtualNetworkLinkName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateZoneName, "privateZoneName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateZoneName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateZoneName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkLinkName, "virtualNetworkLinkName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkLinkName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkLinkName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateZoneName, virtualNetworkLinkName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateZoneName, virtualNetworkLinkName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -194,43 +189,25 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<VirtualNetworkLinkInner>> getWithResponseAsync(String resourceGroupName,
         String privateZoneName, String virtualNetworkLinkName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateZoneName, "privateZoneName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateZoneName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateZoneName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkLinkName, "virtualNetworkLinkName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkLinkName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkLinkName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.get(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, privateZoneName, virtualNetworkLinkName, accept, context);
+            resourceGroupName, privateZoneName, virtualNetworkLinkName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual network link to the specified Private DNS zone on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualNetworkLinkInner> getAsync(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName) {
@@ -238,95 +215,46 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual network link to the specified Private DNS zone along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<VirtualNetworkLinkInner> getWithResponse(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, Context context) {
         return getWithResponseAsync(resourceGroupName, privateZoneName, virtualNetworkLinkName, context).block();
     }
 
-    /**
-     * Gets a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a virtual network link to the specified Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkLinkInner get(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName) {
         return getWithResponse(resourceGroupName, privateZoneName, virtualNetworkLinkName, Context.NONE).getValue();
     }
 
-    /**
-     * Creates or updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always overwrite
-     * the current virtual network link. Specify the last-seen ETag value to prevent accidentally overwriting any
-     * concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new virtual network link to the Private DNS zone to be created, but to
-     * prevent updating an existing link. Other values will be ignored.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a link to virtual network for a Private DNS zone along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String privateZoneName, String virtualNetworkLinkName, VirtualNetworkLinkInner parameters, String ifMatch,
         String ifNoneMatch) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateZoneName, "privateZoneName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateZoneName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateZoneName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkLinkName, "virtualNetworkLinkName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkLinkName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkLinkName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateZoneName, virtualNetworkLinkName, ifMatch,
-                ifNoneMatch, contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateZoneName, virtualNetworkLinkName, ifMatch,
+            ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -352,56 +280,31 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String privateZoneName, String virtualNetworkLinkName, VirtualNetworkLinkInner parameters, String ifMatch,
         String ifNoneMatch, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateZoneName, "privateZoneName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateZoneName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateZoneName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkLinkName, "virtualNetworkLinkName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkLinkName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkLinkName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, privateZoneName, virtualNetworkLinkName, ifMatch,
-            ifNoneMatch, contentType, accept, parameters, context);
+            ifNoneMatch, APPLICATION_JSON, APPLICATION_JSON, parameters, context);
     }
 
-    /**
-     * Creates or updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always overwrite
-     * the current virtual network link. Specify the last-seen ETag value to prevent accidentally overwriting any
-     * concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new virtual network link to the Private DNS zone to be created, but to
-     * prevent updating an existing link. Other values will be ignored.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of describes a link to virtual network for a Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String privateZoneName, String virtualNetworkLinkName,
@@ -413,18 +316,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             this.client.getContext());
     }
 
-    /**
-     * Creates or updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of describes a link to virtual network for a Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginCreateOrUpdateAsync(
         String resourceGroupName, String privateZoneName, String virtualNetworkLinkName,
@@ -467,18 +359,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             this.client.getHttpPipeline(), VirtualNetworkLinkInner.class, VirtualNetworkLinkInner.class, context);
     }
 
-    /**
-     * Creates or updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a link to virtual network for a Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginCreateOrUpdate(
         String resourceGroupName, String privateZoneName, String virtualNetworkLinkName,
@@ -491,24 +372,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always overwrite
-     * the current virtual network link. Specify the last-seen ETag value to prevent accidentally overwriting any
-     * concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new virtual network link to the Private DNS zone to be created, but to
-     * prevent updating an existing link. Other values will be ignored.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a link to virtual network for a Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginCreateOrUpdate(
         String resourceGroupName, String privateZoneName, String virtualNetworkLinkName,
@@ -519,23 +383,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .getSyncPoller();
     }
 
-    /**
-     * Creates or updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always overwrite
-     * the current virtual network link. Specify the last-seen ETag value to prevent accidentally overwriting any
-     * concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new virtual network link to the Private DNS zone to be created, but to
-     * prevent updating an existing link. Other values will be ignored.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a link to virtual network for a Private DNS zone on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualNetworkLinkInner> createOrUpdateAsync(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters, String ifMatch, String ifNoneMatch) {
@@ -543,18 +391,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             ifNoneMatch).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a link to virtual network for a Private DNS zone on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualNetworkLinkInner> createOrUpdateAsync(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters) {
@@ -590,18 +427,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             ifNoneMatch, context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a link to virtual network for a Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkLinkInner createOrUpdate(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters) {
@@ -611,24 +437,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             ifNoneMatch).block();
     }
 
-    /**
-     * Creates or updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the CreateOrUpdate operation.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always overwrite
-     * the current virtual network link. Specify the last-seen ETag value to prevent accidentally overwriting any
-     * concurrent changes.
-     * @param ifNoneMatch Set to '*' to allow a new virtual network link to the Private DNS zone to be created, but to
-     * prevent updating an existing link. Other values will be ignored.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a link to virtual network for a Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkLinkInner createOrUpdate(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters, String ifMatch, String ifNoneMatch,
@@ -637,57 +446,31 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             ifNoneMatch, context).block();
     }
 
-    /**
-     * Updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always overwrite
-     * the current virtual network link. Specify the last-seen ETag value to prevent accidentally overwriting any
-     * concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a link to virtual network for a Private DNS zone along with {@link Response} on successful
-     * completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters, String ifMatch) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateZoneName, "privateZoneName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateZoneName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateZoneName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkLinkName, "virtualNetworkLinkName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkLinkName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkLinkName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateZoneName, virtualNetworkLinkName, ifMatch,
-                contentType, accept, parameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateZoneName, virtualNetworkLinkName, ifMatch,
+            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -710,54 +493,31 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters, String ifMatch, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateZoneName, "privateZoneName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateZoneName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateZoneName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkLinkName, "virtualNetworkLinkName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkLinkName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkLinkName is required and cannot be null."));
-        }
-        if (parameters == null) {
-            return Mono.error(new IllegalArgumentException("Parameter parameters is required and cannot be null."));
+        if ((validationError = validateNotNull(parameters, "parameters")) != null) {
+            return Mono.error(validationError);
         } else {
             parameters.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service.update(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, privateZoneName, virtualNetworkLinkName, ifMatch, contentType, accept, parameters,
-            context);
+            resourceGroupName, privateZoneName, virtualNetworkLinkName, ifMatch, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
-    /**
-     * Updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always overwrite
-     * the current virtual network link. Specify the last-seen ETag value to prevent accidentally overwriting any
-     * concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of describes a link to virtual network for a Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginUpdateAsync(
         String resourceGroupName, String privateZoneName, String virtualNetworkLinkName,
@@ -769,18 +529,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             this.client.getContext());
     }
 
-    /**
-     * Updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of describes a link to virtual network for a Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginUpdateAsync(
         String resourceGroupName, String privateZoneName, String virtualNetworkLinkName,
@@ -820,18 +569,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             this.client.getHttpPipeline(), VirtualNetworkLinkInner.class, VirtualNetworkLinkInner.class, context);
     }
 
-    /**
-     * Updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a link to virtual network for a Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginUpdate(
         String resourceGroupName, String privateZoneName, String virtualNetworkLinkName,
@@ -841,22 +579,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .getSyncPoller();
     }
 
-    /**
-     * Updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always overwrite
-     * the current virtual network link. Specify the last-seen ETag value to prevent accidentally overwriting any
-     * concurrent changes.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of describes a link to virtual network for a Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<VirtualNetworkLinkInner>, VirtualNetworkLinkInner> beginUpdate(
         String resourceGroupName, String privateZoneName, String virtualNetworkLinkName,
@@ -866,21 +589,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .getSyncPoller();
     }
 
-    /**
-     * Updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always overwrite
-     * the current virtual network link. Specify the last-seen ETag value to prevent accidentally overwriting any
-     * concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a link to virtual network for a Private DNS zone on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualNetworkLinkInner> updateAsync(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters, String ifMatch) {
@@ -888,18 +597,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a link to virtual network for a Private DNS zone on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<VirtualNetworkLinkInner> updateAsync(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters) {
@@ -931,18 +629,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             context).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a link to virtual network for a Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkLinkInner update(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters) {
@@ -950,22 +637,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
         return updateAsync(resourceGroupName, privateZoneName, virtualNetworkLinkName, parameters, ifMatch).block();
     }
 
-    /**
-     * Updates a virtual network link to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param parameters Parameters supplied to the Update operation.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always overwrite
-     * the current virtual network link. Specify the last-seen ETag value to prevent accidentally overwriting any
-     * concurrent changes.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes a link to virtual network for a Private DNS zone.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public VirtualNetworkLinkInner update(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, VirtualNetworkLinkInner parameters, String ifMatch, Context context) {
@@ -973,49 +645,26 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .block();
     }
 
-    /**
-     * Deletes a virtual network link to the specified Private DNS zone. WARNING: In case of a registration virtual
-     * network, all auto-registered DNS records in the zone for the virtual network will also be deleted. This operation
-     * cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always delete the
-     * current zone. Specify the last-seen ETag value to prevent accidentally deleting any concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, String ifMatch) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateZoneName, "privateZoneName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateZoneName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateZoneName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkLinkName, "virtualNetworkLinkName")) != null) {
+            return Mono.error(validationError);
         }
-        if (virtualNetworkLinkName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkLinkName is required and cannot be null."));
-        }
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateZoneName, virtualNetworkLinkName, ifMatch,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, privateZoneName, virtualNetworkLinkName, ifMatch,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -1037,46 +686,25 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, String ifMatch, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateZoneName, "privateZoneName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateZoneName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateZoneName is required and cannot be null."));
-        }
-        if (virtualNetworkLinkName == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter virtualNetworkLinkName is required and cannot be null."));
+        if ((validationError = validateNotNull(virtualNetworkLinkName, "virtualNetworkLinkName")) != null) {
+            return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
         return service.delete(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, privateZoneName, virtualNetworkLinkName, ifMatch, context);
     }
 
-    /**
-     * Deletes a virtual network link to the specified Private DNS zone. WARNING: In case of a registration virtual
-     * network, all auto-registered DNS records in the zone for the virtual network will also be deleted. This operation
-     * cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always delete the
-     * current zone. Specify the last-seen ETag value to prevent accidentally deleting any concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, String ifMatch) {
@@ -1086,19 +714,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             this.client.getContext());
     }
 
-    /**
-     * Deletes a virtual network link to the specified Private DNS zone. WARNING: In case of a registration virtual
-     * network, all auto-registered DNS records in the zone for the virtual network will also be deleted. This operation
-     * cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link PollerFlux} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginDeleteAsync(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName) {
@@ -1135,19 +751,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             context);
     }
 
-    /**
-     * Deletes a virtual network link to the specified Private DNS zone. WARNING: In case of a registration virtual
-     * network, all auto-registered DNS records in the zone for the virtual network will also be deleted. This operation
-     * cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName) {
@@ -1156,22 +760,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .getSyncPoller();
     }
 
-    /**
-     * Deletes a virtual network link to the specified Private DNS zone. WARNING: In case of a registration virtual
-     * network, all auto-registered DNS records in the zone for the virtual network will also be deleted. This operation
-     * cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always delete the
-     * current zone. Specify the last-seen ETag value to prevent accidentally deleting any concurrent changes.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String privateZoneName,
         String virtualNetworkLinkName, String ifMatch, Context context) {
@@ -1179,21 +768,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .getSyncPoller();
     }
 
-    /**
-     * Deletes a virtual network link to the specified Private DNS zone. WARNING: In case of a registration virtual
-     * network, all auto-registered DNS records in the zone for the virtual network will also be deleted. This operation
-     * cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always delete the
-     * current zone. Specify the last-seen ETag value to prevent accidentally deleting any concurrent changes.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String privateZoneName, String virtualNetworkLinkName,
         String ifMatch) {
@@ -1201,19 +776,7 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a virtual network link to the specified Private DNS zone. WARNING: In case of a registration virtual
-     * network, all auto-registered DNS records in the zone for the virtual network will also be deleted. This operation
-     * cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return A {@link Mono} that completes when a successful response is received.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Void> deleteAsync(String resourceGroupName, String privateZoneName, String virtualNetworkLinkName) {
         final String ifMatch = null;
@@ -1244,39 +807,14 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes a virtual network link to the specified Private DNS zone. WARNING: In case of a registration virtual
-     * network, all auto-registered DNS records in the zone for the virtual network will also be deleted. This operation
-     * cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String privateZoneName, String virtualNetworkLinkName) {
         final String ifMatch = null;
         deleteAsync(resourceGroupName, privateZoneName, virtualNetworkLinkName, ifMatch).block();
     }
 
-    /**
-     * Deletes a virtual network link to the specified Private DNS zone. WARNING: In case of a registration virtual
-     * network, all auto-registered DNS records in the zone for the virtual network will also be deleted. This operation
-     * cannot be undone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param virtualNetworkLinkName The name of the virtual network link.
-     * @param ifMatch The ETag of the virtual network link to the Private DNS zone. Omit this value to always delete the
-     * current zone. Specify the last-seen ETag value to prevent accidentally deleting any concurrent changes.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String privateZoneName, String virtualNetworkLinkName, String ifMatch,
         Context context) {
@@ -1299,29 +837,22 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkLinkInner>> listSinglePageAsync(String resourceGroupName,
         String privateZoneName, Integer top) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateZoneName, "privateZoneName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateZoneName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateZoneName is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, privateZoneName, top, accept, context))
-            .<PagedResponse<VirtualNetworkLinkInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, privateZoneName, top, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1341,59 +872,31 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkLinkInner>> listSinglePageAsync(String resourceGroupName,
         String privateZoneName, Integer top, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(privateZoneName, "privateZoneName")) != null) {
+            return Mono.error(validationError);
         }
-        if (privateZoneName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter privateZoneName is required and cannot be null."));
-        }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
             .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, privateZoneName, top, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+                resourceGroupName, privateZoneName, top, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
-    /**
-     * Lists the virtual network links to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param top The maximum number of virtual network links to return. If not specified, returns up to 100 virtual
-     * network links.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a VirtualNetworkLink list operation as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<VirtualNetworkLinkInner> listAsync(String resourceGroupName, String privateZoneName, Integer top) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, privateZoneName, top),
             nextLink -> listNextSinglePageAsync(nextLink));
     }
 
-    /**
-     * Lists the virtual network links to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a VirtualNetworkLink list operation as paginated response with {@link PagedFlux}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<VirtualNetworkLinkInner> listAsync(String resourceGroupName, String privateZoneName) {
         final Integer top = null;
@@ -1421,35 +924,14 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Lists the virtual network links to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a VirtualNetworkLink list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualNetworkLinkInner> list(String resourceGroupName, String privateZoneName) {
         final Integer top = null;
         return new PagedIterable<>(listAsync(resourceGroupName, privateZoneName, top));
     }
 
-    /**
-     * Lists the virtual network links to the specified Private DNS zone.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param privateZoneName The name of the Private DNS zone (without a terminating dot).
-     * @param top The maximum number of virtual network links to return. If not specified, returns up to 100 virtual
-     * network links.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a VirtualNetworkLink list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<VirtualNetworkLinkInner> list(String resourceGroupName, String privateZoneName, Integer top,
         Context context) {
@@ -1468,18 +950,17 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkLinkInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<VirtualNetworkLinkInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1495,17 +976,15 @@ public final class VirtualNetworkLinksClientImpl implements VirtualNetworkLinksC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<VirtualNetworkLinkInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

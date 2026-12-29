@@ -12,21 +12,21 @@ public final class NetworkControllerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkController model = BinaryData.fromString(
-            "{\"macAddressPoolStart\":\"oakggkfpag\",\"macAddressPoolStop\":\"wpu\",\"networkVirtualizationEnabled\":true}")
+            "{\"macAddressPoolStart\":\"priolx\",\"macAddressPoolStop\":\"jaltolmnc\",\"networkVirtualizationEnabled\":true}")
             .toObject(NetworkController.class);
-        Assertions.assertEquals("oakggkfpag", model.macAddressPoolStart());
-        Assertions.assertEquals("wpu", model.macAddressPoolStop());
+        Assertions.assertEquals("priolx", model.macAddressPoolStart());
+        Assertions.assertEquals("jaltolmnc", model.macAddressPoolStop());
         Assertions.assertTrue(model.networkVirtualizationEnabled());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkController model = new NetworkController().withMacAddressPoolStart("oakggkfpag")
-            .withMacAddressPoolStop("wpu")
+        NetworkController model = new NetworkController().withMacAddressPoolStart("priolx")
+            .withMacAddressPoolStop("jaltolmnc")
             .withNetworkVirtualizationEnabled(true);
         model = BinaryData.fromObject(model).toObject(NetworkController.class);
-        Assertions.assertEquals("oakggkfpag", model.macAddressPoolStart());
-        Assertions.assertEquals("wpu", model.macAddressPoolStop());
+        Assertions.assertEquals("priolx", model.macAddressPoolStart());
+        Assertions.assertEquals("jaltolmnc", model.macAddressPoolStop());
         Assertions.assertTrue(model.networkVirtualizationEnabled());
     }
 }

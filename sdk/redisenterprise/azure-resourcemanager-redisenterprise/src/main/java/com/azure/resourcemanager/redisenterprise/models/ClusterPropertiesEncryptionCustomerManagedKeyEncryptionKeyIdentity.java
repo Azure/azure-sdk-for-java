@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redisenterprise.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -105,13 +104,9 @@ public final class ClusterPropertiesEncryptionCustomerManagedKeyEncryptionKeyIde
      */
     public static ClusterPropertiesEncryptionCustomerManagedKeyEncryptionKeyIdentity fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterPropertiesEncryptionCustomerManagedKeyEncryptionKeyIdentity deserializedClusterPropertiesEncryptionCustomerManagedKeyEncryptionKeyIdentity
-                = new ClusterPropertiesEncryptionCustomerManagedKeyEncryptionKeyIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redisenterprise.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterPropertiesEncryptionCustomerManagedKeyEncryptionKeyIdentity::new,
+            (deserializedClusterPropertiesEncryptionCustomerManagedKeyEncryptionKeyIdentity, fieldName, reader) -> {
                 if ("userAssignedIdentityResourceId".equals(fieldName)) {
                     deserializedClusterPropertiesEncryptionCustomerManagedKeyEncryptionKeyIdentity.userAssignedIdentityResourceId
                         = reader.getString();
@@ -121,9 +116,6 @@ public final class ClusterPropertiesEncryptionCustomerManagedKeyEncryptionKeyIde
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterPropertiesEncryptionCustomerManagedKeyEncryptionKeyIdentity;
-        });
+            });
     }
 }

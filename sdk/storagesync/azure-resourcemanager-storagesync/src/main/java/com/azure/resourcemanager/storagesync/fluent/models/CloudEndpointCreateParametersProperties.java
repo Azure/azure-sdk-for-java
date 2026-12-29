@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -172,13 +171,9 @@ public final class CloudEndpointCreateParametersProperties
      * @throws IOException If an error occurs while reading the CloudEndpointCreateParametersProperties.
      */
     public static CloudEndpointCreateParametersProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudEndpointCreateParametersProperties deserializedCloudEndpointCreateParametersProperties
-                = new CloudEndpointCreateParametersProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudEndpointCreateParametersProperties::new,
+            (deserializedCloudEndpointCreateParametersProperties, fieldName, reader) -> {
                 if ("storageAccountResourceId".equals(fieldName)) {
                     deserializedCloudEndpointCreateParametersProperties.storageAccountResourceId = reader.getString();
                 } else if ("azureFileShareName".equals(fieldName)) {
@@ -193,9 +188,6 @@ public final class CloudEndpointCreateParametersProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudEndpointCreateParametersProperties;
-        });
+            });
     }
 }

@@ -20,6 +20,7 @@ public class AzureSpringBootVersionVerifier {
 
     static final String SPRINGBOOT_CONDITIONAL_CLASS_NAME_OF_4_0 = "org.springframework.boot.autoconfigure.preinitialize.BackgroundPreinitializer";
     static final String SPRINGBOOT_CONDITIONAL_CLASS_NAME_OF_4_1 = "org.springframework.boot.autoconfigure.task.DefaultTaskSchedulerConfiguration";
+    static final String SPRINGBOOT_CONDITIONAL_CLASS_NAME_OF_4_2 = "org.springframework.boot.autoconfigure.context.ResourceBasedMessageSourceConfigurer";
 
     /**
      * Spring Boot versions supported by Spring Cloud Azure.
@@ -46,6 +47,7 @@ public class AzureSpringBootVersionVerifier {
     private void initDefaultSupportedBootVersionCheckMeta() {
         supportedVersions.put("4.0", SPRINGBOOT_CONDITIONAL_CLASS_NAME_OF_4_0);
         supportedVersions.put("4.1", SPRINGBOOT_CONDITIONAL_CLASS_NAME_OF_4_1);
+        supportedVersions.put("4.2", SPRINGBOOT_CONDITIONAL_CLASS_NAME_OF_4_2);
     }
 
     /**

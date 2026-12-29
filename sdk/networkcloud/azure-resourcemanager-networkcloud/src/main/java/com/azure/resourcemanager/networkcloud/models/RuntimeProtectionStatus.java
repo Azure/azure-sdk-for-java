@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -187,12 +186,8 @@ public final class RuntimeProtectionStatus implements JsonSerializable<RuntimePr
      * @throws IOException If an error occurs while reading the RuntimeProtectionStatus.
      */
     public static RuntimeProtectionStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RuntimeProtectionStatus deserializedRuntimeProtectionStatus = new RuntimeProtectionStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RuntimeProtectionStatus::new, (deserializedRuntimeProtectionStatus, fieldName, reader) -> {
                 if ("agentHealthStatus".equals(fieldName)) {
                     deserializedRuntimeProtectionStatus.agentHealthStatus
                         = RuntimeProtectionAgentHealthStatus.fromString(reader.getString());
@@ -225,9 +220,6 @@ public final class RuntimeProtectionStatus implements JsonSerializable<RuntimePr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRuntimeProtectionStatus;
-        });
+            });
     }
 }

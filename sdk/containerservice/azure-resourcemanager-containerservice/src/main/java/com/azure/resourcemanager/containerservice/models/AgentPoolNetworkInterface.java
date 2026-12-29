@@ -7,9 +7,9 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * Configuration of a secondary network interface provisioned on each VM instance in the agent pool. For more
@@ -36,12 +36,13 @@ public final class AgentPoolNetworkInterface implements JsonSerializable<AgentPo
     private Boolean enableAcceleratedNetworking;
 
     /*
-     * Public IP configuration for this secondary NIC. Only valid when `type` is `Standard`. Set
-     * `publicIPAddressVersion` to provision a per-VM instance-level public IP for the NIC, then optionally shape it
-     * with `ipTags` or `publicIPPrefixID`. If omitted, no public IP is provisioned. Idle timeout is not configurable.
-     * For more information, see https://aka.ms/aks/multi-nic
+     * Public IP configurations for a Standard secondary NIC on a VirtualMachineScaleSets pool. Specify IPv4 alone, or
+     * IPv4 and IPv6 in either order. IPv6 requires a dual-stack cluster and secondary subnet. AKS Automatic and node
+     * auto-provisioning are unsupported. Configurations are immutable after creation. If omitted on creation, no public
+     * IP is provisioned. Older APIs expose IPv4 only; unchanged GET/PUT round trips preserve the full stored
+     * configuration. For more information, see https://aka.ms/aks/multi-nic
      */
-    private AgentPoolNICPublicIPAddressConfiguration publicIPAddressConfiguration;
+    private List<AgentPoolNICPublicIPAddressConfiguration> publicIPAddressConfigurations;
 
     /**
      * Creates an instance of AgentPoolNetworkInterface class.
@@ -118,29 +119,33 @@ public final class AgentPoolNetworkInterface implements JsonSerializable<AgentPo
     }
 
     /**
-     * Get the publicIPAddressConfiguration property: Public IP configuration for this secondary NIC. Only valid when
-     * `type` is `Standard`. Set `publicIPAddressVersion` to provision a per-VM instance-level public IP for the NIC,
-     * then optionally shape it with `ipTags` or `publicIPPrefixID`. If omitted, no public IP is provisioned. Idle
-     * timeout is not configurable. For more information, see https://aka.ms/aks/multi-nic.
+     * Get the publicIPAddressConfigurations property: Public IP configurations for a Standard secondary NIC on a
+     * VirtualMachineScaleSets pool. Specify IPv4 alone, or IPv4 and IPv6 in either order. IPv6 requires a dual-stack
+     * cluster and secondary subnet. AKS Automatic and node auto-provisioning are unsupported. Configurations are
+     * immutable after creation. If omitted on creation, no public IP is provisioned. Older APIs expose IPv4 only;
+     * unchanged GET/PUT round trips preserve the full stored configuration. For more information, see
+     * https://aka.ms/aks/multi-nic.
      * 
-     * @return the publicIPAddressConfiguration value.
+     * @return the publicIPAddressConfigurations value.
      */
-    public AgentPoolNICPublicIPAddressConfiguration publicIPAddressConfiguration() {
-        return this.publicIPAddressConfiguration;
+    public List<AgentPoolNICPublicIPAddressConfiguration> publicIPAddressConfigurations() {
+        return this.publicIPAddressConfigurations;
     }
 
     /**
-     * Set the publicIPAddressConfiguration property: Public IP configuration for this secondary NIC. Only valid when
-     * `type` is `Standard`. Set `publicIPAddressVersion` to provision a per-VM instance-level public IP for the NIC,
-     * then optionally shape it with `ipTags` or `publicIPPrefixID`. If omitted, no public IP is provisioned. Idle
-     * timeout is not configurable. For more information, see https://aka.ms/aks/multi-nic.
+     * Set the publicIPAddressConfigurations property: Public IP configurations for a Standard secondary NIC on a
+     * VirtualMachineScaleSets pool. Specify IPv4 alone, or IPv4 and IPv6 in either order. IPv6 requires a dual-stack
+     * cluster and secondary subnet. AKS Automatic and node auto-provisioning are unsupported. Configurations are
+     * immutable after creation. If omitted on creation, no public IP is provisioned. Older APIs expose IPv4 only;
+     * unchanged GET/PUT round trips preserve the full stored configuration. For more information, see
+     * https://aka.ms/aks/multi-nic.
      * 
-     * @param publicIPAddressConfiguration the publicIPAddressConfiguration value to set.
+     * @param publicIPAddressConfigurations the publicIPAddressConfigurations value to set.
      * @return the AgentPoolNetworkInterface object itself.
      */
-    public AgentPoolNetworkInterface
-        withPublicIPAddressConfiguration(AgentPoolNICPublicIPAddressConfiguration publicIPAddressConfiguration) {
-        this.publicIPAddressConfiguration = publicIPAddressConfiguration;
+    public AgentPoolNetworkInterface withPublicIPAddressConfigurations(
+        List<AgentPoolNICPublicIPAddressConfiguration> publicIPAddressConfigurations) {
+        this.publicIPAddressConfigurations = publicIPAddressConfigurations;
         return this;
     }
 
@@ -150,8 +155,8 @@ public final class AgentPoolNetworkInterface implements JsonSerializable<AgentPo
      * @throws IllegalArgumentException thrown if the instance is not valid.
      */
     public void validate() {
-        if (publicIPAddressConfiguration() != null) {
-            publicIPAddressConfiguration().validate();
+        if (publicIPAddressConfigurations() != null) {
+            publicIPAddressConfigurations().forEach(e -> e.validate());
         }
     }
 
@@ -164,7 +169,8 @@ public final class AgentPoolNetworkInterface implements JsonSerializable<AgentPo
         jsonWriter.writeStringField("type", this.type == null ? null : this.type.toString());
         jsonWriter.writeStringField("vnetSubnetId", this.vnetSubnetId);
         jsonWriter.writeBooleanField("enableAcceleratedNetworking", this.enableAcceleratedNetworking);
-        jsonWriter.writeJsonField("publicIPAddressConfiguration", this.publicIPAddressConfiguration);
+        jsonWriter.writeArrayField("publicIPAddressConfigurations", this.publicIPAddressConfigurations,
+            (writer, element) -> writer.writeJson(element));
         return jsonWriter.writeEndObject();
     }
 
@@ -177,12 +183,8 @@ public final class AgentPoolNetworkInterface implements JsonSerializable<AgentPo
      * @throws IOException If an error occurs while reading the AgentPoolNetworkInterface.
      */
     public static AgentPoolNetworkInterface fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AgentPoolNetworkInterface deserializedAgentPoolNetworkInterface = new AgentPoolNetworkInterface();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AgentPoolNetworkInterface::new, (deserializedAgentPoolNetworkInterface, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedAgentPoolNetworkInterface.type
                         = AgentPoolNetworkInterfaceType.fromString(reader.getString());
@@ -191,15 +193,13 @@ public final class AgentPoolNetworkInterface implements JsonSerializable<AgentPo
                 } else if ("enableAcceleratedNetworking".equals(fieldName)) {
                     deserializedAgentPoolNetworkInterface.enableAcceleratedNetworking
                         = reader.getNullable(JsonReader::getBoolean);
-                } else if ("publicIPAddressConfiguration".equals(fieldName)) {
-                    deserializedAgentPoolNetworkInterface.publicIPAddressConfiguration
-                        = AgentPoolNICPublicIPAddressConfiguration.fromJson(reader);
+                } else if ("publicIPAddressConfigurations".equals(fieldName)) {
+                    List<AgentPoolNICPublicIPAddressConfiguration> publicIPAddressConfigurations
+                        = reader.readArray(reader1 -> AgentPoolNICPublicIPAddressConfiguration.fromJson(reader1));
+                    deserializedAgentPoolNetworkInterface.publicIPAddressConfigurations = publicIPAddressConfigurations;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAgentPoolNetworkInterface;
-        });
+            });
     }
 }

@@ -34,6 +34,7 @@ import com.azure.cosmos.implementation.caches.RxClientCollectionCache;
 import com.azure.cosmos.implementation.caches.RxCollectionCache;
 import com.azure.cosmos.implementation.caches.RxPartitionKeyRangeCache;
 import com.azure.cosmos.implementation.clienttelemetry.ClientTelemetry;
+import com.azure.cosmos.implementation.clienttelemetry.GatewayVersionMetrics;
 import com.azure.cosmos.implementation.cpu.CpuMemoryListener;
 import com.azure.cosmos.implementation.cpu.CpuMemoryMonitor;
 import com.azure.cosmos.implementation.directconnectivity.AddressSelector;
@@ -306,6 +307,7 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
     private final AtomicBoolean closed = new AtomicBoolean(false);
     private final int clientId;
     private ClientTelemetry clientTelemetry;
+    private volatile GatewayVersionMetrics gatewayVersionMetrics;
     private final ApiType apiType;
     private final CosmosEndToEndOperationLatencyPolicyConfig cosmosEndToEndOperationLatencyPolicyConfig;
 
@@ -1103,7 +1105,8 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
                 globalEndpointManager,
                 httpClient,
                 apiType,
-                additionalHeaders);
+                additionalHeaders,
+                this.clientTelemetryConfig);
     }
 
     ThinClientStoreModel createThinProxy(ISessionContainer sessionContainer,
@@ -1119,7 +1122,8 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
             userAgentContainer,
             globalEndpointManager,
             httpClient,
-            additionalHeaders);
+            additionalHeaders,
+            this.clientTelemetryConfig);
     }
 
     private HttpClient httpClient() {
@@ -1215,39 +1219,12 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
             return;
         }
 
-        // Check for duplicate using token matching to prevent unbounded growth when
-        // multiple encryption clients wrap the same CosmosAsyncClient
-        String currentSuffix = this.userAgentContainer.getSuffix();
-        if (StringUtils.isNotEmpty(currentSuffix)) {
-            for (String token : currentSuffix.split("\\s+")) {
-                if (trimmedSuffix.equals(token)) {
-                    return;
-                }
-            }
-        }
+        this.userAgentContainer.appendSuffix(trimmedSuffix);
+    }
 
-        // Preserve feature flags ("|F...") which are appended to userAgent directly
-        // by setFeatureEnabledFlagsAsSuffix and would be lost when setSuffix overwrites userAgent
-        String currentUserAgent = this.userAgentContainer.getUserAgent();
-        String featureFlagsSuffix = null;
-        int featureFlagsIndex = currentUserAgent.indexOf("|F");
-        if (featureFlagsIndex >= 0) {
-            featureFlagsSuffix = currentUserAgent.substring(featureFlagsIndex);
-        }
-
-        String newSuffix;
-        if (StringUtils.isNotEmpty(currentSuffix)) {
-            newSuffix = currentSuffix + " " + trimmedSuffix;
-        } else {
-            newSuffix = trimmedSuffix;
-        }
-
-        this.userAgentContainer.setSuffix(newSuffix);
-
-        // Re-apply feature flags since setSuffix overwrites the userAgent string
-        if (StringUtils.isNotEmpty(featureFlagsSuffix)) {
-            this.addUserAgentSuffix(this.userAgentContainer, EnumSet.allOf(UserAgentFeatureFlags.class));
-        }
+    @Override
+    public void addUserAgentFeatureFlag(UserAgentFeatureFlags userAgentFeatureFlag) {
+        this.userAgentContainer.addFeatureEnabledFlag(userAgentFeatureFlag);
     }
 
     @Override
@@ -1699,6 +1676,9 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
     }
 
     private void addUserAgentSuffix(UserAgentContainer userAgentContainer, Set<UserAgentFeatureFlags> userAgentFeatureFlags) {
+
+        // The encryption SDK registers its opt-out explicitly, not through core feature evaluation.
+        userAgentFeatureFlags.remove(UserAgentFeatureFlags.EncryptionMixedArrayOptOut);
 
         if (!this.globalPartitionEndpointManagerForPerPartitionAutomaticFailover.isPerPartitionAutomaticFailoverEnabled()) {
             userAgentFeatureFlags.remove(UserAgentFeatureFlags.PerPartitionAutomaticFailover);
@@ -7632,6 +7612,10 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
             activeClientsCnt.decrementAndGet();
             logger.info("Shutting down ...");
 
+            // Remove this client's gauge now. ClientTelemetryMetrics clears a shared registry only
+            // when its last client closes.
+            LifeCycleUtils.closeQuietly(this.gatewayVersionMetrics);
+
             if (this.globalPartitionEndpointManagerForPerPartitionCircuitBreaker != null) {
                 logger.info("Closing globalPartitionEndpointManagerForPerPartitionCircuitBreaker...");
                 LifeCycleUtils.closeQuietly(this.globalPartitionEndpointManagerForPerPartitionCircuitBreaker);
@@ -7643,6 +7627,12 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
             LifeCycleUtils.closeQuietly(this.storeClientFactory);
             logger.info("Shutting down reactorHttpClient ...");
             LifeCycleUtils.closeQuietly(this.reactorHttpClient);
+            if (this.gatewayProxy != null) {
+                this.gatewayProxy.close();
+            }
+            if (this.thinProxy != null) {
+                this.thinProxy.close();
+            }
             logger.info("Shutting down CpuMonitor ...");
             CpuMemoryMonitor.unregister(this);
 
@@ -9174,6 +9164,25 @@ public class RxDocumentClientImpl implements AsyncDocumentClient, IAuthorization
 
     public boolean useThinClient() {
         return this.thinClientConnectivityConfig.canThinClientBeUsed();
+    }
+
+    @Override
+    public void setGatewayVersionMetrics(GatewayVersionMetrics metrics) {
+        this.gatewayVersionMetrics = metrics;
+    }
+
+    @Override
+    public boolean isGatewayV2Active() {
+        if (this.authorizationTokenType == AuthorizationTokenType.ResourceToken || this.resourceTokensMap != null) {
+            return false;
+        }
+
+        // Use cached endpoint and probe state; the connectivity config checks transport and the override.
+        return this.thinClientConnectivityConfig != null
+            && this.globalEndpointManager != null
+            && this.thinClientConnectivityConfig.isThinClientActiveForClient(
+                this.globalEndpointManager.hasThinClientReadLocations(),
+                this.globalEndpointManager.getProxyProbeDecision());
     }
 
     private boolean useThinClientStoreModel(RxDocumentServiceRequest request) {

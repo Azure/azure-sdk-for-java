@@ -10,8 +10,9 @@ import com.azure.resourcemanager.azurestackhci.models.AssemblyInfoPayload;
 public final class AssemblyInfoPayloadTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AssemblyInfoPayload model = BinaryData.fromString(
-            "{\"identifier\":\"mlwpazt\",\"hash\":\"ofncckwyfzqwhxxb\",\"fileName\":\"qa\",\"url\":\"feqztppriol\"}")
+        AssemblyInfoPayload model = BinaryData
+            .fromString(
+                "{\"identifier\":\"imerqfobwyznk\",\"hash\":\"kutwpf\",\"fileName\":\"a\",\"url\":\"hrskdsnfd\"}")
             .toObject(AssemblyInfoPayload.class);
     }
 }

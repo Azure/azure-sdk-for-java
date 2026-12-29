@@ -22,7 +22,7 @@ public final class TopicsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"kind\":\"t\",\"topicId\":\"joqza\",\"metadata\":{\"self\":\"wqrjzfrg\",\"resourceName\":\"aohcmbuocn\"},\"partitions\":{\"related\":\"hmbpyryxamebly\"},\"configs\":{\"related\":\"kfkmrocxnehvsmt\"},\"inputConfigs\":[{\"name\":\"pyapucygvoav\",\"value\":\"nssxlgh\"},{\"name\":\"egjlgvvpa\",\"value\":\"ksgbuxan\"}],\"partitionsReassignments\":{\"related\":\"gdhg\"},\"partitionsCount\":\"i\",\"replicationFactor\":\"rpiwrqofulo\"},\"id\":\"jnlex\",\"name\":\"hcbjpibk\",\"type\":\"phuuuerctato\"}]}";
+            = "{\"value\":[{\"properties\":{\"kind\":\"zskoswoqiqazugam\",\"topicId\":\"krrcoiisbamnpp\",\"metadata\":{\"self\":\"kuztdsbezaxyfu\",\"resourceName\":\"xuizhyhnepkpet\"},\"partitions\":{\"related\":\"xqiubxdukecpx\"},\"configs\":{\"related\":\"v\"},\"inputConfigs\":[{\"name\":\"mmkoszudb\",\"value\":\"s\"},{\"name\":\"rpcaqkiofkbtf\",\"value\":\"kl\"},{\"name\":\"l\",\"value\":\"vcb\"}],\"partitionsReassignments\":{\"related\":\"zyqu\"},\"partitionsCount\":\"sqxutr\",\"replicationFactor\":\"rruyuu\"},\"id\":\"vlm\",\"name\":\"jwcolbm\",\"type\":\"lbnwtpcpahp\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,19 +32,19 @@ public final class TopicsListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<TopicRecord> response = manager.topics()
-            .list("jj", "cqtjzmi", "vgbgatzuuvbxng", "ebwgga", 1794399403, "tzlswvaj",
+            .list("owsocnequygdjbo", "grmtqjk", "evadrmmwiu", "wvcmj", 1758353922, "xiid",
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("t", response.iterator().next().kind());
-        Assertions.assertEquals("joqza", response.iterator().next().topicId());
-        Assertions.assertEquals("wqrjzfrg", response.iterator().next().metadata().self());
-        Assertions.assertEquals("aohcmbuocn", response.iterator().next().metadata().resourceName());
-        Assertions.assertEquals("hmbpyryxamebly", response.iterator().next().partitions().related());
-        Assertions.assertEquals("kfkmrocxnehvsmt", response.iterator().next().configs().related());
-        Assertions.assertEquals("pyapucygvoav", response.iterator().next().inputConfigs().get(0).name());
-        Assertions.assertEquals("nssxlgh", response.iterator().next().inputConfigs().get(0).value());
-        Assertions.assertEquals("gdhg", response.iterator().next().partitionsReassignments().related());
-        Assertions.assertEquals("i", response.iterator().next().partitionsCount());
-        Assertions.assertEquals("rpiwrqofulo", response.iterator().next().replicationFactor());
+        Assertions.assertEquals("zskoswoqiqazugam", response.iterator().next().kind());
+        Assertions.assertEquals("krrcoiisbamnpp", response.iterator().next().topicId());
+        Assertions.assertEquals("kuztdsbezaxyfu", response.iterator().next().metadata().self());
+        Assertions.assertEquals("xuizhyhnepkpet", response.iterator().next().metadata().resourceName());
+        Assertions.assertEquals("xqiubxdukecpx", response.iterator().next().partitions().related());
+        Assertions.assertEquals("v", response.iterator().next().configs().related());
+        Assertions.assertEquals("mmkoszudb", response.iterator().next().inputConfigs().get(0).name());
+        Assertions.assertEquals("s", response.iterator().next().inputConfigs().get(0).value());
+        Assertions.assertEquals("zyqu", response.iterator().next().partitionsReassignments().related());
+        Assertions.assertEquals("sqxutr", response.iterator().next().partitionsCount());
+        Assertions.assertEquals("rruyuu", response.iterator().next().replicationFactor());
     }
 }

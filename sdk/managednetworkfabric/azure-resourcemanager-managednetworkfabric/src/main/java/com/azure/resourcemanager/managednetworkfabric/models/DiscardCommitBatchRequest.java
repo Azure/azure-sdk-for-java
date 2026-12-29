@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,20 +67,13 @@ public final class DiscardCommitBatchRequest implements JsonSerializable<Discard
      * @throws IOException If an error occurs while reading the DiscardCommitBatchRequest.
      */
     public static DiscardCommitBatchRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiscardCommitBatchRequest deserializedDiscardCommitBatchRequest = new DiscardCommitBatchRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiscardCommitBatchRequest::new, (deserializedDiscardCommitBatchRequest, fieldName, reader) -> {
                 if ("commitBatchId".equals(fieldName)) {
                     deserializedDiscardCommitBatchRequest.commitBatchId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiscardCommitBatchRequest;
-        });
+            });
     }
 }

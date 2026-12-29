@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.storagecache.implementation;
 
+import static com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.storagecache.fluent.ImportJobsClient;
@@ -190,6 +191,8 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Returns an import job.
      * 
@@ -206,11 +209,9 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ImportJobInner>> getWithResponseAsync(String resourceGroupName, String amlFilesystemName,
         String importJobName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -232,41 +233,15 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns an import job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an import job instance along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ImportJobInner> getWithResponse(String resourceGroupName, String amlFilesystemName,
         String importJobName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, amlFilesystemName, importJobName, accept, context);
+            resourceGroupName, amlFilesystemName, importJobName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Returns an import job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an import job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ImportJobInner get(String resourceGroupName, String amlFilesystemName, String importJobName) {
         return getWithResponse(resourceGroupName, amlFilesystemName, importJobName, Context.NONE).getValue();
@@ -290,13 +265,9 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String amlFilesystemName, String importJobName, ImportJobInner importJob) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, contentType,
-                accept, importJob, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, APPLICATION_JSON,
+            APPLICATION_JSON, importJob, context), () -> this.client.getContext());
     }
 
     /**
@@ -317,11 +288,7 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String amlFilesystemName,
         String importJobName, ImportJobInner importJob) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, contentType, accept,
-            importJob, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, amlFilesystemName, importJobName, importJob, Context.NONE);
     }
 
     /**
@@ -343,11 +310,9 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String amlFilesystemName,
         String importJobName, ImportJobInner importJob, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, contentType, accept,
-            importJob, context);
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, APPLICATION_JSON,
+            APPLICATION_JSON, importJob, context);
     }
 
     /**
@@ -374,46 +339,14 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
             ImportJobInner.class, ImportJobInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update an import job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @param importJob Object containing the user-selectable properties of the import job. If read-only properties are
-     * included, they must match the existing values of those properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an import job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ImportJobInner>, ImportJobInner> beginCreateOrUpdate(String resourceGroupName,
         String amlFilesystemName, String importJobName, ImportJobInner importJob) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, amlFilesystemName, importJobName, importJob);
-        return this.client.<ImportJobInner, ImportJobInner>getLroResult(response, ImportJobInner.class,
-            ImportJobInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, amlFilesystemName, importJobName, importJob, Context.NONE);
     }
 
-    /**
-     * Create or update an import job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @param importJob Object containing the user-selectable properties of the import job. If read-only properties are
-     * included, they must match the existing values of those properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an import job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ImportJobInner>, ImportJobInner> beginCreateOrUpdate(String resourceGroupName,
         String amlFilesystemName, String importJobName, ImportJobInner importJob, Context context) {
@@ -445,48 +378,19 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update an import job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @param importJob Object containing the user-selectable properties of the import job. If read-only properties are
-     * included, they must match the existing values of those properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an import job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ImportJobInner createOrUpdate(String resourceGroupName, String amlFilesystemName, String importJobName,
         ImportJobInner importJob) {
-        return beginCreateOrUpdate(resourceGroupName, amlFilesystemName, importJobName, importJob).getFinalResult();
+        return createOrUpdate(resourceGroupName, amlFilesystemName, importJobName, importJob, Context.NONE);
     }
 
-    /**
-     * Create or update an import job.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @param importJob Object containing the user-selectable properties of the import job. If read-only properties are
-     * included, they must match the existing values of those properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an import job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ImportJobInner createOrUpdate(String resourceGroupName, String amlFilesystemName, String importJobName,
         ImportJobInner importJob, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, amlFilesystemName, importJobName, importJob, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, amlFilesystemName, importJobName, importJob, context));
     }
 
     /**
@@ -507,13 +411,9 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String amlFilesystemName,
         String importJobName, ImportJobUpdate importJob) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, contentType,
-                accept, importJob, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, APPLICATION_JSON,
+            APPLICATION_JSON, importJob, context), () -> this.client.getContext());
     }
 
     /**
@@ -534,11 +434,7 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String amlFilesystemName,
         String importJobName, ImportJobUpdate importJob) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, contentType, accept,
-            importJob, Context.NONE);
+        return updateWithResponse(resourceGroupName, amlFilesystemName, importJobName, importJob, Context.NONE);
     }
 
     /**
@@ -560,11 +456,9 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String amlFilesystemName,
         String importJobName, ImportJobUpdate importJob, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, contentType, accept,
-            importJob, context);
+            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, APPLICATION_JSON,
+            APPLICATION_JSON, importJob, context);
     }
 
     /**
@@ -591,46 +485,14 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
             ImportJobInner.class, ImportJobInner.class, this.client.getContext());
     }
 
-    /**
-     * Update an import job instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @param importJob Object containing the user-selectable properties of the import job. If read-only properties are
-     * included, they must match the existing values of those properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an import job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ImportJobInner>, ImportJobInner> beginUpdate(String resourceGroupName,
         String amlFilesystemName, String importJobName, ImportJobUpdate importJob) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, amlFilesystemName, importJobName, importJob);
-        return this.client.<ImportJobInner, ImportJobInner>getLroResult(response, ImportJobInner.class,
-            ImportJobInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, amlFilesystemName, importJobName, importJob, Context.NONE);
     }
 
-    /**
-     * Update an import job instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @param importJob Object containing the user-selectable properties of the import job. If read-only properties are
-     * included, they must match the existing values of those properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of an import job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ImportJobInner>, ImportJobInner> beginUpdate(String resourceGroupName,
         String amlFilesystemName, String importJobName, ImportJobUpdate importJob, Context context) {
@@ -662,47 +524,19 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update an import job instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @param importJob Object containing the user-selectable properties of the import job. If read-only properties are
-     * included, they must match the existing values of those properties.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an import job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ImportJobInner update(String resourceGroupName, String amlFilesystemName, String importJobName,
         ImportJobUpdate importJob) {
-        return beginUpdate(resourceGroupName, amlFilesystemName, importJobName, importJob).getFinalResult();
+        return update(resourceGroupName, amlFilesystemName, importJobName, importJob, Context.NONE);
     }
 
-    /**
-     * Update an import job instance.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @param importJob Object containing the user-selectable properties of the import job. If read-only properties are
-     * included, they must match the existing values of those properties.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an import job instance.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ImportJobInner update(String resourceGroupName, String amlFilesystemName, String importJobName,
         ImportJobUpdate importJob, Context context) {
-        return beginUpdate(resourceGroupName, amlFilesystemName, importJobName, importJob, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, amlFilesystemName, importJobName, importJob, context));
     }
 
     /**
@@ -721,10 +555,10 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String amlFilesystemName,
         String importJobName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -743,8 +577,7 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String amlFilesystemName,
         String importJobName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, importJobName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, amlFilesystemName, importJobName, Context.NONE);
     }
 
     /**
@@ -790,40 +623,14 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
             this.client.getContext());
     }
 
-    /**
-     * Schedules an import job for deletion.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String amlFilesystemName,
         String importJobName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, amlFilesystemName, importJobName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, amlFilesystemName, importJobName, Context.NONE);
     }
 
-    /**
-     * Schedules an import job for deletion.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String amlFilesystemName,
         String importJobName, Context context) {
@@ -851,39 +658,16 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Schedules an import job for deletion.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String amlFilesystemName, String importJobName) {
-        beginDelete(resourceGroupName, amlFilesystemName, importJobName).getFinalResult();
+        delete(resourceGroupName, amlFilesystemName, importJobName, Context.NONE);
     }
 
-    /**
-     * Schedules an import job for deletion.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param importJobName Name for the import job. Allows alphanumerics, underscores, and hyphens. Start and end with
-     * alphanumeric.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String amlFilesystemName, String importJobName, Context context) {
-        beginDelete(resourceGroupName, amlFilesystemName, importJobName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, amlFilesystemName, importJobName, context));
     }
 
     /**
@@ -901,13 +685,12 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ImportJobInner>> listByAmlFilesystemSinglePageAsync(String resourceGroupName,
         String amlFilesystemName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByAmlFilesystem(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, accept, context))
-            .<PagedResponse<ImportJobInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByAmlFilesystem(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -933,28 +716,6 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
      * end with alphanumeric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list import jobs along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ImportJobInner> listByAmlFilesystemSinglePage(String resourceGroupName,
-        String amlFilesystemName) {
-        final String accept = "application/json";
-        Response<ImportJobsListResult> res
-            = service.listByAmlFilesystemSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Returns all import jobs the user has access to under an AML File System.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -964,43 +725,19 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ImportJobInner> listByAmlFilesystemSinglePage(String resourceGroupName,
         String amlFilesystemName, Context context) {
-        final String accept = "application/json";
         Response<ImportJobsListResult> res
             = service.listByAmlFilesystemSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, amlFilesystemName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Returns all import jobs the user has access to under an AML File System.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list import jobs as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ImportJobInner> listByAmlFilesystem(String resourceGroupName, String amlFilesystemName) {
-        return new PagedIterable<>(() -> listByAmlFilesystemSinglePage(resourceGroupName, amlFilesystemName),
-            nextLink -> listByAmlFilesystemNextSinglePage(nextLink));
+        return listByAmlFilesystem(resourceGroupName, amlFilesystemName, Context.NONE);
     }
 
-    /**
-     * Returns all import jobs the user has access to under an AML File System.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param amlFilesystemName Name for the AML file system. Allows alphanumerics, underscores, and hyphens. Start and
-     * end with alphanumeric.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return result of the request to list import jobs as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ImportJobInner> listByAmlFilesystem(String resourceGroupName, String amlFilesystemName,
         Context context) {
@@ -1020,13 +757,10 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ImportJobInner>> listByAmlFilesystemNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByAmlFilesystemNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ImportJobInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByAmlFilesystemNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1040,11 +774,7 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ImportJobInner> listByAmlFilesystemNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ImportJobsListResult> res
-            = service.listByAmlFilesystemNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByAmlFilesystemNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1059,10 +789,8 @@ public final class ImportJobsClientImpl implements ImportJobsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ImportJobInner> listByAmlFilesystemNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ImportJobsListResult> res
-            = service.listByAmlFilesystemNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByAmlFilesystemNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

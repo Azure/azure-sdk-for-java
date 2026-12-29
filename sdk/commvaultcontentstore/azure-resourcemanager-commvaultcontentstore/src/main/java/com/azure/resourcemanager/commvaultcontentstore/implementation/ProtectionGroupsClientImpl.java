@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.commvaultcontentstore.implementation;
 
+import static com.azure.resourcemanager.commvaultcontentstore.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.commvaultcontentstore.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.commvaultcontentstore.fluent.ProtectionGroupsClient;
@@ -266,6 +267,8 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a ProtectionGroup.
      * 
@@ -280,10 +283,9 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ProtectionGroupInner>> getWithResponseAsync(String resourceGroupName, String cloudAccountName,
         String protectionGroupName) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -304,37 +306,15 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ProtectionGroup along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ProtectionGroupInner> getWithResponse(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, cloudAccountName, protectionGroupName, accept, context);
+            resourceGroupName, cloudAccountName, protectionGroupName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ProtectionGroup.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectionGroupInner get(String resourceGroupName, String cloudAccountName, String protectionGroupName) {
         return getWithResponse(resourceGroupName, cloudAccountName, protectionGroupName, Context.NONE).getValue();
@@ -355,13 +335,9 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrupdateWithResponseAsync(String resourceGroupName,
         String cloudAccountName, String protectionGroupName, ProtectionGroupInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrupdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrupdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -379,11 +355,8 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrupdateWithResponse(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, ProtectionGroupInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrupdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, contentType,
-            accept, resource, Context.NONE);
+        return createOrupdateWithResponse(resourceGroupName, cloudAccountName, protectionGroupName, resource,
+            Context.NONE);
     }
 
     /**
@@ -402,11 +375,9 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrupdateWithResponse(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, ProtectionGroupInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrupdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -430,40 +401,14 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
             ProtectionGroupInner.class, ProtectionGroupInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Commvault Plan Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProtectionGroupInner>, ProtectionGroupInner> beginCreateOrupdate(
         String resourceGroupName, String cloudAccountName, String protectionGroupName, ProtectionGroupInner resource) {
-        Response<BinaryData> response
-            = createOrupdateWithResponse(resourceGroupName, cloudAccountName, protectionGroupName, resource);
-        return this.client.<ProtectionGroupInner, ProtectionGroupInner>getLroResult(response,
-            ProtectionGroupInner.class, ProtectionGroupInner.class, Context.NONE);
+        return beginCreateOrupdate(resourceGroupName, cloudAccountName, protectionGroupName, resource, Context.NONE);
     }
 
-    /**
-     * Create a ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Commvault Plan Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ProtectionGroupInner>, ProtectionGroupInner> beginCreateOrupdate(
         String resourceGroupName, String cloudAccountName, String protectionGroupName, ProtectionGroupInner resource,
@@ -493,42 +438,19 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Commvault Plan Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectionGroupInner createOrupdate(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, ProtectionGroupInner resource) {
-        return beginCreateOrupdate(resourceGroupName, cloudAccountName, protectionGroupName, resource).getFinalResult();
+        return createOrupdate(resourceGroupName, cloudAccountName, protectionGroupName, resource, Context.NONE);
     }
 
-    /**
-     * Create a ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Commvault Plan Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ProtectionGroupInner createOrupdate(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, ProtectionGroupInner resource, Context context) {
-        return beginCreateOrupdate(resourceGroupName, cloudAccountName, protectionGroupName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrupdate(resourceGroupName, cloudAccountName, protectionGroupName, resource, context));
     }
 
     /**
@@ -545,10 +467,10 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String cloudAccountName,
         String protectionGroupName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -565,8 +487,7 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String cloudAccountName,
         String protectionGroupName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, cloudAccountName, protectionGroupName, Context.NONE);
     }
 
     /**
@@ -608,36 +529,14 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
             this.client.getContext());
     }
 
-    /**
-     * Delete a ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String cloudAccountName,
         String protectionGroupName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, cloudAccountName, protectionGroupName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, cloudAccountName, protectionGroupName, Context.NONE);
     }
 
-    /**
-     * Delete a ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, Context context) {
@@ -663,35 +562,17 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String cloudAccountName, String protectionGroupName) {
-        beginDelete(resourceGroupName, cloudAccountName, protectionGroupName).getFinalResult();
+        delete(resourceGroupName, cloudAccountName, protectionGroupName, Context.NONE);
     }
 
-    /**
-     * Delete a ProtectionGroup.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String cloudAccountName, String protectionGroupName, Context context) {
-        beginDelete(resourceGroupName, cloudAccountName, protectionGroupName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, cloudAccountName, protectionGroupName, context));
     }
 
     /**
@@ -708,13 +589,12 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProtectionGroupInner>> listByCloudAccountSinglePageAsync(String resourceGroupName,
         String cloudAccountName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByCloudAccount(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, accept, context))
-            .<PagedResponse<ProtectionGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByCloudAccount(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -738,27 +618,6 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param cloudAccountName Name of the Cloud Account resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ProtectionGroup list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ProtectionGroupInner> listByCloudAccountSinglePage(String resourceGroupName,
-        String cloudAccountName) {
-        final String accept = "application/json";
-        Response<ProtectionGroupListResult> res
-            = service.listByCloudAccountSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List ProtectionGroup resources by CloudAccount.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -768,41 +627,19 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProtectionGroupInner> listByCloudAccountSinglePage(String resourceGroupName,
         String cloudAccountName, Context context) {
-        final String accept = "application/json";
         Response<ProtectionGroupListResult> res
             = service.listByCloudAccountSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List ProtectionGroup resources by CloudAccount.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ProtectionGroup list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProtectionGroupInner> listByCloudAccount(String resourceGroupName, String cloudAccountName) {
-        return new PagedIterable<>(() -> listByCloudAccountSinglePage(resourceGroupName, cloudAccountName),
-            nextLink -> listByCloudAccountNextSinglePage(nextLink));
+        return listByCloudAccount(resourceGroupName, cloudAccountName, Context.NONE);
     }
 
-    /**
-     * List ProtectionGroup resources by CloudAccount.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ProtectionGroup list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ProtectionGroupInner> listByCloudAccount(String resourceGroupName, String cloudAccountName,
         Context context) {
@@ -825,12 +662,9 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> stopBackupWithResponseAsync(String resourceGroupName,
         String cloudAccountName, String protectionGroupName, StopBackupProtectionGroupRequest request) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.stopBackup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, contentType,
-                request, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.stopBackup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, APPLICATION_JSON,
+            request, context), () -> this.client.getContext());
     }
 
     /**
@@ -848,10 +682,7 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> stopBackupWithResponse(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, StopBackupProtectionGroupRequest request) {
-        final String contentType = "application/json";
-        return service.stopBackupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, contentType,
-            request, Context.NONE);
+        return stopBackupWithResponse(resourceGroupName, cloudAccountName, protectionGroupName, request, Context.NONE);
     }
 
     /**
@@ -870,9 +701,8 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> stopBackupWithResponse(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, StopBackupProtectionGroupRequest request, Context context) {
-        final String contentType = "application/json";
         return service.stopBackupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, contentType,
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, APPLICATION_JSON,
             request, context);
     }
 
@@ -897,39 +727,14 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
             this.client.getContext());
     }
 
-    /**
-     * Stop Backup for a Protection Group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param request The body type of the operation request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStopBackup(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, StopBackupProtectionGroupRequest request) {
-        Response<BinaryData> response
-            = stopBackupWithResponse(resourceGroupName, cloudAccountName, protectionGroupName, request);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginStopBackup(resourceGroupName, cloudAccountName, protectionGroupName, request, Context.NONE);
     }
 
-    /**
-     * Stop Backup for a Protection Group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param request The body type of the operation request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStopBackup(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, StopBackupProtectionGroupRequest request, Context context) {
@@ -957,39 +762,19 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Stop Backup for a Protection Group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param request The body type of the operation request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void stopBackup(String resourceGroupName, String cloudAccountName, String protectionGroupName,
         StopBackupProtectionGroupRequest request) {
-        beginStopBackup(resourceGroupName, cloudAccountName, protectionGroupName, request).getFinalResult();
+        stopBackup(resourceGroupName, cloudAccountName, protectionGroupName, request, Context.NONE);
     }
 
-    /**
-     * Stop Backup for a Protection Group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param request The body type of the operation request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void stopBackup(String resourceGroupName, String cloudAccountName, String protectionGroupName,
         StopBackupProtectionGroupRequest request, Context context) {
-        beginStopBackup(resourceGroupName, cloudAccountName, protectionGroupName, request, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginStopBackup(resourceGroupName, cloudAccountName, protectionGroupName, request, context));
     }
 
     /**
@@ -1008,13 +793,9 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<RestoreProtectionItemResponseInner>> restoreWithResponseAsync(String resourceGroupName,
         String cloudAccountName, String protectionGroupName, RestoreProtectionItemRequest request) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.restore(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, contentType,
-                accept, request, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.restore(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, APPLICATION_JSON,
+            APPLICATION_JSON, request, context), () -> this.client.getContext());
     }
 
     /**
@@ -1036,41 +817,16 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Restore resource for a protected items in given protection group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param request The body type of the operation request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return restore resource response for a Protected Item along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<RestoreProtectionItemResponseInner> restoreWithResponse(String resourceGroupName,
         String cloudAccountName, String protectionGroupName, RestoreProtectionItemRequest request, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.restoreSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, contentType,
-            accept, request, context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, APPLICATION_JSON,
+            APPLICATION_JSON, request, context);
     }
 
-    /**
-     * Restore resource for a protected items in given protection group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param request The body type of the operation request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return restore resource response for a Protected Item.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public RestoreProtectionItemResponseInner restore(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, RestoreProtectionItemRequest request) {
@@ -1092,10 +848,10 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> resumeBackupWithResponseAsync(String resourceGroupName, String cloudAccountName,
         String protectionGroupName) {
-        return FluxUtil
-            .withContext(context -> service.resumeBackup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.resumeBackup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1116,18 +872,7 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Resume Backup for a Protection Group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> resumeBackupWithResponse(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, Context context) {
@@ -1135,16 +880,7 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
             this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, context);
     }
 
-    /**
-     * Resume Backup for a Protection Group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void resumeBackup(String resourceGroupName, String cloudAccountName, String protectionGroupName) {
         resumeBackupWithResponse(resourceGroupName, cloudAccountName, protectionGroupName, Context.NONE);
@@ -1166,13 +902,9 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BackupProtectionGroupResponseInner>> backupWithResponseAsync(String resourceGroupName,
         String cloudAccountName, String protectionGroupName, BackupProtectionGroupRequest request) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.backup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, contentType,
-                accept, request, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.backup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, APPLICATION_JSON,
+            APPLICATION_JSON, request, context), () -> this.client.getContext());
     }
 
     /**
@@ -1194,41 +926,16 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Ad-hoc backup of protected items resource in given protection group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param request The body type of the operation request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return backup job response for a Protection Group along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BackupProtectionGroupResponseInner> backupWithResponse(String resourceGroupName,
         String cloudAccountName, String protectionGroupName, BackupProtectionGroupRequest request, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.backupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, contentType,
-            accept, request, context);
+            this.client.getSubscriptionId(), resourceGroupName, cloudAccountName, protectionGroupName, APPLICATION_JSON,
+            APPLICATION_JSON, request, context);
     }
 
-    /**
-     * Ad-hoc backup of protected items resource in given protection group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param cloudAccountName Name of the Cloud Account resource.
-     * @param protectionGroupName Name of the ProtectionGroup resource.
-     * @param request The body type of the operation request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return backup job response for a Protection Group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public BackupProtectionGroupResponseInner backup(String resourceGroupName, String cloudAccountName,
         String protectionGroupName, BackupProtectionGroupRequest request) {
@@ -1248,13 +955,10 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ProtectionGroupInner>> listByCloudAccountNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByCloudAccountNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ProtectionGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByCloudAccountNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1268,11 +972,7 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProtectionGroupInner> listByCloudAccountNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ProtectionGroupListResult> res
-            = service.listByCloudAccountNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByCloudAccountNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1287,10 +987,8 @@ public final class ProtectionGroupsClientImpl implements ProtectionGroupsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ProtectionGroupInner> listByCloudAccountNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ProtectionGroupListResult> res
-            = service.listByCloudAccountNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByCloudAccountNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -1,4 +1,4 @@
 directory: specification/compute/resource-manager/Microsoft.Compute/Bulkactions
-commit: 78dfe543f33839235476c8abc99aad4694436d83
+commit: e4bf8ab03beb9a46c28a6f6a0e92e51ffec0c97d
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 

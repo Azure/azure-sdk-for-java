@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,22 +68,15 @@ public final class DaprComponentResiliencyPolicyTimeoutPolicyConfiguration
      */
     public static DaprComponentResiliencyPolicyTimeoutPolicyConfiguration fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            DaprComponentResiliencyPolicyTimeoutPolicyConfiguration deserializedDaprComponentResiliencyPolicyTimeoutPolicyConfiguration
-                = new DaprComponentResiliencyPolicyTimeoutPolicyConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DaprComponentResiliencyPolicyTimeoutPolicyConfiguration::new,
+            (deserializedDaprComponentResiliencyPolicyTimeoutPolicyConfiguration, fieldName, reader) -> {
                 if ("responseTimeoutInSeconds".equals(fieldName)) {
                     deserializedDaprComponentResiliencyPolicyTimeoutPolicyConfiguration.responseTimeoutInSeconds
                         = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDaprComponentResiliencyPolicyTimeoutPolicyConfiguration;
-        });
+            });
     }
 }

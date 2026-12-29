@@ -7,7 +7,6 @@ package com.azure.resourcemanager.netapp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -206,13 +205,8 @@ public final class ElasticSnapshotPolicyProperties implements JsonSerializable<E
      * @throws IOException If an error occurs while reading the ElasticSnapshotPolicyProperties.
      */
     public static ElasticSnapshotPolicyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ElasticSnapshotPolicyProperties deserializedElasticSnapshotPolicyProperties
-                = new ElasticSnapshotPolicyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.netapp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ElasticSnapshotPolicyProperties::new, (deserializedElasticSnapshotPolicyProperties, fieldName, reader) -> {
                 if ("hourlySchedule".equals(fieldName)) {
                     deserializedElasticSnapshotPolicyProperties.hourlySchedule
                         = ElasticSnapshotPolicyHourlySchedule.fromJson(reader);
@@ -234,9 +228,6 @@ public final class ElasticSnapshotPolicyProperties implements JsonSerializable<E
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedElasticSnapshotPolicyProperties;
-        });
+            });
     }
 }

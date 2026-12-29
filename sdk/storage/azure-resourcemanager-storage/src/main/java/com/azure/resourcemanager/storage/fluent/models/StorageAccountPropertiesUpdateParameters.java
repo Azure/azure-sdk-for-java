@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.AccessTier;
 import com.azure.resourcemanager.storage.models.AllowedCopyScope;
@@ -27,6 +26,7 @@ import com.azure.resourcemanager.storage.models.RoutingPreference;
 import com.azure.resourcemanager.storage.models.SasPolicy;
 import com.azure.resourcemanager.storage.models.StorageAccountSharedKeyAccessProperties;
 import com.azure.resourcemanager.storage.models.StorageDataCollaborationPolicyProperties;
+import com.azure.resourcemanager.storage.models.TurboTier;
 import java.io.IOException;
 
 /**
@@ -64,6 +64,11 @@ public final class StorageAccountPropertiesUpdateParameters
      * block blobs storage account type.
      */
     private AccessTier accessTier;
+
+    /*
+     * Configures Turbo Tier for the storage account.
+     */
+    private TurboTier turboTier;
 
     /*
      * Provides the identity based authentication settings for Azure Files.
@@ -300,6 +305,26 @@ public final class StorageAccountPropertiesUpdateParameters
      */
     public StorageAccountPropertiesUpdateParameters withAccessTier(AccessTier accessTier) {
         this.accessTier = accessTier;
+        return this;
+    }
+
+    /**
+     * Get the turboTier property: Configures Turbo Tier for the storage account.
+     * 
+     * @return the turboTier value.
+     */
+    public TurboTier turboTier() {
+        return this.turboTier;
+    }
+
+    /**
+     * Set the turboTier property: Configures Turbo Tier for the storage account.
+     * 
+     * @param turboTier the turboTier value to set.
+     * @return the StorageAccountPropertiesUpdateParameters object itself.
+     */
+    public StorageAccountPropertiesUpdateParameters withTurboTier(TurboTier turboTier) {
+        this.turboTier = turboTier;
         return this;
     }
 
@@ -813,6 +838,9 @@ public final class StorageAccountPropertiesUpdateParameters
         if (keyPolicy() != null) {
             keyPolicy().validate();
         }
+        if (turboTier() != null) {
+            turboTier().validate();
+        }
         if (azureFilesIdentityBasedAuthentication() != null) {
             azureFilesIdentityBasedAuthentication().validate();
         }
@@ -850,6 +878,7 @@ public final class StorageAccountPropertiesUpdateParameters
         jsonWriter.writeJsonField("sasPolicy", this.sasPolicy);
         jsonWriter.writeJsonField("keyPolicy", this.keyPolicy);
         jsonWriter.writeStringField("accessTier", this.accessTier == null ? null : this.accessTier.toString());
+        jsonWriter.writeJsonField("turboTier", this.turboTier);
         jsonWriter.writeJsonField("azureFilesIdentityBasedAuthentication", this.azureFilesIdentityBasedAuthentication);
         jsonWriter.writeBooleanField("supportsHttpsTrafficOnly", this.enableHttpsTrafficOnly);
         jsonWriter.writeBooleanField("isSftpEnabled", this.isSftpEnabled);
@@ -889,13 +918,9 @@ public final class StorageAccountPropertiesUpdateParameters
      * @throws IOException If an error occurs while reading the StorageAccountPropertiesUpdateParameters.
      */
     public static StorageAccountPropertiesUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageAccountPropertiesUpdateParameters deserializedStorageAccountPropertiesUpdateParameters
-                = new StorageAccountPropertiesUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageAccountPropertiesUpdateParameters::new,
+            (deserializedStorageAccountPropertiesUpdateParameters, fieldName, reader) -> {
                 if ("customDomain".equals(fieldName)) {
                     deserializedStorageAccountPropertiesUpdateParameters.customDomain = CustomDomain.fromJson(reader);
                 } else if ("encryption".equals(fieldName)) {
@@ -907,6 +932,8 @@ public final class StorageAccountPropertiesUpdateParameters
                 } else if ("accessTier".equals(fieldName)) {
                     deserializedStorageAccountPropertiesUpdateParameters.accessTier
                         = AccessTier.fromString(reader.getString());
+                } else if ("turboTier".equals(fieldName)) {
+                    deserializedStorageAccountPropertiesUpdateParameters.turboTier = TurboTier.fromJson(reader);
                 } else if ("azureFilesIdentityBasedAuthentication".equals(fieldName)) {
                     deserializedStorageAccountPropertiesUpdateParameters.azureFilesIdentityBasedAuthentication
                         = AzureFilesIdentityBasedAuthentication.fromJson(reader);
@@ -976,9 +1003,6 @@ public final class StorageAccountPropertiesUpdateParameters
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageAccountPropertiesUpdateParameters;
-        });
+            });
     }
 }

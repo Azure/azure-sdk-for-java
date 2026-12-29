@@ -11,10 +11,10 @@ import org.junit.jupiter.api.Assertions;
 public final class ClusterPeerCommandResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ClusterPeerCommandResponseInner model
-            = BinaryData.fromString("{\"properties\":{\"clusterPeeringCommand\":\"agxti\",\"passphrase\":\"dxbx\"}}")
-                .toObject(ClusterPeerCommandResponseInner.class);
-        Assertions.assertEquals("agxti", model.properties().clusterPeeringCommand());
-        Assertions.assertEquals("dxbx", model.properties().passphrase());
+        ClusterPeerCommandResponseInner model = BinaryData
+            .fromString("{\"properties\":{\"clusterPeeringCommand\":\"mfmtdaaygdvw\",\"passphrase\":\"piohgwxrtfu\"}}")
+            .toObject(ClusterPeerCommandResponseInner.class);
+        Assertions.assertEquals("mfmtdaaygdvw", model.properties().clusterPeeringCommand());
+        Assertions.assertEquals("piohgwxrtfu", model.properties().passphrase());
     }
 }

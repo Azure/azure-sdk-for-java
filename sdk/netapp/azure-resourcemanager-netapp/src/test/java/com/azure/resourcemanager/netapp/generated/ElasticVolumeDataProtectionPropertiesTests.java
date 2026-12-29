@@ -15,25 +15,25 @@ public final class ElasticVolumeDataProtectionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticVolumeDataProtectionProperties model = BinaryData.fromString(
-            "{\"snapshot\":{\"snapshotPolicyResourceId\":\"cporxvxcjz\"},\"backup\":{\"elasticBackupPolicyResourceId\":\"zxfpxtgqsc\",\"policyEnforcement\":\"Enforced\",\"elasticBackupVaultResourceId\":\"t\"}}")
+            "{\"snapshot\":{\"snapshotPolicyResourceId\":\"ill\"},\"backup\":{\"elasticBackupPolicyResourceId\":\"iqtgdqoh\",\"policyEnforcement\":\"NotEnforced\",\"elasticBackupVaultResourceId\":\"ldrizetpwbra\"}}")
             .toObject(ElasticVolumeDataProtectionProperties.class);
-        Assertions.assertEquals("cporxvxcjz", model.snapshot().snapshotPolicyResourceId());
-        Assertions.assertEquals("zxfpxtgqsc", model.backup().elasticBackupPolicyResourceId());
-        Assertions.assertEquals(ElasticVolumePolicyEnforcement.ENFORCED, model.backup().policyEnforcement());
-        Assertions.assertEquals("t", model.backup().elasticBackupVaultResourceId());
+        Assertions.assertEquals("ill", model.snapshot().snapshotPolicyResourceId());
+        Assertions.assertEquals("iqtgdqoh", model.backup().elasticBackupPolicyResourceId());
+        Assertions.assertEquals(ElasticVolumePolicyEnforcement.NOT_ENFORCED, model.backup().policyEnforcement());
+        Assertions.assertEquals("ldrizetpwbra", model.backup().elasticBackupVaultResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ElasticVolumeDataProtectionProperties model = new ElasticVolumeDataProtectionProperties()
-            .withSnapshot(new ElasticVolumeSnapshotProperties().withSnapshotPolicyResourceId("cporxvxcjz"))
-            .withBackup(new ElasticVolumeBackupProperties().withElasticBackupPolicyResourceId("zxfpxtgqsc")
-                .withPolicyEnforcement(ElasticVolumePolicyEnforcement.ENFORCED)
-                .withElasticBackupVaultResourceId("t"));
+            .withSnapshot(new ElasticVolumeSnapshotProperties().withSnapshotPolicyResourceId("ill"))
+            .withBackup(new ElasticVolumeBackupProperties().withElasticBackupPolicyResourceId("iqtgdqoh")
+                .withPolicyEnforcement(ElasticVolumePolicyEnforcement.NOT_ENFORCED)
+                .withElasticBackupVaultResourceId("ldrizetpwbra"));
         model = BinaryData.fromObject(model).toObject(ElasticVolumeDataProtectionProperties.class);
-        Assertions.assertEquals("cporxvxcjz", model.snapshot().snapshotPolicyResourceId());
-        Assertions.assertEquals("zxfpxtgqsc", model.backup().elasticBackupPolicyResourceId());
-        Assertions.assertEquals(ElasticVolumePolicyEnforcement.ENFORCED, model.backup().policyEnforcement());
-        Assertions.assertEquals("t", model.backup().elasticBackupVaultResourceId());
+        Assertions.assertEquals("ill", model.snapshot().snapshotPolicyResourceId());
+        Assertions.assertEquals("iqtgdqoh", model.backup().elasticBackupPolicyResourceId());
+        Assertions.assertEquals(ElasticVolumePolicyEnforcement.NOT_ENFORCED, model.backup().policyEnforcement());
+        Assertions.assertEquals("ldrizetpwbra", model.backup().elasticBackupVaultResourceId());
     }
 }

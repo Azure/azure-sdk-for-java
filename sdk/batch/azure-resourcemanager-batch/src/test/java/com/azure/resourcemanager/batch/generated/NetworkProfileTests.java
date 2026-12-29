@@ -17,33 +17,32 @@ public final class NetworkProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkProfile model = BinaryData.fromString(
-            "{\"accountAccess\":{\"defaultAction\":\"Deny\",\"ipRules\":[{\"action\":\"Allow\",\"value\":\"prozvcputegjvwmf\"},{\"action\":\"Allow\",\"value\":\"t\"},{\"action\":\"Allow\",\"value\":\"mdvpjhulsu\"}]},\"nodeManagementAccess\":{\"defaultAction\":\"Deny\",\"ipRules\":[{\"action\":\"Allow\",\"value\":\"zkrwfn\"},{\"action\":\"Allow\",\"value\":\"odjpslwejd\"},{\"action\":\"Allow\",\"value\":\"wryoqpsoacc\"}]}}")
+            "{\"accountAccess\":{\"defaultAction\":\"Deny\",\"ipRules\":[{\"action\":\"Allow\",\"value\":\"sprozvcput\"}]},\"nodeManagementAccess\":{\"defaultAction\":\"Allow\",\"ipRules\":[{\"action\":\"Allow\",\"value\":\"fdatsc\"},{\"action\":\"Allow\",\"value\":\"vpjhulsuuv\"},{\"action\":\"Allow\",\"value\":\"jozkrwfndiod\"},{\"action\":\"Allow\",\"value\":\"slwejdpvw\"}]}}")
             .toObject(NetworkProfile.class);
         Assertions.assertEquals(EndpointAccessDefaultAction.DENY, model.accountAccess().defaultAction());
         Assertions.assertEquals(IpRuleAction.ALLOW, model.accountAccess().ipRules().get(0).action());
-        Assertions.assertEquals("prozvcputegjvwmf", model.accountAccess().ipRules().get(0).value());
-        Assertions.assertEquals(EndpointAccessDefaultAction.DENY, model.nodeManagementAccess().defaultAction());
+        Assertions.assertEquals("sprozvcput", model.accountAccess().ipRules().get(0).value());
+        Assertions.assertEquals(EndpointAccessDefaultAction.ALLOW, model.nodeManagementAccess().defaultAction());
         Assertions.assertEquals(IpRuleAction.ALLOW, model.nodeManagementAccess().ipRules().get(0).action());
-        Assertions.assertEquals("zkrwfn", model.nodeManagementAccess().ipRules().get(0).value());
+        Assertions.assertEquals("fdatsc", model.nodeManagementAccess().ipRules().get(0).value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NetworkProfile model = new NetworkProfile()
             .withAccountAccess(new EndpointAccessProfile().withDefaultAction(EndpointAccessDefaultAction.DENY)
-                .withIpRules(Arrays.asList(new IpRule().withAction(IpRuleAction.ALLOW).withValue("prozvcputegjvwmf"),
-                    new IpRule().withAction(IpRuleAction.ALLOW).withValue("t"),
-                    new IpRule().withAction(IpRuleAction.ALLOW).withValue("mdvpjhulsu"))))
-            .withNodeManagementAccess(new EndpointAccessProfile().withDefaultAction(EndpointAccessDefaultAction.DENY)
-                .withIpRules(Arrays.asList(new IpRule().withAction(IpRuleAction.ALLOW).withValue("zkrwfn"),
-                    new IpRule().withAction(IpRuleAction.ALLOW).withValue("odjpslwejd"),
-                    new IpRule().withAction(IpRuleAction.ALLOW).withValue("wryoqpsoacc"))));
+                .withIpRules(Arrays.asList(new IpRule().withAction(IpRuleAction.ALLOW).withValue("sprozvcput"))))
+            .withNodeManagementAccess(new EndpointAccessProfile().withDefaultAction(EndpointAccessDefaultAction.ALLOW)
+                .withIpRules(Arrays.asList(new IpRule().withAction(IpRuleAction.ALLOW).withValue("fdatsc"),
+                    new IpRule().withAction(IpRuleAction.ALLOW).withValue("vpjhulsuuv"),
+                    new IpRule().withAction(IpRuleAction.ALLOW).withValue("jozkrwfndiod"),
+                    new IpRule().withAction(IpRuleAction.ALLOW).withValue("slwejdpvw"))));
         model = BinaryData.fromObject(model).toObject(NetworkProfile.class);
         Assertions.assertEquals(EndpointAccessDefaultAction.DENY, model.accountAccess().defaultAction());
         Assertions.assertEquals(IpRuleAction.ALLOW, model.accountAccess().ipRules().get(0).action());
-        Assertions.assertEquals("prozvcputegjvwmf", model.accountAccess().ipRules().get(0).value());
-        Assertions.assertEquals(EndpointAccessDefaultAction.DENY, model.nodeManagementAccess().defaultAction());
+        Assertions.assertEquals("sprozvcput", model.accountAccess().ipRules().get(0).value());
+        Assertions.assertEquals(EndpointAccessDefaultAction.ALLOW, model.nodeManagementAccess().defaultAction());
         Assertions.assertEquals(IpRuleAction.ALLOW, model.nodeManagementAccess().ipRules().get(0).action());
-        Assertions.assertEquals("zkrwfn", model.nodeManagementAccess().ipRules().get(0).value());
+        Assertions.assertEquals("fdatsc", model.nodeManagementAccess().ipRules().get(0).value());
     }
 }

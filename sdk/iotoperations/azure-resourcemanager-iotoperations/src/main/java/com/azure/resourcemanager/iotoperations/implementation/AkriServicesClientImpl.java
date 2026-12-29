@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.iotoperations.implementation;
 
+import static com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.iotoperations.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,14 +25,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.iotoperations.fluent.AkriServicesClient;
@@ -164,6 +165,8 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a AkriServiceResource.
      * 
@@ -178,11 +181,9 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AkriServiceResourceInner>> getWithResponseAsync(String resourceGroupName, String instanceName,
         String akriServiceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, akriServiceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, instanceName, akriServiceName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -203,37 +204,15 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a AkriServiceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriServiceName Name of AkriService resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AkriServiceResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AkriServiceResourceInner> getWithResponse(String resourceGroupName, String instanceName,
         String akriServiceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, instanceName, akriServiceName, accept, context);
+            resourceGroupName, instanceName, akriServiceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a AkriServiceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriServiceName Name of AkriService resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AkriServiceResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AkriServiceResourceInner get(String resourceGroupName, String instanceName, String akriServiceName) {
         return getWithResponse(resourceGroupName, instanceName, akriServiceName, Context.NONE).getValue();
@@ -254,13 +233,9 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String instanceName, String akriServiceName, AkriServiceResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, akriServiceName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, instanceName, akriServiceName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -278,11 +253,7 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String instanceName,
         String akriServiceName, AkriServiceResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, instanceName, akriServiceName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, instanceName, akriServiceName, resource, Context.NONE);
     }
 
     /**
@@ -301,11 +272,9 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String instanceName,
         String akriServiceName, AkriServiceResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, instanceName, akriServiceName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, instanceName, akriServiceName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -330,40 +299,14 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
             this.client.getContext());
     }
 
-    /**
-     * Create a AkriServiceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriServiceName Name of AkriService resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of akriService resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AkriServiceResourceInner>, AkriServiceResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String instanceName, String akriServiceName, AkriServiceResourceInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, instanceName, akriServiceName, resource);
-        return this.client.<AkriServiceResourceInner, AkriServiceResourceInner>getLroResult(response,
-            AkriServiceResourceInner.class, AkriServiceResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, instanceName, akriServiceName, resource, Context.NONE);
     }
 
-    /**
-     * Create a AkriServiceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriServiceName Name of AkriService resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of akriService resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AkriServiceResourceInner>, AkriServiceResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String instanceName, String akriServiceName, AkriServiceResourceInner resource,
@@ -393,42 +336,19 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a AkriServiceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriServiceName Name of AkriService resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return akriService resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AkriServiceResourceInner createOrUpdate(String resourceGroupName, String instanceName,
         String akriServiceName, AkriServiceResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, instanceName, akriServiceName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, instanceName, akriServiceName, resource, Context.NONE);
     }
 
-    /**
-     * Create a AkriServiceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriServiceName Name of AkriService resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return akriService resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AkriServiceResourceInner createOrUpdate(String resourceGroupName, String instanceName,
         String akriServiceName, AkriServiceResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, instanceName, akriServiceName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, instanceName, akriServiceName, resource, context));
     }
 
     /**
@@ -445,10 +365,10 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String instanceName,
         String akriServiceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, akriServiceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, instanceName, akriServiceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -465,8 +385,7 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String instanceName,
         String akriServiceName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, instanceName, akriServiceName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, instanceName, akriServiceName, Context.NONE);
     }
 
     /**
@@ -508,36 +427,14 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a AkriServiceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriServiceName Name of AkriService resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String instanceName,
         String akriServiceName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, instanceName, akriServiceName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, instanceName, akriServiceName, Context.NONE);
     }
 
-    /**
-     * Delete a AkriServiceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriServiceName Name of AkriService resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String instanceName,
         String akriServiceName, Context context) {
@@ -562,35 +459,16 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a AkriServiceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriServiceName Name of AkriService resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String instanceName, String akriServiceName) {
-        beginDelete(resourceGroupName, instanceName, akriServiceName).getFinalResult();
+        delete(resourceGroupName, instanceName, akriServiceName, Context.NONE);
     }
 
-    /**
-     * Delete a AkriServiceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param akriServiceName Name of AkriService resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String instanceName, String akriServiceName, Context context) {
-        beginDelete(resourceGroupName, instanceName, akriServiceName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, instanceName, akriServiceName, context));
     }
 
     /**
@@ -607,14 +485,12 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AkriServiceResourceInner>>
         listByInstanceResourceSinglePageAsync(String resourceGroupName, String instanceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByInstanceResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, instanceName, accept, context))
-            .<PagedResponse<AkriServiceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByInstanceResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, instanceName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -639,27 +515,6 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param instanceName Name of instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AkriServiceResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AkriServiceResourceInner> listByInstanceResourceSinglePage(String resourceGroupName,
-        String instanceName) {
-        final String accept = "application/json";
-        Response<AkriServiceResourceListResult> res
-            = service.listByInstanceResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List AkriServiceResource resources by InstanceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -669,42 +524,20 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AkriServiceResourceInner> listByInstanceResourceSinglePage(String resourceGroupName,
         String instanceName, Context context) {
-        final String accept = "application/json";
         Response<AkriServiceResourceListResult> res
             = service.listByInstanceResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, instanceName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, instanceName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List AkriServiceResource resources by InstanceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AkriServiceResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AkriServiceResourceInner> listByInstanceResource(String resourceGroupName,
         String instanceName) {
-        return new PagedIterable<>(() -> listByInstanceResourceSinglePage(resourceGroupName, instanceName),
-            nextLink -> listByInstanceResourceNextSinglePage(nextLink));
+        return listByInstanceResource(resourceGroupName, instanceName, Context.NONE);
     }
 
-    /**
-     * List AkriServiceResource resources by InstanceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param instanceName Name of instance.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AkriServiceResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AkriServiceResourceInner> listByInstanceResource(String resourceGroupName, String instanceName,
         Context context) {
@@ -724,13 +557,11 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AkriServiceResourceInner>> listByInstanceResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByInstanceResourceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AkriServiceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByInstanceResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -744,11 +575,7 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AkriServiceResourceInner> listByInstanceResourceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AkriServiceResourceListResult> res
-            = service.listByInstanceResourceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByInstanceResourceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -764,10 +591,8 @@ public final class AkriServicesClientImpl implements AkriServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AkriServiceResourceInner> listByInstanceResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<AkriServiceResourceListResult> res
-            = service.listByInstanceResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByInstanceResourceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

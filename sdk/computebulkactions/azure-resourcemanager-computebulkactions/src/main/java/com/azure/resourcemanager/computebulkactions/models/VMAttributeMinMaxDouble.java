@@ -7,7 +7,6 @@ package com.azure.resourcemanager.computebulkactions.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class VMAttributeMinMaxDouble implements JsonSerializable<VMAttribu
      * @throws IOException If an error occurs while reading the VMAttributeMinMaxDouble.
      */
     public static VMAttributeMinMaxDouble fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VMAttributeMinMaxDouble deserializedVMAttributeMinMaxDouble = new VMAttributeMinMaxDouble();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.computebulkactions.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VMAttributeMinMaxDouble::new, (deserializedVMAttributeMinMaxDouble, fieldName, reader) -> {
                 if ("min".equals(fieldName)) {
                     deserializedVMAttributeMinMaxDouble.min = reader.getNullable(JsonReader::getDouble);
                 } else if ("max".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class VMAttributeMinMaxDouble implements JsonSerializable<VMAttribu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVMAttributeMinMaxDouble;
-        });
+            });
     }
 }

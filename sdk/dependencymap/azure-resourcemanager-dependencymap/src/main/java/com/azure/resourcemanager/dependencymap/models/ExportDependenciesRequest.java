@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dependencymap.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -120,12 +119,8 @@ public final class ExportDependenciesRequest implements JsonSerializable<ExportD
      * @throws IOException If an error occurs while reading the ExportDependenciesRequest.
      */
     public static ExportDependenciesRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExportDependenciesRequest deserializedExportDependenciesRequest = new ExportDependenciesRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dependencymap.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExportDependenciesRequest::new, (deserializedExportDependenciesRequest, fieldName, reader) -> {
                 if ("focusedMachineId".equals(fieldName)) {
                     deserializedExportDependenciesRequest.focusedMachineId = reader.getString();
                 } else if ("filters".equals(fieldName)) {
@@ -136,9 +131,6 @@ public final class ExportDependenciesRequest implements JsonSerializable<ExportD
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExportDependenciesRequest;
-        });
+            });
     }
 }

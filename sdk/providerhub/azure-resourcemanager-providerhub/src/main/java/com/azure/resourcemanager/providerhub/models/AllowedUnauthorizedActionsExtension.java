@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -101,13 +100,9 @@ public final class AllowedUnauthorizedActionsExtension
      * @throws IOException If an error occurs while reading the AllowedUnauthorizedActionsExtension.
      */
     public static AllowedUnauthorizedActionsExtension fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AllowedUnauthorizedActionsExtension deserializedAllowedUnauthorizedActionsExtension
-                = new AllowedUnauthorizedActionsExtension();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AllowedUnauthorizedActionsExtension::new,
+            (deserializedAllowedUnauthorizedActionsExtension, fieldName, reader) -> {
                 if ("action".equals(fieldName)) {
                     deserializedAllowedUnauthorizedActionsExtension.action = reader.getString();
                 } else if ("intent".equals(fieldName)) {
@@ -115,9 +110,6 @@ public final class AllowedUnauthorizedActionsExtension
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAllowedUnauthorizedActionsExtension;
-        });
+            });
     }
 }

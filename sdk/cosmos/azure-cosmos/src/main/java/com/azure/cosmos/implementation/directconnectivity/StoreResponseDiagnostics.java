@@ -7,15 +7,19 @@ import com.azure.cosmos.BridgeInternal;
 import com.azure.cosmos.CosmosException;
 import com.azure.cosmos.implementation.HttpConstants;
 import com.azure.cosmos.implementation.ImplementationBridgeHelpers;
+import com.azure.cosmos.implementation.PartitionKeyRange;
 import com.azure.cosmos.implementation.RequestTimeline;
 import com.azure.cosmos.implementation.RxDocumentServiceRequest;
 import com.azure.cosmos.implementation.Strings;
 import com.azure.cosmos.implementation.directconnectivity.rntbd.RntbdChannelAcquisitionTimeline;
 import com.azure.cosmos.implementation.directconnectivity.rntbd.RntbdChannelStatistics;
 import com.azure.cosmos.implementation.directconnectivity.rntbd.RntbdEndpointStatistics;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import io.micrometer.core.instrument.Tag;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -51,6 +55,8 @@ public class StoreResponseDiagnostics {
     private final String faultInjectionRuleId;
     private final List<String> faultInjectionEvaluationResults;
     private final String endpoint;
+    private final URI requestUri;
+    private final Tag serviceEndpointMetricTag;
     private final String requestThroughputControlGroupName;
     private final String requestThroughputControlGroupConfig;
 
@@ -65,13 +71,20 @@ public class StoreResponseDiagnostics {
         CosmosException cosmosException,
         RxDocumentServiceRequest rxDocumentServiceRequest) {
 
-        return new StoreResponseDiagnostics(cosmosException, rxDocumentServiceRequest);
+        return new StoreResponseDiagnostics(cosmosException, rxDocumentServiceRequest, null);
+    }
+
+    public static StoreResponseDiagnostics createStoreResponseDiagnostics(
+        CosmosException cosmosException,
+        RxDocumentServiceRequest rxDocumentServiceRequest,
+        Tag serviceEndpointMetricTag) {
+
+        return new StoreResponseDiagnostics(cosmosException, rxDocumentServiceRequest, serviceEndpointMetricTag);
     }
 
     private StoreResponseDiagnostics(StoreResponse storeResponse, RxDocumentServiceRequest rxDocumentServiceRequest) {
-        String rspPkRangeId = storeResponse.getPartitionKeyRangeId();
-        this.partitionKeyRangeId = !Strings.isNullOrWhiteSpace(rspPkRangeId) ? rspPkRangeId :
-            rxDocumentServiceRequest.getHeaders().get(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID);
+        this.partitionKeyRangeId = resolvePartitionKeyRangeId(
+            storeResponse.getPartitionKeyRangeId(), rxDocumentServiceRequest);
         this.activityId = storeResponse.getActivityId();
         this.correlatedActivityId = storeResponse.getCorrelatedActivityId();
         this.requestCharge = storeResponse.getRequestCharge();
@@ -92,15 +105,21 @@ public class StoreResponseDiagnostics {
         this.faultInjectionRuleId = storeResponse.getFaultInjectionRuleId();
         this.faultInjectionEvaluationResults = storeResponse.getFaultInjectionRuleEvaluationResults();
         this.endpoint = storeResponse.getEndpoint();
+        this.requestUri = storeResponse.getRequestUri();
+        this.serviceEndpointMetricTag = storeResponse.getServiceEndpointMetricTag();
         this.requestThroughputControlGroupName = rxDocumentServiceRequest.throughputControlGroupName;
         this.requestThroughputControlGroupConfig =
             rxDocumentServiceRequest.requestContext.throughputControlRequestContext != null ? rxDocumentServiceRequest.requestContext.throughputControlRequestContext.getConfigString() : null;
     }
 
-    private StoreResponseDiagnostics(CosmosException e, RxDocumentServiceRequest rxDocumentServiceRequest) {
+    private StoreResponseDiagnostics(
+        CosmosException e, RxDocumentServiceRequest rxDocumentServiceRequest, Tag serviceEndpointMetricTag) {
+        this.serviceEndpointMetricTag = serviceEndpointMetricTag;
         String rspPkRangeId = BridgeInternal.getPartitionKeyRangeId(e);
-        this.partitionKeyRangeId = !Strings.isNullOrWhiteSpace(rspPkRangeId) ? rspPkRangeId :
-            rxDocumentServiceRequest.getHeaders().get(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID);
+        if (Strings.isNullOrWhiteSpace(rspPkRangeId)) {
+            rspPkRangeId = e.getResponseHeaders().get(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID);
+        }
+        this.partitionKeyRangeId = resolvePartitionKeyRangeId(rspPkRangeId, rxDocumentServiceRequest);
         this.activityId = e.getActivityId();
         this.correlatedActivityId = e.getResponseHeaders().get(HttpConstants.HttpHeaders.CORRELATED_ACTIVITY_ID);;
         this.requestCharge = e.getRequestCharge();
@@ -121,6 +140,7 @@ public class StoreResponseDiagnostics {
         this.faultInjectionRuleId = cosmosExceptionAccessor().getFaultInjectionRuleId(e);
         this.faultInjectionEvaluationResults = cosmosExceptionAccessor().getFaultInjectionEvaluationResults(e);
         Uri requestUri = cosmosExceptionAccessor().getRequestUri(e);
+        this.requestUri = requestUri != null ? requestUri.getURI() : null;
         if (requestUri != null) {
             this.endpoint = requestUri.getURIAsString();
         } else {
@@ -129,6 +149,22 @@ public class StoreResponseDiagnostics {
         this.requestThroughputControlGroupName = rxDocumentServiceRequest.throughputControlGroupName;
         this.requestThroughputControlGroupConfig =
             rxDocumentServiceRequest.requestContext.throughputControlRequestContext != null ? rxDocumentServiceRequest.requestContext.throughputControlRequestContext.getConfigString() : null;
+    }
+
+    private static String resolvePartitionKeyRangeId(
+        String responsePartitionKeyRangeId, RxDocumentServiceRequest request) {
+
+        if (!Strings.isNullOrWhiteSpace(responsePartitionKeyRangeId)) {
+            return responsePartitionKeyRangeId;
+        }
+
+        String requestPartitionKeyRangeId = request.getHeaders().get(HttpConstants.HttpHeaders.PARTITION_KEY_RANGE_ID);
+        if (!Strings.isNullOrWhiteSpace(requestPartitionKeyRangeId)) {
+            return requestPartitionKeyRangeId;
+        }
+
+        PartitionKeyRange resolvedPartitionKeyRange = request.requestContext.resolvedPartitionKeyRange;
+        return resolvedPartitionKeyRange != null ? resolvedPartitionKeyRange.getId() : requestPartitionKeyRangeId;
     }
 
     public int getStatusCode() {
@@ -211,6 +247,16 @@ public class StoreResponseDiagnostics {
 
     public String getEndpoint() {
         return this.endpoint;
+    }
+
+    @JsonIgnore
+    public URI getRequestUri() {
+        return this.requestUri;
+    }
+
+    @JsonIgnore
+    public Tag getServiceEndpointMetricTag() {
+        return this.serviceEndpointMetricTag;
     }
 
     public String getRequestThroughputControlGroupName() {

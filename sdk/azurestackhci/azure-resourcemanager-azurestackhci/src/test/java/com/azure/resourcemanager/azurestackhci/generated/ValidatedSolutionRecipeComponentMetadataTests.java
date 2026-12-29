@@ -12,18 +12,18 @@ public final class ValidatedSolutionRecipeComponentMetadataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ValidatedSolutionRecipeComponentMetadata model = BinaryData.fromString(
-            "{\"extensionType\":\"k\",\"publisher\":\"xprwpxs\",\"enableAutomaticUpgrade\":false,\"lcmUpdate\":false,\"catalog\":\"lcsklt\",\"ring\":\"uugggzlfbgrd\",\"releaseTrain\":\"ubsrtmdylperpilt\",\"link\":\"zgczfcmfpfbode\",\"name\":\"esrgvtshuvftwai\",\"expectedHash\":\"uqk\",\"previewSource\":\"zgjypanhxmpdxxz\"}")
+            "{\"extensionType\":\"ds\",\"publisher\":\"mxeatkdbmwnrdjy\",\"enableAutomaticUpgrade\":false,\"lcmUpdate\":false,\"catalog\":\"omhjrmkuhm\",\"ring\":\"ljalfihcjmobc\",\"releaseTrain\":\"cd\",\"link\":\"xqcwgax\",\"name\":\"vaknokzwjj\",\"expectedHash\":\"ltixldzyyfytpq\",\"previewSource\":\"x\"}")
             .toObject(ValidatedSolutionRecipeComponentMetadata.class);
-        Assertions.assertEquals("k", model.extensionType());
-        Assertions.assertEquals("xprwpxs", model.publisher());
+        Assertions.assertEquals("ds", model.extensionType());
+        Assertions.assertEquals("mxeatkdbmwnrdjy", model.publisher());
         Assertions.assertFalse(model.enableAutomaticUpgrade());
         Assertions.assertFalse(model.lcmUpdate());
-        Assertions.assertEquals("lcsklt", model.catalog());
-        Assertions.assertEquals("uugggzlfbgrd", model.ring());
-        Assertions.assertEquals("ubsrtmdylperpilt", model.releaseTrain());
-        Assertions.assertEquals("zgczfcmfpfbode", model.link());
-        Assertions.assertEquals("esrgvtshuvftwai", model.name());
-        Assertions.assertEquals("uqk", model.expectedHash());
-        Assertions.assertEquals("zgjypanhxmpdxxz", model.previewSource());
+        Assertions.assertEquals("omhjrmkuhm", model.catalog());
+        Assertions.assertEquals("ljalfihcjmobc", model.ring());
+        Assertions.assertEquals("cd", model.releaseTrain());
+        Assertions.assertEquals("xqcwgax", model.link());
+        Assertions.assertEquals("vaknokzwjj", model.name());
+        Assertions.assertEquals("ltixldzyyfytpq", model.expectedHash());
+        Assertions.assertEquals("x", model.previewSource());
     }
 }

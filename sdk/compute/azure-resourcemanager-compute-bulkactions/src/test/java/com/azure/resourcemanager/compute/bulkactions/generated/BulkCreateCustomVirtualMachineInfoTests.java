@@ -12,10 +12,10 @@ public final class BulkCreateCustomVirtualMachineInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BulkCreateCustomVirtualMachineInfo model
-            = BinaryData.fromString("{\"name\":\"kx\",\"vmSize\":\"skpbhenbtkcxywn\",\"zone\":\"nrs\"}")
+            = BinaryData.fromString("{\"name\":\"gipwhonowkg\",\"vmSize\":\"wankixzbi\",\"zone\":\"eputtmrywnuzoqf\"}")
                 .toObject(BulkCreateCustomVirtualMachineInfo.class);
-        Assertions.assertEquals("kx", model.name());
-        Assertions.assertEquals("skpbhenbtkcxywn", model.vmSize());
-        Assertions.assertEquals("nrs", model.zone());
+        Assertions.assertEquals("gipwhonowkg", model.name());
+        Assertions.assertEquals("wankixzbi", model.vmSize());
+        Assertions.assertEquals("eputtmrywnuzoqf", model.zone());
     }
 }

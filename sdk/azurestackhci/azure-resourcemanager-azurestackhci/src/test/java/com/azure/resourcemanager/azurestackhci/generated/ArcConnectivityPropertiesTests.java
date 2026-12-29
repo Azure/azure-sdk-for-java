@@ -15,22 +15,23 @@ public final class ArcConnectivityPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArcConnectivityProperties model = BinaryData.fromString(
-            "{\"enabled\":false,\"serviceConfigurations\":[{\"serviceName\":\"WAC\",\"port\":3740091618502324159},{\"serviceName\":\"WAC\",\"port\":4533506116683097889}]}")
+            "{\"enabled\":false,\"serviceConfigurations\":[{\"serviceName\":\"WAC\",\"port\":7379049512558230627},{\"serviceName\":\"WAC\",\"port\":8123559733432006834},{\"serviceName\":\"WAC\",\"port\":800844315358769757}]}")
             .toObject(ArcConnectivityProperties.class);
         Assertions.assertFalse(model.enabled());
         Assertions.assertEquals(ServiceName.WAC, model.serviceConfigurations().get(0).serviceName());
-        Assertions.assertEquals(3740091618502324159L, model.serviceConfigurations().get(0).port());
+        Assertions.assertEquals(7379049512558230627L, model.serviceConfigurations().get(0).port());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ArcConnectivityProperties model = new ArcConnectivityProperties().withEnabled(false)
             .withServiceConfigurations(Arrays.asList(
-                new ServiceConfiguration().withServiceName(ServiceName.WAC).withPort(3740091618502324159L),
-                new ServiceConfiguration().withServiceName(ServiceName.WAC).withPort(4533506116683097889L)));
+                new ServiceConfiguration().withServiceName(ServiceName.WAC).withPort(7379049512558230627L),
+                new ServiceConfiguration().withServiceName(ServiceName.WAC).withPort(8123559733432006834L),
+                new ServiceConfiguration().withServiceName(ServiceName.WAC).withPort(800844315358769757L)));
         model = BinaryData.fromObject(model).toObject(ArcConnectivityProperties.class);
         Assertions.assertFalse(model.enabled());
         Assertions.assertEquals(ServiceName.WAC, model.serviceConfigurations().get(0).serviceName());
-        Assertions.assertEquals(3740091618502324159L, model.serviceConfigurations().get(0).port());
+        Assertions.assertEquals(7379049512558230627L, model.serviceConfigurations().get(0).port());
     }
 }

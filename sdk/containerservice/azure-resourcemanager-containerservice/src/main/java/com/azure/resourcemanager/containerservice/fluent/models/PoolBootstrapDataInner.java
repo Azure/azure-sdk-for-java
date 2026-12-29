@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerservice.models.BootstrapAzureConfig;
 import com.azure.resourcemanager.containerservice.models.BootstrapComponentVersions;
@@ -120,12 +119,8 @@ public final class PoolBootstrapDataInner implements JsonSerializable<PoolBootst
      * @throws IOException If an error occurs while reading the PoolBootstrapDataInner.
      */
     public static PoolBootstrapDataInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PoolBootstrapDataInner deserializedPoolBootstrapDataInner = new PoolBootstrapDataInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PoolBootstrapDataInner::new, (deserializedPoolBootstrapDataInner, fieldName, reader) -> {
                 if ("azure".equals(fieldName)) {
                     deserializedPoolBootstrapDataInner.azure = BootstrapAzureConfig.fromJson(reader);
                 } else if ("components".equals(fieldName)) {
@@ -137,9 +132,6 @@ public final class PoolBootstrapDataInner implements JsonSerializable<PoolBootst
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPoolBootstrapDataInner;
-        });
+            });
     }
 }

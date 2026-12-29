@@ -96,6 +96,11 @@ jobs:
             binaryLanguages: java
             compiled:
               enabled: true
+          sbom:
+            ${{ if eq(parameters.ServiceDirectory, 'auto') }}:
+              buildComponentPath: $(Build.SourcesDirectory)/sdk
+            ${{ else }}:
+              buildComponentPath: $(Build.SourcesDirectory)/sdk/${{ parameters.ServiceDirectory }}
 
     pool:
       name: $(LINUXPOOL)
@@ -259,6 +264,9 @@ jobs:
             -PackageInfoDir $(Build.ArtifactStagingDirectory)/PackageInfo
             -InformationAction Continue
 
+      - ${{ if ne(variables['Build.Reason'], 'PullRequest') }}:
+        - template: /eng/pipelines/templates/steps/save-package-api-hash.yml
+
       - task: Powershell@2
         inputs:
           filePath: $(Build.SourcesDirectory)/eng/scripts/Save-Package-Namespaces-Property.ps1
@@ -308,6 +316,7 @@ jobs:
 
   - job: 'Analyze'
     condition: and(succeeded(), ne(variables['Skip.Analyze'], 'true'))
+    timeoutInMinutes: 120
 
     pool:
       name: $(LINUXPOOL)
@@ -432,6 +441,7 @@ jobs:
             -ServiceDirectories '$(PRServiceDirectories)'
         env:
           npm_config_userconfig: $(Agent.TempDirectory)/analyze-job/.npmrc
+          TYPESPEC_JAVA_HOME: $(JAVA_HOME_17_X64)
 
       - template: /eng/pipelines/templates/steps/run-and-validate-linting.yml
         parameters:

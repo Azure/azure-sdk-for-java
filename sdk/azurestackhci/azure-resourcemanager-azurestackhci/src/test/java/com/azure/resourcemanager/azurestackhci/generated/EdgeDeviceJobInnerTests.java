@@ -10,8 +10,8 @@ import com.azure.resourcemanager.azurestackhci.fluent.models.EdgeDeviceJobInner;
 public final class EdgeDeviceJobInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EdgeDeviceJobInner model = BinaryData
-            .fromString("{\"kind\":\"EdgeDeviceJob\",\"id\":\"zysdzh\",\"name\":\"zwwva\",\"type\":\"qyuvvfonkp\"}")
+        EdgeDeviceJobInner model = BinaryData.fromString(
+            "{\"kind\":\"EdgeDeviceJob\",\"id\":\"kvtkkg\",\"name\":\"lqwjygvjayvblm\",\"type\":\"vkzuhbxvvyhgso\"}")
             .toObject(EdgeDeviceJobInner.class);
     }
 

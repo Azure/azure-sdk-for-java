@@ -8,13 +8,19 @@ import com.azure.core.util.ExpandableStringEnum;
 import java.util.Collection;
 
 /**
- * IP version of the public IP allocated for a secondary NIC. `IPv4` is the only accepted value.
+ * Address family of a public IP allocated for a Standard secondary NIC. IPv4 is required; IPv6 may also be configured
+ * on a dual-stack cluster and secondary subnet.
  */
 public final class AgentPoolNICPublicIPAddressVersion extends ExpandableStringEnum<AgentPoolNICPublicIPAddressVersion> {
     /**
      * The public IP allocated for the NIC will be IPv4.
      */
     public static final AgentPoolNICPublicIPAddressVersion IPV4 = fromString("IPv4");
+
+    /**
+     * The public IP allocated for the NIC will be IPv6.
+     */
+    public static final AgentPoolNICPublicIPAddressVersion IPV6 = fromString("IPv6");
 
     /**
      * Creates a new instance of AgentPoolNICPublicIPAddressVersion value.

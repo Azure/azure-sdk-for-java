@@ -7,7 +7,6 @@ package com.azure.resourcemanager.fileshares.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class FileShareOfferInput implements JsonSerializable<FileShareOffe
      * @throws IOException If an error occurs while reading the FileShareOfferInput.
      */
     public static FileShareOfferInput fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FileShareOfferInput deserializedFileShareOfferInput = new FileShareOfferInput();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.fileshares.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FileShareOfferInput::new, (deserializedFileShareOfferInput, fieldName, reader) -> {
                 if ("protocol".equals(fieldName)) {
                     deserializedFileShareOfferInput.protocol = Protocol.fromString(reader.getString());
                 } else if ("mediaTier".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class FileShareOfferInput implements JsonSerializable<FileShareOffe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFileShareOfferInput;
-        });
+            });
     }
 }

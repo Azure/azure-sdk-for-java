@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -121,13 +120,9 @@ public final class CloudServicesNetworkStorageOptions implements JsonSerializabl
      * @throws IOException If an error occurs while reading the CloudServicesNetworkStorageOptions.
      */
     public static CloudServicesNetworkStorageOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudServicesNetworkStorageOptions deserializedCloudServicesNetworkStorageOptions
-                = new CloudServicesNetworkStorageOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudServicesNetworkStorageOptions::new,
+            (deserializedCloudServicesNetworkStorageOptions, fieldName, reader) -> {
                 if ("mode".equals(fieldName)) {
                     deserializedCloudServicesNetworkStorageOptions.mode
                         = CloudServicesNetworkStorageMode.fromString(reader.getString());
@@ -138,9 +133,6 @@ public final class CloudServicesNetworkStorageOptions implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudServicesNetworkStorageOptions;
-        });
+            });
     }
 }

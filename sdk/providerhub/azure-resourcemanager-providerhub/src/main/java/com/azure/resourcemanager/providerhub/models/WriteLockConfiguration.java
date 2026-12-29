@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -80,20 +79,13 @@ public final class WriteLockConfiguration implements JsonSerializable<WriteLockC
      * @throws IOException If an error occurs while reading the WriteLockConfiguration.
      */
     public static WriteLockConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WriteLockConfiguration deserializedWriteLockConfiguration = new WriteLockConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            WriteLockConfiguration::new, (deserializedWriteLockConfiguration, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedWriteLockConfiguration.state = WriteLockState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWriteLockConfiguration;
-        });
+            });
     }
 }

@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -21,13 +25,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.security.fluent.AlertsClient;
@@ -230,6 +232,22 @@ public final class AlertsClientImpl implements AlertsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE = "2022-01-01";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Get an alert that is associated with a subscription.
      * 
@@ -244,26 +262,20 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertInner>> getSubscriptionLevelWithResponseAsync(String ascLocation, String alertName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getSubscriptionLevel(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), ascLocation, alertName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getSubscriptionLevel(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE,
+                this.client.getSubscriptionId(), ascLocation, alertName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -282,25 +294,19 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertInner>> getSubscriptionLevelWithResponseAsync(String ascLocation, String alertName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getSubscriptionLevel(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            ascLocation, alertName, accept, context);
+        return service.getSubscriptionLevel(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE,
+            this.client.getSubscriptionId(), ascLocation, alertName, APPLICATION_JSON, context);
     }
 
     /**
@@ -320,35 +326,14 @@ public final class AlertsClientImpl implements AlertsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get an alert that is associated with a subscription.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an alert that is associated with a subscription along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AlertInner> getSubscriptionLevelWithResponse(String ascLocation, String alertName,
         Context context) {
         return getSubscriptionLevelWithResponseAsync(ascLocation, alertName, context).block();
     }
 
-    /**
-     * Get an alert that is associated with a subscription.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an alert that is associated with a subscription.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AlertInner getSubscriptionLevel(String ascLocation, String alertName) {
         return getSubscriptionLevelWithResponse(ascLocation, alertName, Context.NONE).getValue();
@@ -366,25 +351,19 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listSubscriptionLevelByRegionSinglePageAsync(String ascLocation) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listSubscriptionLevelByRegion(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), ascLocation, accept, context))
-            .<PagedResponse<AlertInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listSubscriptionLevelByRegion(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE,
+                    this.client.getSubscriptionId(), ascLocation, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -401,25 +380,18 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listSubscriptionLevelByRegionSinglePageAsync(String ascLocation,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listSubscriptionLevelByRegion(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                ascLocation, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listSubscriptionLevelByRegion(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE,
+                this.client.getSubscriptionId(), ascLocation, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -455,32 +427,13 @@ public final class AlertsClientImpl implements AlertsClient {
             nextLink -> listSubscriptionLevelByRegionNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * List all the alerts that are associated with the subscription that are stored in a specific location.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security alerts as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertInner> listSubscriptionLevelByRegion(String ascLocation) {
         return new PagedIterable<>(listSubscriptionLevelByRegionAsync(ascLocation));
     }
 
-    /**
-     * List all the alerts that are associated with the subscription that are stored in a specific location.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security alerts as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertInner> listSubscriptionLevelByRegion(String ascLocation, Context context) {
         return new PagedIterable<>(listSubscriptionLevelByRegionAsync(ascLocation, context));
@@ -500,25 +453,20 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateSubscriptionLevelStateToDismissWithResponseAsync(String ascLocation,
         String alertName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        return FluxUtil
-            .withContext(context -> service.updateSubscriptionLevelStateToDismiss(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), ascLocation, alertName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateSubscriptionLevelStateToDismiss(this.client.getEndpoint(),
+                TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), ascLocation, alertName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -536,24 +484,19 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateSubscriptionLevelStateToDismissWithResponseAsync(String ascLocation,
         String alertName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
         context = this.client.mergeContext(context);
-        return service.updateSubscriptionLevelStateToDismiss(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), ascLocation, alertName, context);
+        return service.updateSubscriptionLevelStateToDismiss(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), ascLocation, alertName, context);
     }
 
     /**
@@ -573,34 +516,14 @@ public final class AlertsClientImpl implements AlertsClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateSubscriptionLevelStateToDismissWithResponse(String ascLocation, String alertName,
         Context context) {
         return updateSubscriptionLevelStateToDismissWithResponseAsync(ascLocation, alertName, context).block();
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void updateSubscriptionLevelStateToDismiss(String ascLocation, String alertName) {
         updateSubscriptionLevelStateToDismissWithResponse(ascLocation, alertName, Context.NONE);
@@ -620,25 +543,20 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateSubscriptionLevelStateToResolveWithResponseAsync(String ascLocation,
         String alertName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        return FluxUtil
-            .withContext(context -> service.updateSubscriptionLevelStateToResolve(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), ascLocation, alertName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateSubscriptionLevelStateToResolve(this.client.getEndpoint(),
+                TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), ascLocation, alertName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -656,24 +574,19 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateSubscriptionLevelStateToResolveWithResponseAsync(String ascLocation,
         String alertName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
         context = this.client.mergeContext(context);
-        return service.updateSubscriptionLevelStateToResolve(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), ascLocation, alertName, context);
+        return service.updateSubscriptionLevelStateToResolve(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), ascLocation, alertName, context);
     }
 
     /**
@@ -693,34 +606,14 @@ public final class AlertsClientImpl implements AlertsClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateSubscriptionLevelStateToResolveWithResponse(String ascLocation, String alertName,
         Context context) {
         return updateSubscriptionLevelStateToResolveWithResponseAsync(ascLocation, alertName, context).block();
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void updateSubscriptionLevelStateToResolve(String ascLocation, String alertName) {
         updateSubscriptionLevelStateToResolveWithResponse(ascLocation, alertName, Context.NONE);
@@ -740,25 +633,20 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateSubscriptionLevelStateToActivateWithResponseAsync(String ascLocation,
         String alertName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        return FluxUtil
-            .withContext(context -> service.updateSubscriptionLevelStateToActivate(this.client.getEndpoint(),
-                apiVersion, this.client.getSubscriptionId(), ascLocation, alertName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateSubscriptionLevelStateToActivate(this.client.getEndpoint(),
+                TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), ascLocation, alertName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -776,24 +664,19 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateSubscriptionLevelStateToActivateWithResponseAsync(String ascLocation,
         String alertName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
         context = this.client.mergeContext(context);
-        return service.updateSubscriptionLevelStateToActivate(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), ascLocation, alertName, context);
+        return service.updateSubscriptionLevelStateToActivate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), ascLocation, alertName, context);
     }
 
     /**
@@ -813,34 +696,14 @@ public final class AlertsClientImpl implements AlertsClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateSubscriptionLevelStateToActivateWithResponse(String ascLocation, String alertName,
         Context context) {
         return updateSubscriptionLevelStateToActivateWithResponseAsync(ascLocation, alertName, context).block();
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void updateSubscriptionLevelStateToActivate(String ascLocation, String alertName) {
         updateSubscriptionLevelStateToActivateWithResponse(ascLocation, alertName, Context.NONE);
@@ -860,25 +723,20 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateSubscriptionLevelStateToInProgressWithResponseAsync(String ascLocation,
         String alertName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        return FluxUtil
-            .withContext(context -> service.updateSubscriptionLevelStateToInProgress(this.client.getEndpoint(),
-                apiVersion, this.client.getSubscriptionId(), ascLocation, alertName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.updateSubscriptionLevelStateToInProgress(this.client.getEndpoint(),
+                TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), ascLocation, alertName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -896,24 +754,19 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateSubscriptionLevelStateToInProgressWithResponseAsync(String ascLocation,
         String alertName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
         context = this.client.mergeContext(context);
-        return service.updateSubscriptionLevelStateToInProgress(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), ascLocation, alertName, context);
+        return service.updateSubscriptionLevelStateToInProgress(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), ascLocation, alertName, context);
     }
 
     /**
@@ -933,34 +786,14 @@ public final class AlertsClientImpl implements AlertsClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateSubscriptionLevelStateToInProgressWithResponse(String ascLocation, String alertName,
         Context context) {
         return updateSubscriptionLevelStateToInProgressWithResponseAsync(ascLocation, alertName, context).block();
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void updateSubscriptionLevelStateToInProgress(String ascLocation, String alertName) {
         updateSubscriptionLevelStateToInProgressWithResponse(ascLocation, alertName, Context.NONE);
@@ -982,30 +815,23 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertInner>> getResourceGroupLevelWithResponseAsync(String resourceGroupName,
         String ascLocation, String alertName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getResourceGroupLevel(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, ascLocation, alertName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getResourceGroupLevel(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, ascLocation, alertName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1025,29 +851,22 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AlertInner>> getResourceGroupLevelWithResponseAsync(String resourceGroupName,
         String ascLocation, String alertName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.getResourceGroupLevel(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, ascLocation, alertName, accept, context);
+        return service.getResourceGroupLevel(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE,
+            this.client.getSubscriptionId(), resourceGroupName, ascLocation, alertName, APPLICATION_JSON, context);
     }
 
     /**
@@ -1070,38 +889,14 @@ public final class AlertsClientImpl implements AlertsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get an alert that is associated a resource group or a resource in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an alert that is associated a resource group or a resource in a resource group along with
-     * {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AlertInner> getResourceGroupLevelWithResponse(String resourceGroupName, String ascLocation,
         String alertName, Context context) {
         return getResourceGroupLevelWithResponseAsync(resourceGroupName, ascLocation, alertName, context).block();
     }
 
-    /**
-     * Get an alert that is associated a resource group or a resource in a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an alert that is associated a resource group or a resource in a resource group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AlertInner getResourceGroupLevel(String resourceGroupName, String ascLocation, String alertName) {
         return getResourceGroupLevelWithResponse(resourceGroupName, ascLocation, alertName, Context.NONE).getValue();
@@ -1121,21 +916,19 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listResourceGroupLevelByRegionSinglePageAsync(String resourceGroupName,
         String ascLocation) {
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listResourceGroupLevelByRegion(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, ascLocation, accept, context))
-            .<PagedResponse<AlertInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listResourceGroupLevelByRegion(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, ascLocation, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1153,21 +946,18 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listResourceGroupLevelByRegionSinglePageAsync(String resourceGroupName,
         String ascLocation, Context context) {
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        final String apiVersion = "2022-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listResourceGroupLevelByRegion(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, ascLocation, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listResourceGroupLevelByRegion(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, ascLocation, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1207,34 +997,13 @@ public final class AlertsClientImpl implements AlertsClient {
             nextLink -> listResourceGroupLevelByRegionNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * List all the alerts that are associated with the resource group that are stored in a specific location.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security alerts as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertInner> listResourceGroupLevelByRegion(String resourceGroupName, String ascLocation) {
         return new PagedIterable<>(listResourceGroupLevelByRegionAsync(resourceGroupName, ascLocation));
     }
 
-    /**
-     * List all the alerts that are associated with the resource group that are stored in a specific location.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security alerts as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertInner> listResourceGroupLevelByRegion(String resourceGroupName, String ascLocation,
         Context context) {
@@ -1256,29 +1025,22 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateResourceGroupLevelStateToResolveWithResponseAsync(String resourceGroupName,
         String ascLocation, String alertName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        return FluxUtil
-            .withContext(context -> service.updateResourceGroupLevelStateToResolve(this.client.getEndpoint(),
-                apiVersion, this.client.getSubscriptionId(), resourceGroupName, ascLocation, alertName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateResourceGroupLevelStateToResolve(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, ascLocation,
+            alertName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1297,28 +1059,23 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateResourceGroupLevelStateToResolveWithResponseAsync(String resourceGroupName,
         String ascLocation, String alertName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
         context = this.client.mergeContext(context);
-        return service.updateResourceGroupLevelStateToResolve(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, ascLocation, alertName, context);
+        return service.updateResourceGroupLevelStateToResolve(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, ascLocation,
+            alertName, context);
     }
 
     /**
@@ -1340,19 +1097,7 @@ public final class AlertsClientImpl implements AlertsClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateResourceGroupLevelStateToResolveWithResponse(String resourceGroupName,
         String ascLocation, String alertName, Context context) {
@@ -1360,17 +1105,7 @@ public final class AlertsClientImpl implements AlertsClient {
             context).block();
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void updateResourceGroupLevelStateToResolve(String resourceGroupName, String ascLocation, String alertName) {
         updateResourceGroupLevelStateToResolveWithResponse(resourceGroupName, ascLocation, alertName, Context.NONE);
@@ -1391,29 +1126,22 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateResourceGroupLevelStateToDismissWithResponseAsync(String resourceGroupName,
         String ascLocation, String alertName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        return FluxUtil
-            .withContext(context -> service.updateResourceGroupLevelStateToDismiss(this.client.getEndpoint(),
-                apiVersion, this.client.getSubscriptionId(), resourceGroupName, ascLocation, alertName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateResourceGroupLevelStateToDismiss(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, ascLocation,
+            alertName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1432,28 +1160,23 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateResourceGroupLevelStateToDismissWithResponseAsync(String resourceGroupName,
         String ascLocation, String alertName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
         context = this.client.mergeContext(context);
-        return service.updateResourceGroupLevelStateToDismiss(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, ascLocation, alertName, context);
+        return service.updateResourceGroupLevelStateToDismiss(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, ascLocation,
+            alertName, context);
     }
 
     /**
@@ -1475,19 +1198,7 @@ public final class AlertsClientImpl implements AlertsClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateResourceGroupLevelStateToDismissWithResponse(String resourceGroupName,
         String ascLocation, String alertName, Context context) {
@@ -1495,17 +1206,7 @@ public final class AlertsClientImpl implements AlertsClient {
             context).block();
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void updateResourceGroupLevelStateToDismiss(String resourceGroupName, String ascLocation, String alertName) {
         updateResourceGroupLevelStateToDismissWithResponse(resourceGroupName, ascLocation, alertName, Context.NONE);
@@ -1526,29 +1227,22 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateResourceGroupLevelStateToActivateWithResponseAsync(String resourceGroupName,
         String ascLocation, String alertName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        return FluxUtil
-            .withContext(context -> service.updateResourceGroupLevelStateToActivate(this.client.getEndpoint(),
-                apiVersion, this.client.getSubscriptionId(), resourceGroupName, ascLocation, alertName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateResourceGroupLevelStateToActivate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, ascLocation,
+            alertName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1567,28 +1261,23 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateResourceGroupLevelStateToActivateWithResponseAsync(String resourceGroupName,
         String ascLocation, String alertName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
         context = this.client.mergeContext(context);
-        return service.updateResourceGroupLevelStateToActivate(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, ascLocation, alertName, context);
+        return service.updateResourceGroupLevelStateToActivate(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, ascLocation,
+            alertName, context);
     }
 
     /**
@@ -1610,19 +1299,7 @@ public final class AlertsClientImpl implements AlertsClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateResourceGroupLevelStateToActivateWithResponse(String resourceGroupName,
         String ascLocation, String alertName, Context context) {
@@ -1630,17 +1307,7 @@ public final class AlertsClientImpl implements AlertsClient {
             context).block();
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void updateResourceGroupLevelStateToActivate(String resourceGroupName, String ascLocation,
         String alertName) {
@@ -1662,29 +1329,22 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateResourceGroupLevelStateToInProgressWithResponseAsync(String resourceGroupName,
         String ascLocation, String alertName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        return FluxUtil
-            .withContext(context -> service.updateResourceGroupLevelStateToInProgress(this.client.getEndpoint(),
-                apiVersion, this.client.getSubscriptionId(), resourceGroupName, ascLocation, alertName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.updateResourceGroupLevelStateToInProgress(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, ascLocation,
+            alertName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1703,28 +1363,23 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> updateResourceGroupLevelStateToInProgressWithResponseAsync(String resourceGroupName,
         String ascLocation, String alertName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
+        if ((validationError = validateNotNull(alertName, "alertName")) != null) {
+            return Mono.error(validationError);
         }
-        if (alertName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter alertName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
         context = this.client.mergeContext(context);
-        return service.updateResourceGroupLevelStateToInProgress(this.client.getEndpoint(), apiVersion,
-            this.client.getSubscriptionId(), resourceGroupName, ascLocation, alertName, context);
+        return service.updateResourceGroupLevelStateToInProgress(this.client.getEndpoint(),
+            TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, ascLocation,
+            alertName, context);
     }
 
     /**
@@ -1746,19 +1401,7 @@ public final class AlertsClientImpl implements AlertsClient {
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> updateResourceGroupLevelStateToInProgressWithResponse(String resourceGroupName,
         String ascLocation, String alertName, Context context) {
@@ -1766,17 +1409,7 @@ public final class AlertsClientImpl implements AlertsClient {
             context).block();
     }
 
-    /**
-     * Update the alert's state.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertName Name of the alert object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void updateResourceGroupLevelStateToInProgress(String resourceGroupName, String ascLocation,
         String alertName) {
@@ -1792,22 +1425,16 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listSinglePageAsync() {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                accept, context))
-            .<PagedResponse<AlertInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1821,20 +1448,15 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listSinglePageAsync(Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE, this.client.getSubscriptionId(),
+                APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1864,27 +1486,13 @@ public final class AlertsClientImpl implements AlertsClient {
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * List all the alerts that are associated with the subscription.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security alerts as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertInner> list() {
         return new PagedIterable<>(listAsync());
     }
 
-    /**
-     * List all the alerts that are associated with the subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security alerts as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertInner> list(Context context) {
         return new PagedIterable<>(listAsync(context));
@@ -1901,26 +1509,19 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<AlertInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE,
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1936,26 +1537,18 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listByResourceGroupSinglePageAsync(String resourceGroupName,
         Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        final String apiVersion = "2022-01-01";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE,
+                this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -1989,30 +1582,13 @@ public final class AlertsClientImpl implements AlertsClient {
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * List all the alerts that are associated with the resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security alerts as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertInner> listByResourceGroup(String resourceGroupName) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName));
     }
 
-    /**
-     * List all the alerts that are associated with the resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of security alerts as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AlertInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(listByResourceGroupAsync(resourceGroupName, context));
@@ -2032,29 +1608,22 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> simulateWithResponseAsync(String ascLocation,
         AlertSimulatorRequestBody alertSimulatorRequestBody) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
-        }
-        if (alertSimulatorRequestBody == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter alertSimulatorRequestBody is required and cannot be null."));
+        if ((validationError = validateNotNull(alertSimulatorRequestBody, "alertSimulatorRequestBody")) != null) {
+            return Mono.error(validationError);
         } else {
             alertSimulatorRequestBody.validate();
         }
-        final String apiVersion = "2022-01-01";
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.simulate(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), ascLocation, contentType, alertSimulatorRequestBody, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.simulate(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE,
+                this.client.getSubscriptionId(), ascLocation, APPLICATION_JSON, alertSimulatorRequestBody, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2072,28 +1641,21 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> simulateWithResponseAsync(String ascLocation,
         AlertSimulatorRequestBody alertSimulatorRequestBody, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(ascLocation, "ascLocation")) != null) {
+            return Mono.error(validationError);
         }
-        if (ascLocation == null) {
-            return Mono.error(new IllegalArgumentException("Parameter ascLocation is required and cannot be null."));
-        }
-        if (alertSimulatorRequestBody == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter alertSimulatorRequestBody is required and cannot be null."));
+        if ((validationError = validateNotNull(alertSimulatorRequestBody, "alertSimulatorRequestBody")) != null) {
+            return Mono.error(validationError);
         } else {
             alertSimulatorRequestBody.validate();
         }
-        final String apiVersion = "2022-01-01";
-        final String contentType = "application/json";
         context = this.client.mergeContext(context);
-        return service.simulate(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), ascLocation,
-            contentType, alertSimulatorRequestBody, context);
+        return service.simulate(this.client.getEndpoint(), TWO_ZERO_TWO_TWO_ZERO_ONE_ZERO_ONE,
+            this.client.getSubscriptionId(), ascLocation, APPLICATION_JSON, alertSimulatorRequestBody, context);
     }
 
     /**
@@ -2137,35 +1699,14 @@ public final class AlertsClientImpl implements AlertsClient {
             context);
     }
 
-    /**
-     * Simulate security alerts.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertSimulatorRequestBody The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginSimulate(String ascLocation,
         AlertSimulatorRequestBody alertSimulatorRequestBody) {
         return this.beginSimulateAsync(ascLocation, alertSimulatorRequestBody).getSyncPoller();
     }
 
-    /**
-     * Simulate security alerts.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertSimulatorRequestBody The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginSimulate(String ascLocation,
         AlertSimulatorRequestBody alertSimulatorRequestBody, Context context) {
@@ -2208,32 +1749,13 @@ public final class AlertsClientImpl implements AlertsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Simulate security alerts.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertSimulatorRequestBody The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void simulate(String ascLocation, AlertSimulatorRequestBody alertSimulatorRequestBody) {
         simulateAsync(ascLocation, alertSimulatorRequestBody).block();
     }
 
-    /**
-     * Simulate security alerts.
-     * 
-     * @param ascLocation The location where ASC stores the data of the subscription. can be retrieved from Get
-     * locations.
-     * @param alertSimulatorRequestBody The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void simulate(String ascLocation, AlertSimulatorRequestBody alertSimulatorRequestBody, Context context) {
         simulateAsync(ascLocation, alertSimulatorRequestBody, context).block();
@@ -2250,19 +1772,18 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listSubscriptionLevelByRegionNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listSubscriptionLevelByRegionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AlertInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listSubscriptionLevelByRegionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2278,18 +1799,16 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listSubscriptionLevelByRegionNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listSubscriptionLevelByRegionNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listSubscriptionLevelByRegionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -2303,15 +1822,15 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listResourceGroupLevelByRegionNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.listResourceGroupLevelByRegionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AlertInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listResourceGroupLevelByRegionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2327,14 +1846,14 @@ public final class AlertsClientImpl implements AlertsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listResourceGroupLevelByRegionNextSinglePageAsync(String nextLink,
         Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listResourceGroupLevelByRegionNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service
+            .listResourceGroupLevelByRegionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -2348,18 +1867,17 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AlertInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2374,18 +1892,16 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -2399,20 +1915,17 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AlertInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -2427,17 +1940,15 @@ public final class AlertsClientImpl implements AlertsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AlertInner>> listByResourceGroupNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

@@ -13,27 +13,24 @@ public final class SecurityPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SecurityProperties model = BinaryData.fromString(
-            "{\"securedCoreComplianceAssignment\":\"ApplyAndAutoCorrect\",\"wdacComplianceAssignment\":\"Audit\",\"smbEncryptionForIntraClusterTrafficComplianceAssignment\":\"ApplyAndAutoCorrect\",\"securityComplianceStatus\":{\"securedCoreCompliance\":\"NonCompliant\",\"wdacCompliance\":\"Compliant\",\"dataAtRestEncrypted\":\"Pending\",\"dataInTransitProtected\":\"Pending\",\"lastUpdated\":\"2021-04-23T07:40:20Z\"},\"provisioningState\":\"PartiallyConnected\"}")
+            "{\"securedCoreComplianceAssignment\":\"Audit\",\"wdacComplianceAssignment\":\"Audit\",\"smbEncryptionForIntraClusterTrafficComplianceAssignment\":\"Audit\",\"securityComplianceStatus\":{\"securedCoreCompliance\":\"NonCompliant\",\"wdacCompliance\":\"Pending\",\"dataAtRestEncrypted\":\"Compliant\",\"dataInTransitProtected\":\"Pending\",\"lastUpdated\":\"2021-02-01T13:28:05Z\"},\"provisioningState\":\"NotSpecified\"}")
             .toObject(SecurityProperties.class);
-        Assertions.assertEquals(ComplianceAssignmentType.APPLY_AND_AUTO_CORRECT,
-            model.securedCoreComplianceAssignment());
+        Assertions.assertEquals(ComplianceAssignmentType.AUDIT, model.securedCoreComplianceAssignment());
         Assertions.assertEquals(ComplianceAssignmentType.AUDIT, model.wdacComplianceAssignment());
-        Assertions.assertEquals(ComplianceAssignmentType.APPLY_AND_AUTO_CORRECT,
+        Assertions.assertEquals(ComplianceAssignmentType.AUDIT,
             model.smbEncryptionForIntraClusterTrafficComplianceAssignment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SecurityProperties model = new SecurityProperties()
-            .withSecuredCoreComplianceAssignment(ComplianceAssignmentType.APPLY_AND_AUTO_CORRECT)
-            .withWdacComplianceAssignment(ComplianceAssignmentType.AUDIT)
-            .withSmbEncryptionForIntraClusterTrafficComplianceAssignment(
-                ComplianceAssignmentType.APPLY_AND_AUTO_CORRECT);
+        SecurityProperties model
+            = new SecurityProperties().withSecuredCoreComplianceAssignment(ComplianceAssignmentType.AUDIT)
+                .withWdacComplianceAssignment(ComplianceAssignmentType.AUDIT)
+                .withSmbEncryptionForIntraClusterTrafficComplianceAssignment(ComplianceAssignmentType.AUDIT);
         model = BinaryData.fromObject(model).toObject(SecurityProperties.class);
-        Assertions.assertEquals(ComplianceAssignmentType.APPLY_AND_AUTO_CORRECT,
-            model.securedCoreComplianceAssignment());
+        Assertions.assertEquals(ComplianceAssignmentType.AUDIT, model.securedCoreComplianceAssignment());
         Assertions.assertEquals(ComplianceAssignmentType.AUDIT, model.wdacComplianceAssignment());
-        Assertions.assertEquals(ComplianceAssignmentType.APPLY_AND_AUTO_CORRECT,
+        Assertions.assertEquals(ComplianceAssignmentType.AUDIT,
             model.smbEncryptionForIntraClusterTrafficComplianceAssignment());
     }
 }

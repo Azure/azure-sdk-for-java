@@ -7,7 +7,6 @@ package com.azure.resourcemanager.redhatopenshift.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,20 +68,13 @@ public final class ManagedOutboundIPs implements JsonSerializable<ManagedOutboun
      * @throws IOException If an error occurs while reading the ManagedOutboundIPs.
      */
     public static ManagedOutboundIPs fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedOutboundIPs deserializedManagedOutboundIPs = new ManagedOutboundIPs();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.redhatopenshift.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedOutboundIPs::new, (deserializedManagedOutboundIPs, fieldName, reader) -> {
                 if ("count".equals(fieldName)) {
                     deserializedManagedOutboundIPs.count = reader.getNullable(JsonReader::getInt);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedOutboundIPs;
-        });
+            });
     }
 }

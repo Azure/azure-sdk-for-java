@@ -29,10 +29,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -218,5 +220,79 @@ public class WebSocketClientHandlerTests {
         assertEquals(groupDataMessage.getDataType(), actualGroupMessage.getDataType());
 
         assertEquals(groupMessage, actualGroupMessage.getData().toString());
+    }
+
+    @Test
+    public void unexpectedTextFramesAreSkippedAndChannelStaysOpen() {
+        // Arrange
+        final List<WebPubSubMessage> messagesList = new ArrayList<>();
+        final Consumer<WebPubSubMessage> messageConsumer = messagesList::add;
+        final WebSocketClientHandshaker handshaker = mock(WebSocketClientHandshaker.class);
+        when(handshaker.isHandshakeComplete()).thenReturn(true);
+
+        final ChannelHandlerContext handlerContext = mock(ChannelHandlerContext.class);
+        final Channel channel = mock(Channel.class);
+        when(handlerContext.channel()).thenReturn(channel);
+
+        final WebSocketClientHandler handler
+            = new WebSocketClientHandler(handshaker, loggerReference, decoder, messageConsumer);
+
+        final String[] unexpectedPayloads = {
+            "\"hello\"",
+            "123",
+            "[1,2]",
+            "null",
+            "not json",
+            "{\"type\":\"message\",\"from\":\"group\",\"group\":\"g\",\"dataType\":\"binary\",\"data\":\"%%%\"}",
+            "{\"type\":\"ack\",\"ackId\":\"1\",\"success\":true}" };
+
+        // Act
+        for (String payload : unexpectedPayloads) {
+            assertDoesNotThrow(() -> handler.channelRead0(handlerContext, new TextWebSocketFrame(payload)));
+        }
+        handler.channelRead0(handlerContext, new TextWebSocketFrame("{\"type\":\"message\",\"from\":\"group\","
+            + "\"group\":\"g\",\"dataType\":\"json\",\"data\":\"hello\",\"sequenceId\":1}"));
+
+        // Assert
+        verify(channel, never()).close();
+        verify(handlerContext, never()).close();
+
+        assertEquals(1, messagesList.size());
+        final GroupDataMessage actual = assertInstanceOf(GroupDataMessage.class, messagesList.get(0));
+        assertEquals(WebPubSubDataFormat.JSON, actual.getDataType());
+        assertEquals("\"hello\"", actual.getData().toString());
+        assertEquals(1L, actual.getSequenceId());
+    }
+
+    @Test
+    public void messageHandlerFailureDoesNotCloseChannel() {
+        // Arrange
+        final List<WebPubSubMessage> messagesList = new ArrayList<>();
+        final Consumer<WebPubSubMessage> messageConsumer = message -> {
+            messagesList.add(message);
+            if (messagesList.size() == 1) {
+                throw new IllegalStateException("Simulated handler failure.");
+            }
+        };
+        final WebSocketClientHandshaker handshaker = mock(WebSocketClientHandshaker.class);
+        when(handshaker.isHandshakeComplete()).thenReturn(true);
+
+        final ChannelHandlerContext handlerContext = mock(ChannelHandlerContext.class);
+        final Channel channel = mock(Channel.class);
+        when(handlerContext.channel()).thenReturn(channel);
+
+        final String encoded = encoder.encode(
+            new GroupDataMessage("group", WebPubSubDataFormat.TEXT, BinaryData.fromString("content"), "userId", 1L));
+        final WebSocketClientHandler handler
+            = new WebSocketClientHandler(handshaker, loggerReference, decoder, messageConsumer);
+
+        // Act
+        assertDoesNotThrow(() -> handler.channelRead0(handlerContext, new TextWebSocketFrame(encoded)));
+        handler.channelRead0(handlerContext, new TextWebSocketFrame(encoded));
+
+        // Assert
+        verify(channel, never()).close();
+        verify(handlerContext, never()).close();
+        assertEquals(2, messagesList.size());
     }
 }

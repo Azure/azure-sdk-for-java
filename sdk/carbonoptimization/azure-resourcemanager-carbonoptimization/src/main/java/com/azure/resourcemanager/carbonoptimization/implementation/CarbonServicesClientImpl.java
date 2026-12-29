@@ -4,12 +4,15 @@
 
 package com.azure.resourcemanager.carbonoptimization.implementation;
 
+import static com.azure.resourcemanager.carbonoptimization.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
 import com.azure.core.annotation.Host;
 import com.azure.core.annotation.HostParam;
+import com.azure.core.annotation.PathParam;
 import com.azure.core.annotation.Post;
 import com.azure.core.annotation.QueryParam;
 import com.azure.core.annotation.ReturnType;
@@ -20,10 +23,10 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.carbonoptimization.fluent.CarbonServicesClient;
 import com.azure.resourcemanager.carbonoptimization.fluent.models.CarbonEmissionDataAvailableDateRangeInner;
 import com.azure.resourcemanager.carbonoptimization.fluent.models.CarbonEmissionDataListResultInner;
+import com.azure.resourcemanager.carbonoptimization.models.BillingAccountQueryFilter;
 import com.azure.resourcemanager.carbonoptimization.models.QueryFilter;
 import reactor.core.publisher.Mono;
 
@@ -90,7 +93,27 @@ public final class CarbonServicesClientImpl implements CarbonServicesClient {
         Response<CarbonEmissionDataAvailableDateRangeInner> queryCarbonEmissionDataAvailableDateRangeSync(
             @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
             @HeaderParam("Accept") String accept, Context context);
+
+        @Post("/{scope}/providers/Microsoft.Carbon/carbonEmissionReports")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<CarbonEmissionDataListResultInner>> queryCarbonEmissionReportsByBillingAccount(
+            @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
+            @PathParam(value = "scope", encoded = true) String scope, @HeaderParam("Content-Type") String contentType,
+            @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BillingAccountQueryFilter queryParameters, Context context);
+
+        @Post("/{scope}/providers/Microsoft.Carbon/carbonEmissionReports")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Response<CarbonEmissionDataListResultInner> queryCarbonEmissionReportsByBillingAccountSync(
+            @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
+            @PathParam(value = "scope", encoded = true) String scope, @HeaderParam("Content-Type") String contentType,
+            @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BillingAccountQueryFilter queryParameters, Context context);
     }
+
+    private static final String APPLICATION_JSON = "application/json";
 
     /**
      * API for Carbon Emissions Reports.
@@ -104,12 +127,9 @@ public final class CarbonServicesClientImpl implements CarbonServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CarbonEmissionDataListResultInner>>
         queryCarbonEmissionReportsWithResponseAsync(QueryFilter queryParameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.queryCarbonEmissionReports(this.client.getEndpoint(),
-                this.client.getApiVersion(), contentType, accept, queryParameters, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.queryCarbonEmissionReports(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, APPLICATION_JSON, queryParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -127,34 +147,15 @@ public final class CarbonServicesClientImpl implements CarbonServicesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * API for Carbon Emissions Reports.
-     * 
-     * @param queryParameters Query parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of carbon emission results along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CarbonEmissionDataListResultInner>
         queryCarbonEmissionReportsWithResponse(QueryFilter queryParameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.queryCarbonEmissionReportsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            contentType, accept, queryParameters, context);
+            APPLICATION_JSON, APPLICATION_JSON, queryParameters, context);
     }
 
-    /**
-     * API for Carbon Emissions Reports.
-     * 
-     * @param queryParameters Query parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of carbon emission results.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CarbonEmissionDataListResultInner queryCarbonEmissionReports(QueryFilter queryParameters) {
         return queryCarbonEmissionReportsWithResponse(queryParameters, Context.NONE).getValue();
@@ -171,11 +172,8 @@ public final class CarbonServicesClientImpl implements CarbonServicesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CarbonEmissionDataAvailableDateRangeInner>>
         queryCarbonEmissionDataAvailableDateRangeWithResponseAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.queryCarbonEmissionDataAvailableDateRange(this.client.getEndpoint(),
-                this.client.getApiVersion(), accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.queryCarbonEmissionDataAvailableDateRange(this.client.getEndpoint(),
+            this.client.getApiVersion(), APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -191,32 +189,71 @@ public final class CarbonServicesClientImpl implements CarbonServicesClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * API for query carbon emission data available date range.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response for available date range of carbon emission data along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CarbonEmissionDataAvailableDateRangeInner>
         queryCarbonEmissionDataAvailableDateRangeWithResponse(Context context) {
-        final String accept = "application/json";
         return service.queryCarbonEmissionDataAvailableDateRangeSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), accept, context);
+            this.client.getApiVersion(), APPLICATION_JSON, context);
     }
 
-    /**
-     * API for query carbon emission data available date range.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response for available date range of carbon emission data.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CarbonEmissionDataAvailableDateRangeInner queryCarbonEmissionDataAvailableDateRange() {
         return queryCarbonEmissionDataAvailableDateRangeWithResponse(Context.NONE).getValue();
+    }
+
+    /**
+     * API for Carbon Emissions Reports scoped to a billing account.
+     * 
+     * @param scope The scope associated with carbon emission report operations. This includes
+     * '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account scope.
+     * @param queryParameters Query parameters.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of carbon emission results along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<CarbonEmissionDataListResultInner>>
+        queryCarbonEmissionReportsByBillingAccountWithResponseAsync(String scope,
+            BillingAccountQueryFilter queryParameters) {
+        return withContext(
+            context -> service.queryCarbonEmissionReportsByBillingAccount(this.client.getEndpoint(),
+                this.client.getApiVersion(), scope, APPLICATION_JSON, APPLICATION_JSON, queryParameters, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * API for Carbon Emissions Reports scoped to a billing account.
+     * 
+     * @param scope The scope associated with carbon emission report operations. This includes
+     * '/providers/Microsoft.Billing/billingAccounts/{billingAccountId}' for Billing Account scope.
+     * @param queryParameters Query parameters.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return list of carbon emission results on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<CarbonEmissionDataListResultInner> queryCarbonEmissionReportsByBillingAccountAsync(String scope,
+        BillingAccountQueryFilter queryParameters) {
+        return queryCarbonEmissionReportsByBillingAccountWithResponseAsync(scope, queryParameters)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<CarbonEmissionDataListResultInner> queryCarbonEmissionReportsByBillingAccountWithResponse(
+        String scope, BillingAccountQueryFilter queryParameters, Context context) {
+        return service.queryCarbonEmissionReportsByBillingAccountSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), scope, APPLICATION_JSON, APPLICATION_JSON, queryParameters, context);
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public CarbonEmissionDataListResultInner queryCarbonEmissionReportsByBillingAccount(String scope,
+        BillingAccountQueryFilter queryParameters) {
+        return queryCarbonEmissionReportsByBillingAccountWithResponse(scope, queryParameters, Context.NONE).getValue();
     }
 }

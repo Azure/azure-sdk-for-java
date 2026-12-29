@@ -6,16 +6,21 @@ package com.azure.resourcemanager.netapp.generated;
 
 import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.netapp.fluent.models.VolumePatchProperties;
+import com.azure.resourcemanager.netapp.models.AsyncDirectoryDelete;
+import com.azure.resourcemanager.netapp.models.AsyncDirectoryDeleteStatus;
 import com.azure.resourcemanager.netapp.models.ChownMode;
 import com.azure.resourcemanager.netapp.models.CoolAccessRetrievalPolicy;
 import com.azure.resourcemanager.netapp.models.CoolAccessTieringPolicy;
 import com.azure.resourcemanager.netapp.models.DesiredRansomwareProtectionState;
 import com.azure.resourcemanager.netapp.models.ExportPolicyRule;
+import com.azure.resourcemanager.netapp.models.OriginVolume;
 import com.azure.resourcemanager.netapp.models.RansomwareProtectionPatchSettings;
 import com.azure.resourcemanager.netapp.models.ServiceLevel;
 import com.azure.resourcemanager.netapp.models.SmbAccessBasedEnumeration;
 import com.azure.resourcemanager.netapp.models.SmbNonBrowsable;
+import com.azure.resourcemanager.netapp.models.SmbOplocks;
 import com.azure.resourcemanager.netapp.models.VolumeBackupProperties;
+import com.azure.resourcemanager.netapp.models.VolumePatchNamespaceProperties;
 import com.azure.resourcemanager.netapp.models.VolumePatchPropertiesDataProtection;
 import com.azure.resourcemanager.netapp.models.VolumePatchPropertiesExportPolicy;
 import com.azure.resourcemanager.netapp.models.VolumeSnapshotProperties;
@@ -26,152 +31,164 @@ public final class VolumePatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VolumePatchProperties model = BinaryData.fromString(
-            "{\"serviceLevel\":\"StandardZRS\",\"usageThreshold\":1865985112447305959,\"exportPolicy\":{\"rules\":[{\"ruleIndex\":2006567111,\"unixReadOnly\":false,\"unixReadWrite\":false,\"kerberos5ReadOnly\":false,\"kerberos5ReadWrite\":true,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":true,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":false,\"cifs\":true,\"nfsv3\":false,\"nfsv41\":false,\"allowedClients\":\"igvpgylg\",\"hasRootAccess\":true,\"chownMode\":\"Unrestricted\"},{\"ruleIndex\":613009021,\"unixReadOnly\":false,\"unixReadWrite\":false,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":false,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":false,\"kerberos5pReadOnly\":false,\"kerberos5pReadWrite\":true,\"cifs\":false,\"nfsv3\":true,\"nfsv41\":false,\"allowedClients\":\"gucnapkte\",\"hasRootAccess\":false,\"chownMode\":\"Restricted\"},{\"ruleIndex\":207287294,\"unixReadOnly\":false,\"unixReadWrite\":true,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":false,\"kerberos5iReadOnly\":false,\"kerberos5iReadWrite\":true,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":true,\"cifs\":true,\"nfsv3\":false,\"nfsv41\":false,\"allowedClients\":\"pppcqeqxo\",\"hasRootAccess\":true,\"chownMode\":\"Restricted\"}]},\"protocolTypes\":[\"ctobg\"],\"throughputMibps\":62.614918,\"dataProtection\":{\"backup\":{\"backupPolicyId\":\"zpostmgrcfbu\",\"policyEnforced\":true,\"backupVaultId\":\"qjhhkxbpv\"},\"snapshot\":{\"snapshotPolicyId\":\"jhxxjyn\"},\"ransomwareProtection\":{\"desiredRansomwareProtectionState\":\"Disabled\"}},\"isDefaultQuotaEnabled\":true,\"defaultUserQuotaInKiBs\":4307954737438243119,\"defaultGroupQuotaInKiBs\":4478371279557844955,\"unixPermissions\":\"zvszj\",\"coolAccess\":true,\"coolnessPeriod\":34322019,\"coolAccessRetrievalPolicy\":\"Default\",\"coolAccessTieringPolicy\":\"Auto\",\"snapshotDirectoryVisible\":false,\"smbAccessBasedEnumeration\":\"Disabled\",\"smbNonBrowsable\":\"Disabled\"}")
+            "{\"serviceLevel\":\"Standard\",\"usageThreshold\":1561938981364881138,\"exportPolicy\":{\"rules\":[{\"ruleIndex\":1248501015,\"unixReadOnly\":true,\"unixReadWrite\":true,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":false,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":true,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":true,\"cifs\":true,\"nfsv3\":false,\"nfsv41\":false,\"allowedClients\":\"tfz\",\"hasRootAccess\":false,\"chownMode\":\"Restricted\"},{\"ruleIndex\":1300207263,\"unixReadOnly\":false,\"unixReadWrite\":false,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":true,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":true,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":false,\"cifs\":false,\"nfsv3\":false,\"nfsv41\":true,\"allowedClients\":\"kbogqxndlkzgx\",\"hasRootAccess\":false,\"chownMode\":\"Unrestricted\"},{\"ruleIndex\":1090180987,\"unixReadOnly\":false,\"unixReadWrite\":true,\"kerberos5ReadOnly\":true,\"kerberos5ReadWrite\":true,\"kerberos5iReadOnly\":true,\"kerberos5iReadWrite\":false,\"kerberos5pReadOnly\":true,\"kerberos5pReadWrite\":false,\"cifs\":false,\"nfsv3\":false,\"nfsv41\":true,\"allowedClients\":\"tkoievseotgq\",\"hasRootAccess\":true,\"chownMode\":\"Unrestricted\"}]},\"protocolTypes\":[\"lauwzizxbmpgcjef\",\"zmuvpbttdumorppx\",\"bmnzbtbhjpgl\",\"fgohdneuelfphs\"],\"throughputMibps\":57.315857,\"dataProtection\":{\"backup\":{\"backupPolicyId\":\"fikdowwqu\",\"policyEnforced\":false,\"backupVaultId\":\"xclvit\"},\"snapshot\":{\"snapshotPolicyId\":\"zonosgg\"},\"ransomwareProtection\":{\"desiredRansomwareProtectionState\":\"Disabled\"}},\"isDefaultQuotaEnabled\":false,\"asyncDirectoryDelete\":{\"status\":\"Enabled\",\"trashBinName\":\"n\"},\"defaultUserQuotaInKiBs\":4626193574706169830,\"defaultGroupQuotaInKiBs\":1682623003142529215,\"unixPermissions\":\"swacffgdkzz\",\"coolAccess\":true,\"coolnessPeriod\":2137392775,\"coolAccessRetrievalPolicy\":\"OnRead\",\"coolAccessTieringPolicy\":\"SnapshotOnly\",\"snapshotDirectoryVisible\":true,\"smbAccessBasedEnumeration\":\"Disabled\",\"smbNonBrowsable\":\"Disabled\",\"smbOplocks\":\"Disabled\",\"geoNamespaceProperties\":{\"originVolume\":\"Disabled\"}}")
             .toObject(VolumePatchProperties.class);
-        Assertions.assertEquals(ServiceLevel.STANDARD_ZRS, model.serviceLevel());
-        Assertions.assertEquals(1865985112447305959L, model.usageThreshold());
-        Assertions.assertEquals(2006567111, model.exportPolicy().rules().get(0).ruleIndex());
-        Assertions.assertFalse(model.exportPolicy().rules().get(0).unixReadOnly());
-        Assertions.assertFalse(model.exportPolicy().rules().get(0).unixReadWrite());
-        Assertions.assertFalse(model.exportPolicy().rules().get(0).kerberos5ReadOnly());
-        Assertions.assertTrue(model.exportPolicy().rules().get(0).kerberos5ReadWrite());
+        Assertions.assertEquals(ServiceLevel.STANDARD, model.serviceLevel());
+        Assertions.assertEquals(1561938981364881138L, model.usageThreshold());
+        Assertions.assertEquals(1248501015, model.exportPolicy().rules().get(0).ruleIndex());
+        Assertions.assertTrue(model.exportPolicy().rules().get(0).unixReadOnly());
+        Assertions.assertTrue(model.exportPolicy().rules().get(0).unixReadWrite());
+        Assertions.assertTrue(model.exportPolicy().rules().get(0).kerberos5ReadOnly());
+        Assertions.assertFalse(model.exportPolicy().rules().get(0).kerberos5ReadWrite());
         Assertions.assertTrue(model.exportPolicy().rules().get(0).kerberos5IReadOnly());
         Assertions.assertTrue(model.exportPolicy().rules().get(0).kerberos5IReadWrite());
         Assertions.assertTrue(model.exportPolicy().rules().get(0).kerberos5PReadOnly());
-        Assertions.assertFalse(model.exportPolicy().rules().get(0).kerberos5PReadWrite());
+        Assertions.assertTrue(model.exportPolicy().rules().get(0).kerberos5PReadWrite());
         Assertions.assertTrue(model.exportPolicy().rules().get(0).cifs());
         Assertions.assertFalse(model.exportPolicy().rules().get(0).nfsv3());
         Assertions.assertFalse(model.exportPolicy().rules().get(0).nfsv41());
-        Assertions.assertEquals("igvpgylg", model.exportPolicy().rules().get(0).allowedClients());
-        Assertions.assertTrue(model.exportPolicy().rules().get(0).hasRootAccess());
-        Assertions.assertEquals(ChownMode.UNRESTRICTED, model.exportPolicy().rules().get(0).chownMode());
-        Assertions.assertEquals("ctobg", model.protocolTypes().get(0));
-        Assertions.assertEquals(62.614918F, model.throughputMibps());
-        Assertions.assertEquals("zpostmgrcfbu", model.dataProtection().backup().backupPolicyId());
-        Assertions.assertTrue(model.dataProtection().backup().policyEnforced());
-        Assertions.assertEquals("qjhhkxbpv", model.dataProtection().backup().backupVaultId());
-        Assertions.assertEquals("jhxxjyn", model.dataProtection().snapshot().snapshotPolicyId());
+        Assertions.assertEquals("tfz", model.exportPolicy().rules().get(0).allowedClients());
+        Assertions.assertFalse(model.exportPolicy().rules().get(0).hasRootAccess());
+        Assertions.assertEquals(ChownMode.RESTRICTED, model.exportPolicy().rules().get(0).chownMode());
+        Assertions.assertEquals("lauwzizxbmpgcjef", model.protocolTypes().get(0));
+        Assertions.assertEquals(57.315857F, model.throughputMibps());
+        Assertions.assertEquals("fikdowwqu", model.dataProtection().backup().backupPolicyId());
+        Assertions.assertFalse(model.dataProtection().backup().policyEnforced());
+        Assertions.assertEquals("xclvit", model.dataProtection().backup().backupVaultId());
+        Assertions.assertEquals("zonosgg", model.dataProtection().snapshot().snapshotPolicyId());
         Assertions.assertEquals(DesiredRansomwareProtectionState.DISABLED,
             model.dataProtection().ransomwareProtection().desiredRansomwareProtectionState());
-        Assertions.assertTrue(model.isDefaultQuotaEnabled());
-        Assertions.assertEquals(4307954737438243119L, model.defaultUserQuotaInKiBs());
-        Assertions.assertEquals(4478371279557844955L, model.defaultGroupQuotaInKiBs());
-        Assertions.assertEquals("zvszj", model.unixPermissions());
+        Assertions.assertFalse(model.isDefaultQuotaEnabled());
+        Assertions.assertEquals(AsyncDirectoryDeleteStatus.ENABLED, model.asyncDirectoryDelete().status());
+        Assertions.assertEquals("n", model.asyncDirectoryDelete().trashBinName());
+        Assertions.assertEquals(4626193574706169830L, model.defaultUserQuotaInKiBs());
+        Assertions.assertEquals(1682623003142529215L, model.defaultGroupQuotaInKiBs());
+        Assertions.assertEquals("swacffgdkzz", model.unixPermissions());
         Assertions.assertTrue(model.coolAccess());
-        Assertions.assertEquals(34322019, model.coolnessPeriod());
-        Assertions.assertEquals(CoolAccessRetrievalPolicy.DEFAULT, model.coolAccessRetrievalPolicy());
-        Assertions.assertEquals(CoolAccessTieringPolicy.AUTO, model.coolAccessTieringPolicy());
-        Assertions.assertFalse(model.snapshotDirectoryVisible());
+        Assertions.assertEquals(2137392775, model.coolnessPeriod());
+        Assertions.assertEquals(CoolAccessRetrievalPolicy.ON_READ, model.coolAccessRetrievalPolicy());
+        Assertions.assertEquals(CoolAccessTieringPolicy.SNAPSHOT_ONLY, model.coolAccessTieringPolicy());
+        Assertions.assertTrue(model.snapshotDirectoryVisible());
         Assertions.assertEquals(SmbAccessBasedEnumeration.DISABLED, model.smbAccessBasedEnumeration());
         Assertions.assertEquals(SmbNonBrowsable.DISABLED, model.smbNonBrowsable());
+        Assertions.assertEquals(SmbOplocks.DISABLED, model.smbOplocks());
+        Assertions.assertEquals(OriginVolume.DISABLED, model.geoNamespaceProperties().originVolume());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VolumePatchProperties model = new VolumePatchProperties().withServiceLevel(ServiceLevel.STANDARD_ZRS)
-            .withUsageThreshold(1865985112447305959L)
+        VolumePatchProperties model = new VolumePatchProperties().withServiceLevel(ServiceLevel.STANDARD)
+            .withUsageThreshold(1561938981364881138L)
             .withExportPolicy(new VolumePatchPropertiesExportPolicy().withRules(Arrays.asList(
-                new ExportPolicyRule().withRuleIndex(2006567111)
+                new ExportPolicyRule().withRuleIndex(1248501015)
+                    .withUnixReadOnly(true)
+                    .withUnixReadWrite(true)
+                    .withKerberos5ReadOnly(true)
+                    .withKerberos5ReadWrite(false)
+                    .withKerberos5IReadOnly(true)
+                    .withKerberos5IReadWrite(true)
+                    .withKerberos5PReadOnly(true)
+                    .withKerberos5PReadWrite(true)
+                    .withCifs(true)
+                    .withNfsv3(false)
+                    .withNfsv41(false)
+                    .withAllowedClients("tfz")
+                    .withHasRootAccess(false)
+                    .withChownMode(ChownMode.RESTRICTED),
+                new ExportPolicyRule().withRuleIndex(1300207263)
                     .withUnixReadOnly(false)
                     .withUnixReadWrite(false)
-                    .withKerberos5ReadOnly(false)
+                    .withKerberos5ReadOnly(true)
                     .withKerberos5ReadWrite(true)
                     .withKerberos5IReadOnly(true)
                     .withKerberos5IReadWrite(true)
                     .withKerberos5PReadOnly(true)
                     .withKerberos5PReadWrite(false)
-                    .withCifs(true)
-                    .withNfsv3(false)
-                    .withNfsv41(false)
-                    .withAllowedClients("igvpgylg")
-                    .withHasRootAccess(true)
-                    .withChownMode(ChownMode.UNRESTRICTED),
-                new ExportPolicyRule().withRuleIndex(613009021)
-                    .withUnixReadOnly(false)
-                    .withUnixReadWrite(false)
-                    .withKerberos5ReadOnly(true)
-                    .withKerberos5ReadWrite(false)
-                    .withKerberos5IReadOnly(true)
-                    .withKerberos5IReadWrite(false)
-                    .withKerberos5PReadOnly(false)
-                    .withKerberos5PReadWrite(true)
                     .withCifs(false)
-                    .withNfsv3(true)
-                    .withNfsv41(false)
-                    .withAllowedClients("gucnapkte")
+                    .withNfsv3(false)
+                    .withNfsv41(true)
+                    .withAllowedClients("kbogqxndlkzgx")
                     .withHasRootAccess(false)
-                    .withChownMode(ChownMode.RESTRICTED),
-                new ExportPolicyRule().withRuleIndex(207287294)
+                    .withChownMode(ChownMode.UNRESTRICTED),
+                new ExportPolicyRule().withRuleIndex(1090180987)
                     .withUnixReadOnly(false)
                     .withUnixReadWrite(true)
                     .withKerberos5ReadOnly(true)
-                    .withKerberos5ReadWrite(false)
-                    .withKerberos5IReadOnly(false)
-                    .withKerberos5IReadWrite(true)
+                    .withKerberos5ReadWrite(true)
+                    .withKerberos5IReadOnly(true)
+                    .withKerberos5IReadWrite(false)
                     .withKerberos5PReadOnly(true)
-                    .withKerberos5PReadWrite(true)
-                    .withCifs(true)
+                    .withKerberos5PReadWrite(false)
+                    .withCifs(false)
                     .withNfsv3(false)
-                    .withNfsv41(false)
-                    .withAllowedClients("pppcqeqxo")
+                    .withNfsv41(true)
+                    .withAllowedClients("tkoievseotgq")
                     .withHasRootAccess(true)
-                    .withChownMode(ChownMode.RESTRICTED))))
-            .withProtocolTypes(Arrays.asList("ctobg"))
-            .withThroughputMibps(62.614918F)
+                    .withChownMode(ChownMode.UNRESTRICTED))))
+            .withProtocolTypes(Arrays.asList("lauwzizxbmpgcjef", "zmuvpbttdumorppx", "bmnzbtbhjpgl", "fgohdneuelfphs"))
+            .withThroughputMibps(57.315857F)
             .withDataProtection(new VolumePatchPropertiesDataProtection()
-                .withBackup(new VolumeBackupProperties().withBackupPolicyId("zpostmgrcfbu")
-                    .withPolicyEnforced(true)
-                    .withBackupVaultId("qjhhkxbpv"))
-                .withSnapshot(new VolumeSnapshotProperties().withSnapshotPolicyId("jhxxjyn"))
+                .withBackup(new VolumeBackupProperties().withBackupPolicyId("fikdowwqu")
+                    .withPolicyEnforced(false)
+                    .withBackupVaultId("xclvit"))
+                .withSnapshot(new VolumeSnapshotProperties().withSnapshotPolicyId("zonosgg"))
                 .withRansomwareProtection(new RansomwareProtectionPatchSettings()
                     .withDesiredRansomwareProtectionState(DesiredRansomwareProtectionState.DISABLED)))
-            .withIsDefaultQuotaEnabled(true)
-            .withDefaultUserQuotaInKiBs(4307954737438243119L)
-            .withDefaultGroupQuotaInKiBs(4478371279557844955L)
-            .withUnixPermissions("zvszj")
+            .withIsDefaultQuotaEnabled(false)
+            .withAsyncDirectoryDelete(
+                new AsyncDirectoryDelete().withStatus(AsyncDirectoryDeleteStatus.ENABLED).withTrashBinName("n"))
+            .withDefaultUserQuotaInKiBs(4626193574706169830L)
+            .withDefaultGroupQuotaInKiBs(1682623003142529215L)
+            .withUnixPermissions("swacffgdkzz")
             .withCoolAccess(true)
-            .withCoolnessPeriod(34322019)
-            .withCoolAccessRetrievalPolicy(CoolAccessRetrievalPolicy.DEFAULT)
-            .withCoolAccessTieringPolicy(CoolAccessTieringPolicy.AUTO)
-            .withSnapshotDirectoryVisible(false)
+            .withCoolnessPeriod(2137392775)
+            .withCoolAccessRetrievalPolicy(CoolAccessRetrievalPolicy.ON_READ)
+            .withCoolAccessTieringPolicy(CoolAccessTieringPolicy.SNAPSHOT_ONLY)
+            .withSnapshotDirectoryVisible(true)
             .withSmbAccessBasedEnumeration(SmbAccessBasedEnumeration.DISABLED)
-            .withSmbNonBrowsable(SmbNonBrowsable.DISABLED);
+            .withSmbNonBrowsable(SmbNonBrowsable.DISABLED)
+            .withSmbOplocks(SmbOplocks.DISABLED)
+            .withGeoNamespaceProperties(new VolumePatchNamespaceProperties().withOriginVolume(OriginVolume.DISABLED));
         model = BinaryData.fromObject(model).toObject(VolumePatchProperties.class);
-        Assertions.assertEquals(ServiceLevel.STANDARD_ZRS, model.serviceLevel());
-        Assertions.assertEquals(1865985112447305959L, model.usageThreshold());
-        Assertions.assertEquals(2006567111, model.exportPolicy().rules().get(0).ruleIndex());
-        Assertions.assertFalse(model.exportPolicy().rules().get(0).unixReadOnly());
-        Assertions.assertFalse(model.exportPolicy().rules().get(0).unixReadWrite());
-        Assertions.assertFalse(model.exportPolicy().rules().get(0).kerberos5ReadOnly());
-        Assertions.assertTrue(model.exportPolicy().rules().get(0).kerberos5ReadWrite());
+        Assertions.assertEquals(ServiceLevel.STANDARD, model.serviceLevel());
+        Assertions.assertEquals(1561938981364881138L, model.usageThreshold());
+        Assertions.assertEquals(1248501015, model.exportPolicy().rules().get(0).ruleIndex());
+        Assertions.assertTrue(model.exportPolicy().rules().get(0).unixReadOnly());
+        Assertions.assertTrue(model.exportPolicy().rules().get(0).unixReadWrite());
+        Assertions.assertTrue(model.exportPolicy().rules().get(0).kerberos5ReadOnly());
+        Assertions.assertFalse(model.exportPolicy().rules().get(0).kerberos5ReadWrite());
         Assertions.assertTrue(model.exportPolicy().rules().get(0).kerberos5IReadOnly());
         Assertions.assertTrue(model.exportPolicy().rules().get(0).kerberos5IReadWrite());
         Assertions.assertTrue(model.exportPolicy().rules().get(0).kerberos5PReadOnly());
-        Assertions.assertFalse(model.exportPolicy().rules().get(0).kerberos5PReadWrite());
+        Assertions.assertTrue(model.exportPolicy().rules().get(0).kerberos5PReadWrite());
         Assertions.assertTrue(model.exportPolicy().rules().get(0).cifs());
         Assertions.assertFalse(model.exportPolicy().rules().get(0).nfsv3());
         Assertions.assertFalse(model.exportPolicy().rules().get(0).nfsv41());
-        Assertions.assertEquals("igvpgylg", model.exportPolicy().rules().get(0).allowedClients());
-        Assertions.assertTrue(model.exportPolicy().rules().get(0).hasRootAccess());
-        Assertions.assertEquals(ChownMode.UNRESTRICTED, model.exportPolicy().rules().get(0).chownMode());
-        Assertions.assertEquals("ctobg", model.protocolTypes().get(0));
-        Assertions.assertEquals(62.614918F, model.throughputMibps());
-        Assertions.assertEquals("zpostmgrcfbu", model.dataProtection().backup().backupPolicyId());
-        Assertions.assertTrue(model.dataProtection().backup().policyEnforced());
-        Assertions.assertEquals("qjhhkxbpv", model.dataProtection().backup().backupVaultId());
-        Assertions.assertEquals("jhxxjyn", model.dataProtection().snapshot().snapshotPolicyId());
+        Assertions.assertEquals("tfz", model.exportPolicy().rules().get(0).allowedClients());
+        Assertions.assertFalse(model.exportPolicy().rules().get(0).hasRootAccess());
+        Assertions.assertEquals(ChownMode.RESTRICTED, model.exportPolicy().rules().get(0).chownMode());
+        Assertions.assertEquals("lauwzizxbmpgcjef", model.protocolTypes().get(0));
+        Assertions.assertEquals(57.315857F, model.throughputMibps());
+        Assertions.assertEquals("fikdowwqu", model.dataProtection().backup().backupPolicyId());
+        Assertions.assertFalse(model.dataProtection().backup().policyEnforced());
+        Assertions.assertEquals("xclvit", model.dataProtection().backup().backupVaultId());
+        Assertions.assertEquals("zonosgg", model.dataProtection().snapshot().snapshotPolicyId());
         Assertions.assertEquals(DesiredRansomwareProtectionState.DISABLED,
             model.dataProtection().ransomwareProtection().desiredRansomwareProtectionState());
-        Assertions.assertTrue(model.isDefaultQuotaEnabled());
-        Assertions.assertEquals(4307954737438243119L, model.defaultUserQuotaInKiBs());
-        Assertions.assertEquals(4478371279557844955L, model.defaultGroupQuotaInKiBs());
-        Assertions.assertEquals("zvszj", model.unixPermissions());
+        Assertions.assertFalse(model.isDefaultQuotaEnabled());
+        Assertions.assertEquals(AsyncDirectoryDeleteStatus.ENABLED, model.asyncDirectoryDelete().status());
+        Assertions.assertEquals("n", model.asyncDirectoryDelete().trashBinName());
+        Assertions.assertEquals(4626193574706169830L, model.defaultUserQuotaInKiBs());
+        Assertions.assertEquals(1682623003142529215L, model.defaultGroupQuotaInKiBs());
+        Assertions.assertEquals("swacffgdkzz", model.unixPermissions());
         Assertions.assertTrue(model.coolAccess());
-        Assertions.assertEquals(34322019, model.coolnessPeriod());
-        Assertions.assertEquals(CoolAccessRetrievalPolicy.DEFAULT, model.coolAccessRetrievalPolicy());
-        Assertions.assertEquals(CoolAccessTieringPolicy.AUTO, model.coolAccessTieringPolicy());
-        Assertions.assertFalse(model.snapshotDirectoryVisible());
+        Assertions.assertEquals(2137392775, model.coolnessPeriod());
+        Assertions.assertEquals(CoolAccessRetrievalPolicy.ON_READ, model.coolAccessRetrievalPolicy());
+        Assertions.assertEquals(CoolAccessTieringPolicy.SNAPSHOT_ONLY, model.coolAccessTieringPolicy());
+        Assertions.assertTrue(model.snapshotDirectoryVisible());
         Assertions.assertEquals(SmbAccessBasedEnumeration.DISABLED, model.smbAccessBasedEnumeration());
         Assertions.assertEquals(SmbNonBrowsable.DISABLED, model.smbNonBrowsable());
+        Assertions.assertEquals(SmbOplocks.DISABLED, model.smbOplocks());
+        Assertions.assertEquals(OriginVolume.DISABLED, model.geoNamespaceProperties().originVolume());
     }
 }

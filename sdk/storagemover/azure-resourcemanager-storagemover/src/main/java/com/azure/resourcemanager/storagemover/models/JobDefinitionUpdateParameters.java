@@ -7,10 +7,10 @@ package com.azure.resourcemanager.storagemover.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagemover.fluent.models.JobDefinitionUpdateProperties;
 import java.io.IOException;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
@@ -177,6 +177,52 @@ public final class JobDefinitionUpdateParameters implements JsonSerializable<Job
     }
 
     /**
+     * Get the syncMode property: The synchronization mode for the Job Definition.
+     * 
+     * @return the syncMode value.
+     */
+    public String syncMode() {
+        return this.innerProperties() == null ? null : this.innerProperties().syncMode();
+    }
+
+    /**
+     * Set the syncMode property: The synchronization mode for the Job Definition.
+     * 
+     * @param syncMode the syncMode value to set.
+     * @return the JobDefinitionUpdateParameters object itself.
+     */
+    public JobDefinitionUpdateParameters withSyncMode(String syncMode) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new JobDefinitionUpdateProperties();
+        }
+        this.innerProperties().withSyncMode(syncMode);
+        return this;
+    }
+
+    /**
+     * Get the moverSyncedUntil property: The last time the mover was synchronized.
+     * 
+     * @return the moverSyncedUntil value.
+     */
+    public OffsetDateTime moverSyncedUntil() {
+        return this.innerProperties() == null ? null : this.innerProperties().moverSyncedUntil();
+    }
+
+    /**
+     * Set the moverSyncedUntil property: The last time the mover was synchronized.
+     * 
+     * @param moverSyncedUntil the moverSyncedUntil value to set.
+     * @return the JobDefinitionUpdateParameters object itself.
+     */
+    public JobDefinitionUpdateParameters withMoverSyncedUntil(OffsetDateTime moverSyncedUntil) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new JobDefinitionUpdateProperties();
+        }
+        this.innerProperties().withMoverSyncedUntil(moverSyncedUntil);
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -195,22 +241,14 @@ public final class JobDefinitionUpdateParameters implements JsonSerializable<Job
      * @throws IOException If an error occurs while reading the JobDefinitionUpdateParameters.
      */
     public static JobDefinitionUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            JobDefinitionUpdateParameters deserializedJobDefinitionUpdateParameters
-                = new JobDefinitionUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.readObject(jsonReader,
+            JobDefinitionUpdateParameters::new, (deserializedJobDefinitionUpdateParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedJobDefinitionUpdateParameters.innerProperties
                         = JobDefinitionUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedJobDefinitionUpdateParameters;
-        });
+            });
     }
 }

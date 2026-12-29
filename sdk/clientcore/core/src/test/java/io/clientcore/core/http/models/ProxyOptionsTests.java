@@ -18,6 +18,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -234,53 +236,35 @@ public class ProxyOptionsTests {
     private static Stream<Arguments> loadFromEnvironmentSupplier() {
         return Stream.of(
             // Basic Azure HTTPS proxy.
-            Arguments.of(
-                setJavaSystemProxyPrerequisiteToTrue(
-                    new TestConfigurationSource().put(Configuration.HTTPS_PROXY, AZURE_HTTPS_PROXY_HOST_ONLY)),
-                PROXY_HOST, 443, null, null, null),
+            Arguments.of(setJavaSystemProxyPrerequisiteToTrue(AZURE_HTTPS_PROXY_HOST_ONLY, null, true), PROXY_HOST, 443,
+                null, null, null),
 
             // Username only Azure HTTPS proxy.
-            Arguments.of(
-                setJavaSystemProxyPrerequisiteToTrue(
-                    new TestConfigurationSource().put(Configuration.HTTPS_PROXY, AZURE_HTTPS_PROXY_WITH_USERNAME)),
-                PROXY_HOST, 443, null, null, null),
+            Arguments.of(setJavaSystemProxyPrerequisiteToTrue(AZURE_HTTPS_PROXY_WITH_USERNAME, null, true), PROXY_HOST,
+                443, null, null, null),
 
             // Complete Azure HTTPS proxy.
-            Arguments.of(
-                setJavaSystemProxyPrerequisiteToTrue(
-                    new TestConfigurationSource().put(Configuration.HTTPS_PROXY, AZURE_HTTPS_PROXY_WITH_USER_AND_PASS)),
+            Arguments.of(setJavaSystemProxyPrerequisiteToTrue(AZURE_HTTPS_PROXY_WITH_USER_AND_PASS, null, true),
                 PROXY_HOST, 443, FAKE_PROXY_USER_PLACEHOLDER, FAKE_PROXY_PASSWORD_PLACEHOLDER, null),
 
             // Azure HTTPS proxy with non-proxying hosts.
-            Arguments.of(
-                setJavaSystemProxyPrerequisiteToTrue(
-                    new TestConfigurationSource().put(Configuration.HTTPS_PROXY, AZURE_HTTPS_PROXY_HOST_ONLY)
-                        .put(Configuration.NO_PROXY, NON_PROXY_HOSTS)),
+            Arguments.of(setJavaSystemProxyPrerequisiteToTrue(AZURE_HTTPS_PROXY_HOST_ONLY, NON_PROXY_HOSTS, true),
                 PROXY_HOST, 443, null, null, "(" + NON_PROXY_HOSTS + ")"),
 
             // Basic Azure HTTP proxy.
-            Arguments.of(
-                setJavaSystemProxyPrerequisiteToTrue(
-                    new TestConfigurationSource().put(Configuration.HTTP_PROXY, AZURE_HTTP_PROXY_HOST_ONLY)),
-                PROXY_HOST, 80, null, null, null),
+            Arguments.of(setJavaSystemProxyPrerequisiteToTrue(AZURE_HTTP_PROXY_HOST_ONLY, null, false), PROXY_HOST, 80,
+                null, null, null),
 
             // Username only Azure HTTP proxy.
-            Arguments.of(
-                setJavaSystemProxyPrerequisiteToTrue(
-                    new TestConfigurationSource().put(Configuration.HTTP_PROXY, AZURE_HTTP_PROXY_WITH_USERNAME)),
-                PROXY_HOST, 80, null, null, null),
+            Arguments.of(setJavaSystemProxyPrerequisiteToTrue(AZURE_HTTP_PROXY_WITH_USERNAME, null, false), PROXY_HOST,
+                80, null, null, null),
 
             // Complete Azure HTTP proxy.
-            Arguments.of(
-                setJavaSystemProxyPrerequisiteToTrue(
-                    new TestConfigurationSource().put(Configuration.HTTP_PROXY, AZURE_HTTP_PROXY_WITH_USER_AND_PASS)),
+            Arguments.of(setJavaSystemProxyPrerequisiteToTrue(AZURE_HTTP_PROXY_WITH_USER_AND_PASS, null, false),
                 PROXY_HOST, 80, FAKE_PROXY_USER_PLACEHOLDER, FAKE_PROXY_PASSWORD_PLACEHOLDER, null),
 
             // Azure HTTP proxy with non-proxying hosts.
-            Arguments.of(
-                setJavaSystemProxyPrerequisiteToTrue(
-                    new TestConfigurationSource().put(Configuration.HTTP_PROXY, AZURE_HTTP_PROXY_HOST_ONLY)
-                        .put(Configuration.NO_PROXY, NON_PROXY_HOSTS)),
+            Arguments.of(setJavaSystemProxyPrerequisiteToTrue(AZURE_HTTP_PROXY_HOST_ONLY, NON_PROXY_HOSTS, false),
                 PROXY_HOST, 80, null, null, "(" + NON_PROXY_HOSTS + ")"),
 
             /*
@@ -442,10 +426,8 @@ public class ProxyOptionsTests {
         /*
          * This emulates loading an environment formatted proxy.
          */
-        TestConfigurationSource envSource
-            = new TestConfigurationSource().put(Configuration.HTTPS_PROXY, "http://localhost:7777")
-                .put(Configuration.NO_PROXY, noProxyNonProxyHosts);
-        Configuration environmentProxyConfiguration = setJavaSystemProxyPrerequisiteToTrue(envSource);
+        Configuration environmentProxyConfiguration
+            = setJavaSystemProxyPrerequisiteToTrue("http://localhost:7777", noProxyNonProxyHosts, true);
 
         Pattern environmentProxyConfigurationPattern
             = compile(fromConfiguration(environmentProxyConfiguration).getNonProxyHosts(), Pattern.CASE_INSENSITIVE);
@@ -505,7 +487,75 @@ public class ProxyOptionsTests {
         assertEquals("(" + nonProxyHosts + ")", ProxyOptions.sanitizeNoProxy(nonProxyHosts));
     }
 
-    private static Configuration setJavaSystemProxyPrerequisiteToTrue(TestConfigurationSource source) {
-        return Configuration.from(EMPTY_SOURCE, EMPTY_SOURCE, source.put(JAVA_SYSTEM_PROXY_PREREQUISITE, "true"));
+    /**
+     * Tests that wildcards, leading and trailing dots, and IPv6 literals in non-proxy hosts only match the intended
+     * hosts, however the non-proxy hosts are configured. Hosts are matched the way HTTP clients match them: the whole
+     * host, ignoring case.
+     */
+    @ParameterizedTest
+    @MethodSource("nonProxyHostsMatchOnlyIntendedHostsSupplier")
+    public void nonProxyHostsMatchOnlyIntendedHosts(String nonProxyHost, List<String> bypassedHosts,
+        List<String> proxiedHosts) {
+        String[] sanitizedNonProxyHosts = {
+            new ProxyOptions(ProxyOptions.Type.HTTP, InetSocketAddress.createUnresolved("localhost", 7777))
+                .setNonProxyHosts(nonProxyHost)
+                .getNonProxyHosts(),
+            fromConfiguration(createJavaEnvConfiguration(443, null, null, nonProxyHost, true), true).getNonProxyHosts(),
+            fromConfiguration(createExplicitConfiguration(443, null, null, nonProxyHost), true).getNonProxyHosts(),
+            fromConfiguration(setJavaSystemProxyPrerequisiteToTrue("http://localhost:7777", nonProxyHost, true), true)
+                .getNonProxyHosts() };
+
+        for (String sanitizedNonProxyHost : sanitizedNonProxyHosts) {
+            Pattern pattern = compile(sanitizedNonProxyHost, Pattern.CASE_INSENSITIVE);
+
+            for (String host : bypassedHosts) {
+                assertTrue(pattern.matcher(host).matches(), () -> String
+                    .format("Expected '%s' (Pattern '%s') to match '%s'.", nonProxyHost, pattern.pattern(), host));
+            }
+
+            for (String host : proxiedHosts) {
+                assertFalse(pattern.matcher(host).matches(), () -> String
+                    .format("Expected '%s' (Pattern '%s') not to match '%s'.", nonProxyHost, pattern.pattern(), host));
+            }
+        }
+    }
+
+    private static Stream<Arguments> nonProxyHostsMatchOnlyIntendedHostsSupplier() {
+        List<String> anyHost = Arrays.asList("example.com", "10.0.0.1", "[::1]");
+
+        return Stream.of(
+            Arguments.of("storage1*", Arrays.asList("storage1.example.com"), Arrays.asList("storage2.example.com")),
+            Arguments.of("storage1*?", Arrays.asList("storage1.example.com"), Arrays.asList("storage2.example.com")),
+            Arguments.of("storage1.?", Arrays.asList("storage1.example.com"), Arrays.asList("storage2.example.com")),
+            Arguments.of("storage1.*", Arrays.asList("storage1.example.com"),
+                Arrays.asList("storage1other.example.com")),
+            Arguments.of("10.*", Arrays.asList("10.0.0.1"), Arrays.asList("100.64.0.1")),
+            Arguments.of("192.168.", Arrays.asList("192.168.0.1"), Arrays.asList("192.16.0.1", "192.1689.0.1")),
+            Arguments.of(".example.com", Arrays.asList("example.com", "api.example.com"),
+                Arrays.asList("badexample.com")),
+            Arguments.of("[::1]", Arrays.asList("[::1]"), Arrays.asList("1")),
+            Arguments.of("[2001:db8::1]*", Arrays.asList("[2001:db8::1]"), Arrays.asList("2evil.example.com")),
+            Arguments.of(".*", anyHost, Collections.emptyList()), Arguments.of("*", anyHost, Collections.emptyList()),
+            Arguments.of("*?", anyHost, Collections.emptyList()),
+            Arguments.of(".*?", anyHost, Collections.emptyList()));
+    }
+
+    private static Configuration setJavaSystemProxyPrerequisiteToTrue(String proxy, String nonProxyHosts,
+        boolean isHttps) {
+        TestConfigurationSource testSource = new TestConfigurationSource().put(JAVA_SYSTEM_PROXY_PREREQUISITE, "true")
+            // Use empty string when non-proxy hosts is null or empty to ensure that the environment configuration
+            // doesn't attempt to fall back to loading from System.properties or System.env.
+            .put(Configuration.NO_PROXY, CoreUtils.isNullOrEmpty(nonProxyHosts) ? "" : nonProxyHosts);
+
+        if (isHttps) {
+            testSource.put(Configuration.HTTPS_PROXY, proxy);
+        } else {
+            testSource.put(Configuration.HTTP_PROXY, proxy)
+                // Same as with non-proxy hosts, set HTTPS_PROXY to empty when testing HTTP_PROXY as HTTPS is checked
+                // first and could fall back to loading from System.properties or System.env.
+                .put(Configuration.HTTPS_PROXY, "");
+        }
+
+        return Configuration.from(EMPTY_SOURCE, EMPTY_SOURCE, testSource);
     }
 }

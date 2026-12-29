@@ -14,34 +14,34 @@ public final class DeploymentSettingStorageNetworksTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentSettingStorageNetworks model = BinaryData.fromString(
-            "{\"name\":\"ph\",\"networkAdapterName\":\"ulpjr\",\"vlanId\":\"ag\",\"storageAdapterIPInfo\":[{\"physicalNode\":\"mjwosytx\",\"ipv4Address\":\"cskfcktqumiekk\",\"subnetMask\":\"zikhl\"},{\"physicalNode\":\"jhdgqggebdunyga\",\"ipv4Address\":\"idb\",\"subnetMask\":\"atpxl\"}]}")
+            "{\"name\":\"r\",\"networkAdapterName\":\"wdmjsjqbjhhyx\",\"vlanId\":\"wlycoduhpkxkg\",\"storageAdapterIPInfo\":[{\"physicalNode\":\"eqnajxqugjhkycu\",\"ipv4Address\":\"ddg\",\"subnetMask\":\"ofwq\"},{\"physicalNode\":\"qal\",\"ipv4Address\":\"mnjijpxacqqudf\",\"subnetMask\":\"yxbaaabjyvayf\"}]}")
             .toObject(DeploymentSettingStorageNetworks.class);
-        Assertions.assertEquals("ph", model.name());
-        Assertions.assertEquals("ulpjr", model.networkAdapterName());
-        Assertions.assertEquals("ag", model.vlanId());
-        Assertions.assertEquals("mjwosytx", model.storageAdapterIpInfo().get(0).physicalNode());
-        Assertions.assertEquals("cskfcktqumiekk", model.storageAdapterIpInfo().get(0).ipv4Address());
-        Assertions.assertEquals("zikhl", model.storageAdapterIpInfo().get(0).subnetMask());
+        Assertions.assertEquals("r", model.name());
+        Assertions.assertEquals("wdmjsjqbjhhyx", model.networkAdapterName());
+        Assertions.assertEquals("wlycoduhpkxkg", model.vlanId());
+        Assertions.assertEquals("eqnajxqugjhkycu", model.storageAdapterIpInfo().get(0).physicalNode());
+        Assertions.assertEquals("ddg", model.storageAdapterIpInfo().get(0).ipv4Address());
+        Assertions.assertEquals("ofwq", model.storageAdapterIpInfo().get(0).subnetMask());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DeploymentSettingStorageNetworks model = new DeploymentSettingStorageNetworks().withName("ph")
-            .withNetworkAdapterName("ulpjr")
-            .withVlanId("ag")
+        DeploymentSettingStorageNetworks model = new DeploymentSettingStorageNetworks().withName("r")
+            .withNetworkAdapterName("wdmjsjqbjhhyx")
+            .withVlanId("wlycoduhpkxkg")
             .withStorageAdapterIpInfo(Arrays.asList(
-                new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("mjwosytx")
-                    .withIpv4Address("cskfcktqumiekk")
-                    .withSubnetMask("zikhl"),
-                new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("jhdgqggebdunyga")
-                    .withIpv4Address("idb")
-                    .withSubnetMask("atpxl")));
+                new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("eqnajxqugjhkycu")
+                    .withIpv4Address("ddg")
+                    .withSubnetMask("ofwq"),
+                new DeploymentSettingStorageAdapterIpInfo().withPhysicalNode("qal")
+                    .withIpv4Address("mnjijpxacqqudf")
+                    .withSubnetMask("yxbaaabjyvayf")));
         model = BinaryData.fromObject(model).toObject(DeploymentSettingStorageNetworks.class);
-        Assertions.assertEquals("ph", model.name());
-        Assertions.assertEquals("ulpjr", model.networkAdapterName());
-        Assertions.assertEquals("ag", model.vlanId());
-        Assertions.assertEquals("mjwosytx", model.storageAdapterIpInfo().get(0).physicalNode());
-        Assertions.assertEquals("cskfcktqumiekk", model.storageAdapterIpInfo().get(0).ipv4Address());
-        Assertions.assertEquals("zikhl", model.storageAdapterIpInfo().get(0).subnetMask());
+        Assertions.assertEquals("r", model.name());
+        Assertions.assertEquals("wdmjsjqbjhhyx", model.networkAdapterName());
+        Assertions.assertEquals("wlycoduhpkxkg", model.vlanId());
+        Assertions.assertEquals("eqnajxqugjhkycu", model.storageAdapterIpInfo().get(0).physicalNode());
+        Assertions.assertEquals("ddg", model.storageAdapterIpInfo().get(0).ipv4Address());
+        Assertions.assertEquals("ofwq", model.storageAdapterIpInfo().get(0).subnetMask());
     }
 }

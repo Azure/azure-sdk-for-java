@@ -12,27 +12,27 @@ public final class ValidatedSolutionRecipeComponentTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ValidatedSolutionRecipeComponent model = BinaryData.fromString(
-            "{\"name\":\"ynbpvzlqywauy\",\"type\":\"njc\",\"requiredVersion\":\"mocgjshg\",\"installOrder\":256149552719104453,\"tags\":[\"wvixq\",\"ggljkybsjrclrv\",\"z\",\"nrbctbhpjhxpcvrd\"],\"payloads\":[{\"identifier\":\"it\",\"hash\":\"n\",\"fileName\":\"qady\",\"url\":\"zjahwriuomz\"},{\"identifier\":\"zfkiceevsaaxwsp\",\"hash\":\"axikhfjqebglcxk\",\"fileName\":\"gzzromv\",\"url\":\"g\"},{\"identifier\":\"sem\",\"hash\":\"mesrfsvpi\",\"fileName\":\"kzpatqtdi\",\"url\":\"wxspvckojaz\"},{\"identifier\":\"bgspf\",\"hash\":\"esubzpvpv\",\"fileName\":\"ylytcovqseusr\",\"url\":\"j\"}],\"metadata\":{\"extensionType\":\"zfxnxmlbmuos\",\"publisher\":\"jmdihdcyyyzlw\",\"enableAutomaticUpgrade\":false,\"lcmUpdate\":false,\"catalog\":\"ufzrfgmdqgnnbzrt\",\"ring\":\"edzuub\",\"releaseTrain\":\"vgjs\",\"link\":\"tyjjvavdpwwobt\",\"name\":\"htitsffofwan\",\"expectedHash\":\"k\",\"previewSource\":\"auwazcgwd\"}}")
+            "{\"name\":\"qpkevmyltjc\",\"type\":\"spxklu\",\"requiredVersion\":\"clf\",\"installOrder\":6367262895956775037,\"tags\":[\"noytzposewxigp\"],\"payloads\":[{\"identifier\":\"qm\",\"hash\":\"upxvpifd\",\"fileName\":\"aifyzyzeyuubeids\",\"url\":\"l\"}],\"metadata\":{\"extensionType\":\"oithg\",\"publisher\":\"vfltgvdi\",\"enableAutomaticUpgrade\":true,\"lcmUpdate\":false,\"catalog\":\"xwetwkdrcyrucpc\",\"ring\":\"nuzdqumo\",\"releaseTrain\":\"odnaienhqhskndn\",\"link\":\"qkaadlknw\",\"name\":\"anniyopetxivcnr\",\"expectedHash\":\"xnucaephblkwqp\",\"previewSource\":\"vbqsdt\"}}")
             .toObject(ValidatedSolutionRecipeComponent.class);
-        Assertions.assertEquals("ynbpvzlqywauy", model.name());
-        Assertions.assertEquals("njc", model.type());
-        Assertions.assertEquals("mocgjshg", model.requiredVersion());
-        Assertions.assertEquals(256149552719104453L, model.installOrder());
-        Assertions.assertEquals("wvixq", model.tags().get(0));
-        Assertions.assertEquals("it", model.payloads().get(0).identifier());
-        Assertions.assertEquals("n", model.payloads().get(0).hash());
-        Assertions.assertEquals("qady", model.payloads().get(0).fileName());
-        Assertions.assertEquals("zjahwriuomz", model.payloads().get(0).url());
-        Assertions.assertEquals("zfxnxmlbmuos", model.metadata().extensionType());
-        Assertions.assertEquals("jmdihdcyyyzlw", model.metadata().publisher());
-        Assertions.assertFalse(model.metadata().enableAutomaticUpgrade());
+        Assertions.assertEquals("qpkevmyltjc", model.name());
+        Assertions.assertEquals("spxklu", model.type());
+        Assertions.assertEquals("clf", model.requiredVersion());
+        Assertions.assertEquals(6367262895956775037L, model.installOrder());
+        Assertions.assertEquals("noytzposewxigp", model.tags().get(0));
+        Assertions.assertEquals("qm", model.payloads().get(0).identifier());
+        Assertions.assertEquals("upxvpifd", model.payloads().get(0).hash());
+        Assertions.assertEquals("aifyzyzeyuubeids", model.payloads().get(0).fileName());
+        Assertions.assertEquals("l", model.payloads().get(0).url());
+        Assertions.assertEquals("oithg", model.metadata().extensionType());
+        Assertions.assertEquals("vfltgvdi", model.metadata().publisher());
+        Assertions.assertTrue(model.metadata().enableAutomaticUpgrade());
         Assertions.assertFalse(model.metadata().lcmUpdate());
-        Assertions.assertEquals("ufzrfgmdqgnnbzrt", model.metadata().catalog());
-        Assertions.assertEquals("edzuub", model.metadata().ring());
-        Assertions.assertEquals("vgjs", model.metadata().releaseTrain());
-        Assertions.assertEquals("tyjjvavdpwwobt", model.metadata().link());
-        Assertions.assertEquals("htitsffofwan", model.metadata().name());
-        Assertions.assertEquals("k", model.metadata().expectedHash());
-        Assertions.assertEquals("auwazcgwd", model.metadata().previewSource());
+        Assertions.assertEquals("xwetwkdrcyrucpc", model.metadata().catalog());
+        Assertions.assertEquals("nuzdqumo", model.metadata().ring());
+        Assertions.assertEquals("odnaienhqhskndn", model.metadata().releaseTrain());
+        Assertions.assertEquals("qkaadlknw", model.metadata().link());
+        Assertions.assertEquals("anniyopetxivcnr", model.metadata().name());
+        Assertions.assertEquals("xnucaephblkwqp", model.metadata().expectedHash());
+        Assertions.assertEquals("vbqsdt", model.metadata().previewSource());
     }
 }

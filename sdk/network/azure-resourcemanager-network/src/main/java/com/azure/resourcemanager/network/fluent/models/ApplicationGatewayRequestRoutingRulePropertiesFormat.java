@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ApplicationGatewayAuthConfig;
 import com.azure.resourcemanager.network.models.ApplicationGatewayRequestRoutingRuleType;
@@ -401,13 +400,9 @@ public final class ApplicationGatewayRequestRoutingRulePropertiesFormat
      */
     public static ApplicationGatewayRequestRoutingRulePropertiesFormat fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayRequestRoutingRulePropertiesFormat deserializedApplicationGatewayRequestRoutingRulePropertiesFormat
-                = new ApplicationGatewayRequestRoutingRulePropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayRequestRoutingRulePropertiesFormat::new,
+            (deserializedApplicationGatewayRequestRoutingRulePropertiesFormat, fieldName, reader) -> {
                 if ("ruleType".equals(fieldName)) {
                     deserializedApplicationGatewayRequestRoutingRulePropertiesFormat.ruleType
                         = ApplicationGatewayRequestRoutingRuleType.fromString(reader.getString());
@@ -451,9 +446,6 @@ public final class ApplicationGatewayRequestRoutingRulePropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayRequestRoutingRulePropertiesFormat;
-        });
+            });
     }
 }

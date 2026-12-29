@@ -12,13 +12,13 @@ public final class OfferInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OfferInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"bngui\",\"publisherId\":\"wu\",\"content\":\"gazxuf\",\"contentVersion\":\"uckyf\",\"skuMappings\":[{\"catalogPlanId\":\"idf\",\"marketplaceSkuId\":\"wdzuhtymwisd\",\"marketplaceSkuVersions\":[\"hwxmnteiwa\",\"pvkmijcmmxdcuf\",\"fsrpymzidnse\",\"cxtbzsg\"]},{\"catalogPlanId\":\"c\",\"marketplaceSkuId\":\"newmdwzjeiachbo\",\"marketplaceSkuVersions\":[\"lnrosfqp\",\"eeh\",\"zvypyqrimzinp\",\"swjdkirso\"]},{\"catalogPlanId\":\"qxhcrmn\",\"marketplaceSkuId\":\"jtckwhdso\",\"marketplaceSkuVersions\":[\"yip\"]}]},\"id\":\"sqwpgrjb\",\"name\":\"norcjxvsnbyxqab\",\"type\":\"mocpc\"}")
+            "{\"properties\":{\"provisioningState\":\"qabcypm\",\"publisherId\":\"kwlzuvccfwnfn\",\"content\":\"cfionl\",\"contentVersion\":\"x\",\"skuMappings\":[{\"catalogPlanId\":\"tzxdpnqbqqwx\",\"marketplaceSkuId\":\"feallnwsu\",\"marketplaceSkuVersions\":[\"njampm\",\"gnzscxaqwo\",\"chcbonqvpkvlrxnj\"]}]},\"id\":\"seiphe\",\"name\":\"f\",\"type\":\"okeyyienj\"}")
             .toObject(OfferInner.class);
-        Assertions.assertEquals("wu", model.publisherId());
-        Assertions.assertEquals("gazxuf", model.content());
-        Assertions.assertEquals("uckyf", model.contentVersion());
-        Assertions.assertEquals("idf", model.skuMappings().get(0).catalogPlanId());
-        Assertions.assertEquals("wdzuhtymwisd", model.skuMappings().get(0).marketplaceSkuId());
-        Assertions.assertEquals("hwxmnteiwa", model.skuMappings().get(0).marketplaceSkuVersions().get(0));
+        Assertions.assertEquals("kwlzuvccfwnfn", model.publisherId());
+        Assertions.assertEquals("cfionl", model.content());
+        Assertions.assertEquals("x", model.contentVersion());
+        Assertions.assertEquals("tzxdpnqbqqwx", model.skuMappings().get(0).catalogPlanId());
+        Assertions.assertEquals("feallnwsu", model.skuMappings().get(0).marketplaceSkuId());
+        Assertions.assertEquals("njampm", model.skuMappings().get(0).marketplaceSkuVersions().get(0));
     }
 }

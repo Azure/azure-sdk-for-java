@@ -9,7 +9,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -73,23 +72,14 @@ public final class QueryableDefinitionsResponse implements JsonSerializable<Quer
      */
     @Generated
     public static QueryableDefinitionsResponse fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QueryableDefinitionsResponse deserializedQueryableDefinitionsResponse = new QueryableDefinitionsResponse();
-            Map<String, BinaryData> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if (additionalProperties == null) {
-                    additionalProperties = new LinkedHashMap<>();
+        return com.azure.analytics.planetarycomputer.implementation.ClientUtils.readObject(jsonReader,
+            QueryableDefinitionsResponse::new, (deserializedQueryableDefinitionsResponse, fieldName, reader) -> {
+                if (deserializedQueryableDefinitionsResponse.additionalProperties == null) {
+                    deserializedQueryableDefinitionsResponse.additionalProperties = new LinkedHashMap<>();
                 }
 
-                additionalProperties.put(fieldName,
+                deserializedQueryableDefinitionsResponse.additionalProperties.put(fieldName,
                     reader.getNullable(nonNullReader -> BinaryData.fromObject(nonNullReader.readUntyped())));
-            }
-            deserializedQueryableDefinitionsResponse.additionalProperties = additionalProperties;
-
-            return deserializedQueryableDefinitionsResponse;
-        });
+            });
     }
 }

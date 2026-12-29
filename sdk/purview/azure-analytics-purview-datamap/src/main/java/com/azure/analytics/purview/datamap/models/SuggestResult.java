@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -62,21 +61,14 @@ public final class SuggestResult implements JsonSerializable<SuggestResult> {
      */
     @Generated
     public static SuggestResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SuggestResult deserializedSuggestResult = new SuggestResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader, SuggestResult::new,
+            (deserializedSuggestResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<SuggestResultValue> value = reader.readArray(reader1 -> SuggestResultValue.fromJson(reader1));
                     deserializedSuggestResult.value = value;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSuggestResult;
-        });
+            });
     }
 }

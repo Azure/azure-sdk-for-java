@@ -12,6 +12,7 @@ import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerservice.models.AgentPoolArtifactStreamingProfile;
 import com.azure.resourcemanager.containerservice.models.AgentPoolBlueGreenUpgradeSettings;
+import com.azure.resourcemanager.containerservice.models.AgentPoolFlexNodesProfile;
 import com.azure.resourcemanager.containerservice.models.AgentPoolGatewayProfile;
 import com.azure.resourcemanager.containerservice.models.AgentPoolMode;
 import com.azure.resourcemanager.containerservice.models.AgentPoolNetworkProfile;
@@ -1623,6 +1624,29 @@ public final class AgentPoolInner extends ProxyResource {
             this.innerProperties = new ManagedClusterAgentPoolProfileProperties();
         }
         this.innerProperties().withPreparedImageSpecificationProfile(preparedImageSpecificationProfile);
+        return this;
+    }
+
+    /**
+     * Get the flexNodesProfile property: FlexNode-only settings. Only valid when the pool type is FlexNodes.
+     * 
+     * @return the flexNodesProfile value.
+     */
+    public AgentPoolFlexNodesProfile flexNodesProfile() {
+        return this.innerProperties() == null ? null : this.innerProperties().flexNodesProfile();
+    }
+
+    /**
+     * Set the flexNodesProfile property: FlexNode-only settings. Only valid when the pool type is FlexNodes.
+     * 
+     * @param flexNodesProfile the flexNodesProfile value to set.
+     * @return the AgentPoolInner object itself.
+     */
+    public AgentPoolInner withFlexNodesProfile(AgentPoolFlexNodesProfile flexNodesProfile) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new ManagedClusterAgentPoolProfileProperties();
+        }
+        this.innerProperties().withFlexNodesProfile(flexNodesProfile);
         return this;
     }
 

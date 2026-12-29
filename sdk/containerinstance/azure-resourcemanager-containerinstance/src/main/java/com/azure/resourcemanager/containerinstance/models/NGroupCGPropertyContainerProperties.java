@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerinstance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -79,22 +78,15 @@ public final class NGroupCGPropertyContainerProperties
      * @throws IOException If an error occurs while reading the NGroupCGPropertyContainerProperties.
      */
     public static NGroupCGPropertyContainerProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NGroupCGPropertyContainerProperties deserializedNGroupCGPropertyContainerProperties
-                = new NGroupCGPropertyContainerProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerinstance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NGroupCGPropertyContainerProperties::new,
+            (deserializedNGroupCGPropertyContainerProperties, fieldName, reader) -> {
                 if ("volumeMounts".equals(fieldName)) {
                     List<VolumeMount> volumeMounts = reader.readArray(reader1 -> VolumeMount.fromJson(reader1));
                     deserializedNGroupCGPropertyContainerProperties.volumeMounts = volumeMounts;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNGroupCGPropertyContainerProperties;
-        });
+            });
     }
 }

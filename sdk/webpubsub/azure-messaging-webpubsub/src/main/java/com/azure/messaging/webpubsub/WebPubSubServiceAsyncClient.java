@@ -4,6 +4,8 @@
 
 package com.azure.messaging.webpubsub;
 
+import static com.azure.messaging.webpubsub.implementation.WebPubSubUtil.validatePathParameter;
+
 import com.azure.core.annotation.ReturnType;
 import com.azure.core.annotation.ServiceClient;
 import com.azure.core.annotation.ServiceMethod;
@@ -24,7 +26,6 @@ import com.azure.core.util.FluxUtil;
 import com.azure.messaging.webpubsub.implementation.WebPubSubUtil;
 import com.azure.messaging.webpubsub.implementation.WebPubSubsImpl;
 import com.azure.messaging.webpubsub.implementation.models.AddToGroupsRequest;
-import com.azure.messaging.webpubsub.models.WebPubSubClientProtocol;
 import com.azure.messaging.webpubsub.models.GetClientAccessTokenOptions;
 import com.azure.messaging.webpubsub.models.WebPubSubClientAccessToken;
 import com.azure.messaging.webpubsub.models.WebPubSubContentType;
@@ -65,33 +66,18 @@ public final class WebPubSubServiceAsyncClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<WebPubSubClientAccessToken> getClientAccessToken(GetClientAccessTokenOptions options) {
-        final WebPubSubClientProtocol webPubSubClientProtocol = options.getWebPubSubClientProtocol();
-        final String path;
-        switch (webPubSubClientProtocol.toString()) {
-            case "mqtt":
-                path = "clients/mqtt/hubs/";
-                break;
-
-            case "socketio":
-                path = "clients/socketio/hubs/";
-                break;
-
-            default:
-                path = "client/hubs/";
-                break;
-        }
+        final String audience = WebPubSubUtil.getClientAudience(endpoint, hub, options.getWebPubSubClientProtocol());
         if (this.keyCredential == null) {
             return this.serviceClient
                 .generateClientTokenWithResponseAsync(hub, configureClientAccessTokenRequestOptions(options))
                 .map(response -> {
                     String token = WebPubSubUtil.getToken(response.getValue());
-                    return WebPubSubUtil.createToken(token, endpoint, hub, path);
+                    return WebPubSubUtil.createToken(token, audience);
                 });
         }
         return Mono.fromCallable(() -> {
-            final String audience = endpoint + (endpoint.endsWith("/") ? "" : "/") + path + hub;
             final String token = WebPubSubAuthenticationPolicy.getAuthenticationToken(audience, options, keyCredential);
-            return WebPubSubUtil.createToken(token, endpoint, hub, path);
+            return WebPubSubUtil.createToken(token, audience);
         });
     }
 
@@ -213,7 +199,10 @@ public final class WebPubSubServiceAsyncClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Boolean>> connectionExistsWithResponse(String connectionId, RequestOptions requestOptions) {
-        return this.serviceClient.connectionExistsWithResponseAsync(hub, connectionId, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(connectionId, "connectionId");
+            return this.serviceClient.connectionExistsWithResponseAsync(hub, connectionId, requestOptions);
+        });
     }
 
     /**
@@ -228,7 +217,10 @@ public final class WebPubSubServiceAsyncClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> closeConnectionWithResponse(String connectionId, RequestOptions requestOptions) {
-        return this.serviceClient.closeConnectionWithResponseAsync(hub, connectionId, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(connectionId, "connectionId");
+            return this.serviceClient.closeConnectionWithResponseAsync(hub, connectionId, requestOptions);
+        });
     }
 
     /**
@@ -252,7 +244,7 @@ public final class WebPubSubServiceAsyncClient {
         }
         requestOptions.setHeader(HttpHeaderName.CONTENT_TYPE, contentType.toString());
         requestOptions.setHeader(HttpHeaderName.CONTENT_LENGTH, String.valueOf(contentLength));
-        return this.serviceClient.sendToConnectionWithResponseAsync(hub, connectionId, "", message, requestOptions);
+        return sendToConnectionWithResponse(connectionId, message, requestOptions);
     }
 
     /**
@@ -269,7 +261,10 @@ public final class WebPubSubServiceAsyncClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> sendToConnectionWithResponse(String connectionId, BinaryData message,
         RequestOptions requestOptions) {
-        return this.serviceClient.sendToConnectionWithResponseAsync(hub, connectionId, "", message, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(connectionId, "connectionId");
+            return this.serviceClient.sendToConnectionWithResponseAsync(hub, connectionId, "", message, requestOptions);
+        });
     }
 
     /**
@@ -303,7 +298,10 @@ public final class WebPubSubServiceAsyncClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Boolean>> groupExistsWithResponse(String group, RequestOptions requestOptions) {
-        return this.serviceClient.groupExistsWithResponseAsync(hub, group, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(group, "group");
+            return this.serviceClient.groupExistsWithResponseAsync(hub, group, requestOptions);
+        });
     }
 
     /**
@@ -327,7 +325,7 @@ public final class WebPubSubServiceAsyncClient {
         }
         requestOptions.setHeader(HttpHeaderName.CONTENT_TYPE, contentType.toString());
         requestOptions.setHeader(HttpHeaderName.CONTENT_LENGTH, String.valueOf(contentLength));
-        return this.serviceClient.sendToGroupWithResponseAsync(hub, group, "", message, requestOptions);
+        return sendToGroupWithResponse(group, message, requestOptions);
     }
 
     /**
@@ -344,7 +342,10 @@ public final class WebPubSubServiceAsyncClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> sendToGroupWithResponse(String group, BinaryData message,
         RequestOptions requestOptions) {
-        return this.serviceClient.sendToGroupWithResponseAsync(hub, group, "", message, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(group, "group");
+            return this.serviceClient.sendToGroupWithResponseAsync(hub, group, "", message, requestOptions);
+        });
     }
 
     /**
@@ -379,7 +380,11 @@ public final class WebPubSubServiceAsyncClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> addConnectionToGroupWithResponse(String group, String connectionId,
         RequestOptions requestOptions) {
-        return this.serviceClient.addConnectionToGroupWithResponseAsync(hub, group, connectionId, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(group, "group");
+            validatePathParameter(connectionId, "connectionId");
+            return this.serviceClient.addConnectionToGroupWithResponseAsync(hub, group, connectionId, requestOptions);
+        });
     }
 
     private Mono<Response<Void>> addConnectionsToGroupsWithResponse(BinaryData groupsToAdd,
@@ -451,10 +456,10 @@ public final class WebPubSubServiceAsyncClient {
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedFlux<WebPubSubGroupConnection> listConnectionsInGroup(String group, RequestOptions requestOptions) {
-        PagedFlux<BinaryData> binaryDataPagedFlux
-            = this.serviceClient.listConnectionsInGroupAsync(hub, group, requestOptions);
-
-        return PagedFlux.create(() -> (continuationTokenParam, pageSizeParam) -> {
+        return PagedFlux.create(() -> (continuationTokenParam, pageSizeParam) -> Flux.defer(() -> {
+            validatePathParameter(group, "group");
+            PagedFlux<BinaryData> binaryDataPagedFlux
+                = this.serviceClient.listConnectionsInGroupAsync(hub, group, requestOptions);
             Flux<PagedResponse<BinaryData>> flux = (continuationTokenParam == null)
                 ? binaryDataPagedFlux.byPage().take(1)
                 : binaryDataPagedFlux.byPage(continuationTokenParam).take(1);
@@ -465,7 +470,7 @@ public final class WebPubSubServiceAsyncClient {
                     .map(bd -> bd.toObject(WebPubSubGroupConnection.class))
                     .collect(java.util.stream.Collectors.toList()),
                 pagedResponse.getContinuationToken(), null));
-        });
+        }));
     }
 
     /**
@@ -482,7 +487,12 @@ public final class WebPubSubServiceAsyncClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> removeConnectionFromGroupWithResponse(String group, String connectionId,
         RequestOptions requestOptions) {
-        return this.serviceClient.removeConnectionFromGroupWithResponseAsync(hub, group, connectionId, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(group, "group");
+            validatePathParameter(connectionId, "connectionId");
+            return this.serviceClient.removeConnectionFromGroupWithResponseAsync(hub, group, connectionId,
+                requestOptions);
+        });
     }
 
     /**
@@ -500,7 +510,10 @@ public final class WebPubSubServiceAsyncClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> removeConnectionFromAllGroupsWithResponse(String connectionId,
         RequestOptions requestOptions) {
-        return this.serviceClient.removeConnectionFromAllGroupsWithResponseAsync(hub, connectionId, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(connectionId, "connectionId");
+            return this.serviceClient.removeConnectionFromAllGroupsWithResponseAsync(hub, connectionId, requestOptions);
+        });
     }
 
     /**
@@ -515,7 +528,10 @@ public final class WebPubSubServiceAsyncClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Boolean>> userExistsWithResponse(String userId, RequestOptions requestOptions) {
-        return this.serviceClient.userExistsWithResponseAsync(hub, userId, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(userId, "userId");
+            return this.serviceClient.userExistsWithResponseAsync(hub, userId, requestOptions);
+        });
     }
 
     /**
@@ -539,7 +555,7 @@ public final class WebPubSubServiceAsyncClient {
         }
         requestOptions.setHeader(HttpHeaderName.CONTENT_TYPE, contentType.toString());
         requestOptions.setHeader(HttpHeaderName.CONTENT_LENGTH, String.valueOf(contentLength));
-        return this.serviceClient.sendToUserWithResponseAsync(hub, userId, "", message, requestOptions);
+        return sendToUserWithResponse(userId, message, requestOptions);
     }
 
     /**
@@ -556,7 +572,10 @@ public final class WebPubSubServiceAsyncClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> sendToUserWithResponse(String userId, BinaryData message,
         RequestOptions requestOptions) {
-        return this.serviceClient.sendToUserWithResponseAsync(hub, userId, "", message, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(userId, "userId");
+            return this.serviceClient.sendToUserWithResponseAsync(hub, userId, "", message, requestOptions);
+        });
     }
 
     /**
@@ -590,7 +609,11 @@ public final class WebPubSubServiceAsyncClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> addUserToGroupWithResponse(String group, String userId, RequestOptions requestOptions) {
-        return this.serviceClient.addUserToGroupWithResponseAsync(hub, group, userId, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(group, "group");
+            validatePathParameter(userId, "userId");
+            return this.serviceClient.addUserToGroupWithResponseAsync(hub, group, userId, requestOptions);
+        });
     }
 
     /**
@@ -607,7 +630,11 @@ public final class WebPubSubServiceAsyncClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> removeUserFromGroupWithResponse(String group, String userId,
         RequestOptions requestOptions) {
-        return this.serviceClient.removeUserFromGroupWithResponseAsync(hub, group, userId, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(group, "group");
+            validatePathParameter(userId, "userId");
+            return this.serviceClient.removeUserFromGroupWithResponseAsync(hub, group, userId, requestOptions);
+        });
     }
 
     /**
@@ -622,7 +649,10 @@ public final class WebPubSubServiceAsyncClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> removeUserFromAllGroupsWithResponse(String userId, RequestOptions requestOptions) {
-        return this.serviceClient.removeUserFromAllGroupsWithResponseAsync(hub, userId, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(userId, "userId");
+            return this.serviceClient.removeUserFromAllGroupsWithResponseAsync(hub, userId, requestOptions);
+        });
     }
 
     /**
@@ -639,8 +669,12 @@ public final class WebPubSubServiceAsyncClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> grantPermissionWithResponse(WebPubSubPermission permission, String connectionId,
         RequestOptions requestOptions) {
-        return this.serviceClient.grantPermissionWithResponseAsync(hub, permission.toString(), connectionId,
-            requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(connectionId, "connectionId");
+            validatePathParameter(permission.toString(), "permission");
+            return this.serviceClient.grantPermissionWithResponseAsync(hub, permission.toString(), connectionId,
+                requestOptions);
+        });
     }
 
     /**
@@ -657,8 +691,12 @@ public final class WebPubSubServiceAsyncClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> revokePermissionWithResponse(WebPubSubPermission permission, String connectionId,
         RequestOptions requestOptions) {
-        return this.serviceClient.revokePermissionWithResponseAsync(hub, permission.toString(), connectionId,
-            requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(connectionId, "connectionId");
+            validatePathParameter(permission.toString(), "permission");
+            return this.serviceClient.revokePermissionWithResponseAsync(hub, permission.toString(), connectionId,
+                requestOptions);
+        });
     }
 
     /**
@@ -675,8 +713,12 @@ public final class WebPubSubServiceAsyncClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Boolean>> checkPermissionWithResponse(WebPubSubPermission permission, String connectionId,
         RequestOptions requestOptions) {
-        return this.serviceClient.checkPermissionWithResponseAsync(hub, permission.toString(), connectionId,
-            requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(connectionId, "connectionId");
+            validatePathParameter(permission.toString(), "permission");
+            return this.serviceClient.checkPermissionWithResponseAsync(hub, permission.toString(), connectionId,
+                requestOptions);
+        });
     }
 
     /**
@@ -723,7 +765,10 @@ public final class WebPubSubServiceAsyncClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> closeGroupConnectionsWithResponse(String group, RequestOptions requestOptions) {
-        return this.serviceClient.closeGroupConnectionsWithResponseAsync(hub, group, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(group, "group");
+            return this.serviceClient.closeGroupConnectionsWithResponseAsync(hub, group, requestOptions);
+        });
     }
 
     /**
@@ -747,6 +792,9 @@ public final class WebPubSubServiceAsyncClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Void>> closeUserConnectionsWithResponse(String userId, RequestOptions requestOptions) {
-        return this.serviceClient.closeUserConnectionsWithResponseAsync(hub, userId, requestOptions);
+        return Mono.defer(() -> {
+            validatePathParameter(userId, "userId");
+            return this.serviceClient.closeUserConnectionsWithResponseAsync(hub, userId, requestOptions);
+        });
     }
 }

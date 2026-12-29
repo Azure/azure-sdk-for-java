@@ -196,6 +196,10 @@ public final class NotificationMessagesClientImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_OCTET_STREAM = "application/octet-stream";
+
     /**
      * Sends a notification message from Business to User.
      * <p><strong>Header Parameters</strong></p>
@@ -258,8 +262,6 @@ public final class NotificationMessagesClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> sendWithResponseAsync(BinaryData notificationContent,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getHeaders().get(HttpHeaderName.fromString("repeatability-request-id")) == null) {
@@ -275,7 +277,7 @@ public final class NotificationMessagesClientImpl {
             }
         });
         return FluxUtil.withContext(context -> service.send(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            contentType, accept, notificationContent, requestOptionsLocal, context));
+            APPLICATION_JSON, APPLICATION_JSON, notificationContent, requestOptionsLocal, context));
     }
 
     /**
@@ -338,8 +340,6 @@ public final class NotificationMessagesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> sendWithResponse(BinaryData notificationContent, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
         requestOptionsLocal.addRequestCallback(requestLocal -> {
             if (requestLocal.getHeaders().get(HttpHeaderName.fromString("repeatability-request-id")) == null) {
@@ -354,8 +354,8 @@ public final class NotificationMessagesClientImpl {
                         DateTimeRfc1123.toRfc1123String(OffsetDateTime.now()));
             }
         });
-        return service.sendSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, accept,
-            notificationContent, requestOptionsLocal, Context.NONE);
+        return service.sendSync(this.getEndpoint(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, notificationContent, requestOptionsLocal, Context.NONE);
     }
 
     /**
@@ -386,9 +386,8 @@ public final class NotificationMessagesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> downloadMediaWithResponseAsync(String mediaId, RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
         return FluxUtil.withContext(context -> service.downloadMedia(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), mediaId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), mediaId, APPLICATION_OCTET_STREAM, requestOptions, context));
     }
 
     /**
@@ -419,8 +418,7 @@ public final class NotificationMessagesClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> downloadMediaWithResponse(String mediaId, RequestOptions requestOptions) {
-        final String accept = "application/octet-stream";
-        return service.downloadMediaSync(this.getEndpoint(), this.getServiceVersion().getVersion(), mediaId, accept,
-            requestOptions, Context.NONE);
+        return service.downloadMediaSync(this.getEndpoint(), this.getServiceVersion().getVersion(), mediaId,
+            APPLICATION_OCTET_STREAM, requestOptions, Context.NONE);
     }
 }

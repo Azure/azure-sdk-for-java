@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -102,12 +101,8 @@ public final class ResourceLink implements JsonSerializable<ResourceLink> {
      */
     @Generated
     public static ResourceLink fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceLink deserializedResourceLink = new ResourceLink();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader, ResourceLink::new,
+            (deserializedResourceLink, fieldName, reader) -> {
                 if ("displayName".equals(fieldName)) {
                     deserializedResourceLink.displayName = reader.getString();
                 } else if ("url".equals(fieldName)) {
@@ -115,9 +110,6 @@ public final class ResourceLink implements JsonSerializable<ResourceLink> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceLink;
-        });
+            });
     }
 }

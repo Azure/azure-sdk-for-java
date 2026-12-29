@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.BackupStorageAccessTier;
 import com.azure.resourcemanager.sql.models.BackupStorageRedundancy;
@@ -230,13 +229,9 @@ public final class ManagedInstanceLongTermRetentionBackupProperties
      * @throws IOException If an error occurs while reading the ManagedInstanceLongTermRetentionBackupProperties.
      */
     public static ManagedInstanceLongTermRetentionBackupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedInstanceLongTermRetentionBackupProperties deserializedManagedInstanceLongTermRetentionBackupProperties
-                = new ManagedInstanceLongTermRetentionBackupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedInstanceLongTermRetentionBackupProperties::new,
+            (deserializedManagedInstanceLongTermRetentionBackupProperties, fieldName, reader) -> {
                 if ("managedInstanceName".equals(fieldName)) {
                     deserializedManagedInstanceLongTermRetentionBackupProperties.managedInstanceName
                         = reader.getString();
@@ -275,9 +270,6 @@ public final class ManagedInstanceLongTermRetentionBackupProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedInstanceLongTermRetentionBackupProperties;
-        });
+            });
     }
 }

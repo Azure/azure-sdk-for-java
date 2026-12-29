@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.appcontainers.implementation;
 
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.appcontainers.fluent.DotNetComponentsClient;
@@ -187,6 +188,8 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a .NET Component.
      * 
@@ -206,11 +209,10 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DotNetComponentInner>> getWithResponseAsync(String resourceGroupName, String environmentName,
         String name) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, name, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, name, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -234,45 +236,15 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a .NET Component.
-     * 
-     * Gets the details of a .NET component in a managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a .NET Component.
-     * 
-     * Gets the details of a .NET component in a managed environment along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DotNetComponentInner> getWithResponse(String resourceGroupName, String environmentName, String name,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, environmentName, name, accept, context);
+            resourceGroupName, environmentName, name, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a .NET Component.
-     * 
-     * Gets the details of a .NET component in a managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a .NET Component.
-     * 
-     * Gets the details of a .NET component in a managed environment.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DotNetComponentInner get(String resourceGroupName, String environmentName, String name) {
         return getWithResponse(resourceGroupName, environmentName, name, Context.NONE).getValue();
@@ -295,13 +267,9 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String environmentName, String name, DotNetComponentInner dotNetComponentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, name, contentType, accept,
-                dotNetComponentEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, APPLICATION_JSON,
+            APPLICATION_JSON, dotNetComponentEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -321,11 +289,8 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String environmentName,
         String name, DotNetComponentInner dotNetComponentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, contentType, accept,
-            dotNetComponentEnvelope, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, environmentName, name, dotNetComponentEnvelope,
+            Context.NONE);
     }
 
     /**
@@ -346,11 +311,9 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String environmentName,
         String name, DotNetComponentInner dotNetComponentEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, contentType, accept,
-            dotNetComponentEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, APPLICATION_JSON,
+            APPLICATION_JSON, dotNetComponentEnvelope, context);
     }
 
     /**
@@ -376,44 +339,14 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
             DotNetComponentInner.class, DotNetComponentInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or updates a .NET Component.
-     * 
-     * Creates or updates a .NET Component in a Managed Environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @param dotNetComponentEnvelope Configuration details of the .NET Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of .NET Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DotNetComponentInner>, DotNetComponentInner> beginCreateOrUpdate(
         String resourceGroupName, String environmentName, String name, DotNetComponentInner dotNetComponentEnvelope) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, environmentName, name, dotNetComponentEnvelope);
-        return this.client.<DotNetComponentInner, DotNetComponentInner>getLroResult(response,
-            DotNetComponentInner.class, DotNetComponentInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, environmentName, name, dotNetComponentEnvelope, Context.NONE);
     }
 
-    /**
-     * Creates or updates a .NET Component.
-     * 
-     * Creates or updates a .NET Component in a Managed Environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @param dotNetComponentEnvelope Configuration details of the .NET Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of .NET Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DotNetComponentInner>, DotNetComponentInner> beginCreateOrUpdate(
         String resourceGroupName, String environmentName, String name, DotNetComponentInner dotNetComponentEnvelope,
@@ -445,46 +378,19 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates a .NET Component.
-     * 
-     * Creates or updates a .NET Component in a Managed Environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @param dotNetComponentEnvelope Configuration details of the .NET Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return .NET Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DotNetComponentInner createOrUpdate(String resourceGroupName, String environmentName, String name,
         DotNetComponentInner dotNetComponentEnvelope) {
-        return beginCreateOrUpdate(resourceGroupName, environmentName, name, dotNetComponentEnvelope).getFinalResult();
+        return createOrUpdate(resourceGroupName, environmentName, name, dotNetComponentEnvelope, Context.NONE);
     }
 
-    /**
-     * Creates or updates a .NET Component.
-     * 
-     * Creates or updates a .NET Component in a Managed Environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @param dotNetComponentEnvelope Configuration details of the .NET Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return .NET Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DotNetComponentInner createOrUpdate(String resourceGroupName, String environmentName, String name,
         DotNetComponentInner dotNetComponentEnvelope, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, environmentName, name, dotNetComponentEnvelope, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, environmentName, name, dotNetComponentEnvelope, context));
     }
 
     /**
@@ -504,13 +410,9 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String environmentName,
         String name, DotNetComponentInner dotNetComponentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, name, contentType, accept,
-                dotNetComponentEnvelope, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, APPLICATION_JSON,
+            APPLICATION_JSON, dotNetComponentEnvelope, context), () -> this.client.getContext());
     }
 
     /**
@@ -530,11 +432,7 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String environmentName, String name,
         DotNetComponentInner dotNetComponentEnvelope) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, contentType, accept,
-            dotNetComponentEnvelope, Context.NONE);
+        return updateWithResponse(resourceGroupName, environmentName, name, dotNetComponentEnvelope, Context.NONE);
     }
 
     /**
@@ -555,11 +453,9 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String environmentName, String name,
         DotNetComponentInner dotNetComponentEnvelope, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, contentType, accept,
-            dotNetComponentEnvelope, context);
+            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, APPLICATION_JSON,
+            APPLICATION_JSON, dotNetComponentEnvelope, context);
     }
 
     /**
@@ -585,44 +481,14 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
             DotNetComponentInner.class, DotNetComponentInner.class, this.client.getContext());
     }
 
-    /**
-     * Update properties of a .NET Component
-     * 
-     * Patches a .NET Component using JSON Merge Patch.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @param dotNetComponentEnvelope Configuration details of the .NET Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of .NET Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DotNetComponentInner>, DotNetComponentInner> beginUpdate(String resourceGroupName,
         String environmentName, String name, DotNetComponentInner dotNetComponentEnvelope) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, environmentName, name, dotNetComponentEnvelope);
-        return this.client.<DotNetComponentInner, DotNetComponentInner>getLroResult(response,
-            DotNetComponentInner.class, DotNetComponentInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, environmentName, name, dotNetComponentEnvelope, Context.NONE);
     }
 
-    /**
-     * Update properties of a .NET Component
-     * 
-     * Patches a .NET Component using JSON Merge Patch.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @param dotNetComponentEnvelope Configuration details of the .NET Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of .NET Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DotNetComponentInner>, DotNetComponentInner> beginUpdate(String resourceGroupName,
         String environmentName, String name, DotNetComponentInner dotNetComponentEnvelope, Context context) {
@@ -653,45 +519,19 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update properties of a .NET Component
-     * 
-     * Patches a .NET Component using JSON Merge Patch.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @param dotNetComponentEnvelope Configuration details of the .NET Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return .NET Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DotNetComponentInner update(String resourceGroupName, String environmentName, String name,
         DotNetComponentInner dotNetComponentEnvelope) {
-        return beginUpdate(resourceGroupName, environmentName, name, dotNetComponentEnvelope).getFinalResult();
+        return update(resourceGroupName, environmentName, name, dotNetComponentEnvelope, Context.NONE);
     }
 
-    /**
-     * Update properties of a .NET Component
-     * 
-     * Patches a .NET Component using JSON Merge Patch.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @param dotNetComponentEnvelope Configuration details of the .NET Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return .NET Component.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DotNetComponentInner update(String resourceGroupName, String environmentName, String name,
         DotNetComponentInner dotNetComponentEnvelope, Context context) {
-        return beginUpdate(resourceGroupName, environmentName, name, dotNetComponentEnvelope, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, environmentName, name, dotNetComponentEnvelope, context));
     }
 
     /**
@@ -710,10 +550,10 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String environmentName,
         String name) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, name, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, environmentName, name, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -731,8 +571,7 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String environmentName, String name) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, environmentName, name, Context.NONE);
+        return deleteWithResponse(resourceGroupName, environmentName, name, Context.NONE);
     }
 
     /**
@@ -777,40 +616,14 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
             this.client.getContext());
     }
 
-    /**
-     * Delete a .NET Component.
-     * 
-     * Deletes a .NET component from a managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String environmentName,
         String name) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, environmentName, name);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, environmentName, name, Context.NONE);
     }
 
-    /**
-     * Delete a .NET Component.
-     * 
-     * Deletes a .NET component from a managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String environmentName, String name,
         Context context) {
@@ -837,39 +650,16 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a .NET Component.
-     * 
-     * Deletes a .NET component from a managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String environmentName, String name) {
-        beginDelete(resourceGroupName, environmentName, name).getFinalResult();
+        delete(resourceGroupName, environmentName, name, Context.NONE);
     }
 
-    /**
-     * Delete a .NET Component.
-     * 
-     * Deletes a .NET component from a managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param name Name of the .NET Component.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String environmentName, String name, Context context) {
-        beginDelete(resourceGroupName, environmentName, name, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, environmentName, name, context));
     }
 
     /**
@@ -890,13 +680,12 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DotNetComponentInner>> listSinglePageAsync(String resourceGroupName,
         String environmentName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, environmentName, accept, context))
-            .<PagedResponse<DotNetComponentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, environmentName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -926,30 +715,6 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param environmentName Name of the managed environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the .NET Components for a managed environment.
-     * 
-     * Lists the .NET components in a managed environment along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DotNetComponentInner> listSinglePage(String resourceGroupName, String environmentName) {
-        final String accept = "application/json";
-        Response<DotNetComponentsCollection> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, environmentName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Get the .NET Components for a managed environment.
-     * 
-     * Lists the .NET components in a managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -961,49 +726,19 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DotNetComponentInner> listSinglePage(String resourceGroupName, String environmentName,
         Context context) {
-        final String accept = "application/json";
         Response<DotNetComponentsCollection> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, environmentName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, environmentName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Get the .NET Components for a managed environment.
-     * 
-     * Lists the .NET components in a managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the .NET Components for a managed environment.
-     * 
-     * Lists the .NET components in a managed environment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DotNetComponentInner> list(String resourceGroupName, String environmentName) {
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, environmentName),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, environmentName, Context.NONE);
     }
 
-    /**
-     * Get the .NET Components for a managed environment.
-     * 
-     * Lists the .NET components in a managed environment.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param environmentName Name of the managed environment.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the .NET Components for a managed environment.
-     * 
-     * Lists the .NET components in a managed environment as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DotNetComponentInner> list(String resourceGroupName, String environmentName, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceGroupName, environmentName, context),
@@ -1026,11 +761,10 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DotNetComponentInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DotNetComponentInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1048,11 +782,7 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DotNetComponentInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DotNetComponentsCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1071,10 +801,8 @@ public final class DotNetComponentsClientImpl implements DotNetComponentsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DotNetComponentInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<DotNetComponentsCollection> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

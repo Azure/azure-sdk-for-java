@@ -7,7 +7,6 @@ package com.azure.resourcemanager.servicefabricmanagedclusters.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -69,21 +68,14 @@ public final class RuntimeResumeApplicationUpgradeParameters
      * @throws IOException If an error occurs while reading the RuntimeResumeApplicationUpgradeParameters.
      */
     public static RuntimeResumeApplicationUpgradeParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RuntimeResumeApplicationUpgradeParameters deserializedRuntimeResumeApplicationUpgradeParameters
-                = new RuntimeResumeApplicationUpgradeParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.servicefabricmanagedclusters.implementation.ResourceManagerUtils.readObject(
+            jsonReader, RuntimeResumeApplicationUpgradeParameters::new,
+            (deserializedRuntimeResumeApplicationUpgradeParameters, fieldName, reader) -> {
                 if ("upgradeDomainName".equals(fieldName)) {
                     deserializedRuntimeResumeApplicationUpgradeParameters.upgradeDomainName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRuntimeResumeApplicationUpgradeParameters;
-        });
+            });
     }
 }

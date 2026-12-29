@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -128,12 +127,8 @@ public final class CertificateAuthentication implements JsonSerializable<Certifi
      * @throws IOException If an error occurs while reading the CertificateAuthentication.
      */
     public static CertificateAuthentication fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CertificateAuthentication deserializedCertificateAuthentication = new CertificateAuthentication();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CertificateAuthentication::new, (deserializedCertificateAuthentication, fieldName, reader) -> {
                 if ("outboundAuthCertificate".equals(fieldName)) {
                     deserializedCertificateAuthentication.outboundAuthCertificate = reader.getString();
                 } else if ("inboundAuthCertificateSubjectName".equals(fieldName)) {
@@ -144,9 +139,6 @@ public final class CertificateAuthentication implements JsonSerializable<Certifi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCertificateAuthentication;
-        });
+            });
     }
 }

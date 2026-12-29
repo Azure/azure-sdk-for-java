@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -120,12 +119,8 @@ public final class TroubleshooterResponse implements JsonSerializable<Troublesho
      * @throws IOException If an error occurs while reading the TroubleshooterResponse.
      */
     public static TroubleshooterResponse fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TroubleshooterResponse deserializedTroubleshooterResponse = new TroubleshooterResponse();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TroubleshooterResponse::new, (deserializedTroubleshooterResponse, fieldName, reader) -> {
                 if ("questionId".equals(fieldName)) {
                     deserializedTroubleshooterResponse.questionId = reader.getString();
                 } else if ("questionType".equals(fieldName)) {
@@ -135,9 +130,6 @@ public final class TroubleshooterResponse implements JsonSerializable<Troublesho
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTroubleshooterResponse;
-        });
+            });
     }
 }

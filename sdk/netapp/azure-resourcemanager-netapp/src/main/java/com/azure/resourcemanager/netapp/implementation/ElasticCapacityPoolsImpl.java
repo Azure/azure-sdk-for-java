@@ -49,7 +49,7 @@ public final class ElasticCapacityPoolsImpl implements ElasticCapacityPools {
     }
 
     public void delete(String resourceGroupName, String accountName, String poolName) {
-        this.serviceClient().delete(resourceGroupName, accountName, poolName);
+        this.delete(resourceGroupName, accountName, poolName, Context.NONE);
     }
 
     public void delete(String resourceGroupName, String accountName, String poolName, Context context) {
@@ -57,9 +57,7 @@ public final class ElasticCapacityPoolsImpl implements ElasticCapacityPools {
     }
 
     public PagedIterable<ElasticCapacityPool> listByElasticAccount(String resourceGroupName, String accountName) {
-        PagedIterable<ElasticCapacityPoolInner> inner
-            = this.serviceClient().listByElasticAccount(resourceGroupName, accountName);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new ElasticCapacityPoolImpl(inner1, this.manager()));
+        return this.listByElasticAccount(resourceGroupName, accountName, Context.NONE);
     }
 
     public PagedIterable<ElasticCapacityPool> listByElasticAccount(String resourceGroupName, String accountName,
@@ -71,13 +69,7 @@ public final class ElasticCapacityPoolsImpl implements ElasticCapacityPools {
 
     public ElasticCapacityPool changeZone(String resourceGroupName, String accountName, String poolName,
         ChangeZoneRequest body) {
-        ElasticCapacityPoolInner inner
-            = this.serviceClient().changeZone(resourceGroupName, accountName, poolName, body);
-        if (inner != null) {
-            return new ElasticCapacityPoolImpl(inner, this.manager());
-        } else {
-            return null;
-        }
+        return this.changeZone(resourceGroupName, accountName, poolName, body, Context.NONE);
     }
 
     public ElasticCapacityPool changeZone(String resourceGroupName, String accountName, String poolName,
@@ -112,78 +104,36 @@ public final class ElasticCapacityPoolsImpl implements ElasticCapacityPools {
     }
 
     public ElasticCapacityPool getById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String accountName = ResourceManagerUtils.getValueFromIdByName(id, "elasticAccounts");
-        if (accountName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'elasticAccounts'.", id)));
-        }
-        String poolName = ResourceManagerUtils.getValueFromIdByName(id, "elasticCapacityPools");
-        if (poolName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'elasticCapacityPools'.", id)));
-        }
-        return this.getWithResponse(resourceGroupName, accountName, poolName, Context.NONE).getValue();
+        return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
     public Response<ElasticCapacityPool> getByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String accountName = ResourceManagerUtils.getValueFromIdByName(id, "elasticAccounts");
-        if (accountName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'elasticAccounts'.", id)));
-        }
-        String poolName = ResourceManagerUtils.getValueFromIdByName(id, "elasticCapacityPools");
-        if (poolName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'elasticCapacityPools'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticCapacityPools/{poolName}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String accountName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticCapacityPools/{poolName}",
+            "accountName", "elasticAccounts", LOGGER);
+        String poolName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticCapacityPools/{poolName}",
+            "poolName", "elasticCapacityPools", LOGGER);
         return this.getWithResponse(resourceGroupName, accountName, poolName, context);
     }
 
     public void deleteById(String id) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String accountName = ResourceManagerUtils.getValueFromIdByName(id, "elasticAccounts");
-        if (accountName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'elasticAccounts'.", id)));
-        }
-        String poolName = ResourceManagerUtils.getValueFromIdByName(id, "elasticCapacityPools");
-        if (poolName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'elasticCapacityPools'.", id)));
-        }
-        this.delete(resourceGroupName, accountName, poolName, Context.NONE);
+        this.deleteByIdWithResponse(id, Context.NONE);
     }
 
     public void deleteByIdWithResponse(String id, Context context) {
-        String resourceGroupName = ResourceManagerUtils.getValueFromIdByName(id, "resourceGroups");
-        if (resourceGroupName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'resourceGroups'.", id)));
-        }
-        String accountName = ResourceManagerUtils.getValueFromIdByName(id, "elasticAccounts");
-        if (accountName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'elasticAccounts'.", id)));
-        }
-        String poolName = ResourceManagerUtils.getValueFromIdByName(id, "elasticCapacityPools");
-        if (poolName == null) {
-            throw LOGGER.logExceptionAsError(new IllegalArgumentException(
-                String.format("The resource ID '%s' is not valid. Missing path segment 'elasticCapacityPools'.", id)));
-        }
+        String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticCapacityPools/{poolName}",
+            "resourceGroupName", "resourceGroups", LOGGER);
+        String accountName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticCapacityPools/{poolName}",
+            "accountName", "elasticAccounts", LOGGER);
+        String poolName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
+            "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.NetApp/elasticAccounts/{accountName}/elasticCapacityPools/{poolName}",
+            "poolName", "elasticCapacityPools", LOGGER);
         this.delete(resourceGroupName, accountName, poolName, context);
     }
 

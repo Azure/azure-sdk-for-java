@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appservice.models.CloneAbilityResult;
 import com.azure.resourcemanager.appservice.models.SiteCloneabilityCriterion;
@@ -126,12 +125,8 @@ public final class SiteCloneabilityInner implements JsonSerializable<SiteCloneab
      * @throws IOException If an error occurs while reading the SiteCloneabilityInner.
      */
     public static SiteCloneabilityInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SiteCloneabilityInner deserializedSiteCloneabilityInner = new SiteCloneabilityInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SiteCloneabilityInner::new, (deserializedSiteCloneabilityInner, fieldName, reader) -> {
                 if ("result".equals(fieldName)) {
                     deserializedSiteCloneabilityInner.result = CloneAbilityResult.fromString(reader.getString());
                 } else if ("blockingFeatures".equals(fieldName)) {
@@ -149,9 +144,6 @@ public final class SiteCloneabilityInner implements JsonSerializable<SiteCloneab
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSiteCloneabilityInner;
-        });
+            });
     }
 }

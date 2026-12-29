@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class DiagnosticsDataApiResponse implements JsonSerializable<Diagno
      * @throws IOException If an error occurs while reading the DiagnosticsDataApiResponse.
      */
     public static DiagnosticsDataApiResponse fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiagnosticsDataApiResponse deserializedDiagnosticsDataApiResponse = new DiagnosticsDataApiResponse();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiagnosticsDataApiResponse::new, (deserializedDiagnosticsDataApiResponse, fieldName, reader) -> {
                 if ("table".equals(fieldName)) {
                     deserializedDiagnosticsDataApiResponse.table = DiagnosticDataTableResponseObject.fromJson(reader);
                 } else if ("renderingProperties".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class DiagnosticsDataApiResponse implements JsonSerializable<Diagno
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiagnosticsDataApiResponse;
-        });
+            });
     }
 }

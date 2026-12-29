@@ -1,14 +1,66 @@
 # Release History
 
-## 12.32.0-beta.1 (Unreleased)
+## 12.33.0-beta.2 (Unreleased)
 
 ### Features Added
+- Added support for service version 2026-12-06.
 
 ### Breaking Changes
+- SAS generation now throws `IllegalArgumentException` if a signed field, such as a stored access policy identifier,
+  contains a line feed (`\n`).
 
 ### Bugs Fixed
+- Fixed a bug where `deleteMessage` (and its `WithResponse` and async variants) with a message ID of `".."` deleted the
+  entire queue. `deleteMessage` and `updateMessage` (and their `WithResponse` and async variants) now reject null,
+  empty, `"."` and `".."` message IDs before a request is sent.
 
 ### Other Changes
+
+## 12.33.0-beta.1 (2026-11-05)
+
+### Features Added
+- Added support for service version 2027-03-07.
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-storage-common` from `12.36.2` to version `12.37.0-beta.1`.
+
+## 12.32.3 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
+- Upgraded `azure-storage-common` from `12.36.2` to version `12.36.3`.
+
+## 12.32.2 (2026-11-03)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-storage-common` from `12.36.1` to version `12.36.2`.
+
+## 12.32.1 (2026-11-02)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.60.0` to version `1.61.0`.
+- Upgraded `azure-storage-common` from `12.35.0` to version `12.36.1`.
+- Upgraded `azure-core-http-netty` from `1.16.8` to version `1.17.0`.
+
+## 12.31.1 (2026-11-02)
+
+### Other Changes
+
+#### Dependency Updates
+- Upgraded `azure-storage-common` from `12.35.0` to version `12.35.1`.
 
 ## 12.31.0 (2026-10-07)
 

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.enclave.implementation;
 
+import static com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.enclave.fluent.WorkloadsClient;
@@ -224,6 +225,8 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a WorkloadResource.
      * 
@@ -238,11 +241,9 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkloadResourceInner>> getWithResponseAsync(String resourceGroupName,
         String virtualEnclaveName, String workloadName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -263,37 +264,15 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a WorkloadResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkloadResourceInner> getWithResponse(String resourceGroupName, String virtualEnclaveName,
         String workloadName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, virtualEnclaveName, workloadName, accept, context);
+            resourceGroupName, virtualEnclaveName, workloadName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a WorkloadResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkloadResourceInner get(String resourceGroupName, String virtualEnclaveName, String workloadName) {
         return getWithResponse(resourceGroupName, virtualEnclaveName, workloadName, Context.NONE).getValue();
@@ -314,13 +293,9 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String virtualEnclaveName, String workloadName, WorkloadResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -338,11 +313,7 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String virtualEnclaveName,
         String workloadName, WorkloadResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, contentType, accept,
-            resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, virtualEnclaveName, workloadName, resource, Context.NONE);
     }
 
     /**
@@ -361,11 +332,9 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String virtualEnclaveName,
         String workloadName, WorkloadResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, contentType, accept,
-            resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -390,40 +359,14 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
             this.client.getContext());
     }
 
-    /**
-     * Create a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of workload Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<WorkloadResourceInner>, WorkloadResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String virtualEnclaveName, String workloadName, WorkloadResourceInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, virtualEnclaveName, workloadName, resource);
-        return this.client.<WorkloadResourceInner, WorkloadResourceInner>getLroResult(response,
-            WorkloadResourceInner.class, WorkloadResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, virtualEnclaveName, workloadName, resource, Context.NONE);
     }
 
-    /**
-     * Create a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of workload Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<WorkloadResourceInner>, WorkloadResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String virtualEnclaveName, String workloadName, WorkloadResourceInner resource,
@@ -453,42 +396,19 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workload Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkloadResourceInner createOrUpdate(String resourceGroupName, String virtualEnclaveName,
         String workloadName, WorkloadResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, virtualEnclaveName, workloadName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, virtualEnclaveName, workloadName, resource, Context.NONE);
     }
 
-    /**
-     * Create a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workload Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkloadResourceInner createOrUpdate(String resourceGroupName, String virtualEnclaveName,
         String workloadName, WorkloadResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, virtualEnclaveName, workloadName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, virtualEnclaveName, workloadName, resource, context));
     }
 
     /**
@@ -506,13 +426,9 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String virtualEnclaveName, String workloadName, WorkloadPatchModel properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -530,11 +446,7 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String virtualEnclaveName,
         String workloadName, WorkloadPatchModel properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, contentType, accept,
-            properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, virtualEnclaveName, workloadName, properties, Context.NONE);
     }
 
     /**
@@ -553,11 +465,9 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String virtualEnclaveName,
         String workloadName, WorkloadPatchModel properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -582,40 +492,14 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
             this.client.getContext());
     }
 
-    /**
-     * Update a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of workload Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<WorkloadResourceInner>, WorkloadResourceInner> beginUpdate(String resourceGroupName,
         String virtualEnclaveName, String workloadName, WorkloadPatchModel properties) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, virtualEnclaveName, workloadName, properties);
-        return this.client.<WorkloadResourceInner, WorkloadResourceInner>getLroResult(response,
-            WorkloadResourceInner.class, WorkloadResourceInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, virtualEnclaveName, workloadName, properties, Context.NONE);
     }
 
-    /**
-     * Update a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of workload Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<WorkloadResourceInner>, WorkloadResourceInner> beginUpdate(String resourceGroupName,
         String virtualEnclaveName, String workloadName, WorkloadPatchModel properties, Context context) {
@@ -644,41 +528,19 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workload Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkloadResourceInner update(String resourceGroupName, String virtualEnclaveName, String workloadName,
         WorkloadPatchModel properties) {
-        return beginUpdate(resourceGroupName, virtualEnclaveName, workloadName, properties).getFinalResult();
+        return update(resourceGroupName, virtualEnclaveName, workloadName, properties, Context.NONE);
     }
 
-    /**
-     * Update a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workload Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkloadResourceInner update(String resourceGroupName, String virtualEnclaveName, String workloadName,
         WorkloadPatchModel properties, Context context) {
-        return beginUpdate(resourceGroupName, virtualEnclaveName, workloadName, properties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, virtualEnclaveName, workloadName, properties, context));
     }
 
     /**
@@ -695,10 +557,10 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String virtualEnclaveName, String workloadName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -715,8 +577,7 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String virtualEnclaveName,
         String workloadName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, workloadName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, virtualEnclaveName, workloadName, Context.NONE);
     }
 
     /**
@@ -758,36 +619,14 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualEnclaveName,
         String workloadName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, virtualEnclaveName, workloadName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, virtualEnclaveName, workloadName, Context.NONE);
     }
 
-    /**
-     * Delete a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualEnclaveName,
         String workloadName, Context context) {
@@ -813,35 +652,16 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String virtualEnclaveName, String workloadName) {
-        beginDelete(resourceGroupName, virtualEnclaveName, workloadName).getFinalResult();
+        delete(resourceGroupName, virtualEnclaveName, workloadName, Context.NONE);
     }
 
-    /**
-     * Delete a WorkloadResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param workloadName The name of the workloadResource Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String virtualEnclaveName, String workloadName, Context context) {
-        beginDelete(resourceGroupName, virtualEnclaveName, workloadName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, virtualEnclaveName, workloadName, context));
     }
 
     /**
@@ -858,14 +678,12 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkloadResourceInner>> listByEnclaveResourceSinglePageAsync(String resourceGroupName,
         String virtualEnclaveName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByEnclaveResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, accept, context))
-            .<PagedResponse<WorkloadResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByEnclaveResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -890,27 +708,6 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a WorkloadResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkloadResourceInner> listByEnclaveResourceSinglePage(String resourceGroupName,
-        String virtualEnclaveName) {
-        final String accept = "application/json";
-        Response<WorkloadResourceListResult> res
-            = service.listByEnclaveResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List WorkloadResource resources by EnclaveResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -920,42 +717,20 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkloadResourceInner> listByEnclaveResourceSinglePage(String resourceGroupName,
         String virtualEnclaveName, Context context) {
-        final String accept = "application/json";
         Response<WorkloadResourceListResult> res
             = service.listByEnclaveResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List WorkloadResource resources by EnclaveResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a WorkloadResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkloadResourceInner> listByEnclaveResource(String resourceGroupName,
         String virtualEnclaveName) {
-        return new PagedIterable<>(() -> listByEnclaveResourceSinglePage(resourceGroupName, virtualEnclaveName),
-            nextLink -> listByEnclaveResourceNextSinglePage(nextLink));
+        return listByEnclaveResource(resourceGroupName, virtualEnclaveName, Context.NONE);
     }
 
-    /**
-     * List WorkloadResource resources by EnclaveResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a WorkloadResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkloadResourceInner> listByEnclaveResource(String resourceGroupName,
         String virtualEnclaveName, Context context) {
@@ -976,13 +751,12 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkloadResourceInner>> listBySubscriptionSinglePageAsync(String virtualEnclaveName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), virtualEnclaveName, accept, context))
-            .<PagedResponse<WorkloadResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), virtualEnclaveName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1004,24 +778,6 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
      * List WorkloadResource resources by subscription ID.
      * 
      * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a WorkloadResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkloadResourceInner> listBySubscriptionSinglePage(String virtualEnclaveName) {
-        final String accept = "application/json";
-        Response<WorkloadResourceListResult> res = service.listBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), virtualEnclaveName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List WorkloadResource resources by subscription ID.
-     * 
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1031,38 +787,19 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkloadResourceInner> listBySubscriptionSinglePage(String virtualEnclaveName,
         Context context) {
-        final String accept = "application/json";
-        Response<WorkloadResourceListResult> res = service.listBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), virtualEnclaveName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WorkloadResourceListResult> res
+            = service.listBySubscriptionSync(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), virtualEnclaveName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List WorkloadResource resources by subscription ID.
-     * 
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a WorkloadResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkloadResourceInner> listBySubscription(String virtualEnclaveName) {
-        return new PagedIterable<>(() -> listBySubscriptionSinglePage(virtualEnclaveName),
-            nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return listBySubscription(virtualEnclaveName, Context.NONE);
     }
 
-    /**
-     * List WorkloadResource resources by subscription ID.
-     * 
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a WorkloadResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkloadResourceInner> listBySubscription(String virtualEnclaveName, Context context) {
         return new PagedIterable<>(() -> listBySubscriptionSinglePage(virtualEnclaveName, context),
@@ -1081,13 +818,10 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkloadResourceInner>> listByEnclaveResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByEnclaveResourceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkloadResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByEnclaveResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1101,11 +835,7 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkloadResourceInner> listByEnclaveResourceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<WorkloadResourceListResult> res
-            = service.listByEnclaveResourceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByEnclaveResourceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1120,11 +850,9 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkloadResourceInner> listByEnclaveResourceNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WorkloadResourceListResult> res
-            = service.listByEnclaveResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByEnclaveResourceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1139,13 +867,10 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkloadResourceInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkloadResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1159,11 +884,7 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkloadResourceInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<WorkloadResourceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1178,10 +899,8 @@ public final class WorkloadsClientImpl implements WorkloadsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkloadResourceInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WorkloadResourceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }
