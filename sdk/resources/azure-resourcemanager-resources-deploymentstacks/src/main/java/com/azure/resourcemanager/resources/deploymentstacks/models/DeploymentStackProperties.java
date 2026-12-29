@@ -29,7 +29,7 @@ public final class DeploymentStackProperties implements JsonSerializable<Deploym
      * rather than link to an existing template. It can be a JObject or well-formed JSON string. Use either the
      * templateLink property or the template property, but not both.
      */
-    private Map<String, Object> template;
+    private Object template;
 
     /*
      * The URI of the template. Use either the templateLink property or the template property, but not both.
@@ -152,7 +152,7 @@ public final class DeploymentStackProperties implements JsonSerializable<Deploym
     /*
      * The outputs of the deployment resource created by the deployment stack.
      */
-    private Map<String, Object> outputs;
+    private Object outputs;
 
     /*
      * The duration of the last successful Deployment stack update.
@@ -181,7 +181,7 @@ public final class DeploymentStackProperties implements JsonSerializable<Deploym
      * 
      * @return the template value.
      */
-    public Map<String, Object> template() {
+    public Object template() {
         return this.template;
     }
 
@@ -193,7 +193,7 @@ public final class DeploymentStackProperties implements JsonSerializable<Deploym
      * @param template the template value to set.
      * @return the DeploymentStackProperties object itself.
      */
-    public DeploymentStackProperties withTemplate(Map<String, Object> template) {
+    public DeploymentStackProperties withTemplate(Object template) {
         this.template = template;
         return this;
     }
@@ -567,7 +567,7 @@ public final class DeploymentStackProperties implements JsonSerializable<Deploym
      * 
      * @return the outputs value.
      */
-    public Map<String, Object> outputs() {
+    public Object outputs() {
         return this.outputs;
     }
 
@@ -588,7 +588,9 @@ public final class DeploymentStackProperties implements JsonSerializable<Deploym
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("actionOnUnmanage", this.actionOnUnmanage);
         jsonWriter.writeJsonField("denySettings", this.denySettings);
-        jsonWriter.writeMapField("template", this.template, (writer, element) -> writer.writeUntyped(element));
+        if (this.template != null) {
+            jsonWriter.writeUntypedField("template", this.template);
+        }
         jsonWriter.writeJsonField("templateLink", this.templateLink);
         jsonWriter.writeMapField("parameters", this.parameters, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeJsonField("parametersLink", this.parametersLink);
@@ -629,8 +631,7 @@ public final class DeploymentStackProperties implements JsonSerializable<Deploym
                 } else if ("error".equals(fieldName)) {
                     deserializedDeploymentStackProperties.error = ManagementError.fromJson(reader);
                 } else if ("template".equals(fieldName)) {
-                    Map<String, Object> template = reader.readMap(reader1 -> reader1.readUntyped());
-                    deserializedDeploymentStackProperties.template = template;
+                    deserializedDeploymentStackProperties.template = reader.readUntyped();
                 } else if ("templateLink".equals(fieldName)) {
                     deserializedDeploymentStackProperties.templateLink = DeploymentStacksTemplateLink.fromJson(reader);
                 } else if ("parameters".equals(fieldName)) {
@@ -692,8 +693,7 @@ public final class DeploymentStackProperties implements JsonSerializable<Deploym
                 } else if ("deploymentId".equals(fieldName)) {
                     deserializedDeploymentStackProperties.deploymentId = reader.getString();
                 } else if ("outputs".equals(fieldName)) {
-                    Map<String, Object> outputs = reader.readMap(reader1 -> reader1.readUntyped());
-                    deserializedDeploymentStackProperties.outputs = outputs;
+                    deserializedDeploymentStackProperties.outputs = reader.readUntyped();
                 } else if ("duration".equals(fieldName)) {
                     deserializedDeploymentStackProperties.duration = reader.getString();
                 } else {
