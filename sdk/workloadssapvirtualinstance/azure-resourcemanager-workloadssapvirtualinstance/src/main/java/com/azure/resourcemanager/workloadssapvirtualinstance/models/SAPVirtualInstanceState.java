@@ -10,103 +10,103 @@ import java.util.Collection;
 /**
  * Defines the Virtual Instance for SAP state.
  */
-public final class SAPVirtualInstanceState extends ExpandableStringEnum<SAPVirtualInstanceState> {
+public final class SapVirtualInstanceState extends ExpandableStringEnum<SapVirtualInstanceState> {
     /**
      * Infrastructure is not yet deployed.
      */
-    public static final SAPVirtualInstanceState INFRASTRUCTURE_DEPLOYMENT_PENDING
+    public static final SapVirtualInstanceState INFRASTRUCTURE_DEPLOYMENT_PENDING
         = fromString("InfrastructureDeploymentPending");
 
     /**
      * Infrastructure deployment is in progress.
      */
-    public static final SAPVirtualInstanceState INFRASTRUCTURE_DEPLOYMENT_IN_PROGRESS
+    public static final SapVirtualInstanceState INFRASTRUCTURE_DEPLOYMENT_IN_PROGRESS
         = fromString("InfrastructureDeploymentInProgress");
 
     /**
      * Infrastructure deployment has failed.
      */
-    public static final SAPVirtualInstanceState INFRASTRUCTURE_DEPLOYMENT_FAILED
+    public static final SapVirtualInstanceState INFRASTRUCTURE_DEPLOYMENT_FAILED
         = fromString("InfrastructureDeploymentFailed");
 
     /**
      * Infrastructure deployment is successful. Software installation is pending.
      */
-    public static final SAPVirtualInstanceState SOFTWARE_INSTALLATION_PENDING
+    public static final SapVirtualInstanceState SOFTWARE_INSTALLATION_PENDING
         = fromString("SoftwareInstallationPending");
 
     /**
      * Software installation is in progress.
      */
-    public static final SAPVirtualInstanceState SOFTWARE_INSTALLATION_IN_PROGRESS
+    public static final SapVirtualInstanceState SOFTWARE_INSTALLATION_IN_PROGRESS
         = fromString("SoftwareInstallationInProgress");
 
     /**
      * Software installation failed.
      */
-    public static final SAPVirtualInstanceState SOFTWARE_INSTALLATION_FAILED = fromString("SoftwareInstallationFailed");
+    public static final SapVirtualInstanceState SOFTWARE_INSTALLATION_FAILED = fromString("SoftwareInstallationFailed");
 
     /**
      * Software detection is in progress.
      */
-    public static final SAPVirtualInstanceState SOFTWARE_DETECTION_IN_PROGRESS
+    public static final SapVirtualInstanceState SOFTWARE_DETECTION_IN_PROGRESS
         = fromString("SoftwareDetectionInProgress");
 
     /**
      * Software detection failed.
      */
-    public static final SAPVirtualInstanceState SOFTWARE_DETECTION_FAILED = fromString("SoftwareDetectionFailed");
+    public static final SapVirtualInstanceState SOFTWARE_DETECTION_FAILED = fromString("SoftwareDetectionFailed");
 
     /**
      * Registration has not started.
      */
-    public static final SAPVirtualInstanceState DISCOVERY_PENDING = fromString("DiscoveryPending");
+    public static final SapVirtualInstanceState DISCOVERY_PENDING = fromString("DiscoveryPending");
 
     /**
      * Registration is in progress.
      */
-    public static final SAPVirtualInstanceState DISCOVERY_IN_PROGRESS = fromString("DiscoveryInProgress");
+    public static final SapVirtualInstanceState DISCOVERY_IN_PROGRESS = fromString("DiscoveryInProgress");
 
     /**
      * Registration has failed.
      */
-    public static final SAPVirtualInstanceState DISCOVERY_FAILED = fromString("DiscoveryFailed");
+    public static final SapVirtualInstanceState DISCOVERY_FAILED = fromString("DiscoveryFailed");
 
     /**
      * Registration is complete.
      */
-    public static final SAPVirtualInstanceState REGISTRATION_COMPLETE = fromString("RegistrationComplete");
+    public static final SapVirtualInstanceState REGISTRATION_COMPLETE = fromString("RegistrationComplete");
 
     /**
      * ACSS installation cannot proceed.
      */
-    public static final SAPVirtualInstanceState ACSSINSTALLATION_BLOCKED = fromString("ACSSInstallationBlocked");
+    public static final SapVirtualInstanceState ACSSINSTALLATION_BLOCKED = fromString("ACSSInstallationBlocked");
 
     /**
-     * Creates a new instance of SAPVirtualInstanceState value.
+     * Creates a new instance of SapVirtualInstanceState value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public SAPVirtualInstanceState() {
+    public SapVirtualInstanceState() {
     }
 
     /**
-     * Creates or finds a SAPVirtualInstanceState from its string representation.
+     * Creates or finds a SapVirtualInstanceState from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding SAPVirtualInstanceState.
+     * @return the corresponding SapVirtualInstanceState.
      */
-    public static SAPVirtualInstanceState fromString(String name) {
-        return fromString(name, SAPVirtualInstanceState.class);
+    public static SapVirtualInstanceState fromString(String name) {
+        return fromString(name, SapVirtualInstanceState.class);
     }
 
     /**
-     * Gets known SAPVirtualInstanceState values.
+     * Gets known SapVirtualInstanceState values.
      * 
-     * @return known SAPVirtualInstanceState values.
+     * @return known SapVirtualInstanceState values.
      */
-    public static Collection<SAPVirtualInstanceState> values() {
-        return values(SAPVirtualInstanceState.class);
+    public static Collection<SapVirtualInstanceState> values() {
+        return values(SapVirtualInstanceState.class);
     }
 }

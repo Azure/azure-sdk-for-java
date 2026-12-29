@@ -14,16 +14,16 @@ import java.io.IOException;
  * An error response from the Virtual Instance for SAP Workload service.
  */
 @Immutable
-public final class SAPVirtualInstanceError implements JsonSerializable<SAPVirtualInstanceError> {
+public final class SapVirtualInstanceError implements JsonSerializable<SapVirtualInstanceError> {
     /*
      * The Virtual Instance for SAP error body.
      */
     private ErrorDefinition properties;
 
     /**
-     * Creates an instance of SAPVirtualInstanceError class.
+     * Creates an instance of SapVirtualInstanceError class.
      */
-    private SAPVirtualInstanceError() {
+    private SapVirtualInstanceError() {
     }
 
     /**
@@ -46,18 +46,18 @@ public final class SAPVirtualInstanceError implements JsonSerializable<SAPVirtua
     }
 
     /**
-     * Reads an instance of SAPVirtualInstanceError from the JsonReader.
+     * Reads an instance of SapVirtualInstanceError from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPVirtualInstanceError if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of SapVirtualInstanceError if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SAPVirtualInstanceError.
+     * @throws IOException If an error occurs while reading the SapVirtualInstanceError.
      */
-    public static SAPVirtualInstanceError fromJson(JsonReader jsonReader) throws IOException {
+    public static SapVirtualInstanceError fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, SAPVirtualInstanceError::new, (deserializedSAPVirtualInstanceError, fieldName, reader) -> {
+            jsonReader, SapVirtualInstanceError::new, (deserializedSapVirtualInstanceError, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceError.properties = ErrorDefinition.fromJson(reader);
+                    deserializedSapVirtualInstanceError.properties = ErrorDefinition.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

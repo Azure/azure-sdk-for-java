@@ -7,9 +7,9 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
 
 /**
- * Samples for SAPApplicationServerInstances Stop.
+ * Samples for SapApplicationServerInstances Stop.
  */
-public final class SAPApplicationServerInstancesStopSamples {
+public final class SapApplicationServerInstancesStopSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapApplicationServerInstances_StopInstanceSoftInfrastructure.json
      */
@@ -20,7 +20,7 @@ public final class SAPApplicationServerInstancesStopSamples {
      */
     public static void softStopTheSAPApplicationServerInstanceAndItSInfrastructure(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPApplicationServerInstances()
+        manager.sapApplicationServerInstances()
             .stop("test-rg", "X00", "app01", new StopRequest().withSoftStopTimeoutSeconds(300L).withDeallocateVm(true),
                 com.azure.core.util.Context.NONE);
     }
@@ -35,7 +35,7 @@ public final class SAPApplicationServerInstancesStopSamples {
      */
     public static void stopTheSAPApplicationServerInstanceAndItSInfrastructure(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPApplicationServerInstances()
+        manager.sapApplicationServerInstances()
             .stop("test-rg", "X00", "app01", new StopRequest().withSoftStopTimeoutSeconds(0L).withDeallocateVm(true),
                 com.azure.core.util.Context.NONE);
     }
@@ -50,7 +50,7 @@ public final class SAPApplicationServerInstancesStopSamples {
      */
     public static void stopTheSAPApplicationServerInstance(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPApplicationServerInstances()
+        manager.sapApplicationServerInstances()
             .stop("test-rg", "X00", "app01", new StopRequest().withSoftStopTimeoutSeconds(0L),
                 com.azure.core.util.Context.NONE);
     }
@@ -65,7 +65,7 @@ public final class SAPApplicationServerInstancesStopSamples {
      */
     public static void softStopTheSAPApplicationServerInstance(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPApplicationServerInstances()
+        manager.sapApplicationServerInstances()
             .stop("test-rg", "X00", "app01", new StopRequest().withSoftStopTimeoutSeconds(300L),
                 com.azure.core.util.Context.NONE);
     }

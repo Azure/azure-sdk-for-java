@@ -10,37 +10,37 @@ import java.util.Collection;
 /**
  * The database scale method.
  */
-public final class SAPDatabaseScaleMethod extends ExpandableStringEnum<SAPDatabaseScaleMethod> {
+public final class SapDatabaseScaleMethod extends ExpandableStringEnum<SapDatabaseScaleMethod> {
     /**
      * ScaleUp Hana Database deployment type.
      */
-    public static final SAPDatabaseScaleMethod SCALE_UP = fromString("ScaleUp");
+    public static final SapDatabaseScaleMethod SCALE_UP = fromString("ScaleUp");
 
     /**
-     * Creates a new instance of SAPDatabaseScaleMethod value.
+     * Creates a new instance of SapDatabaseScaleMethod value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public SAPDatabaseScaleMethod() {
+    public SapDatabaseScaleMethod() {
     }
 
     /**
-     * Creates or finds a SAPDatabaseScaleMethod from its string representation.
+     * Creates or finds a SapDatabaseScaleMethod from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding SAPDatabaseScaleMethod.
+     * @return the corresponding SapDatabaseScaleMethod.
      */
-    public static SAPDatabaseScaleMethod fromString(String name) {
-        return fromString(name, SAPDatabaseScaleMethod.class);
+    public static SapDatabaseScaleMethod fromString(String name) {
+        return fromString(name, SapDatabaseScaleMethod.class);
     }
 
     /**
-     * Gets known SAPDatabaseScaleMethod values.
+     * Gets known SapDatabaseScaleMethod values.
      * 
-     * @return known SAPDatabaseScaleMethod values.
+     * @return known SapDatabaseScaleMethod values.
      */
-    public static Collection<SAPDatabaseScaleMethod> values() {
-        return values(SAPDatabaseScaleMethod.class);
+    public static Collection<SapDatabaseScaleMethod> values() {
+        return values(SapDatabaseScaleMethod.class);
     }
 }

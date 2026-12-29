@@ -7,19 +7,19 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.implementation;
 import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDatabaseInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDatabaseInstanceInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.OperationStatusResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseInstance;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseInstance;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseProperties;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPDatabaseInstanceRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapDatabaseInstanceRequest;
 import java.util.Collections;
 import java.util.Map;
 
-public final class SAPDatabaseInstanceImpl
-    implements SAPDatabaseInstance, SAPDatabaseInstance.Definition, SAPDatabaseInstance.Update {
-    private SAPDatabaseInstanceInner innerObject;
+public final class SapDatabaseInstanceImpl
+    implements SapDatabaseInstance, SapDatabaseInstance.Definition, SapDatabaseInstance.Update {
+    private SapDatabaseInstanceInner innerObject;
 
     private final com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager;
 
@@ -48,7 +48,7 @@ public final class SAPDatabaseInstanceImpl
         }
     }
 
-    public SAPDatabaseProperties properties() {
+    public SapDatabaseProperties properties() {
         return this.innerModel().properties();
     }
 
@@ -68,7 +68,7 @@ public final class SAPDatabaseInstanceImpl
         return resourceGroupName;
     }
 
-    public SAPDatabaseInstanceInner innerModel() {
+    public SapDatabaseInstanceInner innerModel() {
         return this.innerObject;
     }
 
@@ -82,52 +82,52 @@ public final class SAPDatabaseInstanceImpl
 
     private String databaseInstanceName;
 
-    private UpdateSAPDatabaseInstanceRequest updateProperties;
+    private UpdateSapDatabaseInstanceRequest updateProperties;
 
-    public SAPDatabaseInstanceImpl withExistingSapVirtualInstance(String resourceGroupName,
+    public SapDatabaseInstanceImpl withExistingSapVirtualInstance(String resourceGroupName,
         String sapVirtualInstanceName) {
         this.resourceGroupName = resourceGroupName;
         this.sapVirtualInstanceName = sapVirtualInstanceName;
         return this;
     }
 
-    public SAPDatabaseInstance create() {
+    public SapDatabaseInstance create() {
         return this.create(Context.NONE);
     }
 
-    public SAPDatabaseInstance create(Context context) {
+    public SapDatabaseInstance create(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getSAPDatabaseInstances()
+            .getSapDatabaseInstances()
             .create(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, this.innerModel(), context);
         return this;
     }
 
-    SAPDatabaseInstanceImpl(String name,
+    SapDatabaseInstanceImpl(String name,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
-        this.innerObject = new SAPDatabaseInstanceInner();
+        this.innerObject = new SapDatabaseInstanceInner();
         this.serviceManager = serviceManager;
         this.databaseInstanceName = name;
     }
 
-    public SAPDatabaseInstanceImpl update() {
-        this.updateProperties = new UpdateSAPDatabaseInstanceRequest();
+    public SapDatabaseInstanceImpl update() {
+        this.updateProperties = new UpdateSapDatabaseInstanceRequest();
         return this;
     }
 
-    public SAPDatabaseInstance apply() {
+    public SapDatabaseInstance apply() {
         return this.apply(Context.NONE);
     }
 
-    public SAPDatabaseInstance apply(Context context) {
+    public SapDatabaseInstance apply(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getSAPDatabaseInstances()
+            .getSapDatabaseInstances()
             .updateWithResponse(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, updateProperties,
                 context)
             .getValue();
         return this;
     }
 
-    SAPDatabaseInstanceImpl(SAPDatabaseInstanceInner innerObject,
+    SapDatabaseInstanceImpl(SapDatabaseInstanceInner innerObject,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
@@ -142,49 +142,49 @@ public final class SAPDatabaseInstanceImpl
             "databaseInstanceName");
     }
 
-    public SAPDatabaseInstance refresh() {
+    public SapDatabaseInstance refresh() {
         return this.refresh(Context.NONE);
     }
 
-    public SAPDatabaseInstance refresh(Context context) {
+    public SapDatabaseInstance refresh(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getSAPDatabaseInstances()
+            .getSapDatabaseInstances()
             .getWithResponse(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, context)
             .getValue();
         return this;
     }
 
     public OperationStatusResult start() {
-        return serviceManager.sAPDatabaseInstances()
+        return serviceManager.sapDatabaseInstances()
             .start(resourceGroupName, sapVirtualInstanceName, databaseInstanceName);
     }
 
     public OperationStatusResult start(StartRequest body, Context context) {
-        return serviceManager.sAPDatabaseInstances()
+        return serviceManager.sapDatabaseInstances()
             .start(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, body, context);
     }
 
     public OperationStatusResult stop() {
-        return serviceManager.sAPDatabaseInstances()
+        return serviceManager.sapDatabaseInstances()
             .stop(resourceGroupName, sapVirtualInstanceName, databaseInstanceName);
     }
 
     public OperationStatusResult stop(StopRequest body, Context context) {
-        return serviceManager.sAPDatabaseInstances()
+        return serviceManager.sapDatabaseInstances()
             .stop(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, body, context);
     }
 
-    public SAPDatabaseInstanceImpl withRegion(Region location) {
+    public SapDatabaseInstanceImpl withRegion(Region location) {
         this.innerModel().withLocation(location.toString());
         return this;
     }
 
-    public SAPDatabaseInstanceImpl withRegion(String location) {
+    public SapDatabaseInstanceImpl withRegion(String location) {
         this.innerModel().withLocation(location);
         return this;
     }
 
-    public SAPDatabaseInstanceImpl withTags(Map<String, String> tags) {
+    public SapDatabaseInstanceImpl withTags(Map<String, String> tags) {
         if (isInCreateMode()) {
             this.innerModel().withTags(tags);
             return this;
@@ -194,7 +194,7 @@ public final class SAPDatabaseInstanceImpl
         }
     }
 
-    public SAPDatabaseInstanceImpl withProperties(SAPDatabaseProperties properties) {
+    public SapDatabaseInstanceImpl withProperties(SapDatabaseProperties properties) {
         this.innerModel().withProperties(properties);
         return this;
     }

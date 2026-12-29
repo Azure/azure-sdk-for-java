@@ -10,47 +10,47 @@ import java.util.Collection;
 /**
  * Defines the SAP Product type.
  */
-public final class SAPProductType extends ExpandableStringEnum<SAPProductType> {
+public final class SapProductType extends ExpandableStringEnum<SapProductType> {
     /**
      * SAP Product ECC.
      */
-    public static final SAPProductType ECC = fromString("ECC");
+    public static final SapProductType ECC = fromString("ECC");
 
     /**
      * SAP Product S4HANA.
      */
-    public static final SAPProductType S4HANA = fromString("S4HANA");
+    public static final SapProductType S4HANA = fromString("S4HANA");
 
     /**
      * SAP Products other than the ones listed.
      */
-    public static final SAPProductType OTHER = fromString("Other");
+    public static final SapProductType OTHER = fromString("Other");
 
     /**
-     * Creates a new instance of SAPProductType value.
+     * Creates a new instance of SapProductType value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public SAPProductType() {
+    public SapProductType() {
     }
 
     /**
-     * Creates or finds a SAPProductType from its string representation.
+     * Creates or finds a SapProductType from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding SAPProductType.
+     * @return the corresponding SapProductType.
      */
-    public static SAPProductType fromString(String name) {
-        return fromString(name, SAPProductType.class);
+    public static SapProductType fromString(String name) {
+        return fromString(name, SapProductType.class);
     }
 
     /**
-     * Gets known SAPProductType values.
+     * Gets known SapProductType values.
      * 
-     * @return known SAPProductType values.
+     * @return known SapProductType values.
      */
-    public static Collection<SAPProductType> values() {
-        return values(SAPProductType.class);
+    public static Collection<SapProductType> values() {
+        return values(SapProductType.class);
     }
 }

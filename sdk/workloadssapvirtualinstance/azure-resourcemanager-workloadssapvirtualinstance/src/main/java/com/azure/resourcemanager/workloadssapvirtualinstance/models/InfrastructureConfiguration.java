@@ -19,7 +19,7 @@ public class InfrastructureConfiguration implements JsonSerializable<Infrastruct
     /*
      * The SAP deployment type. Eg: SingleServer/ThreeTier.
      */
-    private SAPDeploymentType deploymentType = SAPDeploymentType.fromString("InfrastructureConfiguration");
+    private SapDeploymentType deploymentType = SapDeploymentType.fromString("InfrastructureConfiguration");
 
     /*
      * The application resource group where SAP system resources will be deployed.
@@ -37,7 +37,7 @@ public class InfrastructureConfiguration implements JsonSerializable<Infrastruct
      * 
      * @return the deploymentType value.
      */
-    public SAPDeploymentType deploymentType() {
+    public SapDeploymentType deploymentType() {
         return this.deploymentType;
     }
 
@@ -120,7 +120,7 @@ public class InfrastructureConfiguration implements JsonSerializable<Infrastruct
                     deserializedInfrastructureConfiguration.appResourceGroup = reader.getString();
                 } else if ("deploymentType".equals(fieldName)) {
                     deserializedInfrastructureConfiguration.deploymentType
-                        = SAPDeploymentType.fromString(reader.getString());
+                        = SapDeploymentType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

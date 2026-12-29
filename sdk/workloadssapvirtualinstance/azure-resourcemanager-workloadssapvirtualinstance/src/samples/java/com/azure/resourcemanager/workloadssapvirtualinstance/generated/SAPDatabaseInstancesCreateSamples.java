@@ -4,14 +4,14 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseProperties;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Samples for SAPDatabaseInstances Create.
+ * Samples for SapDatabaseInstances Create.
  */
-public final class SAPDatabaseInstancesCreateSamples {
+public final class SapDatabaseInstancesCreateSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapDatabaseInstances_CreateForHaWithAvailabilitySet.json
      */
@@ -22,12 +22,12 @@ public final class SAPDatabaseInstancesCreateSamples {
      */
     public static void createSAPDatabaseInstancesForHASystemWithAvailabilitySet(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPDatabaseInstances()
+        manager.sapDatabaseInstances()
             .define("databaseServer")
             .withRegion("westcentralus")
             .withExistingSapVirtualInstance("test-rg", "X00")
             .withTags(mapOf())
-            .withProperties(new SAPDatabaseProperties())
+            .withProperties(new SapDatabaseProperties())
             .create();
     }
 
@@ -41,12 +41,12 @@ public final class SAPDatabaseInstancesCreateSamples {
      */
     public static void sAPDatabaseInstancesCreate(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPDatabaseInstances()
+        manager.sapDatabaseInstances()
             .define("databaseServer")
             .withRegion("westcentralus")
             .withExistingSapVirtualInstance("test-rg", "X00")
             .withTags(mapOf())
-            .withProperties(new SAPDatabaseProperties())
+            .withProperties(new SapDatabaseProperties())
             .create();
     }
 

@@ -10,42 +10,42 @@ import java.util.Collection;
 /**
  * The type of SAP deployment, single server or Three tier.
  */
-public final class SAPDeploymentType extends ExpandableStringEnum<SAPDeploymentType> {
+public final class SapDeploymentType extends ExpandableStringEnum<SapDeploymentType> {
     /**
      * SAP Single server deployment type.
      */
-    public static final SAPDeploymentType SINGLE_SERVER = fromString("SingleServer");
+    public static final SapDeploymentType SINGLE_SERVER = fromString("SingleServer");
 
     /**
      * SAP Distributed deployment type.
      */
-    public static final SAPDeploymentType THREE_TIER = fromString("ThreeTier");
+    public static final SapDeploymentType THREE_TIER = fromString("ThreeTier");
 
     /**
-     * Creates a new instance of SAPDeploymentType value.
+     * Creates a new instance of SapDeploymentType value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public SAPDeploymentType() {
+    public SapDeploymentType() {
     }
 
     /**
-     * Creates or finds a SAPDeploymentType from its string representation.
+     * Creates or finds a SapDeploymentType from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding SAPDeploymentType.
+     * @return the corresponding SapDeploymentType.
      */
-    public static SAPDeploymentType fromString(String name) {
-        return fromString(name, SAPDeploymentType.class);
+    public static SapDeploymentType fromString(String name) {
+        return fromString(name, SapDeploymentType.class);
     }
 
     /**
-     * Gets known SAPDeploymentType values.
+     * Gets known SapDeploymentType values.
      * 
-     * @return known SAPDeploymentType values.
+     * @return known SapDeploymentType values.
      */
-    public static Collection<SAPDeploymentType> values() {
-        return values(SAPDeploymentType.class);
+    public static Collection<SapDeploymentType> values() {
+        return values(SapDeploymentType.class);
     }
 }

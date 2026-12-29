@@ -10,42 +10,42 @@ import java.util.Collection;
 /**
  * The high availability type (AvailabilitySet or AvailabilityZone).
  */
-public final class SAPHighAvailabilityType extends ExpandableStringEnum<SAPHighAvailabilityType> {
+public final class SapHighAvailabilityType extends ExpandableStringEnum<SapHighAvailabilityType> {
     /**
      * HA deployment with availability sets.
      */
-    public static final SAPHighAvailabilityType AVAILABILITY_SET = fromString("AvailabilitySet");
+    public static final SapHighAvailabilityType AVAILABILITY_SET = fromString("AvailabilitySet");
 
     /**
      * HA deployment with availability zones.
      */
-    public static final SAPHighAvailabilityType AVAILABILITY_ZONE = fromString("AvailabilityZone");
+    public static final SapHighAvailabilityType AVAILABILITY_ZONE = fromString("AvailabilityZone");
 
     /**
-     * Creates a new instance of SAPHighAvailabilityType value.
+     * Creates a new instance of SapHighAvailabilityType value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public SAPHighAvailabilityType() {
+    public SapHighAvailabilityType() {
     }
 
     /**
-     * Creates or finds a SAPHighAvailabilityType from its string representation.
+     * Creates or finds a SapHighAvailabilityType from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding SAPHighAvailabilityType.
+     * @return the corresponding SapHighAvailabilityType.
      */
-    public static SAPHighAvailabilityType fromString(String name) {
-        return fromString(name, SAPHighAvailabilityType.class);
+    public static SapHighAvailabilityType fromString(String name) {
+        return fromString(name, SapHighAvailabilityType.class);
     }
 
     /**
-     * Gets known SAPHighAvailabilityType values.
+     * Gets known SapHighAvailabilityType values.
      * 
-     * @return known SAPHighAvailabilityType values.
+     * @return known SapHighAvailabilityType values.
      */
-    public static Collection<SAPHighAvailabilityType> values() {
-        return values(SAPHighAvailabilityType.class);
+    public static Collection<SapHighAvailabilityType> values() {
+        return values(SapHighAvailabilityType.class);
     }
 }

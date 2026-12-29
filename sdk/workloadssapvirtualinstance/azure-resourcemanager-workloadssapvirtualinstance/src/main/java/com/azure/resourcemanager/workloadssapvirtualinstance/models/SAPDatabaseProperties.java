@@ -15,7 +15,7 @@ import java.util.List;
  * Defines the Database properties.
  */
 @Immutable
-public final class SAPDatabaseProperties implements JsonSerializable<SAPDatabaseProperties> {
+public final class SapDatabaseProperties implements JsonSerializable<SapDatabaseProperties> {
     /*
      * Database subnet.
      */
@@ -49,7 +49,7 @@ public final class SAPDatabaseProperties implements JsonSerializable<SAPDatabase
     /*
      * Defines the SAP Instance status.
      */
-    private SAPVirtualInstanceStatus status;
+    private SapVirtualInstanceStatus status;
 
     /*
      * Defines the provisioning states.
@@ -59,12 +59,12 @@ public final class SAPDatabaseProperties implements JsonSerializable<SAPDatabase
     /*
      * Defines the errors related to Database resource.
      */
-    private SAPVirtualInstanceError errors;
+    private SapVirtualInstanceError errors;
 
     /**
-     * Creates an instance of SAPDatabaseProperties class.
+     * Creates an instance of SapDatabaseProperties class.
      */
-    public SAPDatabaseProperties() {
+    public SapDatabaseProperties() {
     }
 
     /**
@@ -128,7 +128,7 @@ public final class SAPDatabaseProperties implements JsonSerializable<SAPDatabase
      * 
      * @return the status value.
      */
-    public SAPVirtualInstanceStatus status() {
+    public SapVirtualInstanceStatus status() {
         return this.status;
     }
 
@@ -146,7 +146,7 @@ public final class SAPDatabaseProperties implements JsonSerializable<SAPDatabase
      * 
      * @return the errors value.
      */
-    public SAPVirtualInstanceError errors() {
+    public SapVirtualInstanceError errors() {
         return this.errors;
     }
 
@@ -160,37 +160,37 @@ public final class SAPDatabaseProperties implements JsonSerializable<SAPDatabase
     }
 
     /**
-     * Reads an instance of SAPDatabaseProperties from the JsonReader.
+     * Reads an instance of SapDatabaseProperties from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPDatabaseProperties if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of SapDatabaseProperties if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SAPDatabaseProperties.
+     * @throws IOException If an error occurs while reading the SapDatabaseProperties.
      */
-    public static SAPDatabaseProperties fromJson(JsonReader jsonReader) throws IOException {
+    public static SapDatabaseProperties fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, SAPDatabaseProperties::new, (deserializedSAPDatabaseProperties, fieldName, reader) -> {
+            jsonReader, SapDatabaseProperties::new, (deserializedSapDatabaseProperties, fieldName, reader) -> {
                 if ("subnet".equals(fieldName)) {
-                    deserializedSAPDatabaseProperties.subnet = reader.getString();
+                    deserializedSapDatabaseProperties.subnet = reader.getString();
                 } else if ("databaseSid".equals(fieldName)) {
-                    deserializedSAPDatabaseProperties.databaseSid = reader.getString();
+                    deserializedSapDatabaseProperties.databaseSid = reader.getString();
                 } else if ("databaseType".equals(fieldName)) {
-                    deserializedSAPDatabaseProperties.databaseType = reader.getString();
+                    deserializedSapDatabaseProperties.databaseType = reader.getString();
                 } else if ("ipAddress".equals(fieldName)) {
-                    deserializedSAPDatabaseProperties.ipAddress = reader.getString();
+                    deserializedSapDatabaseProperties.ipAddress = reader.getString();
                 } else if ("loadBalancerDetails".equals(fieldName)) {
-                    deserializedSAPDatabaseProperties.loadBalancerDetails = LoadBalancerDetails.fromJson(reader);
+                    deserializedSapDatabaseProperties.loadBalancerDetails = LoadBalancerDetails.fromJson(reader);
                 } else if ("vmDetails".equals(fieldName)) {
                     List<DatabaseVmDetails> vmDetails
                         = reader.readArray(reader1 -> DatabaseVmDetails.fromJson(reader1));
-                    deserializedSAPDatabaseProperties.vmDetails = vmDetails;
+                    deserializedSapDatabaseProperties.vmDetails = vmDetails;
                 } else if ("status".equals(fieldName)) {
-                    deserializedSAPDatabaseProperties.status = SAPVirtualInstanceStatus.fromString(reader.getString());
+                    deserializedSapDatabaseProperties.status = SapVirtualInstanceStatus.fromString(reader.getString());
                 } else if ("provisioningState".equals(fieldName)) {
-                    deserializedSAPDatabaseProperties.provisioningState
+                    deserializedSapDatabaseProperties.provisioningState
                         = SapVirtualInstanceProvisioningState.fromString(reader.getString());
                 } else if ("errors".equals(fieldName)) {
-                    deserializedSAPDatabaseProperties.errors = SAPVirtualInstanceError.fromJson(reader);
+                    deserializedSapDatabaseProperties.errors = SapVirtualInstanceError.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

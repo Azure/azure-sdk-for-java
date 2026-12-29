@@ -9,9 +9,9 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.util.Context;
 
 /**
- * Resource collection API of SAPCentralServerInstances.
+ * Resource collection API of SapCentralServerInstances.
  */
-public interface SAPCentralServerInstances {
+public interface SapCentralServerInstances {
     /**
      * Gets the SAP Central Services Instance resource.
      * 
@@ -25,7 +25,7 @@ public interface SAPCentralServerInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the SAP Central Services Instance resource along with {@link Response}.
      */
-    Response<SAPCentralServerInstance> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
+    Response<SapCentralServerInstance> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
         String centralInstanceName, Context context);
 
     /**
@@ -40,7 +40,7 @@ public interface SAPCentralServerInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the SAP Central Services Instance resource.
      */
-    SAPCentralServerInstance get(String resourceGroupName, String sapVirtualInstanceName, String centralInstanceName);
+    SapCentralServerInstance get(String resourceGroupName, String sapVirtualInstanceName, String centralInstanceName);
 
     /**
      * Deletes the SAP Central Services Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This will be used by
@@ -84,7 +84,7 @@ public interface SAPCentralServerInstances {
      * @return the response of a SAPCentralServerInstance list operation as paginated response with
      * {@link PagedIterable}.
      */
-    PagedIterable<SAPCentralServerInstance> list(String resourceGroupName, String sapVirtualInstanceName);
+    PagedIterable<SapCentralServerInstance> list(String resourceGroupName, String sapVirtualInstanceName);
 
     /**
      * Lists the SAP Central Services Instance resource for the given Virtual Instance for SAP solutions resource.
@@ -98,7 +98,7 @@ public interface SAPCentralServerInstances {
      * @return the response of a SAPCentralServerInstance list operation as paginated response with
      * {@link PagedIterable}.
      */
-    PagedIterable<SAPCentralServerInstance> list(String resourceGroupName, String sapVirtualInstanceName,
+    PagedIterable<SapCentralServerInstance> list(String resourceGroupName, String sapVirtualInstanceName,
         Context context);
 
     /**
@@ -172,7 +172,7 @@ public interface SAPCentralServerInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the SAP Central Services Instance resource along with {@link Response}.
      */
-    SAPCentralServerInstance getById(String id);
+    SapCentralServerInstance getById(String id);
 
     /**
      * Gets the SAP Central Services Instance resource.
@@ -184,7 +184,7 @@ public interface SAPCentralServerInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the SAP Central Services Instance resource along with {@link Response}.
      */
-    Response<SAPCentralServerInstance> getByIdWithResponse(String id, Context context);
+    Response<SapCentralServerInstance> getByIdWithResponse(String id, Context context);
 
     /**
      * Deletes the SAP Central Services Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This will be used by
@@ -212,10 +212,10 @@ public interface SAPCentralServerInstances {
     void deleteByIdWithResponse(String id, Context context);
 
     /**
-     * Begins definition for a new SAPCentralServerInstance resource.
+     * Begins definition for a new SapCentralServerInstance resource.
      * 
      * @param name resource name.
-     * @return the first stage of the new SAPCentralServerInstance definition.
+     * @return the first stage of the new SapCentralServerInstance definition.
      */
-    SAPCentralServerInstance.DefinitionStages.Blank define(String name);
+    SapCentralServerInstance.DefinitionStages.Blank define(String name);
 }

@@ -9,7 +9,7 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPCentralServerInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapCentralServerInstanceInner;
 import java.io.IOException;
 import java.util.List;
 
@@ -17,11 +17,11 @@ import java.util.List;
  * The response of a SAPCentralServerInstance list operation.
  */
 @Immutable
-public final class SAPCentralServerInstanceListResult implements JsonSerializable<SAPCentralServerInstanceListResult> {
+public final class SapCentralServerInstanceListResult implements JsonSerializable<SapCentralServerInstanceListResult> {
     /*
      * The SAPCentralServerInstance items on this page
      */
-    private List<SAPCentralServerInstanceInner> value;
+    private List<SapCentralServerInstanceInner> value;
 
     /*
      * The link to the next page of items
@@ -29,9 +29,9 @@ public final class SAPCentralServerInstanceListResult implements JsonSerializabl
     private String nextLink;
 
     /**
-     * Creates an instance of SAPCentralServerInstanceListResult class.
+     * Creates an instance of SapCentralServerInstanceListResult class.
      */
-    private SAPCentralServerInstanceListResult() {
+    private SapCentralServerInstanceListResult() {
     }
 
     /**
@@ -39,7 +39,7 @@ public final class SAPCentralServerInstanceListResult implements JsonSerializabl
      * 
      * @return the value value.
      */
-    public List<SAPCentralServerInstanceInner> value() {
+    public List<SapCentralServerInstanceInner> value() {
         return this.value;
     }
 
@@ -64,34 +64,34 @@ public final class SAPCentralServerInstanceListResult implements JsonSerializabl
     }
 
     /**
-     * Reads an instance of SAPCentralServerInstanceListResult from the JsonReader.
+     * Reads an instance of SapCentralServerInstanceListResult from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPCentralServerInstanceListResult if the JsonReader was pointing to an instance of it, or
+     * @return An instance of SapCentralServerInstanceListResult if the JsonReader was pointing to an instance of it, or
      * null if it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SAPCentralServerInstanceListResult.
+     * @throws IOException If an error occurs while reading the SapCentralServerInstanceListResult.
      */
-    public static SAPCentralServerInstanceListResult fromJson(JsonReader jsonReader) throws IOException {
+    public static SapCentralServerInstanceListResult fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SAPCentralServerInstanceListResult deserializedSAPCentralServerInstanceListResult
-                = new SAPCentralServerInstanceListResult();
+            SapCentralServerInstanceListResult deserializedSapCentralServerInstanceListResult
+                = new SapCentralServerInstanceListResult();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("value".equals(fieldName)) {
-                    List<SAPCentralServerInstanceInner> value
-                        = reader.readArray(reader1 -> SAPCentralServerInstanceInner.fromJson(reader1));
-                    deserializedSAPCentralServerInstanceListResult.value = value;
+                    List<SapCentralServerInstanceInner> value
+                        = reader.readArray(reader1 -> SapCentralServerInstanceInner.fromJson(reader1));
+                    deserializedSapCentralServerInstanceListResult.value = value;
                 } else if ("nextLink".equals(fieldName)) {
-                    deserializedSAPCentralServerInstanceListResult.nextLink = reader.getString();
+                    deserializedSapCentralServerInstanceListResult.nextLink = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSAPCentralServerInstanceListResult;
+            return deserializedSapCentralServerInstanceListResult;
         });
     }
 }

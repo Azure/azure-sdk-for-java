@@ -4,24 +4,24 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSizingRecommendationResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSizingRecommendationResultInner;
 
 /**
- * An immutable client-side representation of SAPSizingRecommendationResult.
+ * An immutable client-side representation of SapSizingRecommendationResult.
  */
-public interface SAPSizingRecommendationResult {
+public interface SapSizingRecommendationResult {
     /**
      * Gets the deploymentType property: The deployment type. Eg: SingleServer/ThreeTier.
      * 
      * @return the deploymentType value.
      */
-    SAPDeploymentType deploymentType();
+    SapDeploymentType deploymentType();
 
     /**
      * Gets the inner
-     * com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSizingRecommendationResultInner object.
+     * com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSizingRecommendationResultInner object.
      * 
      * @return the inner object.
      */
-    SAPSizingRecommendationResultInner innerModel();
+    SapSizingRecommendationResultInner innerModel();
 }

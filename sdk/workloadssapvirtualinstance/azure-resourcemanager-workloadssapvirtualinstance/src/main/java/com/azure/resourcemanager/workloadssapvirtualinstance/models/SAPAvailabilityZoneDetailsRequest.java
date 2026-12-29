@@ -15,7 +15,7 @@ import java.io.IOException;
  * The SAP request to get list of availability zones.
  */
 @Fluent
-public final class SAPAvailabilityZoneDetailsRequest implements JsonSerializable<SAPAvailabilityZoneDetailsRequest> {
+public final class SapAvailabilityZoneDetailsRequest implements JsonSerializable<SapAvailabilityZoneDetailsRequest> {
     /*
      * The geo-location where the SAP resources will be created.
      */
@@ -24,17 +24,17 @@ public final class SAPAvailabilityZoneDetailsRequest implements JsonSerializable
     /*
      * Defines the SAP Product type.
      */
-    private SAPProductType sapProduct;
+    private SapProductType sapProduct;
 
     /*
      * The database type. Eg: HANA, DB2, etc
      */
-    private SAPDatabaseType databaseType;
+    private SapDatabaseType databaseType;
 
     /**
-     * Creates an instance of SAPAvailabilityZoneDetailsRequest class.
+     * Creates an instance of SapAvailabilityZoneDetailsRequest class.
      */
-    public SAPAvailabilityZoneDetailsRequest() {
+    public SapAvailabilityZoneDetailsRequest() {
     }
 
     /**
@@ -50,9 +50,9 @@ public final class SAPAvailabilityZoneDetailsRequest implements JsonSerializable
      * Set the appLocation property: The geo-location where the SAP resources will be created.
      * 
      * @param appLocation the appLocation value to set.
-     * @return the SAPAvailabilityZoneDetailsRequest object itself.
+     * @return the SapAvailabilityZoneDetailsRequest object itself.
      */
-    public SAPAvailabilityZoneDetailsRequest withAppLocation(String appLocation) {
+    public SapAvailabilityZoneDetailsRequest withAppLocation(String appLocation) {
         this.appLocation = appLocation;
         return this;
     }
@@ -62,7 +62,7 @@ public final class SAPAvailabilityZoneDetailsRequest implements JsonSerializable
      * 
      * @return the sapProduct value.
      */
-    public SAPProductType sapProduct() {
+    public SapProductType sapProduct() {
         return this.sapProduct;
     }
 
@@ -70,9 +70,9 @@ public final class SAPAvailabilityZoneDetailsRequest implements JsonSerializable
      * Set the sapProduct property: Defines the SAP Product type.
      * 
      * @param sapProduct the sapProduct value to set.
-     * @return the SAPAvailabilityZoneDetailsRequest object itself.
+     * @return the SapAvailabilityZoneDetailsRequest object itself.
      */
-    public SAPAvailabilityZoneDetailsRequest withSapProduct(SAPProductType sapProduct) {
+    public SapAvailabilityZoneDetailsRequest withSapProduct(SapProductType sapProduct) {
         this.sapProduct = sapProduct;
         return this;
     }
@@ -82,7 +82,7 @@ public final class SAPAvailabilityZoneDetailsRequest implements JsonSerializable
      * 
      * @return the databaseType value.
      */
-    public SAPDatabaseType databaseType() {
+    public SapDatabaseType databaseType() {
         return this.databaseType;
     }
 
@@ -90,9 +90,9 @@ public final class SAPAvailabilityZoneDetailsRequest implements JsonSerializable
      * Set the databaseType property: The database type. Eg: HANA, DB2, etc.
      * 
      * @param databaseType the databaseType value to set.
-     * @return the SAPAvailabilityZoneDetailsRequest object itself.
+     * @return the SapAvailabilityZoneDetailsRequest object itself.
      */
-    public SAPAvailabilityZoneDetailsRequest withDatabaseType(SAPDatabaseType databaseType) {
+    public SapAvailabilityZoneDetailsRequest withDatabaseType(SapDatabaseType databaseType) {
         this.databaseType = databaseType;
         return this;
     }
@@ -110,36 +110,36 @@ public final class SAPAvailabilityZoneDetailsRequest implements JsonSerializable
     }
 
     /**
-     * Reads an instance of SAPAvailabilityZoneDetailsRequest from the JsonReader.
+     * Reads an instance of SapAvailabilityZoneDetailsRequest from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPAvailabilityZoneDetailsRequest if the JsonReader was pointing to an instance of it, or
+     * @return An instance of SapAvailabilityZoneDetailsRequest if the JsonReader was pointing to an instance of it, or
      * null if it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SAPAvailabilityZoneDetailsRequest.
+     * @throws IOException If an error occurs while reading the SapAvailabilityZoneDetailsRequest.
      */
-    public static SAPAvailabilityZoneDetailsRequest fromJson(JsonReader jsonReader) throws IOException {
+    public static SapAvailabilityZoneDetailsRequest fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SAPAvailabilityZoneDetailsRequest deserializedSAPAvailabilityZoneDetailsRequest
-                = new SAPAvailabilityZoneDetailsRequest();
+            SapAvailabilityZoneDetailsRequest deserializedSapAvailabilityZoneDetailsRequest
+                = new SapAvailabilityZoneDetailsRequest();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("appLocation".equals(fieldName)) {
-                    deserializedSAPAvailabilityZoneDetailsRequest.appLocation = reader.getString();
+                    deserializedSapAvailabilityZoneDetailsRequest.appLocation = reader.getString();
                 } else if ("sapProduct".equals(fieldName)) {
-                    deserializedSAPAvailabilityZoneDetailsRequest.sapProduct
-                        = SAPProductType.fromString(reader.getString());
+                    deserializedSapAvailabilityZoneDetailsRequest.sapProduct
+                        = SapProductType.fromString(reader.getString());
                 } else if ("databaseType".equals(fieldName)) {
-                    deserializedSAPAvailabilityZoneDetailsRequest.databaseType
-                        = SAPDatabaseType.fromString(reader.getString());
+                    deserializedSapAvailabilityZoneDetailsRequest.databaseType
+                        = SapDatabaseType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSAPAvailabilityZoneDetailsRequest;
+            return deserializedSapAvailabilityZoneDetailsRequest;
         });
     }
 }

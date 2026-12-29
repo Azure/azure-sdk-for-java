@@ -7,21 +7,21 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.implementation;
 import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPVirtualInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapVirtualInstanceInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.OperationStatusResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPVirtualInstance;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPVirtualInstanceIdentity;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPVirtualInstanceProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapVirtualInstance;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapVirtualInstanceProperties;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPVirtualInstanceProperties;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPVirtualInstanceRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapVirtualInstanceProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapVirtualInstanceRequest;
 import java.util.Collections;
 import java.util.Map;
 
-public final class SAPVirtualInstanceImpl
-    implements SAPVirtualInstance, SAPVirtualInstance.Definition, SAPVirtualInstance.Update {
-    private SAPVirtualInstanceInner innerObject;
+public final class SapVirtualInstanceImpl
+    implements SapVirtualInstance, SapVirtualInstance.Definition, SapVirtualInstance.Update {
+    private SapVirtualInstanceInner innerObject;
 
     private final com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager;
 
@@ -50,7 +50,7 @@ public final class SAPVirtualInstanceImpl
         }
     }
 
-    public SAPVirtualInstanceProperties properties() {
+    public SapVirtualInstanceProperties properties() {
         return this.innerModel().properties();
     }
 
@@ -74,7 +74,7 @@ public final class SAPVirtualInstanceImpl
         return resourceGroupName;
     }
 
-    public SAPVirtualInstanceInner innerModel() {
+    public SapVirtualInstanceInner innerModel() {
         return this.innerObject;
     }
 
@@ -86,48 +86,48 @@ public final class SAPVirtualInstanceImpl
 
     private String sapVirtualInstanceName;
 
-    private UpdateSAPVirtualInstanceRequest updateProperties;
+    private UpdateSapVirtualInstanceRequest updateProperties;
 
-    public SAPVirtualInstanceImpl withExistingResourceGroup(String resourceGroupName) {
+    public SapVirtualInstanceImpl withExistingResourceGroup(String resourceGroupName) {
         this.resourceGroupName = resourceGroupName;
         return this;
     }
 
-    public SAPVirtualInstance create() {
+    public SapVirtualInstance create() {
         return this.create(Context.NONE);
     }
 
-    public SAPVirtualInstance create(Context context) {
+    public SapVirtualInstance create(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getSAPVirtualInstances()
+            .getSapVirtualInstances()
             .create(resourceGroupName, sapVirtualInstanceName, this.innerModel(), context);
         return this;
     }
 
-    SAPVirtualInstanceImpl(String name,
+    SapVirtualInstanceImpl(String name,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
-        this.innerObject = new SAPVirtualInstanceInner();
+        this.innerObject = new SapVirtualInstanceInner();
         this.serviceManager = serviceManager;
         this.sapVirtualInstanceName = name;
     }
 
-    public SAPVirtualInstanceImpl update() {
-        this.updateProperties = new UpdateSAPVirtualInstanceRequest();
+    public SapVirtualInstanceImpl update() {
+        this.updateProperties = new UpdateSapVirtualInstanceRequest();
         return this;
     }
 
-    public SAPVirtualInstance apply() {
+    public SapVirtualInstance apply() {
         return this.apply(Context.NONE);
     }
 
-    public SAPVirtualInstance apply(Context context) {
+    public SapVirtualInstance apply(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getSAPVirtualInstances()
+            .getSapVirtualInstances()
             .update(resourceGroupName, sapVirtualInstanceName, updateProperties, context);
         return this;
     }
 
-    SAPVirtualInstanceImpl(SAPVirtualInstanceInner innerObject,
+    SapVirtualInstanceImpl(SapVirtualInstanceInner innerObject,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
@@ -139,45 +139,45 @@ public final class SAPVirtualInstanceImpl
             "sapVirtualInstanceName");
     }
 
-    public SAPVirtualInstance refresh() {
+    public SapVirtualInstance refresh() {
         return this.refresh(Context.NONE);
     }
 
-    public SAPVirtualInstance refresh(Context context) {
+    public SapVirtualInstance refresh(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getSAPVirtualInstances()
+            .getSapVirtualInstances()
             .getByResourceGroupWithResponse(resourceGroupName, sapVirtualInstanceName, context)
             .getValue();
         return this;
     }
 
     public OperationStatusResult start() {
-        return serviceManager.sAPVirtualInstances().start(resourceGroupName, sapVirtualInstanceName);
+        return serviceManager.sapVirtualInstances().start(resourceGroupName, sapVirtualInstanceName);
     }
 
     public OperationStatusResult start(StartRequest body, Context context) {
-        return serviceManager.sAPVirtualInstances().start(resourceGroupName, sapVirtualInstanceName, body, context);
+        return serviceManager.sapVirtualInstances().start(resourceGroupName, sapVirtualInstanceName, body, context);
     }
 
     public OperationStatusResult stop() {
-        return serviceManager.sAPVirtualInstances().stop(resourceGroupName, sapVirtualInstanceName);
+        return serviceManager.sapVirtualInstances().stop(resourceGroupName, sapVirtualInstanceName);
     }
 
     public OperationStatusResult stop(StopRequest body, Context context) {
-        return serviceManager.sAPVirtualInstances().stop(resourceGroupName, sapVirtualInstanceName, body, context);
+        return serviceManager.sapVirtualInstances().stop(resourceGroupName, sapVirtualInstanceName, body, context);
     }
 
-    public SAPVirtualInstanceImpl withRegion(Region location) {
+    public SapVirtualInstanceImpl withRegion(Region location) {
         this.innerModel().withLocation(location.toString());
         return this;
     }
 
-    public SAPVirtualInstanceImpl withRegion(String location) {
+    public SapVirtualInstanceImpl withRegion(String location) {
         this.innerModel().withLocation(location);
         return this;
     }
 
-    public SAPVirtualInstanceImpl withTags(Map<String, String> tags) {
+    public SapVirtualInstanceImpl withTags(Map<String, String> tags) {
         if (isInCreateMode()) {
             this.innerModel().withTags(tags);
             return this;
@@ -187,12 +187,12 @@ public final class SAPVirtualInstanceImpl
         }
     }
 
-    public SAPVirtualInstanceImpl withProperties(SAPVirtualInstanceProperties properties) {
+    public SapVirtualInstanceImpl withProperties(SapVirtualInstanceProperties properties) {
         this.innerModel().withProperties(properties);
         return this;
     }
 
-    public SAPVirtualInstanceImpl withIdentity(SAPVirtualInstanceIdentity identity) {
+    public SapVirtualInstanceImpl withIdentity(SAPVirtualInstanceIdentity identity) {
         if (isInCreateMode()) {
             this.innerModel().withIdentity(identity);
             return this;
@@ -202,7 +202,7 @@ public final class SAPVirtualInstanceImpl
         }
     }
 
-    public SAPVirtualInstanceImpl withProperties(UpdateSAPVirtualInstanceProperties properties) {
+    public SapVirtualInstanceImpl withProperties(UpdateSapVirtualInstanceProperties properties) {
         this.updateProperties.withProperties(properties);
         return this;
     }

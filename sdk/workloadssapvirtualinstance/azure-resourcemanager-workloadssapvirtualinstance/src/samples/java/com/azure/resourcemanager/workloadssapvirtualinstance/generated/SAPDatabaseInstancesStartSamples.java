@@ -7,9 +7,9 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 
 /**
- * Samples for SAPDatabaseInstances Start.
+ * Samples for SapDatabaseInstances Start.
  */
-public final class SAPDatabaseInstancesStartSamples {
+public final class SapDatabaseInstancesStartSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapDatabaseInstances_StartInstance.json
      */
@@ -20,7 +20,7 @@ public final class SAPDatabaseInstancesStartSamples {
      */
     public static void startTheDatabaseInstanceOfTheSAPSystem(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPDatabaseInstances()
+        manager.sapDatabaseInstances()
             .start("test-rg", "X00", "db0", new StartRequest(), com.azure.core.util.Context.NONE);
     }
 
@@ -34,7 +34,7 @@ public final class SAPDatabaseInstancesStartSamples {
      */
     public static void startVirtualMachineAndTheDatabaseInstanceOfTheSAPSystemOnIt(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPDatabaseInstances()
+        manager.sapDatabaseInstances()
             .start("test-rg", "X00", "db0", new StartRequest().withStartVm(true), com.azure.core.util.Context.NONE);
     }
 }

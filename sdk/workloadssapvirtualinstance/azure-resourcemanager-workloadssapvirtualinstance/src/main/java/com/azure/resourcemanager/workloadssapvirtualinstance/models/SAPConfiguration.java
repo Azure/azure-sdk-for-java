@@ -15,16 +15,16 @@ import java.io.IOException;
  * The SAP Configuration.
  */
 @Immutable
-public class SAPConfiguration implements JsonSerializable<SAPConfiguration> {
+public class SapConfiguration implements JsonSerializable<SapConfiguration> {
     /*
      * The configuration type. Eg: Deployment/Discovery
      */
-    private SAPConfigurationType configurationType = SAPConfigurationType.fromString("SAPConfiguration");
+    private SapConfigurationType configurationType = SapConfigurationType.fromString("SapConfiguration");
 
     /**
-     * Creates an instance of SAPConfiguration class.
+     * Creates an instance of SapConfiguration class.
      */
-    public SAPConfiguration() {
+    public SapConfiguration() {
     }
 
     /**
@@ -32,7 +32,7 @@ public class SAPConfiguration implements JsonSerializable<SAPConfiguration> {
      * 
      * @return the configurationType value.
      */
-    public SAPConfigurationType configurationType() {
+    public SapConfigurationType configurationType() {
         return this.configurationType;
     }
 
@@ -48,14 +48,14 @@ public class SAPConfiguration implements JsonSerializable<SAPConfiguration> {
     }
 
     /**
-     * Reads an instance of SAPConfiguration from the JsonReader.
+     * Reads an instance of SapConfiguration from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPConfiguration if the JsonReader was pointing to an instance of it, or null if it was
+     * @return An instance of SapConfiguration if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SAPConfiguration.
+     * @throws IOException If an error occurs while reading the SapConfiguration.
      */
-    public static SAPConfiguration fromJson(JsonReader jsonReader) throws IOException {
+    public static SapConfiguration fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
             String discriminatorValue = null;
             try (JsonReader readerToUse = reader.bufferObject()) {
@@ -84,22 +84,22 @@ public class SAPConfiguration implements JsonSerializable<SAPConfiguration> {
         });
     }
 
-    static SAPConfiguration fromJsonKnownDiscriminator(JsonReader jsonReader) throws IOException {
+    static SapConfiguration fromJsonKnownDiscriminator(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SAPConfiguration deserializedSAPConfiguration = new SAPConfiguration();
+            SapConfiguration deserializedSapConfiguration = new SapConfiguration();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("configurationType".equals(fieldName)) {
-                    deserializedSAPConfiguration.configurationType
-                        = SAPConfigurationType.fromString(reader.getString());
+                    deserializedSapConfiguration.configurationType
+                        = SapConfigurationType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSAPConfiguration;
+            return deserializedSapConfiguration;
         });
     }
 }

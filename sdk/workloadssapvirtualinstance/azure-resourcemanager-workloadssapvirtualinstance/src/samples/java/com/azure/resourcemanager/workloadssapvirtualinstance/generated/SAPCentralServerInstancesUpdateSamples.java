@@ -4,14 +4,14 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPCentralServerInstance;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapCentralServerInstance;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Samples for SAPCentralServerInstances Update.
+ * Samples for SapCentralServerInstances Update.
  */
-public final class SAPCentralServerInstancesUpdateSamples {
+public final class SapCentralServerInstancesUpdateSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapCentralInstances_Update.json
      */
@@ -22,7 +22,7 @@ public final class SAPCentralServerInstancesUpdateSamples {
      */
     public static void sapCentralServerInstancesUpdate(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        SAPCentralServerInstance resource = manager.sAPCentralServerInstances()
+        SapCentralServerInstance resource = manager.sapCentralServerInstances()
             .getWithResponse("test-rg", "X00", "centralServer", com.azure.core.util.Context.NONE)
             .getValue();
         resource.update().withTags(mapOf("tag1", "value1")).apply();

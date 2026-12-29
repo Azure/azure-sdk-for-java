@@ -15,7 +15,7 @@ import java.io.IOException;
  * The SAP Sizing Recommendation request.
  */
 @Fluent
-public final class SAPSizingRecommendationRequest implements JsonSerializable<SAPSizingRecommendationRequest> {
+public final class SapSizingRecommendationRequest implements JsonSerializable<SapSizingRecommendationRequest> {
     /*
      * The geo-location where the resource is to be created.
      */
@@ -24,17 +24,17 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
     /*
      * Defines the environment type - Production/Non Production.
      */
-    private SAPEnvironmentType environment;
+    private SapEnvironmentType environment;
 
     /*
      * Defines the SAP Product type.
      */
-    private SAPProductType sapProduct;
+    private SapProductType sapProduct;
 
     /*
      * The deployment type. Eg: SingleServer/ThreeTier
      */
-    private SAPDeploymentType deploymentType;
+    private SapDeploymentType deploymentType;
 
     /*
      * The SAP Application Performance Standard measurement.
@@ -49,22 +49,22 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
     /*
      * The database type.
      */
-    private SAPDatabaseType databaseType;
+    private SapDatabaseType databaseType;
 
     /*
      * The DB scale method.
      */
-    private SAPDatabaseScaleMethod dbScaleMethod;
+    private SapDatabaseScaleMethod dbScaleMethod;
 
     /*
      * The high availability type.
      */
-    private SAPHighAvailabilityType highAvailabilityType;
+    private SapHighAvailabilityType highAvailabilityType;
 
     /**
-     * Creates an instance of SAPSizingRecommendationRequest class.
+     * Creates an instance of SapSizingRecommendationRequest class.
      */
-    public SAPSizingRecommendationRequest() {
+    public SapSizingRecommendationRequest() {
     }
 
     /**
@@ -80,9 +80,9 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * Set the appLocation property: The geo-location where the resource is to be created.
      * 
      * @param appLocation the appLocation value to set.
-     * @return the SAPSizingRecommendationRequest object itself.
+     * @return the SapSizingRecommendationRequest object itself.
      */
-    public SAPSizingRecommendationRequest withAppLocation(String appLocation) {
+    public SapSizingRecommendationRequest withAppLocation(String appLocation) {
         this.appLocation = appLocation;
         return this;
     }
@@ -92,7 +92,7 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * 
      * @return the environment value.
      */
-    public SAPEnvironmentType environment() {
+    public SapEnvironmentType environment() {
         return this.environment;
     }
 
@@ -100,9 +100,9 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * Set the environment property: Defines the environment type - Production/Non Production.
      * 
      * @param environment the environment value to set.
-     * @return the SAPSizingRecommendationRequest object itself.
+     * @return the SapSizingRecommendationRequest object itself.
      */
-    public SAPSizingRecommendationRequest withEnvironment(SAPEnvironmentType environment) {
+    public SapSizingRecommendationRequest withEnvironment(SapEnvironmentType environment) {
         this.environment = environment;
         return this;
     }
@@ -112,7 +112,7 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * 
      * @return the sapProduct value.
      */
-    public SAPProductType sapProduct() {
+    public SapProductType sapProduct() {
         return this.sapProduct;
     }
 
@@ -120,9 +120,9 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * Set the sapProduct property: Defines the SAP Product type.
      * 
      * @param sapProduct the sapProduct value to set.
-     * @return the SAPSizingRecommendationRequest object itself.
+     * @return the SapSizingRecommendationRequest object itself.
      */
-    public SAPSizingRecommendationRequest withSapProduct(SAPProductType sapProduct) {
+    public SapSizingRecommendationRequest withSapProduct(SapProductType sapProduct) {
         this.sapProduct = sapProduct;
         return this;
     }
@@ -132,7 +132,7 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * 
      * @return the deploymentType value.
      */
-    public SAPDeploymentType deploymentType() {
+    public SapDeploymentType deploymentType() {
         return this.deploymentType;
     }
 
@@ -140,9 +140,9 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * Set the deploymentType property: The deployment type. Eg: SingleServer/ThreeTier.
      * 
      * @param deploymentType the deploymentType value to set.
-     * @return the SAPSizingRecommendationRequest object itself.
+     * @return the SapSizingRecommendationRequest object itself.
      */
-    public SAPSizingRecommendationRequest withDeploymentType(SAPDeploymentType deploymentType) {
+    public SapSizingRecommendationRequest withDeploymentType(SapDeploymentType deploymentType) {
         this.deploymentType = deploymentType;
         return this;
     }
@@ -160,9 +160,9 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * Set the saps property: The SAP Application Performance Standard measurement.
      * 
      * @param saps the saps value to set.
-     * @return the SAPSizingRecommendationRequest object itself.
+     * @return the SapSizingRecommendationRequest object itself.
      */
-    public SAPSizingRecommendationRequest withSaps(long saps) {
+    public SapSizingRecommendationRequest withSaps(long saps) {
         this.saps = saps;
         return this;
     }
@@ -180,9 +180,9 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * Set the dbMemory property: The database memory configuration.
      * 
      * @param dbMemory the dbMemory value to set.
-     * @return the SAPSizingRecommendationRequest object itself.
+     * @return the SapSizingRecommendationRequest object itself.
      */
-    public SAPSizingRecommendationRequest withDbMemory(long dbMemory) {
+    public SapSizingRecommendationRequest withDbMemory(long dbMemory) {
         this.dbMemory = dbMemory;
         return this;
     }
@@ -192,7 +192,7 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * 
      * @return the databaseType value.
      */
-    public SAPDatabaseType databaseType() {
+    public SapDatabaseType databaseType() {
         return this.databaseType;
     }
 
@@ -200,9 +200,9 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * Set the databaseType property: The database type.
      * 
      * @param databaseType the databaseType value to set.
-     * @return the SAPSizingRecommendationRequest object itself.
+     * @return the SapSizingRecommendationRequest object itself.
      */
-    public SAPSizingRecommendationRequest withDatabaseType(SAPDatabaseType databaseType) {
+    public SapSizingRecommendationRequest withDatabaseType(SapDatabaseType databaseType) {
         this.databaseType = databaseType;
         return this;
     }
@@ -212,7 +212,7 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * 
      * @return the dbScaleMethod value.
      */
-    public SAPDatabaseScaleMethod dbScaleMethod() {
+    public SapDatabaseScaleMethod dbScaleMethod() {
         return this.dbScaleMethod;
     }
 
@@ -220,9 +220,9 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * Set the dbScaleMethod property: The DB scale method.
      * 
      * @param dbScaleMethod the dbScaleMethod value to set.
-     * @return the SAPSizingRecommendationRequest object itself.
+     * @return the SapSizingRecommendationRequest object itself.
      */
-    public SAPSizingRecommendationRequest withDbScaleMethod(SAPDatabaseScaleMethod dbScaleMethod) {
+    public SapSizingRecommendationRequest withDbScaleMethod(SapDatabaseScaleMethod dbScaleMethod) {
         this.dbScaleMethod = dbScaleMethod;
         return this;
     }
@@ -232,7 +232,7 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * 
      * @return the highAvailabilityType value.
      */
-    public SAPHighAvailabilityType highAvailabilityType() {
+    public SapHighAvailabilityType highAvailabilityType() {
         return this.highAvailabilityType;
     }
 
@@ -240,9 +240,9 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
      * Set the highAvailabilityType property: The high availability type.
      * 
      * @param highAvailabilityType the highAvailabilityType value to set.
-     * @return the SAPSizingRecommendationRequest object itself.
+     * @return the SapSizingRecommendationRequest object itself.
      */
-    public SAPSizingRecommendationRequest withHighAvailabilityType(SAPHighAvailabilityType highAvailabilityType) {
+    public SapSizingRecommendationRequest withHighAvailabilityType(SapHighAvailabilityType highAvailabilityType) {
         this.highAvailabilityType = highAvailabilityType;
         return this;
     }
@@ -268,52 +268,52 @@ public final class SAPSizingRecommendationRequest implements JsonSerializable<SA
     }
 
     /**
-     * Reads an instance of SAPSizingRecommendationRequest from the JsonReader.
+     * Reads an instance of SapSizingRecommendationRequest from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPSizingRecommendationRequest if the JsonReader was pointing to an instance of it, or
+     * @return An instance of SapSizingRecommendationRequest if the JsonReader was pointing to an instance of it, or
      * null if it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SAPSizingRecommendationRequest.
+     * @throws IOException If an error occurs while reading the SapSizingRecommendationRequest.
      */
-    public static SAPSizingRecommendationRequest fromJson(JsonReader jsonReader) throws IOException {
+    public static SapSizingRecommendationRequest fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SAPSizingRecommendationRequest deserializedSAPSizingRecommendationRequest
-                = new SAPSizingRecommendationRequest();
+            SapSizingRecommendationRequest deserializedSapSizingRecommendationRequest
+                = new SapSizingRecommendationRequest();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("appLocation".equals(fieldName)) {
-                    deserializedSAPSizingRecommendationRequest.appLocation = reader.getString();
+                    deserializedSapSizingRecommendationRequest.appLocation = reader.getString();
                 } else if ("environment".equals(fieldName)) {
-                    deserializedSAPSizingRecommendationRequest.environment
-                        = SAPEnvironmentType.fromString(reader.getString());
+                    deserializedSapSizingRecommendationRequest.environment
+                        = SapEnvironmentType.fromString(reader.getString());
                 } else if ("sapProduct".equals(fieldName)) {
-                    deserializedSAPSizingRecommendationRequest.sapProduct
-                        = SAPProductType.fromString(reader.getString());
+                    deserializedSapSizingRecommendationRequest.sapProduct
+                        = SapProductType.fromString(reader.getString());
                 } else if ("deploymentType".equals(fieldName)) {
-                    deserializedSAPSizingRecommendationRequest.deploymentType
-                        = SAPDeploymentType.fromString(reader.getString());
+                    deserializedSapSizingRecommendationRequest.deploymentType
+                        = SapDeploymentType.fromString(reader.getString());
                 } else if ("saps".equals(fieldName)) {
-                    deserializedSAPSizingRecommendationRequest.saps = reader.getLong();
+                    deserializedSapSizingRecommendationRequest.saps = reader.getLong();
                 } else if ("dbMemory".equals(fieldName)) {
-                    deserializedSAPSizingRecommendationRequest.dbMemory = reader.getLong();
+                    deserializedSapSizingRecommendationRequest.dbMemory = reader.getLong();
                 } else if ("databaseType".equals(fieldName)) {
-                    deserializedSAPSizingRecommendationRequest.databaseType
-                        = SAPDatabaseType.fromString(reader.getString());
+                    deserializedSapSizingRecommendationRequest.databaseType
+                        = SapDatabaseType.fromString(reader.getString());
                 } else if ("dbScaleMethod".equals(fieldName)) {
-                    deserializedSAPSizingRecommendationRequest.dbScaleMethod
-                        = SAPDatabaseScaleMethod.fromString(reader.getString());
+                    deserializedSapSizingRecommendationRequest.dbScaleMethod
+                        = SapDatabaseScaleMethod.fromString(reader.getString());
                 } else if ("highAvailabilityType".equals(fieldName)) {
-                    deserializedSAPSizingRecommendationRequest.highAvailabilityType
-                        = SAPHighAvailabilityType.fromString(reader.getString());
+                    deserializedSapSizingRecommendationRequest.highAvailabilityType
+                        = SapHighAvailabilityType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSAPSizingRecommendationRequest;
+            return deserializedSapSizingRecommendationRequest;
         });
     }
 }

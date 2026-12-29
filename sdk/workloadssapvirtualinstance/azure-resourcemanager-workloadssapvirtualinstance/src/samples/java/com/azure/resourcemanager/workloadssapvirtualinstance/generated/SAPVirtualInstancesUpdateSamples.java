@@ -5,17 +5,17 @@
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.ManagedResourcesNetworkAccessType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPVirtualInstance;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPVirtualInstanceIdentity;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPVirtualInstanceIdentityType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPVirtualInstanceProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapVirtualInstance;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapVirtualInstanceProperties;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Samples for SAPVirtualInstances Update.
+ * Samples for SapVirtualInstances Update.
  */
-public final class SAPVirtualInstancesUpdateSamples {
+public final class SapVirtualInstancesUpdateSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapVirtualInstances_Update.json
      */
@@ -26,13 +26,13 @@ public final class SAPVirtualInstancesUpdateSamples {
      */
     public static void sAPVirtualInstancesUpdate(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        SAPVirtualInstance resource = manager.sAPVirtualInstances()
+        SapVirtualInstance resource = manager.sapVirtualInstances()
             .getByResourceGroupWithResponse("test-rg", "X00", com.azure.core.util.Context.NONE)
             .getValue();
         resource.update()
             .withTags(mapOf("key1", "fakeTokenPlaceholder"))
             .withIdentity(new SAPVirtualInstanceIdentity().withType(SAPVirtualInstanceIdentityType.NONE))
-            .withProperties(new UpdateSAPVirtualInstanceProperties())
+            .withProperties(new UpdateSapVirtualInstanceProperties())
             .apply();
     }
 
@@ -46,13 +46,13 @@ public final class SAPVirtualInstancesUpdateSamples {
      */
     public static void sAPVirtualInstancesTrustedAccessEnableUpdate(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        SAPVirtualInstance resource = manager.sAPVirtualInstances()
+        SapVirtualInstance resource = manager.sapVirtualInstances()
             .getByResourceGroupWithResponse("test-rg", "X00", com.azure.core.util.Context.NONE)
             .getValue();
         resource.update()
             .withTags(mapOf("key1", "fakeTokenPlaceholder"))
             .withIdentity(new SAPVirtualInstanceIdentity().withType(SAPVirtualInstanceIdentityType.NONE))
-            .withProperties(new UpdateSAPVirtualInstanceProperties()
+            .withProperties(new UpdateSapVirtualInstanceProperties()
                 .withManagedResourcesNetworkAccessType(ManagedResourcesNetworkAccessType.PRIVATE))
             .apply();
     }

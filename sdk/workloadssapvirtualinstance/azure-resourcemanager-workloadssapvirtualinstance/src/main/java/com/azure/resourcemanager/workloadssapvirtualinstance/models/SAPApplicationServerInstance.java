@@ -7,13 +7,13 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPApplicationServerInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapApplicationServerInstanceInner;
 import java.util.Map;
 
 /**
- * An immutable client-side representation of SAPApplicationServerInstance.
+ * An immutable client-side representation of SapApplicationServerInstance.
  */
-public interface SAPApplicationServerInstance {
+public interface SapApplicationServerInstance {
     /**
      * Gets the id property: Fully qualified resource Id for the resource.
      * 
@@ -54,7 +54,7 @@ public interface SAPApplicationServerInstance {
      * 
      * @return the properties value.
      */
-    SAPApplicationServerProperties properties();
+    SapApplicationServerProperties properties();
 
     /**
      * Gets the systemData property: Azure Resource Manager metadata containing createdBy and modifiedBy information.
@@ -86,31 +86,31 @@ public interface SAPApplicationServerInstance {
 
     /**
      * Gets the inner
-     * com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPApplicationServerInstanceInner object.
+     * com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapApplicationServerInstanceInner object.
      * 
      * @return the inner object.
      */
-    SAPApplicationServerInstanceInner innerModel();
+    SapApplicationServerInstanceInner innerModel();
 
     /**
-     * The entirety of the SAPApplicationServerInstance definition.
+     * The entirety of the SapApplicationServerInstance definition.
      */
     interface Definition extends DefinitionStages.Blank, DefinitionStages.WithLocation,
         DefinitionStages.WithParentResource, DefinitionStages.WithCreate {
     }
 
     /**
-     * The SAPApplicationServerInstance definition stages.
+     * The SapApplicationServerInstance definition stages.
      */
     interface DefinitionStages {
         /**
-         * The first stage of the SAPApplicationServerInstance definition.
+         * The first stage of the SapApplicationServerInstance definition.
          */
         interface Blank extends WithLocation {
         }
 
         /**
-         * The stage of the SAPApplicationServerInstance definition allowing to specify location.
+         * The stage of the SapApplicationServerInstance definition allowing to specify location.
          */
         interface WithLocation {
             /**
@@ -131,7 +131,7 @@ public interface SAPApplicationServerInstance {
         }
 
         /**
-         * The stage of the SAPApplicationServerInstance definition allowing to specify parent resource.
+         * The stage of the SapApplicationServerInstance definition allowing to specify parent resource.
          */
         interface WithParentResource {
             /**
@@ -145,7 +145,7 @@ public interface SAPApplicationServerInstance {
         }
 
         /**
-         * The stage of the SAPApplicationServerInstance definition which contains all the minimum required properties
+         * The stage of the SapApplicationServerInstance definition which contains all the minimum required properties
          * for the resource to be created, but also allows for any other optional properties to be specified.
          */
         interface WithCreate extends DefinitionStages.WithTags, DefinitionStages.WithProperties {
@@ -154,7 +154,7 @@ public interface SAPApplicationServerInstance {
              * 
              * @return the created resource.
              */
-            SAPApplicationServerInstance create();
+            SapApplicationServerInstance create();
 
             /**
              * Executes the create request.
@@ -162,11 +162,11 @@ public interface SAPApplicationServerInstance {
              * @param context The context to associate with this operation.
              * @return the created resource.
              */
-            SAPApplicationServerInstance create(Context context);
+            SapApplicationServerInstance create(Context context);
         }
 
         /**
-         * The stage of the SAPApplicationServerInstance definition allowing to specify tags.
+         * The stage of the SapApplicationServerInstance definition allowing to specify tags.
          */
         interface WithTags {
             /**
@@ -179,7 +179,7 @@ public interface SAPApplicationServerInstance {
         }
 
         /**
-         * The stage of the SAPApplicationServerInstance definition allowing to specify properties.
+         * The stage of the SapApplicationServerInstance definition allowing to specify properties.
          */
         interface WithProperties {
             /**
@@ -188,19 +188,19 @@ public interface SAPApplicationServerInstance {
              * @param properties The resource-specific properties for this resource.
              * @return the next definition stage.
              */
-            WithCreate withProperties(SAPApplicationServerProperties properties);
+            WithCreate withProperties(SapApplicationServerProperties properties);
         }
     }
 
     /**
-     * Begins update for the SAPApplicationServerInstance resource.
+     * Begins update for the SapApplicationServerInstance resource.
      * 
      * @return the stage of resource update.
      */
-    SAPApplicationServerInstance.Update update();
+    SapApplicationServerInstance.Update update();
 
     /**
-     * The template for SAPApplicationServerInstance update.
+     * The template for SapApplicationServerInstance update.
      */
     interface Update extends UpdateStages.WithTags {
         /**
@@ -208,7 +208,7 @@ public interface SAPApplicationServerInstance {
          * 
          * @return the updated resource.
          */
-        SAPApplicationServerInstance apply();
+        SapApplicationServerInstance apply();
 
         /**
          * Executes the update request.
@@ -216,15 +216,15 @@ public interface SAPApplicationServerInstance {
          * @param context The context to associate with this operation.
          * @return the updated resource.
          */
-        SAPApplicationServerInstance apply(Context context);
+        SapApplicationServerInstance apply(Context context);
     }
 
     /**
-     * The SAPApplicationServerInstance update stages.
+     * The SapApplicationServerInstance update stages.
      */
     interface UpdateStages {
         /**
-         * The stage of the SAPApplicationServerInstance update allowing to specify tags.
+         * The stage of the SapApplicationServerInstance update allowing to specify tags.
          */
         interface WithTags {
             /**
@@ -242,7 +242,7 @@ public interface SAPApplicationServerInstance {
      * 
      * @return the refreshed resource.
      */
-    SAPApplicationServerInstance refresh();
+    SapApplicationServerInstance refresh();
 
     /**
      * Refreshes the resource to sync with Azure.
@@ -250,7 +250,7 @@ public interface SAPApplicationServerInstance {
      * @param context The context to associate with this operation.
      * @return the refreshed resource.
      */
-    SAPApplicationServerInstance refresh(Context context);
+    SapApplicationServerInstance refresh(Context context);
 
     /**
      * Starts the SAP Application Server Instance.

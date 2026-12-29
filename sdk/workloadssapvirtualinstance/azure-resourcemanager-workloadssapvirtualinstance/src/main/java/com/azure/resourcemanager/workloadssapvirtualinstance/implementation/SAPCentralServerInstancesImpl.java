@@ -9,42 +9,42 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.Context;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SAPCentralServerInstancesClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SapCentralServerInstancesClient;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.OperationStatusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPCentralServerInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapCentralServerInstanceInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.OperationStatusResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPCentralServerInstance;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPCentralServerInstances;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapCentralServerInstance;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapCentralServerInstances;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
 
-public final class SAPCentralServerInstancesImpl implements SAPCentralServerInstances {
-    private static final ClientLogger LOGGER = new ClientLogger(SAPCentralServerInstancesImpl.class);
+public final class SapCentralServerInstancesImpl implements SapCentralServerInstances {
+    private static final ClientLogger LOGGER = new ClientLogger(SapCentralServerInstancesImpl.class);
 
-    private final SAPCentralServerInstancesClient innerClient;
+    private final SapCentralServerInstancesClient innerClient;
 
     private final com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager;
 
-    public SAPCentralServerInstancesImpl(SAPCentralServerInstancesClient innerClient,
+    public SapCentralServerInstancesImpl(SapCentralServerInstancesClient innerClient,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
         this.innerClient = innerClient;
         this.serviceManager = serviceManager;
     }
 
-    public Response<SAPCentralServerInstance> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
+    public Response<SapCentralServerInstance> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
         String centralInstanceName, Context context) {
-        Response<SAPCentralServerInstanceInner> inner = this.serviceClient()
+        Response<SapCentralServerInstanceInner> inner = this.serviceClient()
             .getWithResponse(resourceGroupName, sapVirtualInstanceName, centralInstanceName, context);
         return new SimpleResponse<>(inner.getRequest(), inner.getStatusCode(), inner.getHeaders(),
-            new SAPCentralServerInstanceImpl(inner.getValue(), this.manager()));
+            new SapCentralServerInstanceImpl(inner.getValue(), this.manager()));
     }
 
-    public SAPCentralServerInstance get(String resourceGroupName, String sapVirtualInstanceName,
+    public SapCentralServerInstance get(String resourceGroupName, String sapVirtualInstanceName,
         String centralInstanceName) {
-        SAPCentralServerInstanceInner inner
+        SapCentralServerInstanceInner inner
             = this.serviceClient().get(resourceGroupName, sapVirtualInstanceName, centralInstanceName);
         if (inner != null) {
-            return new SAPCentralServerInstanceImpl(inner, this.manager());
+            return new SapCentralServerInstanceImpl(inner, this.manager());
         } else {
             return null;
         }
@@ -59,15 +59,15 @@ public final class SAPCentralServerInstancesImpl implements SAPCentralServerInst
         this.serviceClient().delete(resourceGroupName, sapVirtualInstanceName, centralInstanceName, context);
     }
 
-    public PagedIterable<SAPCentralServerInstance> list(String resourceGroupName, String sapVirtualInstanceName) {
+    public PagedIterable<SapCentralServerInstance> list(String resourceGroupName, String sapVirtualInstanceName) {
         return this.list(resourceGroupName, sapVirtualInstanceName, Context.NONE);
     }
 
-    public PagedIterable<SAPCentralServerInstance> list(String resourceGroupName, String sapVirtualInstanceName,
+    public PagedIterable<SapCentralServerInstance> list(String resourceGroupName, String sapVirtualInstanceName,
         Context context) {
-        PagedIterable<SAPCentralServerInstanceInner> inner
+        PagedIterable<SapCentralServerInstanceInner> inner
             = this.serviceClient().list(resourceGroupName, sapVirtualInstanceName, context);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new SAPCentralServerInstanceImpl(inner1, this.manager()));
+        return ResourceManagerUtils.mapPage(inner, inner1 -> new SapCentralServerInstanceImpl(inner1, this.manager()));
     }
 
     public OperationStatusResult start(String resourceGroupName, String sapVirtualInstanceName,
@@ -114,11 +114,11 @@ public final class SAPCentralServerInstancesImpl implements SAPCentralServerInst
         }
     }
 
-    public SAPCentralServerInstance getById(String id) {
+    public SapCentralServerInstance getById(String id) {
         return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
-    public Response<SAPCentralServerInstance> getByIdWithResponse(String id, Context context) {
+    public Response<SapCentralServerInstance> getByIdWithResponse(String id, Context context) {
         String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/centralInstances/{centralInstanceName}",
             "resourceGroupName", "resourceGroups", LOGGER);
@@ -148,7 +148,7 @@ public final class SAPCentralServerInstancesImpl implements SAPCentralServerInst
         this.delete(resourceGroupName, sapVirtualInstanceName, centralInstanceName, context);
     }
 
-    private SAPCentralServerInstancesClient serviceClient() {
+    private SapCentralServerInstancesClient serviceClient() {
         return this.innerClient;
     }
 
@@ -156,7 +156,7 @@ public final class SAPCentralServerInstancesImpl implements SAPCentralServerInst
         return this.serviceManager;
     }
 
-    public SAPCentralServerInstanceImpl define(String name) {
-        return new SAPCentralServerInstanceImpl(name, this.manager());
+    public SapCentralServerInstanceImpl define(String name) {
+        return new SapCentralServerInstanceImpl(name, this.manager());
     }
 }

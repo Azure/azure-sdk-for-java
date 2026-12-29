@@ -48,7 +48,7 @@ public final class MessageServerProperties implements JsonSerializable<MessageSe
     /*
      * Defines the health of SAP Instances.
      */
-    private SAPHealthState health;
+    private SapHealthState health;
 
     /**
      * Creates an instance of MessageServerProperties class.
@@ -115,7 +115,7 @@ public final class MessageServerProperties implements JsonSerializable<MessageSe
      * 
      * @return the health value.
      */
-    public SAPHealthState health() {
+    public SapHealthState health() {
         return this.health;
     }
 
@@ -152,7 +152,7 @@ public final class MessageServerProperties implements JsonSerializable<MessageSe
                 } else if ("ipAddress".equals(fieldName)) {
                     deserializedMessageServerProperties.ipAddress = reader.getString();
                 } else if ("health".equals(fieldName)) {
-                    deserializedMessageServerProperties.health = SAPHealthState.fromString(reader.getString());
+                    deserializedMessageServerProperties.health = SapHealthState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

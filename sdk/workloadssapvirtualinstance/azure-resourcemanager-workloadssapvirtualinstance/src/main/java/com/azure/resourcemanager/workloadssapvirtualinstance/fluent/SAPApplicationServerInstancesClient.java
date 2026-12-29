@@ -12,15 +12,15 @@ import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.OperationStatusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPApplicationServerInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapApplicationServerInstanceInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPApplicationInstanceRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapApplicationInstanceRequest;
 
 /**
- * An instance of this class provides access to all the operations defined in SAPApplicationServerInstancesClient.
+ * An instance of this class provides access to all the operations defined in SapApplicationServerInstancesClient.
  */
-public interface SAPApplicationServerInstancesClient {
+public interface SapApplicationServerInstancesClient {
     /**
      * Gets the SAP Application Server Instance corresponding to the Virtual Instance for SAP solutions resource.
      * 
@@ -35,7 +35,7 @@ public interface SAPApplicationServerInstancesClient {
      * along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<SAPApplicationServerInstanceInner> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
+    Response<SapApplicationServerInstanceInner> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
         String applicationInstanceName, Context context);
 
     /**
@@ -50,7 +50,7 @@ public interface SAPApplicationServerInstancesClient {
      * @return the SAP Application Server Instance corresponding to the Virtual Instance for SAP solutions resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPApplicationServerInstanceInner get(String resourceGroupName, String sapVirtualInstanceName,
+    SapApplicationServerInstanceInner get(String resourceGroupName, String sapVirtualInstanceName,
         String applicationInstanceName);
 
     /**
@@ -67,9 +67,9 @@ public interface SAPApplicationServerInstancesClient {
      * @return the {@link SyncPoller} for polling of define the SAP Application Server Instance resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SAPApplicationServerInstanceInner>, SAPApplicationServerInstanceInner> beginCreate(
+    SyncPoller<PollResult<SapApplicationServerInstanceInner>, SapApplicationServerInstanceInner> beginCreate(
         String resourceGroupName, String sapVirtualInstanceName, String applicationInstanceName,
-        SAPApplicationServerInstanceInner resource);
+        SapApplicationServerInstanceInner resource);
 
     /**
      * Puts the SAP Application Server Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This will be used by
@@ -86,9 +86,9 @@ public interface SAPApplicationServerInstancesClient {
      * @return the {@link SyncPoller} for polling of define the SAP Application Server Instance resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SAPApplicationServerInstanceInner>, SAPApplicationServerInstanceInner> beginCreate(
+    SyncPoller<PollResult<SapApplicationServerInstanceInner>, SapApplicationServerInstanceInner> beginCreate(
         String resourceGroupName, String sapVirtualInstanceName, String applicationInstanceName,
-        SAPApplicationServerInstanceInner resource, Context context);
+        SapApplicationServerInstanceInner resource, Context context);
 
     /**
      * Puts the SAP Application Server Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This will be used by
@@ -104,8 +104,8 @@ public interface SAPApplicationServerInstancesClient {
      * @return define the SAP Application Server Instance resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPApplicationServerInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        String applicationInstanceName, SAPApplicationServerInstanceInner resource);
+    SapApplicationServerInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        String applicationInstanceName, SapApplicationServerInstanceInner resource);
 
     /**
      * Puts the SAP Application Server Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This will be used by
@@ -122,8 +122,8 @@ public interface SAPApplicationServerInstancesClient {
      * @return define the SAP Application Server Instance resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPApplicationServerInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        String applicationInstanceName, SAPApplicationServerInstanceInner resource, Context context);
+    SapApplicationServerInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        String applicationInstanceName, SapApplicationServerInstanceInner resource, Context context);
 
     /**
      * Puts the SAP Application Server Instance resource.
@@ -139,8 +139,8 @@ public interface SAPApplicationServerInstancesClient {
      * @return define the SAP Application Server Instance resource along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<SAPApplicationServerInstanceInner> updateWithResponse(String resourceGroupName,
-        String sapVirtualInstanceName, String applicationInstanceName, UpdateSAPApplicationInstanceRequest properties,
+    Response<SapApplicationServerInstanceInner> updateWithResponse(String resourceGroupName,
+        String sapVirtualInstanceName, String applicationInstanceName, UpdateSapApplicationInstanceRequest properties,
         Context context);
 
     /**
@@ -156,8 +156,8 @@ public interface SAPApplicationServerInstancesClient {
      * @return define the SAP Application Server Instance resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPApplicationServerInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
-        String applicationInstanceName, UpdateSAPApplicationInstanceRequest properties);
+    SapApplicationServerInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
+        String applicationInstanceName, UpdateSapApplicationInstanceRequest properties);
 
     /**
      * Deletes the SAP Application Server Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This operation will be
@@ -234,7 +234,7 @@ public interface SAPApplicationServerInstancesClient {
      * {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<SAPApplicationServerInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName);
+    PagedIterable<SapApplicationServerInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName);
 
     /**
      * Lists the SAP Application Server Instance resources for a given Virtual Instance for SAP solutions resource.
@@ -249,7 +249,7 @@ public interface SAPApplicationServerInstancesClient {
      * {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<SAPApplicationServerInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName,
+    PagedIterable<SapApplicationServerInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName,
         Context context);
 
     /**

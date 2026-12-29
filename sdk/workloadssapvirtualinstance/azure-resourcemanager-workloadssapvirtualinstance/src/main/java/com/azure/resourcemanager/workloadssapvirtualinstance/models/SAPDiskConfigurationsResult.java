@@ -4,26 +4,26 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDiskConfigurationsResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDiskConfigurationsResultInner;
 import java.util.Map;
 
 /**
- * An immutable client-side representation of SAPDiskConfigurationsResult.
+ * An immutable client-side representation of SapDiskConfigurationsResult.
  */
-public interface SAPDiskConfigurationsResult {
+public interface SapDiskConfigurationsResult {
     /**
      * Gets the volumeConfigurations property: The disk configuration for the db volume. For HANA, Required volumes are:
      * ['hana/data', 'hana/log', hana/shared', 'usr/sap', 'os'], Optional volume : ['backup'].
      * 
      * @return the volumeConfigurations value.
      */
-    Map<String, SAPDiskConfiguration> volumeConfigurations();
+    Map<String, SapDiskConfiguration> volumeConfigurations();
 
     /**
      * Gets the inner
-     * com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDiskConfigurationsResultInner object.
+     * com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDiskConfigurationsResultInner object.
      * 
      * @return the inner object.
      */
-    SAPDiskConfigurationsResultInner innerModel();
+    SapDiskConfigurationsResultInner innerModel();
 }

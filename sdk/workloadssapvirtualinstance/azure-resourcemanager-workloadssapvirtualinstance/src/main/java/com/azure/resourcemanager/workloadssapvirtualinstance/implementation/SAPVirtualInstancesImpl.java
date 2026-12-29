@@ -9,53 +9,53 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.Context;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SAPVirtualInstancesClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SapVirtualInstancesClient;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.OperationStatusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPAvailabilityZoneDetailsResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDiskConfigurationsResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSizingRecommendationResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSupportedResourceSkusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPVirtualInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapAvailabilityZoneDetailsResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDiskConfigurationsResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSizingRecommendationResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSupportedResourceSkusResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapVirtualInstanceInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.OperationStatusResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPAvailabilityZoneDetailsRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPAvailabilityZoneDetailsResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDiskConfigurationsRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDiskConfigurationsResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSizingRecommendationRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSizingRecommendationResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSupportedResourceSkusResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSupportedSkusRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPVirtualInstance;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPVirtualInstances;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapAvailabilityZoneDetailsRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapAvailabilityZoneDetailsResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDiskConfigurationsRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDiskConfigurationsResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSizingRecommendationRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSizingRecommendationResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSupportedResourceSkusResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSupportedSkusRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapVirtualInstance;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapVirtualInstances;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
 
-public final class SAPVirtualInstancesImpl implements SAPVirtualInstances {
-    private static final ClientLogger LOGGER = new ClientLogger(SAPVirtualInstancesImpl.class);
+public final class SapVirtualInstancesImpl implements SapVirtualInstances {
+    private static final ClientLogger LOGGER = new ClientLogger(SapVirtualInstancesImpl.class);
 
-    private final SAPVirtualInstancesClient innerClient;
+    private final SapVirtualInstancesClient innerClient;
 
     private final com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager;
 
-    public SAPVirtualInstancesImpl(SAPVirtualInstancesClient innerClient,
+    public SapVirtualInstancesImpl(SapVirtualInstancesClient innerClient,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
         this.innerClient = innerClient;
         this.serviceManager = serviceManager;
     }
 
-    public Response<SAPVirtualInstance> getByResourceGroupWithResponse(String resourceGroupName,
+    public Response<SapVirtualInstance> getByResourceGroupWithResponse(String resourceGroupName,
         String sapVirtualInstanceName, Context context) {
-        Response<SAPVirtualInstanceInner> inner
+        Response<SapVirtualInstanceInner> inner
             = this.serviceClient().getByResourceGroupWithResponse(resourceGroupName, sapVirtualInstanceName, context);
         return new SimpleResponse<>(inner.getRequest(), inner.getStatusCode(), inner.getHeaders(),
-            new SAPVirtualInstanceImpl(inner.getValue(), this.manager()));
+            new SapVirtualInstanceImpl(inner.getValue(), this.manager()));
     }
 
-    public SAPVirtualInstance getByResourceGroup(String resourceGroupName, String sapVirtualInstanceName) {
-        SAPVirtualInstanceInner inner
+    public SapVirtualInstance getByResourceGroup(String resourceGroupName, String sapVirtualInstanceName) {
+        SapVirtualInstanceInner inner
             = this.serviceClient().getByResourceGroup(resourceGroupName, sapVirtualInstanceName);
         if (inner != null) {
-            return new SAPVirtualInstanceImpl(inner, this.manager());
+            return new SapVirtualInstanceImpl(inner, this.manager());
         } else {
             return null;
         }
@@ -69,23 +69,23 @@ public final class SAPVirtualInstancesImpl implements SAPVirtualInstances {
         this.serviceClient().delete(resourceGroupName, sapVirtualInstanceName, context);
     }
 
-    public PagedIterable<SAPVirtualInstance> listByResourceGroup(String resourceGroupName) {
+    public PagedIterable<SapVirtualInstance> listByResourceGroup(String resourceGroupName) {
         return this.listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    public PagedIterable<SAPVirtualInstance> listByResourceGroup(String resourceGroupName, Context context) {
-        PagedIterable<SAPVirtualInstanceInner> inner
+    public PagedIterable<SapVirtualInstance> listByResourceGroup(String resourceGroupName, Context context) {
+        PagedIterable<SapVirtualInstanceInner> inner
             = this.serviceClient().listByResourceGroup(resourceGroupName, context);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new SAPVirtualInstanceImpl(inner1, this.manager()));
+        return ResourceManagerUtils.mapPage(inner, inner1 -> new SapVirtualInstanceImpl(inner1, this.manager()));
     }
 
-    public PagedIterable<SAPVirtualInstance> list() {
+    public PagedIterable<SapVirtualInstance> list() {
         return this.list(Context.NONE);
     }
 
-    public PagedIterable<SAPVirtualInstance> list(Context context) {
-        PagedIterable<SAPVirtualInstanceInner> inner = this.serviceClient().list(context);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new SAPVirtualInstanceImpl(inner1, this.manager()));
+    public PagedIterable<SapVirtualInstance> list(Context context) {
+        PagedIterable<SapVirtualInstanceInner> inner = this.serviceClient().list(context);
+        return ResourceManagerUtils.mapPage(inner, inner1 -> new SapVirtualInstanceImpl(inner1, this.manager()));
     }
 
     public OperationStatusResult start(String resourceGroupName, String sapVirtualInstanceName) {
@@ -128,81 +128,81 @@ public final class SAPVirtualInstancesImpl implements SAPVirtualInstances {
         }
     }
 
-    public Response<SAPSizingRecommendationResult> getSizingRecommendationsWithResponse(String location,
-        SAPSizingRecommendationRequest body, Context context) {
-        Response<SAPSizingRecommendationResultInner> inner
+    public Response<SapSizingRecommendationResult> getSizingRecommendationsWithResponse(String location,
+        SapSizingRecommendationRequest body, Context context) {
+        Response<SapSizingRecommendationResultInner> inner
             = this.serviceClient().getSizingRecommendationsWithResponse(location, body, context);
         return new SimpleResponse<>(inner.getRequest(), inner.getStatusCode(), inner.getHeaders(),
-            new SAPSizingRecommendationResultImpl(inner.getValue(), this.manager()));
+            new SapSizingRecommendationResultImpl(inner.getValue(), this.manager()));
     }
 
-    public SAPSizingRecommendationResult getSizingRecommendations(String location,
-        SAPSizingRecommendationRequest body) {
-        SAPSizingRecommendationResultInner inner = this.serviceClient().getSizingRecommendations(location, body);
+    public SapSizingRecommendationResult getSizingRecommendations(String location,
+        SapSizingRecommendationRequest body) {
+        SapSizingRecommendationResultInner inner = this.serviceClient().getSizingRecommendations(location, body);
         if (inner != null) {
-            return new SAPSizingRecommendationResultImpl(inner, this.manager());
+            return new SapSizingRecommendationResultImpl(inner, this.manager());
         } else {
             return null;
         }
     }
 
-    public Response<SAPSupportedResourceSkusResult> getSapSupportedSkuWithResponse(String location,
-        SAPSupportedSkusRequest body, Context context) {
-        Response<SAPSupportedResourceSkusResultInner> inner
+    public Response<SapSupportedResourceSkusResult> getSapSupportedSkuWithResponse(String location,
+        SapSupportedSkusRequest body, Context context) {
+        Response<SapSupportedResourceSkusResultInner> inner
             = this.serviceClient().getSapSupportedSkuWithResponse(location, body, context);
         return new SimpleResponse<>(inner.getRequest(), inner.getStatusCode(), inner.getHeaders(),
-            new SAPSupportedResourceSkusResultImpl(inner.getValue(), this.manager()));
+            new SapSupportedResourceSkusResultImpl(inner.getValue(), this.manager()));
     }
 
-    public SAPSupportedResourceSkusResult getSapSupportedSku(String location, SAPSupportedSkusRequest body) {
-        SAPSupportedResourceSkusResultInner inner = this.serviceClient().getSapSupportedSku(location, body);
+    public SapSupportedResourceSkusResult getSapSupportedSku(String location, SapSupportedSkusRequest body) {
+        SapSupportedResourceSkusResultInner inner = this.serviceClient().getSapSupportedSku(location, body);
         if (inner != null) {
-            return new SAPSupportedResourceSkusResultImpl(inner, this.manager());
+            return new SapSupportedResourceSkusResultImpl(inner, this.manager());
         } else {
             return null;
         }
     }
 
-    public Response<SAPDiskConfigurationsResult> getDiskConfigurationsWithResponse(String location,
-        SAPDiskConfigurationsRequest body, Context context) {
-        Response<SAPDiskConfigurationsResultInner> inner
+    public Response<SapDiskConfigurationsResult> getDiskConfigurationsWithResponse(String location,
+        SapDiskConfigurationsRequest body, Context context) {
+        Response<SapDiskConfigurationsResultInner> inner
             = this.serviceClient().getDiskConfigurationsWithResponse(location, body, context);
         return new SimpleResponse<>(inner.getRequest(), inner.getStatusCode(), inner.getHeaders(),
-            new SAPDiskConfigurationsResultImpl(inner.getValue(), this.manager()));
+            new SapDiskConfigurationsResultImpl(inner.getValue(), this.manager()));
     }
 
-    public SAPDiskConfigurationsResult getDiskConfigurations(String location, SAPDiskConfigurationsRequest body) {
-        SAPDiskConfigurationsResultInner inner = this.serviceClient().getDiskConfigurations(location, body);
+    public SapDiskConfigurationsResult getDiskConfigurations(String location, SapDiskConfigurationsRequest body) {
+        SapDiskConfigurationsResultInner inner = this.serviceClient().getDiskConfigurations(location, body);
         if (inner != null) {
-            return new SAPDiskConfigurationsResultImpl(inner, this.manager());
+            return new SapDiskConfigurationsResultImpl(inner, this.manager());
         } else {
             return null;
         }
     }
 
-    public Response<SAPAvailabilityZoneDetailsResult> getAvailabilityZoneDetailsWithResponse(String location,
-        SAPAvailabilityZoneDetailsRequest body, Context context) {
-        Response<SAPAvailabilityZoneDetailsResultInner> inner
+    public Response<SapAvailabilityZoneDetailsResult> getAvailabilityZoneDetailsWithResponse(String location,
+        SapAvailabilityZoneDetailsRequest body, Context context) {
+        Response<SapAvailabilityZoneDetailsResultInner> inner
             = this.serviceClient().getAvailabilityZoneDetailsWithResponse(location, body, context);
         return new SimpleResponse<>(inner.getRequest(), inner.getStatusCode(), inner.getHeaders(),
-            new SAPAvailabilityZoneDetailsResultImpl(inner.getValue(), this.manager()));
+            new SapAvailabilityZoneDetailsResultImpl(inner.getValue(), this.manager()));
     }
 
-    public SAPAvailabilityZoneDetailsResult getAvailabilityZoneDetails(String location,
-        SAPAvailabilityZoneDetailsRequest body) {
-        SAPAvailabilityZoneDetailsResultInner inner = this.serviceClient().getAvailabilityZoneDetails(location, body);
+    public SapAvailabilityZoneDetailsResult getAvailabilityZoneDetails(String location,
+        SapAvailabilityZoneDetailsRequest body) {
+        SapAvailabilityZoneDetailsResultInner inner = this.serviceClient().getAvailabilityZoneDetails(location, body);
         if (inner != null) {
-            return new SAPAvailabilityZoneDetailsResultImpl(inner, this.manager());
+            return new SapAvailabilityZoneDetailsResultImpl(inner, this.manager());
         } else {
             return null;
         }
     }
 
-    public SAPVirtualInstance getById(String id) {
+    public SapVirtualInstance getById(String id) {
         return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
-    public Response<SAPVirtualInstance> getByIdWithResponse(String id, Context context) {
+    public Response<SapVirtualInstance> getByIdWithResponse(String id, Context context) {
         String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}",
             "resourceGroupName", "resourceGroups", LOGGER);
@@ -226,7 +226,7 @@ public final class SAPVirtualInstancesImpl implements SAPVirtualInstances {
         this.delete(resourceGroupName, sapVirtualInstanceName, context);
     }
 
-    private SAPVirtualInstancesClient serviceClient() {
+    private SapVirtualInstancesClient serviceClient() {
         return this.innerClient;
     }
 
@@ -234,7 +234,7 @@ public final class SAPVirtualInstancesImpl implements SAPVirtualInstances {
         return this.serviceManager;
     }
 
-    public SAPVirtualInstanceImpl define(String name) {
-        return new SAPVirtualInstanceImpl(name, this.manager());
+    public SapVirtualInstanceImpl define(String name) {
+        return new SapVirtualInstanceImpl(name, this.manager());
     }
 }

@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
 /**
- * Samples for SAPCentralServerInstances Get.
+ * Samples for SapCentralServerInstances Get.
  */
-public final class SAPCentralServerInstancesGetSamples {
+public final class SapCentralServerInstancesGetSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapCentralInstances_Get.json
      */
@@ -18,7 +18,7 @@ public final class SAPCentralServerInstancesGetSamples {
      */
     public static void sapCentralServerInstancesGet(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPCentralServerInstances()
+        manager.sapCentralServerInstances()
             .getWithResponse("test-rg", "X00", "centralServer", com.azure.core.util.Context.NONE);
     }
 }

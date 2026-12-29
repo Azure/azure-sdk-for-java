@@ -7,9 +7,9 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
 
 /**
- * Samples for SAPVirtualInstances Stop.
+ * Samples for SapVirtualInstances Stop.
  */
-public final class SAPVirtualInstancesStopSamples {
+public final class SapVirtualInstancesStopSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapVirtualInstances_StopVMAndSystem.json
      */
@@ -20,7 +20,7 @@ public final class SAPVirtualInstancesStopSamples {
      */
     public static void stopTheVirtualMachineSAndTheSAPSystemOnIt(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .stop("test-rg", "X00", new StopRequest().withSoftStopTimeoutSeconds(0L).withDeallocateVm(true),
                 com.azure.core.util.Context.NONE);
     }
@@ -35,7 +35,7 @@ public final class SAPVirtualInstancesStopSamples {
      */
     public static void softStopOfSapVirtualInstancesStop(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .stop("test-rg", "X00", new StopRequest().withSoftStopTimeoutSeconds(300L),
                 com.azure.core.util.Context.NONE);
     }
@@ -50,7 +50,7 @@ public final class SAPVirtualInstancesStopSamples {
      */
     public static void sAPVirtualInstancesStop(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .stop("test-rg", "X00", new StopRequest().withSoftStopTimeoutSeconds(0L), com.azure.core.util.Context.NONE);
     }
 
@@ -64,7 +64,7 @@ public final class SAPVirtualInstancesStopSamples {
      */
     public static void softStopTheVirtualMachineSAndTheSAPSystemOnIt(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .stop("test-rg", "X00", new StopRequest().withSoftStopTimeoutSeconds(300L).withDeallocateVm(true),
                 com.azure.core.util.Context.NONE);
     }

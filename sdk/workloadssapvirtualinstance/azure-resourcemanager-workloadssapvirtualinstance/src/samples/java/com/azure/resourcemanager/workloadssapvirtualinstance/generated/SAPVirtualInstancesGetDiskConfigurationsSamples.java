@@ -4,16 +4,16 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDeploymentType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDiskConfigurationsRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPEnvironmentType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPProductType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDeploymentType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDiskConfigurationsRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapEnvironmentType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapProductType;
 
 /**
- * Samples for SAPVirtualInstances GetDiskConfigurations.
+ * Samples for SapVirtualInstances GetDiskConfigurations.
  */
-public final class SAPVirtualInstancesGetDiskConfigurationsSamples {
+public final class SapVirtualInstancesGetDiskConfigurationsSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapVirtualInstances_InvokeDiskConfigurations_Prod.json
      */
@@ -24,13 +24,13 @@ public final class SAPVirtualInstancesGetDiskConfigurationsSamples {
      */
     public static void sAPDiskConfigurationsForInputEnvironmentProd(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getDiskConfigurationsWithResponse("centralus",
-                new SAPDiskConfigurationsRequest().withAppLocation("eastus")
-                    .withEnvironment(SAPEnvironmentType.PROD)
-                    .withSapProduct(SAPProductType.S4HANA)
-                    .withDatabaseType(SAPDatabaseType.HANA)
-                    .withDeploymentType(SAPDeploymentType.THREE_TIER)
+                new SapDiskConfigurationsRequest().withAppLocation("eastus")
+                    .withEnvironment(SapEnvironmentType.PROD)
+                    .withSapProduct(SapProductType.S4HANA)
+                    .withDatabaseType(SapDatabaseType.HANA)
+                    .withDeploymentType(SapDeploymentType.THREE_TIER)
                     .withDbVmSku("Standard_M32ts"),
                 com.azure.core.util.Context.NONE);
     }
@@ -45,13 +45,13 @@ public final class SAPVirtualInstancesGetDiskConfigurationsSamples {
      */
     public static void sAPDiskConfigurationsForInputEnvironmentNonProd(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getDiskConfigurationsWithResponse("centralus",
-                new SAPDiskConfigurationsRequest().withAppLocation("eastus")
-                    .withEnvironment(SAPEnvironmentType.NON_PROD)
-                    .withSapProduct(SAPProductType.S4HANA)
-                    .withDatabaseType(SAPDatabaseType.HANA)
-                    .withDeploymentType(SAPDeploymentType.THREE_TIER)
+                new SapDiskConfigurationsRequest().withAppLocation("eastus")
+                    .withEnvironment(SapEnvironmentType.NON_PROD)
+                    .withSapProduct(SapProductType.S4HANA)
+                    .withDatabaseType(SapDatabaseType.HANA)
+                    .withDeploymentType(SapDeploymentType.THREE_TIER)
                     .withDbVmSku("Standard_M32ts"),
                 com.azure.core.util.Context.NONE);
     }

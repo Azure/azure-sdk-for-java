@@ -4,18 +4,18 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseScaleMethod;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDeploymentType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPEnvironmentType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPHighAvailabilityType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPProductType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSizingRecommendationRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseScaleMethod;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDeploymentType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapEnvironmentType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapHighAvailabilityType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapProductType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSizingRecommendationRequest;
 
 /**
- * Samples for SAPVirtualInstances GetSizingRecommendations.
+ * Samples for SapVirtualInstances GetSizingRecommendations.
  */
-public final class SAPVirtualInstancesGetSizingRecommendationsSamples {
+public final class SapVirtualInstancesGetSizingRecommendationsSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapVirtualInstances_InvokeSizingRecommendations_S4HANA_HA_AvZone.json
      */
@@ -26,17 +26,17 @@ public final class SAPVirtualInstancesGetSizingRecommendationsSamples {
      */
     public static void sAPSizingRecommendationsForHAWithAvailabilityZone(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getSizingRecommendationsWithResponse("centralus",
-                new SAPSizingRecommendationRequest().withAppLocation("eastus")
-                    .withEnvironment(SAPEnvironmentType.PROD)
-                    .withSapProduct(SAPProductType.S4HANA)
-                    .withDeploymentType(SAPDeploymentType.THREE_TIER)
+                new SapSizingRecommendationRequest().withAppLocation("eastus")
+                    .withEnvironment(SapEnvironmentType.PROD)
+                    .withSapProduct(SapProductType.S4HANA)
+                    .withDeploymentType(SapDeploymentType.THREE_TIER)
                     .withSaps(75000L)
                     .withDbMemory(1024L)
-                    .withDatabaseType(SAPDatabaseType.HANA)
-                    .withDbScaleMethod(SAPDatabaseScaleMethod.SCALE_UP)
-                    .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_ZONE),
+                    .withDatabaseType(SapDatabaseType.HANA)
+                    .withDbScaleMethod(SapDatabaseScaleMethod.SCALE_UP)
+                    .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_ZONE),
                 com.azure.core.util.Context.NONE);
     }
 
@@ -50,16 +50,16 @@ public final class SAPVirtualInstancesGetSizingRecommendationsSamples {
      */
     public static void sAPSizingRecommendationsForNonHADistributedSystem(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getSizingRecommendationsWithResponse("centralus",
-                new SAPSizingRecommendationRequest().withAppLocation("eastus")
-                    .withEnvironment(SAPEnvironmentType.PROD)
-                    .withSapProduct(SAPProductType.S4HANA)
-                    .withDeploymentType(SAPDeploymentType.THREE_TIER)
+                new SapSizingRecommendationRequest().withAppLocation("eastus")
+                    .withEnvironment(SapEnvironmentType.PROD)
+                    .withSapProduct(SapProductType.S4HANA)
+                    .withDeploymentType(SapDeploymentType.THREE_TIER)
                     .withSaps(20000L)
                     .withDbMemory(1024L)
-                    .withDatabaseType(SAPDatabaseType.HANA)
-                    .withDbScaleMethod(SAPDatabaseScaleMethod.SCALE_UP),
+                    .withDatabaseType(SapDatabaseType.HANA)
+                    .withDbScaleMethod(SapDatabaseScaleMethod.SCALE_UP),
                 com.azure.core.util.Context.NONE);
     }
 
@@ -73,17 +73,17 @@ public final class SAPVirtualInstancesGetSizingRecommendationsSamples {
      */
     public static void sAPSizingRecommendationsForHAWithAvailabilitySet(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getSizingRecommendationsWithResponse("centralus",
-                new SAPSizingRecommendationRequest().withAppLocation("eastus")
-                    .withEnvironment(SAPEnvironmentType.PROD)
-                    .withSapProduct(SAPProductType.S4HANA)
-                    .withDeploymentType(SAPDeploymentType.THREE_TIER)
+                new SapSizingRecommendationRequest().withAppLocation("eastus")
+                    .withEnvironment(SapEnvironmentType.PROD)
+                    .withSapProduct(SapProductType.S4HANA)
+                    .withDeploymentType(SapDeploymentType.THREE_TIER)
                     .withSaps(75000L)
                     .withDbMemory(1024L)
-                    .withDatabaseType(SAPDatabaseType.HANA)
-                    .withDbScaleMethod(SAPDatabaseScaleMethod.SCALE_UP)
-                    .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_SET),
+                    .withDatabaseType(SapDatabaseType.HANA)
+                    .withDbScaleMethod(SapDatabaseScaleMethod.SCALE_UP)
+                    .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_SET),
                 com.azure.core.util.Context.NONE);
     }
 
@@ -97,16 +97,16 @@ public final class SAPVirtualInstancesGetSizingRecommendationsSamples {
      */
     public static void sAPSizingRecommendationsForSingleServer(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getSizingRecommendationsWithResponse("centralus",
-                new SAPSizingRecommendationRequest().withAppLocation("eastus")
-                    .withEnvironment(SAPEnvironmentType.NON_PROD)
-                    .withSapProduct(SAPProductType.S4HANA)
-                    .withDeploymentType(SAPDeploymentType.SINGLE_SERVER)
+                new SapSizingRecommendationRequest().withAppLocation("eastus")
+                    .withEnvironment(SapEnvironmentType.NON_PROD)
+                    .withSapProduct(SapProductType.S4HANA)
+                    .withDeploymentType(SapDeploymentType.SINGLE_SERVER)
                     .withSaps(60000L)
                     .withDbMemory(2000L)
-                    .withDatabaseType(SAPDatabaseType.HANA)
-                    .withDbScaleMethod(SAPDatabaseScaleMethod.SCALE_UP),
+                    .withDatabaseType(SapDatabaseType.HANA)
+                    .withDbScaleMethod(SapDatabaseScaleMethod.SCALE_UP),
                 com.azure.core.util.Context.NONE);
     }
 }

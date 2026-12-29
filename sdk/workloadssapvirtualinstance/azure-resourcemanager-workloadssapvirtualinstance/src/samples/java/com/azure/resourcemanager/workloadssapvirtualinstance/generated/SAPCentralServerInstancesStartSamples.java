@@ -7,9 +7,9 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 
 /**
- * Samples for SAPCentralServerInstances Start.
+ * Samples for SapCentralServerInstances Start.
  */
-public final class SAPCentralServerInstancesStartSamples {
+public final class SapCentralServerInstancesStartSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapCentralInstances_StartInstanceVM.json
      */
@@ -20,7 +20,7 @@ public final class SAPCentralServerInstancesStartSamples {
      */
     public static void startTheVirtualMachineSAndTheSAPCentralServicesInstanceOnIt(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPCentralServerInstances()
+        manager.sapCentralServerInstances()
             .start("test-rg", "X00", "centralServer", new StartRequest().withStartVm(true),
                 com.azure.core.util.Context.NONE);
     }
@@ -35,7 +35,7 @@ public final class SAPCentralServerInstancesStartSamples {
      */
     public static void startTheSAPCentralServicesInstance(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPCentralServerInstances()
+        manager.sapCentralServerInstances()
             .start("test-rg", "X00", "centralServer", new StartRequest(), com.azure.core.util.Context.NONE);
     }
 }

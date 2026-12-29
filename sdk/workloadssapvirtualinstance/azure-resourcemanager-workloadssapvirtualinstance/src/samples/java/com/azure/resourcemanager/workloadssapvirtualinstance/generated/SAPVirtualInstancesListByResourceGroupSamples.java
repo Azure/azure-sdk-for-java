@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
 /**
- * Samples for SAPVirtualInstances ListByResourceGroup.
+ * Samples for SapVirtualInstances ListByResourceGroup.
  */
-public final class SAPVirtualInstancesListByResourceGroupSamples {
+public final class SapVirtualInstancesListByResourceGroupSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapVirtualInstances_ListByResourceGroup.json
      */
@@ -18,6 +18,6 @@ public final class SAPVirtualInstancesListByResourceGroupSamples {
      */
     public static void sAPVirtualInstancesListByResourceGroup(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances().listByResourceGroup("test-rg", com.azure.core.util.Context.NONE);
+        manager.sapVirtualInstances().listByResourceGroup("test-rg", com.azure.core.util.Context.NONE);
     }
 }

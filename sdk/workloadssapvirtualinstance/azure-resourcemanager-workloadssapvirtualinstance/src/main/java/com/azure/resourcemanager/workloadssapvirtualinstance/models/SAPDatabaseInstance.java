@@ -7,13 +7,13 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDatabaseInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDatabaseInstanceInner;
 import java.util.Map;
 
 /**
- * An immutable client-side representation of SAPDatabaseInstance.
+ * An immutable client-side representation of SapDatabaseInstance.
  */
-public interface SAPDatabaseInstance {
+public interface SapDatabaseInstance {
     /**
      * Gets the id property: Fully qualified resource Id for the resource.
      * 
@@ -54,7 +54,7 @@ public interface SAPDatabaseInstance {
      * 
      * @return the properties value.
      */
-    SAPDatabaseProperties properties();
+    SapDatabaseProperties properties();
 
     /**
      * Gets the systemData property: Azure Resource Manager metadata containing createdBy and modifiedBy information.
@@ -85,32 +85,32 @@ public interface SAPDatabaseInstance {
     String resourceGroupName();
 
     /**
-     * Gets the inner com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDatabaseInstanceInner
+     * Gets the inner com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDatabaseInstanceInner
      * object.
      * 
      * @return the inner object.
      */
-    SAPDatabaseInstanceInner innerModel();
+    SapDatabaseInstanceInner innerModel();
 
     /**
-     * The entirety of the SAPDatabaseInstance definition.
+     * The entirety of the SapDatabaseInstance definition.
      */
     interface Definition extends DefinitionStages.Blank, DefinitionStages.WithLocation,
         DefinitionStages.WithParentResource, DefinitionStages.WithCreate {
     }
 
     /**
-     * The SAPDatabaseInstance definition stages.
+     * The SapDatabaseInstance definition stages.
      */
     interface DefinitionStages {
         /**
-         * The first stage of the SAPDatabaseInstance definition.
+         * The first stage of the SapDatabaseInstance definition.
          */
         interface Blank extends WithLocation {
         }
 
         /**
-         * The stage of the SAPDatabaseInstance definition allowing to specify location.
+         * The stage of the SapDatabaseInstance definition allowing to specify location.
          */
         interface WithLocation {
             /**
@@ -131,7 +131,7 @@ public interface SAPDatabaseInstance {
         }
 
         /**
-         * The stage of the SAPDatabaseInstance definition allowing to specify parent resource.
+         * The stage of the SapDatabaseInstance definition allowing to specify parent resource.
          */
         interface WithParentResource {
             /**
@@ -145,7 +145,7 @@ public interface SAPDatabaseInstance {
         }
 
         /**
-         * The stage of the SAPDatabaseInstance definition which contains all the minimum required properties for the
+         * The stage of the SapDatabaseInstance definition which contains all the minimum required properties for the
          * resource to be created, but also allows for any other optional properties to be specified.
          */
         interface WithCreate extends DefinitionStages.WithTags, DefinitionStages.WithProperties {
@@ -154,7 +154,7 @@ public interface SAPDatabaseInstance {
              * 
              * @return the created resource.
              */
-            SAPDatabaseInstance create();
+            SapDatabaseInstance create();
 
             /**
              * Executes the create request.
@@ -162,11 +162,11 @@ public interface SAPDatabaseInstance {
              * @param context The context to associate with this operation.
              * @return the created resource.
              */
-            SAPDatabaseInstance create(Context context);
+            SapDatabaseInstance create(Context context);
         }
 
         /**
-         * The stage of the SAPDatabaseInstance definition allowing to specify tags.
+         * The stage of the SapDatabaseInstance definition allowing to specify tags.
          */
         interface WithTags {
             /**
@@ -179,7 +179,7 @@ public interface SAPDatabaseInstance {
         }
 
         /**
-         * The stage of the SAPDatabaseInstance definition allowing to specify properties.
+         * The stage of the SapDatabaseInstance definition allowing to specify properties.
          */
         interface WithProperties {
             /**
@@ -188,19 +188,19 @@ public interface SAPDatabaseInstance {
              * @param properties The resource-specific properties for this resource.
              * @return the next definition stage.
              */
-            WithCreate withProperties(SAPDatabaseProperties properties);
+            WithCreate withProperties(SapDatabaseProperties properties);
         }
     }
 
     /**
-     * Begins update for the SAPDatabaseInstance resource.
+     * Begins update for the SapDatabaseInstance resource.
      * 
      * @return the stage of resource update.
      */
-    SAPDatabaseInstance.Update update();
+    SapDatabaseInstance.Update update();
 
     /**
-     * The template for SAPDatabaseInstance update.
+     * The template for SapDatabaseInstance update.
      */
     interface Update extends UpdateStages.WithTags {
         /**
@@ -208,7 +208,7 @@ public interface SAPDatabaseInstance {
          * 
          * @return the updated resource.
          */
-        SAPDatabaseInstance apply();
+        SapDatabaseInstance apply();
 
         /**
          * Executes the update request.
@@ -216,15 +216,15 @@ public interface SAPDatabaseInstance {
          * @param context The context to associate with this operation.
          * @return the updated resource.
          */
-        SAPDatabaseInstance apply(Context context);
+        SapDatabaseInstance apply(Context context);
     }
 
     /**
-     * The SAPDatabaseInstance update stages.
+     * The SapDatabaseInstance update stages.
      */
     interface UpdateStages {
         /**
-         * The stage of the SAPDatabaseInstance update allowing to specify tags.
+         * The stage of the SapDatabaseInstance update allowing to specify tags.
          */
         interface WithTags {
             /**
@@ -242,7 +242,7 @@ public interface SAPDatabaseInstance {
      * 
      * @return the refreshed resource.
      */
-    SAPDatabaseInstance refresh();
+    SapDatabaseInstance refresh();
 
     /**
      * Refreshes the resource to sync with Azure.
@@ -250,7 +250,7 @@ public interface SAPDatabaseInstance {
      * @param context The context to associate with this operation.
      * @return the refreshed resource.
      */
-    SAPDatabaseInstance refresh(Context context);
+    SapDatabaseInstance refresh(Context context);
 
     /**
      * Starts the database instance of the SAP system.

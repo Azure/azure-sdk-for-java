@@ -9,7 +9,7 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDatabaseInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDatabaseInstanceInner;
 import java.io.IOException;
 import java.util.List;
 
@@ -17,11 +17,11 @@ import java.util.List;
  * The response of a SAPDatabaseInstance list operation.
  */
 @Immutable
-public final class SAPDatabaseInstanceListResult implements JsonSerializable<SAPDatabaseInstanceListResult> {
+public final class SapDatabaseInstanceListResult implements JsonSerializable<SapDatabaseInstanceListResult> {
     /*
      * The SAPDatabaseInstance items on this page
      */
-    private List<SAPDatabaseInstanceInner> value;
+    private List<SapDatabaseInstanceInner> value;
 
     /*
      * The link to the next page of items
@@ -29,9 +29,9 @@ public final class SAPDatabaseInstanceListResult implements JsonSerializable<SAP
     private String nextLink;
 
     /**
-     * Creates an instance of SAPDatabaseInstanceListResult class.
+     * Creates an instance of SapDatabaseInstanceListResult class.
      */
-    private SAPDatabaseInstanceListResult() {
+    private SapDatabaseInstanceListResult() {
     }
 
     /**
@@ -39,7 +39,7 @@ public final class SAPDatabaseInstanceListResult implements JsonSerializable<SAP
      * 
      * @return the value value.
      */
-    public List<SAPDatabaseInstanceInner> value() {
+    public List<SapDatabaseInstanceInner> value() {
         return this.value;
     }
 
@@ -64,34 +64,34 @@ public final class SAPDatabaseInstanceListResult implements JsonSerializable<SAP
     }
 
     /**
-     * Reads an instance of SAPDatabaseInstanceListResult from the JsonReader.
+     * Reads an instance of SapDatabaseInstanceListResult from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPDatabaseInstanceListResult if the JsonReader was pointing to an instance of it, or null
+     * @return An instance of SapDatabaseInstanceListResult if the JsonReader was pointing to an instance of it, or null
      * if it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SAPDatabaseInstanceListResult.
+     * @throws IOException If an error occurs while reading the SapDatabaseInstanceListResult.
      */
-    public static SAPDatabaseInstanceListResult fromJson(JsonReader jsonReader) throws IOException {
+    public static SapDatabaseInstanceListResult fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SAPDatabaseInstanceListResult deserializedSAPDatabaseInstanceListResult
-                = new SAPDatabaseInstanceListResult();
+            SapDatabaseInstanceListResult deserializedSapDatabaseInstanceListResult
+                = new SapDatabaseInstanceListResult();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("value".equals(fieldName)) {
-                    List<SAPDatabaseInstanceInner> value
-                        = reader.readArray(reader1 -> SAPDatabaseInstanceInner.fromJson(reader1));
-                    deserializedSAPDatabaseInstanceListResult.value = value;
+                    List<SapDatabaseInstanceInner> value
+                        = reader.readArray(reader1 -> SapDatabaseInstanceInner.fromJson(reader1));
+                    deserializedSapDatabaseInstanceListResult.value = value;
                 } else if ("nextLink".equals(fieldName)) {
-                    deserializedSAPDatabaseInstanceListResult.nextLink = reader.getString();
+                    deserializedSapDatabaseInstanceListResult.nextLink = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSAPDatabaseInstanceListResult;
+            return deserializedSapDatabaseInstanceListResult;
         });
     }
 }

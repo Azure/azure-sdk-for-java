@@ -12,15 +12,15 @@ import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.OperationStatusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDatabaseInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDatabaseInstanceInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPDatabaseInstanceRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapDatabaseInstanceRequest;
 
 /**
- * An instance of this class provides access to all the operations defined in SAPDatabaseInstancesClient.
+ * An instance of this class provides access to all the operations defined in SapDatabaseInstancesClient.
  */
-public interface SAPDatabaseInstancesClient {
+public interface SapDatabaseInstancesClient {
     /**
      * Gets the SAP Database Instance resource.
      * 
@@ -35,7 +35,7 @@ public interface SAPDatabaseInstancesClient {
      * @return the SAP Database Instance resource along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<SAPDatabaseInstanceInner> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
+    Response<SapDatabaseInstanceInner> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
         String databaseInstanceName, Context context);
 
     /**
@@ -51,7 +51,7 @@ public interface SAPDatabaseInstancesClient {
      * @return the SAP Database Instance resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPDatabaseInstanceInner get(String resourceGroupName, String sapVirtualInstanceName, String databaseInstanceName);
+    SapDatabaseInstanceInner get(String resourceGroupName, String sapVirtualInstanceName, String databaseInstanceName);
 
     /**
      * Creates the Database resource corresponding to the Virtual Instance for SAP solutions resource.
@@ -69,8 +69,8 @@ public interface SAPDatabaseInstancesClient {
      * @return the {@link SyncPoller} for polling of define the Database resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SAPDatabaseInstanceInner>, SAPDatabaseInstanceInner> beginCreate(String resourceGroupName,
-        String sapVirtualInstanceName, String databaseInstanceName, SAPDatabaseInstanceInner resource);
+    SyncPoller<PollResult<SapDatabaseInstanceInner>, SapDatabaseInstanceInner> beginCreate(String resourceGroupName,
+        String sapVirtualInstanceName, String databaseInstanceName, SapDatabaseInstanceInner resource);
 
     /**
      * Creates the Database resource corresponding to the Virtual Instance for SAP solutions resource.
@@ -89,8 +89,8 @@ public interface SAPDatabaseInstancesClient {
      * @return the {@link SyncPoller} for polling of define the Database resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SAPDatabaseInstanceInner>, SAPDatabaseInstanceInner> beginCreate(String resourceGroupName,
-        String sapVirtualInstanceName, String databaseInstanceName, SAPDatabaseInstanceInner resource, Context context);
+    SyncPoller<PollResult<SapDatabaseInstanceInner>, SapDatabaseInstanceInner> beginCreate(String resourceGroupName,
+        String sapVirtualInstanceName, String databaseInstanceName, SapDatabaseInstanceInner resource, Context context);
 
     /**
      * Creates the Database resource corresponding to the Virtual Instance for SAP solutions resource.
@@ -108,8 +108,8 @@ public interface SAPDatabaseInstancesClient {
      * @return define the Database resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPDatabaseInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        String databaseInstanceName, SAPDatabaseInstanceInner resource);
+    SapDatabaseInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        String databaseInstanceName, SapDatabaseInstanceInner resource);
 
     /**
      * Creates the Database resource corresponding to the Virtual Instance for SAP solutions resource.
@@ -128,8 +128,8 @@ public interface SAPDatabaseInstancesClient {
      * @return define the Database resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPDatabaseInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        String databaseInstanceName, SAPDatabaseInstanceInner resource, Context context);
+    SapDatabaseInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        String databaseInstanceName, SapDatabaseInstanceInner resource, Context context);
 
     /**
      * Updates the Database resource.
@@ -146,8 +146,8 @@ public interface SAPDatabaseInstancesClient {
      * @return define the Database resource along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<SAPDatabaseInstanceInner> updateWithResponse(String resourceGroupName, String sapVirtualInstanceName,
-        String databaseInstanceName, UpdateSAPDatabaseInstanceRequest properties, Context context);
+    Response<SapDatabaseInstanceInner> updateWithResponse(String resourceGroupName, String sapVirtualInstanceName,
+        String databaseInstanceName, UpdateSapDatabaseInstanceRequest properties, Context context);
 
     /**
      * Updates the Database resource.
@@ -163,8 +163,8 @@ public interface SAPDatabaseInstancesClient {
      * @return define the Database resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPDatabaseInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
-        String databaseInstanceName, UpdateSAPDatabaseInstanceRequest properties);
+    SapDatabaseInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
+        String databaseInstanceName, UpdateSapDatabaseInstanceRequest properties);
 
     /**
      * Deletes the Database resource corresponding to a Virtual Instance for SAP solutions resource.
@@ -247,7 +247,7 @@ public interface SAPDatabaseInstancesClient {
      * @return the response of a SAPDatabaseInstance list operation as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<SAPDatabaseInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName);
+    PagedIterable<SapDatabaseInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName);
 
     /**
      * Lists the Database resources associated with a Virtual Instance for SAP solutions resource.
@@ -261,7 +261,7 @@ public interface SAPDatabaseInstancesClient {
      * @return the response of a SAPDatabaseInstance list operation as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<SAPDatabaseInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName,
+    PagedIterable<SapDatabaseInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName,
         Context context);
 
     /**

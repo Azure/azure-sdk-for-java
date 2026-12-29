@@ -10,7 +10,7 @@ import com.azure.core.management.SystemData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPCentralServerProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapCentralServerProperties;
 import java.io.IOException;
 import java.util.Map;
 
@@ -18,11 +18,11 @@ import java.util.Map;
  * Define the SAP Central Services Instance resource.
  */
 @Fluent
-public final class SAPCentralServerInstanceInner extends Resource {
+public final class SapCentralServerInstanceInner extends Resource {
     /*
      * The resource-specific properties for this resource.
      */
-    private SAPCentralServerProperties properties;
+    private SapCentralServerProperties properties;
 
     /*
      * Azure Resource Manager metadata containing createdBy and modifiedBy information.
@@ -45,9 +45,9 @@ public final class SAPCentralServerInstanceInner extends Resource {
     private String id;
 
     /**
-     * Creates an instance of SAPCentralServerInstanceInner class.
+     * Creates an instance of SapCentralServerInstanceInner class.
      */
-    public SAPCentralServerInstanceInner() {
+    public SapCentralServerInstanceInner() {
     }
 
     /**
@@ -55,7 +55,7 @@ public final class SAPCentralServerInstanceInner extends Resource {
      * 
      * @return the properties value.
      */
-    public SAPCentralServerProperties properties() {
+    public SapCentralServerProperties properties() {
         return this.properties;
     }
 
@@ -63,9 +63,9 @@ public final class SAPCentralServerInstanceInner extends Resource {
      * Set the properties property: The resource-specific properties for this resource.
      * 
      * @param properties the properties value to set.
-     * @return the SAPCentralServerInstanceInner object itself.
+     * @return the SapCentralServerInstanceInner object itself.
      */
-    public SAPCentralServerInstanceInner withProperties(SAPCentralServerProperties properties) {
+    public SapCentralServerInstanceInner withProperties(SapCentralServerProperties properties) {
         this.properties = properties;
         return this;
     }
@@ -113,7 +113,7 @@ public final class SAPCentralServerInstanceInner extends Resource {
      * {@inheritDoc}
      */
     @Override
-    public SAPCentralServerInstanceInner withLocation(String location) {
+    public SapCentralServerInstanceInner withLocation(String location) {
         super.withLocation(location);
         return this;
     }
@@ -122,7 +122,7 @@ public final class SAPCentralServerInstanceInner extends Resource {
      * {@inheritDoc}
      */
     @Override
-    public SAPCentralServerInstanceInner withTags(Map<String, String> tags) {
+    public SapCentralServerInstanceInner withTags(Map<String, String> tags) {
         super.withTags(tags);
         return this;
     }
@@ -140,43 +140,43 @@ public final class SAPCentralServerInstanceInner extends Resource {
     }
 
     /**
-     * Reads an instance of SAPCentralServerInstanceInner from the JsonReader.
+     * Reads an instance of SapCentralServerInstanceInner from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPCentralServerInstanceInner if the JsonReader was pointing to an instance of it, or null
+     * @return An instance of SapCentralServerInstanceInner if the JsonReader was pointing to an instance of it, or null
      * if it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SAPCentralServerInstanceInner.
+     * @throws IOException If an error occurs while reading the SapCentralServerInstanceInner.
      */
-    public static SAPCentralServerInstanceInner fromJson(JsonReader jsonReader) throws IOException {
+    public static SapCentralServerInstanceInner fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SAPCentralServerInstanceInner deserializedSAPCentralServerInstanceInner
-                = new SAPCentralServerInstanceInner();
+            SapCentralServerInstanceInner deserializedSapCentralServerInstanceInner
+                = new SapCentralServerInstanceInner();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("id".equals(fieldName)) {
-                    deserializedSAPCentralServerInstanceInner.id = reader.getString();
+                    deserializedSapCentralServerInstanceInner.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
-                    deserializedSAPCentralServerInstanceInner.name = reader.getString();
+                    deserializedSapCentralServerInstanceInner.name = reader.getString();
                 } else if ("type".equals(fieldName)) {
-                    deserializedSAPCentralServerInstanceInner.type = reader.getString();
+                    deserializedSapCentralServerInstanceInner.type = reader.getString();
                 } else if ("location".equals(fieldName)) {
-                    deserializedSAPCentralServerInstanceInner.withLocation(reader.getString());
+                    deserializedSapCentralServerInstanceInner.withLocation(reader.getString());
                 } else if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
-                    deserializedSAPCentralServerInstanceInner.withTags(tags);
+                    deserializedSapCentralServerInstanceInner.withTags(tags);
                 } else if ("properties".equals(fieldName)) {
-                    deserializedSAPCentralServerInstanceInner.properties = SAPCentralServerProperties.fromJson(reader);
+                    deserializedSapCentralServerInstanceInner.properties = SapCentralServerProperties.fromJson(reader);
                 } else if ("systemData".equals(fieldName)) {
-                    deserializedSAPCentralServerInstanceInner.systemData = SystemData.fromJson(reader);
+                    deserializedSapCentralServerInstanceInner.systemData = SystemData.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSAPCentralServerInstanceInner;
+            return deserializedSapCentralServerInstanceInner;
         });
     }
 }

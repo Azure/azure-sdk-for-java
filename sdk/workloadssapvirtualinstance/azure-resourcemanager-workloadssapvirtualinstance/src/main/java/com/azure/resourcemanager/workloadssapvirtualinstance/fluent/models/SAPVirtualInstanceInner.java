@@ -11,7 +11,7 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPVirtualInstanceIdentity;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPVirtualInstanceProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapVirtualInstanceProperties;
 import java.io.IOException;
 import java.util.Map;
 
@@ -19,11 +19,11 @@ import java.util.Map;
  * Define the Virtual Instance for SAP solutions resource.
  */
 @Fluent
-public final class SAPVirtualInstanceInner extends Resource {
+public final class SapVirtualInstanceInner extends Resource {
     /*
      * The resource-specific properties for this resource.
      */
-    private SAPVirtualInstanceProperties properties;
+    private SapVirtualInstanceProperties properties;
 
     /*
      * The managed service identities assigned to this resource.
@@ -51,9 +51,9 @@ public final class SAPVirtualInstanceInner extends Resource {
     private String id;
 
     /**
-     * Creates an instance of SAPVirtualInstanceInner class.
+     * Creates an instance of SapVirtualInstanceInner class.
      */
-    public SAPVirtualInstanceInner() {
+    public SapVirtualInstanceInner() {
     }
 
     /**
@@ -61,7 +61,7 @@ public final class SAPVirtualInstanceInner extends Resource {
      * 
      * @return the properties value.
      */
-    public SAPVirtualInstanceProperties properties() {
+    public SapVirtualInstanceProperties properties() {
         return this.properties;
     }
 
@@ -69,9 +69,9 @@ public final class SAPVirtualInstanceInner extends Resource {
      * Set the properties property: The resource-specific properties for this resource.
      * 
      * @param properties the properties value to set.
-     * @return the SAPVirtualInstanceInner object itself.
+     * @return the SapVirtualInstanceInner object itself.
      */
-    public SAPVirtualInstanceInner withProperties(SAPVirtualInstanceProperties properties) {
+    public SapVirtualInstanceInner withProperties(SapVirtualInstanceProperties properties) {
         this.properties = properties;
         return this;
     }
@@ -89,9 +89,9 @@ public final class SAPVirtualInstanceInner extends Resource {
      * Set the identity property: The managed service identities assigned to this resource.
      * 
      * @param identity the identity value to set.
-     * @return the SAPVirtualInstanceInner object itself.
+     * @return the SapVirtualInstanceInner object itself.
      */
-    public SAPVirtualInstanceInner withIdentity(SAPVirtualInstanceIdentity identity) {
+    public SapVirtualInstanceInner withIdentity(SAPVirtualInstanceIdentity identity) {
         this.identity = identity;
         return this;
     }
@@ -139,7 +139,7 @@ public final class SAPVirtualInstanceInner extends Resource {
      * {@inheritDoc}
      */
     @Override
-    public SAPVirtualInstanceInner withLocation(String location) {
+    public SapVirtualInstanceInner withLocation(String location) {
         super.withLocation(location);
         return this;
     }
@@ -148,7 +148,7 @@ public final class SAPVirtualInstanceInner extends Resource {
      * {@inheritDoc}
      */
     @Override
-    public SAPVirtualInstanceInner withTags(Map<String, String> tags) {
+    public SapVirtualInstanceInner withTags(Map<String, String> tags) {
         super.withTags(tags);
         return this;
     }
@@ -167,44 +167,44 @@ public final class SAPVirtualInstanceInner extends Resource {
     }
 
     /**
-     * Reads an instance of SAPVirtualInstanceInner from the JsonReader.
+     * Reads an instance of SapVirtualInstanceInner from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPVirtualInstanceInner if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of SapVirtualInstanceInner if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SAPVirtualInstanceInner.
+     * @throws IOException If an error occurs while reading the SapVirtualInstanceInner.
      */
-    public static SAPVirtualInstanceInner fromJson(JsonReader jsonReader) throws IOException {
+    public static SapVirtualInstanceInner fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SAPVirtualInstanceInner deserializedSAPVirtualInstanceInner = new SAPVirtualInstanceInner();
+            SapVirtualInstanceInner deserializedSapVirtualInstanceInner = new SapVirtualInstanceInner();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("id".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceInner.id = reader.getString();
+                    deserializedSapVirtualInstanceInner.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceInner.name = reader.getString();
+                    deserializedSapVirtualInstanceInner.name = reader.getString();
                 } else if ("type".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceInner.type = reader.getString();
+                    deserializedSapVirtualInstanceInner.type = reader.getString();
                 } else if ("location".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceInner.withLocation(reader.getString());
+                    deserializedSapVirtualInstanceInner.withLocation(reader.getString());
                 } else if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
-                    deserializedSAPVirtualInstanceInner.withTags(tags);
+                    deserializedSapVirtualInstanceInner.withTags(tags);
                 } else if ("properties".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceInner.properties = SAPVirtualInstanceProperties.fromJson(reader);
+                    deserializedSapVirtualInstanceInner.properties = SapVirtualInstanceProperties.fromJson(reader);
                 } else if ("identity".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceInner.identity = SAPVirtualInstanceIdentity.fromJson(reader);
+                    deserializedSapVirtualInstanceInner.identity = SAPVirtualInstanceIdentity.fromJson(reader);
                 } else if ("systemData".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceInner.systemData = SystemData.fromJson(reader);
+                    deserializedSapVirtualInstanceInner.systemData = SystemData.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSAPVirtualInstanceInner;
+            return deserializedSapVirtualInstanceInner;
         });
     }
 }

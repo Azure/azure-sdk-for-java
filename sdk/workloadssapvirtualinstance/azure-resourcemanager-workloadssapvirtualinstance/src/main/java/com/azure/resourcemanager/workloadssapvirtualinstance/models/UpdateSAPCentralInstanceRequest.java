@@ -15,16 +15,16 @@ import java.util.Map;
  * Defines the request body for updating SAP Central Instance.
  */
 @Fluent
-public final class UpdateSAPCentralInstanceRequest implements JsonSerializable<UpdateSAPCentralInstanceRequest> {
+public final class UpdateSapCentralInstanceRequest implements JsonSerializable<UpdateSapCentralInstanceRequest> {
     /*
      * Gets or sets the Resource tags.
      */
     private Map<String, String> tags;
 
     /**
-     * Creates an instance of UpdateSAPCentralInstanceRequest class.
+     * Creates an instance of UpdateSapCentralInstanceRequest class.
      */
-    public UpdateSAPCentralInstanceRequest() {
+    public UpdateSapCentralInstanceRequest() {
     }
 
     /**
@@ -40,9 +40,9 @@ public final class UpdateSAPCentralInstanceRequest implements JsonSerializable<U
      * Set the tags property: Gets or sets the Resource tags.
      * 
      * @param tags the tags value to set.
-     * @return the UpdateSAPCentralInstanceRequest object itself.
+     * @return the UpdateSapCentralInstanceRequest object itself.
      */
-    public UpdateSAPCentralInstanceRequest withTags(Map<String, String> tags) {
+    public UpdateSapCentralInstanceRequest withTags(Map<String, String> tags) {
         this.tags = tags;
         return this;
     }
@@ -58,20 +58,20 @@ public final class UpdateSAPCentralInstanceRequest implements JsonSerializable<U
     }
 
     /**
-     * Reads an instance of UpdateSAPCentralInstanceRequest from the JsonReader.
+     * Reads an instance of UpdateSapCentralInstanceRequest from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of UpdateSAPCentralInstanceRequest if the JsonReader was pointing to an instance of it, or
+     * @return An instance of UpdateSapCentralInstanceRequest if the JsonReader was pointing to an instance of it, or
      * null if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the UpdateSAPCentralInstanceRequest.
+     * @throws IOException If an error occurs while reading the UpdateSapCentralInstanceRequest.
      */
-    public static UpdateSAPCentralInstanceRequest fromJson(JsonReader jsonReader) throws IOException {
+    public static UpdateSapCentralInstanceRequest fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, UpdateSAPCentralInstanceRequest::new,
-            (deserializedUpdateSAPCentralInstanceRequest, fieldName, reader) -> {
+            jsonReader, UpdateSapCentralInstanceRequest::new,
+            (deserializedUpdateSapCentralInstanceRequest, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
-                    deserializedUpdateSAPCentralInstanceRequest.tags = tags;
+                    deserializedUpdateSapCentralInstanceRequest.tags = tags;
                 } else {
                     reader.skipChildren();
                 }

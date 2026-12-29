@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the WorkloadsSapVirtualInstanceManagementClientImpl type.
+ * A builder for creating a new instance of the WorkloadsSapVirtualInstanceMgmtClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { WorkloadsSapVirtualInstanceManagementClientImpl.class })
-public final class WorkloadsSapVirtualInstanceManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { WorkloadsSapVirtualInstanceMgmtClientImpl.class })
+public final class WorkloadsSapVirtualInstanceMgmtClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class WorkloadsSapVirtualInstanceManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the WorkloadsSapVirtualInstanceManagementClientBuilder.
+     * @return the WorkloadsSapVirtualInstanceMgmtClientBuilder.
      */
-    public WorkloadsSapVirtualInstanceManagementClientBuilder endpoint(String endpoint) {
+    public WorkloadsSapVirtualInstanceMgmtClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class WorkloadsSapVirtualInstanceManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the WorkloadsSapVirtualInstanceManagementClientBuilder.
+     * @return the WorkloadsSapVirtualInstanceMgmtClientBuilder.
      */
-    public WorkloadsSapVirtualInstanceManagementClientBuilder subscriptionId(String subscriptionId) {
+    public WorkloadsSapVirtualInstanceMgmtClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class WorkloadsSapVirtualInstanceManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the WorkloadsSapVirtualInstanceManagementClientBuilder.
+     * @return the WorkloadsSapVirtualInstanceMgmtClientBuilder.
      */
-    public WorkloadsSapVirtualInstanceManagementClientBuilder environment(AzureEnvironment environment) {
+    public WorkloadsSapVirtualInstanceMgmtClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class WorkloadsSapVirtualInstanceManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the WorkloadsSapVirtualInstanceManagementClientBuilder.
+     * @return the WorkloadsSapVirtualInstanceMgmtClientBuilder.
      */
-    public WorkloadsSapVirtualInstanceManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public WorkloadsSapVirtualInstanceMgmtClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class WorkloadsSapVirtualInstanceManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the WorkloadsSapVirtualInstanceManagementClientBuilder.
+     * @return the WorkloadsSapVirtualInstanceMgmtClientBuilder.
      */
-    public WorkloadsSapVirtualInstanceManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public WorkloadsSapVirtualInstanceMgmtClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class WorkloadsSapVirtualInstanceManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the WorkloadsSapVirtualInstanceManagementClientBuilder.
+     * @return the WorkloadsSapVirtualInstanceMgmtClientBuilder.
      */
-    public WorkloadsSapVirtualInstanceManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public WorkloadsSapVirtualInstanceMgmtClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of WorkloadsSapVirtualInstanceManagementClientImpl with the provided parameters.
+     * Builds an instance of WorkloadsSapVirtualInstanceMgmtClientImpl with the provided parameters.
      * 
-     * @return an instance of WorkloadsSapVirtualInstanceManagementClientImpl.
+     * @return an instance of WorkloadsSapVirtualInstanceMgmtClientImpl.
      */
-    public WorkloadsSapVirtualInstanceManagementClientImpl buildClient() {
+    public WorkloadsSapVirtualInstanceMgmtClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,9 +131,8 @@ public final class WorkloadsSapVirtualInstanceManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        WorkloadsSapVirtualInstanceManagementClientImpl client
-            = new WorkloadsSapVirtualInstanceManagementClientImpl(localPipeline, localSerializerAdapter,
-                localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
+        WorkloadsSapVirtualInstanceMgmtClientImpl client = new WorkloadsSapVirtualInstanceMgmtClientImpl(localPipeline,
+            localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }
 }

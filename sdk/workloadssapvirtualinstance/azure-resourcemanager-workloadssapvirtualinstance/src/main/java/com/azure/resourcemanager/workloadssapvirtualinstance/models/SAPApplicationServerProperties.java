@@ -15,7 +15,7 @@ import java.util.List;
  * Defines the SAP Application Server instance properties.
  */
 @Immutable
-public final class SAPApplicationServerProperties implements JsonSerializable<SAPApplicationServerProperties> {
+public final class SapApplicationServerProperties implements JsonSerializable<SapApplicationServerProperties> {
     /*
      * Application server Instance Number.
      */
@@ -79,12 +79,12 @@ public final class SAPApplicationServerProperties implements JsonSerializable<SA
     /*
      * Defines the SAP Instance status.
      */
-    private SAPVirtualInstanceStatus status;
+    private SapVirtualInstanceStatus status;
 
     /*
      * Defines the health of SAP Instances.
      */
-    private SAPHealthState health;
+    private SapHealthState health;
 
     /*
      * Defines the provisioning states.
@@ -94,12 +94,12 @@ public final class SAPApplicationServerProperties implements JsonSerializable<SA
     /*
      * Defines the Application Instance errors.
      */
-    private SAPVirtualInstanceError errors;
+    private SapVirtualInstanceError errors;
 
     /**
-     * Creates an instance of SAPApplicationServerProperties class.
+     * Creates an instance of SapApplicationServerProperties class.
      */
-    public SAPApplicationServerProperties() {
+    public SapApplicationServerProperties() {
     }
 
     /**
@@ -216,7 +216,7 @@ public final class SAPApplicationServerProperties implements JsonSerializable<SA
      * 
      * @return the status value.
      */
-    public SAPVirtualInstanceStatus status() {
+    public SapVirtualInstanceStatus status() {
         return this.status;
     }
 
@@ -225,7 +225,7 @@ public final class SAPApplicationServerProperties implements JsonSerializable<SA
      * 
      * @return the health value.
      */
-    public SAPHealthState health() {
+    public SapHealthState health() {
         return this.health;
     }
 
@@ -243,7 +243,7 @@ public final class SAPApplicationServerProperties implements JsonSerializable<SA
      * 
      * @return the errors value.
      */
-    public SAPVirtualInstanceError errors() {
+    public SapVirtualInstanceError errors() {
         return this.errors;
     }
 
@@ -257,54 +257,54 @@ public final class SAPApplicationServerProperties implements JsonSerializable<SA
     }
 
     /**
-     * Reads an instance of SAPApplicationServerProperties from the JsonReader.
+     * Reads an instance of SapApplicationServerProperties from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPApplicationServerProperties if the JsonReader was pointing to an instance of it, or
+     * @return An instance of SapApplicationServerProperties if the JsonReader was pointing to an instance of it, or
      * null if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SAPApplicationServerProperties.
+     * @throws IOException If an error occurs while reading the SapApplicationServerProperties.
      */
-    public static SAPApplicationServerProperties fromJson(JsonReader jsonReader) throws IOException {
+    public static SapApplicationServerProperties fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, SAPApplicationServerProperties::new,
-            (deserializedSAPApplicationServerProperties, fieldName, reader) -> {
+            jsonReader, SapApplicationServerProperties::new,
+            (deserializedSapApplicationServerProperties, fieldName, reader) -> {
                 if ("instanceNo".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.instanceNo = reader.getString();
+                    deserializedSapApplicationServerProperties.instanceNo = reader.getString();
                 } else if ("subnet".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.subnet = reader.getString();
+                    deserializedSapApplicationServerProperties.subnet = reader.getString();
                 } else if ("hostname".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.hostname = reader.getString();
+                    deserializedSapApplicationServerProperties.hostname = reader.getString();
                 } else if ("kernelVersion".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.kernelVersion = reader.getString();
+                    deserializedSapApplicationServerProperties.kernelVersion = reader.getString();
                 } else if ("kernelPatch".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.kernelPatch = reader.getString();
+                    deserializedSapApplicationServerProperties.kernelPatch = reader.getString();
                 } else if ("ipAddress".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.ipAddress = reader.getString();
+                    deserializedSapApplicationServerProperties.ipAddress = reader.getString();
                 } else if ("gatewayPort".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.gatewayPort = reader.getNullable(JsonReader::getLong);
+                    deserializedSapApplicationServerProperties.gatewayPort = reader.getNullable(JsonReader::getLong);
                 } else if ("icmHttpPort".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.icmHttpPort = reader.getNullable(JsonReader::getLong);
+                    deserializedSapApplicationServerProperties.icmHttpPort = reader.getNullable(JsonReader::getLong);
                 } else if ("icmHttpsPort".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.icmHttpsPort = reader.getNullable(JsonReader::getLong);
+                    deserializedSapApplicationServerProperties.icmHttpsPort = reader.getNullable(JsonReader::getLong);
                 } else if ("dispatcherStatus".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.dispatcherStatus = reader.getString();
+                    deserializedSapApplicationServerProperties.dispatcherStatus = reader.getString();
                 } else if ("loadBalancerDetails".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.loadBalancerDetails
+                    deserializedSapApplicationServerProperties.loadBalancerDetails
                         = LoadBalancerDetails.fromJson(reader);
                 } else if ("vmDetails".equals(fieldName)) {
                     List<ApplicationServerVmDetails> vmDetails
                         = reader.readArray(reader1 -> ApplicationServerVmDetails.fromJson(reader1));
-                    deserializedSAPApplicationServerProperties.vmDetails = vmDetails;
+                    deserializedSapApplicationServerProperties.vmDetails = vmDetails;
                 } else if ("status".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.status
-                        = SAPVirtualInstanceStatus.fromString(reader.getString());
+                    deserializedSapApplicationServerProperties.status
+                        = SapVirtualInstanceStatus.fromString(reader.getString());
                 } else if ("health".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.health = SAPHealthState.fromString(reader.getString());
+                    deserializedSapApplicationServerProperties.health = SapHealthState.fromString(reader.getString());
                 } else if ("provisioningState".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.provisioningState
+                    deserializedSapApplicationServerProperties.provisioningState
                         = SapVirtualInstanceProvisioningState.fromString(reader.getString());
                 } else if ("errors".equals(fieldName)) {
-                    deserializedSAPApplicationServerProperties.errors = SAPVirtualInstanceError.fromJson(reader);
+                    deserializedSapApplicationServerProperties.errors = SapVirtualInstanceError.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

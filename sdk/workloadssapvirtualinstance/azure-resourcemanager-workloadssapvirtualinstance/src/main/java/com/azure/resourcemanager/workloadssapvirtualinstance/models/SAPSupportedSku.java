@@ -14,7 +14,7 @@ import java.io.IOException;
  * The SAP supported SKU.
  */
 @Immutable
-public final class SAPSupportedSku implements JsonSerializable<SAPSupportedSku> {
+public final class SapSupportedSku implements JsonSerializable<SapSupportedSku> {
     /*
      * The VM Sku.
      */
@@ -31,9 +31,9 @@ public final class SAPSupportedSku implements JsonSerializable<SAPSupportedSku> 
     private Boolean isDatabaseCertified;
 
     /**
-     * Creates an instance of SAPSupportedSku class.
+     * Creates an instance of SapSupportedSku class.
      */
-    private SAPSupportedSku() {
+    private SapSupportedSku() {
     }
 
     /**
@@ -76,22 +76,22 @@ public final class SAPSupportedSku implements JsonSerializable<SAPSupportedSku> 
     }
 
     /**
-     * Reads an instance of SAPSupportedSku from the JsonReader.
+     * Reads an instance of SapSupportedSku from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPSupportedSku if the JsonReader was pointing to an instance of it, or null if it was
+     * @return An instance of SapSupportedSku if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SAPSupportedSku.
+     * @throws IOException If an error occurs while reading the SapSupportedSku.
      */
-    public static SAPSupportedSku fromJson(JsonReader jsonReader) throws IOException {
+    public static SapSupportedSku fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils
-            .readObject(jsonReader, SAPSupportedSku::new, (deserializedSAPSupportedSku, fieldName, reader) -> {
+            .readObject(jsonReader, SapSupportedSku::new, (deserializedSapSupportedSku, fieldName, reader) -> {
                 if ("vmSku".equals(fieldName)) {
-                    deserializedSAPSupportedSku.vmSku = reader.getString();
+                    deserializedSapSupportedSku.vmSku = reader.getString();
                 } else if ("isAppServerCertified".equals(fieldName)) {
-                    deserializedSAPSupportedSku.isAppServerCertified = reader.getNullable(JsonReader::getBoolean);
+                    deserializedSapSupportedSku.isAppServerCertified = reader.getNullable(JsonReader::getBoolean);
                 } else if ("isDatabaseCertified".equals(fieldName)) {
-                    deserializedSAPSupportedSku.isDatabaseCertified = reader.getNullable(JsonReader::getBoolean);
+                    deserializedSapSupportedSku.isDatabaseCertified = reader.getNullable(JsonReader::getBoolean);
                 } else {
                     reader.skipChildren();
                 }

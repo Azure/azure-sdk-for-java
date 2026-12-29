@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for WorkloadsSapVirtualInstanceManagementClient class.
+ * The interface for WorkloadsSapVirtualInstanceMgmtClient class.
  */
-public interface WorkloadsSapVirtualInstanceManagementClient {
+public interface WorkloadsSapVirtualInstanceMgmtClient {
     /**
      * Gets Service host.
      * 
@@ -54,30 +54,30 @@ public interface WorkloadsSapVirtualInstanceManagementClient {
     OperationsClient getOperations();
 
     /**
-     * Gets the SAPVirtualInstancesClient object to access its operations.
+     * Gets the SapVirtualInstancesClient object to access its operations.
      * 
-     * @return the SAPVirtualInstancesClient object.
+     * @return the SapVirtualInstancesClient object.
      */
-    SAPVirtualInstancesClient getSAPVirtualInstances();
+    SapVirtualInstancesClient getSapVirtualInstances();
 
     /**
-     * Gets the SAPCentralServerInstancesClient object to access its operations.
+     * Gets the SapCentralServerInstancesClient object to access its operations.
      * 
-     * @return the SAPCentralServerInstancesClient object.
+     * @return the SapCentralServerInstancesClient object.
      */
-    SAPCentralServerInstancesClient getSAPCentralServerInstances();
+    SapCentralServerInstancesClient getSapCentralServerInstances();
 
     /**
-     * Gets the SAPDatabaseInstancesClient object to access its operations.
+     * Gets the SapDatabaseInstancesClient object to access its operations.
      * 
-     * @return the SAPDatabaseInstancesClient object.
+     * @return the SapDatabaseInstancesClient object.
      */
-    SAPDatabaseInstancesClient getSAPDatabaseInstances();
+    SapDatabaseInstancesClient getSapDatabaseInstances();
 
     /**
-     * Gets the SAPApplicationServerInstancesClient object to access its operations.
+     * Gets the SapApplicationServerInstancesClient object to access its operations.
      * 
-     * @return the SAPApplicationServerInstancesClient object.
+     * @return the SapApplicationServerInstancesClient object.
      */
-    SAPApplicationServerInstancesClient getSAPApplicationServerInstances();
+    SapApplicationServerInstancesClient getSapApplicationServerInstances();
 }

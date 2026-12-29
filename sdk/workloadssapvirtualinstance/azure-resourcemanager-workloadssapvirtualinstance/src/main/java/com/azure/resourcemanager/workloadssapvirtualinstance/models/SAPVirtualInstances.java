@@ -9,9 +9,9 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.util.Context;
 
 /**
- * Resource collection API of SAPVirtualInstances.
+ * Resource collection API of SapVirtualInstances.
  */
-public interface SAPVirtualInstances {
+public interface SapVirtualInstances {
     /**
      * Gets a Virtual Instance for SAP solutions resource.
      * 
@@ -23,7 +23,7 @@ public interface SAPVirtualInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return a Virtual Instance for SAP solutions resource along with {@link Response}.
      */
-    Response<SAPVirtualInstance> getByResourceGroupWithResponse(String resourceGroupName, String sapVirtualInstanceName,
+    Response<SapVirtualInstance> getByResourceGroupWithResponse(String resourceGroupName, String sapVirtualInstanceName,
         Context context);
 
     /**
@@ -36,7 +36,7 @@ public interface SAPVirtualInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return a Virtual Instance for SAP solutions resource.
      */
-    SAPVirtualInstance getByResourceGroup(String resourceGroupName, String sapVirtualInstanceName);
+    SapVirtualInstance getByResourceGroup(String resourceGroupName, String sapVirtualInstanceName);
 
     /**
      * Deletes a Virtual Instance for SAP solutions resource and its child resources, that is the associated Central
@@ -73,7 +73,7 @@ public interface SAPVirtualInstances {
      * @return all Virtual Instances for SAP solutions resources in a Resource Group as paginated response with
      * {@link PagedIterable}.
      */
-    PagedIterable<SAPVirtualInstance> listByResourceGroup(String resourceGroupName);
+    PagedIterable<SapVirtualInstance> listByResourceGroup(String resourceGroupName);
 
     /**
      * Gets all Virtual Instances for SAP solutions resources in a Resource Group.
@@ -86,7 +86,7 @@ public interface SAPVirtualInstances {
      * @return all Virtual Instances for SAP solutions resources in a Resource Group as paginated response with
      * {@link PagedIterable}.
      */
-    PagedIterable<SAPVirtualInstance> listByResourceGroup(String resourceGroupName, Context context);
+    PagedIterable<SapVirtualInstance> listByResourceGroup(String resourceGroupName, Context context);
 
     /**
      * Gets all Virtual Instances for SAP solutions resources in a Subscription.
@@ -96,7 +96,7 @@ public interface SAPVirtualInstances {
      * @return all Virtual Instances for SAP solutions resources in a Subscription as paginated response with
      * {@link PagedIterable}.
      */
-    PagedIterable<SAPVirtualInstance> list();
+    PagedIterable<SapVirtualInstance> list();
 
     /**
      * Gets all Virtual Instances for SAP solutions resources in a Subscription.
@@ -108,7 +108,7 @@ public interface SAPVirtualInstances {
      * @return all Virtual Instances for SAP solutions resources in a Subscription as paginated response with
      * {@link PagedIterable}.
      */
-    PagedIterable<SAPVirtualInstance> list(Context context);
+    PagedIterable<SapVirtualInstance> list(Context context);
 
     /**
      * Starts the SAP application, that is the Central Services instance and Application server instances.
@@ -175,8 +175,8 @@ public interface SAPVirtualInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the sizing recommendations along with {@link Response}.
      */
-    Response<SAPSizingRecommendationResult> getSizingRecommendationsWithResponse(String location,
-        SAPSizingRecommendationRequest body, Context context);
+    Response<SapSizingRecommendationResult> getSizingRecommendationsWithResponse(String location,
+        SapSizingRecommendationRequest body, Context context);
 
     /**
      * Gets the sizing recommendations.
@@ -188,7 +188,7 @@ public interface SAPVirtualInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the sizing recommendations.
      */
-    SAPSizingRecommendationResult getSizingRecommendations(String location, SAPSizingRecommendationRequest body);
+    SapSizingRecommendationResult getSizingRecommendations(String location, SapSizingRecommendationRequest body);
 
     /**
      * Get a list of SAP supported SKUs for ASCS, Application and Database tier.
@@ -201,8 +201,8 @@ public interface SAPVirtualInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return a list of SAP supported SKUs for ASCS, Application and Database tier along with {@link Response}.
      */
-    Response<SAPSupportedResourceSkusResult> getSapSupportedSkuWithResponse(String location,
-        SAPSupportedSkusRequest body, Context context);
+    Response<SapSupportedResourceSkusResult> getSapSupportedSkuWithResponse(String location,
+        SapSupportedSkusRequest body, Context context);
 
     /**
      * Get a list of SAP supported SKUs for ASCS, Application and Database tier.
@@ -214,7 +214,7 @@ public interface SAPVirtualInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return a list of SAP supported SKUs for ASCS, Application and Database tier.
      */
-    SAPSupportedResourceSkusResult getSapSupportedSku(String location, SAPSupportedSkusRequest body);
+    SapSupportedResourceSkusResult getSapSupportedSku(String location, SapSupportedSkusRequest body);
 
     /**
      * Get the SAP Disk Configuration Layout prod/non-prod SAP System.
@@ -227,8 +227,8 @@ public interface SAPVirtualInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the SAP Disk Configuration Layout prod/non-prod SAP System along with {@link Response}.
      */
-    Response<SAPDiskConfigurationsResult> getDiskConfigurationsWithResponse(String location,
-        SAPDiskConfigurationsRequest body, Context context);
+    Response<SapDiskConfigurationsResult> getDiskConfigurationsWithResponse(String location,
+        SapDiskConfigurationsRequest body, Context context);
 
     /**
      * Get the SAP Disk Configuration Layout prod/non-prod SAP System.
@@ -240,7 +240,7 @@ public interface SAPVirtualInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the SAP Disk Configuration Layout prod/non-prod SAP System.
      */
-    SAPDiskConfigurationsResult getDiskConfigurations(String location, SAPDiskConfigurationsRequest body);
+    SapDiskConfigurationsResult getDiskConfigurations(String location, SapDiskConfigurationsRequest body);
 
     /**
      * Get the recommended SAP Availability Zone Pair Details for your region.
@@ -253,8 +253,8 @@ public interface SAPVirtualInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the recommended SAP Availability Zone Pair Details for your region along with {@link Response}.
      */
-    Response<SAPAvailabilityZoneDetailsResult> getAvailabilityZoneDetailsWithResponse(String location,
-        SAPAvailabilityZoneDetailsRequest body, Context context);
+    Response<SapAvailabilityZoneDetailsResult> getAvailabilityZoneDetailsWithResponse(String location,
+        SapAvailabilityZoneDetailsRequest body, Context context);
 
     /**
      * Get the recommended SAP Availability Zone Pair Details for your region.
@@ -266,8 +266,8 @@ public interface SAPVirtualInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the recommended SAP Availability Zone Pair Details for your region.
      */
-    SAPAvailabilityZoneDetailsResult getAvailabilityZoneDetails(String location,
-        SAPAvailabilityZoneDetailsRequest body);
+    SapAvailabilityZoneDetailsResult getAvailabilityZoneDetails(String location,
+        SapAvailabilityZoneDetailsRequest body);
 
     /**
      * Gets a Virtual Instance for SAP solutions resource.
@@ -278,7 +278,7 @@ public interface SAPVirtualInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return a Virtual Instance for SAP solutions resource along with {@link Response}.
      */
-    SAPVirtualInstance getById(String id);
+    SapVirtualInstance getById(String id);
 
     /**
      * Gets a Virtual Instance for SAP solutions resource.
@@ -290,7 +290,7 @@ public interface SAPVirtualInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return a Virtual Instance for SAP solutions resource along with {@link Response}.
      */
-    Response<SAPVirtualInstance> getByIdWithResponse(String id, Context context);
+    Response<SapVirtualInstance> getByIdWithResponse(String id, Context context);
 
     /**
      * Deletes a Virtual Instance for SAP solutions resource and its child resources, that is the associated Central
@@ -316,10 +316,10 @@ public interface SAPVirtualInstances {
     void deleteByIdWithResponse(String id, Context context);
 
     /**
-     * Begins definition for a new SAPVirtualInstance resource.
+     * Begins definition for a new SapVirtualInstance resource.
      * 
      * @param name resource name.
-     * @return the first stage of the new SAPVirtualInstance definition.
+     * @return the first stage of the new SapVirtualInstance definition.
      */
-    SAPVirtualInstance.DefinitionStages.Blank define(String name);
+    SapVirtualInstance.DefinitionStages.Blank define(String name);
 }

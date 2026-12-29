@@ -7,9 +7,9 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
 
 /**
- * Samples for SAPDatabaseInstances Stop.
+ * Samples for SapDatabaseInstances Stop.
  */
-public final class SAPDatabaseInstancesStopSamples {
+public final class SapDatabaseInstancesStopSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapDatabaseInstances_StopInstance.json
      */
@@ -20,7 +20,7 @@ public final class SAPDatabaseInstancesStopSamples {
      */
     public static void stopTheDatabaseInstanceOfTheSAPSystem(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPDatabaseInstances()
+        manager.sapDatabaseInstances()
             .stop("test-rg", "X00", "db0", new StopRequest().withSoftStopTimeoutSeconds(0L),
                 com.azure.core.util.Context.NONE);
     }
@@ -35,7 +35,7 @@ public final class SAPDatabaseInstancesStopSamples {
      */
     public static void softStopTheDatabaseInstanceOfTheSAPSystem(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPDatabaseInstances()
+        manager.sapDatabaseInstances()
             .stop("test-rg", "X00", "db0", new StopRequest().withSoftStopTimeoutSeconds(300L),
                 com.azure.core.util.Context.NONE);
     }
@@ -50,7 +50,7 @@ public final class SAPDatabaseInstancesStopSamples {
      */
     public static void softStopTheDatabaseInstanceOfTheSAPSystemAndTheUnderlyingVirtualMachineS(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPDatabaseInstances()
+        manager.sapDatabaseInstances()
             .stop("test-rg", "X00", "db0", new StopRequest().withSoftStopTimeoutSeconds(300L).withDeallocateVm(true),
                 com.azure.core.util.Context.NONE);
     }
@@ -65,7 +65,7 @@ public final class SAPDatabaseInstancesStopSamples {
      */
     public static void stopTheDatabaseInstanceOfTheSAPSystemAndTheUnderlyingVirtualMachineS(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPDatabaseInstances()
+        manager.sapDatabaseInstances()
             .stop("test-rg", "X00", "db0", new StopRequest().withSoftStopTimeoutSeconds(0L).withDeallocateVm(true),
                 com.azure.core.util.Context.NONE);
     }

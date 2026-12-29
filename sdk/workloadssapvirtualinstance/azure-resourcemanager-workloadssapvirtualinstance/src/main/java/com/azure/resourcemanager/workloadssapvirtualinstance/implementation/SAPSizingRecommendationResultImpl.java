@@ -4,26 +4,26 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.implementation;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSizingRecommendationResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDeploymentType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSizingRecommendationResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSizingRecommendationResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDeploymentType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSizingRecommendationResult;
 
-public final class SAPSizingRecommendationResultImpl implements SAPSizingRecommendationResult {
-    private SAPSizingRecommendationResultInner innerObject;
+public final class SapSizingRecommendationResultImpl implements SapSizingRecommendationResult {
+    private SapSizingRecommendationResultInner innerObject;
 
     private final com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager;
 
-    SAPSizingRecommendationResultImpl(SAPSizingRecommendationResultInner innerObject,
+    SapSizingRecommendationResultImpl(SapSizingRecommendationResultInner innerObject,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
     }
 
-    public SAPDeploymentType deploymentType() {
+    public SapDeploymentType deploymentType() {
         return this.innerModel().deploymentType();
     }
 
-    public SAPSizingRecommendationResultInner innerModel() {
+    public SapSizingRecommendationResultInner innerModel() {
         return this.innerObject;
     }
 

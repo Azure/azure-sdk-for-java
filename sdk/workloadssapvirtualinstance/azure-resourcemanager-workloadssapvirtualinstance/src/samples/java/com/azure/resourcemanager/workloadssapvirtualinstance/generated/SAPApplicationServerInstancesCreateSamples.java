@@ -4,14 +4,14 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPApplicationServerProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapApplicationServerProperties;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Samples for SAPApplicationServerInstances Create.
+ * Samples for SapApplicationServerInstances Create.
  */
-public final class SAPApplicationServerInstancesCreateSamples {
+public final class SapApplicationServerInstancesCreateSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapApplicationServerInstances_Create.json
      */
@@ -22,12 +22,12 @@ public final class SAPApplicationServerInstancesCreateSamples {
      */
     public static void sAPApplicationServerInstancesCreate(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPApplicationServerInstances()
+        manager.sapApplicationServerInstances()
             .define("app01")
             .withRegion("westcentralus")
             .withExistingSapVirtualInstance("test-rg", "X00")
             .withTags(mapOf())
-            .withProperties(new SAPApplicationServerProperties())
+            .withProperties(new SapApplicationServerProperties())
             .create();
     }
 
@@ -41,12 +41,12 @@ public final class SAPApplicationServerInstancesCreateSamples {
      */
     public static void createSAPApplicationServerInstancesForHASystemWithAvailabilitySet(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPApplicationServerInstances()
+        manager.sapApplicationServerInstances()
             .define("app01")
             .withRegion("westcentralus")
             .withExistingSapVirtualInstance("test-rg", "X00")
             .withTags(mapOf())
-            .withProperties(new SAPApplicationServerProperties())
+            .withProperties(new SapApplicationServerProperties())
             .create();
     }
 

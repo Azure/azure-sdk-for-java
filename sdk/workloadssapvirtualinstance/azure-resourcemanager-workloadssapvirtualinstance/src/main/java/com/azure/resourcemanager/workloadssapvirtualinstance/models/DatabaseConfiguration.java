@@ -19,7 +19,7 @@ public final class DatabaseConfiguration implements JsonSerializable<DatabaseCon
     /*
      * The database type.
      */
-    private SAPDatabaseType databaseType;
+    private SapDatabaseType databaseType;
 
     /*
      * The subnet id.
@@ -52,7 +52,7 @@ public final class DatabaseConfiguration implements JsonSerializable<DatabaseCon
      * 
      * @return the databaseType value.
      */
-    public SAPDatabaseType databaseType() {
+    public SapDatabaseType databaseType() {
         return this.databaseType;
     }
 
@@ -62,7 +62,7 @@ public final class DatabaseConfiguration implements JsonSerializable<DatabaseCon
      * @param databaseType the databaseType value to set.
      * @return the DatabaseConfiguration object itself.
      */
-    public DatabaseConfiguration withDatabaseType(SAPDatabaseType databaseType) {
+    public DatabaseConfiguration withDatabaseType(SapDatabaseType databaseType) {
         this.databaseType = databaseType;
         return this;
     }
@@ -186,7 +186,7 @@ public final class DatabaseConfiguration implements JsonSerializable<DatabaseCon
                 } else if ("instanceCount".equals(fieldName)) {
                     deserializedDatabaseConfiguration.instanceCount = reader.getLong();
                 } else if ("databaseType".equals(fieldName)) {
-                    deserializedDatabaseConfiguration.databaseType = SAPDatabaseType.fromString(reader.getString());
+                    deserializedDatabaseConfiguration.databaseType = SapDatabaseType.fromString(reader.getString());
                 } else if ("diskConfiguration".equals(fieldName)) {
                     deserializedDatabaseConfiguration.diskConfiguration = DiskConfiguration.fromJson(reader);
                 } else {

@@ -9,42 +9,42 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.Context;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SAPDatabaseInstancesClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SapDatabaseInstancesClient;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.OperationStatusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDatabaseInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDatabaseInstanceInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.OperationStatusResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseInstance;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseInstances;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseInstance;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseInstances;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
 
-public final class SAPDatabaseInstancesImpl implements SAPDatabaseInstances {
-    private static final ClientLogger LOGGER = new ClientLogger(SAPDatabaseInstancesImpl.class);
+public final class SapDatabaseInstancesImpl implements SapDatabaseInstances {
+    private static final ClientLogger LOGGER = new ClientLogger(SapDatabaseInstancesImpl.class);
 
-    private final SAPDatabaseInstancesClient innerClient;
+    private final SapDatabaseInstancesClient innerClient;
 
     private final com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager;
 
-    public SAPDatabaseInstancesImpl(SAPDatabaseInstancesClient innerClient,
+    public SapDatabaseInstancesImpl(SapDatabaseInstancesClient innerClient,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
         this.innerClient = innerClient;
         this.serviceManager = serviceManager;
     }
 
-    public Response<SAPDatabaseInstance> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
+    public Response<SapDatabaseInstance> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
         String databaseInstanceName, Context context) {
-        Response<SAPDatabaseInstanceInner> inner = this.serviceClient()
+        Response<SapDatabaseInstanceInner> inner = this.serviceClient()
             .getWithResponse(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, context);
         return new SimpleResponse<>(inner.getRequest(), inner.getStatusCode(), inner.getHeaders(),
-            new SAPDatabaseInstanceImpl(inner.getValue(), this.manager()));
+            new SapDatabaseInstanceImpl(inner.getValue(), this.manager()));
     }
 
-    public SAPDatabaseInstance get(String resourceGroupName, String sapVirtualInstanceName,
+    public SapDatabaseInstance get(String resourceGroupName, String sapVirtualInstanceName,
         String databaseInstanceName) {
-        SAPDatabaseInstanceInner inner
+        SapDatabaseInstanceInner inner
             = this.serviceClient().get(resourceGroupName, sapVirtualInstanceName, databaseInstanceName);
         if (inner != null) {
-            return new SAPDatabaseInstanceImpl(inner, this.manager());
+            return new SapDatabaseInstanceImpl(inner, this.manager());
         } else {
             return null;
         }
@@ -59,15 +59,15 @@ public final class SAPDatabaseInstancesImpl implements SAPDatabaseInstances {
         this.serviceClient().delete(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, context);
     }
 
-    public PagedIterable<SAPDatabaseInstance> list(String resourceGroupName, String sapVirtualInstanceName) {
+    public PagedIterable<SapDatabaseInstance> list(String resourceGroupName, String sapVirtualInstanceName) {
         return this.list(resourceGroupName, sapVirtualInstanceName, Context.NONE);
     }
 
-    public PagedIterable<SAPDatabaseInstance> list(String resourceGroupName, String sapVirtualInstanceName,
+    public PagedIterable<SapDatabaseInstance> list(String resourceGroupName, String sapVirtualInstanceName,
         Context context) {
-        PagedIterable<SAPDatabaseInstanceInner> inner
+        PagedIterable<SapDatabaseInstanceInner> inner
             = this.serviceClient().list(resourceGroupName, sapVirtualInstanceName, context);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new SAPDatabaseInstanceImpl(inner1, this.manager()));
+        return ResourceManagerUtils.mapPage(inner, inner1 -> new SapDatabaseInstanceImpl(inner1, this.manager()));
     }
 
     public OperationStatusResult start(String resourceGroupName, String sapVirtualInstanceName,
@@ -114,11 +114,11 @@ public final class SAPDatabaseInstancesImpl implements SAPDatabaseInstances {
         }
     }
 
-    public SAPDatabaseInstance getById(String id) {
+    public SapDatabaseInstance getById(String id) {
         return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
-    public Response<SAPDatabaseInstance> getByIdWithResponse(String id, Context context) {
+    public Response<SapDatabaseInstance> getByIdWithResponse(String id, Context context) {
         String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/databaseInstances/{databaseInstanceName}",
             "resourceGroupName", "resourceGroups", LOGGER);
@@ -148,7 +148,7 @@ public final class SAPDatabaseInstancesImpl implements SAPDatabaseInstances {
         this.delete(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, context);
     }
 
-    private SAPDatabaseInstancesClient serviceClient() {
+    private SapDatabaseInstancesClient serviceClient() {
         return this.innerClient;
     }
 
@@ -156,7 +156,7 @@ public final class SAPDatabaseInstancesImpl implements SAPDatabaseInstances {
         return this.serviceManager;
     }
 
-    public SAPDatabaseInstanceImpl define(String name) {
-        return new SAPDatabaseInstanceImpl(name, this.manager());
+    public SapDatabaseInstanceImpl define(String name) {
+        return new SapDatabaseInstanceImpl(name, this.manager());
     }
 }

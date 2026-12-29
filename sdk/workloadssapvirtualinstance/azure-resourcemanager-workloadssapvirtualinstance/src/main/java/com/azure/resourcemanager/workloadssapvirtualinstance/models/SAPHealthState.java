@@ -10,52 +10,52 @@ import java.util.Collection;
 /**
  * Defines the health of SAP Instances.
  */
-public final class SAPHealthState extends ExpandableStringEnum<SAPHealthState> {
+public final class SapHealthState extends ExpandableStringEnum<SapHealthState> {
     /**
      * SAP System health is unknown.
      */
-    public static final SAPHealthState UNKNOWN = fromString("Unknown");
+    public static final SapHealthState UNKNOWN = fromString("Unknown");
 
     /**
      * SAP System health is healthy.
      */
-    public static final SAPHealthState HEALTHY = fromString("Healthy");
+    public static final SapHealthState HEALTHY = fromString("Healthy");
 
     /**
      * SAP System is unhealthy.
      */
-    public static final SAPHealthState UNHEALTHY = fromString("Unhealthy");
+    public static final SapHealthState UNHEALTHY = fromString("Unhealthy");
 
     /**
      * SAP System health is degraded.
      */
-    public static final SAPHealthState DEGRADED = fromString("Degraded");
+    public static final SapHealthState DEGRADED = fromString("Degraded");
 
     /**
-     * Creates a new instance of SAPHealthState value.
+     * Creates a new instance of SapHealthState value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public SAPHealthState() {
+    public SapHealthState() {
     }
 
     /**
-     * Creates or finds a SAPHealthState from its string representation.
+     * Creates or finds a SapHealthState from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding SAPHealthState.
+     * @return the corresponding SapHealthState.
      */
-    public static SAPHealthState fromString(String name) {
-        return fromString(name, SAPHealthState.class);
+    public static SapHealthState fromString(String name) {
+        return fromString(name, SapHealthState.class);
     }
 
     /**
-     * Gets known SAPHealthState values.
+     * Gets known SapHealthState values.
      * 
-     * @return known SAPHealthState values.
+     * @return known SapHealthState values.
      */
-    public static Collection<SAPHealthState> values() {
-        return values(SAPHealthState.class);
+    public static Collection<SapHealthState> values() {
+        return values(SapHealthState.class);
     }
 }

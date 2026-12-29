@@ -7,13 +7,13 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPVirtualInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapVirtualInstanceInner;
 import java.util.Map;
 
 /**
- * An immutable client-side representation of SAPVirtualInstance.
+ * An immutable client-side representation of SapVirtualInstance.
  */
-public interface SAPVirtualInstance {
+public interface SapVirtualInstance {
     /**
      * Gets the id property: Fully qualified resource Id for the resource.
      * 
@@ -54,7 +54,7 @@ public interface SAPVirtualInstance {
      * 
      * @return the properties value.
      */
-    SAPVirtualInstanceProperties properties();
+    SapVirtualInstanceProperties properties();
 
     /**
      * Gets the identity property: The managed service identities assigned to this resource.
@@ -92,32 +92,32 @@ public interface SAPVirtualInstance {
     String resourceGroupName();
 
     /**
-     * Gets the inner com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPVirtualInstanceInner
+     * Gets the inner com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapVirtualInstanceInner
      * object.
      * 
      * @return the inner object.
      */
-    SAPVirtualInstanceInner innerModel();
+    SapVirtualInstanceInner innerModel();
 
     /**
-     * The entirety of the SAPVirtualInstance definition.
+     * The entirety of the SapVirtualInstance definition.
      */
     interface Definition extends DefinitionStages.Blank, DefinitionStages.WithLocation,
         DefinitionStages.WithResourceGroup, DefinitionStages.WithCreate {
     }
 
     /**
-     * The SAPVirtualInstance definition stages.
+     * The SapVirtualInstance definition stages.
      */
     interface DefinitionStages {
         /**
-         * The first stage of the SAPVirtualInstance definition.
+         * The first stage of the SapVirtualInstance definition.
          */
         interface Blank extends WithLocation {
         }
 
         /**
-         * The stage of the SAPVirtualInstance definition allowing to specify location.
+         * The stage of the SapVirtualInstance definition allowing to specify location.
          */
         interface WithLocation {
             /**
@@ -138,7 +138,7 @@ public interface SAPVirtualInstance {
         }
 
         /**
-         * The stage of the SAPVirtualInstance definition allowing to specify parent resource.
+         * The stage of the SapVirtualInstance definition allowing to specify parent resource.
          */
         interface WithResourceGroup {
             /**
@@ -151,7 +151,7 @@ public interface SAPVirtualInstance {
         }
 
         /**
-         * The stage of the SAPVirtualInstance definition which contains all the minimum required properties for the
+         * The stage of the SapVirtualInstance definition which contains all the minimum required properties for the
          * resource to be created, but also allows for any other optional properties to be specified.
          */
         interface WithCreate
@@ -161,7 +161,7 @@ public interface SAPVirtualInstance {
              * 
              * @return the created resource.
              */
-            SAPVirtualInstance create();
+            SapVirtualInstance create();
 
             /**
              * Executes the create request.
@@ -169,11 +169,11 @@ public interface SAPVirtualInstance {
              * @param context The context to associate with this operation.
              * @return the created resource.
              */
-            SAPVirtualInstance create(Context context);
+            SapVirtualInstance create(Context context);
         }
 
         /**
-         * The stage of the SAPVirtualInstance definition allowing to specify tags.
+         * The stage of the SapVirtualInstance definition allowing to specify tags.
          */
         interface WithTags {
             /**
@@ -186,7 +186,7 @@ public interface SAPVirtualInstance {
         }
 
         /**
-         * The stage of the SAPVirtualInstance definition allowing to specify properties.
+         * The stage of the SapVirtualInstance definition allowing to specify properties.
          */
         interface WithProperties {
             /**
@@ -195,11 +195,11 @@ public interface SAPVirtualInstance {
              * @param properties The resource-specific properties for this resource.
              * @return the next definition stage.
              */
-            WithCreate withProperties(SAPVirtualInstanceProperties properties);
+            WithCreate withProperties(SapVirtualInstanceProperties properties);
         }
 
         /**
-         * The stage of the SAPVirtualInstance definition allowing to specify identity.
+         * The stage of the SapVirtualInstance definition allowing to specify identity.
          */
         interface WithIdentity {
             /**
@@ -213,14 +213,14 @@ public interface SAPVirtualInstance {
     }
 
     /**
-     * Begins update for the SAPVirtualInstance resource.
+     * Begins update for the SapVirtualInstance resource.
      * 
      * @return the stage of resource update.
      */
-    SAPVirtualInstance.Update update();
+    SapVirtualInstance.Update update();
 
     /**
-     * The template for SAPVirtualInstance update.
+     * The template for SapVirtualInstance update.
      */
     interface Update extends UpdateStages.WithTags, UpdateStages.WithIdentity, UpdateStages.WithProperties {
         /**
@@ -228,7 +228,7 @@ public interface SAPVirtualInstance {
          * 
          * @return the updated resource.
          */
-        SAPVirtualInstance apply();
+        SapVirtualInstance apply();
 
         /**
          * Executes the update request.
@@ -236,15 +236,15 @@ public interface SAPVirtualInstance {
          * @param context The context to associate with this operation.
          * @return the updated resource.
          */
-        SAPVirtualInstance apply(Context context);
+        SapVirtualInstance apply(Context context);
     }
 
     /**
-     * The SAPVirtualInstance update stages.
+     * The SapVirtualInstance update stages.
      */
     interface UpdateStages {
         /**
-         * The stage of the SAPVirtualInstance update allowing to specify tags.
+         * The stage of the SapVirtualInstance update allowing to specify tags.
          */
         interface WithTags {
             /**
@@ -257,7 +257,7 @@ public interface SAPVirtualInstance {
         }
 
         /**
-         * The stage of the SAPVirtualInstance update allowing to specify identity.
+         * The stage of the SapVirtualInstance update allowing to specify identity.
          */
         interface WithIdentity {
             /**
@@ -270,7 +270,7 @@ public interface SAPVirtualInstance {
         }
 
         /**
-         * The stage of the SAPVirtualInstance update allowing to specify properties.
+         * The stage of the SapVirtualInstance update allowing to specify properties.
          */
         interface WithProperties {
             /**
@@ -279,7 +279,7 @@ public interface SAPVirtualInstance {
              * @param properties The update properties.
              * @return the next definition stage.
              */
-            Update withProperties(UpdateSAPVirtualInstanceProperties properties);
+            Update withProperties(UpdateSapVirtualInstanceProperties properties);
         }
     }
 
@@ -288,7 +288,7 @@ public interface SAPVirtualInstance {
      * 
      * @return the refreshed resource.
      */
-    SAPVirtualInstance refresh();
+    SapVirtualInstance refresh();
 
     /**
      * Refreshes the resource to sync with Azure.
@@ -296,7 +296,7 @@ public interface SAPVirtualInstance {
      * @param context The context to associate with this operation.
      * @return the refreshed resource.
      */
-    SAPVirtualInstance refresh(Context context);
+    SapVirtualInstance refresh(Context context);
 
     /**
      * Starts the SAP application, that is the Central Services instance and Application server instances.

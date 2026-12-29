@@ -4,25 +4,25 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.implementation;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDiskConfigurationsResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDiskConfiguration;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDiskConfigurationsResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDiskConfigurationsResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDiskConfiguration;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDiskConfigurationsResult;
 import java.util.Collections;
 import java.util.Map;
 
-public final class SAPDiskConfigurationsResultImpl implements SAPDiskConfigurationsResult {
-    private SAPDiskConfigurationsResultInner innerObject;
+public final class SapDiskConfigurationsResultImpl implements SapDiskConfigurationsResult {
+    private SapDiskConfigurationsResultInner innerObject;
 
     private final com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager;
 
-    SAPDiskConfigurationsResultImpl(SAPDiskConfigurationsResultInner innerObject,
+    SapDiskConfigurationsResultImpl(SapDiskConfigurationsResultInner innerObject,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
     }
 
-    public Map<String, SAPDiskConfiguration> volumeConfigurations() {
-        Map<String, SAPDiskConfiguration> inner = this.innerModel().volumeConfigurations();
+    public Map<String, SapDiskConfiguration> volumeConfigurations() {
+        Map<String, SapDiskConfiguration> inner = this.innerModel().volumeConfigurations();
         if (inner != null) {
             return Collections.unmodifiableMap(inner);
         } else {
@@ -30,7 +30,7 @@ public final class SAPDiskConfigurationsResultImpl implements SAPDiskConfigurati
         }
     }
 
-    public SAPDiskConfigurationsResultInner innerModel() {
+    public SapDiskConfigurationsResultInner innerModel() {
         return this.innerObject;
     }
 

@@ -15,7 +15,7 @@ import java.io.IOException;
  * The SAP request to get list of disk configurations.
  */
 @Fluent
-public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPDiskConfigurationsRequest> {
+public final class SapDiskConfigurationsRequest implements JsonSerializable<SapDiskConfigurationsRequest> {
     /*
      * The geo-location where the SAP resources will be created.
      */
@@ -24,22 +24,22 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
     /*
      * Defines the environment type - Production/Non Production.
      */
-    private SAPEnvironmentType environment;
+    private SapEnvironmentType environment;
 
     /*
      * Defines the SAP Product type.
      */
-    private SAPProductType sapProduct;
+    private SapProductType sapProduct;
 
     /*
      * The database type. Eg: HANA, DB2, etc
      */
-    private SAPDatabaseType databaseType;
+    private SapDatabaseType databaseType;
 
     /*
      * The deployment type. Eg: SingleServer/ThreeTier
      */
-    private SAPDeploymentType deploymentType;
+    private SapDeploymentType deploymentType;
 
     /*
      * The VM SKU for database instance.
@@ -47,9 +47,9 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
     private String dbVmSku;
 
     /**
-     * Creates an instance of SAPDiskConfigurationsRequest class.
+     * Creates an instance of SapDiskConfigurationsRequest class.
      */
-    public SAPDiskConfigurationsRequest() {
+    public SapDiskConfigurationsRequest() {
     }
 
     /**
@@ -65,9 +65,9 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
      * Set the appLocation property: The geo-location where the SAP resources will be created.
      * 
      * @param appLocation the appLocation value to set.
-     * @return the SAPDiskConfigurationsRequest object itself.
+     * @return the SapDiskConfigurationsRequest object itself.
      */
-    public SAPDiskConfigurationsRequest withAppLocation(String appLocation) {
+    public SapDiskConfigurationsRequest withAppLocation(String appLocation) {
         this.appLocation = appLocation;
         return this;
     }
@@ -77,7 +77,7 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
      * 
      * @return the environment value.
      */
-    public SAPEnvironmentType environment() {
+    public SapEnvironmentType environment() {
         return this.environment;
     }
 
@@ -85,9 +85,9 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
      * Set the environment property: Defines the environment type - Production/Non Production.
      * 
      * @param environment the environment value to set.
-     * @return the SAPDiskConfigurationsRequest object itself.
+     * @return the SapDiskConfigurationsRequest object itself.
      */
-    public SAPDiskConfigurationsRequest withEnvironment(SAPEnvironmentType environment) {
+    public SapDiskConfigurationsRequest withEnvironment(SapEnvironmentType environment) {
         this.environment = environment;
         return this;
     }
@@ -97,7 +97,7 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
      * 
      * @return the sapProduct value.
      */
-    public SAPProductType sapProduct() {
+    public SapProductType sapProduct() {
         return this.sapProduct;
     }
 
@@ -105,9 +105,9 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
      * Set the sapProduct property: Defines the SAP Product type.
      * 
      * @param sapProduct the sapProduct value to set.
-     * @return the SAPDiskConfigurationsRequest object itself.
+     * @return the SapDiskConfigurationsRequest object itself.
      */
-    public SAPDiskConfigurationsRequest withSapProduct(SAPProductType sapProduct) {
+    public SapDiskConfigurationsRequest withSapProduct(SapProductType sapProduct) {
         this.sapProduct = sapProduct;
         return this;
     }
@@ -117,7 +117,7 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
      * 
      * @return the databaseType value.
      */
-    public SAPDatabaseType databaseType() {
+    public SapDatabaseType databaseType() {
         return this.databaseType;
     }
 
@@ -125,9 +125,9 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
      * Set the databaseType property: The database type. Eg: HANA, DB2, etc.
      * 
      * @param databaseType the databaseType value to set.
-     * @return the SAPDiskConfigurationsRequest object itself.
+     * @return the SapDiskConfigurationsRequest object itself.
      */
-    public SAPDiskConfigurationsRequest withDatabaseType(SAPDatabaseType databaseType) {
+    public SapDiskConfigurationsRequest withDatabaseType(SapDatabaseType databaseType) {
         this.databaseType = databaseType;
         return this;
     }
@@ -137,7 +137,7 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
      * 
      * @return the deploymentType value.
      */
-    public SAPDeploymentType deploymentType() {
+    public SapDeploymentType deploymentType() {
         return this.deploymentType;
     }
 
@@ -145,9 +145,9 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
      * Set the deploymentType property: The deployment type. Eg: SingleServer/ThreeTier.
      * 
      * @param deploymentType the deploymentType value to set.
-     * @return the SAPDiskConfigurationsRequest object itself.
+     * @return the SapDiskConfigurationsRequest object itself.
      */
-    public SAPDiskConfigurationsRequest withDeploymentType(SAPDeploymentType deploymentType) {
+    public SapDiskConfigurationsRequest withDeploymentType(SapDeploymentType deploymentType) {
         this.deploymentType = deploymentType;
         return this;
     }
@@ -165,9 +165,9 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
      * Set the dbVmSku property: The VM SKU for database instance.
      * 
      * @param dbVmSku the dbVmSku value to set.
-     * @return the SAPDiskConfigurationsRequest object itself.
+     * @return the SapDiskConfigurationsRequest object itself.
      */
-    public SAPDiskConfigurationsRequest withDbVmSku(String dbVmSku) {
+    public SapDiskConfigurationsRequest withDbVmSku(String dbVmSku) {
         this.dbVmSku = dbVmSku;
         return this;
     }
@@ -189,42 +189,42 @@ public final class SAPDiskConfigurationsRequest implements JsonSerializable<SAPD
     }
 
     /**
-     * Reads an instance of SAPDiskConfigurationsRequest from the JsonReader.
+     * Reads an instance of SapDiskConfigurationsRequest from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPDiskConfigurationsRequest if the JsonReader was pointing to an instance of it, or null
+     * @return An instance of SapDiskConfigurationsRequest if the JsonReader was pointing to an instance of it, or null
      * if it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SAPDiskConfigurationsRequest.
+     * @throws IOException If an error occurs while reading the SapDiskConfigurationsRequest.
      */
-    public static SAPDiskConfigurationsRequest fromJson(JsonReader jsonReader) throws IOException {
+    public static SapDiskConfigurationsRequest fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SAPDiskConfigurationsRequest deserializedSAPDiskConfigurationsRequest = new SAPDiskConfigurationsRequest();
+            SapDiskConfigurationsRequest deserializedSapDiskConfigurationsRequest = new SapDiskConfigurationsRequest();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("appLocation".equals(fieldName)) {
-                    deserializedSAPDiskConfigurationsRequest.appLocation = reader.getString();
+                    deserializedSapDiskConfigurationsRequest.appLocation = reader.getString();
                 } else if ("environment".equals(fieldName)) {
-                    deserializedSAPDiskConfigurationsRequest.environment
-                        = SAPEnvironmentType.fromString(reader.getString());
+                    deserializedSapDiskConfigurationsRequest.environment
+                        = SapEnvironmentType.fromString(reader.getString());
                 } else if ("sapProduct".equals(fieldName)) {
-                    deserializedSAPDiskConfigurationsRequest.sapProduct = SAPProductType.fromString(reader.getString());
+                    deserializedSapDiskConfigurationsRequest.sapProduct = SapProductType.fromString(reader.getString());
                 } else if ("databaseType".equals(fieldName)) {
-                    deserializedSAPDiskConfigurationsRequest.databaseType
-                        = SAPDatabaseType.fromString(reader.getString());
+                    deserializedSapDiskConfigurationsRequest.databaseType
+                        = SapDatabaseType.fromString(reader.getString());
                 } else if ("deploymentType".equals(fieldName)) {
-                    deserializedSAPDiskConfigurationsRequest.deploymentType
-                        = SAPDeploymentType.fromString(reader.getString());
+                    deserializedSapDiskConfigurationsRequest.deploymentType
+                        = SapDeploymentType.fromString(reader.getString());
                 } else if ("dbVmSku".equals(fieldName)) {
-                    deserializedSAPDiskConfigurationsRequest.dbVmSku = reader.getString();
+                    deserializedSapDiskConfigurationsRequest.dbVmSku = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSAPDiskConfigurationsRequest;
+            return deserializedSapDiskConfigurationsRequest;
         });
     }
 }

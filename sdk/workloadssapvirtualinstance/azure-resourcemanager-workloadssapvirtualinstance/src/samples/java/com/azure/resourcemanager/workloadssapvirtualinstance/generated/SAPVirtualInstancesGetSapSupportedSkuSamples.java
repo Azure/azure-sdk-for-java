@@ -4,17 +4,17 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDeploymentType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPEnvironmentType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPHighAvailabilityType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPProductType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSupportedSkusRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDeploymentType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapEnvironmentType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapHighAvailabilityType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapProductType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSupportedSkusRequest;
 
 /**
- * Samples for SAPVirtualInstances GetSapSupportedSku.
+ * Samples for SapVirtualInstances GetSapSupportedSku.
  */
-public final class SAPVirtualInstancesGetSapSupportedSkuSamples {
+public final class SapVirtualInstancesGetSapSupportedSkuSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapVirtualInstances_InvokeSapSupportedSku_DistributedHA_AvSet.json
      */
@@ -25,14 +25,14 @@ public final class SAPVirtualInstancesGetSapSupportedSkuSamples {
      */
     public static void sAPSupportedSKUsForDistributedHAEnvironmentWithAvailabilitySet(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getSapSupportedSkuWithResponse("centralus",
-                new SAPSupportedSkusRequest().withAppLocation("eastus")
-                    .withEnvironment(SAPEnvironmentType.PROD)
-                    .withSapProduct(SAPProductType.S4HANA)
-                    .withDeploymentType(SAPDeploymentType.THREE_TIER)
-                    .withDatabaseType(SAPDatabaseType.HANA)
-                    .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_SET),
+                new SapSupportedSkusRequest().withAppLocation("eastus")
+                    .withEnvironment(SapEnvironmentType.PROD)
+                    .withSapProduct(SapProductType.S4HANA)
+                    .withDeploymentType(SapDeploymentType.THREE_TIER)
+                    .withDatabaseType(SapDatabaseType.HANA)
+                    .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_SET),
                 com.azure.core.util.Context.NONE);
     }
 
@@ -46,14 +46,14 @@ public final class SAPVirtualInstancesGetSapSupportedSkuSamples {
      */
     public static void sAPSupportedSkusForHAWithAvailabilityZone(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getSapSupportedSkuWithResponse("centralus",
-                new SAPSupportedSkusRequest().withAppLocation("eastus")
-                    .withEnvironment(SAPEnvironmentType.PROD)
-                    .withSapProduct(SAPProductType.S4HANA)
-                    .withDeploymentType(SAPDeploymentType.THREE_TIER)
-                    .withDatabaseType(SAPDatabaseType.HANA)
-                    .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_ZONE),
+                new SapSupportedSkusRequest().withAppLocation("eastus")
+                    .withEnvironment(SapEnvironmentType.PROD)
+                    .withSapProduct(SapProductType.S4HANA)
+                    .withDeploymentType(SapDeploymentType.THREE_TIER)
+                    .withDatabaseType(SapDatabaseType.HANA)
+                    .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_ZONE),
                 com.azure.core.util.Context.NONE);
     }
 
@@ -67,13 +67,13 @@ public final class SAPVirtualInstancesGetSapSupportedSkuSamples {
      */
     public static void sAPSupportedSKUsForDistributedNonHAEnvironment(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getSapSupportedSkuWithResponse("centralus",
-                new SAPSupportedSkusRequest().withAppLocation("eastus")
-                    .withEnvironment(SAPEnvironmentType.PROD)
-                    .withSapProduct(SAPProductType.S4HANA)
-                    .withDeploymentType(SAPDeploymentType.THREE_TIER)
-                    .withDatabaseType(SAPDatabaseType.HANA),
+                new SapSupportedSkusRequest().withAppLocation("eastus")
+                    .withEnvironment(SapEnvironmentType.PROD)
+                    .withSapProduct(SapProductType.S4HANA)
+                    .withDeploymentType(SapDeploymentType.THREE_TIER)
+                    .withDatabaseType(SapDatabaseType.HANA),
                 com.azure.core.util.Context.NONE);
     }
 
@@ -87,13 +87,13 @@ public final class SAPVirtualInstancesGetSapSupportedSkuSamples {
      */
     public static void sAPSupportedSKUsForSingleServer(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getSapSupportedSkuWithResponse("centralus",
-                new SAPSupportedSkusRequest().withAppLocation("eastus")
-                    .withEnvironment(SAPEnvironmentType.NON_PROD)
-                    .withSapProduct(SAPProductType.S4HANA)
-                    .withDeploymentType(SAPDeploymentType.SINGLE_SERVER)
-                    .withDatabaseType(SAPDatabaseType.HANA),
+                new SapSupportedSkusRequest().withAppLocation("eastus")
+                    .withEnvironment(SapEnvironmentType.NON_PROD)
+                    .withSapProduct(SapProductType.S4HANA)
+                    .withDeploymentType(SapDeploymentType.SINGLE_SERVER)
+                    .withDatabaseType(SapDatabaseType.HANA),
                 com.azure.core.util.Context.NONE);
     }
 }

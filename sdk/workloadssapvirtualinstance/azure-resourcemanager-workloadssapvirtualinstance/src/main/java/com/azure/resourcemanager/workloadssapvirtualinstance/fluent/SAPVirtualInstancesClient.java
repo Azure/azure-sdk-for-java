@@ -12,23 +12,23 @@ import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.OperationStatusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPAvailabilityZoneDetailsResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDiskConfigurationsResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSizingRecommendationResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSupportedResourceSkusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPVirtualInstanceInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPAvailabilityZoneDetailsRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDiskConfigurationsRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSizingRecommendationRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSupportedSkusRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapAvailabilityZoneDetailsResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDiskConfigurationsResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSizingRecommendationResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSupportedResourceSkusResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapVirtualInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapAvailabilityZoneDetailsRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDiskConfigurationsRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSizingRecommendationRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSupportedSkusRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPVirtualInstanceRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapVirtualInstanceRequest;
 
 /**
- * An instance of this class provides access to all the operations defined in SAPVirtualInstancesClient.
+ * An instance of this class provides access to all the operations defined in SapVirtualInstancesClient.
  */
-public interface SAPVirtualInstancesClient {
+public interface SapVirtualInstancesClient {
     /**
      * Gets a Virtual Instance for SAP solutions resource.
      * 
@@ -41,7 +41,7 @@ public interface SAPVirtualInstancesClient {
      * @return a Virtual Instance for SAP solutions resource along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<SAPVirtualInstanceInner> getByResourceGroupWithResponse(String resourceGroupName,
+    Response<SapVirtualInstanceInner> getByResourceGroupWithResponse(String resourceGroupName,
         String sapVirtualInstanceName, Context context);
 
     /**
@@ -55,7 +55,7 @@ public interface SAPVirtualInstancesClient {
      * @return a Virtual Instance for SAP solutions resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPVirtualInstanceInner getByResourceGroup(String resourceGroupName, String sapVirtualInstanceName);
+    SapVirtualInstanceInner getByResourceGroup(String resourceGroupName, String sapVirtualInstanceName);
 
     /**
      * Creates a Virtual Instance for SAP solutions (VIS) resource.
@@ -69,8 +69,8 @@ public interface SAPVirtualInstancesClient {
      * @return the {@link SyncPoller} for polling of define the Virtual Instance for SAP solutions resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SAPVirtualInstanceInner>, SAPVirtualInstanceInner> beginCreate(String resourceGroupName,
-        String sapVirtualInstanceName, SAPVirtualInstanceInner resource);
+    SyncPoller<PollResult<SapVirtualInstanceInner>, SapVirtualInstanceInner> beginCreate(String resourceGroupName,
+        String sapVirtualInstanceName, SapVirtualInstanceInner resource);
 
     /**
      * Creates a Virtual Instance for SAP solutions (VIS) resource.
@@ -85,8 +85,8 @@ public interface SAPVirtualInstancesClient {
      * @return the {@link SyncPoller} for polling of define the Virtual Instance for SAP solutions resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SAPVirtualInstanceInner>, SAPVirtualInstanceInner> beginCreate(String resourceGroupName,
-        String sapVirtualInstanceName, SAPVirtualInstanceInner resource, Context context);
+    SyncPoller<PollResult<SapVirtualInstanceInner>, SapVirtualInstanceInner> beginCreate(String resourceGroupName,
+        String sapVirtualInstanceName, SapVirtualInstanceInner resource, Context context);
 
     /**
      * Creates a Virtual Instance for SAP solutions (VIS) resource.
@@ -100,8 +100,8 @@ public interface SAPVirtualInstancesClient {
      * @return define the Virtual Instance for SAP solutions resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPVirtualInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        SAPVirtualInstanceInner resource);
+    SapVirtualInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        SapVirtualInstanceInner resource);
 
     /**
      * Creates a Virtual Instance for SAP solutions (VIS) resource.
@@ -116,8 +116,8 @@ public interface SAPVirtualInstancesClient {
      * @return define the Virtual Instance for SAP solutions resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPVirtualInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        SAPVirtualInstanceInner resource, Context context);
+    SapVirtualInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        SapVirtualInstanceInner resource, Context context);
 
     /**
      * Updates a Virtual Instance for SAP solutions resource.
@@ -131,8 +131,8 @@ public interface SAPVirtualInstancesClient {
      * @return the {@link SyncPoller} for polling of define the Virtual Instance for SAP solutions resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SAPVirtualInstanceInner>, SAPVirtualInstanceInner> beginUpdate(String resourceGroupName,
-        String sapVirtualInstanceName, UpdateSAPVirtualInstanceRequest properties);
+    SyncPoller<PollResult<SapVirtualInstanceInner>, SapVirtualInstanceInner> beginUpdate(String resourceGroupName,
+        String sapVirtualInstanceName, UpdateSapVirtualInstanceRequest properties);
 
     /**
      * Updates a Virtual Instance for SAP solutions resource.
@@ -147,8 +147,8 @@ public interface SAPVirtualInstancesClient {
      * @return the {@link SyncPoller} for polling of define the Virtual Instance for SAP solutions resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SAPVirtualInstanceInner>, SAPVirtualInstanceInner> beginUpdate(String resourceGroupName,
-        String sapVirtualInstanceName, UpdateSAPVirtualInstanceRequest properties, Context context);
+    SyncPoller<PollResult<SapVirtualInstanceInner>, SapVirtualInstanceInner> beginUpdate(String resourceGroupName,
+        String sapVirtualInstanceName, UpdateSapVirtualInstanceRequest properties, Context context);
 
     /**
      * Updates a Virtual Instance for SAP solutions resource.
@@ -162,8 +162,8 @@ public interface SAPVirtualInstancesClient {
      * @return define the Virtual Instance for SAP solutions resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPVirtualInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
-        UpdateSAPVirtualInstanceRequest properties);
+    SapVirtualInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
+        UpdateSapVirtualInstanceRequest properties);
 
     /**
      * Updates a Virtual Instance for SAP solutions resource.
@@ -178,8 +178,8 @@ public interface SAPVirtualInstancesClient {
      * @return define the Virtual Instance for SAP solutions resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPVirtualInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
-        UpdateSAPVirtualInstanceRequest properties, Context context);
+    SapVirtualInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
+        UpdateSapVirtualInstanceRequest properties, Context context);
 
     /**
      * Deletes a Virtual Instance for SAP solutions resource and its child resources, that is the associated Central
@@ -249,7 +249,7 @@ public interface SAPVirtualInstancesClient {
      * {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<SAPVirtualInstanceInner> listByResourceGroup(String resourceGroupName);
+    PagedIterable<SapVirtualInstanceInner> listByResourceGroup(String resourceGroupName);
 
     /**
      * Gets all Virtual Instances for SAP solutions resources in a Resource Group.
@@ -263,7 +263,7 @@ public interface SAPVirtualInstancesClient {
      * {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<SAPVirtualInstanceInner> listByResourceGroup(String resourceGroupName, Context context);
+    PagedIterable<SapVirtualInstanceInner> listByResourceGroup(String resourceGroupName, Context context);
 
     /**
      * Gets all Virtual Instances for SAP solutions resources in a Subscription.
@@ -274,7 +274,7 @@ public interface SAPVirtualInstancesClient {
      * {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<SAPVirtualInstanceInner> list();
+    PagedIterable<SapVirtualInstanceInner> list();
 
     /**
      * Gets all Virtual Instances for SAP solutions resources in a Subscription.
@@ -287,7 +287,7 @@ public interface SAPVirtualInstancesClient {
      * {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<SAPVirtualInstanceInner> list(Context context);
+    PagedIterable<SapVirtualInstanceInner> list(Context context);
 
     /**
      * Starts the SAP application, that is the Central Services instance and Application server instances.
@@ -419,8 +419,8 @@ public interface SAPVirtualInstancesClient {
      * @return the sizing recommendations along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<SAPSizingRecommendationResultInner> getSizingRecommendationsWithResponse(String location,
-        SAPSizingRecommendationRequest body, Context context);
+    Response<SapSizingRecommendationResultInner> getSizingRecommendationsWithResponse(String location,
+        SapSizingRecommendationRequest body, Context context);
 
     /**
      * Gets the sizing recommendations.
@@ -433,7 +433,7 @@ public interface SAPVirtualInstancesClient {
      * @return the sizing recommendations.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPSizingRecommendationResultInner getSizingRecommendations(String location, SAPSizingRecommendationRequest body);
+    SapSizingRecommendationResultInner getSizingRecommendations(String location, SapSizingRecommendationRequest body);
 
     /**
      * Get a list of SAP supported SKUs for ASCS, Application and Database tier.
@@ -447,8 +447,8 @@ public interface SAPVirtualInstancesClient {
      * @return a list of SAP supported SKUs for ASCS, Application and Database tier along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<SAPSupportedResourceSkusResultInner> getSapSupportedSkuWithResponse(String location,
-        SAPSupportedSkusRequest body, Context context);
+    Response<SapSupportedResourceSkusResultInner> getSapSupportedSkuWithResponse(String location,
+        SapSupportedSkusRequest body, Context context);
 
     /**
      * Get a list of SAP supported SKUs for ASCS, Application and Database tier.
@@ -461,7 +461,7 @@ public interface SAPVirtualInstancesClient {
      * @return a list of SAP supported SKUs for ASCS, Application and Database tier.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPSupportedResourceSkusResultInner getSapSupportedSku(String location, SAPSupportedSkusRequest body);
+    SapSupportedResourceSkusResultInner getSapSupportedSku(String location, SapSupportedSkusRequest body);
 
     /**
      * Get the SAP Disk Configuration Layout prod/non-prod SAP System.
@@ -475,8 +475,8 @@ public interface SAPVirtualInstancesClient {
      * @return the SAP Disk Configuration Layout prod/non-prod SAP System along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<SAPDiskConfigurationsResultInner> getDiskConfigurationsWithResponse(String location,
-        SAPDiskConfigurationsRequest body, Context context);
+    Response<SapDiskConfigurationsResultInner> getDiskConfigurationsWithResponse(String location,
+        SapDiskConfigurationsRequest body, Context context);
 
     /**
      * Get the SAP Disk Configuration Layout prod/non-prod SAP System.
@@ -489,7 +489,7 @@ public interface SAPVirtualInstancesClient {
      * @return the SAP Disk Configuration Layout prod/non-prod SAP System.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPDiskConfigurationsResultInner getDiskConfigurations(String location, SAPDiskConfigurationsRequest body);
+    SapDiskConfigurationsResultInner getDiskConfigurations(String location, SapDiskConfigurationsRequest body);
 
     /**
      * Get the recommended SAP Availability Zone Pair Details for your region.
@@ -503,8 +503,8 @@ public interface SAPVirtualInstancesClient {
      * @return the recommended SAP Availability Zone Pair Details for your region along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<SAPAvailabilityZoneDetailsResultInner> getAvailabilityZoneDetailsWithResponse(String location,
-        SAPAvailabilityZoneDetailsRequest body, Context context);
+    Response<SapAvailabilityZoneDetailsResultInner> getAvailabilityZoneDetailsWithResponse(String location,
+        SapAvailabilityZoneDetailsRequest body, Context context);
 
     /**
      * Get the recommended SAP Availability Zone Pair Details for your region.
@@ -517,6 +517,6 @@ public interface SAPVirtualInstancesClient {
      * @return the recommended SAP Availability Zone Pair Details for your region.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPAvailabilityZoneDetailsResultInner getAvailabilityZoneDetails(String location,
-        SAPAvailabilityZoneDetailsRequest body);
+    SapAvailabilityZoneDetailsResultInner getAvailabilityZoneDetails(String location,
+        SapAvailabilityZoneDetailsRequest body);
 }

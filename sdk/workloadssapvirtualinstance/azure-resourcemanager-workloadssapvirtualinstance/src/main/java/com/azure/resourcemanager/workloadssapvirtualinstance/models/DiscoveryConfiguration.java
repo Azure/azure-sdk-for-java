@@ -14,11 +14,11 @@ import java.io.IOException;
  * Discovery Details.
  */
 @Fluent
-public final class DiscoveryConfiguration extends SAPConfiguration {
+public final class DiscoveryConfiguration extends SapConfiguration {
     /*
      * The configuration type. Eg: Deployment/Discovery
      */
-    private SAPConfigurationType configurationType = SAPConfigurationType.DISCOVERY;
+    private SapConfigurationType configurationType = SapConfigurationType.DISCOVERY;
 
     /*
      * The virtual machine ID of the Central Server.
@@ -50,7 +50,7 @@ public final class DiscoveryConfiguration extends SAPConfiguration {
      * @return the configurationType value.
      */
     @Override
-    public SAPConfigurationType configurationType() {
+    public SapConfigurationType configurationType() {
         return this.configurationType;
     }
 
@@ -141,7 +141,7 @@ public final class DiscoveryConfiguration extends SAPConfiguration {
 
                 if ("configurationType".equals(fieldName)) {
                     deserializedDiscoveryConfiguration.configurationType
-                        = SAPConfigurationType.fromString(reader.getString());
+                        = SapConfigurationType.fromString(reader.getString());
                 } else if ("centralServerVmId".equals(fieldName)) {
                     deserializedDiscoveryConfiguration.centralServerVmId = reader.getString();
                 } else if ("managedRgStorageAccountName".equals(fieldName)) {

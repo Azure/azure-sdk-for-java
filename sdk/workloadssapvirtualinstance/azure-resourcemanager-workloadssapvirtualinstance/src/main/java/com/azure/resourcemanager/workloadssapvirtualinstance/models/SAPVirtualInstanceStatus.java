@@ -10,67 +10,67 @@ import java.util.Collection;
 /**
  * Defines the SAP Instance status.
  */
-public final class SAPVirtualInstanceStatus extends ExpandableStringEnum<SAPVirtualInstanceStatus> {
+public final class SapVirtualInstanceStatus extends ExpandableStringEnum<SapVirtualInstanceStatus> {
     /**
      * SAP system is getting started.
      */
-    public static final SAPVirtualInstanceStatus STARTING = fromString("Starting");
+    public static final SapVirtualInstanceStatus STARTING = fromString("Starting");
 
     /**
      * SAP system is running.
      */
-    public static final SAPVirtualInstanceStatus RUNNING = fromString("Running");
+    public static final SapVirtualInstanceStatus RUNNING = fromString("Running");
 
     /**
      * SAP system is being stopped.
      */
-    public static final SAPVirtualInstanceStatus STOPPING = fromString("Stopping");
+    public static final SapVirtualInstanceStatus STOPPING = fromString("Stopping");
 
     /**
      * SAP system is offline.
      */
-    public static final SAPVirtualInstanceStatus OFFLINE = fromString("Offline");
+    public static final SapVirtualInstanceStatus OFFLINE = fromString("Offline");
 
     /**
      * SAP system is partially running.
      */
-    public static final SAPVirtualInstanceStatus PARTIALLY_RUNNING = fromString("PartiallyRunning");
+    public static final SapVirtualInstanceStatus PARTIALLY_RUNNING = fromString("PartiallyRunning");
 
     /**
      * SAP system status is unavailable.
      */
-    public static final SAPVirtualInstanceStatus UNAVAILABLE = fromString("Unavailable");
+    public static final SapVirtualInstanceStatus UNAVAILABLE = fromString("Unavailable");
 
     /**
      * Soft shutdown of SAP system is initiated.
      */
-    public static final SAPVirtualInstanceStatus SOFT_SHUTDOWN = fromString("SoftShutdown");
+    public static final SapVirtualInstanceStatus SOFT_SHUTDOWN = fromString("SoftShutdown");
 
     /**
-     * Creates a new instance of SAPVirtualInstanceStatus value.
+     * Creates a new instance of SapVirtualInstanceStatus value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public SAPVirtualInstanceStatus() {
+    public SapVirtualInstanceStatus() {
     }
 
     /**
-     * Creates or finds a SAPVirtualInstanceStatus from its string representation.
+     * Creates or finds a SapVirtualInstanceStatus from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding SAPVirtualInstanceStatus.
+     * @return the corresponding SapVirtualInstanceStatus.
      */
-    public static SAPVirtualInstanceStatus fromString(String name) {
-        return fromString(name, SAPVirtualInstanceStatus.class);
+    public static SapVirtualInstanceStatus fromString(String name) {
+        return fromString(name, SapVirtualInstanceStatus.class);
     }
 
     /**
-     * Gets known SAPVirtualInstanceStatus values.
+     * Gets known SapVirtualInstanceStatus values.
      * 
-     * @return known SAPVirtualInstanceStatus values.
+     * @return known SapVirtualInstanceStatus values.
      */
-    public static Collection<SAPVirtualInstanceStatus> values() {
-        return values(SAPVirtualInstanceStatus.class);
+    public static Collection<SapVirtualInstanceStatus> values() {
+        return values(SapVirtualInstanceStatus.class);
     }
 }

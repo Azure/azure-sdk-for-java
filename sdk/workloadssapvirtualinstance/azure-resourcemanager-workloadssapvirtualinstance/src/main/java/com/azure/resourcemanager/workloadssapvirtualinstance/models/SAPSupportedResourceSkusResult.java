@@ -4,25 +4,25 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSupportedResourceSkusResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSupportedResourceSkusResultInner;
 import java.util.List;
 
 /**
- * An immutable client-side representation of SAPSupportedResourceSkusResult.
+ * An immutable client-side representation of SapSupportedResourceSkusResult.
  */
-public interface SAPSupportedResourceSkusResult {
+public interface SapSupportedResourceSkusResult {
     /**
      * Gets the supportedSkus property: Gets the list of SAP supported SKUs.
      * 
      * @return the supportedSkus value.
      */
-    List<SAPSupportedSku> supportedSkus();
+    List<SapSupportedSku> supportedSkus();
 
     /**
      * Gets the inner
-     * com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSupportedResourceSkusResultInner object.
+     * com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSupportedResourceSkusResultInner object.
      * 
      * @return the inner object.
      */
-    SAPSupportedResourceSkusResultInner innerModel();
+    SapSupportedResourceSkusResultInner innerModel();
 }

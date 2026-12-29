@@ -35,54 +35,54 @@ import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SAPDatabaseInstancesClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SapDatabaseInstancesClient;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.OperationStatusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDatabaseInstanceInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.models.SAPDatabaseInstanceListResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDatabaseInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.models.SapDatabaseInstanceListResult;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPDatabaseInstanceRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapDatabaseInstanceRequest;
 import java.nio.ByteBuffer;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * An instance of this class provides access to all the operations defined in SAPDatabaseInstancesClient.
+ * An instance of this class provides access to all the operations defined in SapDatabaseInstancesClient.
  */
-public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstancesClient {
+public final class SapDatabaseInstancesClientImpl implements SapDatabaseInstancesClient {
     /**
      * The proxy service used to perform REST calls.
      */
-    private final SAPDatabaseInstancesService service;
+    private final SapDatabaseInstancesService service;
 
     /**
      * The service client containing this operation class.
      */
-    private final WorkloadsSapVirtualInstanceManagementClientImpl client;
+    private final WorkloadsSapVirtualInstanceMgmtClientImpl client;
 
     /**
-     * Initializes an instance of SAPDatabaseInstancesClientImpl.
+     * Initializes an instance of SapDatabaseInstancesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    SAPDatabaseInstancesClientImpl(WorkloadsSapVirtualInstanceManagementClientImpl client) {
-        this.service = RestProxy.create(SAPDatabaseInstancesService.class, client.getHttpPipeline(),
+    SapDatabaseInstancesClientImpl(WorkloadsSapVirtualInstanceMgmtClientImpl client) {
+        this.service = RestProxy.create(SapDatabaseInstancesService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WorkloadsSapVirtualInstanceManagementClientSAPDatabaseInstances to be
-     * used by the proxy service to perform REST calls.
+     * The interface defining all the services for WorkloadsSapVirtualInstanceMgmtClientSapDatabaseInstances to be used
+     * by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WorkloadsSapVirtualInstanceManagementClientSAPDatabaseInstances")
-    public interface SAPDatabaseInstancesService {
+    @ServiceInterface(name = "WorkloadsSapVirtualInstanceMgmtClientSapDatabaseInstances")
+    public interface SapDatabaseInstancesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/databaseInstances/{databaseInstanceName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPDatabaseInstanceInner>> get(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapDatabaseInstanceInner>> get(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
@@ -93,7 +93,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/databaseInstances/{databaseInstanceName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPDatabaseInstanceInner> getSync(@HostParam("endpoint") String endpoint,
+        Response<SapDatabaseInstanceInner> getSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
@@ -109,7 +109,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
             @PathParam("databaseInstanceName") String databaseInstanceName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") SAPDatabaseInstanceInner resource, Context context);
+            @BodyParam("application/json") SapDatabaseInstanceInner resource, Context context);
 
         @Put("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/databaseInstances/{databaseInstanceName}")
         @ExpectedResponses({ 200, 201 })
@@ -120,29 +120,29 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
             @PathParam("databaseInstanceName") String databaseInstanceName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") SAPDatabaseInstanceInner resource, Context context);
+            @BodyParam("application/json") SapDatabaseInstanceInner resource, Context context);
 
         @Patch("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/databaseInstances/{databaseInstanceName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPDatabaseInstanceInner>> update(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapDatabaseInstanceInner>> update(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
             @PathParam("databaseInstanceName") String databaseInstanceName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") UpdateSAPDatabaseInstanceRequest properties, Context context);
+            @BodyParam("application/json") UpdateSapDatabaseInstanceRequest properties, Context context);
 
         @Patch("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/databaseInstances/{databaseInstanceName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPDatabaseInstanceInner> updateSync(@HostParam("endpoint") String endpoint,
+        Response<SapDatabaseInstanceInner> updateSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
             @PathParam("databaseInstanceName") String databaseInstanceName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") UpdateSAPDatabaseInstanceRequest properties, Context context);
+            @BodyParam("application/json") UpdateSapDatabaseInstanceRequest properties, Context context);
 
         @Headers({ "Accept: application/json;q=0.9", "Content-Type: application/json" })
         @Delete("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/databaseInstances/{databaseInstanceName}")
@@ -168,7 +168,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/databaseInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPDatabaseInstanceListResult>> list(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapDatabaseInstanceListResult>> list(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName, @HeaderParam("Accept") String accept,
@@ -178,7 +178,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/databaseInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPDatabaseInstanceListResult> listSync(@HostParam("endpoint") String endpoint,
+        Response<SapDatabaseInstanceListResult> listSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName, @HeaderParam("Accept") String accept,
@@ -232,7 +232,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPDatabaseInstanceListResult>> listNext(
+        Mono<Response<SapDatabaseInstanceListResult>> listNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -240,7 +240,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPDatabaseInstanceListResult> listNextSync(
+        Response<SapDatabaseInstanceListResult> listNextSync(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
     }
@@ -260,7 +260,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      * @return the SAP Database Instance resource along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<SAPDatabaseInstanceInner>> getWithResponseAsync(String resourceGroupName,
+    private Mono<Response<SapDatabaseInstanceInner>> getWithResponseAsync(String resourceGroupName,
         String sapVirtualInstanceName, String databaseInstanceName) {
         return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, databaseInstanceName,
@@ -280,7 +280,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      * @return the SAP Database Instance resource on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPDatabaseInstanceInner> getAsync(String resourceGroupName, String sapVirtualInstanceName,
+    private Mono<SapDatabaseInstanceInner> getAsync(String resourceGroupName, String sapVirtualInstanceName,
         String databaseInstanceName) {
         return getWithResponseAsync(resourceGroupName, sapVirtualInstanceName, databaseInstanceName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
@@ -288,7 +288,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<SAPDatabaseInstanceInner> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
+    public Response<SapDatabaseInstanceInner> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
         String databaseInstanceName, Context context) {
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, sapVirtualInstanceName, databaseInstanceName, APPLICATION_JSON, context);
@@ -296,7 +296,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPDatabaseInstanceInner get(String resourceGroupName, String sapVirtualInstanceName,
+    public SapDatabaseInstanceInner get(String resourceGroupName, String sapVirtualInstanceName,
         String databaseInstanceName) {
         return getWithResponse(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, Context.NONE)
             .getValue();
@@ -319,7 +319,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
-        String sapVirtualInstanceName, String databaseInstanceName, SAPDatabaseInstanceInner resource) {
+        String sapVirtualInstanceName, String databaseInstanceName, SapDatabaseInstanceInner resource) {
         return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, databaseInstanceName,
             APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
@@ -342,7 +342,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String sapVirtualInstanceName,
-        String databaseInstanceName, SAPDatabaseInstanceInner resource) {
+        String databaseInstanceName, SapDatabaseInstanceInner resource) {
         return createWithResponse(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, resource,
             Context.NONE);
     }
@@ -365,7 +365,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String sapVirtualInstanceName,
-        String databaseInstanceName, SAPDatabaseInstanceInner resource, Context context) {
+        String databaseInstanceName, SapDatabaseInstanceInner resource, Context context) {
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, databaseInstanceName,
             APPLICATION_JSON, APPLICATION_JSON, resource, context);
@@ -387,33 +387,33 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      * @return the {@link PollerFlux} for polling of define the Database resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<SAPDatabaseInstanceInner>, SAPDatabaseInstanceInner> beginCreateAsync(
+    private PollerFlux<PollResult<SapDatabaseInstanceInner>, SapDatabaseInstanceInner> beginCreateAsync(
         String resourceGroupName, String sapVirtualInstanceName, String databaseInstanceName,
-        SAPDatabaseInstanceInner resource) {
+        SapDatabaseInstanceInner resource) {
         Mono<Response<Flux<ByteBuffer>>> mono
             = createWithResponseAsync(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, resource);
-        return this.client.<SAPDatabaseInstanceInner, SAPDatabaseInstanceInner>getLroResult(mono,
-            this.client.getHttpPipeline(), SAPDatabaseInstanceInner.class, SAPDatabaseInstanceInner.class,
+        return this.client.<SapDatabaseInstanceInner, SapDatabaseInstanceInner>getLroResult(mono,
+            this.client.getHttpPipeline(), SapDatabaseInstanceInner.class, SapDatabaseInstanceInner.class,
             this.client.getContext());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SAPDatabaseInstanceInner>, SAPDatabaseInstanceInner> beginCreate(
+    public SyncPoller<PollResult<SapDatabaseInstanceInner>, SapDatabaseInstanceInner> beginCreate(
         String resourceGroupName, String sapVirtualInstanceName, String databaseInstanceName,
-        SAPDatabaseInstanceInner resource) {
+        SapDatabaseInstanceInner resource) {
         return beginCreate(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, resource, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SAPDatabaseInstanceInner>, SAPDatabaseInstanceInner> beginCreate(
+    public SyncPoller<PollResult<SapDatabaseInstanceInner>, SapDatabaseInstanceInner> beginCreate(
         String resourceGroupName, String sapVirtualInstanceName, String databaseInstanceName,
-        SAPDatabaseInstanceInner resource, Context context) {
+        SapDatabaseInstanceInner resource, Context context) {
         Response<BinaryData> response
             = createWithResponse(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, resource, context);
-        return this.client.<SAPDatabaseInstanceInner, SAPDatabaseInstanceInner>getLroResult(response,
-            SAPDatabaseInstanceInner.class, SAPDatabaseInstanceInner.class, context);
+        return this.client.<SapDatabaseInstanceInner, SapDatabaseInstanceInner>getLroResult(response,
+            SapDatabaseInstanceInner.class, SapDatabaseInstanceInner.class, context);
     }
 
     /**
@@ -432,23 +432,23 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      * @return define the Database resource on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPDatabaseInstanceInner> createAsync(String resourceGroupName, String sapVirtualInstanceName,
-        String databaseInstanceName, SAPDatabaseInstanceInner resource) {
+    private Mono<SapDatabaseInstanceInner> createAsync(String resourceGroupName, String sapVirtualInstanceName,
+        String databaseInstanceName, SapDatabaseInstanceInner resource) {
         return beginCreateAsync(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, resource).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPDatabaseInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        String databaseInstanceName, SAPDatabaseInstanceInner resource) {
+    public SapDatabaseInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        String databaseInstanceName, SapDatabaseInstanceInner resource) {
         return create(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, resource, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPDatabaseInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        String databaseInstanceName, SAPDatabaseInstanceInner resource, Context context) {
+    public SapDatabaseInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        String databaseInstanceName, SapDatabaseInstanceInner resource, Context context) {
         return this.client.getLroFinalResultOrError(
             beginCreate(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, resource, context));
     }
@@ -467,8 +467,8 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      * @return define the Database resource along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<SAPDatabaseInstanceInner>> updateWithResponseAsync(String resourceGroupName,
-        String sapVirtualInstanceName, String databaseInstanceName, UpdateSAPDatabaseInstanceRequest properties) {
+    private Mono<Response<SapDatabaseInstanceInner>> updateWithResponseAsync(String resourceGroupName,
+        String sapVirtualInstanceName, String databaseInstanceName, UpdateSapDatabaseInstanceRequest properties) {
         return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, databaseInstanceName,
             APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
@@ -488,16 +488,16 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      * @return define the Database resource on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPDatabaseInstanceInner> updateAsync(String resourceGroupName, String sapVirtualInstanceName,
-        String databaseInstanceName, UpdateSAPDatabaseInstanceRequest properties) {
+    private Mono<SapDatabaseInstanceInner> updateAsync(String resourceGroupName, String sapVirtualInstanceName,
+        String databaseInstanceName, UpdateSapDatabaseInstanceRequest properties) {
         return updateWithResponseAsync(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, properties)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<SAPDatabaseInstanceInner> updateWithResponse(String resourceGroupName,
-        String sapVirtualInstanceName, String databaseInstanceName, UpdateSAPDatabaseInstanceRequest properties,
+    public Response<SapDatabaseInstanceInner> updateWithResponse(String resourceGroupName,
+        String sapVirtualInstanceName, String databaseInstanceName, UpdateSapDatabaseInstanceRequest properties,
         Context context) {
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, databaseInstanceName,
@@ -506,8 +506,8 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPDatabaseInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
-        String databaseInstanceName, UpdateSAPDatabaseInstanceRequest properties) {
+    public SapDatabaseInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
+        String databaseInstanceName, UpdateSapDatabaseInstanceRequest properties) {
         return updateWithResponse(resourceGroupName, sapVirtualInstanceName, databaseInstanceName, properties,
             Context.NONE).getValue();
     }
@@ -662,7 +662,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<SAPDatabaseInstanceInner>> listSinglePageAsync(String resourceGroupName,
+    private Mono<PagedResponse<SapDatabaseInstanceInner>> listSinglePageAsync(String resourceGroupName,
         String sapVirtualInstanceName) {
         return withContext(
             context -> service
@@ -683,7 +683,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      * @return the response of a SAPDatabaseInstance list operation as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    private PagedFlux<SAPDatabaseInstanceInner> listAsync(String resourceGroupName, String sapVirtualInstanceName) {
+    private PagedFlux<SapDatabaseInstanceInner> listAsync(String resourceGroupName, String sapVirtualInstanceName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, sapVirtualInstanceName),
             nextLink -> listNextSinglePageAsync(nextLink));
     }
@@ -700,9 +700,9 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      * @return the response of a SAPDatabaseInstance list operation along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SAPDatabaseInstanceInner> listSinglePage(String resourceGroupName,
+    private PagedResponse<SapDatabaseInstanceInner> listSinglePage(String resourceGroupName,
         String sapVirtualInstanceName, Context context) {
-        Response<SAPDatabaseInstanceListResult> res
+        Response<SapDatabaseInstanceListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
                 resourceGroupName, sapVirtualInstanceName, APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
@@ -710,13 +710,13 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<SAPDatabaseInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName) {
+    public PagedIterable<SapDatabaseInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName) {
         return list(resourceGroupName, sapVirtualInstanceName, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<SAPDatabaseInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName,
+    public PagedIterable<SapDatabaseInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName,
         Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceGroupName, sapVirtualInstanceName, context),
             nextLink -> listNextSinglePage(nextLink, context));
@@ -1100,7 +1100,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<SAPDatabaseInstanceInner>> listNextSinglePageAsync(String nextLink) {
+    private Mono<PagedResponse<SapDatabaseInstanceInner>> listNextSinglePageAsync(String nextLink) {
         return withContext(
             context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -1117,7 +1117,7 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      * @return the response of a SAPDatabaseInstance list operation along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SAPDatabaseInstanceInner> listNextSinglePage(String nextLink) {
+    private PagedResponse<SapDatabaseInstanceInner> listNextSinglePage(String nextLink) {
         return listNextSinglePage(nextLink, Context.NONE);
     }
 
@@ -1132,8 +1132,8 @@ public final class SAPDatabaseInstancesClientImpl implements SAPDatabaseInstance
      * @return the response of a SAPDatabaseInstance list operation along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SAPDatabaseInstanceInner> listNextSinglePage(String nextLink, Context context) {
-        Response<SAPDatabaseInstanceListResult> res
+    private PagedResponse<SapDatabaseInstanceInner> listNextSinglePage(String nextLink, Context context) {
+        Response<SapDatabaseInstanceListResult> res
             = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }

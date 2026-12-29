@@ -10,7 +10,7 @@ import com.azure.core.management.SystemData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseProperties;
 import java.io.IOException;
 import java.util.Map;
 
@@ -18,11 +18,11 @@ import java.util.Map;
  * Define the Database resource.
  */
 @Fluent
-public final class SAPDatabaseInstanceInner extends Resource {
+public final class SapDatabaseInstanceInner extends Resource {
     /*
      * The resource-specific properties for this resource.
      */
-    private SAPDatabaseProperties properties;
+    private SapDatabaseProperties properties;
 
     /*
      * Azure Resource Manager metadata containing createdBy and modifiedBy information.
@@ -45,9 +45,9 @@ public final class SAPDatabaseInstanceInner extends Resource {
     private String id;
 
     /**
-     * Creates an instance of SAPDatabaseInstanceInner class.
+     * Creates an instance of SapDatabaseInstanceInner class.
      */
-    public SAPDatabaseInstanceInner() {
+    public SapDatabaseInstanceInner() {
     }
 
     /**
@@ -55,7 +55,7 @@ public final class SAPDatabaseInstanceInner extends Resource {
      * 
      * @return the properties value.
      */
-    public SAPDatabaseProperties properties() {
+    public SapDatabaseProperties properties() {
         return this.properties;
     }
 
@@ -63,9 +63,9 @@ public final class SAPDatabaseInstanceInner extends Resource {
      * Set the properties property: The resource-specific properties for this resource.
      * 
      * @param properties the properties value to set.
-     * @return the SAPDatabaseInstanceInner object itself.
+     * @return the SapDatabaseInstanceInner object itself.
      */
-    public SAPDatabaseInstanceInner withProperties(SAPDatabaseProperties properties) {
+    public SapDatabaseInstanceInner withProperties(SapDatabaseProperties properties) {
         this.properties = properties;
         return this;
     }
@@ -113,7 +113,7 @@ public final class SAPDatabaseInstanceInner extends Resource {
      * {@inheritDoc}
      */
     @Override
-    public SAPDatabaseInstanceInner withLocation(String location) {
+    public SapDatabaseInstanceInner withLocation(String location) {
         super.withLocation(location);
         return this;
     }
@@ -122,7 +122,7 @@ public final class SAPDatabaseInstanceInner extends Resource {
      * {@inheritDoc}
      */
     @Override
-    public SAPDatabaseInstanceInner withTags(Map<String, String> tags) {
+    public SapDatabaseInstanceInner withTags(Map<String, String> tags) {
         super.withTags(tags);
         return this;
     }
@@ -140,42 +140,42 @@ public final class SAPDatabaseInstanceInner extends Resource {
     }
 
     /**
-     * Reads an instance of SAPDatabaseInstanceInner from the JsonReader.
+     * Reads an instance of SapDatabaseInstanceInner from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPDatabaseInstanceInner if the JsonReader was pointing to an instance of it, or null if
+     * @return An instance of SapDatabaseInstanceInner if the JsonReader was pointing to an instance of it, or null if
      * it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SAPDatabaseInstanceInner.
+     * @throws IOException If an error occurs while reading the SapDatabaseInstanceInner.
      */
-    public static SAPDatabaseInstanceInner fromJson(JsonReader jsonReader) throws IOException {
+    public static SapDatabaseInstanceInner fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SAPDatabaseInstanceInner deserializedSAPDatabaseInstanceInner = new SAPDatabaseInstanceInner();
+            SapDatabaseInstanceInner deserializedSapDatabaseInstanceInner = new SapDatabaseInstanceInner();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("id".equals(fieldName)) {
-                    deserializedSAPDatabaseInstanceInner.id = reader.getString();
+                    deserializedSapDatabaseInstanceInner.id = reader.getString();
                 } else if ("name".equals(fieldName)) {
-                    deserializedSAPDatabaseInstanceInner.name = reader.getString();
+                    deserializedSapDatabaseInstanceInner.name = reader.getString();
                 } else if ("type".equals(fieldName)) {
-                    deserializedSAPDatabaseInstanceInner.type = reader.getString();
+                    deserializedSapDatabaseInstanceInner.type = reader.getString();
                 } else if ("location".equals(fieldName)) {
-                    deserializedSAPDatabaseInstanceInner.withLocation(reader.getString());
+                    deserializedSapDatabaseInstanceInner.withLocation(reader.getString());
                 } else if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
-                    deserializedSAPDatabaseInstanceInner.withTags(tags);
+                    deserializedSapDatabaseInstanceInner.withTags(tags);
                 } else if ("properties".equals(fieldName)) {
-                    deserializedSAPDatabaseInstanceInner.properties = SAPDatabaseProperties.fromJson(reader);
+                    deserializedSapDatabaseInstanceInner.properties = SapDatabaseProperties.fromJson(reader);
                 } else if ("systemData".equals(fieldName)) {
-                    deserializedSAPDatabaseInstanceInner.systemData = SystemData.fromJson(reader);
+                    deserializedSapDatabaseInstanceInner.systemData = SystemData.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSAPDatabaseInstanceInner;
+            return deserializedSapDatabaseInstanceInner;
         });
     }
 }

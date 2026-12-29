@@ -15,16 +15,16 @@ import java.io.IOException;
  * Defines the Virtual Instance for SAP solutions resource properties.
  */
 @Fluent
-public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPVirtualInstanceProperties> {
+public final class SapVirtualInstanceProperties implements JsonSerializable<SapVirtualInstanceProperties> {
     /*
      * Defines the environment type - Production/Non Production.
      */
-    private SAPEnvironmentType environment;
+    private SapEnvironmentType environment;
 
     /*
      * Defines the SAP Product type.
      */
-    private SAPProductType sapProduct;
+    private SapProductType sapProduct;
 
     /*
      * Specifies the network access configuration for the resources that will be deployed in the Managed Resource Group.
@@ -39,7 +39,7 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * Defines if the SAP system is being created using Azure Center for SAP solutions (ACSS) or if an existing SAP
      * system is being registered with ACSS
      */
-    private SAPConfiguration configuration;
+    private SapConfiguration configuration;
 
     /*
      * Managed resource group configuration
@@ -49,17 +49,17 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
     /*
      * Defines the SAP Instance status.
      */
-    private SAPVirtualInstanceStatus status;
+    private SapVirtualInstanceStatus status;
 
     /*
      * Defines the health of SAP Instances.
      */
-    private SAPHealthState health;
+    private SapHealthState health;
 
     /*
      * Defines the Virtual Instance for SAP state.
      */
-    private SAPVirtualInstanceState state;
+    private SapVirtualInstanceState state;
 
     /*
      * Defines the provisioning states.
@@ -69,12 +69,12 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
     /*
      * Indicates any errors on the Virtual Instance for SAP solutions resource.
      */
-    private SAPVirtualInstanceError errors;
+    private SapVirtualInstanceError errors;
 
     /**
-     * Creates an instance of SAPVirtualInstanceProperties class.
+     * Creates an instance of SapVirtualInstanceProperties class.
      */
-    public SAPVirtualInstanceProperties() {
+    public SapVirtualInstanceProperties() {
     }
 
     /**
@@ -82,7 +82,7 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * 
      * @return the environment value.
      */
-    public SAPEnvironmentType environment() {
+    public SapEnvironmentType environment() {
         return this.environment;
     }
 
@@ -90,9 +90,9 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * Set the environment property: Defines the environment type - Production/Non Production.
      * 
      * @param environment the environment value to set.
-     * @return the SAPVirtualInstanceProperties object itself.
+     * @return the SapVirtualInstanceProperties object itself.
      */
-    public SAPVirtualInstanceProperties withEnvironment(SAPEnvironmentType environment) {
+    public SapVirtualInstanceProperties withEnvironment(SapEnvironmentType environment) {
         this.environment = environment;
         return this;
     }
@@ -102,7 +102,7 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * 
      * @return the sapProduct value.
      */
-    public SAPProductType sapProduct() {
+    public SapProductType sapProduct() {
         return this.sapProduct;
     }
 
@@ -110,9 +110,9 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * Set the sapProduct property: Defines the SAP Product type.
      * 
      * @param sapProduct the sapProduct value to set.
-     * @return the SAPVirtualInstanceProperties object itself.
+     * @return the SapVirtualInstanceProperties object itself.
      */
-    public SAPVirtualInstanceProperties withSapProduct(SAPProductType sapProduct) {
+    public SapVirtualInstanceProperties withSapProduct(SapProductType sapProduct) {
         this.sapProduct = sapProduct;
         return this;
     }
@@ -140,9 +140,9 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * https://go.microsoft.com/fwlink/?linkid=2247228.
      * 
      * @param managedResourcesNetworkAccessType the managedResourcesNetworkAccessType value to set.
-     * @return the SAPVirtualInstanceProperties object itself.
+     * @return the SapVirtualInstanceProperties object itself.
      */
-    public SAPVirtualInstanceProperties
+    public SapVirtualInstanceProperties
         withManagedResourcesNetworkAccessType(ManagedResourcesNetworkAccessType managedResourcesNetworkAccessType) {
         this.managedResourcesNetworkAccessType = managedResourcesNetworkAccessType;
         return this;
@@ -154,7 +154,7 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * 
      * @return the configuration value.
      */
-    public SAPConfiguration configuration() {
+    public SapConfiguration configuration() {
         return this.configuration;
     }
 
@@ -163,9 +163,9 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * (ACSS) or if an existing SAP system is being registered with ACSS.
      * 
      * @param configuration the configuration value to set.
-     * @return the SAPVirtualInstanceProperties object itself.
+     * @return the SapVirtualInstanceProperties object itself.
      */
-    public SAPVirtualInstanceProperties withConfiguration(SAPConfiguration configuration) {
+    public SapVirtualInstanceProperties withConfiguration(SapConfiguration configuration) {
         this.configuration = configuration;
         return this;
     }
@@ -183,9 +183,9 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * Set the managedResourceGroupConfiguration property: Managed resource group configuration.
      * 
      * @param managedResourceGroupConfiguration the managedResourceGroupConfiguration value to set.
-     * @return the SAPVirtualInstanceProperties object itself.
+     * @return the SapVirtualInstanceProperties object itself.
      */
-    public SAPVirtualInstanceProperties
+    public SapVirtualInstanceProperties
         withManagedResourceGroupConfiguration(ManagedRGConfiguration managedResourceGroupConfiguration) {
         this.managedResourceGroupConfiguration = managedResourceGroupConfiguration;
         return this;
@@ -196,7 +196,7 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * 
      * @return the status value.
      */
-    public SAPVirtualInstanceStatus status() {
+    public SapVirtualInstanceStatus status() {
         return this.status;
     }
 
@@ -205,7 +205,7 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * 
      * @return the health value.
      */
-    public SAPHealthState health() {
+    public SapHealthState health() {
         return this.health;
     }
 
@@ -214,7 +214,7 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * 
      * @return the state value.
      */
-    public SAPVirtualInstanceState state() {
+    public SapVirtualInstanceState state() {
         return this.state;
     }
 
@@ -232,7 +232,7 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
      * 
      * @return the errors value.
      */
-    public SAPVirtualInstanceError errors() {
+    public SapVirtualInstanceError errors() {
         return this.errors;
     }
 
@@ -252,53 +252,53 @@ public final class SAPVirtualInstanceProperties implements JsonSerializable<SAPV
     }
 
     /**
-     * Reads an instance of SAPVirtualInstanceProperties from the JsonReader.
+     * Reads an instance of SapVirtualInstanceProperties from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPVirtualInstanceProperties if the JsonReader was pointing to an instance of it, or null
+     * @return An instance of SapVirtualInstanceProperties if the JsonReader was pointing to an instance of it, or null
      * if it was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SAPVirtualInstanceProperties.
+     * @throws IOException If an error occurs while reading the SapVirtualInstanceProperties.
      */
-    public static SAPVirtualInstanceProperties fromJson(JsonReader jsonReader) throws IOException {
+    public static SapVirtualInstanceProperties fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SAPVirtualInstanceProperties deserializedSAPVirtualInstanceProperties = new SAPVirtualInstanceProperties();
+            SapVirtualInstanceProperties deserializedSapVirtualInstanceProperties = new SapVirtualInstanceProperties();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("environment".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceProperties.environment
-                        = SAPEnvironmentType.fromString(reader.getString());
+                    deserializedSapVirtualInstanceProperties.environment
+                        = SapEnvironmentType.fromString(reader.getString());
                 } else if ("sapProduct".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceProperties.sapProduct = SAPProductType.fromString(reader.getString());
+                    deserializedSapVirtualInstanceProperties.sapProduct = SapProductType.fromString(reader.getString());
                 } else if ("configuration".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceProperties.configuration = SAPConfiguration.fromJson(reader);
+                    deserializedSapVirtualInstanceProperties.configuration = SapConfiguration.fromJson(reader);
                 } else if ("managedResourcesNetworkAccessType".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceProperties.managedResourcesNetworkAccessType
+                    deserializedSapVirtualInstanceProperties.managedResourcesNetworkAccessType
                         = ManagedResourcesNetworkAccessType.fromString(reader.getString());
                 } else if ("managedResourceGroupConfiguration".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceProperties.managedResourceGroupConfiguration
+                    deserializedSapVirtualInstanceProperties.managedResourceGroupConfiguration
                         = ManagedRGConfiguration.fromJson(reader);
                 } else if ("status".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceProperties.status
-                        = SAPVirtualInstanceStatus.fromString(reader.getString());
+                    deserializedSapVirtualInstanceProperties.status
+                        = SapVirtualInstanceStatus.fromString(reader.getString());
                 } else if ("health".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceProperties.health = SAPHealthState.fromString(reader.getString());
+                    deserializedSapVirtualInstanceProperties.health = SapHealthState.fromString(reader.getString());
                 } else if ("state".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceProperties.state
-                        = SAPVirtualInstanceState.fromString(reader.getString());
+                    deserializedSapVirtualInstanceProperties.state
+                        = SapVirtualInstanceState.fromString(reader.getString());
                 } else if ("provisioningState".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceProperties.provisioningState
+                    deserializedSapVirtualInstanceProperties.provisioningState
                         = SapVirtualInstanceProvisioningState.fromString(reader.getString());
                 } else if ("errors".equals(fieldName)) {
-                    deserializedSAPVirtualInstanceProperties.errors = SAPVirtualInstanceError.fromJson(reader);
+                    deserializedSapVirtualInstanceProperties.errors = SapVirtualInstanceError.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSAPVirtualInstanceProperties;
+            return deserializedSapVirtualInstanceProperties;
         });
     }
 }

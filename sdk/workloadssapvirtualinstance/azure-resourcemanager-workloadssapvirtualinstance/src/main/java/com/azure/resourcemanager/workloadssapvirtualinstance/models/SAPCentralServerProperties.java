@@ -15,7 +15,7 @@ import java.util.List;
  * Defines the SAP Central Services Instance properties.
  */
 @Fluent
-public final class SAPCentralServerProperties implements JsonSerializable<SAPCentralServerProperties> {
+public final class SapCentralServerProperties implements JsonSerializable<SapCentralServerProperties> {
     /*
      * The central services instance number.
      */
@@ -69,12 +69,12 @@ public final class SAPCentralServerProperties implements JsonSerializable<SAPCen
     /*
      * Defines the SAP Instance status.
      */
-    private SAPVirtualInstanceStatus status;
+    private SapVirtualInstanceStatus status;
 
     /*
      * Defines the health of SAP Instances.
      */
-    private SAPHealthState health;
+    private SapHealthState health;
 
     /*
      * Defines the provisioning states.
@@ -84,12 +84,12 @@ public final class SAPCentralServerProperties implements JsonSerializable<SAPCen
     /*
      * Defines the errors related to SAP Central Services Instance resource.
      */
-    private SAPVirtualInstanceError errors;
+    private SapVirtualInstanceError errors;
 
     /**
-     * Creates an instance of SAPCentralServerProperties class.
+     * Creates an instance of SapCentralServerProperties class.
      */
-    public SAPCentralServerProperties() {
+    public SapCentralServerProperties() {
     }
 
     /**
@@ -123,9 +123,9 @@ public final class SAPCentralServerProperties implements JsonSerializable<SAPCen
      * Set the messageServerProperties property: Defines the SAP message server properties.
      * 
      * @param messageServerProperties the messageServerProperties value to set.
-     * @return the SAPCentralServerProperties object itself.
+     * @return the SapCentralServerProperties object itself.
      */
-    public SAPCentralServerProperties withMessageServerProperties(MessageServerProperties messageServerProperties) {
+    public SapCentralServerProperties withMessageServerProperties(MessageServerProperties messageServerProperties) {
         this.messageServerProperties = messageServerProperties;
         return this;
     }
@@ -143,9 +143,9 @@ public final class SAPCentralServerProperties implements JsonSerializable<SAPCen
      * Set the enqueueServerProperties property: Defines the SAP Enqueue Server properties.
      * 
      * @param enqueueServerProperties the enqueueServerProperties value to set.
-     * @return the SAPCentralServerProperties object itself.
+     * @return the SapCentralServerProperties object itself.
      */
-    public SAPCentralServerProperties withEnqueueServerProperties(EnqueueServerProperties enqueueServerProperties) {
+    public SapCentralServerProperties withEnqueueServerProperties(EnqueueServerProperties enqueueServerProperties) {
         this.enqueueServerProperties = enqueueServerProperties;
         return this;
     }
@@ -163,9 +163,9 @@ public final class SAPCentralServerProperties implements JsonSerializable<SAPCen
      * Set the gatewayServerProperties property: Defines the SAP Gateway Server properties.
      * 
      * @param gatewayServerProperties the gatewayServerProperties value to set.
-     * @return the SAPCentralServerProperties object itself.
+     * @return the SapCentralServerProperties object itself.
      */
-    public SAPCentralServerProperties withGatewayServerProperties(GatewayServerProperties gatewayServerProperties) {
+    public SapCentralServerProperties withGatewayServerProperties(GatewayServerProperties gatewayServerProperties) {
         this.gatewayServerProperties = gatewayServerProperties;
         return this;
     }
@@ -183,9 +183,9 @@ public final class SAPCentralServerProperties implements JsonSerializable<SAPCen
      * Set the enqueueReplicationServerProperties property: Defines the SAP Enqueue Replication Server (ERS) properties.
      * 
      * @param enqueueReplicationServerProperties the enqueueReplicationServerProperties value to set.
-     * @return the SAPCentralServerProperties object itself.
+     * @return the SapCentralServerProperties object itself.
      */
-    public SAPCentralServerProperties
+    public SapCentralServerProperties
         withEnqueueReplicationServerProperties(EnqueueReplicationServerProperties enqueueReplicationServerProperties) {
         this.enqueueReplicationServerProperties = enqueueReplicationServerProperties;
         return this;
@@ -233,7 +233,7 @@ public final class SAPCentralServerProperties implements JsonSerializable<SAPCen
      * 
      * @return the status value.
      */
-    public SAPVirtualInstanceStatus status() {
+    public SapVirtualInstanceStatus status() {
         return this.status;
     }
 
@@ -242,7 +242,7 @@ public final class SAPCentralServerProperties implements JsonSerializable<SAPCen
      * 
      * @return the health value.
      */
-    public SAPHealthState health() {
+    public SapHealthState health() {
         return this.health;
     }
 
@@ -260,7 +260,7 @@ public final class SAPCentralServerProperties implements JsonSerializable<SAPCen
      * 
      * @return the errors value.
      */
-    public SAPVirtualInstanceError errors() {
+    public SapVirtualInstanceError errors() {
         return this.errors;
     }
 
@@ -278,53 +278,53 @@ public final class SAPCentralServerProperties implements JsonSerializable<SAPCen
     }
 
     /**
-     * Reads an instance of SAPCentralServerProperties from the JsonReader.
+     * Reads an instance of SapCentralServerProperties from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPCentralServerProperties if the JsonReader was pointing to an instance of it, or null if
+     * @return An instance of SapCentralServerProperties if the JsonReader was pointing to an instance of it, or null if
      * it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SAPCentralServerProperties.
+     * @throws IOException If an error occurs while reading the SapCentralServerProperties.
      */
-    public static SAPCentralServerProperties fromJson(JsonReader jsonReader) throws IOException {
+    public static SapCentralServerProperties fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, SAPCentralServerProperties::new,
-            (deserializedSAPCentralServerProperties, fieldName, reader) -> {
+            jsonReader, SapCentralServerProperties::new,
+            (deserializedSapCentralServerProperties, fieldName, reader) -> {
                 if ("instanceNo".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.instanceNo = reader.getString();
+                    deserializedSapCentralServerProperties.instanceNo = reader.getString();
                 } else if ("subnet".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.subnet = reader.getString();
+                    deserializedSapCentralServerProperties.subnet = reader.getString();
                 } else if ("messageServerProperties".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.messageServerProperties
+                    deserializedSapCentralServerProperties.messageServerProperties
                         = MessageServerProperties.fromJson(reader);
                 } else if ("enqueueServerProperties".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.enqueueServerProperties
+                    deserializedSapCentralServerProperties.enqueueServerProperties
                         = EnqueueServerProperties.fromJson(reader);
                 } else if ("gatewayServerProperties".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.gatewayServerProperties
+                    deserializedSapCentralServerProperties.gatewayServerProperties
                         = GatewayServerProperties.fromJson(reader);
                 } else if ("enqueueReplicationServerProperties".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.enqueueReplicationServerProperties
+                    deserializedSapCentralServerProperties.enqueueReplicationServerProperties
                         = EnqueueReplicationServerProperties.fromJson(reader);
                 } else if ("kernelVersion".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.kernelVersion = reader.getString();
+                    deserializedSapCentralServerProperties.kernelVersion = reader.getString();
                 } else if ("kernelPatch".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.kernelPatch = reader.getString();
+                    deserializedSapCentralServerProperties.kernelPatch = reader.getString();
                 } else if ("loadBalancerDetails".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.loadBalancerDetails = LoadBalancerDetails.fromJson(reader);
+                    deserializedSapCentralServerProperties.loadBalancerDetails = LoadBalancerDetails.fromJson(reader);
                 } else if ("vmDetails".equals(fieldName)) {
                     List<CentralServerVmDetails> vmDetails
                         = reader.readArray(reader1 -> CentralServerVmDetails.fromJson(reader1));
-                    deserializedSAPCentralServerProperties.vmDetails = vmDetails;
+                    deserializedSapCentralServerProperties.vmDetails = vmDetails;
                 } else if ("status".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.status
-                        = SAPVirtualInstanceStatus.fromString(reader.getString());
+                    deserializedSapCentralServerProperties.status
+                        = SapVirtualInstanceStatus.fromString(reader.getString());
                 } else if ("health".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.health = SAPHealthState.fromString(reader.getString());
+                    deserializedSapCentralServerProperties.health = SapHealthState.fromString(reader.getString());
                 } else if ("provisioningState".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.provisioningState
+                    deserializedSapCentralServerProperties.provisioningState
                         = SapVirtualInstanceProvisioningState.fromString(reader.getString());
                 } else if ("errors".equals(fieldName)) {
-                    deserializedSAPCentralServerProperties.errors = SAPVirtualInstanceError.fromJson(reader);
+                    deserializedSapCentralServerProperties.errors = SapVirtualInstanceError.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

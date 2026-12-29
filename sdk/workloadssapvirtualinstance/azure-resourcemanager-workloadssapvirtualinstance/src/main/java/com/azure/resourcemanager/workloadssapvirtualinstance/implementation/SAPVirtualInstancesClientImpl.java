@@ -35,62 +35,62 @@ import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SAPVirtualInstancesClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SapVirtualInstancesClient;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.OperationStatusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPAvailabilityZoneDetailsResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPDiskConfigurationsResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSizingRecommendationResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSupportedResourceSkusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPVirtualInstanceInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.models.SAPVirtualInstanceListResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPAvailabilityZoneDetailsRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDiskConfigurationsRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSizingRecommendationRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSupportedSkusRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapAvailabilityZoneDetailsResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapDiskConfigurationsResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSizingRecommendationResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSupportedResourceSkusResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapVirtualInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.models.SapVirtualInstanceListResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapAvailabilityZoneDetailsRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDiskConfigurationsRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSizingRecommendationRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSupportedSkusRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPVirtualInstanceRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapVirtualInstanceRequest;
 import java.nio.ByteBuffer;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * An instance of this class provides access to all the operations defined in SAPVirtualInstancesClient.
+ * An instance of this class provides access to all the operations defined in SapVirtualInstancesClient.
  */
-public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesClient {
+public final class SapVirtualInstancesClientImpl implements SapVirtualInstancesClient {
     /**
      * The proxy service used to perform REST calls.
      */
-    private final SAPVirtualInstancesService service;
+    private final SapVirtualInstancesService service;
 
     /**
      * The service client containing this operation class.
      */
-    private final WorkloadsSapVirtualInstanceManagementClientImpl client;
+    private final WorkloadsSapVirtualInstanceMgmtClientImpl client;
 
     /**
-     * Initializes an instance of SAPVirtualInstancesClientImpl.
+     * Initializes an instance of SapVirtualInstancesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    SAPVirtualInstancesClientImpl(WorkloadsSapVirtualInstanceManagementClientImpl client) {
-        this.service = RestProxy.create(SAPVirtualInstancesService.class, client.getHttpPipeline(),
+    SapVirtualInstancesClientImpl(WorkloadsSapVirtualInstanceMgmtClientImpl client) {
+        this.service = RestProxy.create(SapVirtualInstancesService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WorkloadsSapVirtualInstanceManagementClientSAPVirtualInstances to be
-     * used by the proxy service to perform REST calls.
+     * The interface defining all the services for WorkloadsSapVirtualInstanceMgmtClientSapVirtualInstances to be used
+     * by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WorkloadsSapVirtualInstanceManagementClientSAPVirtualInstances")
-    public interface SAPVirtualInstancesService {
+    @ServiceInterface(name = "WorkloadsSapVirtualInstanceMgmtClientSapVirtualInstances")
+    public interface SapVirtualInstancesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPVirtualInstanceInner>> getByResourceGroup(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapVirtualInstanceInner>> getByResourceGroup(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName, @HeaderParam("Accept") String accept,
@@ -100,7 +100,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPVirtualInstanceInner> getByResourceGroupSync(@HostParam("endpoint") String endpoint,
+        Response<SapVirtualInstanceInner> getByResourceGroupSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName, @HeaderParam("Accept") String accept,
@@ -114,7 +114,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") SAPVirtualInstanceInner resource, Context context);
+            @BodyParam("application/json") SapVirtualInstanceInner resource, Context context);
 
         @Put("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}")
         @ExpectedResponses({ 200, 201 })
@@ -124,7 +124,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") SAPVirtualInstanceInner resource, Context context);
+            @BodyParam("application/json") SapVirtualInstanceInner resource, Context context);
 
         @Patch("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}")
         @ExpectedResponses({ 200, 202 })
@@ -134,7 +134,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") UpdateSAPVirtualInstanceRequest properties, Context context);
+            @BodyParam("application/json") UpdateSapVirtualInstanceRequest properties, Context context);
 
         @Patch("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}")
         @ExpectedResponses({ 200, 202 })
@@ -144,7 +144,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") UpdateSAPVirtualInstanceRequest properties, Context context);
+            @BodyParam("application/json") UpdateSapVirtualInstanceRequest properties, Context context);
 
         @Headers({ "Accept: application/json;q=0.9", "Content-Type: application/json" })
         @Delete("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}")
@@ -168,7 +168,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPVirtualInstanceListResult>> listByResourceGroup(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapVirtualInstanceListResult>> listByResourceGroup(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @HeaderParam("Accept") String accept,
             Context context);
@@ -177,7 +177,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPVirtualInstanceListResult> listByResourceGroupSync(@HostParam("endpoint") String endpoint,
+        Response<SapVirtualInstanceListResult> listByResourceGroupSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @HeaderParam("Accept") String accept,
             Context context);
@@ -186,7 +186,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Workloads/sapVirtualInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPVirtualInstanceListResult>> list(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapVirtualInstanceListResult>> list(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -194,7 +194,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Workloads/sapVirtualInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPVirtualInstanceListResult> listSync(@HostParam("endpoint") String endpoint,
+        Response<SapVirtualInstanceListResult> listSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -241,80 +241,80 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
         @Post("/subscriptions/{subscriptionId}/providers/Microsoft.Workloads/locations/{location}/sapVirtualInstanceMetadata/default/getSizingRecommendations")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPSizingRecommendationResultInner>> getSizingRecommendations(
+        Mono<Response<SapSizingRecommendationResultInner>> getSizingRecommendations(
             @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
             @PathParam("subscriptionId") String subscriptionId, @PathParam("location") String location,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") SAPSizingRecommendationRequest body, Context context);
+            @BodyParam("application/json") SapSizingRecommendationRequest body, Context context);
 
         @Post("/subscriptions/{subscriptionId}/providers/Microsoft.Workloads/locations/{location}/sapVirtualInstanceMetadata/default/getSizingRecommendations")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPSizingRecommendationResultInner> getSizingRecommendationsSync(
+        Response<SapSizingRecommendationResultInner> getSizingRecommendationsSync(
             @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
             @PathParam("subscriptionId") String subscriptionId, @PathParam("location") String location,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") SAPSizingRecommendationRequest body, Context context);
+            @BodyParam("application/json") SapSizingRecommendationRequest body, Context context);
 
         @Post("/subscriptions/{subscriptionId}/providers/Microsoft.Workloads/locations/{location}/sapVirtualInstanceMetadata/default/getSapSupportedSku")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPSupportedResourceSkusResultInner>> getSapSupportedSku(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapSupportedResourceSkusResultInner>> getSapSupportedSku(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("location") String location, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") SAPSupportedSkusRequest body,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") SapSupportedSkusRequest body,
             Context context);
 
         @Post("/subscriptions/{subscriptionId}/providers/Microsoft.Workloads/locations/{location}/sapVirtualInstanceMetadata/default/getSapSupportedSku")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPSupportedResourceSkusResultInner> getSapSupportedSkuSync(@HostParam("endpoint") String endpoint,
+        Response<SapSupportedResourceSkusResultInner> getSapSupportedSkuSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("location") String location, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") SAPSupportedSkusRequest body,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") SapSupportedSkusRequest body,
             Context context);
 
         @Post("/subscriptions/{subscriptionId}/providers/Microsoft.Workloads/locations/{location}/sapVirtualInstanceMetadata/default/getDiskConfigurations")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPDiskConfigurationsResultInner>> getDiskConfigurations(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapDiskConfigurationsResultInner>> getDiskConfigurations(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("location") String location, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") SAPDiskConfigurationsRequest body,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") SapDiskConfigurationsRequest body,
             Context context);
 
         @Post("/subscriptions/{subscriptionId}/providers/Microsoft.Workloads/locations/{location}/sapVirtualInstanceMetadata/default/getDiskConfigurations")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPDiskConfigurationsResultInner> getDiskConfigurationsSync(@HostParam("endpoint") String endpoint,
+        Response<SapDiskConfigurationsResultInner> getDiskConfigurationsSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("location") String location, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") SAPDiskConfigurationsRequest body,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") SapDiskConfigurationsRequest body,
             Context context);
 
         @Post("/subscriptions/{subscriptionId}/providers/Microsoft.Workloads/locations/{location}/sapVirtualInstanceMetadata/default/getAvailabilityZoneDetails")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPAvailabilityZoneDetailsResultInner>> getAvailabilityZoneDetails(
+        Mono<Response<SapAvailabilityZoneDetailsResultInner>> getAvailabilityZoneDetails(
             @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
             @PathParam("subscriptionId") String subscriptionId, @PathParam("location") String location,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") SAPAvailabilityZoneDetailsRequest body, Context context);
+            @BodyParam("application/json") SapAvailabilityZoneDetailsRequest body, Context context);
 
         @Post("/subscriptions/{subscriptionId}/providers/Microsoft.Workloads/locations/{location}/sapVirtualInstanceMetadata/default/getAvailabilityZoneDetails")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPAvailabilityZoneDetailsResultInner> getAvailabilityZoneDetailsSync(
+        Response<SapAvailabilityZoneDetailsResultInner> getAvailabilityZoneDetailsSync(
             @HostParam("endpoint") String endpoint, @QueryParam("api-version") String apiVersion,
             @PathParam("subscriptionId") String subscriptionId, @PathParam("location") String location,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") SAPAvailabilityZoneDetailsRequest body, Context context);
+            @BodyParam("application/json") SapAvailabilityZoneDetailsRequest body, Context context);
 
         @Headers({ "Content-Type: application/json" })
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPVirtualInstanceListResult>> listByResourceGroupNext(
+        Mono<Response<SapVirtualInstanceListResult>> listByResourceGroupNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -322,7 +322,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPVirtualInstanceListResult> listByResourceGroupNextSync(
+        Response<SapVirtualInstanceListResult> listByResourceGroupNextSync(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -330,7 +330,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPVirtualInstanceListResult>> listBySubscriptionNext(
+        Mono<Response<SapVirtualInstanceListResult>> listBySubscriptionNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -338,7 +338,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPVirtualInstanceListResult> listBySubscriptionNextSync(
+        Response<SapVirtualInstanceListResult> listBySubscriptionNextSync(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
     }
@@ -357,7 +357,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<SAPVirtualInstanceInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
+    private Mono<Response<SapVirtualInstanceInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String sapVirtualInstanceName) {
         return withContext(
             context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
@@ -376,7 +376,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return a Virtual Instance for SAP solutions resource on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPVirtualInstanceInner> getByResourceGroupAsync(String resourceGroupName,
+    private Mono<SapVirtualInstanceInner> getByResourceGroupAsync(String resourceGroupName,
         String sapVirtualInstanceName) {
         return getByResourceGroupWithResponseAsync(resourceGroupName, sapVirtualInstanceName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
@@ -384,7 +384,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<SAPVirtualInstanceInner> getByResourceGroupWithResponse(String resourceGroupName,
+    public Response<SapVirtualInstanceInner> getByResourceGroupWithResponse(String resourceGroupName,
         String sapVirtualInstanceName, Context context) {
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, APPLICATION_JSON, context);
@@ -392,7 +392,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPVirtualInstanceInner getByResourceGroup(String resourceGroupName, String sapVirtualInstanceName) {
+    public SapVirtualInstanceInner getByResourceGroup(String resourceGroupName, String sapVirtualInstanceName) {
         return getByResourceGroupWithResponse(resourceGroupName, sapVirtualInstanceName, Context.NONE).getValue();
     }
 
@@ -410,7 +410,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
-        String sapVirtualInstanceName, SAPVirtualInstanceInner resource) {
+        String sapVirtualInstanceName, SapVirtualInstanceInner resource) {
         return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, APPLICATION_JSON,
             APPLICATION_JSON, resource, context), () -> this.client.getContext());
@@ -429,7 +429,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String sapVirtualInstanceName,
-        SAPVirtualInstanceInner resource) {
+        SapVirtualInstanceInner resource) {
         return createWithResponse(resourceGroupName, sapVirtualInstanceName, resource, Context.NONE);
     }
 
@@ -447,7 +447,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String sapVirtualInstanceName,
-        SAPVirtualInstanceInner resource, Context context) {
+        SapVirtualInstanceInner resource, Context context) {
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, APPLICATION_JSON,
             APPLICATION_JSON, resource, context);
@@ -465,30 +465,30 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return the {@link PollerFlux} for polling of define the Virtual Instance for SAP solutions resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<SAPVirtualInstanceInner>, SAPVirtualInstanceInner>
-        beginCreateAsync(String resourceGroupName, String sapVirtualInstanceName, SAPVirtualInstanceInner resource) {
+    private PollerFlux<PollResult<SapVirtualInstanceInner>, SapVirtualInstanceInner>
+        beginCreateAsync(String resourceGroupName, String sapVirtualInstanceName, SapVirtualInstanceInner resource) {
         Mono<Response<Flux<ByteBuffer>>> mono
             = createWithResponseAsync(resourceGroupName, sapVirtualInstanceName, resource);
-        return this.client.<SAPVirtualInstanceInner, SAPVirtualInstanceInner>getLroResult(mono,
-            this.client.getHttpPipeline(), SAPVirtualInstanceInner.class, SAPVirtualInstanceInner.class,
+        return this.client.<SapVirtualInstanceInner, SapVirtualInstanceInner>getLroResult(mono,
+            this.client.getHttpPipeline(), SapVirtualInstanceInner.class, SapVirtualInstanceInner.class,
             this.client.getContext());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SAPVirtualInstanceInner>, SAPVirtualInstanceInner>
-        beginCreate(String resourceGroupName, String sapVirtualInstanceName, SAPVirtualInstanceInner resource) {
+    public SyncPoller<PollResult<SapVirtualInstanceInner>, SapVirtualInstanceInner>
+        beginCreate(String resourceGroupName, String sapVirtualInstanceName, SapVirtualInstanceInner resource) {
         return beginCreate(resourceGroupName, sapVirtualInstanceName, resource, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SAPVirtualInstanceInner>, SAPVirtualInstanceInner> beginCreate(
-        String resourceGroupName, String sapVirtualInstanceName, SAPVirtualInstanceInner resource, Context context) {
+    public SyncPoller<PollResult<SapVirtualInstanceInner>, SapVirtualInstanceInner> beginCreate(
+        String resourceGroupName, String sapVirtualInstanceName, SapVirtualInstanceInner resource, Context context) {
         Response<BinaryData> response
             = createWithResponse(resourceGroupName, sapVirtualInstanceName, resource, context);
-        return this.client.<SAPVirtualInstanceInner, SAPVirtualInstanceInner>getLroResult(response,
-            SAPVirtualInstanceInner.class, SAPVirtualInstanceInner.class, context);
+        return this.client.<SapVirtualInstanceInner, SapVirtualInstanceInner>getLroResult(response,
+            SapVirtualInstanceInner.class, SapVirtualInstanceInner.class, context);
     }
 
     /**
@@ -503,23 +503,23 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return define the Virtual Instance for SAP solutions resource on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPVirtualInstanceInner> createAsync(String resourceGroupName, String sapVirtualInstanceName,
-        SAPVirtualInstanceInner resource) {
+    private Mono<SapVirtualInstanceInner> createAsync(String resourceGroupName, String sapVirtualInstanceName,
+        SapVirtualInstanceInner resource) {
         return beginCreateAsync(resourceGroupName, sapVirtualInstanceName, resource).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPVirtualInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        SAPVirtualInstanceInner resource) {
+    public SapVirtualInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        SapVirtualInstanceInner resource) {
         return create(resourceGroupName, sapVirtualInstanceName, resource, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPVirtualInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        SAPVirtualInstanceInner resource, Context context) {
+    public SapVirtualInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        SapVirtualInstanceInner resource, Context context) {
         return this.client
             .getLroFinalResultOrError(beginCreate(resourceGroupName, sapVirtualInstanceName, resource, context));
     }
@@ -538,7 +538,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
-        String sapVirtualInstanceName, UpdateSAPVirtualInstanceRequest properties) {
+        String sapVirtualInstanceName, UpdateSapVirtualInstanceRequest properties) {
         return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, APPLICATION_JSON,
             APPLICATION_JSON, properties, context), () -> this.client.getContext());
@@ -557,7 +557,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String sapVirtualInstanceName,
-        UpdateSAPVirtualInstanceRequest properties) {
+        UpdateSapVirtualInstanceRequest properties) {
         return updateWithResponse(resourceGroupName, sapVirtualInstanceName, properties, Context.NONE);
     }
 
@@ -575,7 +575,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String sapVirtualInstanceName,
-        UpdateSAPVirtualInstanceRequest properties, Context context) {
+        UpdateSapVirtualInstanceRequest properties, Context context) {
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, APPLICATION_JSON,
             APPLICATION_JSON, properties, context);
@@ -593,31 +593,31 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return the {@link PollerFlux} for polling of define the Virtual Instance for SAP solutions resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<SAPVirtualInstanceInner>, SAPVirtualInstanceInner> beginUpdateAsync(
-        String resourceGroupName, String sapVirtualInstanceName, UpdateSAPVirtualInstanceRequest properties) {
+    private PollerFlux<PollResult<SapVirtualInstanceInner>, SapVirtualInstanceInner> beginUpdateAsync(
+        String resourceGroupName, String sapVirtualInstanceName, UpdateSapVirtualInstanceRequest properties) {
         Mono<Response<Flux<ByteBuffer>>> mono
             = updateWithResponseAsync(resourceGroupName, sapVirtualInstanceName, properties);
-        return this.client.<SAPVirtualInstanceInner, SAPVirtualInstanceInner>getLroResult(mono,
-            this.client.getHttpPipeline(), SAPVirtualInstanceInner.class, SAPVirtualInstanceInner.class,
+        return this.client.<SapVirtualInstanceInner, SapVirtualInstanceInner>getLroResult(mono,
+            this.client.getHttpPipeline(), SapVirtualInstanceInner.class, SapVirtualInstanceInner.class,
             this.client.getContext());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SAPVirtualInstanceInner>, SAPVirtualInstanceInner> beginUpdate(
-        String resourceGroupName, String sapVirtualInstanceName, UpdateSAPVirtualInstanceRequest properties) {
+    public SyncPoller<PollResult<SapVirtualInstanceInner>, SapVirtualInstanceInner> beginUpdate(
+        String resourceGroupName, String sapVirtualInstanceName, UpdateSapVirtualInstanceRequest properties) {
         return beginUpdate(resourceGroupName, sapVirtualInstanceName, properties, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SAPVirtualInstanceInner>, SAPVirtualInstanceInner> beginUpdate(
-        String resourceGroupName, String sapVirtualInstanceName, UpdateSAPVirtualInstanceRequest properties,
+    public SyncPoller<PollResult<SapVirtualInstanceInner>, SapVirtualInstanceInner> beginUpdate(
+        String resourceGroupName, String sapVirtualInstanceName, UpdateSapVirtualInstanceRequest properties,
         Context context) {
         Response<BinaryData> response
             = updateWithResponse(resourceGroupName, sapVirtualInstanceName, properties, context);
-        return this.client.<SAPVirtualInstanceInner, SAPVirtualInstanceInner>getLroResult(response,
-            SAPVirtualInstanceInner.class, SAPVirtualInstanceInner.class, context);
+        return this.client.<SapVirtualInstanceInner, SapVirtualInstanceInner>getLroResult(response,
+            SapVirtualInstanceInner.class, SapVirtualInstanceInner.class, context);
     }
 
     /**
@@ -632,23 +632,23 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return define the Virtual Instance for SAP solutions resource on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPVirtualInstanceInner> updateAsync(String resourceGroupName, String sapVirtualInstanceName,
-        UpdateSAPVirtualInstanceRequest properties) {
+    private Mono<SapVirtualInstanceInner> updateAsync(String resourceGroupName, String sapVirtualInstanceName,
+        UpdateSapVirtualInstanceRequest properties) {
         return beginUpdateAsync(resourceGroupName, sapVirtualInstanceName, properties).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPVirtualInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
-        UpdateSAPVirtualInstanceRequest properties) {
+    public SapVirtualInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
+        UpdateSapVirtualInstanceRequest properties) {
         return update(resourceGroupName, sapVirtualInstanceName, properties, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPVirtualInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
-        UpdateSAPVirtualInstanceRequest properties, Context context) {
+    public SapVirtualInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
+        UpdateSapVirtualInstanceRequest properties, Context context) {
         return this.client
             .getLroFinalResultOrError(beginUpdate(resourceGroupName, sapVirtualInstanceName, properties, context));
     }
@@ -781,7 +781,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<SAPVirtualInstanceInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
+    private Mono<PagedResponse<SapVirtualInstanceInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
         return withContext(
             context -> service
                 .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
@@ -801,7 +801,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    private PagedFlux<SAPVirtualInstanceInner> listByResourceGroupAsync(String resourceGroupName) {
+    private PagedFlux<SapVirtualInstanceInner> listByResourceGroupAsync(String resourceGroupName) {
         return new PagedFlux<>(() -> listByResourceGroupSinglePageAsync(resourceGroupName),
             nextLink -> listByResourceGroupNextSinglePageAsync(nextLink));
     }
@@ -817,22 +817,22 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return all Virtual Instances for SAP solutions resources in a Resource Group along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SAPVirtualInstanceInner> listByResourceGroupSinglePage(String resourceGroupName,
+    private PagedResponse<SapVirtualInstanceInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        Response<SAPVirtualInstanceListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
+        Response<SapVirtualInstanceListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<SAPVirtualInstanceInner> listByResourceGroup(String resourceGroupName) {
+    public PagedIterable<SapVirtualInstanceInner> listByResourceGroup(String resourceGroupName) {
         return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<SAPVirtualInstanceInner> listByResourceGroup(String resourceGroupName, Context context) {
+    public PagedIterable<SapVirtualInstanceInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
             nextLink -> listByResourceGroupNextSinglePage(nextLink, context));
     }
@@ -846,7 +846,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<SAPVirtualInstanceInner>> listSinglePageAsync() {
+    private Mono<PagedResponse<SapVirtualInstanceInner>> listSinglePageAsync() {
         return withContext(
             context -> service
                 .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
@@ -864,7 +864,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    private PagedFlux<SAPVirtualInstanceInner> listAsync() {
+    private PagedFlux<SapVirtualInstanceInner> listAsync() {
         return new PagedFlux<>(() -> listSinglePageAsync(),
             nextLink -> listBySubscriptionNextSinglePageAsync(nextLink));
     }
@@ -879,21 +879,21 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return all Virtual Instances for SAP solutions resources in a Subscription along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SAPVirtualInstanceInner> listSinglePage(Context context) {
-        Response<SAPVirtualInstanceListResult> res = service.listSync(this.client.getEndpoint(),
+    private PagedResponse<SapVirtualInstanceInner> listSinglePage(Context context) {
+        Response<SapVirtualInstanceListResult> res = service.listSync(this.client.getEndpoint(),
             this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<SAPVirtualInstanceInner> list() {
+    public PagedIterable<SapVirtualInstanceInner> list() {
         return list(Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<SAPVirtualInstanceInner> list(Context context) {
+    public PagedIterable<SapVirtualInstanceInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
             nextLink -> listBySubscriptionNextSinglePage(nextLink, context));
     }
@@ -1236,8 +1236,8 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return the sizing recommendations along with {@link Response} on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<SAPSizingRecommendationResultInner>>
-        getSizingRecommendationsWithResponseAsync(String location, SAPSizingRecommendationRequest body) {
+    private Mono<Response<SapSizingRecommendationResultInner>>
+        getSizingRecommendationsWithResponseAsync(String location, SapSizingRecommendationRequest body) {
         return withContext(
             context -> service.getSizingRecommendations(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, body, context),
@@ -1255,24 +1255,24 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return the sizing recommendations on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPSizingRecommendationResultInner> getSizingRecommendationsAsync(String location,
-        SAPSizingRecommendationRequest body) {
+    private Mono<SapSizingRecommendationResultInner> getSizingRecommendationsAsync(String location,
+        SapSizingRecommendationRequest body) {
         return getSizingRecommendationsWithResponseAsync(location, body)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<SAPSizingRecommendationResultInner> getSizingRecommendationsWithResponse(String location,
-        SAPSizingRecommendationRequest body, Context context) {
+    public Response<SapSizingRecommendationResultInner> getSizingRecommendationsWithResponse(String location,
+        SapSizingRecommendationRequest body, Context context) {
         return service.getSizingRecommendationsSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPSizingRecommendationResultInner getSizingRecommendations(String location,
-        SAPSizingRecommendationRequest body) {
+    public SapSizingRecommendationResultInner getSizingRecommendations(String location,
+        SapSizingRecommendationRequest body) {
         return getSizingRecommendationsWithResponse(location, body, Context.NONE).getValue();
     }
 
@@ -1288,8 +1288,8 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<SAPSupportedResourceSkusResultInner>> getSapSupportedSkuWithResponseAsync(String location,
-        SAPSupportedSkusRequest body) {
+    private Mono<Response<SapSupportedResourceSkusResultInner>> getSapSupportedSkuWithResponseAsync(String location,
+        SapSupportedSkusRequest body) {
         return withContext(
             context -> service.getSapSupportedSku(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, body, context),
@@ -1308,22 +1308,22 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPSupportedResourceSkusResultInner> getSapSupportedSkuAsync(String location,
-        SAPSupportedSkusRequest body) {
+    private Mono<SapSupportedResourceSkusResultInner> getSapSupportedSkuAsync(String location,
+        SapSupportedSkusRequest body) {
         return getSapSupportedSkuWithResponseAsync(location, body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<SAPSupportedResourceSkusResultInner> getSapSupportedSkuWithResponse(String location,
-        SAPSupportedSkusRequest body, Context context) {
+    public Response<SapSupportedResourceSkusResultInner> getSapSupportedSkuWithResponse(String location,
+        SapSupportedSkusRequest body, Context context) {
         return service.getSapSupportedSkuSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPSupportedResourceSkusResultInner getSapSupportedSku(String location, SAPSupportedSkusRequest body) {
+    public SapSupportedResourceSkusResultInner getSapSupportedSku(String location, SapSupportedSkusRequest body) {
         return getSapSupportedSkuWithResponse(location, body, Context.NONE).getValue();
     }
 
@@ -1339,8 +1339,8 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<SAPDiskConfigurationsResultInner>> getDiskConfigurationsWithResponseAsync(String location,
-        SAPDiskConfigurationsRequest body) {
+    private Mono<Response<SapDiskConfigurationsResultInner>> getDiskConfigurationsWithResponseAsync(String location,
+        SapDiskConfigurationsRequest body) {
         return withContext(
             context -> service.getDiskConfigurations(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, body, context),
@@ -1358,22 +1358,22 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return the SAP Disk Configuration Layout prod/non-prod SAP System on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPDiskConfigurationsResultInner> getDiskConfigurationsAsync(String location,
-        SAPDiskConfigurationsRequest body) {
+    private Mono<SapDiskConfigurationsResultInner> getDiskConfigurationsAsync(String location,
+        SapDiskConfigurationsRequest body) {
         return getDiskConfigurationsWithResponseAsync(location, body).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<SAPDiskConfigurationsResultInner> getDiskConfigurationsWithResponse(String location,
-        SAPDiskConfigurationsRequest body, Context context) {
+    public Response<SapDiskConfigurationsResultInner> getDiskConfigurationsWithResponse(String location,
+        SapDiskConfigurationsRequest body, Context context) {
         return service.getDiskConfigurationsSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPDiskConfigurationsResultInner getDiskConfigurations(String location, SAPDiskConfigurationsRequest body) {
+    public SapDiskConfigurationsResultInner getDiskConfigurations(String location, SapDiskConfigurationsRequest body) {
         return getDiskConfigurationsWithResponse(location, body, Context.NONE).getValue();
     }
 
@@ -1389,8 +1389,8 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<SAPAvailabilityZoneDetailsResultInner>>
-        getAvailabilityZoneDetailsWithResponseAsync(String location, SAPAvailabilityZoneDetailsRequest body) {
+    private Mono<Response<SapAvailabilityZoneDetailsResultInner>>
+        getAvailabilityZoneDetailsWithResponseAsync(String location, SapAvailabilityZoneDetailsRequest body) {
         return withContext(
             context -> service.getAvailabilityZoneDetails(this.client.getEndpoint(), this.client.getApiVersion(),
                 this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, body, context),
@@ -1409,24 +1409,24 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPAvailabilityZoneDetailsResultInner> getAvailabilityZoneDetailsAsync(String location,
-        SAPAvailabilityZoneDetailsRequest body) {
+    private Mono<SapAvailabilityZoneDetailsResultInner> getAvailabilityZoneDetailsAsync(String location,
+        SapAvailabilityZoneDetailsRequest body) {
         return getAvailabilityZoneDetailsWithResponseAsync(location, body)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<SAPAvailabilityZoneDetailsResultInner> getAvailabilityZoneDetailsWithResponse(String location,
-        SAPAvailabilityZoneDetailsRequest body, Context context) {
+    public Response<SapAvailabilityZoneDetailsResultInner> getAvailabilityZoneDetailsWithResponse(String location,
+        SapAvailabilityZoneDetailsRequest body, Context context) {
         return service.getAvailabilityZoneDetailsSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), location, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPAvailabilityZoneDetailsResultInner getAvailabilityZoneDetails(String location,
-        SAPAvailabilityZoneDetailsRequest body) {
+    public SapAvailabilityZoneDetailsResultInner getAvailabilityZoneDetails(String location,
+        SapAvailabilityZoneDetailsRequest body) {
         return getAvailabilityZoneDetailsWithResponse(location, body, Context.NONE).getValue();
     }
 
@@ -1441,7 +1441,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<SAPVirtualInstanceInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
+    private Mono<PagedResponse<SapVirtualInstanceInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
         return withContext(
             context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -1458,7 +1458,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return all Virtual Instances for SAP solutions resources in a Resource Group along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SAPVirtualInstanceInner> listByResourceGroupNextSinglePage(String nextLink) {
+    private PagedResponse<SapVirtualInstanceInner> listByResourceGroupNextSinglePage(String nextLink) {
         return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
@@ -1473,8 +1473,8 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return all Virtual Instances for SAP solutions resources in a Resource Group along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SAPVirtualInstanceInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        Response<SAPVirtualInstanceListResult> res
+    private PagedResponse<SapVirtualInstanceInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
+        Response<SapVirtualInstanceListResult> res
             = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
@@ -1490,7 +1490,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<SAPVirtualInstanceInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
+    private Mono<PagedResponse<SapVirtualInstanceInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
         return withContext(
             context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -1507,7 +1507,7 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return all Virtual Instances for SAP solutions resources in a Subscription along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SAPVirtualInstanceInner> listBySubscriptionNextSinglePage(String nextLink) {
+    private PagedResponse<SapVirtualInstanceInner> listBySubscriptionNextSinglePage(String nextLink) {
         return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
@@ -1522,8 +1522,8 @@ public final class SAPVirtualInstancesClientImpl implements SAPVirtualInstancesC
      * @return all Virtual Instances for SAP solutions resources in a Subscription along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SAPVirtualInstanceInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        Response<SAPVirtualInstanceListResult> res
+    private PagedResponse<SapVirtualInstanceInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
+        Response<SapVirtualInstanceListResult> res
             = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }

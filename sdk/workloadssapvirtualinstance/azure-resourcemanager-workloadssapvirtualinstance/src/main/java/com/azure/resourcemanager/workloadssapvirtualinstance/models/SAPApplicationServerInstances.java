@@ -9,9 +9,9 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.util.Context;
 
 /**
- * Resource collection API of SAPApplicationServerInstances.
+ * Resource collection API of SapApplicationServerInstances.
  */
-public interface SAPApplicationServerInstances {
+public interface SapApplicationServerInstances {
     /**
      * Gets the SAP Application Server Instance corresponding to the Virtual Instance for SAP solutions resource.
      * 
@@ -25,7 +25,7 @@ public interface SAPApplicationServerInstances {
      * @return the SAP Application Server Instance corresponding to the Virtual Instance for SAP solutions resource
      * along with {@link Response}.
      */
-    Response<SAPApplicationServerInstance> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
+    Response<SapApplicationServerInstance> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
         String applicationInstanceName, Context context);
 
     /**
@@ -39,7 +39,7 @@ public interface SAPApplicationServerInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the SAP Application Server Instance corresponding to the Virtual Instance for SAP solutions resource.
      */
-    SAPApplicationServerInstance get(String resourceGroupName, String sapVirtualInstanceName,
+    SapApplicationServerInstance get(String resourceGroupName, String sapVirtualInstanceName,
         String applicationInstanceName);
 
     /**
@@ -81,7 +81,7 @@ public interface SAPApplicationServerInstances {
      * @return the response of a SAPApplicationServerInstance list operation as paginated response with
      * {@link PagedIterable}.
      */
-    PagedIterable<SAPApplicationServerInstance> list(String resourceGroupName, String sapVirtualInstanceName);
+    PagedIterable<SapApplicationServerInstance> list(String resourceGroupName, String sapVirtualInstanceName);
 
     /**
      * Lists the SAP Application Server Instance resources for a given Virtual Instance for SAP solutions resource.
@@ -95,7 +95,7 @@ public interface SAPApplicationServerInstances {
      * @return the response of a SAPApplicationServerInstance list operation as paginated response with
      * {@link PagedIterable}.
      */
-    PagedIterable<SAPApplicationServerInstance> list(String resourceGroupName, String sapVirtualInstanceName,
+    PagedIterable<SapApplicationServerInstance> list(String resourceGroupName, String sapVirtualInstanceName,
         Context context);
 
     /**
@@ -167,7 +167,7 @@ public interface SAPApplicationServerInstances {
      * @return the SAP Application Server Instance corresponding to the Virtual Instance for SAP solutions resource
      * along with {@link Response}.
      */
-    SAPApplicationServerInstance getById(String id);
+    SapApplicationServerInstance getById(String id);
 
     /**
      * Gets the SAP Application Server Instance corresponding to the Virtual Instance for SAP solutions resource.
@@ -180,7 +180,7 @@ public interface SAPApplicationServerInstances {
      * @return the SAP Application Server Instance corresponding to the Virtual Instance for SAP solutions resource
      * along with {@link Response}.
      */
-    Response<SAPApplicationServerInstance> getByIdWithResponse(String id, Context context);
+    Response<SapApplicationServerInstance> getByIdWithResponse(String id, Context context);
 
     /**
      * Deletes the SAP Application Server Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This operation will be
@@ -206,10 +206,10 @@ public interface SAPApplicationServerInstances {
     void deleteByIdWithResponse(String id, Context context);
 
     /**
-     * Begins definition for a new SAPApplicationServerInstance resource.
+     * Begins definition for a new SapApplicationServerInstance resource.
      * 
      * @param name resource name.
-     * @return the first stage of the new SAPApplicationServerInstance definition.
+     * @return the first stage of the new SapApplicationServerInstance definition.
      */
-    SAPApplicationServerInstance.DefinitionStages.Blank define(String name);
+    SapApplicationServerInstance.DefinitionStages.Blank define(String name);
 }

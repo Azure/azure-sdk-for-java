@@ -8,7 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSupportedSku;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSupportedSku;
 import java.io.IOException;
 import java.util.List;
 
@@ -16,17 +16,17 @@ import java.util.List;
  * The list of supported SKUs for different resources which are part of SAP deployment.
  */
 @Immutable
-public final class SAPSupportedResourceSkusResultInner
-    implements JsonSerializable<SAPSupportedResourceSkusResultInner> {
+public final class SapSupportedResourceSkusResultInner
+    implements JsonSerializable<SapSupportedResourceSkusResultInner> {
     /*
      * Gets the list of SAP supported SKUs.
      */
-    private List<SAPSupportedSku> supportedSkus;
+    private List<SapSupportedSku> supportedSkus;
 
     /**
-     * Creates an instance of SAPSupportedResourceSkusResultInner class.
+     * Creates an instance of SapSupportedResourceSkusResultInner class.
      */
-    private SAPSupportedResourceSkusResultInner() {
+    private SapSupportedResourceSkusResultInner() {
     }
 
     /**
@@ -34,7 +34,7 @@ public final class SAPSupportedResourceSkusResultInner
      * 
      * @return the supportedSkus value.
      */
-    public List<SAPSupportedSku> supportedSkus() {
+    public List<SapSupportedSku> supportedSkus() {
         return this.supportedSkus;
     }
 
@@ -49,21 +49,21 @@ public final class SAPSupportedResourceSkusResultInner
     }
 
     /**
-     * Reads an instance of SAPSupportedResourceSkusResultInner from the JsonReader.
+     * Reads an instance of SapSupportedResourceSkusResultInner from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPSupportedResourceSkusResultInner if the JsonReader was pointing to an instance of it,
+     * @return An instance of SapSupportedResourceSkusResultInner if the JsonReader was pointing to an instance of it,
      * or null if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SAPSupportedResourceSkusResultInner.
+     * @throws IOException If an error occurs while reading the SapSupportedResourceSkusResultInner.
      */
-    public static SAPSupportedResourceSkusResultInner fromJson(JsonReader jsonReader) throws IOException {
+    public static SapSupportedResourceSkusResultInner fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, SAPSupportedResourceSkusResultInner::new,
-            (deserializedSAPSupportedResourceSkusResultInner, fieldName, reader) -> {
+            jsonReader, SapSupportedResourceSkusResultInner::new,
+            (deserializedSapSupportedResourceSkusResultInner, fieldName, reader) -> {
                 if ("supportedSkus".equals(fieldName)) {
-                    List<SAPSupportedSku> supportedSkus
-                        = reader.readArray(reader1 -> SAPSupportedSku.fromJson(reader1));
-                    deserializedSAPSupportedResourceSkusResultInner.supportedSkus = supportedSkus;
+                    List<SapSupportedSku> supportedSkus
+                        = reader.readArray(reader1 -> SapSupportedSku.fromJson(reader1));
+                    deserializedSapSupportedResourceSkusResultInner.supportedSkus = supportedSkus;
                 } else {
                     reader.skipChildren();
                 }

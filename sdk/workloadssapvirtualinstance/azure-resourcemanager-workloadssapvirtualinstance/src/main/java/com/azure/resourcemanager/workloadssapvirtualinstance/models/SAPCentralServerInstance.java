@@ -7,13 +7,13 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPCentralServerInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapCentralServerInstanceInner;
 import java.util.Map;
 
 /**
- * An immutable client-side representation of SAPCentralServerInstance.
+ * An immutable client-side representation of SapCentralServerInstance.
  */
-public interface SAPCentralServerInstance {
+public interface SapCentralServerInstance {
     /**
      * Gets the id property: Fully qualified resource Id for the resource.
      * 
@@ -54,7 +54,7 @@ public interface SAPCentralServerInstance {
      * 
      * @return the properties value.
      */
-    SAPCentralServerProperties properties();
+    SapCentralServerProperties properties();
 
     /**
      * Gets the systemData property: Azure Resource Manager metadata containing createdBy and modifiedBy information.
@@ -85,32 +85,32 @@ public interface SAPCentralServerInstance {
     String resourceGroupName();
 
     /**
-     * Gets the inner com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPCentralServerInstanceInner
+     * Gets the inner com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapCentralServerInstanceInner
      * object.
      * 
      * @return the inner object.
      */
-    SAPCentralServerInstanceInner innerModel();
+    SapCentralServerInstanceInner innerModel();
 
     /**
-     * The entirety of the SAPCentralServerInstance definition.
+     * The entirety of the SapCentralServerInstance definition.
      */
     interface Definition extends DefinitionStages.Blank, DefinitionStages.WithLocation,
         DefinitionStages.WithParentResource, DefinitionStages.WithCreate {
     }
 
     /**
-     * The SAPCentralServerInstance definition stages.
+     * The SapCentralServerInstance definition stages.
      */
     interface DefinitionStages {
         /**
-         * The first stage of the SAPCentralServerInstance definition.
+         * The first stage of the SapCentralServerInstance definition.
          */
         interface Blank extends WithLocation {
         }
 
         /**
-         * The stage of the SAPCentralServerInstance definition allowing to specify location.
+         * The stage of the SapCentralServerInstance definition allowing to specify location.
          */
         interface WithLocation {
             /**
@@ -131,7 +131,7 @@ public interface SAPCentralServerInstance {
         }
 
         /**
-         * The stage of the SAPCentralServerInstance definition allowing to specify parent resource.
+         * The stage of the SapCentralServerInstance definition allowing to specify parent resource.
          */
         interface WithParentResource {
             /**
@@ -145,7 +145,7 @@ public interface SAPCentralServerInstance {
         }
 
         /**
-         * The stage of the SAPCentralServerInstance definition which contains all the minimum required properties for
+         * The stage of the SapCentralServerInstance definition which contains all the minimum required properties for
          * the resource to be created, but also allows for any other optional properties to be specified.
          */
         interface WithCreate extends DefinitionStages.WithTags, DefinitionStages.WithProperties {
@@ -154,7 +154,7 @@ public interface SAPCentralServerInstance {
              * 
              * @return the created resource.
              */
-            SAPCentralServerInstance create();
+            SapCentralServerInstance create();
 
             /**
              * Executes the create request.
@@ -162,11 +162,11 @@ public interface SAPCentralServerInstance {
              * @param context The context to associate with this operation.
              * @return the created resource.
              */
-            SAPCentralServerInstance create(Context context);
+            SapCentralServerInstance create(Context context);
         }
 
         /**
-         * The stage of the SAPCentralServerInstance definition allowing to specify tags.
+         * The stage of the SapCentralServerInstance definition allowing to specify tags.
          */
         interface WithTags {
             /**
@@ -179,7 +179,7 @@ public interface SAPCentralServerInstance {
         }
 
         /**
-         * The stage of the SAPCentralServerInstance definition allowing to specify properties.
+         * The stage of the SapCentralServerInstance definition allowing to specify properties.
          */
         interface WithProperties {
             /**
@@ -188,19 +188,19 @@ public interface SAPCentralServerInstance {
              * @param properties The resource-specific properties for this resource.
              * @return the next definition stage.
              */
-            WithCreate withProperties(SAPCentralServerProperties properties);
+            WithCreate withProperties(SapCentralServerProperties properties);
         }
     }
 
     /**
-     * Begins update for the SAPCentralServerInstance resource.
+     * Begins update for the SapCentralServerInstance resource.
      * 
      * @return the stage of resource update.
      */
-    SAPCentralServerInstance.Update update();
+    SapCentralServerInstance.Update update();
 
     /**
-     * The template for SAPCentralServerInstance update.
+     * The template for SapCentralServerInstance update.
      */
     interface Update extends UpdateStages.WithTags {
         /**
@@ -208,7 +208,7 @@ public interface SAPCentralServerInstance {
          * 
          * @return the updated resource.
          */
-        SAPCentralServerInstance apply();
+        SapCentralServerInstance apply();
 
         /**
          * Executes the update request.
@@ -216,15 +216,15 @@ public interface SAPCentralServerInstance {
          * @param context The context to associate with this operation.
          * @return the updated resource.
          */
-        SAPCentralServerInstance apply(Context context);
+        SapCentralServerInstance apply(Context context);
     }
 
     /**
-     * The SAPCentralServerInstance update stages.
+     * The SapCentralServerInstance update stages.
      */
     interface UpdateStages {
         /**
-         * The stage of the SAPCentralServerInstance update allowing to specify tags.
+         * The stage of the SapCentralServerInstance update allowing to specify tags.
          */
         interface WithTags {
             /**
@@ -242,7 +242,7 @@ public interface SAPCentralServerInstance {
      * 
      * @return the refreshed resource.
      */
-    SAPCentralServerInstance refresh();
+    SapCentralServerInstance refresh();
 
     /**
      * Refreshes the resource to sync with Azure.
@@ -250,7 +250,7 @@ public interface SAPCentralServerInstance {
      * @param context The context to associate with this operation.
      * @return the refreshed resource.
      */
-    SAPCentralServerInstance refresh(Context context);
+    SapCentralServerInstance refresh(Context context);
 
     /**
      * Starts the SAP Central Services Instance.

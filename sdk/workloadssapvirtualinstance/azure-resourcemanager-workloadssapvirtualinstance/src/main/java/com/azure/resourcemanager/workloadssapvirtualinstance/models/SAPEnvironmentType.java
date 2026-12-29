@@ -10,42 +10,42 @@ import java.util.Collection;
 /**
  * Defines the environment type - Production/Non Production.
  */
-public final class SAPEnvironmentType extends ExpandableStringEnum<SAPEnvironmentType> {
+public final class SapEnvironmentType extends ExpandableStringEnum<SapEnvironmentType> {
     /**
      * Non Production SAP system.
      */
-    public static final SAPEnvironmentType NON_PROD = fromString("NonProd");
+    public static final SapEnvironmentType NON_PROD = fromString("NonProd");
 
     /**
      * Production SAP system.
      */
-    public static final SAPEnvironmentType PROD = fromString("Prod");
+    public static final SapEnvironmentType PROD = fromString("Prod");
 
     /**
-     * Creates a new instance of SAPEnvironmentType value.
+     * Creates a new instance of SapEnvironmentType value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public SAPEnvironmentType() {
+    public SapEnvironmentType() {
     }
 
     /**
-     * Creates or finds a SAPEnvironmentType from its string representation.
+     * Creates or finds a SapEnvironmentType from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding SAPEnvironmentType.
+     * @return the corresponding SapEnvironmentType.
      */
-    public static SAPEnvironmentType fromString(String name) {
-        return fromString(name, SAPEnvironmentType.class);
+    public static SapEnvironmentType fromString(String name) {
+        return fromString(name, SapEnvironmentType.class);
     }
 
     /**
-     * Gets known SAPEnvironmentType values.
+     * Gets known SapEnvironmentType values.
      * 
-     * @return known SAPEnvironmentType values.
+     * @return known SapEnvironmentType values.
      */
-    public static Collection<SAPEnvironmentType> values() {
-        return values(SAPEnvironmentType.class);
+    public static Collection<SapEnvironmentType> values() {
+        return values(SapEnvironmentType.class);
     }
 }

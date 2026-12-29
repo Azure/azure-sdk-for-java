@@ -15,7 +15,7 @@ import java.util.Map;
  * Defines the request body for updating Virtual Instance for SAP.
  */
 @Fluent
-public final class UpdateSAPVirtualInstanceRequest implements JsonSerializable<UpdateSAPVirtualInstanceRequest> {
+public final class UpdateSapVirtualInstanceRequest implements JsonSerializable<UpdateSapVirtualInstanceRequest> {
     /*
      * Gets or sets the Resource tags.
      */
@@ -29,12 +29,12 @@ public final class UpdateSAPVirtualInstanceRequest implements JsonSerializable<U
     /*
      * The update properties.
      */
-    private UpdateSAPVirtualInstanceProperties properties;
+    private UpdateSapVirtualInstanceProperties properties;
 
     /**
-     * Creates an instance of UpdateSAPVirtualInstanceRequest class.
+     * Creates an instance of UpdateSapVirtualInstanceRequest class.
      */
-    public UpdateSAPVirtualInstanceRequest() {
+    public UpdateSapVirtualInstanceRequest() {
     }
 
     /**
@@ -50,9 +50,9 @@ public final class UpdateSAPVirtualInstanceRequest implements JsonSerializable<U
      * Set the tags property: Gets or sets the Resource tags.
      * 
      * @param tags the tags value to set.
-     * @return the UpdateSAPVirtualInstanceRequest object itself.
+     * @return the UpdateSapVirtualInstanceRequest object itself.
      */
-    public UpdateSAPVirtualInstanceRequest withTags(Map<String, String> tags) {
+    public UpdateSapVirtualInstanceRequest withTags(Map<String, String> tags) {
         this.tags = tags;
         return this;
     }
@@ -70,9 +70,9 @@ public final class UpdateSAPVirtualInstanceRequest implements JsonSerializable<U
      * Set the identity property: Managed service identity (user assigned identities).
      * 
      * @param identity the identity value to set.
-     * @return the UpdateSAPVirtualInstanceRequest object itself.
+     * @return the UpdateSapVirtualInstanceRequest object itself.
      */
-    public UpdateSAPVirtualInstanceRequest withIdentity(SAPVirtualInstanceIdentity identity) {
+    public UpdateSapVirtualInstanceRequest withIdentity(SAPVirtualInstanceIdentity identity) {
         this.identity = identity;
         return this;
     }
@@ -82,7 +82,7 @@ public final class UpdateSAPVirtualInstanceRequest implements JsonSerializable<U
      * 
      * @return the properties value.
      */
-    public UpdateSAPVirtualInstanceProperties properties() {
+    public UpdateSapVirtualInstanceProperties properties() {
         return this.properties;
     }
 
@@ -90,9 +90,9 @@ public final class UpdateSAPVirtualInstanceRequest implements JsonSerializable<U
      * Set the properties property: The update properties.
      * 
      * @param properties the properties value to set.
-     * @return the UpdateSAPVirtualInstanceRequest object itself.
+     * @return the UpdateSapVirtualInstanceRequest object itself.
      */
-    public UpdateSAPVirtualInstanceRequest withProperties(UpdateSAPVirtualInstanceProperties properties) {
+    public UpdateSapVirtualInstanceRequest withProperties(UpdateSapVirtualInstanceProperties properties) {
         this.properties = properties;
         return this;
     }
@@ -110,25 +110,25 @@ public final class UpdateSAPVirtualInstanceRequest implements JsonSerializable<U
     }
 
     /**
-     * Reads an instance of UpdateSAPVirtualInstanceRequest from the JsonReader.
+     * Reads an instance of UpdateSapVirtualInstanceRequest from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of UpdateSAPVirtualInstanceRequest if the JsonReader was pointing to an instance of it, or
+     * @return An instance of UpdateSapVirtualInstanceRequest if the JsonReader was pointing to an instance of it, or
      * null if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the UpdateSAPVirtualInstanceRequest.
+     * @throws IOException If an error occurs while reading the UpdateSapVirtualInstanceRequest.
      */
-    public static UpdateSAPVirtualInstanceRequest fromJson(JsonReader jsonReader) throws IOException {
+    public static UpdateSapVirtualInstanceRequest fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, UpdateSAPVirtualInstanceRequest::new,
-            (deserializedUpdateSAPVirtualInstanceRequest, fieldName, reader) -> {
+            jsonReader, UpdateSapVirtualInstanceRequest::new,
+            (deserializedUpdateSapVirtualInstanceRequest, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
-                    deserializedUpdateSAPVirtualInstanceRequest.tags = tags;
+                    deserializedUpdateSapVirtualInstanceRequest.tags = tags;
                 } else if ("identity".equals(fieldName)) {
-                    deserializedUpdateSAPVirtualInstanceRequest.identity = SAPVirtualInstanceIdentity.fromJson(reader);
+                    deserializedUpdateSapVirtualInstanceRequest.identity = SAPVirtualInstanceIdentity.fromJson(reader);
                 } else if ("properties".equals(fieldName)) {
-                    deserializedUpdateSAPVirtualInstanceRequest.properties
-                        = UpdateSAPVirtualInstanceProperties.fromJson(reader);
+                    deserializedUpdateSapVirtualInstanceRequest.properties
+                        = UpdateSapVirtualInstanceProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

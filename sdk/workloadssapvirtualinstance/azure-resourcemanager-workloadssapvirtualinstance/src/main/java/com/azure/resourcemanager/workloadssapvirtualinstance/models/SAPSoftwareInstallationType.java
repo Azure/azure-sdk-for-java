@@ -10,48 +10,48 @@ import java.util.Collection;
 /**
  * The SAP software installation Type.
  */
-public final class SAPSoftwareInstallationType extends ExpandableStringEnum<SAPSoftwareInstallationType> {
+public final class SapSoftwareInstallationType extends ExpandableStringEnum<SapSoftwareInstallationType> {
     /**
      * SAP Install managed by service.
      */
-    public static final SAPSoftwareInstallationType SERVICE_INITIATED = fromString("ServiceInitiated");
+    public static final SapSoftwareInstallationType SERVICE_INITIATED = fromString("ServiceInitiated");
 
     /**
      * SAP Install without OS Config.
      */
-    public static final SAPSoftwareInstallationType SAPINSTALL_WITHOUT_OSCONFIG
+    public static final SapSoftwareInstallationType SAPINSTALL_WITHOUT_OSCONFIG
         = fromString("SAPInstallWithoutOSConfig");
 
     /**
      * External software installation type.
      */
-    public static final SAPSoftwareInstallationType EXTERNAL = fromString("External");
+    public static final SapSoftwareInstallationType EXTERNAL = fromString("External");
 
     /**
-     * Creates a new instance of SAPSoftwareInstallationType value.
+     * Creates a new instance of SapSoftwareInstallationType value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public SAPSoftwareInstallationType() {
+    public SapSoftwareInstallationType() {
     }
 
     /**
-     * Creates or finds a SAPSoftwareInstallationType from its string representation.
+     * Creates or finds a SapSoftwareInstallationType from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding SAPSoftwareInstallationType.
+     * @return the corresponding SapSoftwareInstallationType.
      */
-    public static SAPSoftwareInstallationType fromString(String name) {
-        return fromString(name, SAPSoftwareInstallationType.class);
+    public static SapSoftwareInstallationType fromString(String name) {
+        return fromString(name, SapSoftwareInstallationType.class);
     }
 
     /**
-     * Gets known SAPSoftwareInstallationType values.
+     * Gets known SapSoftwareInstallationType values.
      * 
-     * @return known SAPSoftwareInstallationType values.
+     * @return known SapSoftwareInstallationType values.
      */
-    public static Collection<SAPSoftwareInstallationType> values() {
-        return values(SAPSoftwareInstallationType.class);
+    public static Collection<SapSoftwareInstallationType> values() {
+        return values(SapSoftwareInstallationType.class);
     }
 }

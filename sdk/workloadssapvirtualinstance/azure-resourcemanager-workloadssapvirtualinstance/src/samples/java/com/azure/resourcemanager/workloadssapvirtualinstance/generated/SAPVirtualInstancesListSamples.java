@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
 /**
- * Samples for SAPVirtualInstances List.
+ * Samples for SapVirtualInstances List.
  */
-public final class SAPVirtualInstancesListSamples {
+public final class SapVirtualInstancesListSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapVirtualInstances_ListBySubscription.json
      */
@@ -18,6 +18,6 @@ public final class SAPVirtualInstancesListSamples {
      */
     public static void sAPVirtualInstancesListBySubscription(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances().list(com.azure.core.util.Context.NONE);
+        manager.sapVirtualInstances().list(com.azure.core.util.Context.NONE);
     }
 }

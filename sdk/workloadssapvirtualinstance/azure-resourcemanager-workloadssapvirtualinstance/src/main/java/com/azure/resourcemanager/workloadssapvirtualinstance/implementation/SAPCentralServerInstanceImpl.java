@@ -7,19 +7,19 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.implementation;
 import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPCentralServerInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapCentralServerInstanceInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.OperationStatusResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPCentralServerInstance;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPCentralServerProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapCentralServerInstance;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapCentralServerProperties;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPCentralInstanceRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapCentralInstanceRequest;
 import java.util.Collections;
 import java.util.Map;
 
-public final class SAPCentralServerInstanceImpl
-    implements SAPCentralServerInstance, SAPCentralServerInstance.Definition, SAPCentralServerInstance.Update {
-    private SAPCentralServerInstanceInner innerObject;
+public final class SapCentralServerInstanceImpl
+    implements SapCentralServerInstance, SapCentralServerInstance.Definition, SapCentralServerInstance.Update {
+    private SapCentralServerInstanceInner innerObject;
 
     private final com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager;
 
@@ -48,7 +48,7 @@ public final class SAPCentralServerInstanceImpl
         }
     }
 
-    public SAPCentralServerProperties properties() {
+    public SapCentralServerProperties properties() {
         return this.innerModel().properties();
     }
 
@@ -68,7 +68,7 @@ public final class SAPCentralServerInstanceImpl
         return resourceGroupName;
     }
 
-    public SAPCentralServerInstanceInner innerModel() {
+    public SapCentralServerInstanceInner innerModel() {
         return this.innerObject;
     }
 
@@ -82,52 +82,52 @@ public final class SAPCentralServerInstanceImpl
 
     private String centralInstanceName;
 
-    private UpdateSAPCentralInstanceRequest updateProperties;
+    private UpdateSapCentralInstanceRequest updateProperties;
 
-    public SAPCentralServerInstanceImpl withExistingSapVirtualInstance(String resourceGroupName,
+    public SapCentralServerInstanceImpl withExistingSapVirtualInstance(String resourceGroupName,
         String sapVirtualInstanceName) {
         this.resourceGroupName = resourceGroupName;
         this.sapVirtualInstanceName = sapVirtualInstanceName;
         return this;
     }
 
-    public SAPCentralServerInstance create() {
+    public SapCentralServerInstance create() {
         return this.create(Context.NONE);
     }
 
-    public SAPCentralServerInstance create(Context context) {
+    public SapCentralServerInstance create(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getSAPCentralServerInstances()
+            .getSapCentralServerInstances()
             .create(resourceGroupName, sapVirtualInstanceName, centralInstanceName, this.innerModel(), context);
         return this;
     }
 
-    SAPCentralServerInstanceImpl(String name,
+    SapCentralServerInstanceImpl(String name,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
-        this.innerObject = new SAPCentralServerInstanceInner();
+        this.innerObject = new SapCentralServerInstanceInner();
         this.serviceManager = serviceManager;
         this.centralInstanceName = name;
     }
 
-    public SAPCentralServerInstanceImpl update() {
-        this.updateProperties = new UpdateSAPCentralInstanceRequest();
+    public SapCentralServerInstanceImpl update() {
+        this.updateProperties = new UpdateSapCentralInstanceRequest();
         return this;
     }
 
-    public SAPCentralServerInstance apply() {
+    public SapCentralServerInstance apply() {
         return this.apply(Context.NONE);
     }
 
-    public SAPCentralServerInstance apply(Context context) {
+    public SapCentralServerInstance apply(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getSAPCentralServerInstances()
+            .getSapCentralServerInstances()
             .updateWithResponse(resourceGroupName, sapVirtualInstanceName, centralInstanceName, updateProperties,
                 context)
             .getValue();
         return this;
     }
 
-    SAPCentralServerInstanceImpl(SAPCentralServerInstanceInner innerObject,
+    SapCentralServerInstanceImpl(SapCentralServerInstanceInner innerObject,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
@@ -142,49 +142,49 @@ public final class SAPCentralServerInstanceImpl
             "centralInstanceName");
     }
 
-    public SAPCentralServerInstance refresh() {
+    public SapCentralServerInstance refresh() {
         return this.refresh(Context.NONE);
     }
 
-    public SAPCentralServerInstance refresh(Context context) {
+    public SapCentralServerInstance refresh(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getSAPCentralServerInstances()
+            .getSapCentralServerInstances()
             .getWithResponse(resourceGroupName, sapVirtualInstanceName, centralInstanceName, context)
             .getValue();
         return this;
     }
 
     public OperationStatusResult start() {
-        return serviceManager.sAPCentralServerInstances()
+        return serviceManager.sapCentralServerInstances()
             .start(resourceGroupName, sapVirtualInstanceName, centralInstanceName);
     }
 
     public OperationStatusResult start(StartRequest body, Context context) {
-        return serviceManager.sAPCentralServerInstances()
+        return serviceManager.sapCentralServerInstances()
             .start(resourceGroupName, sapVirtualInstanceName, centralInstanceName, body, context);
     }
 
     public OperationStatusResult stop() {
-        return serviceManager.sAPCentralServerInstances()
+        return serviceManager.sapCentralServerInstances()
             .stop(resourceGroupName, sapVirtualInstanceName, centralInstanceName);
     }
 
     public OperationStatusResult stop(StopRequest body, Context context) {
-        return serviceManager.sAPCentralServerInstances()
+        return serviceManager.sapCentralServerInstances()
             .stop(resourceGroupName, sapVirtualInstanceName, centralInstanceName, body, context);
     }
 
-    public SAPCentralServerInstanceImpl withRegion(Region location) {
+    public SapCentralServerInstanceImpl withRegion(Region location) {
         this.innerModel().withLocation(location.toString());
         return this;
     }
 
-    public SAPCentralServerInstanceImpl withRegion(String location) {
+    public SapCentralServerInstanceImpl withRegion(String location) {
         this.innerModel().withLocation(location);
         return this;
     }
 
-    public SAPCentralServerInstanceImpl withTags(Map<String, String> tags) {
+    public SapCentralServerInstanceImpl withTags(Map<String, String> tags) {
         if (isInCreateMode()) {
             this.innerModel().withTags(tags);
             return this;
@@ -194,7 +194,7 @@ public final class SAPCentralServerInstanceImpl
         }
     }
 
-    public SAPCentralServerInstanceImpl withProperties(SAPCentralServerProperties properties) {
+    public SapCentralServerInstanceImpl withProperties(SapCentralServerProperties properties) {
         this.innerModel().withProperties(properties);
         return this;
     }

@@ -7,9 +7,9 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
 
 /**
- * Samples for SAPCentralServerInstances Stop.
+ * Samples for SapCentralServerInstances Stop.
  */
-public final class SAPCentralServerInstancesStopSamples {
+public final class SapCentralServerInstancesStopSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapCentralInstances_StopInstance.json
      */
@@ -20,7 +20,7 @@ public final class SAPCentralServerInstancesStopSamples {
      */
     public static void stopTheSAPCentralServicesInstance(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPCentralServerInstances()
+        manager.sapCentralServerInstances()
             .stop("test-rg", "X00", "centralServer", new StopRequest().withSoftStopTimeoutSeconds(1200L),
                 com.azure.core.util.Context.NONE);
     }
@@ -35,7 +35,7 @@ public final class SAPCentralServerInstancesStopSamples {
      */
     public static void stopTheSAPCentralServicesInstanceAndItsUnderlyingVirtualMachineS(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPCentralServerInstances()
+        manager.sapCentralServerInstances()
             .stop("test-rg", "X00", "centralServer", new StopRequest().withDeallocateVm(true),
                 com.azure.core.util.Context.NONE);
     }

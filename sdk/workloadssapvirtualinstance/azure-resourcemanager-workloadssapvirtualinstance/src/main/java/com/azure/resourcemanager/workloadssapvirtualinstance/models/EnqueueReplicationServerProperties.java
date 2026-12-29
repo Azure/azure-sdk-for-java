@@ -48,7 +48,7 @@ public final class EnqueueReplicationServerProperties implements JsonSerializabl
     /*
      * Defines the health of SAP Instances.
      */
-    private SAPHealthState health;
+    private SapHealthState health;
 
     /**
      * Creates an instance of EnqueueReplicationServerProperties class.
@@ -115,7 +115,7 @@ public final class EnqueueReplicationServerProperties implements JsonSerializabl
      * 
      * @return the health value.
      */
-    public SAPHealthState health() {
+    public SapHealthState health() {
         return this.health;
     }
 
@@ -155,7 +155,7 @@ public final class EnqueueReplicationServerProperties implements JsonSerializabl
                     deserializedEnqueueReplicationServerProperties.ipAddress = reader.getString();
                 } else if ("health".equals(fieldName)) {
                     deserializedEnqueueReplicationServerProperties.health
-                        = SAPHealthState.fromString(reader.getString());
+                        = SapHealthState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

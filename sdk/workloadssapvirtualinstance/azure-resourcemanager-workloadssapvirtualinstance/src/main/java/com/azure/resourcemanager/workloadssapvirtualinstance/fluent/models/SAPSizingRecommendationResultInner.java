@@ -9,7 +9,7 @@ import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDeploymentType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDeploymentType;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.SingleServerRecommendationResult;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.ThreeTierRecommendationResult;
 import java.io.IOException;
@@ -18,16 +18,16 @@ import java.io.IOException;
  * The SAP sizing recommendation result.
  */
 @Immutable
-public class SAPSizingRecommendationResultInner implements JsonSerializable<SAPSizingRecommendationResultInner> {
+public class SapSizingRecommendationResultInner implements JsonSerializable<SapSizingRecommendationResultInner> {
     /*
      * The deployment type. Eg: SingleServer/ThreeTier
      */
-    private SAPDeploymentType deploymentType = SAPDeploymentType.fromString("SAPSizingRecommendationResult");
+    private SapDeploymentType deploymentType = SapDeploymentType.fromString("SapSizingRecommendationResult");
 
     /**
-     * Creates an instance of SAPSizingRecommendationResultInner class.
+     * Creates an instance of SapSizingRecommendationResultInner class.
      */
-    protected SAPSizingRecommendationResultInner() {
+    protected SapSizingRecommendationResultInner() {
     }
 
     /**
@@ -35,7 +35,7 @@ public class SAPSizingRecommendationResultInner implements JsonSerializable<SAPS
      * 
      * @return the deploymentType value.
      */
-    public SAPDeploymentType deploymentType() {
+    public SapDeploymentType deploymentType() {
         return this.deploymentType;
     }
 
@@ -51,14 +51,14 @@ public class SAPSizingRecommendationResultInner implements JsonSerializable<SAPS
     }
 
     /**
-     * Reads an instance of SAPSizingRecommendationResultInner from the JsonReader.
+     * Reads an instance of SapSizingRecommendationResultInner from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPSizingRecommendationResultInner if the JsonReader was pointing to an instance of it, or
+     * @return An instance of SapSizingRecommendationResultInner if the JsonReader was pointing to an instance of it, or
      * null if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SAPSizingRecommendationResultInner.
+     * @throws IOException If an error occurs while reading the SapSizingRecommendationResultInner.
      */
-    public static SAPSizingRecommendationResultInner fromJson(JsonReader jsonReader) throws IOException {
+    public static SapSizingRecommendationResultInner fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
             String discriminatorValue = null;
             try (JsonReader readerToUse = reader.bufferObject()) {
@@ -85,23 +85,23 @@ public class SAPSizingRecommendationResultInner implements JsonSerializable<SAPS
         });
     }
 
-    static SAPSizingRecommendationResultInner fromJsonKnownDiscriminator(JsonReader jsonReader) throws IOException {
+    static SapSizingRecommendationResultInner fromJsonKnownDiscriminator(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SAPSizingRecommendationResultInner deserializedSAPSizingRecommendationResultInner
-                = new SAPSizingRecommendationResultInner();
+            SapSizingRecommendationResultInner deserializedSapSizingRecommendationResultInner
+                = new SapSizingRecommendationResultInner();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("deploymentType".equals(fieldName)) {
-                    deserializedSAPSizingRecommendationResultInner.deploymentType
-                        = SAPDeploymentType.fromString(reader.getString());
+                    deserializedSapSizingRecommendationResultInner.deploymentType
+                        = SapDeploymentType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSAPSizingRecommendationResultInner;
+            return deserializedSapSizingRecommendationResultInner;
         });
     }
 }

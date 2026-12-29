@@ -29,12 +29,12 @@ import com.azure.resourcemanager.workloadssapvirtualinstance.models.NetworkConfi
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.NetworkInterfaceResourceNames;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.OSProfile;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.OsSapConfiguration;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPEnvironmentType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPHighAvailabilityType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPInstallWithoutOSConfigSoftwareConfiguration;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPProductType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPVirtualInstanceProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapEnvironmentType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapHighAvailabilityType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapInstallWithoutOSConfigSoftwareConfiguration;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapProductType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapVirtualInstanceProperties;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.SharedStorageResourceNames;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.SingleServerConfiguration;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.SkipFileShareConfiguration;
@@ -51,9 +51,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Samples for SAPVirtualInstances Create.
+ * Samples for SapVirtualInstances Create.
  */
-public final class SAPVirtualInstancesCreateSamples {
+public final class SapVirtualInstancesCreateSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapVirtualInstances_CreateInstallDS.json
      */
@@ -64,13 +64,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void installSAPSoftwareOnDistributedSystem(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("eastus2")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf("created by", "azureuser"))
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration()
                         .withAppResourceGroup("{{resourcegrp}}")
@@ -121,7 +121,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                     .withPublicKey("fakeTokenPlaceholder")
                                                     .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(1L)))
-                    .withSoftwareConfiguration(new SAPInstallWithoutOSConfigSoftwareConfiguration().withBomUrl(
+                    .withSoftwareConfiguration(new SapInstallWithoutOSConfigSoftwareConfiguration().withBomUrl(
                         "https://teststorageaccount.blob.core.windows.net/sapbits/sapfiles/boms/S41909SPS03_v0011ms/S41909SPS03_v0011ms.yaml")
                         .withSapBitsStorageAccountId(
                             "/subscriptions/8e17e36c-42e9-4cd5-a078-7b44883414e0/resourceGroups/test-rg/providers/Microsoft.Storage/storageAccounts/teststorageaccount")
@@ -140,13 +140,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureOnlyForHASystemWithAvailabilityZone(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -177,7 +177,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                         .withSsh(new SshConfiguration().withPublicKeys(
                                             Arrays.asList(new SshPublicKey().withKeyData("fakeTokenPlaceholder")))))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(new VirtualMachineConfiguration()
@@ -193,7 +193,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                             Arrays.asList(new SshPublicKey().withKeyData("fakeTokenPlaceholder")))))))
                             .withInstanceCount(2L))
                         .withHighAvailabilityConfig(new HighAvailabilityConfiguration()
-                            .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_ZONE)))))
+                            .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_ZONE)))))
             .create();
     }
 
@@ -207,13 +207,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithOSConfigurationForDistributedSystemRecommended(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -246,7 +246,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -276,17 +276,17 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void detectSAPSoftwareInstallationOnASingleServerSystem(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.NON_PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.NON_PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new SingleServerConfiguration().withAppResourceGroup("X00-RG")
                         .withNetworkConfiguration(new NetworkConfiguration().withIsSecondaryIpEnabled(true))
-                        .withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseType(SapDatabaseType.HANA)
                         .withSubnetId(
                             "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/appsubnet")
                         .withVirtualMachineConfiguration(new VirtualMachineConfiguration()
@@ -315,13 +315,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithOSConfigurationWithTrustedAccessEnabled(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withManagedResourcesNetworkAccessType(ManagedResourcesNetworkAccessType.PRIVATE)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
@@ -355,7 +355,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -386,13 +386,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithDiskAndOSConfigurationForHASystemWithAvailabilitySetRecommended(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -425,7 +425,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/dindurkhya-e2etesting/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -470,7 +470,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withSizeGB(128L)
                                                 .withSku(new DiskSku().withName(DiskSkuName.PREMIUM_LRS))))))
                         .withHighAvailabilityConfig(new HighAvailabilityConfiguration()
-                            .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_SET)))
+                            .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_SET)))
                     .withOsSapConfiguration(new OsSapConfiguration().withSapFqdn("xyz.test.com"))))
             .create();
     }
@@ -485,13 +485,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void registerWithTrustedAccessEnabled(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("northeurope")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf("createdby", "abc@microsoft.com", "test", "abc"))
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.NON_PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.NON_PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withManagedResourcesNetworkAccessType(ManagedResourcesNetworkAccessType.PRIVATE)
                 .withConfiguration(new DiscoveryConfiguration().withCentralServerVmId(
                     "/subscriptions/8e17e36c-42e9-4cd5-a078-7b44883414e0/resourceGroups/test-rg/providers/Microsoft.Compute/virtualMachines/sapq20scsvm0")))
@@ -508,13 +508,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void detectSAPSoftwareInstallationOnAnHASystemWithAvailabilityZone(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -547,7 +547,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -563,7 +563,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(2L))
                         .withHighAvailabilityConfig(new HighAvailabilityConfiguration()
-                            .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_ZONE)))
+                            .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_ZONE)))
                     .withSoftwareConfiguration(new ExternalInstallationSoftwareConfiguration().withCentralServerVmId(
                         "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Compute/virtualMachines/sapq20scsvm0"))
                     .withOsSapConfiguration(new OsSapConfiguration().withSapFqdn("xyz.test.com"))))
@@ -580,13 +580,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureOnlyForHASystemWithAvailabilitySet(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -617,7 +617,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                         .withSsh(new SshConfiguration().withPublicKeys(
                                             Arrays.asList(new SshPublicKey().withKeyData("fakeTokenPlaceholder")))))))
                             .withInstanceCount(5L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(new VirtualMachineConfiguration()
@@ -633,7 +633,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                             Arrays.asList(new SshPublicKey().withKeyData("fakeTokenPlaceholder")))))))
                             .withInstanceCount(2L))
                         .withHighAvailabilityConfig(new HighAvailabilityConfiguration()
-                            .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_SET)))))
+                            .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_SET)))))
             .create();
     }
 
@@ -647,13 +647,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithOSConfigurationWithAzureComputeGalleryImage(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -680,7 +680,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                         .withSsh(new SshConfiguration().withPublicKeys(
                                             Arrays.asList(new SshPublicKey().withKeyData("fakeTokenPlaceholder")))))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(new VirtualMachineConfiguration()
@@ -694,7 +694,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                             Arrays.asList(new SshPublicKey().withKeyData("fakeTokenPlaceholder")))))))
                             .withInstanceCount(2L))
                         .withHighAvailabilityConfig(new HighAvailabilityConfiguration()
-                            .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_ZONE)))))
+                            .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_ZONE)))))
             .create();
     }
 
@@ -708,17 +708,17 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureOnlyForSingleServerSystem(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.NON_PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.NON_PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new SingleServerConfiguration().withAppResourceGroup("X00-RG")
                         .withNetworkConfiguration(new NetworkConfiguration().withIsSecondaryIpEnabled(true))
-                        .withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseType(SapDatabaseType.HANA)
                         .withSubnetId(
                             "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/appsubnet")
                         .withVirtualMachineConfiguration(new VirtualMachineConfiguration()
@@ -744,13 +744,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithANewSAPTransportDirectoryFileshare(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -783,7 +783,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -816,13 +816,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void registerExistingSAPSystemAsVirtualInstanceForSAPSolutions(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("northeurope")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf("createdby", "abc@microsoft.com", "test", "abc"))
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.NON_PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.NON_PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DiscoveryConfiguration().withCentralServerVmId(
                     "/subscriptions/8e17e36c-42e9-4cd5-a078-7b44883414e0/resourceGroups/test-rg/providers/Microsoft.Compute/virtualMachines/sapq20scsvm0")))
             .create();
@@ -838,13 +838,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithOSConfigurationWithCustomResourceNamesForDistributedSystem(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -875,7 +875,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                         .withSshKeyPair(new SshKeyPair().withPublicKey("fakeTokenPlaceholder")
                                             .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(new VirtualMachineConfiguration().withVmSize(
@@ -942,17 +942,17 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithOSConfigurationWithCustomResourceNamesForSingleServerSystem(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.NON_PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.NON_PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new SingleServerConfiguration().withAppResourceGroup("X00-RG")
                         .withNetworkConfiguration(new NetworkConfiguration().withIsSecondaryIpEnabled(true))
-                        .withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseType(SapDatabaseType.HANA)
                         .withSubnetId(
                             "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/appsubnet")
                         .withVirtualMachineConfiguration(new VirtualMachineConfiguration()
@@ -980,13 +980,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithOSConfigurationWithCustomResourceNamesForHASystemWithAvailabilityZone(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -1019,7 +1019,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -1037,7 +1037,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                     .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(2L))
                         .withHighAvailabilityConfig(new HighAvailabilityConfiguration()
-                            .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_ZONE))
+                            .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_ZONE))
                         .withCustomResourceNames(
                             new ThreeTierFullResourceNames()
                                 .withCentralServer(new CentralServerFullResourceNames()
@@ -1113,13 +1113,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithAnExistingSAPTransportDirectoryFileshare(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -1152,7 +1152,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -1187,13 +1187,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithOSConfigurationWithCustomResourceNamesForHASystemWithAvailabilitySet(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -1226,7 +1226,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -1244,7 +1244,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                     .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(2L))
                         .withHighAvailabilityConfig(new HighAvailabilityConfiguration()
-                            .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_SET))
+                            .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_SET))
                         .withCustomResourceNames(
                             new ThreeTierFullResourceNames()
                                 .withCentralServer(new CentralServerFullResourceNames()
@@ -1323,13 +1323,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithOSConfigurationForHASystemWithAvailabilitySetRecommended(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -1362,7 +1362,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -1379,7 +1379,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                     .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(2L))
                         .withHighAvailabilityConfig(new HighAvailabilityConfiguration()
-                            .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_SET)))
+                            .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_SET)))
                     .withOsSapConfiguration(new OsSapConfiguration().withSapFqdn("xyz.test.com"))))
             .create();
     }
@@ -1394,13 +1394,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithDiskAndOSConfigurationForDistributedSystemRecommended(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -1433,7 +1433,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/dindurkhya-e2etesting/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -1491,13 +1491,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void detectSAPSoftwareInstallationOnADistributedSystem(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("eastus2")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf("created by", "azureuser"))
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration()
                         .withAppResourceGroup("{{resourcegrp}}")
@@ -1564,13 +1564,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void detectSAPSoftwareInstallationOnAnHASystemWithAvailabilitySet(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -1603,7 +1603,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -1619,7 +1619,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(2L))
                         .withHighAvailabilityConfig(new HighAvailabilityConfiguration()
-                            .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_SET)))
+                            .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_SET)))
                     .withSoftwareConfiguration(new ExternalInstallationSoftwareConfiguration().withCentralServerVmId(
                         "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Compute/virtualMachines/sapq20scsvm0"))
                     .withOsSapConfiguration(new OsSapConfiguration().withSapFqdn("xyz.test.com"))))
@@ -1636,13 +1636,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void installSAPSoftwareOnSingleServerSystem(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("eastus2")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.NON_PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.NON_PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new SingleServerConfiguration().withAppResourceGroup("test-rg")
                         .withSubnetId(
@@ -1657,7 +1657,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                 .withOsConfiguration(new LinuxConfiguration().withDisablePasswordAuthentication(true)
                                     .withSshKeyPair(new SshKeyPair().withPublicKey("fakeTokenPlaceholder")
                                         .withPrivateKey("fakeTokenPlaceholder"))))))
-                    .withSoftwareConfiguration(new SAPInstallWithoutOSConfigSoftwareConfiguration().withBomUrl(
+                    .withSoftwareConfiguration(new SapInstallWithoutOSConfigSoftwareConfiguration().withBomUrl(
                         "https://teststorageaccount.blob.core.windows.net/sapbits/sapfiles/boms/S41909SPS03_v0011ms/S41909SPS03_v0011ms.yaml")
                         .withSapBitsStorageAccountId(
                             "/subscriptions/8e17e36c-42e9-4cd5-a078-7b44883414e0/resourceGroups/test-rg/providers/Microsoft.Storage/storageAccounts/teststorageaccount")
@@ -1676,13 +1676,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureOnlyForDistributedSystem(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -1713,7 +1713,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                         .withSsh(new SshConfiguration().withPublicKeys(
                                             Arrays.asList(new SshPublicKey().withKeyData("fakeTokenPlaceholder")))))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(new VirtualMachineConfiguration()
@@ -1741,13 +1741,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void registerExistingSAPSystemAsVirtualInstanceForSAPSolutionsWithOptionalCustomizations(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("northeurope")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf("createdby", "abc@microsoft.com", "test", "abc"))
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.NON_PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.NON_PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DiscoveryConfiguration().withCentralServerVmId(
                     "/subscriptions/8e17e36c-42e9-4cd5-a078-7b44883414e0/resourceGroups/test-rg/providers/Microsoft.Compute/virtualMachines/sapq20scsvm0")
                     .withManagedRgStorageAccountName("q20saacssgrs")))
@@ -1764,13 +1764,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithoutASAPTransportDirectoryFileshare(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -1803,7 +1803,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -1835,17 +1835,17 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithOSConfigurationForSingleServerSystemRecommended(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.NON_PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.NON_PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new SingleServerConfiguration().withAppResourceGroup("X00-RG")
                         .withNetworkConfiguration(new NetworkConfiguration().withIsSecondaryIpEnabled(true))
-                        .withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseType(SapDatabaseType.HANA)
                         .withSubnetId(
                             "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/appsubnet")
                         .withVirtualMachineConfiguration(new VirtualMachineConfiguration()
@@ -1873,13 +1873,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithDiskAndOSConfigurationForHASystemWithAvailabilityZoneRecommended(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -1912,7 +1912,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/dindurkhya-e2etesting/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -1957,7 +1957,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withSizeGB(128L)
                                                 .withSku(new DiskSku().withName(DiskSkuName.PREMIUM_LRS))))))
                         .withHighAvailabilityConfig(new HighAvailabilityConfiguration()
-                            .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_ZONE)))
+                            .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_ZONE)))
                     .withOsSapConfiguration(new OsSapConfiguration().withSapFqdn("xyz.test.com"))))
             .create();
     }
@@ -1972,13 +1972,13 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithOSConfigurationForHASystemWithAvailabilityZoneRecommended(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new ThreeTierConfiguration().withAppResourceGroup("X00-RG")
                         .withCentralServer(new CentralServerConfiguration().withSubnetId(
@@ -2011,7 +2011,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                 .withPublicKey("fakeTokenPlaceholder")
                                                 .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(6L))
-                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseServer(new DatabaseConfiguration().withDatabaseType(SapDatabaseType.HANA)
                             .withSubnetId(
                                 "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/test-rg/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/dbsubnet")
                             .withVirtualMachineConfiguration(
@@ -2028,7 +2028,7 @@ public final class SAPVirtualInstancesCreateSamples {
                                                     .withPrivateKey("fakeTokenPlaceholder")))))
                             .withInstanceCount(2L))
                         .withHighAvailabilityConfig(new HighAvailabilityConfiguration()
-                            .withHighAvailabilityType(SAPHighAvailabilityType.AVAILABILITY_ZONE)))
+                            .withHighAvailabilityType(SapHighAvailabilityType.AVAILABILITY_ZONE)))
                     .withOsSapConfiguration(new OsSapConfiguration().withSapFqdn("xyz.test.com"))))
             .create();
     }
@@ -2043,17 +2043,17 @@ public final class SAPVirtualInstancesCreateSamples {
      */
     public static void createInfrastructureWithDiskAndOSConfigurationsForSingleServerSystemRecommended(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .define("X00")
             .withRegion("westcentralus")
             .withExistingResourceGroup("test-rg")
             .withTags(mapOf())
-            .withProperties(new SAPVirtualInstanceProperties().withEnvironment(SAPEnvironmentType.NON_PROD)
-                .withSapProduct(SAPProductType.S4HANA)
+            .withProperties(new SapVirtualInstanceProperties().withEnvironment(SapEnvironmentType.NON_PROD)
+                .withSapProduct(SapProductType.S4HANA)
                 .withConfiguration(new DeploymentWithOSConfiguration().withAppLocation("eastus")
                     .withInfrastructureConfiguration(new SingleServerConfiguration().withAppResourceGroup("X00-RG")
                         .withNetworkConfiguration(new NetworkConfiguration().withIsSecondaryIpEnabled(true))
-                        .withDatabaseType(SAPDatabaseType.HANA)
+                        .withDatabaseType(SapDatabaseType.HANA)
                         .withSubnetId(
                             "/subscriptions/49d64d54-e966-4c46-a868-1999802b762c/resourceGroups/dindurkhya-e2etesting/providers/Microsoft.Networks/virtualNetworks/test-vnet/subnets/appsubnet")
                         .withVirtualMachineConfiguration(new VirtualMachineConfiguration()

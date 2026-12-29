@@ -15,7 +15,7 @@ import java.util.List;
  * The SAP Disk Configuration contains 'recommended disk' details and list of supported disks detail for a volume type.
  */
 @Immutable
-public final class SAPDiskConfiguration implements JsonSerializable<SAPDiskConfiguration> {
+public final class SapDiskConfiguration implements JsonSerializable<SapDiskConfiguration> {
     /*
      * The recommended disk details for a given VM Sku.
      */
@@ -27,9 +27,9 @@ public final class SAPDiskConfiguration implements JsonSerializable<SAPDiskConfi
     private List<DiskDetails> supportedConfigurations;
 
     /**
-     * Creates an instance of SAPDiskConfiguration class.
+     * Creates an instance of SapDiskConfiguration class.
      */
-    private SAPDiskConfiguration() {
+    private SapDiskConfiguration() {
     }
 
     /**
@@ -63,23 +63,23 @@ public final class SAPDiskConfiguration implements JsonSerializable<SAPDiskConfi
     }
 
     /**
-     * Reads an instance of SAPDiskConfiguration from the JsonReader.
+     * Reads an instance of SapDiskConfiguration from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPDiskConfiguration if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of SapDiskConfiguration if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SAPDiskConfiguration.
+     * @throws IOException If an error occurs while reading the SapDiskConfiguration.
      */
-    public static SAPDiskConfiguration fromJson(JsonReader jsonReader) throws IOException {
+    public static SapDiskConfiguration fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, SAPDiskConfiguration::new, (deserializedSAPDiskConfiguration, fieldName, reader) -> {
+            jsonReader, SapDiskConfiguration::new, (deserializedSapDiskConfiguration, fieldName, reader) -> {
                 if ("recommendedConfiguration".equals(fieldName)) {
-                    deserializedSAPDiskConfiguration.recommendedConfiguration
+                    deserializedSapDiskConfiguration.recommendedConfiguration
                         = DiskVolumeConfiguration.fromJson(reader);
                 } else if ("supportedConfigurations".equals(fieldName)) {
                     List<DiskDetails> supportedConfigurations
                         = reader.readArray(reader1 -> DiskDetails.fromJson(reader1));
-                    deserializedSAPDiskConfiguration.supportedConfigurations = supportedConfigurations;
+                    deserializedSapDiskConfiguration.supportedConfigurations = supportedConfigurations;
                 } else {
                     reader.skipChildren();
                 }

@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
 /**
- * Samples for SAPDatabaseInstances Get.
+ * Samples for SapDatabaseInstances Get.
  */
-public final class SAPDatabaseInstancesGetSamples {
+public final class SapDatabaseInstancesGetSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapDatabaseInstances_Get.json
      */
@@ -18,7 +18,7 @@ public final class SAPDatabaseInstancesGetSamples {
      */
     public static void sAPDatabaseInstancesGet(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPDatabaseInstances()
+        manager.sapDatabaseInstances()
             .getWithResponse("test-rg", "X00", "databaseServer", com.azure.core.util.Context.NONE);
     }
 }

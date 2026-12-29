@@ -4,14 +4,14 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseInstance;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseInstance;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Samples for SAPDatabaseInstances Update.
+ * Samples for SapDatabaseInstances Update.
  */
-public final class SAPDatabaseInstancesUpdateSamples {
+public final class SapDatabaseInstancesUpdateSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapDatabaseInstances_Update.json
      */
@@ -22,7 +22,7 @@ public final class SAPDatabaseInstancesUpdateSamples {
      */
     public static void sAPDatabaseInstancesUpdate(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        SAPDatabaseInstance resource = manager.sAPDatabaseInstances()
+        SapDatabaseInstance resource = manager.sapDatabaseInstances()
             .getWithResponse("test-rg", "X00", "databaseServer", com.azure.core.util.Context.NONE)
             .getValue();
         resource.update().withTags(mapOf("key1", "fakeTokenPlaceholder")).apply();

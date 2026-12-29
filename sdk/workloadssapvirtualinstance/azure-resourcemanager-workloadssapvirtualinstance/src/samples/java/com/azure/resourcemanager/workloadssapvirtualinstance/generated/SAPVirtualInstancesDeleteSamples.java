@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
 /**
- * Samples for SAPVirtualInstances Delete.
+ * Samples for SapVirtualInstances Delete.
  */
-public final class SAPVirtualInstancesDeleteSamples {
+public final class SapVirtualInstancesDeleteSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapVirtualInstances_Delete.json
      */
@@ -18,6 +18,6 @@ public final class SAPVirtualInstancesDeleteSamples {
      */
     public static void sAPVirtualInstancesDelete(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances().delete("test-rg", "X00", com.azure.core.util.Context.NONE);
+        manager.sapVirtualInstances().delete("test-rg", "X00", com.azure.core.util.Context.NONE);
     }
 }

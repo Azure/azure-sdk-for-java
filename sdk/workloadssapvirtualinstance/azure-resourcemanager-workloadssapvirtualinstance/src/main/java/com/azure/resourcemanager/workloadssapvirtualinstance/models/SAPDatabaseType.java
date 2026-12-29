@@ -10,42 +10,42 @@ import java.util.Collection;
 /**
  * Defines the supported SAP Database types.
  */
-public final class SAPDatabaseType extends ExpandableStringEnum<SAPDatabaseType> {
+public final class SapDatabaseType extends ExpandableStringEnum<SapDatabaseType> {
     /**
      * HANA Database type of SAP system.
      */
-    public static final SAPDatabaseType HANA = fromString("HANA");
+    public static final SapDatabaseType HANA = fromString("HANA");
 
     /**
      * DB2 database type of the SAP system.
      */
-    public static final SAPDatabaseType DB2 = fromString("DB2");
+    public static final SapDatabaseType DB2 = fromString("DB2");
 
     /**
-     * Creates a new instance of SAPDatabaseType value.
+     * Creates a new instance of SapDatabaseType value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public SAPDatabaseType() {
+    public SapDatabaseType() {
     }
 
     /**
-     * Creates or finds a SAPDatabaseType from its string representation.
+     * Creates or finds a SapDatabaseType from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding SAPDatabaseType.
+     * @return the corresponding SapDatabaseType.
      */
-    public static SAPDatabaseType fromString(String name) {
-        return fromString(name, SAPDatabaseType.class);
+    public static SapDatabaseType fromString(String name) {
+        return fromString(name, SapDatabaseType.class);
     }
 
     /**
-     * Gets known SAPDatabaseType values.
+     * Gets known SapDatabaseType values.
      * 
-     * @return known SAPDatabaseType values.
+     * @return known SapDatabaseType values.
      */
-    public static Collection<SAPDatabaseType> values() {
-        return values(SAPDatabaseType.class);
+    public static Collection<SapDatabaseType> values() {
+        return values(SapDatabaseType.class);
     }
 }

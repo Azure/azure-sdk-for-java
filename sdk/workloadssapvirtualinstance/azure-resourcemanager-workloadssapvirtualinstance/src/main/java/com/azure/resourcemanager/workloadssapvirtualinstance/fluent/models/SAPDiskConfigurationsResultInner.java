@@ -8,7 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDiskConfiguration;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDiskConfiguration;
 import java.io.IOException;
 import java.util.Map;
 
@@ -16,17 +16,17 @@ import java.util.Map;
  * The list of disk configuration for vmSku which are part of SAP deployment.
  */
 @Immutable
-public final class SAPDiskConfigurationsResultInner implements JsonSerializable<SAPDiskConfigurationsResultInner> {
+public final class SapDiskConfigurationsResultInner implements JsonSerializable<SapDiskConfigurationsResultInner> {
     /*
      * The disk configuration for the db volume. For HANA, Required volumes are: ['hana/data', 'hana/log', hana/shared',
      * 'usr/sap', 'os'], Optional volume : ['backup'].
      */
-    private Map<String, SAPDiskConfiguration> volumeConfigurations;
+    private Map<String, SapDiskConfiguration> volumeConfigurations;
 
     /**
-     * Creates an instance of SAPDiskConfigurationsResultInner class.
+     * Creates an instance of SapDiskConfigurationsResultInner class.
      */
-    private SAPDiskConfigurationsResultInner() {
+    private SapDiskConfigurationsResultInner() {
     }
 
     /**
@@ -35,7 +35,7 @@ public final class SAPDiskConfigurationsResultInner implements JsonSerializable<
      * 
      * @return the volumeConfigurations value.
      */
-    public Map<String, SAPDiskConfiguration> volumeConfigurations() {
+    public Map<String, SapDiskConfiguration> volumeConfigurations() {
         return this.volumeConfigurations;
     }
 
@@ -51,21 +51,21 @@ public final class SAPDiskConfigurationsResultInner implements JsonSerializable<
     }
 
     /**
-     * Reads an instance of SAPDiskConfigurationsResultInner from the JsonReader.
+     * Reads an instance of SapDiskConfigurationsResultInner from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPDiskConfigurationsResultInner if the JsonReader was pointing to an instance of it, or
+     * @return An instance of SapDiskConfigurationsResultInner if the JsonReader was pointing to an instance of it, or
      * null if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SAPDiskConfigurationsResultInner.
+     * @throws IOException If an error occurs while reading the SapDiskConfigurationsResultInner.
      */
-    public static SAPDiskConfigurationsResultInner fromJson(JsonReader jsonReader) throws IOException {
+    public static SapDiskConfigurationsResultInner fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, SAPDiskConfigurationsResultInner::new,
-            (deserializedSAPDiskConfigurationsResultInner, fieldName, reader) -> {
+            jsonReader, SapDiskConfigurationsResultInner::new,
+            (deserializedSapDiskConfigurationsResultInner, fieldName, reader) -> {
                 if ("volumeConfigurations".equals(fieldName)) {
-                    Map<String, SAPDiskConfiguration> volumeConfigurations
-                        = reader.readMap(reader1 -> SAPDiskConfiguration.fromJson(reader1));
-                    deserializedSAPDiskConfigurationsResultInner.volumeConfigurations = volumeConfigurations;
+                    Map<String, SapDiskConfiguration> volumeConfigurations
+                        = reader.readMap(reader1 -> SapDiskConfiguration.fromJson(reader1));
+                    deserializedSapDiskConfigurationsResultInner.volumeConfigurations = volumeConfigurations;
                 } else {
                     reader.skipChildren();
                 }

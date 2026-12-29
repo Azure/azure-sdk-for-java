@@ -4,14 +4,14 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPCentralServerProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapCentralServerProperties;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Samples for SAPCentralServerInstances Create.
+ * Samples for SapCentralServerInstances Create.
  */
-public final class SAPCentralServerInstancesCreateSamples {
+public final class SapCentralServerInstancesCreateSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapCentralInstances_CreateForHaWithAvailabilitySet.json
      */
@@ -22,12 +22,12 @@ public final class SAPCentralServerInstancesCreateSamples {
      */
     public static void createSAPCentralInstancesForHASystemWithAvailabilitySet(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPCentralServerInstances()
+        manager.sapCentralServerInstances()
             .define("centralServer")
             .withRegion("westcentralus")
             .withExistingSapVirtualInstance("test-rg", "X00")
             .withTags(mapOf())
-            .withProperties(new SAPCentralServerProperties())
+            .withProperties(new SapCentralServerProperties())
             .create();
     }
 
@@ -41,12 +41,12 @@ public final class SAPCentralServerInstancesCreateSamples {
      */
     public static void sapCentralServerInstancesCreate(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPCentralServerInstances()
+        manager.sapCentralServerInstances()
             .define("centralServer")
             .withRegion("westcentralus")
             .withExistingSapVirtualInstance("test-rg", "X00")
             .withTags(mapOf())
-            .withProperties(new SAPCentralServerProperties())
+            .withProperties(new SapCentralServerProperties())
             .create();
     }
 

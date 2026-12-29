@@ -19,7 +19,7 @@ public final class HighAvailabilityConfiguration implements JsonSerializable<Hig
     /*
      * The high availability type.
      */
-    private SAPHighAvailabilityType highAvailabilityType;
+    private SapHighAvailabilityType highAvailabilityType;
 
     /**
      * Creates an instance of HighAvailabilityConfiguration class.
@@ -32,7 +32,7 @@ public final class HighAvailabilityConfiguration implements JsonSerializable<Hig
      * 
      * @return the highAvailabilityType value.
      */
-    public SAPHighAvailabilityType highAvailabilityType() {
+    public SapHighAvailabilityType highAvailabilityType() {
         return this.highAvailabilityType;
     }
 
@@ -42,7 +42,7 @@ public final class HighAvailabilityConfiguration implements JsonSerializable<Hig
      * @param highAvailabilityType the highAvailabilityType value to set.
      * @return the HighAvailabilityConfiguration object itself.
      */
-    public HighAvailabilityConfiguration withHighAvailabilityType(SAPHighAvailabilityType highAvailabilityType) {
+    public HighAvailabilityConfiguration withHighAvailabilityType(SapHighAvailabilityType highAvailabilityType) {
         this.highAvailabilityType = highAvailabilityType;
         return this;
     }
@@ -77,7 +77,7 @@ public final class HighAvailabilityConfiguration implements JsonSerializable<Hig
 
                 if ("highAvailabilityType".equals(fieldName)) {
                     deserializedHighAvailabilityConfiguration.highAvailabilityType
-                        = SAPHighAvailabilityType.fromString(reader.getString());
+                        = SapHighAvailabilityType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

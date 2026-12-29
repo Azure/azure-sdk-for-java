@@ -4,25 +4,25 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.implementation;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPAvailabilityZoneDetailsResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPAvailabilityZoneDetailsResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPAvailabilityZonePair;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapAvailabilityZoneDetailsResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapAvailabilityZoneDetailsResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapAvailabilityZonePair;
 import java.util.Collections;
 import java.util.List;
 
-public final class SAPAvailabilityZoneDetailsResultImpl implements SAPAvailabilityZoneDetailsResult {
-    private SAPAvailabilityZoneDetailsResultInner innerObject;
+public final class SapAvailabilityZoneDetailsResultImpl implements SapAvailabilityZoneDetailsResult {
+    private SapAvailabilityZoneDetailsResultInner innerObject;
 
     private final com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager;
 
-    SAPAvailabilityZoneDetailsResultImpl(SAPAvailabilityZoneDetailsResultInner innerObject,
+    SapAvailabilityZoneDetailsResultImpl(SapAvailabilityZoneDetailsResultInner innerObject,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
     }
 
-    public List<SAPAvailabilityZonePair> availabilityZonePairs() {
-        List<SAPAvailabilityZonePair> inner = this.innerModel().availabilityZonePairs();
+    public List<SapAvailabilityZonePair> availabilityZonePairs() {
+        List<SapAvailabilityZonePair> inner = this.innerModel().availabilityZonePairs();
         if (inner != null) {
             return Collections.unmodifiableList(inner);
         } else {
@@ -30,7 +30,7 @@ public final class SAPAvailabilityZoneDetailsResultImpl implements SAPAvailabili
         }
     }
 
-    public SAPAvailabilityZoneDetailsResultInner innerModel() {
+    public SapAvailabilityZoneDetailsResultInner innerModel() {
         return this.innerObject;
     }
 

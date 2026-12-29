@@ -24,7 +24,7 @@ public final class DatabaseVmDetails implements JsonSerializable<DatabaseVmDetai
     /*
      * Defines the SAP Instance status.
      */
-    private SAPVirtualInstanceStatus status;
+    private SapVirtualInstanceStatus status;
 
     /*
      * Storage details of all the Storage Accounts attached to the Database Virtual Machine. For e.g. NFS on AFS Shared
@@ -52,7 +52,7 @@ public final class DatabaseVmDetails implements JsonSerializable<DatabaseVmDetai
      * 
      * @return the status value.
      */
-    public SAPVirtualInstanceStatus status() {
+    public SapVirtualInstanceStatus status() {
         return this.status;
     }
 
@@ -89,7 +89,7 @@ public final class DatabaseVmDetails implements JsonSerializable<DatabaseVmDetai
                 if ("virtualMachineId".equals(fieldName)) {
                     deserializedDatabaseVmDetails.virtualMachineId = reader.getString();
                 } else if ("status".equals(fieldName)) {
-                    deserializedDatabaseVmDetails.status = SAPVirtualInstanceStatus.fromString(reader.getString());
+                    deserializedDatabaseVmDetails.status = SapVirtualInstanceStatus.fromString(reader.getString());
                 } else if ("storageDetails".equals(fieldName)) {
                     List<StorageInformation> storageDetails
                         = reader.readArray(reader1 -> StorageInformation.fromJson(reader1));

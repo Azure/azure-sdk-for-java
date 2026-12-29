@@ -4,25 +4,25 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.models;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPAvailabilityZoneDetailsResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapAvailabilityZoneDetailsResultInner;
 import java.util.List;
 
 /**
- * An immutable client-side representation of SAPAvailabilityZoneDetailsResult.
+ * An immutable client-side representation of SapAvailabilityZoneDetailsResult.
  */
-public interface SAPAvailabilityZoneDetailsResult {
+public interface SapAvailabilityZoneDetailsResult {
     /**
      * Gets the availabilityZonePairs property: Gets the list of availability zone pairs.
      * 
      * @return the availabilityZonePairs value.
      */
-    List<SAPAvailabilityZonePair> availabilityZonePairs();
+    List<SapAvailabilityZonePair> availabilityZonePairs();
 
     /**
      * Gets the inner
-     * com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPAvailabilityZoneDetailsResultInner object.
+     * com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapAvailabilityZoneDetailsResultInner object.
      * 
      * @return the inner object.
      */
-    SAPAvailabilityZoneDetailsResultInner innerModel();
+    SapAvailabilityZoneDetailsResultInner innerModel();
 }

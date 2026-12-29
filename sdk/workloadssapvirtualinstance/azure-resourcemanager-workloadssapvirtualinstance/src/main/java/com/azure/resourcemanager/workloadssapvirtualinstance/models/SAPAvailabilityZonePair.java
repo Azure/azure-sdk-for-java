@@ -14,7 +14,7 @@ import java.io.IOException;
  * The SAP Availability Zone Pair.
  */
 @Immutable
-public final class SAPAvailabilityZonePair implements JsonSerializable<SAPAvailabilityZonePair> {
+public final class SapAvailabilityZonePair implements JsonSerializable<SapAvailabilityZonePair> {
     /*
      * The zone A.
      */
@@ -26,9 +26,9 @@ public final class SAPAvailabilityZonePair implements JsonSerializable<SAPAvaila
     private Long zoneB;
 
     /**
-     * Creates an instance of SAPAvailabilityZonePair class.
+     * Creates an instance of SapAvailabilityZonePair class.
      */
-    private SAPAvailabilityZonePair() {
+    private SapAvailabilityZonePair() {
     }
 
     /**
@@ -61,20 +61,20 @@ public final class SAPAvailabilityZonePair implements JsonSerializable<SAPAvaila
     }
 
     /**
-     * Reads an instance of SAPAvailabilityZonePair from the JsonReader.
+     * Reads an instance of SapAvailabilityZonePair from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPAvailabilityZonePair if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of SapAvailabilityZonePair if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SAPAvailabilityZonePair.
+     * @throws IOException If an error occurs while reading the SapAvailabilityZonePair.
      */
-    public static SAPAvailabilityZonePair fromJson(JsonReader jsonReader) throws IOException {
+    public static SapAvailabilityZonePair fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, SAPAvailabilityZonePair::new, (deserializedSAPAvailabilityZonePair, fieldName, reader) -> {
+            jsonReader, SapAvailabilityZonePair::new, (deserializedSapAvailabilityZonePair, fieldName, reader) -> {
                 if ("zoneA".equals(fieldName)) {
-                    deserializedSAPAvailabilityZonePair.zoneA = reader.getNullable(JsonReader::getLong);
+                    deserializedSapAvailabilityZonePair.zoneA = reader.getNullable(JsonReader::getLong);
                 } else if ("zoneB".equals(fieldName)) {
-                    deserializedSAPAvailabilityZonePair.zoneB = reader.getNullable(JsonReader::getLong);
+                    deserializedSapAvailabilityZonePair.zoneB = reader.getNullable(JsonReader::getLong);
                 } else {
                     reader.skipChildren();
                 }

@@ -4,25 +4,25 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.implementation;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSupportedResourceSkusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSupportedResourceSkusResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPSupportedSku;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSupportedResourceSkusResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSupportedResourceSkusResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapSupportedSku;
 import java.util.Collections;
 import java.util.List;
 
-public final class SAPSupportedResourceSkusResultImpl implements SAPSupportedResourceSkusResult {
-    private SAPSupportedResourceSkusResultInner innerObject;
+public final class SapSupportedResourceSkusResultImpl implements SapSupportedResourceSkusResult {
+    private SapSupportedResourceSkusResultInner innerObject;
 
     private final com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager;
 
-    SAPSupportedResourceSkusResultImpl(SAPSupportedResourceSkusResultInner innerObject,
+    SapSupportedResourceSkusResultImpl(SapSupportedResourceSkusResultInner innerObject,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
     }
 
-    public List<SAPSupportedSku> supportedSkus() {
-        List<SAPSupportedSku> inner = this.innerModel().supportedSkus();
+    public List<SapSupportedSku> supportedSkus() {
+        List<SapSupportedSku> inner = this.innerModel().supportedSkus();
         if (inner != null) {
             return Collections.unmodifiableList(inner);
         } else {
@@ -30,7 +30,7 @@ public final class SAPSupportedResourceSkusResultImpl implements SAPSupportedRes
         }
     }
 
-    public SAPSupportedResourceSkusResultInner innerModel() {
+    public SapSupportedResourceSkusResultInner innerModel() {
         return this.innerObject;
     }
 

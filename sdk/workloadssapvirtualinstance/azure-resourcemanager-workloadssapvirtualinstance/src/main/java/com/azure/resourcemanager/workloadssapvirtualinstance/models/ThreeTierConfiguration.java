@@ -19,7 +19,7 @@ public final class ThreeTierConfiguration extends InfrastructureConfiguration {
     /*
      * The SAP deployment type. Eg: SingleServer/ThreeTier.
      */
-    private SAPDeploymentType deploymentType = SAPDeploymentType.THREE_TIER;
+    private SapDeploymentType deploymentType = SapDeploymentType.THREE_TIER;
 
     /*
      * Network configuration common to all servers
@@ -68,7 +68,7 @@ public final class ThreeTierConfiguration extends InfrastructureConfiguration {
      * @return the deploymentType value.
      */
     @Override
-    public SAPDeploymentType deploymentType() {
+    public SapDeploymentType deploymentType() {
         return this.deploymentType;
     }
 
@@ -269,7 +269,7 @@ public final class ThreeTierConfiguration extends InfrastructureConfiguration {
                     deserializedThreeTierConfiguration.databaseServer = DatabaseConfiguration.fromJson(reader);
                 } else if ("deploymentType".equals(fieldName)) {
                     deserializedThreeTierConfiguration.deploymentType
-                        = SAPDeploymentType.fromString(reader.getString());
+                        = SapDeploymentType.fromString(reader.getString());
                 } else if ("networkConfiguration".equals(fieldName)) {
                     deserializedThreeTierConfiguration.networkConfiguration = NetworkConfiguration.fromJson(reader);
                 } else if ("highAvailabilityConfig".equals(fieldName)) {

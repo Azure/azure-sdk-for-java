@@ -10,47 +10,47 @@ import java.util.Collection;
 /**
  * The configuration Type.
  */
-public final class SAPConfigurationType extends ExpandableStringEnum<SAPConfigurationType> {
+public final class SapConfigurationType extends ExpandableStringEnum<SapConfigurationType> {
     /**
      * SAP system will be deployed by service. No OS configurations will be done.
      */
-    public static final SAPConfigurationType DEPLOYMENT = fromString("Deployment");
+    public static final SapConfigurationType DEPLOYMENT = fromString("Deployment");
 
     /**
      * Existing SAP system will be registered.
      */
-    public static final SAPConfigurationType DISCOVERY = fromString("Discovery");
+    public static final SapConfigurationType DISCOVERY = fromString("Discovery");
 
     /**
      * SAP system will be deployed by service. OS configurations will be done.
      */
-    public static final SAPConfigurationType DEPLOYMENT_WITH_OSCONFIG = fromString("DeploymentWithOSConfig");
+    public static final SapConfigurationType DEPLOYMENT_WITH_OSCONFIG = fromString("DeploymentWithOSConfig");
 
     /**
-     * Creates a new instance of SAPConfigurationType value.
+     * Creates a new instance of SapConfigurationType value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public SAPConfigurationType() {
+    public SapConfigurationType() {
     }
 
     /**
-     * Creates or finds a SAPConfigurationType from its string representation.
+     * Creates or finds a SapConfigurationType from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding SAPConfigurationType.
+     * @return the corresponding SapConfigurationType.
      */
-    public static SAPConfigurationType fromString(String name) {
-        return fromString(name, SAPConfigurationType.class);
+    public static SapConfigurationType fromString(String name) {
+        return fromString(name, SapConfigurationType.class);
     }
 
     /**
-     * Gets known SAPConfigurationType values.
+     * Gets known SapConfigurationType values.
      * 
-     * @return known SAPConfigurationType values.
+     * @return known SapConfigurationType values.
      */
-    public static Collection<SAPConfigurationType> values() {
-        return values(SAPConfigurationType.class);
+    public static Collection<SapConfigurationType> values() {
+        return values(SapConfigurationType.class);
     }
 }

@@ -12,15 +12,15 @@ import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.OperationStatusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPCentralServerInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapCentralServerInstanceInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPCentralInstanceRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapCentralInstanceRequest;
 
 /**
- * An instance of this class provides access to all the operations defined in SAPCentralServerInstancesClient.
+ * An instance of this class provides access to all the operations defined in SapCentralServerInstancesClient.
  */
-public interface SAPCentralServerInstancesClient {
+public interface SapCentralServerInstancesClient {
     /**
      * Gets the SAP Central Services Instance resource.
      * 
@@ -35,7 +35,7 @@ public interface SAPCentralServerInstancesClient {
      * @return the SAP Central Services Instance resource along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<SAPCentralServerInstanceInner> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
+    Response<SapCentralServerInstanceInner> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
         String centralInstanceName, Context context);
 
     /**
@@ -51,7 +51,7 @@ public interface SAPCentralServerInstancesClient {
      * @return the SAP Central Services Instance resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPCentralServerInstanceInner get(String resourceGroupName, String sapVirtualInstanceName,
+    SapCentralServerInstanceInner get(String resourceGroupName, String sapVirtualInstanceName,
         String centralInstanceName);
 
     /**
@@ -69,9 +69,9 @@ public interface SAPCentralServerInstancesClient {
      * @return the {@link SyncPoller} for polling of define the SAP Central Services Instance resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SAPCentralServerInstanceInner>, SAPCentralServerInstanceInner> beginCreate(
+    SyncPoller<PollResult<SapCentralServerInstanceInner>, SapCentralServerInstanceInner> beginCreate(
         String resourceGroupName, String sapVirtualInstanceName, String centralInstanceName,
-        SAPCentralServerInstanceInner resource);
+        SapCentralServerInstanceInner resource);
 
     /**
      * Creates the SAP Central Services Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This will be used by
@@ -89,9 +89,9 @@ public interface SAPCentralServerInstancesClient {
      * @return the {@link SyncPoller} for polling of define the SAP Central Services Instance resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<SAPCentralServerInstanceInner>, SAPCentralServerInstanceInner> beginCreate(
+    SyncPoller<PollResult<SapCentralServerInstanceInner>, SapCentralServerInstanceInner> beginCreate(
         String resourceGroupName, String sapVirtualInstanceName, String centralInstanceName,
-        SAPCentralServerInstanceInner resource, Context context);
+        SapCentralServerInstanceInner resource, Context context);
 
     /**
      * Creates the SAP Central Services Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This will be used by
@@ -108,8 +108,8 @@ public interface SAPCentralServerInstancesClient {
      * @return define the SAP Central Services Instance resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPCentralServerInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        String centralInstanceName, SAPCentralServerInstanceInner resource);
+    SapCentralServerInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        String centralInstanceName, SapCentralServerInstanceInner resource);
 
     /**
      * Creates the SAP Central Services Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This will be used by
@@ -127,8 +127,8 @@ public interface SAPCentralServerInstancesClient {
      * @return define the SAP Central Services Instance resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPCentralServerInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        String centralInstanceName, SAPCentralServerInstanceInner resource, Context context);
+    SapCentralServerInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        String centralInstanceName, SapCentralServerInstanceInner resource, Context context);
 
     /**
      * Updates the SAP Central Services Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This can be used to
@@ -146,8 +146,8 @@ public interface SAPCentralServerInstancesClient {
      * @return define the SAP Central Services Instance resource along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<SAPCentralServerInstanceInner> updateWithResponse(String resourceGroupName, String sapVirtualInstanceName,
-        String centralInstanceName, UpdateSAPCentralInstanceRequest properties, Context context);
+    Response<SapCentralServerInstanceInner> updateWithResponse(String resourceGroupName, String sapVirtualInstanceName,
+        String centralInstanceName, UpdateSapCentralInstanceRequest properties, Context context);
 
     /**
      * Updates the SAP Central Services Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This can be used to
@@ -164,8 +164,8 @@ public interface SAPCentralServerInstancesClient {
      * @return define the SAP Central Services Instance resource.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    SAPCentralServerInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
-        String centralInstanceName, UpdateSAPCentralInstanceRequest properties);
+    SapCentralServerInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
+        String centralInstanceName, UpdateSapCentralInstanceRequest properties);
 
     /**
      * Deletes the SAP Central Services Instance resource. &amp;lt;br&amp;gt;&amp;lt;br&amp;gt;This will be used by
@@ -249,7 +249,7 @@ public interface SAPCentralServerInstancesClient {
      * {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<SAPCentralServerInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName);
+    PagedIterable<SapCentralServerInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName);
 
     /**
      * Lists the SAP Central Services Instance resource for the given Virtual Instance for SAP solutions resource.
@@ -264,7 +264,7 @@ public interface SAPCentralServerInstancesClient {
      * {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<SAPCentralServerInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName,
+    PagedIterable<SapCentralServerInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName,
         Context context);
 
     /**

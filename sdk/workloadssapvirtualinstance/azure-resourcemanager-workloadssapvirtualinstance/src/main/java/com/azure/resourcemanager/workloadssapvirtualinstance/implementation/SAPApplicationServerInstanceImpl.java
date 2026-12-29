@@ -7,19 +7,19 @@ package com.azure.resourcemanager.workloadssapvirtualinstance.implementation;
 import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPApplicationServerInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapApplicationServerInstanceInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.OperationStatusResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPApplicationServerInstance;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPApplicationServerProperties;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapApplicationServerInstance;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapApplicationServerProperties;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPApplicationInstanceRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapApplicationInstanceRequest;
 import java.util.Collections;
 import java.util.Map;
 
-public final class SAPApplicationServerInstanceImpl implements SAPApplicationServerInstance,
-    SAPApplicationServerInstance.Definition, SAPApplicationServerInstance.Update {
-    private SAPApplicationServerInstanceInner innerObject;
+public final class SapApplicationServerInstanceImpl implements SapApplicationServerInstance,
+    SapApplicationServerInstance.Definition, SapApplicationServerInstance.Update {
+    private SapApplicationServerInstanceInner innerObject;
 
     private final com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager;
 
@@ -48,7 +48,7 @@ public final class SAPApplicationServerInstanceImpl implements SAPApplicationSer
         }
     }
 
-    public SAPApplicationServerProperties properties() {
+    public SapApplicationServerProperties properties() {
         return this.innerModel().properties();
     }
 
@@ -68,7 +68,7 @@ public final class SAPApplicationServerInstanceImpl implements SAPApplicationSer
         return resourceGroupName;
     }
 
-    public SAPApplicationServerInstanceInner innerModel() {
+    public SapApplicationServerInstanceInner innerModel() {
         return this.innerObject;
     }
 
@@ -82,52 +82,52 @@ public final class SAPApplicationServerInstanceImpl implements SAPApplicationSer
 
     private String applicationInstanceName;
 
-    private UpdateSAPApplicationInstanceRequest updateProperties;
+    private UpdateSapApplicationInstanceRequest updateProperties;
 
-    public SAPApplicationServerInstanceImpl withExistingSapVirtualInstance(String resourceGroupName,
+    public SapApplicationServerInstanceImpl withExistingSapVirtualInstance(String resourceGroupName,
         String sapVirtualInstanceName) {
         this.resourceGroupName = resourceGroupName;
         this.sapVirtualInstanceName = sapVirtualInstanceName;
         return this;
     }
 
-    public SAPApplicationServerInstance create() {
+    public SapApplicationServerInstance create() {
         return this.create(Context.NONE);
     }
 
-    public SAPApplicationServerInstance create(Context context) {
+    public SapApplicationServerInstance create(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getSAPApplicationServerInstances()
+            .getSapApplicationServerInstances()
             .create(resourceGroupName, sapVirtualInstanceName, applicationInstanceName, this.innerModel(), context);
         return this;
     }
 
-    SAPApplicationServerInstanceImpl(String name,
+    SapApplicationServerInstanceImpl(String name,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
-        this.innerObject = new SAPApplicationServerInstanceInner();
+        this.innerObject = new SapApplicationServerInstanceInner();
         this.serviceManager = serviceManager;
         this.applicationInstanceName = name;
     }
 
-    public SAPApplicationServerInstanceImpl update() {
-        this.updateProperties = new UpdateSAPApplicationInstanceRequest();
+    public SapApplicationServerInstanceImpl update() {
+        this.updateProperties = new UpdateSapApplicationInstanceRequest();
         return this;
     }
 
-    public SAPApplicationServerInstance apply() {
+    public SapApplicationServerInstance apply() {
         return this.apply(Context.NONE);
     }
 
-    public SAPApplicationServerInstance apply(Context context) {
+    public SapApplicationServerInstance apply(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getSAPApplicationServerInstances()
+            .getSapApplicationServerInstances()
             .updateWithResponse(resourceGroupName, sapVirtualInstanceName, applicationInstanceName, updateProperties,
                 context)
             .getValue();
         return this;
     }
 
-    SAPApplicationServerInstanceImpl(SAPApplicationServerInstanceInner innerObject,
+    SapApplicationServerInstanceImpl(SapApplicationServerInstanceInner innerObject,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
         this.innerObject = innerObject;
         this.serviceManager = serviceManager;
@@ -142,49 +142,49 @@ public final class SAPApplicationServerInstanceImpl implements SAPApplicationSer
             "applicationInstanceName");
     }
 
-    public SAPApplicationServerInstance refresh() {
+    public SapApplicationServerInstance refresh() {
         return this.refresh(Context.NONE);
     }
 
-    public SAPApplicationServerInstance refresh(Context context) {
+    public SapApplicationServerInstance refresh(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getSAPApplicationServerInstances()
+            .getSapApplicationServerInstances()
             .getWithResponse(resourceGroupName, sapVirtualInstanceName, applicationInstanceName, context)
             .getValue();
         return this;
     }
 
     public OperationStatusResult start() {
-        return serviceManager.sAPApplicationServerInstances()
+        return serviceManager.sapApplicationServerInstances()
             .start(resourceGroupName, sapVirtualInstanceName, applicationInstanceName);
     }
 
     public OperationStatusResult start(StartRequest body, Context context) {
-        return serviceManager.sAPApplicationServerInstances()
+        return serviceManager.sapApplicationServerInstances()
             .start(resourceGroupName, sapVirtualInstanceName, applicationInstanceName, body, context);
     }
 
     public OperationStatusResult stop() {
-        return serviceManager.sAPApplicationServerInstances()
+        return serviceManager.sapApplicationServerInstances()
             .stop(resourceGroupName, sapVirtualInstanceName, applicationInstanceName);
     }
 
     public OperationStatusResult stop(StopRequest body, Context context) {
-        return serviceManager.sAPApplicationServerInstances()
+        return serviceManager.sapApplicationServerInstances()
             .stop(resourceGroupName, sapVirtualInstanceName, applicationInstanceName, body, context);
     }
 
-    public SAPApplicationServerInstanceImpl withRegion(Region location) {
+    public SapApplicationServerInstanceImpl withRegion(Region location) {
         this.innerModel().withLocation(location.toString());
         return this;
     }
 
-    public SAPApplicationServerInstanceImpl withRegion(String location) {
+    public SapApplicationServerInstanceImpl withRegion(String location) {
         this.innerModel().withLocation(location);
         return this;
     }
 
-    public SAPApplicationServerInstanceImpl withTags(Map<String, String> tags) {
+    public SapApplicationServerInstanceImpl withTags(Map<String, String> tags) {
         if (isInCreateMode()) {
             this.innerModel().withTags(tags);
             return this;
@@ -194,7 +194,7 @@ public final class SAPApplicationServerInstanceImpl implements SAPApplicationSer
         }
     }
 
-    public SAPApplicationServerInstanceImpl withProperties(SAPApplicationServerProperties properties) {
+    public SapApplicationServerInstanceImpl withProperties(SapApplicationServerProperties properties) {
         this.innerModel().withProperties(properties);
         return this;
     }

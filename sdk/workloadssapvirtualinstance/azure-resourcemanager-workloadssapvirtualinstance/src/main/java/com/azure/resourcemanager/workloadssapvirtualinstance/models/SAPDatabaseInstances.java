@@ -9,9 +9,9 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.util.Context;
 
 /**
- * Resource collection API of SAPDatabaseInstances.
+ * Resource collection API of SapDatabaseInstances.
  */
-public interface SAPDatabaseInstances {
+public interface SapDatabaseInstances {
     /**
      * Gets the SAP Database Instance resource.
      * 
@@ -25,7 +25,7 @@ public interface SAPDatabaseInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the SAP Database Instance resource along with {@link Response}.
      */
-    Response<SAPDatabaseInstance> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
+    Response<SapDatabaseInstance> getWithResponse(String resourceGroupName, String sapVirtualInstanceName,
         String databaseInstanceName, Context context);
 
     /**
@@ -40,7 +40,7 @@ public interface SAPDatabaseInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the SAP Database Instance resource.
      */
-    SAPDatabaseInstance get(String resourceGroupName, String sapVirtualInstanceName, String databaseInstanceName);
+    SapDatabaseInstance get(String resourceGroupName, String sapVirtualInstanceName, String databaseInstanceName);
 
     /**
      * Deletes the Database resource corresponding to a Virtual Instance for SAP solutions resource.
@@ -83,7 +83,7 @@ public interface SAPDatabaseInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the response of a SAPDatabaseInstance list operation as paginated response with {@link PagedIterable}.
      */
-    PagedIterable<SAPDatabaseInstance> list(String resourceGroupName, String sapVirtualInstanceName);
+    PagedIterable<SapDatabaseInstance> list(String resourceGroupName, String sapVirtualInstanceName);
 
     /**
      * Lists the Database resources associated with a Virtual Instance for SAP solutions resource.
@@ -96,7 +96,7 @@ public interface SAPDatabaseInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the response of a SAPDatabaseInstance list operation as paginated response with {@link PagedIterable}.
      */
-    PagedIterable<SAPDatabaseInstance> list(String resourceGroupName, String sapVirtualInstanceName, Context context);
+    PagedIterable<SapDatabaseInstance> list(String resourceGroupName, String sapVirtualInstanceName, Context context);
 
     /**
      * Starts the database instance of the SAP system.
@@ -169,7 +169,7 @@ public interface SAPDatabaseInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the SAP Database Instance resource along with {@link Response}.
      */
-    SAPDatabaseInstance getById(String id);
+    SapDatabaseInstance getById(String id);
 
     /**
      * Gets the SAP Database Instance resource.
@@ -181,7 +181,7 @@ public interface SAPDatabaseInstances {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the SAP Database Instance resource along with {@link Response}.
      */
-    Response<SAPDatabaseInstance> getByIdWithResponse(String id, Context context);
+    Response<SapDatabaseInstance> getByIdWithResponse(String id, Context context);
 
     /**
      * Deletes the Database resource corresponding to a Virtual Instance for SAP solutions resource.
@@ -209,10 +209,10 @@ public interface SAPDatabaseInstances {
     void deleteByIdWithResponse(String id, Context context);
 
     /**
-     * Begins definition for a new SAPDatabaseInstance resource.
+     * Begins definition for a new SapDatabaseInstance resource.
      * 
      * @param name resource name.
-     * @return the first stage of the new SAPDatabaseInstance definition.
+     * @return the first stage of the new SapDatabaseInstance definition.
      */
-    SAPDatabaseInstance.DefinitionStages.Blank define(String name);
+    SapDatabaseInstance.DefinitionStages.Blank define(String name);
 }

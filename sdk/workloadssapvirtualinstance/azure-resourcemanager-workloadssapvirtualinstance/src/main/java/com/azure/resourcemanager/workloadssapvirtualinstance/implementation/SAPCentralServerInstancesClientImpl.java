@@ -35,54 +35,54 @@ import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SAPCentralServerInstancesClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SapCentralServerInstancesClient;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.OperationStatusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPCentralServerInstanceInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.models.SAPCentralServerInstanceListResult;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapCentralServerInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.implementation.models.SapCentralServerInstanceListResult;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSAPCentralInstanceRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.UpdateSapCentralInstanceRequest;
 import java.nio.ByteBuffer;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * An instance of this class provides access to all the operations defined in SAPCentralServerInstancesClient.
+ * An instance of this class provides access to all the operations defined in SapCentralServerInstancesClient.
  */
-public final class SAPCentralServerInstancesClientImpl implements SAPCentralServerInstancesClient {
+public final class SapCentralServerInstancesClientImpl implements SapCentralServerInstancesClient {
     /**
      * The proxy service used to perform REST calls.
      */
-    private final SAPCentralServerInstancesService service;
+    private final SapCentralServerInstancesService service;
 
     /**
      * The service client containing this operation class.
      */
-    private final WorkloadsSapVirtualInstanceManagementClientImpl client;
+    private final WorkloadsSapVirtualInstanceMgmtClientImpl client;
 
     /**
-     * Initializes an instance of SAPCentralServerInstancesClientImpl.
+     * Initializes an instance of SapCentralServerInstancesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    SAPCentralServerInstancesClientImpl(WorkloadsSapVirtualInstanceManagementClientImpl client) {
-        this.service = RestProxy.create(SAPCentralServerInstancesService.class, client.getHttpPipeline(),
+    SapCentralServerInstancesClientImpl(WorkloadsSapVirtualInstanceMgmtClientImpl client) {
+        this.service = RestProxy.create(SapCentralServerInstancesService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for WorkloadsSapVirtualInstanceManagementClientSAPCentralServerInstances
-     * to be used by the proxy service to perform REST calls.
+     * The interface defining all the services for WorkloadsSapVirtualInstanceMgmtClientSapCentralServerInstances to be
+     * used by the proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "WorkloadsSapVirtualInstanceManagementClientSAPCentralServerInstances")
-    public interface SAPCentralServerInstancesService {
+    @ServiceInterface(name = "WorkloadsSapVirtualInstanceMgmtClientSapCentralServerInstances")
+    public interface SapCentralServerInstancesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/centralInstances/{centralInstanceName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPCentralServerInstanceInner>> get(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapCentralServerInstanceInner>> get(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
@@ -93,7 +93,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/centralInstances/{centralInstanceName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPCentralServerInstanceInner> getSync(@HostParam("endpoint") String endpoint,
+        Response<SapCentralServerInstanceInner> getSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
@@ -109,7 +109,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
             @PathParam("centralInstanceName") String centralInstanceName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") SAPCentralServerInstanceInner resource, Context context);
+            @BodyParam("application/json") SapCentralServerInstanceInner resource, Context context);
 
         @Put("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/centralInstances/{centralInstanceName}")
         @ExpectedResponses({ 200, 201 })
@@ -120,29 +120,29 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
             @PathParam("centralInstanceName") String centralInstanceName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") SAPCentralServerInstanceInner resource, Context context);
+            @BodyParam("application/json") SapCentralServerInstanceInner resource, Context context);
 
         @Patch("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/centralInstances/{centralInstanceName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPCentralServerInstanceInner>> update(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapCentralServerInstanceInner>> update(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
             @PathParam("centralInstanceName") String centralInstanceName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") UpdateSAPCentralInstanceRequest properties, Context context);
+            @BodyParam("application/json") UpdateSapCentralInstanceRequest properties, Context context);
 
         @Patch("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/centralInstances/{centralInstanceName}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPCentralServerInstanceInner> updateSync(@HostParam("endpoint") String endpoint,
+        Response<SapCentralServerInstanceInner> updateSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName,
             @PathParam("centralInstanceName") String centralInstanceName,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") UpdateSAPCentralInstanceRequest properties, Context context);
+            @BodyParam("application/json") UpdateSapCentralInstanceRequest properties, Context context);
 
         @Headers({ "Accept: application/json;q=0.9", "Content-Type: application/json" })
         @Delete("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/centralInstances/{centralInstanceName}")
@@ -168,7 +168,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/centralInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPCentralServerInstanceListResult>> list(@HostParam("endpoint") String endpoint,
+        Mono<Response<SapCentralServerInstanceListResult>> list(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName, @HeaderParam("Accept") String accept,
@@ -178,7 +178,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/centralInstances")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPCentralServerInstanceListResult> listSync(@HostParam("endpoint") String endpoint,
+        Response<SapCentralServerInstanceListResult> listSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName,
             @PathParam("sapVirtualInstanceName") String sapVirtualInstanceName, @HeaderParam("Accept") String accept,
@@ -232,7 +232,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<SAPCentralServerInstanceListResult>> listNext(
+        Mono<Response<SapCentralServerInstanceListResult>> listNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -240,7 +240,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Response<SAPCentralServerInstanceListResult> listNextSync(
+        Response<SapCentralServerInstanceListResult> listNextSync(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
     }
@@ -261,7 +261,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<SAPCentralServerInstanceInner>> getWithResponseAsync(String resourceGroupName,
+    private Mono<Response<SapCentralServerInstanceInner>> getWithResponseAsync(String resourceGroupName,
         String sapVirtualInstanceName, String centralInstanceName) {
         return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, centralInstanceName,
@@ -281,7 +281,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      * @return the SAP Central Services Instance resource on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPCentralServerInstanceInner> getAsync(String resourceGroupName, String sapVirtualInstanceName,
+    private Mono<SapCentralServerInstanceInner> getAsync(String resourceGroupName, String sapVirtualInstanceName,
         String centralInstanceName) {
         return getWithResponseAsync(resourceGroupName, sapVirtualInstanceName, centralInstanceName)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
@@ -289,7 +289,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<SAPCentralServerInstanceInner> getWithResponse(String resourceGroupName,
+    public Response<SapCentralServerInstanceInner> getWithResponse(String resourceGroupName,
         String sapVirtualInstanceName, String centralInstanceName, Context context) {
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
             resourceGroupName, sapVirtualInstanceName, centralInstanceName, APPLICATION_JSON, context);
@@ -297,7 +297,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPCentralServerInstanceInner get(String resourceGroupName, String sapVirtualInstanceName,
+    public SapCentralServerInstanceInner get(String resourceGroupName, String sapVirtualInstanceName,
         String centralInstanceName) {
         return getWithResponse(resourceGroupName, sapVirtualInstanceName, centralInstanceName, Context.NONE).getValue();
     }
@@ -319,7 +319,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String resourceGroupName,
-        String sapVirtualInstanceName, String centralInstanceName, SAPCentralServerInstanceInner resource) {
+        String sapVirtualInstanceName, String centralInstanceName, SapCentralServerInstanceInner resource) {
         return withContext(context -> service.create(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, centralInstanceName,
             APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
@@ -341,7 +341,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String sapVirtualInstanceName,
-        String centralInstanceName, SAPCentralServerInstanceInner resource) {
+        String centralInstanceName, SapCentralServerInstanceInner resource) {
         return createWithResponse(resourceGroupName, sapVirtualInstanceName, centralInstanceName, resource,
             Context.NONE);
     }
@@ -363,7 +363,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String resourceGroupName, String sapVirtualInstanceName,
-        String centralInstanceName, SAPCentralServerInstanceInner resource, Context context) {
+        String centralInstanceName, SapCentralServerInstanceInner resource, Context context) {
         return service.createSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, centralInstanceName,
             APPLICATION_JSON, APPLICATION_JSON, resource, context);
@@ -384,33 +384,33 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      * @return the {@link PollerFlux} for polling of define the SAP Central Services Instance resource.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<SAPCentralServerInstanceInner>, SAPCentralServerInstanceInner> beginCreateAsync(
+    private PollerFlux<PollResult<SapCentralServerInstanceInner>, SapCentralServerInstanceInner> beginCreateAsync(
         String resourceGroupName, String sapVirtualInstanceName, String centralInstanceName,
-        SAPCentralServerInstanceInner resource) {
+        SapCentralServerInstanceInner resource) {
         Mono<Response<Flux<ByteBuffer>>> mono
             = createWithResponseAsync(resourceGroupName, sapVirtualInstanceName, centralInstanceName, resource);
-        return this.client.<SAPCentralServerInstanceInner, SAPCentralServerInstanceInner>getLroResult(mono,
-            this.client.getHttpPipeline(), SAPCentralServerInstanceInner.class, SAPCentralServerInstanceInner.class,
+        return this.client.<SapCentralServerInstanceInner, SapCentralServerInstanceInner>getLroResult(mono,
+            this.client.getHttpPipeline(), SapCentralServerInstanceInner.class, SapCentralServerInstanceInner.class,
             this.client.getContext());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SAPCentralServerInstanceInner>, SAPCentralServerInstanceInner> beginCreate(
+    public SyncPoller<PollResult<SapCentralServerInstanceInner>, SapCentralServerInstanceInner> beginCreate(
         String resourceGroupName, String sapVirtualInstanceName, String centralInstanceName,
-        SAPCentralServerInstanceInner resource) {
+        SapCentralServerInstanceInner resource) {
         return beginCreate(resourceGroupName, sapVirtualInstanceName, centralInstanceName, resource, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<SAPCentralServerInstanceInner>, SAPCentralServerInstanceInner> beginCreate(
+    public SyncPoller<PollResult<SapCentralServerInstanceInner>, SapCentralServerInstanceInner> beginCreate(
         String resourceGroupName, String sapVirtualInstanceName, String centralInstanceName,
-        SAPCentralServerInstanceInner resource, Context context) {
+        SapCentralServerInstanceInner resource, Context context) {
         Response<BinaryData> response
             = createWithResponse(resourceGroupName, sapVirtualInstanceName, centralInstanceName, resource, context);
-        return this.client.<SAPCentralServerInstanceInner, SAPCentralServerInstanceInner>getLroResult(response,
-            SAPCentralServerInstanceInner.class, SAPCentralServerInstanceInner.class, context);
+        return this.client.<SapCentralServerInstanceInner, SapCentralServerInstanceInner>getLroResult(response,
+            SapCentralServerInstanceInner.class, SapCentralServerInstanceInner.class, context);
     }
 
     /**
@@ -428,23 +428,23 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      * @return define the SAP Central Services Instance resource on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPCentralServerInstanceInner> createAsync(String resourceGroupName, String sapVirtualInstanceName,
-        String centralInstanceName, SAPCentralServerInstanceInner resource) {
+    private Mono<SapCentralServerInstanceInner> createAsync(String resourceGroupName, String sapVirtualInstanceName,
+        String centralInstanceName, SapCentralServerInstanceInner resource) {
         return beginCreateAsync(resourceGroupName, sapVirtualInstanceName, centralInstanceName, resource).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPCentralServerInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        String centralInstanceName, SAPCentralServerInstanceInner resource) {
+    public SapCentralServerInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        String centralInstanceName, SapCentralServerInstanceInner resource) {
         return create(resourceGroupName, sapVirtualInstanceName, centralInstanceName, resource, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPCentralServerInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
-        String centralInstanceName, SAPCentralServerInstanceInner resource, Context context) {
+    public SapCentralServerInstanceInner create(String resourceGroupName, String sapVirtualInstanceName,
+        String centralInstanceName, SapCentralServerInstanceInner resource, Context context) {
         return this.client.getLroFinalResultOrError(
             beginCreate(resourceGroupName, sapVirtualInstanceName, centralInstanceName, resource, context));
     }
@@ -465,8 +465,8 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<SAPCentralServerInstanceInner>> updateWithResponseAsync(String resourceGroupName,
-        String sapVirtualInstanceName, String centralInstanceName, UpdateSAPCentralInstanceRequest properties) {
+    private Mono<Response<SapCentralServerInstanceInner>> updateWithResponseAsync(String resourceGroupName,
+        String sapVirtualInstanceName, String centralInstanceName, UpdateSapCentralInstanceRequest properties) {
         return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, centralInstanceName,
             APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
@@ -487,16 +487,16 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      * @return define the SAP Central Services Instance resource on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<SAPCentralServerInstanceInner> updateAsync(String resourceGroupName, String sapVirtualInstanceName,
-        String centralInstanceName, UpdateSAPCentralInstanceRequest properties) {
+    private Mono<SapCentralServerInstanceInner> updateAsync(String resourceGroupName, String sapVirtualInstanceName,
+        String centralInstanceName, UpdateSapCentralInstanceRequest properties) {
         return updateWithResponseAsync(resourceGroupName, sapVirtualInstanceName, centralInstanceName, properties)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<SAPCentralServerInstanceInner> updateWithResponse(String resourceGroupName,
-        String sapVirtualInstanceName, String centralInstanceName, UpdateSAPCentralInstanceRequest properties,
+    public Response<SapCentralServerInstanceInner> updateWithResponse(String resourceGroupName,
+        String sapVirtualInstanceName, String centralInstanceName, UpdateSapCentralInstanceRequest properties,
         Context context) {
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
             this.client.getSubscriptionId(), resourceGroupName, sapVirtualInstanceName, centralInstanceName,
@@ -505,8 +505,8 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public SAPCentralServerInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
-        String centralInstanceName, UpdateSAPCentralInstanceRequest properties) {
+    public SapCentralServerInstanceInner update(String resourceGroupName, String sapVirtualInstanceName,
+        String centralInstanceName, UpdateSapCentralInstanceRequest properties) {
         return updateWithResponse(resourceGroupName, sapVirtualInstanceName, centralInstanceName, properties,
             Context.NONE).getValue();
     }
@@ -661,7 +661,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<SAPCentralServerInstanceInner>> listSinglePageAsync(String resourceGroupName,
+    private Mono<PagedResponse<SapCentralServerInstanceInner>> listSinglePageAsync(String resourceGroupName,
         String sapVirtualInstanceName) {
         return withContext(
             context -> service
@@ -682,7 +682,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      * @return the response of a SAPCentralServerInstance list operation as paginated response with {@link PagedFlux}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    private PagedFlux<SAPCentralServerInstanceInner> listAsync(String resourceGroupName,
+    private PagedFlux<SapCentralServerInstanceInner> listAsync(String resourceGroupName,
         String sapVirtualInstanceName) {
         return new PagedFlux<>(() -> listSinglePageAsync(resourceGroupName, sapVirtualInstanceName),
             nextLink -> listNextSinglePageAsync(nextLink));
@@ -700,9 +700,9 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      * @return the response of a SAPCentralServerInstance list operation along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SAPCentralServerInstanceInner> listSinglePage(String resourceGroupName,
+    private PagedResponse<SapCentralServerInstanceInner> listSinglePage(String resourceGroupName,
         String sapVirtualInstanceName, Context context) {
-        Response<SAPCentralServerInstanceListResult> res
+        Response<SapCentralServerInstanceListResult> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
                 resourceGroupName, sapVirtualInstanceName, APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
@@ -710,13 +710,13 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<SAPCentralServerInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName) {
+    public PagedIterable<SapCentralServerInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName) {
         return list(resourceGroupName, sapVirtualInstanceName, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    public PagedIterable<SAPCentralServerInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName,
+    public PagedIterable<SapCentralServerInstanceInner> list(String resourceGroupName, String sapVirtualInstanceName,
         Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceGroupName, sapVirtualInstanceName, context),
             nextLink -> listNextSinglePage(nextLink, context));
@@ -1100,7 +1100,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      * completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<PagedResponse<SAPCentralServerInstanceInner>> listNextSinglePageAsync(String nextLink) {
+    private Mono<PagedResponse<SapCentralServerInstanceInner>> listNextSinglePageAsync(String nextLink) {
         return withContext(
             context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -1117,7 +1117,7 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      * @return the response of a SAPCentralServerInstance list operation along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SAPCentralServerInstanceInner> listNextSinglePage(String nextLink) {
+    private PagedResponse<SapCentralServerInstanceInner> listNextSinglePage(String nextLink) {
         return listNextSinglePage(nextLink, Context.NONE);
     }
 
@@ -1132,8 +1132,8 @@ public final class SAPCentralServerInstancesClientImpl implements SAPCentralServ
      * @return the response of a SAPCentralServerInstance list operation along with {@link PagedResponse}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SAPCentralServerInstanceInner> listNextSinglePage(String nextLink, Context context) {
-        Response<SAPCentralServerInstanceListResult> res
+    private PagedResponse<SapCentralServerInstanceInner> listNextSinglePage(String nextLink, Context context) {
+        Response<SapCentralServerInstanceListResult> res
             = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
         return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }

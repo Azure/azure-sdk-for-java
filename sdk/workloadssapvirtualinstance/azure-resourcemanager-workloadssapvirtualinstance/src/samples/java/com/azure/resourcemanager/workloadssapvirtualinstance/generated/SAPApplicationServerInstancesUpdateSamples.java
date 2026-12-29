@@ -4,14 +4,14 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPApplicationServerInstance;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapApplicationServerInstance;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Samples for SAPApplicationServerInstances Update.
+ * Samples for SapApplicationServerInstances Update.
  */
-public final class SAPApplicationServerInstancesUpdateSamples {
+public final class SapApplicationServerInstancesUpdateSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapApplicationServerInstances_Update.json
      */
@@ -22,7 +22,7 @@ public final class SAPApplicationServerInstancesUpdateSamples {
      */
     public static void sAPApplicationServerInstancesUpdate(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        SAPApplicationServerInstance resource = manager.sAPApplicationServerInstances()
+        SapApplicationServerInstance resource = manager.sapApplicationServerInstances()
             .getWithResponse("test-rg", "X00", "app01", com.azure.core.util.Context.NONE)
             .getValue();
         resource.update().withTags(mapOf("tag1", "value1")).apply();

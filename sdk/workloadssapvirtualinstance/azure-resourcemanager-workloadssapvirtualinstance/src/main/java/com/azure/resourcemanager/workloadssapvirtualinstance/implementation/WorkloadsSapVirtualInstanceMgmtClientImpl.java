@@ -28,11 +28,11 @@ import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.OperationsClient;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SAPApplicationServerInstancesClient;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SAPCentralServerInstancesClient;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SAPDatabaseInstancesClient;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SAPVirtualInstancesClient;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.WorkloadsSapVirtualInstanceManagementClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SapApplicationServerInstancesClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SapCentralServerInstancesClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SapDatabaseInstancesClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SapVirtualInstancesClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.WorkloadsSapVirtualInstanceMgmtClient;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.nio.ByteBuffer;
@@ -43,11 +43,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the WorkloadsSapVirtualInstanceManagementClientImpl type.
+ * Initializes a new instance of the WorkloadsSapVirtualInstanceMgmtClientImpl type.
  */
-@ServiceClient(builder = WorkloadsSapVirtualInstanceManagementClientBuilder.class)
-public final class WorkloadsSapVirtualInstanceManagementClientImpl
-    implements WorkloadsSapVirtualInstanceManagementClient {
+@ServiceClient(builder = WorkloadsSapVirtualInstanceMgmtClientBuilder.class)
+public final class WorkloadsSapVirtualInstanceMgmtClientImpl implements WorkloadsSapVirtualInstanceMgmtClient {
     /**
      * Service host.
      */
@@ -147,63 +146,63 @@ public final class WorkloadsSapVirtualInstanceManagementClientImpl
     }
 
     /**
-     * The SAPVirtualInstancesClient object to access its operations.
+     * The SapVirtualInstancesClient object to access its operations.
      */
-    private final SAPVirtualInstancesClient sAPVirtualInstances;
+    private final SapVirtualInstancesClient sapVirtualInstances;
 
     /**
-     * Gets the SAPVirtualInstancesClient object to access its operations.
+     * Gets the SapVirtualInstancesClient object to access its operations.
      * 
-     * @return the SAPVirtualInstancesClient object.
+     * @return the SapVirtualInstancesClient object.
      */
-    public SAPVirtualInstancesClient getSAPVirtualInstances() {
-        return this.sAPVirtualInstances;
+    public SapVirtualInstancesClient getSapVirtualInstances() {
+        return this.sapVirtualInstances;
     }
 
     /**
-     * The SAPCentralServerInstancesClient object to access its operations.
+     * The SapCentralServerInstancesClient object to access its operations.
      */
-    private final SAPCentralServerInstancesClient sAPCentralServerInstances;
+    private final SapCentralServerInstancesClient sapCentralServerInstances;
 
     /**
-     * Gets the SAPCentralServerInstancesClient object to access its operations.
+     * Gets the SapCentralServerInstancesClient object to access its operations.
      * 
-     * @return the SAPCentralServerInstancesClient object.
+     * @return the SapCentralServerInstancesClient object.
      */
-    public SAPCentralServerInstancesClient getSAPCentralServerInstances() {
-        return this.sAPCentralServerInstances;
+    public SapCentralServerInstancesClient getSapCentralServerInstances() {
+        return this.sapCentralServerInstances;
     }
 
     /**
-     * The SAPDatabaseInstancesClient object to access its operations.
+     * The SapDatabaseInstancesClient object to access its operations.
      */
-    private final SAPDatabaseInstancesClient sAPDatabaseInstances;
+    private final SapDatabaseInstancesClient sapDatabaseInstances;
 
     /**
-     * Gets the SAPDatabaseInstancesClient object to access its operations.
+     * Gets the SapDatabaseInstancesClient object to access its operations.
      * 
-     * @return the SAPDatabaseInstancesClient object.
+     * @return the SapDatabaseInstancesClient object.
      */
-    public SAPDatabaseInstancesClient getSAPDatabaseInstances() {
-        return this.sAPDatabaseInstances;
+    public SapDatabaseInstancesClient getSapDatabaseInstances() {
+        return this.sapDatabaseInstances;
     }
 
     /**
-     * The SAPApplicationServerInstancesClient object to access its operations.
+     * The SapApplicationServerInstancesClient object to access its operations.
      */
-    private final SAPApplicationServerInstancesClient sAPApplicationServerInstances;
+    private final SapApplicationServerInstancesClient sapApplicationServerInstances;
 
     /**
-     * Gets the SAPApplicationServerInstancesClient object to access its operations.
+     * Gets the SapApplicationServerInstancesClient object to access its operations.
      * 
-     * @return the SAPApplicationServerInstancesClient object.
+     * @return the SapApplicationServerInstancesClient object.
      */
-    public SAPApplicationServerInstancesClient getSAPApplicationServerInstances() {
-        return this.sAPApplicationServerInstances;
+    public SapApplicationServerInstancesClient getSapApplicationServerInstances() {
+        return this.sapApplicationServerInstances;
     }
 
     /**
-     * Initializes an instance of WorkloadsSapVirtualInstanceManagementClient client.
+     * Initializes an instance of WorkloadsSapVirtualInstanceMgmtClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -212,7 +211,7 @@ public final class WorkloadsSapVirtualInstanceManagementClientImpl
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    WorkloadsSapVirtualInstanceManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    WorkloadsSapVirtualInstanceMgmtClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
@@ -221,10 +220,10 @@ public final class WorkloadsSapVirtualInstanceManagementClientImpl
         this.subscriptionId = subscriptionId;
         this.apiVersion = "2024-09-01";
         this.operations = new OperationsClientImpl(this);
-        this.sAPVirtualInstances = new SAPVirtualInstancesClientImpl(this);
-        this.sAPCentralServerInstances = new SAPCentralServerInstancesClientImpl(this);
-        this.sAPDatabaseInstances = new SAPDatabaseInstancesClientImpl(this);
-        this.sAPApplicationServerInstances = new SAPApplicationServerInstancesClientImpl(this);
+        this.sapVirtualInstances = new SapVirtualInstancesClientImpl(this);
+        this.sapCentralServerInstances = new SapCentralServerInstancesClientImpl(this);
+        this.sapDatabaseInstances = new SapDatabaseInstancesClientImpl(this);
+        this.sapApplicationServerInstances = new SapApplicationServerInstancesClientImpl(this);
     }
 
     /**
@@ -395,5 +394,5 @@ public final class WorkloadsSapVirtualInstanceManagementClientImpl
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(WorkloadsSapVirtualInstanceManagementClientImpl.class);
+    private static final ClientLogger LOGGER = new ClientLogger(WorkloadsSapVirtualInstanceMgmtClientImpl.class);
 }

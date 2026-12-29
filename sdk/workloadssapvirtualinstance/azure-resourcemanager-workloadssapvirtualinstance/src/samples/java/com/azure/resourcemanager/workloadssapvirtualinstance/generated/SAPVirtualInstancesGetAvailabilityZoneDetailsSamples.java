@@ -4,14 +4,14 @@
 
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPAvailabilityZoneDetailsRequest;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPDatabaseType;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPProductType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapAvailabilityZoneDetailsRequest;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapDatabaseType;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapProductType;
 
 /**
- * Samples for SAPVirtualInstances GetAvailabilityZoneDetails.
+ * Samples for SapVirtualInstances GetAvailabilityZoneDetails.
  */
-public final class SAPVirtualInstancesGetAvailabilityZoneDetailsSamples {
+public final class SapVirtualInstancesGetAvailabilityZoneDetailsSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapVirtualInstances_InvokeAvailabilityZoneDetails_northeurope.json
      */
@@ -22,11 +22,11 @@ public final class SAPVirtualInstancesGetAvailabilityZoneDetailsSamples {
      */
     public static void sAPAvailabilityZoneDetailsInNorthEurope(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getAvailabilityZoneDetailsWithResponse("northeurope",
-                new SAPAvailabilityZoneDetailsRequest().withAppLocation("northeurope")
-                    .withSapProduct(SAPProductType.S4HANA)
-                    .withDatabaseType(SAPDatabaseType.HANA),
+                new SapAvailabilityZoneDetailsRequest().withAppLocation("northeurope")
+                    .withSapProduct(SapProductType.S4HANA)
+                    .withDatabaseType(SapDatabaseType.HANA),
                 com.azure.core.util.Context.NONE);
     }
 
@@ -40,11 +40,11 @@ public final class SAPVirtualInstancesGetAvailabilityZoneDetailsSamples {
      */
     public static void sAPAvailabilityZoneDetailsInEastUs(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getAvailabilityZoneDetailsWithResponse("eastus",
-                new SAPAvailabilityZoneDetailsRequest().withAppLocation("eastus")
-                    .withSapProduct(SAPProductType.S4HANA)
-                    .withDatabaseType(SAPDatabaseType.HANA),
+                new SapAvailabilityZoneDetailsRequest().withAppLocation("eastus")
+                    .withSapProduct(SapProductType.S4HANA)
+                    .withDatabaseType(SapDatabaseType.HANA),
                 com.azure.core.util.Context.NONE);
     }
 }

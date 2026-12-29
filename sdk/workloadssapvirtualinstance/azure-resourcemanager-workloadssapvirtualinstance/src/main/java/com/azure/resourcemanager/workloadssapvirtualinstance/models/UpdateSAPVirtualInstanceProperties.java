@@ -14,7 +14,7 @@ import java.io.IOException;
  * Defines the update request body properties for updating Virtual Instance for SAP.
  */
 @Fluent
-public final class UpdateSAPVirtualInstanceProperties implements JsonSerializable<UpdateSAPVirtualInstanceProperties> {
+public final class UpdateSapVirtualInstanceProperties implements JsonSerializable<UpdateSapVirtualInstanceProperties> {
     /*
      * Specifies the network access configuration for the resources that will be deployed in the Managed Resource Group.
      * The options to choose from are Public and Private. If 'Private' is chosen, the Storage Account service tag should
@@ -25,9 +25,9 @@ public final class UpdateSAPVirtualInstanceProperties implements JsonSerializabl
     private ManagedResourcesNetworkAccessType managedResourcesNetworkAccessType;
 
     /**
-     * Creates an instance of UpdateSAPVirtualInstanceProperties class.
+     * Creates an instance of UpdateSapVirtualInstanceProperties class.
      */
-    public UpdateSAPVirtualInstanceProperties() {
+    public UpdateSapVirtualInstanceProperties() {
     }
 
     /**
@@ -53,9 +53,9 @@ public final class UpdateSAPVirtualInstanceProperties implements JsonSerializabl
      * https://go.microsoft.com/fwlink/?linkid=2247228.
      * 
      * @param managedResourcesNetworkAccessType the managedResourcesNetworkAccessType value to set.
-     * @return the UpdateSAPVirtualInstanceProperties object itself.
+     * @return the UpdateSapVirtualInstanceProperties object itself.
      */
-    public UpdateSAPVirtualInstanceProperties
+    public UpdateSapVirtualInstanceProperties
         withManagedResourcesNetworkAccessType(ManagedResourcesNetworkAccessType managedResourcesNetworkAccessType) {
         this.managedResourcesNetworkAccessType = managedResourcesNetworkAccessType;
         return this;
@@ -73,19 +73,19 @@ public final class UpdateSAPVirtualInstanceProperties implements JsonSerializabl
     }
 
     /**
-     * Reads an instance of UpdateSAPVirtualInstanceProperties from the JsonReader.
+     * Reads an instance of UpdateSapVirtualInstanceProperties from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of UpdateSAPVirtualInstanceProperties if the JsonReader was pointing to an instance of it, or
+     * @return An instance of UpdateSapVirtualInstanceProperties if the JsonReader was pointing to an instance of it, or
      * null if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the UpdateSAPVirtualInstanceProperties.
+     * @throws IOException If an error occurs while reading the UpdateSapVirtualInstanceProperties.
      */
-    public static UpdateSAPVirtualInstanceProperties fromJson(JsonReader jsonReader) throws IOException {
+    public static UpdateSapVirtualInstanceProperties fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, UpdateSAPVirtualInstanceProperties::new,
-            (deserializedUpdateSAPVirtualInstanceProperties, fieldName, reader) -> {
+            jsonReader, UpdateSapVirtualInstanceProperties::new,
+            (deserializedUpdateSapVirtualInstanceProperties, fieldName, reader) -> {
                 if ("managedResourcesNetworkAccessType".equals(fieldName)) {
-                    deserializedUpdateSAPVirtualInstanceProperties.managedResourcesNetworkAccessType
+                    deserializedUpdateSapVirtualInstanceProperties.managedResourcesNetworkAccessType
                         = ManagedResourcesNetworkAccessType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();

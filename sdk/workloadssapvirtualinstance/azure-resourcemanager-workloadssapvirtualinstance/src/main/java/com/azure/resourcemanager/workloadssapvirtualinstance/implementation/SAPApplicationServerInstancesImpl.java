@@ -9,42 +9,42 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.Context;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SAPApplicationServerInstancesClient;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.SapApplicationServerInstancesClient;
 import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.OperationStatusResultInner;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPApplicationServerInstanceInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapApplicationServerInstanceInner;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.OperationStatusResult;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPApplicationServerInstance;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPApplicationServerInstances;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapApplicationServerInstance;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapApplicationServerInstances;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StartRequest;
 import com.azure.resourcemanager.workloadssapvirtualinstance.models.StopRequest;
 
-public final class SAPApplicationServerInstancesImpl implements SAPApplicationServerInstances {
-    private static final ClientLogger LOGGER = new ClientLogger(SAPApplicationServerInstancesImpl.class);
+public final class SapApplicationServerInstancesImpl implements SapApplicationServerInstances {
+    private static final ClientLogger LOGGER = new ClientLogger(SapApplicationServerInstancesImpl.class);
 
-    private final SAPApplicationServerInstancesClient innerClient;
+    private final SapApplicationServerInstancesClient innerClient;
 
     private final com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager;
 
-    public SAPApplicationServerInstancesImpl(SAPApplicationServerInstancesClient innerClient,
+    public SapApplicationServerInstancesImpl(SapApplicationServerInstancesClient innerClient,
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager serviceManager) {
         this.innerClient = innerClient;
         this.serviceManager = serviceManager;
     }
 
-    public Response<SAPApplicationServerInstance> getWithResponse(String resourceGroupName,
+    public Response<SapApplicationServerInstance> getWithResponse(String resourceGroupName,
         String sapVirtualInstanceName, String applicationInstanceName, Context context) {
-        Response<SAPApplicationServerInstanceInner> inner = this.serviceClient()
+        Response<SapApplicationServerInstanceInner> inner = this.serviceClient()
             .getWithResponse(resourceGroupName, sapVirtualInstanceName, applicationInstanceName, context);
         return new SimpleResponse<>(inner.getRequest(), inner.getStatusCode(), inner.getHeaders(),
-            new SAPApplicationServerInstanceImpl(inner.getValue(), this.manager()));
+            new SapApplicationServerInstanceImpl(inner.getValue(), this.manager()));
     }
 
-    public SAPApplicationServerInstance get(String resourceGroupName, String sapVirtualInstanceName,
+    public SapApplicationServerInstance get(String resourceGroupName, String sapVirtualInstanceName,
         String applicationInstanceName) {
-        SAPApplicationServerInstanceInner inner
+        SapApplicationServerInstanceInner inner
             = this.serviceClient().get(resourceGroupName, sapVirtualInstanceName, applicationInstanceName);
         if (inner != null) {
-            return new SAPApplicationServerInstanceImpl(inner, this.manager());
+            return new SapApplicationServerInstanceImpl(inner, this.manager());
         } else {
             return null;
         }
@@ -59,16 +59,16 @@ public final class SAPApplicationServerInstancesImpl implements SAPApplicationSe
         this.serviceClient().delete(resourceGroupName, sapVirtualInstanceName, applicationInstanceName, context);
     }
 
-    public PagedIterable<SAPApplicationServerInstance> list(String resourceGroupName, String sapVirtualInstanceName) {
+    public PagedIterable<SapApplicationServerInstance> list(String resourceGroupName, String sapVirtualInstanceName) {
         return this.list(resourceGroupName, sapVirtualInstanceName, Context.NONE);
     }
 
-    public PagedIterable<SAPApplicationServerInstance> list(String resourceGroupName, String sapVirtualInstanceName,
+    public PagedIterable<SapApplicationServerInstance> list(String resourceGroupName, String sapVirtualInstanceName,
         Context context) {
-        PagedIterable<SAPApplicationServerInstanceInner> inner
+        PagedIterable<SapApplicationServerInstanceInner> inner
             = this.serviceClient().list(resourceGroupName, sapVirtualInstanceName, context);
         return ResourceManagerUtils.mapPage(inner,
-            inner1 -> new SAPApplicationServerInstanceImpl(inner1, this.manager()));
+            inner1 -> new SapApplicationServerInstanceImpl(inner1, this.manager()));
     }
 
     public OperationStatusResult start(String resourceGroupName, String sapVirtualInstanceName,
@@ -115,11 +115,11 @@ public final class SAPApplicationServerInstancesImpl implements SAPApplicationSe
         }
     }
 
-    public SAPApplicationServerInstance getById(String id) {
+    public SapApplicationServerInstance getById(String id) {
         return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
-    public Response<SAPApplicationServerInstance> getByIdWithResponse(String id, Context context) {
+    public Response<SapApplicationServerInstance> getByIdWithResponse(String id, Context context) {
         String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Workloads/sapVirtualInstances/{sapVirtualInstanceName}/applicationInstances/{applicationInstanceName}",
             "resourceGroupName", "resourceGroups", LOGGER);
@@ -149,7 +149,7 @@ public final class SAPApplicationServerInstancesImpl implements SAPApplicationSe
         this.delete(resourceGroupName, sapVirtualInstanceName, applicationInstanceName, context);
     }
 
-    private SAPApplicationServerInstancesClient serviceClient() {
+    private SapApplicationServerInstancesClient serviceClient() {
         return this.innerClient;
     }
 
@@ -157,7 +157,7 @@ public final class SAPApplicationServerInstancesImpl implements SAPApplicationSe
         return this.serviceManager;
     }
 
-    public SAPApplicationServerInstanceImpl define(String name) {
-        return new SAPApplicationServerInstanceImpl(name, this.manager());
+    public SapApplicationServerInstanceImpl define(String name) {
+        return new SapApplicationServerInstanceImpl(name, this.manager());
     }
 }

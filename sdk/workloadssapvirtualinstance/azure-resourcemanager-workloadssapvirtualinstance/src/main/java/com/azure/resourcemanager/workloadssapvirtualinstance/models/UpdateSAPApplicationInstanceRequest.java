@@ -15,17 +15,17 @@ import java.util.Map;
  * Defines the request body for updating SAP Application Instance.
  */
 @Fluent
-public final class UpdateSAPApplicationInstanceRequest
-    implements JsonSerializable<UpdateSAPApplicationInstanceRequest> {
+public final class UpdateSapApplicationInstanceRequest
+    implements JsonSerializable<UpdateSapApplicationInstanceRequest> {
     /*
      * Gets or sets the Resource tags.
      */
     private Map<String, String> tags;
 
     /**
-     * Creates an instance of UpdateSAPApplicationInstanceRequest class.
+     * Creates an instance of UpdateSapApplicationInstanceRequest class.
      */
-    public UpdateSAPApplicationInstanceRequest() {
+    public UpdateSapApplicationInstanceRequest() {
     }
 
     /**
@@ -41,9 +41,9 @@ public final class UpdateSAPApplicationInstanceRequest
      * Set the tags property: Gets or sets the Resource tags.
      * 
      * @param tags the tags value to set.
-     * @return the UpdateSAPApplicationInstanceRequest object itself.
+     * @return the UpdateSapApplicationInstanceRequest object itself.
      */
-    public UpdateSAPApplicationInstanceRequest withTags(Map<String, String> tags) {
+    public UpdateSapApplicationInstanceRequest withTags(Map<String, String> tags) {
         this.tags = tags;
         return this;
     }
@@ -59,20 +59,20 @@ public final class UpdateSAPApplicationInstanceRequest
     }
 
     /**
-     * Reads an instance of UpdateSAPApplicationInstanceRequest from the JsonReader.
+     * Reads an instance of UpdateSapApplicationInstanceRequest from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of UpdateSAPApplicationInstanceRequest if the JsonReader was pointing to an instance of it,
+     * @return An instance of UpdateSapApplicationInstanceRequest if the JsonReader was pointing to an instance of it,
      * or null if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the UpdateSAPApplicationInstanceRequest.
+     * @throws IOException If an error occurs while reading the UpdateSapApplicationInstanceRequest.
      */
-    public static UpdateSAPApplicationInstanceRequest fromJson(JsonReader jsonReader) throws IOException {
+    public static UpdateSapApplicationInstanceRequest fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, UpdateSAPApplicationInstanceRequest::new,
-            (deserializedUpdateSAPApplicationInstanceRequest, fieldName, reader) -> {
+            jsonReader, UpdateSapApplicationInstanceRequest::new,
+            (deserializedUpdateSapApplicationInstanceRequest, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
-                    deserializedUpdateSAPApplicationInstanceRequest.tags = tags;
+                    deserializedUpdateSapApplicationInstanceRequest.tags = tags;
                 } else {
                     reader.skipChildren();
                 }

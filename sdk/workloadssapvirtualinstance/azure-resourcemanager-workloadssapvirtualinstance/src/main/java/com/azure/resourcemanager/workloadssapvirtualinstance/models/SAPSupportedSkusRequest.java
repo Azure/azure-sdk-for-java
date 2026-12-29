@@ -15,7 +15,7 @@ import java.io.IOException;
  * The SAP request to get list of supported SKUs.
  */
 @Fluent
-public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSupportedSkusRequest> {
+public final class SapSupportedSkusRequest implements JsonSerializable<SapSupportedSkusRequest> {
     /*
      * The geo-location where the resource is to be created.
      */
@@ -24,32 +24,32 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
     /*
      * Defines the environment type - Production/Non Production.
      */
-    private SAPEnvironmentType environment;
+    private SapEnvironmentType environment;
 
     /*
      * Defines the SAP Product type.
      */
-    private SAPProductType sapProduct;
+    private SapProductType sapProduct;
 
     /*
      * The deployment type. Eg: SingleServer/ThreeTier
      */
-    private SAPDeploymentType deploymentType;
+    private SapDeploymentType deploymentType;
 
     /*
      * The database type. Eg: HANA, DB2, etc
      */
-    private SAPDatabaseType databaseType;
+    private SapDatabaseType databaseType;
 
     /*
      * The high availability type.
      */
-    private SAPHighAvailabilityType highAvailabilityType;
+    private SapHighAvailabilityType highAvailabilityType;
 
     /**
-     * Creates an instance of SAPSupportedSkusRequest class.
+     * Creates an instance of SapSupportedSkusRequest class.
      */
-    public SAPSupportedSkusRequest() {
+    public SapSupportedSkusRequest() {
     }
 
     /**
@@ -65,9 +65,9 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
      * Set the appLocation property: The geo-location where the resource is to be created.
      * 
      * @param appLocation the appLocation value to set.
-     * @return the SAPSupportedSkusRequest object itself.
+     * @return the SapSupportedSkusRequest object itself.
      */
-    public SAPSupportedSkusRequest withAppLocation(String appLocation) {
+    public SapSupportedSkusRequest withAppLocation(String appLocation) {
         this.appLocation = appLocation;
         return this;
     }
@@ -77,7 +77,7 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
      * 
      * @return the environment value.
      */
-    public SAPEnvironmentType environment() {
+    public SapEnvironmentType environment() {
         return this.environment;
     }
 
@@ -85,9 +85,9 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
      * Set the environment property: Defines the environment type - Production/Non Production.
      * 
      * @param environment the environment value to set.
-     * @return the SAPSupportedSkusRequest object itself.
+     * @return the SapSupportedSkusRequest object itself.
      */
-    public SAPSupportedSkusRequest withEnvironment(SAPEnvironmentType environment) {
+    public SapSupportedSkusRequest withEnvironment(SapEnvironmentType environment) {
         this.environment = environment;
         return this;
     }
@@ -97,7 +97,7 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
      * 
      * @return the sapProduct value.
      */
-    public SAPProductType sapProduct() {
+    public SapProductType sapProduct() {
         return this.sapProduct;
     }
 
@@ -105,9 +105,9 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
      * Set the sapProduct property: Defines the SAP Product type.
      * 
      * @param sapProduct the sapProduct value to set.
-     * @return the SAPSupportedSkusRequest object itself.
+     * @return the SapSupportedSkusRequest object itself.
      */
-    public SAPSupportedSkusRequest withSapProduct(SAPProductType sapProduct) {
+    public SapSupportedSkusRequest withSapProduct(SapProductType sapProduct) {
         this.sapProduct = sapProduct;
         return this;
     }
@@ -117,7 +117,7 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
      * 
      * @return the deploymentType value.
      */
-    public SAPDeploymentType deploymentType() {
+    public SapDeploymentType deploymentType() {
         return this.deploymentType;
     }
 
@@ -125,9 +125,9 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
      * Set the deploymentType property: The deployment type. Eg: SingleServer/ThreeTier.
      * 
      * @param deploymentType the deploymentType value to set.
-     * @return the SAPSupportedSkusRequest object itself.
+     * @return the SapSupportedSkusRequest object itself.
      */
-    public SAPSupportedSkusRequest withDeploymentType(SAPDeploymentType deploymentType) {
+    public SapSupportedSkusRequest withDeploymentType(SapDeploymentType deploymentType) {
         this.deploymentType = deploymentType;
         return this;
     }
@@ -137,7 +137,7 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
      * 
      * @return the databaseType value.
      */
-    public SAPDatabaseType databaseType() {
+    public SapDatabaseType databaseType() {
         return this.databaseType;
     }
 
@@ -145,9 +145,9 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
      * Set the databaseType property: The database type. Eg: HANA, DB2, etc.
      * 
      * @param databaseType the databaseType value to set.
-     * @return the SAPSupportedSkusRequest object itself.
+     * @return the SapSupportedSkusRequest object itself.
      */
-    public SAPSupportedSkusRequest withDatabaseType(SAPDatabaseType databaseType) {
+    public SapSupportedSkusRequest withDatabaseType(SapDatabaseType databaseType) {
         this.databaseType = databaseType;
         return this;
     }
@@ -157,7 +157,7 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
      * 
      * @return the highAvailabilityType value.
      */
-    public SAPHighAvailabilityType highAvailabilityType() {
+    public SapHighAvailabilityType highAvailabilityType() {
         return this.highAvailabilityType;
     }
 
@@ -165,9 +165,9 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
      * Set the highAvailabilityType property: The high availability type.
      * 
      * @param highAvailabilityType the highAvailabilityType value to set.
-     * @return the SAPSupportedSkusRequest object itself.
+     * @return the SapSupportedSkusRequest object itself.
      */
-    public SAPSupportedSkusRequest withHighAvailabilityType(SAPHighAvailabilityType highAvailabilityType) {
+    public SapSupportedSkusRequest withHighAvailabilityType(SapHighAvailabilityType highAvailabilityType) {
         this.highAvailabilityType = highAvailabilityType;
         return this;
     }
@@ -190,41 +190,41 @@ public final class SAPSupportedSkusRequest implements JsonSerializable<SAPSuppor
     }
 
     /**
-     * Reads an instance of SAPSupportedSkusRequest from the JsonReader.
+     * Reads an instance of SapSupportedSkusRequest from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPSupportedSkusRequest if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of SapSupportedSkusRequest if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the SAPSupportedSkusRequest.
+     * @throws IOException If an error occurs while reading the SapSupportedSkusRequest.
      */
-    public static SAPSupportedSkusRequest fromJson(JsonReader jsonReader) throws IOException {
+    public static SapSupportedSkusRequest fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            SAPSupportedSkusRequest deserializedSAPSupportedSkusRequest = new SAPSupportedSkusRequest();
+            SapSupportedSkusRequest deserializedSapSupportedSkusRequest = new SapSupportedSkusRequest();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("appLocation".equals(fieldName)) {
-                    deserializedSAPSupportedSkusRequest.appLocation = reader.getString();
+                    deserializedSapSupportedSkusRequest.appLocation = reader.getString();
                 } else if ("environment".equals(fieldName)) {
-                    deserializedSAPSupportedSkusRequest.environment = SAPEnvironmentType.fromString(reader.getString());
+                    deserializedSapSupportedSkusRequest.environment = SapEnvironmentType.fromString(reader.getString());
                 } else if ("sapProduct".equals(fieldName)) {
-                    deserializedSAPSupportedSkusRequest.sapProduct = SAPProductType.fromString(reader.getString());
+                    deserializedSapSupportedSkusRequest.sapProduct = SapProductType.fromString(reader.getString());
                 } else if ("deploymentType".equals(fieldName)) {
-                    deserializedSAPSupportedSkusRequest.deploymentType
-                        = SAPDeploymentType.fromString(reader.getString());
+                    deserializedSapSupportedSkusRequest.deploymentType
+                        = SapDeploymentType.fromString(reader.getString());
                 } else if ("databaseType".equals(fieldName)) {
-                    deserializedSAPSupportedSkusRequest.databaseType = SAPDatabaseType.fromString(reader.getString());
+                    deserializedSapSupportedSkusRequest.databaseType = SapDatabaseType.fromString(reader.getString());
                 } else if ("highAvailabilityType".equals(fieldName)) {
-                    deserializedSAPSupportedSkusRequest.highAvailabilityType
-                        = SAPHighAvailabilityType.fromString(reader.getString());
+                    deserializedSapSupportedSkusRequest.highAvailabilityType
+                        = SapHighAvailabilityType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedSAPSupportedSkusRequest;
+            return deserializedSapSupportedSkusRequest;
         });
     }
 }

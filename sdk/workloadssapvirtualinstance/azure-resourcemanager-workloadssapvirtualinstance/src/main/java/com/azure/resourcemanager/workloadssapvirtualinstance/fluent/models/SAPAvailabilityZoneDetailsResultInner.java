@@ -8,7 +8,7 @@ import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.workloadssapvirtualinstance.models.SAPAvailabilityZonePair;
+import com.azure.resourcemanager.workloadssapvirtualinstance.models.SapAvailabilityZonePair;
 import java.io.IOException;
 import java.util.List;
 
@@ -16,17 +16,17 @@ import java.util.List;
  * The list of supported availability zone pairs which are part of SAP HA deployment.
  */
 @Immutable
-public final class SAPAvailabilityZoneDetailsResultInner
-    implements JsonSerializable<SAPAvailabilityZoneDetailsResultInner> {
+public final class SapAvailabilityZoneDetailsResultInner
+    implements JsonSerializable<SapAvailabilityZoneDetailsResultInner> {
     /*
      * Gets the list of availability zone pairs.
      */
-    private List<SAPAvailabilityZonePair> availabilityZonePairs;
+    private List<SapAvailabilityZonePair> availabilityZonePairs;
 
     /**
-     * Creates an instance of SAPAvailabilityZoneDetailsResultInner class.
+     * Creates an instance of SapAvailabilityZoneDetailsResultInner class.
      */
-    private SAPAvailabilityZoneDetailsResultInner() {
+    private SapAvailabilityZoneDetailsResultInner() {
     }
 
     /**
@@ -34,7 +34,7 @@ public final class SAPAvailabilityZoneDetailsResultInner
      * 
      * @return the availabilityZonePairs value.
      */
-    public List<SAPAvailabilityZonePair> availabilityZonePairs() {
+    public List<SapAvailabilityZonePair> availabilityZonePairs() {
         return this.availabilityZonePairs;
     }
 
@@ -50,21 +50,21 @@ public final class SAPAvailabilityZoneDetailsResultInner
     }
 
     /**
-     * Reads an instance of SAPAvailabilityZoneDetailsResultInner from the JsonReader.
+     * Reads an instance of SapAvailabilityZoneDetailsResultInner from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of SAPAvailabilityZoneDetailsResultInner if the JsonReader was pointing to an instance of it,
+     * @return An instance of SapAvailabilityZoneDetailsResultInner if the JsonReader was pointing to an instance of it,
      * or null if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the SAPAvailabilityZoneDetailsResultInner.
+     * @throws IOException If an error occurs while reading the SapAvailabilityZoneDetailsResultInner.
      */
-    public static SAPAvailabilityZoneDetailsResultInner fromJson(JsonReader jsonReader) throws IOException {
+    public static SapAvailabilityZoneDetailsResultInner fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.workloadssapvirtualinstance.implementation.ResourceManagerUtils.readObject(
-            jsonReader, SAPAvailabilityZoneDetailsResultInner::new,
-            (deserializedSAPAvailabilityZoneDetailsResultInner, fieldName, reader) -> {
+            jsonReader, SapAvailabilityZoneDetailsResultInner::new,
+            (deserializedSapAvailabilityZoneDetailsResultInner, fieldName, reader) -> {
                 if ("availabilityZonePairs".equals(fieldName)) {
-                    List<SAPAvailabilityZonePair> availabilityZonePairs
-                        = reader.readArray(reader1 -> SAPAvailabilityZonePair.fromJson(reader1));
-                    deserializedSAPAvailabilityZoneDetailsResultInner.availabilityZonePairs = availabilityZonePairs;
+                    List<SapAvailabilityZonePair> availabilityZonePairs
+                        = reader.readArray(reader1 -> SapAvailabilityZonePair.fromJson(reader1));
+                    deserializedSapAvailabilityZoneDetailsResultInner.availabilityZonePairs = availabilityZonePairs;
                 } else {
                     reader.skipChildren();
                 }

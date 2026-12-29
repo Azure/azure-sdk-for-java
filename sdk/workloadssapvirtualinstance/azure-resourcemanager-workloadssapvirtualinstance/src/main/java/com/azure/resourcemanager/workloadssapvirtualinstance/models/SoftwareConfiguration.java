@@ -19,8 +19,8 @@ public class SoftwareConfiguration implements JsonSerializable<SoftwareConfigura
     /*
      * The SAP software installation type.
      */
-    private SAPSoftwareInstallationType softwareInstallationType
-        = SAPSoftwareInstallationType.fromString("SoftwareConfiguration");
+    private SapSoftwareInstallationType softwareInstallationType
+        = SapSoftwareInstallationType.fromString("SoftwareConfiguration");
 
     /**
      * Creates an instance of SoftwareConfiguration class.
@@ -33,7 +33,7 @@ public class SoftwareConfiguration implements JsonSerializable<SoftwareConfigura
      * 
      * @return the softwareInstallationType value.
      */
-    public SAPSoftwareInstallationType softwareInstallationType() {
+    public SapSoftwareInstallationType softwareInstallationType() {
         return this.softwareInstallationType;
     }
 
@@ -75,7 +75,7 @@ public class SoftwareConfiguration implements JsonSerializable<SoftwareConfigura
                 if ("ServiceInitiated".equals(discriminatorValue)) {
                     return ServiceInitiatedSoftwareConfiguration.fromJson(readerToUse.reset());
                 } else if ("SAPInstallWithoutOSConfig".equals(discriminatorValue)) {
-                    return SAPInstallWithoutOSConfigSoftwareConfiguration.fromJson(readerToUse.reset());
+                    return SapInstallWithoutOSConfigSoftwareConfiguration.fromJson(readerToUse.reset());
                 } else if ("External".equals(discriminatorValue)) {
                     return ExternalInstallationSoftwareConfiguration.fromJson(readerToUse.reset());
                 } else {
@@ -94,7 +94,7 @@ public class SoftwareConfiguration implements JsonSerializable<SoftwareConfigura
 
                 if ("softwareInstallationType".equals(fieldName)) {
                     deserializedSoftwareConfiguration.softwareInstallationType
-                        = SAPSoftwareInstallationType.fromString(reader.getString());
+                        = SapSoftwareInstallationType.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

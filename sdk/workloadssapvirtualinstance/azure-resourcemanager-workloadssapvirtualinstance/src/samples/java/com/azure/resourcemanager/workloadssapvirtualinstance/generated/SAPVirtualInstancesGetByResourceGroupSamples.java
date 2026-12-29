@@ -5,9 +5,9 @@
 package com.azure.resourcemanager.workloadssapvirtualinstance.generated;
 
 /**
- * Samples for SAPVirtualInstances GetByResourceGroup.
+ * Samples for SapVirtualInstances GetByResourceGroup.
  */
-public final class SAPVirtualInstancesGetByResourceGroupSamples {
+public final class SapVirtualInstancesGetByResourceGroupSamples {
     /*
      * x-ms-original-file: 2024-09-01/SapVirtualInstances_Get.json
      */
@@ -18,7 +18,7 @@ public final class SAPVirtualInstancesGetByResourceGroupSamples {
      */
     public static void sAPVirtualInstancesGet(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getByResourceGroupWithResponse("test-rg", "X00", com.azure.core.util.Context.NONE);
     }
 
@@ -32,7 +32,7 @@ public final class SAPVirtualInstancesGetByResourceGroupSamples {
      */
     public static void sAPVirtualInstancesGetWithACSSInstallationBlocked(
         com.azure.resourcemanager.workloadssapvirtualinstance.WorkloadsSapVirtualInstanceManager manager) {
-        manager.sAPVirtualInstances()
+        manager.sapVirtualInstances()
             .getByResourceGroupWithResponse("test-rg", "X00", com.azure.core.util.Context.NONE);
     }
 }

@@ -8,18 +8,18 @@ import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
-import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SAPSizingRecommendationResultInner;
+import com.azure.resourcemanager.workloadssapvirtualinstance.fluent.models.SapSizingRecommendationResultInner;
 import java.io.IOException;
 
 /**
  * The recommended configuration for a three tier SAP system.
  */
 @Immutable
-public final class ThreeTierRecommendationResult extends SAPSizingRecommendationResultInner {
+public final class ThreeTierRecommendationResult extends SapSizingRecommendationResultInner {
     /*
      * The deployment type. Eg: SingleServer/ThreeTier
      */
-    private SAPDeploymentType deploymentType = SAPDeploymentType.THREE_TIER;
+    private SapDeploymentType deploymentType = SapDeploymentType.THREE_TIER;
 
     /*
      * The database VM SKU.
@@ -63,7 +63,7 @@ public final class ThreeTierRecommendationResult extends SAPSizingRecommendation
      * @return the deploymentType value.
      */
     @Override
-    public SAPDeploymentType deploymentType() {
+    public SapDeploymentType deploymentType() {
         return this.deploymentType;
     }
 
@@ -156,7 +156,7 @@ public final class ThreeTierRecommendationResult extends SAPSizingRecommendation
 
                 if ("deploymentType".equals(fieldName)) {
                     deserializedThreeTierRecommendationResult.deploymentType
-                        = SAPDeploymentType.fromString(reader.getString());
+                        = SapDeploymentType.fromString(reader.getString());
                 } else if ("dbVmSku".equals(fieldName)) {
                     deserializedThreeTierRecommendationResult.dbVmSku = reader.getString();
                 } else if ("databaseInstanceCount".equals(fieldName)) {
