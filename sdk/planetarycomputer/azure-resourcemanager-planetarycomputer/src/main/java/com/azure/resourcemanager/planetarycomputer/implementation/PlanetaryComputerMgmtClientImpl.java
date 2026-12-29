@@ -28,7 +28,7 @@ import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
 import com.azure.resourcemanager.planetarycomputer.fluent.GeoCatalogsClient;
-import com.azure.resourcemanager.planetarycomputer.fluent.PlanetaryComputerManagementClient;
+import com.azure.resourcemanager.planetarycomputer.fluent.PlanetaryComputerMgmtClient;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.nio.ByteBuffer;
@@ -39,10 +39,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the PlanetaryComputerManagementClientImpl type.
+ * Initializes a new instance of the PlanetaryComputerMgmtClientImpl type.
  */
-@ServiceClient(builder = PlanetaryComputerManagementClientBuilder.class)
-public final class PlanetaryComputerManagementClientImpl implements PlanetaryComputerManagementClient {
+@ServiceClient(builder = PlanetaryComputerMgmtClientBuilder.class)
+public final class PlanetaryComputerMgmtClientImpl implements PlanetaryComputerMgmtClient {
     /**
      * Service host.
      */
@@ -142,7 +142,7 @@ public final class PlanetaryComputerManagementClientImpl implements PlanetaryCom
     }
 
     /**
-     * Initializes an instance of PlanetaryComputerManagementClient client.
+     * Initializes an instance of PlanetaryComputerMgmtClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -151,7 +151,7 @@ public final class PlanetaryComputerManagementClientImpl implements PlanetaryCom
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    PlanetaryComputerManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    PlanetaryComputerMgmtClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
@@ -330,5 +330,5 @@ public final class PlanetaryComputerManagementClientImpl implements PlanetaryCom
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(PlanetaryComputerManagementClientImpl.class);
+    private static final ClientLogger LOGGER = new ClientLogger(PlanetaryComputerMgmtClientImpl.class);
 }

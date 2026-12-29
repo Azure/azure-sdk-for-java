@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for PlanetaryComputerManagementClient class.
+ * The interface for PlanetaryComputerMgmtClient class.
  */
-public interface PlanetaryComputerManagementClient {
+public interface PlanetaryComputerMgmtClient {
     /**
      * Gets Service host.
      * 

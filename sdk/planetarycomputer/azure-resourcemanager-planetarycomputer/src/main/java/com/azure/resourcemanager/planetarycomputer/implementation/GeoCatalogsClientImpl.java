@@ -54,25 +54,25 @@ public final class GeoCatalogsClientImpl implements GeoCatalogsClient {
     /**
      * The service client containing this operation class.
      */
-    private final PlanetaryComputerManagementClientImpl client;
+    private final PlanetaryComputerMgmtClientImpl client;
 
     /**
      * Initializes an instance of GeoCatalogsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    GeoCatalogsClientImpl(PlanetaryComputerManagementClientImpl client) {
+    GeoCatalogsClientImpl(PlanetaryComputerMgmtClientImpl client) {
         this.service
             = RestProxy.create(GeoCatalogsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for PlanetaryComputerManagementClientGeoCatalogs to be used by the proxy
+     * The interface defining all the services for PlanetaryComputerMgmtClientGeoCatalogs to be used by the proxy
      * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "PlanetaryComputerManagementClientGeoCatalogs")
+    @ServiceInterface(name = "PlanetaryComputerMgmtClientGeoCatalogs")
     public interface GeoCatalogsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Orbital/geoCatalogs/{catalogName}")

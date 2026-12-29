@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the PlanetaryComputerManagementClientImpl type.
+ * A builder for creating a new instance of the PlanetaryComputerMgmtClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { PlanetaryComputerManagementClientImpl.class })
-public final class PlanetaryComputerManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { PlanetaryComputerMgmtClientImpl.class })
+public final class PlanetaryComputerMgmtClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class PlanetaryComputerManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the PlanetaryComputerManagementClientBuilder.
+     * @return the PlanetaryComputerMgmtClientBuilder.
      */
-    public PlanetaryComputerManagementClientBuilder endpoint(String endpoint) {
+    public PlanetaryComputerMgmtClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class PlanetaryComputerManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the PlanetaryComputerManagementClientBuilder.
+     * @return the PlanetaryComputerMgmtClientBuilder.
      */
-    public PlanetaryComputerManagementClientBuilder subscriptionId(String subscriptionId) {
+    public PlanetaryComputerMgmtClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class PlanetaryComputerManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the PlanetaryComputerManagementClientBuilder.
+     * @return the PlanetaryComputerMgmtClientBuilder.
      */
-    public PlanetaryComputerManagementClientBuilder environment(AzureEnvironment environment) {
+    public PlanetaryComputerMgmtClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class PlanetaryComputerManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the PlanetaryComputerManagementClientBuilder.
+     * @return the PlanetaryComputerMgmtClientBuilder.
      */
-    public PlanetaryComputerManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public PlanetaryComputerMgmtClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class PlanetaryComputerManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the PlanetaryComputerManagementClientBuilder.
+     * @return the PlanetaryComputerMgmtClientBuilder.
      */
-    public PlanetaryComputerManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public PlanetaryComputerMgmtClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class PlanetaryComputerManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the PlanetaryComputerManagementClientBuilder.
+     * @return the PlanetaryComputerMgmtClientBuilder.
      */
-    public PlanetaryComputerManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public PlanetaryComputerMgmtClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of PlanetaryComputerManagementClientImpl with the provided parameters.
+     * Builds an instance of PlanetaryComputerMgmtClientImpl with the provided parameters.
      * 
-     * @return an instance of PlanetaryComputerManagementClientImpl.
+     * @return an instance of PlanetaryComputerMgmtClientImpl.
      */
-    public PlanetaryComputerManagementClientImpl buildClient() {
+    public PlanetaryComputerMgmtClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,7 +131,7 @@ public final class PlanetaryComputerManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        PlanetaryComputerManagementClientImpl client = new PlanetaryComputerManagementClientImpl(localPipeline,
+        PlanetaryComputerMgmtClientImpl client = new PlanetaryComputerMgmtClientImpl(localPipeline,
             localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }

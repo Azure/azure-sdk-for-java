@@ -24,9 +24,9 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.planetarycomputer.fluent.PlanetaryComputerManagementClient;
+import com.azure.resourcemanager.planetarycomputer.fluent.PlanetaryComputerMgmtClient;
 import com.azure.resourcemanager.planetarycomputer.implementation.GeoCatalogsImpl;
-import com.azure.resourcemanager.planetarycomputer.implementation.PlanetaryComputerManagementClientBuilder;
+import com.azure.resourcemanager.planetarycomputer.implementation.PlanetaryComputerMgmtClientBuilder;
 import com.azure.resourcemanager.planetarycomputer.models.GeoCatalogs;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
@@ -43,12 +43,12 @@ import java.util.stream.Collectors;
 public final class PlanetaryComputerManager {
     private GeoCatalogs geoCatalogs;
 
-    private final PlanetaryComputerManagementClient clientObject;
+    private final PlanetaryComputerMgmtClient clientObject;
 
     private PlanetaryComputerManager(HttpPipeline httpPipeline, AzureProfile profile, Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new PlanetaryComputerManagementClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new PlanetaryComputerMgmtClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .subscriptionId(profile.getSubscriptionId())
             .defaultPollInterval(defaultPollInterval)
@@ -271,12 +271,12 @@ public final class PlanetaryComputerManager {
     }
 
     /**
-     * Gets wrapped service client PlanetaryComputerManagementClient providing direct access to the underlying
-     * auto-generated API implementation, based on Azure REST API.
+     * Gets wrapped service client PlanetaryComputerMgmtClient providing direct access to the underlying auto-generated
+     * API implementation, based on Azure REST API.
      * 
-     * @return Wrapped service client PlanetaryComputerManagementClient.
+     * @return Wrapped service client PlanetaryComputerMgmtClient.
      */
-    public PlanetaryComputerManagementClient serviceClient() {
+    public PlanetaryComputerMgmtClient serviceClient() {
         return this.clientObject;
     }
 }
