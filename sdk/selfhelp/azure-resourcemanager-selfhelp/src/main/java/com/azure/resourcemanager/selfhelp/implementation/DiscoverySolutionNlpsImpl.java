@@ -8,20 +8,20 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.Context;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.selfhelp.fluent.DiscoverySolutionNLPOperationGroupsClient;
+import com.azure.resourcemanager.selfhelp.fluent.DiscoverySolutionNlpsClient;
 import com.azure.resourcemanager.selfhelp.fluent.models.DiscoveryNlpResponseInner;
 import com.azure.resourcemanager.selfhelp.models.DiscoveryNlpRequest;
 import com.azure.resourcemanager.selfhelp.models.DiscoveryNlpResponse;
-import com.azure.resourcemanager.selfhelp.models.DiscoverySolutionNLPOperationGroups;
+import com.azure.resourcemanager.selfhelp.models.DiscoverySolutionNlps;
 
-public final class DiscoverySolutionNLPOperationGroupsImpl implements DiscoverySolutionNLPOperationGroups {
-    private static final ClientLogger LOGGER = new ClientLogger(DiscoverySolutionNLPOperationGroupsImpl.class);
+public final class DiscoverySolutionNlpsImpl implements DiscoverySolutionNlps {
+    private static final ClientLogger LOGGER = new ClientLogger(DiscoverySolutionNlpsImpl.class);
 
-    private final DiscoverySolutionNLPOperationGroupsClient innerClient;
+    private final DiscoverySolutionNlpsClient innerClient;
 
     private final com.azure.resourcemanager.selfhelp.SelfHelpManager serviceManager;
 
-    public DiscoverySolutionNLPOperationGroupsImpl(DiscoverySolutionNLPOperationGroupsClient innerClient,
+    public DiscoverySolutionNlpsImpl(DiscoverySolutionNlpsClient innerClient,
         com.azure.resourcemanager.selfhelp.SelfHelpManager serviceManager) {
         this.innerClient = innerClient;
         this.serviceManager = serviceManager;
@@ -61,7 +61,7 @@ public final class DiscoverySolutionNLPOperationGroupsImpl implements DiscoveryS
         }
     }
 
-    private DiscoverySolutionNLPOperationGroupsClient serviceClient() {
+    private DiscoverySolutionNlpsClient serviceClient() {
         return this.innerClient;
     }
 

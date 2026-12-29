@@ -12,9 +12,9 @@ import com.azure.resourcemanager.selfhelp.fluent.models.DiscoveryNlpResponseInne
 import com.azure.resourcemanager.selfhelp.models.DiscoveryNlpRequest;
 
 /**
- * An instance of this class provides access to all the operations defined in DiscoverySolutionNLPOperationGroupsClient.
+ * An instance of this class provides access to all the operations defined in DiscoverySolutionNlpsClient.
  */
-public interface DiscoverySolutionNLPOperationGroupsClient {
+public interface DiscoverySolutionNlpsClient {
     /**
      * Search for relevant Azure Diagnostics, Solutions and Troubleshooters using a natural language issue summary.
      * 

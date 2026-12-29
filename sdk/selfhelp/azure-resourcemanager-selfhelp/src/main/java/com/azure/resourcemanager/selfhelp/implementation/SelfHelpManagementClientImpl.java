@@ -29,7 +29,7 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
 import com.azure.resourcemanager.selfhelp.fluent.CheckNameAvailabilitiesClient;
 import com.azure.resourcemanager.selfhelp.fluent.DiagnosticsClient;
-import com.azure.resourcemanager.selfhelp.fluent.DiscoverySolutionNLPOperationGroupsClient;
+import com.azure.resourcemanager.selfhelp.fluent.DiscoverySolutionNlpsClient;
 import com.azure.resourcemanager.selfhelp.fluent.DiscoverySolutionsClient;
 import com.azure.resourcemanager.selfhelp.fluent.OperationsClient;
 import com.azure.resourcemanager.selfhelp.fluent.SelfHelpManagementClient;
@@ -136,20 +136,6 @@ public final class SelfHelpManagementClientImpl implements SelfHelpManagementCli
     }
 
     /**
-     * The DiscoverySolutionNLPOperationGroupsClient object to access its operations.
-     */
-    private final DiscoverySolutionNLPOperationGroupsClient discoverySolutionNLPOperationGroups;
-
-    /**
-     * Gets the DiscoverySolutionNLPOperationGroupsClient object to access its operations.
-     * 
-     * @return the DiscoverySolutionNLPOperationGroupsClient object.
-     */
-    public DiscoverySolutionNLPOperationGroupsClient getDiscoverySolutionNLPOperationGroups() {
-        return this.discoverySolutionNLPOperationGroups;
-    }
-
-    /**
      * The DiagnosticsClient object to access its operations.
      */
     private final DiagnosticsClient diagnostics;
@@ -248,6 +234,20 @@ public final class SelfHelpManagementClientImpl implements SelfHelpManagementCli
     }
 
     /**
+     * The DiscoverySolutionNlpsClient object to access its operations.
+     */
+    private final DiscoverySolutionNlpsClient discoverySolutionNlps;
+
+    /**
+     * Gets the DiscoverySolutionNlpsClient object to access its operations.
+     * 
+     * @return the DiscoverySolutionNlpsClient object.
+     */
+    public DiscoverySolutionNlpsClient getDiscoverySolutionNlps() {
+        return this.discoverySolutionNlps;
+    }
+
+    /**
      * Initializes an instance of SelfHelpManagementClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
@@ -264,7 +264,6 @@ public final class SelfHelpManagementClientImpl implements SelfHelpManagementCli
         this.endpoint = endpoint;
         this.apiVersion = "2024-03-01-preview";
         this.operations = new OperationsClientImpl(this);
-        this.discoverySolutionNLPOperationGroups = new DiscoverySolutionNLPOperationGroupsClientImpl(this);
         this.diagnostics = new DiagnosticsClientImpl(this);
         this.solutionOperations = new SolutionOperationsClientImpl(this);
         this.simplifiedSolutions = new SimplifiedSolutionsClientImpl(this);
@@ -272,6 +271,7 @@ public final class SelfHelpManagementClientImpl implements SelfHelpManagementCli
         this.solutionSelfHelps = new SolutionSelfHelpsClientImpl(this);
         this.checkNameAvailabilities = new CheckNameAvailabilitiesClientImpl(this);
         this.discoverySolutions = new DiscoverySolutionsClientImpl(this);
+        this.discoverySolutionNlps = new DiscoverySolutionNlpsClientImpl(this);
     }
 
     /**

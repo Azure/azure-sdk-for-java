@@ -7,11 +7,11 @@ package com.azure.resourcemanager.selfhelp.generated;
 import com.azure.resourcemanager.selfhelp.models.DiscoveryNlpRequest;
 
 /**
- * Samples for DiscoverySolutionNLPOperationGroup DiscoverSolutions.
+ * Samples for DiscoverySolutionNlp DiscoverSolutionsBySubscription.
  */
-public final class DiscoverySolutionNLPOperationGroupDiscoverSolutionsSamples {
+public final class DiscoverySolutionNlpDiscoverSolutionsBySubscriptionSamples {
     /*
-     * x-ms-original-file: 2024-03-01-preview/DiscoverSolutionsAtTenantScope.json
+     * x-ms-original-file: 2024-03-01-preview/DiscoverSolutionsAtSubscriptionScope.json
      */
     /**
      * Sample code: Discovery Solutions using issue summary and service id.
@@ -20,9 +20,11 @@ public final class DiscoverySolutionNLPOperationGroupDiscoverSolutionsSamples {
      */
     public static void
         discoverySolutionsUsingIssueSummaryAndServiceId(com.azure.resourcemanager.selfhelp.SelfHelpManager manager) {
-        manager.discoverySolutionNLPOperationGroups()
-            .discoverSolutionsWithResponse(
+        manager.discoverySolutionNlps()
+            .discoverSolutionsBySubscriptionWithResponse("0d0fcd2e-c4fd-4349-8497-200edb3923c6",
                 new DiscoveryNlpRequest().withIssueSummary("how to retrieve certs from deleted keyvault.")
+                    .withResourceId(
+                        "subscriptions/0d0fcd2e-c4fd-4349-8497-200edb3923c6/resourceGroups/myresourceGroup/providers/Microsoft.KeyVault/vaults/test-keyvault-non-read")
                     .withServiceId("0d0fcd2e-c4fd-4349-8497-200edb39s3ca"),
                 com.azure.core.util.Context.NONE);
     }

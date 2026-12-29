@@ -23,19 +23,19 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.resourcemanager.selfhelp.fluent.DiscoverySolutionNLPOperationGroupsClient;
+import com.azure.resourcemanager.selfhelp.fluent.DiscoverySolutionNlpsClient;
 import com.azure.resourcemanager.selfhelp.fluent.models.DiscoveryNlpResponseInner;
 import com.azure.resourcemanager.selfhelp.models.DiscoveryNlpRequest;
 import reactor.core.publisher.Mono;
 
 /**
- * An instance of this class provides access to all the operations defined in DiscoverySolutionNLPOperationGroupsClient.
+ * An instance of this class provides access to all the operations defined in DiscoverySolutionNlpsClient.
  */
-public final class DiscoverySolutionNLPOperationGroupsClientImpl implements DiscoverySolutionNLPOperationGroupsClient {
+public final class DiscoverySolutionNlpsClientImpl implements DiscoverySolutionNlpsClient {
     /**
      * The proxy service used to perform REST calls.
      */
-    private final DiscoverySolutionNLPOperationGroupsService service;
+    private final DiscoverySolutionNlpsService service;
 
     /**
      * The service client containing this operation class.
@@ -43,23 +43,23 @@ public final class DiscoverySolutionNLPOperationGroupsClientImpl implements Disc
     private final SelfHelpManagementClientImpl client;
 
     /**
-     * Initializes an instance of DiscoverySolutionNLPOperationGroupsClientImpl.
+     * Initializes an instance of DiscoverySolutionNlpsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    DiscoverySolutionNLPOperationGroupsClientImpl(SelfHelpManagementClientImpl client) {
-        this.service = RestProxy.create(DiscoverySolutionNLPOperationGroupsService.class, client.getHttpPipeline(),
+    DiscoverySolutionNlpsClientImpl(SelfHelpManagementClientImpl client) {
+        this.service = RestProxy.create(DiscoverySolutionNlpsService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for SelfHelpManagementClientDiscoverySolutionNLPOperationGroups to be
-     * used by the proxy service to perform REST calls.
+     * The interface defining all the services for SelfHelpManagementClientDiscoverySolutionNlps to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "SelfHelpManagementClientDiscoverySolutionNLPOperationGroups")
-    public interface DiscoverySolutionNLPOperationGroupsService {
+    @ServiceInterface(name = "SelfHelpManagementClientDiscoverySolutionNlps")
+    public interface DiscoverySolutionNlpsService {
         @Headers({ "Content-Type: application/json" })
         @Post("/providers/Microsoft.Help/discoverSolutions")
         @ExpectedResponses({ 200 })
