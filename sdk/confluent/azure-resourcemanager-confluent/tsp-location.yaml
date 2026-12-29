@@ -1,4 +1,5 @@
 directory: specification/confluent/resource-manager/Microsoft.Confluent/Confluent
+entrypointFile: client.tsp
 commit: b813dba626c8e61ec8c26d991b2dcecce4199450
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 
