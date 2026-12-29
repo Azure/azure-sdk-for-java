@@ -24,10 +24,10 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.pineconevectordb.fluent.PineconeVectorDbManagementClient;
+import com.azure.resourcemanager.pineconevectordb.fluent.PineconeVectorDbMgmtClient;
 import com.azure.resourcemanager.pineconevectordb.implementation.OperationsImpl;
 import com.azure.resourcemanager.pineconevectordb.implementation.OrganizationsImpl;
-import com.azure.resourcemanager.pineconevectordb.implementation.PineconeVectorDbManagementClientBuilder;
+import com.azure.resourcemanager.pineconevectordb.implementation.PineconeVectorDbMgmtClientBuilder;
 import com.azure.resourcemanager.pineconevectordb.models.Operations;
 import com.azure.resourcemanager.pineconevectordb.models.Organizations;
 import java.time.Duration;
@@ -46,12 +46,12 @@ public final class PineconeVectorDbManager {
 
     private Organizations organizations;
 
-    private final PineconeVectorDbManagementClient clientObject;
+    private final PineconeVectorDbMgmtClient clientObject;
 
     private PineconeVectorDbManager(HttpPipeline httpPipeline, AzureProfile profile, Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new PineconeVectorDbManagementClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new PineconeVectorDbMgmtClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .subscriptionId(profile.getSubscriptionId())
             .defaultPollInterval(defaultPollInterval)
@@ -286,12 +286,12 @@ public final class PineconeVectorDbManager {
     }
 
     /**
-     * Gets wrapped service client PineconeVectorDbManagementClient providing direct access to the underlying
-     * auto-generated API implementation, based on Azure REST API.
+     * Gets wrapped service client PineconeVectorDbMgmtClient providing direct access to the underlying auto-generated
+     * API implementation, based on Azure REST API.
      * 
-     * @return Wrapped service client PineconeVectorDbManagementClient.
+     * @return Wrapped service client PineconeVectorDbMgmtClient.
      */
-    public PineconeVectorDbManagementClient serviceClient() {
+    public PineconeVectorDbMgmtClient serviceClient() {
         return this.clientObject;
     }
 }

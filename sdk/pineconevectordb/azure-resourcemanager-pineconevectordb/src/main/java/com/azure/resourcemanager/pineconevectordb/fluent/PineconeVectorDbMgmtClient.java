@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for PineconeVectorDbManagementClient class.
+ * The interface for PineconeVectorDbMgmtClient class.
  */
-public interface PineconeVectorDbManagementClient {
+public interface PineconeVectorDbMgmtClient {
     /**
      * Gets Service host.
      * 

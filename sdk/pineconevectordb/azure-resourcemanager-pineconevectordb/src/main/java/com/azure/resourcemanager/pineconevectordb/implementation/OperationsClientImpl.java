@@ -43,25 +43,25 @@ public final class OperationsClientImpl implements OperationsClient {
     /**
      * The service client containing this operation class.
      */
-    private final PineconeVectorDbManagementClientImpl client;
+    private final PineconeVectorDbMgmtClientImpl client;
 
     /**
      * Initializes an instance of OperationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    OperationsClientImpl(PineconeVectorDbManagementClientImpl client) {
+    OperationsClientImpl(PineconeVectorDbMgmtClientImpl client) {
         this.service
             = RestProxy.create(OperationsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for PineconeVectorDbManagementClientOperations to be used by the proxy
-     * service to perform REST calls.
+     * The interface defining all the services for PineconeVectorDbMgmtClientOperations to be used by the proxy service
+     * to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "PineconeVectorDbManagementClientOperations")
+    @ServiceInterface(name = "PineconeVectorDbMgmtClientOperations")
     public interface OperationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/providers/Pinecone.VectorDb/operations")

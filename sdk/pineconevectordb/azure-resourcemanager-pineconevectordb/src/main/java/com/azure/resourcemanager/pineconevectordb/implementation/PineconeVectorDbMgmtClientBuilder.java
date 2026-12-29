@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the PineconeVectorDbManagementClientImpl type.
+ * A builder for creating a new instance of the PineconeVectorDbMgmtClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { PineconeVectorDbManagementClientImpl.class })
-public final class PineconeVectorDbManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { PineconeVectorDbMgmtClientImpl.class })
+public final class PineconeVectorDbMgmtClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class PineconeVectorDbManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the PineconeVectorDbManagementClientBuilder.
+     * @return the PineconeVectorDbMgmtClientBuilder.
      */
-    public PineconeVectorDbManagementClientBuilder endpoint(String endpoint) {
+    public PineconeVectorDbMgmtClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class PineconeVectorDbManagementClientBuilder {
      * Sets The ID of the target subscription. The value must be an UUID.
      * 
      * @param subscriptionId the subscriptionId value.
-     * @return the PineconeVectorDbManagementClientBuilder.
+     * @return the PineconeVectorDbMgmtClientBuilder.
      */
-    public PineconeVectorDbManagementClientBuilder subscriptionId(String subscriptionId) {
+    public PineconeVectorDbMgmtClientBuilder subscriptionId(String subscriptionId) {
         this.subscriptionId = subscriptionId;
         return this;
     }
@@ -60,9 +60,9 @@ public final class PineconeVectorDbManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the PineconeVectorDbManagementClientBuilder.
+     * @return the PineconeVectorDbMgmtClientBuilder.
      */
-    public PineconeVectorDbManagementClientBuilder environment(AzureEnvironment environment) {
+    public PineconeVectorDbMgmtClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -76,9 +76,9 @@ public final class PineconeVectorDbManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the PineconeVectorDbManagementClientBuilder.
+     * @return the PineconeVectorDbMgmtClientBuilder.
      */
-    public PineconeVectorDbManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public PineconeVectorDbMgmtClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -92,9 +92,9 @@ public final class PineconeVectorDbManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the PineconeVectorDbManagementClientBuilder.
+     * @return the PineconeVectorDbMgmtClientBuilder.
      */
-    public PineconeVectorDbManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public PineconeVectorDbMgmtClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -108,19 +108,19 @@ public final class PineconeVectorDbManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the PineconeVectorDbManagementClientBuilder.
+     * @return the PineconeVectorDbMgmtClientBuilder.
      */
-    public PineconeVectorDbManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public PineconeVectorDbMgmtClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of PineconeVectorDbManagementClientImpl with the provided parameters.
+     * Builds an instance of PineconeVectorDbMgmtClientImpl with the provided parameters.
      * 
-     * @return an instance of PineconeVectorDbManagementClientImpl.
+     * @return an instance of PineconeVectorDbMgmtClientImpl.
      */
-    public PineconeVectorDbManagementClientImpl buildClient() {
+    public PineconeVectorDbMgmtClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -131,7 +131,7 @@ public final class PineconeVectorDbManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        PineconeVectorDbManagementClientImpl client = new PineconeVectorDbManagementClientImpl(localPipeline,
+        PineconeVectorDbMgmtClientImpl client = new PineconeVectorDbMgmtClientImpl(localPipeline,
             localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint, this.subscriptionId);
         return client;
     }

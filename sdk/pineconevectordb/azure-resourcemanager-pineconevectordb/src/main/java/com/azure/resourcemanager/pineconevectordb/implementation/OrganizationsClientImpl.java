@@ -54,25 +54,25 @@ public final class OrganizationsClientImpl implements OrganizationsClient {
     /**
      * The service client containing this operation class.
      */
-    private final PineconeVectorDbManagementClientImpl client;
+    private final PineconeVectorDbMgmtClientImpl client;
 
     /**
      * Initializes an instance of OrganizationsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    OrganizationsClientImpl(PineconeVectorDbManagementClientImpl client) {
+    OrganizationsClientImpl(PineconeVectorDbMgmtClientImpl client) {
         this.service
             = RestProxy.create(OrganizationsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for PineconeVectorDbManagementClientOrganizations to be used by the proxy
+     * The interface defining all the services for PineconeVectorDbMgmtClientOrganizations to be used by the proxy
      * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "PineconeVectorDbManagementClientOrganizations")
+    @ServiceInterface(name = "PineconeVectorDbMgmtClientOrganizations")
     public interface OrganizationsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Pinecone.VectorDb/organizations/{organizationname}")

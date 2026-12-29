@@ -29,7 +29,7 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
 import com.azure.resourcemanager.pineconevectordb.fluent.OperationsClient;
 import com.azure.resourcemanager.pineconevectordb.fluent.OrganizationsClient;
-import com.azure.resourcemanager.pineconevectordb.fluent.PineconeVectorDbManagementClient;
+import com.azure.resourcemanager.pineconevectordb.fluent.PineconeVectorDbMgmtClient;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.nio.ByteBuffer;
@@ -40,10 +40,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the PineconeVectorDbManagementClientImpl type.
+ * Initializes a new instance of the PineconeVectorDbMgmtClientImpl type.
  */
-@ServiceClient(builder = PineconeVectorDbManagementClientBuilder.class)
-public final class PineconeVectorDbManagementClientImpl implements PineconeVectorDbManagementClient {
+@ServiceClient(builder = PineconeVectorDbMgmtClientBuilder.class)
+public final class PineconeVectorDbMgmtClientImpl implements PineconeVectorDbMgmtClient {
     /**
      * Service host.
      */
@@ -157,7 +157,7 @@ public final class PineconeVectorDbManagementClientImpl implements PineconeVecto
     }
 
     /**
-     * Initializes an instance of PineconeVectorDbManagementClient client.
+     * Initializes an instance of PineconeVectorDbMgmtClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -166,7 +166,7 @@ public final class PineconeVectorDbManagementClientImpl implements PineconeVecto
      * @param endpoint Service host.
      * @param subscriptionId The ID of the target subscription. The value must be an UUID.
      */
-    PineconeVectorDbManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    PineconeVectorDbMgmtClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint, String subscriptionId) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
@@ -346,5 +346,5 @@ public final class PineconeVectorDbManagementClientImpl implements PineconeVecto
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(PineconeVectorDbManagementClientImpl.class);
+    private static final ClientLogger LOGGER = new ClientLogger(PineconeVectorDbMgmtClientImpl.class);
 }
