@@ -110,7 +110,7 @@ public interface SearchManagementClient {
 
     /**
      * Gets the UsagesClient object to access its operations.
-     * 
+     *
      * @return the UsagesClient object.
      */
     UsagesClient getUsages();

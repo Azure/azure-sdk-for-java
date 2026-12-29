@@ -255,7 +255,7 @@ public final class SearchManagementClientImpl extends AzureServiceClient impleme
 
     /**
      * Gets the UsagesClient object to access its operations.
-     * 
+     *
      * @return the UsagesClient object.
      */
     public UsagesClient getUsages() {
