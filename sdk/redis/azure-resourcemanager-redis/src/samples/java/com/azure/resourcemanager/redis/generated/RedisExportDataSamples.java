@@ -4,7 +4,7 @@
 
 package com.azure.resourcemanager.redis.generated;
 
-import com.azure.resourcemanager.redis.models.ExportRDBParameters;
+import com.azure.resourcemanager.redis.models.ExportRdbParameters;
 
 /**
  * Samples for Redis ExportData.
@@ -22,7 +22,7 @@ public final class RedisExportDataSamples {
         manager.serviceClient()
             .getRedis()
             .exportData("rg1", "cache1",
-                new ExportRDBParameters().withFormat("RDB")
+                new ExportRdbParameters().withFormat("RDB")
                     .withPrefix("datadump1")
                     .withContainer("https://contosostorage.blob.core.window.net/urltoBlobContainer?sasKeyParameters")
                     .withStorageSubscriptionId("storageSubId"),

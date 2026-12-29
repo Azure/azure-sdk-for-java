@@ -16,7 +16,7 @@ import java.io.IOException;
  * Parameters for Redis export operation.
  */
 @Fluent
-public final class ExportRDBParameters implements JsonSerializable<ExportRDBParameters> {
+public final class ExportRdbParameters implements JsonSerializable<ExportRdbParameters> {
     /*
      * File format.
      */
@@ -44,9 +44,9 @@ public final class ExportRDBParameters implements JsonSerializable<ExportRDBPara
     private String storageSubscriptionId;
 
     /**
-     * Creates an instance of ExportRDBParameters class.
+     * Creates an instance of ExportRdbParameters class.
      */
-    public ExportRDBParameters() {
+    public ExportRdbParameters() {
     }
 
     /**
@@ -62,9 +62,9 @@ public final class ExportRDBParameters implements JsonSerializable<ExportRDBPara
      * Set the format property: File format.
      * 
      * @param format the format value to set.
-     * @return the ExportRDBParameters object itself.
+     * @return the ExportRdbParameters object itself.
      */
-    public ExportRDBParameters withFormat(String format) {
+    public ExportRdbParameters withFormat(String format) {
         this.format = format;
         return this;
     }
@@ -82,9 +82,9 @@ public final class ExportRDBParameters implements JsonSerializable<ExportRDBPara
      * Set the prefix property: Prefix to use for exported files.
      * 
      * @param prefix the prefix value to set.
-     * @return the ExportRDBParameters object itself.
+     * @return the ExportRdbParameters object itself.
      */
-    public ExportRDBParameters withPrefix(String prefix) {
+    public ExportRdbParameters withPrefix(String prefix) {
         this.prefix = prefix;
         return this;
     }
@@ -102,9 +102,9 @@ public final class ExportRDBParameters implements JsonSerializable<ExportRDBPara
      * Set the container property: Container name to export to.
      * 
      * @param container the container value to set.
-     * @return the ExportRDBParameters object itself.
+     * @return the ExportRdbParameters object itself.
      */
-    public ExportRDBParameters withContainer(String container) {
+    public ExportRdbParameters withContainer(String container) {
         this.container = container;
         return this;
     }
@@ -124,9 +124,9 @@ public final class ExportRDBParameters implements JsonSerializable<ExportRDBPara
      * data archive, specify SAS or ManagedIdentity, default value is SAS.
      * 
      * @param preferredDataArchiveAuthMethod the preferredDataArchiveAuthMethod value to set.
-     * @return the ExportRDBParameters object itself.
+     * @return the ExportRdbParameters object itself.
      */
-    public ExportRDBParameters withPreferredDataArchiveAuthMethod(String preferredDataArchiveAuthMethod) {
+    public ExportRdbParameters withPreferredDataArchiveAuthMethod(String preferredDataArchiveAuthMethod) {
         this.preferredDataArchiveAuthMethod = preferredDataArchiveAuthMethod;
         return this;
     }
@@ -146,9 +146,9 @@ public final class ExportRDBParameters implements JsonSerializable<ExportRDBPara
      * ManagedIdentity.
      * 
      * @param storageSubscriptionId the storageSubscriptionId value to set.
-     * @return the ExportRDBParameters object itself.
+     * @return the ExportRdbParameters object itself.
      */
-    public ExportRDBParameters withStorageSubscriptionId(String storageSubscriptionId) {
+    public ExportRdbParameters withStorageSubscriptionId(String storageSubscriptionId) {
         this.storageSubscriptionId = storageSubscriptionId;
         return this;
     }
@@ -161,15 +161,15 @@ public final class ExportRDBParameters implements JsonSerializable<ExportRDBPara
     public void validate() {
         if (prefix() == null) {
             throw LOGGER.atError()
-                .log(new IllegalArgumentException("Missing required property prefix in model ExportRDBParameters"));
+                .log(new IllegalArgumentException("Missing required property prefix in model ExportRdbParameters"));
         }
         if (container() == null) {
             throw LOGGER.atError()
-                .log(new IllegalArgumentException("Missing required property container in model ExportRDBParameters"));
+                .log(new IllegalArgumentException("Missing required property container in model ExportRdbParameters"));
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(ExportRDBParameters.class);
+    private static final ClientLogger LOGGER = new ClientLogger(ExportRdbParameters.class);
 
     /**
      * {@inheritDoc}
@@ -186,37 +186,37 @@ public final class ExportRDBParameters implements JsonSerializable<ExportRDBPara
     }
 
     /**
-     * Reads an instance of ExportRDBParameters from the JsonReader.
+     * Reads an instance of ExportRdbParameters from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of ExportRDBParameters if the JsonReader was pointing to an instance of it, or null if it was
+     * @return An instance of ExportRdbParameters if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the ExportRDBParameters.
+     * @throws IOException If an error occurs while reading the ExportRdbParameters.
      */
-    public static ExportRDBParameters fromJson(JsonReader jsonReader) throws IOException {
+    public static ExportRdbParameters fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            ExportRDBParameters deserializedExportRDBParameters = new ExportRDBParameters();
+            ExportRdbParameters deserializedExportRdbParameters = new ExportRdbParameters();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("prefix".equals(fieldName)) {
-                    deserializedExportRDBParameters.prefix = reader.getString();
+                    deserializedExportRdbParameters.prefix = reader.getString();
                 } else if ("container".equals(fieldName)) {
-                    deserializedExportRDBParameters.container = reader.getString();
+                    deserializedExportRdbParameters.container = reader.getString();
                 } else if ("format".equals(fieldName)) {
-                    deserializedExportRDBParameters.format = reader.getString();
+                    deserializedExportRdbParameters.format = reader.getString();
                 } else if ("preferred-data-archive-auth-method".equals(fieldName)) {
-                    deserializedExportRDBParameters.preferredDataArchiveAuthMethod = reader.getString();
+                    deserializedExportRdbParameters.preferredDataArchiveAuthMethod = reader.getString();
                 } else if ("storage-subscription-id".equals(fieldName)) {
-                    deserializedExportRDBParameters.storageSubscriptionId = reader.getString();
+                    deserializedExportRdbParameters.storageSubscriptionId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedExportRDBParameters;
+            return deserializedExportRdbParameters;
         });
     }
 }

@@ -10,7 +10,7 @@ import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.redis.models.PublicNetworkAccess;
 import com.azure.resourcemanager.redis.models.RedisCommonProperties;
-import com.azure.resourcemanager.redis.models.RedisCommonPropertiesRedisConfiguration;
+import com.azure.resourcemanager.redis.models.RedisConfiguration;
 import com.azure.resourcemanager.redis.models.Sku;
 import com.azure.resourcemanager.redis.models.TlsVersion;
 import com.azure.resourcemanager.redis.models.UpdateChannel;
@@ -58,7 +58,7 @@ public final class RedisUpdateProperties extends RedisCommonProperties {
      * {@inheritDoc}
      */
     @Override
-    public RedisUpdateProperties withRedisConfiguration(RedisCommonPropertiesRedisConfiguration redisConfiguration) {
+    public RedisUpdateProperties withRedisConfiguration(RedisConfiguration redisConfiguration) {
         super.withRedisConfiguration(redisConfiguration);
         return this;
     }
@@ -218,8 +218,7 @@ public final class RedisUpdateProperties extends RedisCommonProperties {
                 reader.nextToken();
 
                 if ("redisConfiguration".equals(fieldName)) {
-                    deserializedRedisUpdateProperties
-                        .withRedisConfiguration(RedisCommonPropertiesRedisConfiguration.fromJson(reader));
+                    deserializedRedisUpdateProperties.withRedisConfiguration(RedisConfiguration.fromJson(reader));
                 } else if ("redisVersion".equals(fieldName)) {
                     deserializedRedisUpdateProperties.withRedisVersion(reader.getString());
                 } else if ("enableNonSslPort".equals(fieldName)) {

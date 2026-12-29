@@ -4,7 +4,7 @@
 
 package com.azure.resourcemanager.redis.generated;
 
-import com.azure.resourcemanager.redis.models.RedisCommonPropertiesRedisConfiguration;
+import com.azure.resourcemanager.redis.models.RedisConfiguration;
 import com.azure.resourcemanager.redis.models.RedisCreateParameters;
 import com.azure.resourcemanager.redis.models.Sku;
 import com.azure.resourcemanager.redis.models.SkuFamily;
@@ -35,9 +35,9 @@ public final class RedisCreateSamples {
                 .withSku(new Sku().withName(SkuName.PREMIUM).withFamily(SkuFamily.P).withCapacity(1))
                 .withSubnetId(
                     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg2/providers/Microsoft.Network/virtualNetworks/network1/subnets/subnet1")
-                .withStaticIP("192.168.0.5")
-                .withRedisConfiguration(new RedisCommonPropertiesRedisConfiguration().withMaxmemoryPolicy("allkeys-lru")
-                    .withAdditionalProperties(mapOf()))
+                .withStaticIp("192.168.0.5")
+                .withRedisConfiguration(
+                    new RedisConfiguration().withMaxmemoryPolicy("allkeys-lru").withAdditionalProperties(mapOf()))
                 .withEnableNonSslPort(true)
                 .withReplicasPerPrimary(2)
                 .withShardCount(2)
@@ -62,9 +62,9 @@ public final class RedisCreateSamples {
                 .withSku(new Sku().withName(SkuName.PREMIUM).withFamily(SkuFamily.P).withCapacity(1))
                 .withSubnetId(
                     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg2/providers/Microsoft.Network/virtualNetworks/network1/subnets/subnet1")
-                .withStaticIP("192.168.0.5")
-                .withRedisConfiguration(new RedisCommonPropertiesRedisConfiguration().withMaxmemoryPolicy("allkeys-lru")
-                    .withAdditionalProperties(mapOf()))
+                .withStaticIp("192.168.0.5")
+                .withRedisConfiguration(
+                    new RedisConfiguration().withMaxmemoryPolicy("allkeys-lru").withAdditionalProperties(mapOf()))
                 .withRedisVersion("Latest")
                 .withEnableNonSslPort(true)
                 .withReplicasPerPrimary(2)
@@ -89,9 +89,9 @@ public final class RedisCreateSamples {
                 .withSku(new Sku().withName(SkuName.PREMIUM).withFamily(SkuFamily.P).withCapacity(1))
                 .withSubnetId(
                     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg2/providers/Microsoft.Network/virtualNetworks/network1/subnets/subnet1")
-                .withStaticIP("192.168.0.5")
-                .withRedisConfiguration(new RedisCommonPropertiesRedisConfiguration().withMaxmemoryPolicy("allkeys-lru")
-                    .withAdditionalProperties(mapOf()))
+                .withStaticIp("192.168.0.5")
+                .withRedisConfiguration(
+                    new RedisConfiguration().withMaxmemoryPolicy("allkeys-lru").withAdditionalProperties(mapOf()))
                 .withRedisVersion("4")
                 .withEnableNonSslPort(true)
                 .withReplicasPerPrimary(2)
@@ -115,9 +115,9 @@ public final class RedisCreateSamples {
                 .withSku(new Sku().withName(SkuName.PREMIUM).withFamily(SkuFamily.P).withCapacity(1))
                 .withSubnetId(
                     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg2/providers/Microsoft.Network/virtualNetworks/network1/subnets/subnet1")
-                .withStaticIP("192.168.0.5")
-                .withRedisConfiguration(new RedisCommonPropertiesRedisConfiguration().withMaxmemoryPolicy("allkeys-lru")
-                    .withAdditionalProperties(mapOf()))
+                .withStaticIp("192.168.0.5")
+                .withRedisConfiguration(
+                    new RedisConfiguration().withMaxmemoryPolicy("allkeys-lru").withAdditionalProperties(mapOf()))
                 .withEnableNonSslPort(true)
                 .withReplicasPerPrimary(2)
                 .withShardCount(2)
@@ -141,9 +141,9 @@ public final class RedisCreateSamples {
                 .withSku(new Sku().withName(SkuName.PREMIUM).withFamily(SkuFamily.P).withCapacity(1))
                 .withSubnetId(
                     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg2/providers/Microsoft.Network/virtualNetworks/network1/subnets/subnet1")
-                .withStaticIP("192.168.0.5")
-                .withRedisConfiguration(new RedisCommonPropertiesRedisConfiguration().withMaxmemoryPolicy("allkeys-lru")
-                    .withAdditionalProperties(mapOf()))
+                .withStaticIp("192.168.0.5")
+                .withRedisConfiguration(
+                    new RedisConfiguration().withMaxmemoryPolicy("allkeys-lru").withAdditionalProperties(mapOf()))
                 .withEnableNonSslPort(true)
                 .withReplicasPerPrimary(2)
                 .withShardCount(2)
@@ -166,9 +166,9 @@ public final class RedisCreateSamples {
                 .withSku(new Sku().withName(SkuName.PREMIUM).withFamily(SkuFamily.P).withCapacity(1))
                 .withSubnetId(
                     "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg2/providers/Microsoft.Network/virtualNetworks/network1/subnets/subnet1")
-                .withStaticIP("192.168.0.5")
-                .withRedisConfiguration(new RedisCommonPropertiesRedisConfiguration().withMaxmemoryPolicy("allkeys-lru")
-                    .withAdditionalProperties(mapOf()))
+                .withStaticIp("192.168.0.5")
+                .withRedisConfiguration(
+                    new RedisConfiguration().withMaxmemoryPolicy("allkeys-lru").withAdditionalProperties(mapOf()))
                 .withRedisVersion("Latest")
                 .withEnableNonSslPort(true)
                 .withReplicasPerPrimary(2)

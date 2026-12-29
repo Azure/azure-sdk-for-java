@@ -43,8 +43,8 @@ import com.azure.resourcemanager.redis.fluent.models.UpgradeNotificationInner;
 import com.azure.resourcemanager.redis.implementation.models.NotificationListResponse;
 import com.azure.resourcemanager.redis.implementation.models.RedisListResult;
 import com.azure.resourcemanager.redis.models.CheckNameAvailabilityParameters;
-import com.azure.resourcemanager.redis.models.ExportRDBParameters;
-import com.azure.resourcemanager.redis.models.ImportRDBParameters;
+import com.azure.resourcemanager.redis.models.ExportRdbParameters;
+import com.azure.resourcemanager.redis.models.ImportRdbParameters;
 import com.azure.resourcemanager.redis.models.OperationStatusResult;
 import com.azure.resourcemanager.redis.models.RedisCreateParameters;
 import com.azure.resourcemanager.redis.models.RedisRebootParameters;
@@ -185,7 +185,7 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("name") String name,
             @HeaderParam("Content-Type") String contentType,
-            @BodyParam("application/json") ImportRDBParameters parameters, Context context);
+            @BodyParam("application/json") ImportRdbParameters parameters, Context context);
 
         @Headers({ "Accept: application/json;q=0.9" })
         @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Cache/redis/{name}/export")
@@ -195,7 +195,7 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @PathParam("name") String name,
             @HeaderParam("Content-Type") String contentType,
-            @BodyParam("application/json") ExportRDBParameters parameters, Context context);
+            @BodyParam("application/json") ExportRdbParameters parameters, Context context);
 
         @Headers({ "Content-Type: application/json" })
         @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Cache/redis/{cacheName}/flush")
@@ -1243,7 +1243,7 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> importDataWithResponseAsync(String resourceGroupName, String name,
-        ImportRDBParameters parameters) {
+        ImportRdbParameters parameters) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
@@ -1279,7 +1279,7 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> importDataWithResponseAsync(String resourceGroupName, String name,
-        ImportRDBParameters parameters, Context context) {
+        ImportRdbParameters parameters, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
@@ -1303,7 +1303,7 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginImportDataAsync(String resourceGroupName, String name,
-        ImportRDBParameters parameters) {
+        ImportRdbParameters parameters) {
         Mono<Response<Flux<ByteBuffer>>> mono = importDataWithResponseAsync(resourceGroupName, name, parameters);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
@@ -1323,7 +1323,7 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<Void>, Void> beginImportDataAsync(String resourceGroupName, String name,
-        ImportRDBParameters parameters, Context context) {
+        ImportRdbParameters parameters, Context context) {
         context = this.client.mergeContext(context);
         Mono<Response<Flux<ByteBuffer>>> mono
             = importDataWithResponseAsync(resourceGroupName, name, parameters, context);
@@ -1334,20 +1334,20 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginImportData(String resourceGroupName, String name,
-        ImportRDBParameters parameters) {
+        ImportRdbParameters parameters) {
         return this.beginImportDataAsync(resourceGroupName, name, parameters).getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginImportData(String resourceGroupName, String name,
-        ImportRDBParameters parameters, Context context) {
+        ImportRdbParameters parameters, Context context) {
         return this.beginImportDataAsync(resourceGroupName, name, parameters, context).getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> importDataAsync(String resourceGroupName, String name, ImportRDBParameters parameters) {
+    public Mono<Void> importDataAsync(String resourceGroupName, String name, ImportRdbParameters parameters) {
         return beginImportDataAsync(resourceGroupName, name, parameters).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
@@ -1365,7 +1365,7 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Void> importDataAsync(String resourceGroupName, String name, ImportRDBParameters parameters,
+    private Mono<Void> importDataAsync(String resourceGroupName, String name, ImportRdbParameters parameters,
         Context context) {
         return beginImportDataAsync(resourceGroupName, name, parameters, context).last()
             .flatMap(this.client::getLroFinalResultOrError);
@@ -1373,20 +1373,20 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void importData(String resourceGroupName, String name, ImportRDBParameters parameters) {
+    public void importData(String resourceGroupName, String name, ImportRdbParameters parameters) {
         importDataAsync(resourceGroupName, name, parameters).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void importData(String resourceGroupName, String name, ImportRDBParameters parameters, Context context) {
+    public void importData(String resourceGroupName, String name, ImportRdbParameters parameters, Context context) {
         importDataAsync(resourceGroupName, name, parameters, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<Flux<ByteBuffer>>> exportDataWithResponseAsync(String resourceGroupName, String name,
-        ExportRDBParameters parameters) {
+        ExportRdbParameters parameters) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
@@ -1422,7 +1422,7 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> exportDataWithResponseAsync(String resourceGroupName, String name,
-        ExportRDBParameters parameters, Context context) {
+        ExportRdbParameters parameters, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
@@ -1446,7 +1446,7 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public PollerFlux<PollResult<Void>, Void> beginExportDataAsync(String resourceGroupName, String name,
-        ExportRDBParameters parameters) {
+        ExportRdbParameters parameters) {
         Mono<Response<Flux<ByteBuffer>>> mono = exportDataWithResponseAsync(resourceGroupName, name, parameters);
         return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
             this.client.getContext());
@@ -1466,7 +1466,7 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     private PollerFlux<PollResult<Void>, Void> beginExportDataAsync(String resourceGroupName, String name,
-        ExportRDBParameters parameters, Context context) {
+        ExportRdbParameters parameters, Context context) {
         context = this.client.mergeContext(context);
         Mono<Response<Flux<ByteBuffer>>> mono
             = exportDataWithResponseAsync(resourceGroupName, name, parameters, context);
@@ -1477,20 +1477,20 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginExportData(String resourceGroupName, String name,
-        ExportRDBParameters parameters) {
+        ExportRdbParameters parameters) {
         return this.beginExportDataAsync(resourceGroupName, name, parameters).getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginExportData(String resourceGroupName, String name,
-        ExportRDBParameters parameters, Context context) {
+        ExportRdbParameters parameters, Context context) {
         return this.beginExportDataAsync(resourceGroupName, name, parameters, context).getSyncPoller();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Void> exportDataAsync(String resourceGroupName, String name, ExportRDBParameters parameters) {
+    public Mono<Void> exportDataAsync(String resourceGroupName, String name, ExportRdbParameters parameters) {
         return beginExportDataAsync(resourceGroupName, name, parameters).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
@@ -1508,7 +1508,7 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
      * @return A {@link Mono} that completes when a successful response is received.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Void> exportDataAsync(String resourceGroupName, String name, ExportRDBParameters parameters,
+    private Mono<Void> exportDataAsync(String resourceGroupName, String name, ExportRdbParameters parameters,
         Context context) {
         return beginExportDataAsync(resourceGroupName, name, parameters, context).last()
             .flatMap(this.client::getLroFinalResultOrError);
@@ -1516,13 +1516,13 @@ public final class RedisClientImpl implements InnerSupportsGet<RedisResourceInne
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void exportData(String resourceGroupName, String name, ExportRDBParameters parameters) {
+    public void exportData(String resourceGroupName, String name, ExportRdbParameters parameters) {
         exportDataAsync(resourceGroupName, name, parameters).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void exportData(String resourceGroupName, String name, ExportRDBParameters parameters, Context context) {
+    public void exportData(String resourceGroupName, String name, ExportRdbParameters parameters, Context context) {
         exportDataAsync(resourceGroupName, name, parameters, context).block();
     }
 

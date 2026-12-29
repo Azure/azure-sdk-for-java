@@ -17,7 +17,7 @@ import java.util.List;
  * Parameters for Redis import operation.
  */
 @Fluent
-public final class ImportRDBParameters implements JsonSerializable<ImportRDBParameters> {
+public final class ImportRdbParameters implements JsonSerializable<ImportRdbParameters> {
     /*
      * File format.
      */
@@ -40,9 +40,9 @@ public final class ImportRDBParameters implements JsonSerializable<ImportRDBPara
     private String storageSubscriptionId;
 
     /**
-     * Creates an instance of ImportRDBParameters class.
+     * Creates an instance of ImportRdbParameters class.
      */
-    public ImportRDBParameters() {
+    public ImportRdbParameters() {
     }
 
     /**
@@ -58,9 +58,9 @@ public final class ImportRDBParameters implements JsonSerializable<ImportRDBPara
      * Set the format property: File format.
      * 
      * @param format the format value to set.
-     * @return the ImportRDBParameters object itself.
+     * @return the ImportRdbParameters object itself.
      */
-    public ImportRDBParameters withFormat(String format) {
+    public ImportRdbParameters withFormat(String format) {
         this.format = format;
         return this;
     }
@@ -78,9 +78,9 @@ public final class ImportRDBParameters implements JsonSerializable<ImportRDBPara
      * Set the files property: files to import.
      * 
      * @param files the files value to set.
-     * @return the ImportRDBParameters object itself.
+     * @return the ImportRdbParameters object itself.
      */
-    public ImportRDBParameters withFiles(List<String> files) {
+    public ImportRdbParameters withFiles(List<String> files) {
         this.files = files;
         return this;
     }
@@ -100,9 +100,9 @@ public final class ImportRDBParameters implements JsonSerializable<ImportRDBPara
      * data archive, specify SAS or ManagedIdentity, default value is SAS.
      * 
      * @param preferredDataArchiveAuthMethod the preferredDataArchiveAuthMethod value to set.
-     * @return the ImportRDBParameters object itself.
+     * @return the ImportRdbParameters object itself.
      */
-    public ImportRDBParameters withPreferredDataArchiveAuthMethod(String preferredDataArchiveAuthMethod) {
+    public ImportRdbParameters withPreferredDataArchiveAuthMethod(String preferredDataArchiveAuthMethod) {
         this.preferredDataArchiveAuthMethod = preferredDataArchiveAuthMethod;
         return this;
     }
@@ -122,9 +122,9 @@ public final class ImportRDBParameters implements JsonSerializable<ImportRDBPara
      * Managed Identity.
      * 
      * @param storageSubscriptionId the storageSubscriptionId value to set.
-     * @return the ImportRDBParameters object itself.
+     * @return the ImportRdbParameters object itself.
      */
-    public ImportRDBParameters withStorageSubscriptionId(String storageSubscriptionId) {
+    public ImportRdbParameters withStorageSubscriptionId(String storageSubscriptionId) {
         this.storageSubscriptionId = storageSubscriptionId;
         return this;
     }
@@ -137,11 +137,11 @@ public final class ImportRDBParameters implements JsonSerializable<ImportRDBPara
     public void validate() {
         if (files() == null) {
             throw LOGGER.atError()
-                .log(new IllegalArgumentException("Missing required property files in model ImportRDBParameters"));
+                .log(new IllegalArgumentException("Missing required property files in model ImportRdbParameters"));
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(ImportRDBParameters.class);
+    private static final ClientLogger LOGGER = new ClientLogger(ImportRdbParameters.class);
 
     /**
      * {@inheritDoc}
@@ -157,36 +157,36 @@ public final class ImportRDBParameters implements JsonSerializable<ImportRDBPara
     }
 
     /**
-     * Reads an instance of ImportRDBParameters from the JsonReader.
+     * Reads an instance of ImportRdbParameters from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of ImportRDBParameters if the JsonReader was pointing to an instance of it, or null if it was
+     * @return An instance of ImportRdbParameters if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the ImportRDBParameters.
+     * @throws IOException If an error occurs while reading the ImportRdbParameters.
      */
-    public static ImportRDBParameters fromJson(JsonReader jsonReader) throws IOException {
+    public static ImportRdbParameters fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            ImportRDBParameters deserializedImportRDBParameters = new ImportRDBParameters();
+            ImportRdbParameters deserializedImportRdbParameters = new ImportRdbParameters();
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
                 if ("files".equals(fieldName)) {
                     List<String> files = reader.readArray(reader1 -> reader1.getString());
-                    deserializedImportRDBParameters.files = files;
+                    deserializedImportRdbParameters.files = files;
                 } else if ("format".equals(fieldName)) {
-                    deserializedImportRDBParameters.format = reader.getString();
+                    deserializedImportRdbParameters.format = reader.getString();
                 } else if ("preferred-data-archive-auth-method".equals(fieldName)) {
-                    deserializedImportRDBParameters.preferredDataArchiveAuthMethod = reader.getString();
+                    deserializedImportRdbParameters.preferredDataArchiveAuthMethod = reader.getString();
                 } else if ("storage-subscription-id".equals(fieldName)) {
-                    deserializedImportRDBParameters.storageSubscriptionId = reader.getString();
+                    deserializedImportRdbParameters.storageSubscriptionId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
             }
 
-            return deserializedImportRDBParameters;
+            return deserializedImportRdbParameters;
         });
     }
 }

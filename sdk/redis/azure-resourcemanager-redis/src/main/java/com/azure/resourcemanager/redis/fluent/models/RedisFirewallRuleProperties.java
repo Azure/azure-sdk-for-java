@@ -20,12 +20,12 @@ public final class RedisFirewallRuleProperties implements JsonSerializable<Redis
     /*
      * lowest IP address included in the range
      */
-    private String startIP;
+    private String startIp;
 
     /*
      * highest IP address included in the range
      */
-    private String endIP;
+    private String endIp;
 
     /**
      * Creates an instance of RedisFirewallRuleProperties class.
@@ -34,42 +34,42 @@ public final class RedisFirewallRuleProperties implements JsonSerializable<Redis
     }
 
     /**
-     * Get the startIP property: lowest IP address included in the range.
+     * Get the startIp property: lowest IP address included in the range.
      * 
-     * @return the startIP value.
+     * @return the startIp value.
      */
-    public String startIP() {
-        return this.startIP;
+    public String startIp() {
+        return this.startIp;
     }
 
     /**
-     * Set the startIP property: lowest IP address included in the range.
+     * Set the startIp property: lowest IP address included in the range.
      * 
-     * @param startIP the startIP value to set.
+     * @param startIp the startIp value to set.
      * @return the RedisFirewallRuleProperties object itself.
      */
-    public RedisFirewallRuleProperties withStartIP(String startIP) {
-        this.startIP = startIP;
+    public RedisFirewallRuleProperties withStartIp(String startIp) {
+        this.startIp = startIp;
         return this;
     }
 
     /**
-     * Get the endIP property: highest IP address included in the range.
+     * Get the endIp property: highest IP address included in the range.
      * 
-     * @return the endIP value.
+     * @return the endIp value.
      */
-    public String endIP() {
-        return this.endIP;
+    public String endIp() {
+        return this.endIp;
     }
 
     /**
-     * Set the endIP property: highest IP address included in the range.
+     * Set the endIp property: highest IP address included in the range.
      * 
-     * @param endIP the endIP value to set.
+     * @param endIp the endIp value to set.
      * @return the RedisFirewallRuleProperties object itself.
      */
-    public RedisFirewallRuleProperties withEndIP(String endIP) {
-        this.endIP = endIP;
+    public RedisFirewallRuleProperties withEndIp(String endIp) {
+        this.endIp = endIp;
         return this;
     }
 
@@ -79,15 +79,15 @@ public final class RedisFirewallRuleProperties implements JsonSerializable<Redis
      * @throws IllegalArgumentException thrown if the instance is not valid.
      */
     public void validate() {
-        if (startIP() == null) {
+        if (startIp() == null) {
             throw LOGGER.atError()
                 .log(new IllegalArgumentException(
-                    "Missing required property startIP in model RedisFirewallRuleProperties"));
+                    "Missing required property startIp in model RedisFirewallRuleProperties"));
         }
-        if (endIP() == null) {
+        if (endIp() == null) {
             throw LOGGER.atError()
                 .log(new IllegalArgumentException(
-                    "Missing required property endIP in model RedisFirewallRuleProperties"));
+                    "Missing required property endIp in model RedisFirewallRuleProperties"));
         }
     }
 
@@ -99,8 +99,8 @@ public final class RedisFirewallRuleProperties implements JsonSerializable<Redis
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeStringField("startIP", this.startIP);
-        jsonWriter.writeStringField("endIP", this.endIP);
+        jsonWriter.writeStringField("startIP", this.startIp);
+        jsonWriter.writeStringField("endIP", this.endIp);
         return jsonWriter.writeEndObject();
     }
 
@@ -121,9 +121,9 @@ public final class RedisFirewallRuleProperties implements JsonSerializable<Redis
                 reader.nextToken();
 
                 if ("startIP".equals(fieldName)) {
-                    deserializedRedisFirewallRuleProperties.startIP = reader.getString();
+                    deserializedRedisFirewallRuleProperties.startIp = reader.getString();
                 } else if ("endIP".equals(fieldName)) {
-                    deserializedRedisFirewallRuleProperties.endIP = reader.getString();
+                    deserializedRedisFirewallRuleProperties.endIp = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

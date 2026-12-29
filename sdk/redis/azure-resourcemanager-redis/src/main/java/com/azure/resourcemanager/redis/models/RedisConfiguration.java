@@ -19,8 +19,7 @@ import java.util.Map;
  * aof-storage-connection-string-1 etc.
  */
 @Fluent
-public final class RedisCommonPropertiesRedisConfiguration
-    implements JsonSerializable<RedisCommonPropertiesRedisConfiguration> {
+public final class RedisConfiguration implements JsonSerializable<RedisConfiguration> {
     /*
      * Specifies whether the RDB backup is enabled
      */
@@ -125,12 +124,12 @@ public final class RedisCommonPropertiesRedisConfiguration
      * maxmemory-policy,notify-keyspace-events, aof-backup-enabled, aof-storage-connection-string-0,
      * aof-storage-connection-string-1 etc.
      */
-    private Map<String, Object> additionalProperties;
+    private Map<String, String> additionalProperties;
 
     /**
-     * Creates an instance of RedisCommonPropertiesRedisConfiguration class.
+     * Creates an instance of RedisConfiguration class.
      */
-    public RedisCommonPropertiesRedisConfiguration() {
+    public RedisConfiguration() {
     }
 
     /**
@@ -146,9 +145,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * Set the rdbBackupEnabled property: Specifies whether the RDB backup is enabled.
      * 
      * @param rdbBackupEnabled the rdbBackupEnabled value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withRdbBackupEnabled(String rdbBackupEnabled) {
+    public RedisConfiguration withRdbBackupEnabled(String rdbBackupEnabled) {
         this.rdbBackupEnabled = rdbBackupEnabled;
         return this;
     }
@@ -168,9 +167,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * (15, 30, 60, 360, 720, 1440).
      * 
      * @param rdbBackupFrequency the rdbBackupFrequency value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withRdbBackupFrequency(String rdbBackupFrequency) {
+    public RedisConfiguration withRdbBackupFrequency(String rdbBackupFrequency) {
         this.rdbBackupFrequency = rdbBackupFrequency;
         return this;
     }
@@ -188,9 +187,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * Set the rdbBackupMaxSnapshotCount property: Specifies the maximum number of snapshots for rdb backup.
      * 
      * @param rdbBackupMaxSnapshotCount the rdbBackupMaxSnapshotCount value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withRdbBackupMaxSnapshotCount(String rdbBackupMaxSnapshotCount) {
+    public RedisConfiguration withRdbBackupMaxSnapshotCount(String rdbBackupMaxSnapshotCount) {
         this.rdbBackupMaxSnapshotCount = rdbBackupMaxSnapshotCount;
         return this;
     }
@@ -208,9 +207,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * Set the rdbStorageConnectionString property: The storage account connection string for storing rdb file.
      * 
      * @param rdbStorageConnectionString the rdbStorageConnectionString value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withRdbStorageConnectionString(String rdbStorageConnectionString) {
+    public RedisConfiguration withRdbStorageConnectionString(String rdbStorageConnectionString) {
         this.rdbStorageConnectionString = rdbStorageConnectionString;
         return this;
     }
@@ -228,9 +227,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * Set the aofBackupEnabled property: Specifies whether the aof backup is enabled.
      * 
      * @param aofBackupEnabled the aofBackupEnabled value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withAofBackupEnabled(String aofBackupEnabled) {
+    public RedisConfiguration withAofBackupEnabled(String aofBackupEnabled) {
         this.aofBackupEnabled = aofBackupEnabled;
         return this;
     }
@@ -248,9 +247,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * Set the aofStorageConnectionString0 property: First storage account connection string.
      * 
      * @param aofStorageConnectionString0 the aofStorageConnectionString0 value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withAofStorageConnectionString0(String aofStorageConnectionString0) {
+    public RedisConfiguration withAofStorageConnectionString0(String aofStorageConnectionString0) {
         this.aofStorageConnectionString0 = aofStorageConnectionString0;
         return this;
     }
@@ -268,9 +267,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * Set the aofStorageConnectionString1 property: Second storage account connection string.
      * 
      * @param aofStorageConnectionString1 the aofStorageConnectionString1 value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withAofStorageConnectionString1(String aofStorageConnectionString1) {
+    public RedisConfiguration withAofStorageConnectionString1(String aofStorageConnectionString1) {
         this.aofStorageConnectionString1 = aofStorageConnectionString1;
         return this;
     }
@@ -288,10 +287,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * Set the maxfragmentationmemoryReserved property: Value in megabytes reserved for fragmentation per shard.
      * 
      * @param maxfragmentationmemoryReserved the maxfragmentationmemoryReserved value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration
-        withMaxfragmentationmemoryReserved(String maxfragmentationmemoryReserved) {
+    public RedisConfiguration withMaxfragmentationmemoryReserved(String maxfragmentationmemoryReserved) {
         this.maxfragmentationmemoryReserved = maxfragmentationmemoryReserved;
         return this;
     }
@@ -309,9 +307,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * Set the maxmemoryPolicy property: The eviction strategy used when your data won't fit within its memory limit.
      * 
      * @param maxmemoryPolicy the maxmemoryPolicy value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withMaxmemoryPolicy(String maxmemoryPolicy) {
+    public RedisConfiguration withMaxmemoryPolicy(String maxmemoryPolicy) {
         this.maxmemoryPolicy = maxmemoryPolicy;
         return this;
     }
@@ -329,9 +327,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * Set the maxmemoryReserved property: Value in megabytes reserved for non-cache usage per shard e.g. failover.
      * 
      * @param maxmemoryReserved the maxmemoryReserved value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withMaxmemoryReserved(String maxmemoryReserved) {
+    public RedisConfiguration withMaxmemoryReserved(String maxmemoryReserved) {
         this.maxmemoryReserved = maxmemoryReserved;
         return this;
     }
@@ -349,9 +347,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * Set the maxmemoryDelta property: Value in megabytes reserved for non-cache usage per shard e.g. failover.
      * 
      * @param maxmemoryDelta the maxmemoryDelta value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withMaxmemoryDelta(String maxmemoryDelta) {
+    public RedisConfiguration withMaxmemoryDelta(String maxmemoryDelta) {
         this.maxmemoryDelta = maxmemoryDelta;
         return this;
     }
@@ -378,9 +376,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * Set the notifyKeyspaceEvents property: The keyspace events which should be monitored.
      * 
      * @param notifyKeyspaceEvents the notifyKeyspaceEvents value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withNotifyKeyspaceEvents(String notifyKeyspaceEvents) {
+    public RedisConfiguration withNotifyKeyspaceEvents(String notifyKeyspaceEvents) {
         this.notifyKeyspaceEvents = notifyKeyspaceEvents;
         return this;
     }
@@ -410,10 +408,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * for data persistence, specify SAS or ManagedIdentity, default value is SAS.
      * 
      * @param preferredDataPersistenceAuthMethod the preferredDataPersistenceAuthMethod value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration
-        withPreferredDataPersistenceAuthMethod(String preferredDataPersistenceAuthMethod) {
+    public RedisConfiguration withPreferredDataPersistenceAuthMethod(String preferredDataPersistenceAuthMethod) {
         this.preferredDataPersistenceAuthMethod = preferredDataPersistenceAuthMethod;
         return this;
     }
@@ -442,9 +439,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * highly discouraged from security point of view; you should never disable authentication using this property!.
      * 
      * @param authnotrequired the authnotrequired value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withAuthnotrequired(String authnotrequired) {
+    public RedisConfiguration withAuthnotrequired(String authnotrequired) {
         this.authnotrequired = authnotrequired;
         return this;
     }
@@ -464,9 +461,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * ManagedIdentity.
      * 
      * @param storageSubscriptionId the storageSubscriptionId value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withStorageSubscriptionId(String storageSubscriptionId) {
+    public RedisConfiguration withStorageSubscriptionId(String storageSubscriptionId) {
         this.storageSubscriptionId = storageSubscriptionId;
         return this;
     }
@@ -486,9 +483,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * cache.
      * 
      * @param aadEnabled the aadEnabled value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withAadEnabled(String aadEnabled) {
+    public RedisConfiguration withAadEnabled(String aadEnabled) {
         this.aadEnabled = aadEnabled;
         return this;
     }
@@ -501,7 +498,7 @@ public final class RedisCommonPropertiesRedisConfiguration
      * 
      * @return the additionalProperties value.
      */
-    public Map<String, Object> additionalProperties() {
+    public Map<String, String> additionalProperties() {
         return this.additionalProperties;
     }
 
@@ -512,9 +509,9 @@ public final class RedisCommonPropertiesRedisConfiguration
      * aof-storage-connection-string-1 etc.
      * 
      * @param additionalProperties the additionalProperties value to set.
-     * @return the RedisCommonPropertiesRedisConfiguration object itself.
+     * @return the RedisConfiguration object itself.
      */
-    public RedisCommonPropertiesRedisConfiguration withAdditionalProperties(Map<String, Object> additionalProperties) {
+    public RedisConfiguration withAdditionalProperties(Map<String, String> additionalProperties) {
         this.additionalProperties = additionalProperties;
         return this;
     }
@@ -550,7 +547,7 @@ public final class RedisCommonPropertiesRedisConfiguration
         jsonWriter.writeStringField("storage-subscription-id", this.storageSubscriptionId);
         jsonWriter.writeStringField("aad-enabled", this.aadEnabled);
         if (additionalProperties != null) {
-            for (Map.Entry<String, Object> additionalProperty : additionalProperties.entrySet()) {
+            for (Map.Entry<String, String> additionalProperty : additionalProperties.entrySet()) {
                 jsonWriter.writeUntypedField(additionalProperty.getKey(), additionalProperty.getValue());
             }
         }
@@ -558,68 +555,60 @@ public final class RedisCommonPropertiesRedisConfiguration
     }
 
     /**
-     * Reads an instance of RedisCommonPropertiesRedisConfiguration from the JsonReader.
+     * Reads an instance of RedisConfiguration from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of RedisCommonPropertiesRedisConfiguration if the JsonReader was pointing to an instance of
-     * it, or null if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the RedisCommonPropertiesRedisConfiguration.
+     * @return An instance of RedisConfiguration if the JsonReader was pointing to an instance of it, or null if it was
+     * pointing to JSON null.
+     * @throws IOException If an error occurs while reading the RedisConfiguration.
      */
-    public static RedisCommonPropertiesRedisConfiguration fromJson(JsonReader jsonReader) throws IOException {
+    public static RedisConfiguration fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.redis.implementation.ResourceManagerUtils.readObject(jsonReader,
-            RedisCommonPropertiesRedisConfiguration::new,
-            (deserializedRedisCommonPropertiesRedisConfiguration, fieldName, reader) -> {
+            RedisConfiguration::new, (deserializedRedisConfiguration, fieldName, reader) -> {
                 if ("rdb-backup-enabled".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.rdbBackupEnabled = reader.getString();
+                    deserializedRedisConfiguration.rdbBackupEnabled = reader.getString();
                 } else if ("rdb-backup-frequency".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.rdbBackupFrequency = reader.getString();
+                    deserializedRedisConfiguration.rdbBackupFrequency = reader.getString();
                 } else if ("rdb-backup-max-snapshot-count".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.rdbBackupMaxSnapshotCount = reader.getString();
+                    deserializedRedisConfiguration.rdbBackupMaxSnapshotCount = reader.getString();
                 } else if ("rdb-storage-connection-string".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.rdbStorageConnectionString = reader.getString();
+                    deserializedRedisConfiguration.rdbStorageConnectionString = reader.getString();
                 } else if ("aof-backup-enabled".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.aofBackupEnabled = reader.getString();
+                    deserializedRedisConfiguration.aofBackupEnabled = reader.getString();
                 } else if ("aof-storage-connection-string-0".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.aofStorageConnectionString0
-                        = reader.getString();
+                    deserializedRedisConfiguration.aofStorageConnectionString0 = reader.getString();
                 } else if ("aof-storage-connection-string-1".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.aofStorageConnectionString1
-                        = reader.getString();
+                    deserializedRedisConfiguration.aofStorageConnectionString1 = reader.getString();
                 } else if ("maxfragmentationmemory-reserved".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.maxfragmentationmemoryReserved
-                        = reader.getString();
+                    deserializedRedisConfiguration.maxfragmentationmemoryReserved = reader.getString();
                 } else if ("maxmemory-policy".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.maxmemoryPolicy = reader.getString();
+                    deserializedRedisConfiguration.maxmemoryPolicy = reader.getString();
                 } else if ("maxmemory-reserved".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.maxmemoryReserved = reader.getString();
+                    deserializedRedisConfiguration.maxmemoryReserved = reader.getString();
                 } else if ("maxmemory-delta".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.maxmemoryDelta = reader.getString();
+                    deserializedRedisConfiguration.maxmemoryDelta = reader.getString();
                 } else if ("maxclients".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.maxclients = reader.getString();
+                    deserializedRedisConfiguration.maxclients = reader.getString();
                 } else if ("notify-keyspace-events".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.notifyKeyspaceEvents = reader.getString();
+                    deserializedRedisConfiguration.notifyKeyspaceEvents = reader.getString();
                 } else if ("preferred-data-archive-auth-method".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.preferredDataArchiveAuthMethod
-                        = reader.getString();
+                    deserializedRedisConfiguration.preferredDataArchiveAuthMethod = reader.getString();
                 } else if ("preferred-data-persistence-auth-method".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.preferredDataPersistenceAuthMethod
-                        = reader.getString();
+                    deserializedRedisConfiguration.preferredDataPersistenceAuthMethod = reader.getString();
                 } else if ("zonal-configuration".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.zonalConfiguration = reader.getString();
+                    deserializedRedisConfiguration.zonalConfiguration = reader.getString();
                 } else if ("authnotrequired".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.authnotrequired = reader.getString();
+                    deserializedRedisConfiguration.authnotrequired = reader.getString();
                 } else if ("storage-subscription-id".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.storageSubscriptionId = reader.getString();
+                    deserializedRedisConfiguration.storageSubscriptionId = reader.getString();
                 } else if ("aad-enabled".equals(fieldName)) {
-                    deserializedRedisCommonPropertiesRedisConfiguration.aadEnabled = reader.getString();
+                    deserializedRedisConfiguration.aadEnabled = reader.getString();
                 } else {
-                    if (deserializedRedisCommonPropertiesRedisConfiguration.additionalProperties == null) {
-                        deserializedRedisCommonPropertiesRedisConfiguration.additionalProperties
-                            = new LinkedHashMap<>();
+                    if (deserializedRedisConfiguration.additionalProperties == null) {
+                        deserializedRedisConfiguration.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    deserializedRedisCommonPropertiesRedisConfiguration.additionalProperties.put(fieldName,
-                        reader.readUntyped());
+                    deserializedRedisConfiguration.additionalProperties.put(fieldName, reader.getString());
                 }
             });
     }
