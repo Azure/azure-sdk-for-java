@@ -66,11 +66,4 @@ public interface ComputeRecommenderManagementClient {
      * @return the ComputePlacementScoresClient object.
      */
     ComputePlacementScoresClient getComputePlacementScores();
-
-    /**
-     * Gets the SkuMixPlacementScoresClient object to access its operations.
-     * 
-     * @return the SkuMixPlacementScoresClient object.
-     */
-    SkuMixPlacementScoresClient getSkuMixPlacementScores();
 }

@@ -27,6 +27,8 @@ import com.azure.cosmos.implementation.query.CompositeContinuationToken;
 import com.azure.cosmos.implementation.query.OrderByContinuationToken;
 import com.azure.cosmos.implementation.query.QueryItem;
 import com.azure.cosmos.implementation.routing.Range;
+import com.azure.cosmos.models.CompositePath;
+import com.azure.cosmos.models.CompositePathSortOrder;
 import com.azure.cosmos.models.CosmosContainerProperties;
 import com.azure.cosmos.models.CosmosContainerRequestOptions;
 import com.azure.cosmos.models.CosmosQueryRequestOptions;
@@ -75,6 +77,8 @@ public class OrderbyDocumentQueryTest extends TestSuiteBase {
     private CosmosAsyncClient client;
     private CosmosAsyncContainer createdCollection;
     private CosmosAsyncContainer roundTripsContainer;
+    private CosmosAsyncContainer specialCharactersContainer;
+    private int specialCharactersDocumentCount;
     private CosmosAsyncDatabase createdDatabase;
     private List<InternalObjectNode> createdDocuments = new ArrayList<>();
 
@@ -597,6 +601,18 @@ public class OrderbyDocumentQueryTest extends TestSuiteBase {
     }
 
     @Test(groups = { "query" }, timeOut = TIMEOUT * 10, dataProvider = "sortOrder")
+    public void queryDocumentsWithOrderByContinuationTokensSpecialCharacterStrings(String sortOrder) {
+        String query = String.format("SELECT * FROM c ORDER BY c.sortKey %s", sortOrder);
+        assertContinuationPagingMatchesFullDrain(query);
+    }
+
+    @Test(groups = { "query" }, timeOut = TIMEOUT * 10, dataProvider = "sortOrder")
+    public void queryDocumentsWithMultiOrderByContinuationTokensSpecialCharacterStrings(String sortOrder) {
+        String query = String.format("SELECT * FROM c ORDER BY c.sortKey %s, c.rank %s", sortOrder, sortOrder);
+        assertContinuationPagingMatchesFullDrain(query);
+    }
+
+    @Test(groups = { "query" }, timeOut = TIMEOUT * 10, dataProvider = "sortOrder")
     public void queryDocumentsWithInvalidOrderByContinuationTokensString(String sortOrder) throws Exception {
         // Get Actual
         String query = String.format("SELECT * FROM c ORDER BY c.id %s", sortOrder);
@@ -682,6 +698,7 @@ public class OrderbyDocumentQueryTest extends TestSuiteBase {
             10100);
         waitForCollectionToBeAvailableToRead(roundTripsContainer, /* probeClient */ null);
         setupRoundTripContainer();
+        setupSpecialCharactersContainer();
 
         List<Map<String, Object>> keyValuePropsList = new ArrayList<>();
         Map<String, Object> props;
@@ -758,6 +775,55 @@ public class OrderbyDocumentQueryTest extends TestSuiteBase {
 
         waitIfNeededForReplicasToCatchUp(getClientBuilder());
         updateCollectionIndex();
+    }
+
+    private void setupSpecialCharactersContainer() {
+        CosmosContainerProperties properties =
+            new CosmosContainerProperties("specialCharactersContainer-" + UUID.randomUUID(), "/mypk");
+        IndexingPolicy indexingPolicy = new IndexingPolicy();
+        List<List<CompositePath>> compositeIndexes = new ArrayList<>();
+        for (CompositePathSortOrder order : CompositePathSortOrder.values()) {
+            compositeIndexes.add(Arrays.asList(
+                new CompositePath().setPath("/sortKey").setOrder(order),
+                new CompositePath().setPath("/rank").setOrder(order)));
+        }
+        indexingPolicy.setCompositeIndexes(compositeIndexes);
+        properties.setIndexingPolicy(indexingPolicy);
+        specialCharactersContainer = createCollection(
+            createdDatabase, properties, new CosmosContainerRequestOptions(), 10100);
+        waitForCollectionToBeAvailableToRead(specialCharactersContainer, /* probeClient */ null);
+
+        String[] sortKeys = {
+            "alpha", "\"quoted\"", "back\\slash", "trailing\\", "escaped\\\"quote", "it's", "path/segment",
+            "line\nbreak", "ctrl\u0001char", "emoji \uD83D\uDE00", "zulu"
+        };
+        List<InternalObjectNode> docs = new ArrayList<>();
+        int n = 0;
+        for (String sortKey : sortKeys) {
+            for (int rank = 0; rank < 2; rank++) {
+                InternalObjectNode doc = new InternalObjectNode();
+                doc.setId("doc-" + n);
+                doc.set("mypk", "pk-" + n);
+                doc.set("sortKey", sortKey);
+                doc.set("rank", rank);
+                docs.add(doc);
+                n++;
+            }
+        }
+        specialCharactersDocumentCount = docs.size();
+        insertAllItemsBlocking(specialCharactersContainer, docs, true);
+    }
+
+    private void assertContinuationPagingMatchesFullDrain(String query) {
+        List<String> expectedIds = this.queryWithContinuationTokens(specialCharactersContainer, query, 1000)
+            .stream().map(Resource::getId).collect(Collectors.toList());
+        assertThat(expectedIds).hasSize(specialCharactersDocumentCount).doesNotHaveDuplicates();
+
+        for (int pageSize : new int[] { 1, 2, 5 }) {
+            List<String> actualIds = this.queryWithContinuationTokens(specialCharactersContainer, query, pageSize)
+                .stream().map(Resource::getId).collect(Collectors.toList());
+            assertThat(actualIds).as("page size %d", pageSize).containsExactlyElementsOf(expectedIds);
+        }
     }
 
     private void setupRoundTripContainer() {
@@ -863,6 +929,7 @@ public class OrderbyDocumentQueryTest extends TestSuiteBase {
 
     @AfterClass(groups = { "query" }, timeOut = SHUTDOWN_TIMEOUT, alwaysRun = true)
     public void afterClass() {
+        safeDeleteCollection(specialCharactersContainer);
         safeClose(client);
     }
 
@@ -902,6 +969,10 @@ public class OrderbyDocumentQueryTest extends TestSuiteBase {
     }
 
     private List<InternalObjectNode> queryWithContinuationTokens(String query, int pageSize) {
+        return queryWithContinuationTokens(createdCollection, query, pageSize);
+    }
+
+    private List<InternalObjectNode> queryWithContinuationTokens(CosmosAsyncContainer container, String query, int pageSize) {
         String requestContinuation = null;
         List<String> continuationTokens = new ArrayList<String>();
         List<InternalObjectNode> receivedDocuments = new ArrayList<InternalObjectNode>();
@@ -909,7 +980,7 @@ public class OrderbyDocumentQueryTest extends TestSuiteBase {
             CosmosQueryRequestOptions options = new CosmosQueryRequestOptions();
 
             options.setMaxDegreeOfParallelism(2);
-            CosmosPagedFlux<InternalObjectNode> queryObservable = createdCollection.queryItems(query,
+            CosmosPagedFlux<InternalObjectNode> queryObservable = container.queryItems(query,
                     options, InternalObjectNode.class);
 
             //Observable<FeedResponse<Document>> firstPageObservable = queryObservable.byPage().first();

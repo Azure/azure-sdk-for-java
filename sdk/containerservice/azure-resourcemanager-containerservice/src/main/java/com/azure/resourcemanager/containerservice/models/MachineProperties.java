@@ -105,6 +105,11 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
      */
     private CapacityReservation capacityReservation;
 
+    /*
+     * The effective FlexNode-only settings for this machine. Returned only for FlexNode machines.
+     */
+    private MachineFlexNodesProfile flexNodesProfile;
+
     /**
      * Creates an instance of MachineProperties class.
      */
@@ -407,6 +412,16 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
     }
 
     /**
+     * Get the flexNodesProfile property: The effective FlexNode-only settings for this machine. Returned only for
+     * FlexNode machines.
+     * 
+     * @return the flexNodesProfile value.
+     */
+    public MachineFlexNodesProfile flexNodesProfile() {
+        return this.flexNodesProfile;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -438,6 +453,9 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
         }
         if (capacityReservation() != null) {
             capacityReservation().validate();
+        }
+        if (flexNodesProfile() != null) {
+            flexNodesProfile().validate();
         }
     }
 
@@ -510,6 +528,8 @@ public final class MachineProperties implements JsonSerializable<MachineProperti
                     deserializedMachineProperties.localDNSProfile = LocalDnsProfile.fromJson(reader);
                 } else if ("capacityReservation".equals(fieldName)) {
                     deserializedMachineProperties.capacityReservation = CapacityReservation.fromJson(reader);
+                } else if ("flexNodesProfile".equals(fieldName)) {
+                    deserializedMachineProperties.flexNodesProfile = MachineFlexNodesProfile.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

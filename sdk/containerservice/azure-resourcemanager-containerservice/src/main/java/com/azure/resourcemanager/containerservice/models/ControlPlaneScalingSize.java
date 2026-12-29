@@ -30,6 +30,11 @@ public final class ControlPlaneScalingSize extends ExpandableStringEnum<ControlP
     public static final ControlPlaneScalingSize H8 = fromString("H8");
 
     /**
+     * Disables control plane scaling profile on a cluster where it is enabled.
+     */
+    public static final ControlPlaneScalingSize DISABLED = fromString("Disabled");
+
+    /**
      * Creates a new instance of ControlPlaneScalingSize value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.

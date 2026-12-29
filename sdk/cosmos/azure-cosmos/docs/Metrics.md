@@ -79,7 +79,7 @@ The micrometer.io documentation has a list with samples on how to create a `Mete
 | `Container`                          | `accountName / databaseName / containerName`                                                                                                                 | The fully qualified container name                                                                                                                                                                                                                           | operations + requests + circuit breaker |
 | `Operation`                          | `Document / ReadFeed` or `Document / queryItems / SomeLogicalQueryIdentifier`                                                                                | The operation type and for queries with optional logical operation identifier as suffix                                                                                                                                                                      | operations + requests                   |
 | `OperationStatusCode`                | `200` or `429` etc.                                                                                                                                          | The status code of the operation reported to the app/svc (could indicate success `200` even after hitting errors and retrying successfully)                                                                                                                   | operations + requests                   |
-| `ClientCorrelationId`                | `MyClientUsingAADAuth`                                                                                                                                       | An identifier of the Cosmos client instance - can be specified via the `CosmosClientBuilder. clientTelemetryConfig(). clientCorrelationId(String)` method or gets auto-generated                                                                             | operations + requests + circuit breaker |
+| `ClientCorrelationId`                | `MyClientUsingAADAuth` | Identifies the Cosmos client instance. Set it with `CosmosClientTelemetryConfig.clientCorrelationId(String)` or let the SDK generate it. | operations + requests + circuit breaker + Gateway V2 gauge |
 | `ConsistencyLevel`                   | `Eventual`, `ConsistentPrefix`, `BoundedStaleness`, `Strong` or `Session`                                                                                    | The consistency level used for the operation  <br /><br />**Disabled by default**                                                                                                                                                                            | operations + requests       |
 | `PartitionKeyRangeId`                | `1`                                                                                                                                                          | The partition key range id - an identifier for the physical shard/partition in the backend. This can be helpful to identify whether load is skewed across physical partitions.<br /><br />**Disabled by default**                                            | operations + requests       |
 | `RequestStatusCode`                  | `200` or `429` etc.                                                                                                                                          | The status code of an individual request to the Cosmos DB Gateway or a replica                                                                                                                                                                               | requests                    |
@@ -163,12 +163,26 @@ The micrometer.io documentation has a list with samples on how to create a `Mete
 | cosmos.client.rntbd.channels.available.count    | snapshot   | None                   | Current number (snapshot) of established channels (TCP connections)  per service endpoint                     |
 | cosmos.client.rntbd.channels.closed.count       | snapshot   | None                   | Current number (snapshot) of closed channels (TCP connections)  per service endpoint                          |
 
-### System status  metrics (CPU, memory etc.)
+### System metrics: CPU, memory, and Gateway V2 eligibility
 
-| Name                                     | Unit    | Percentiles            | Description                                                  |
-| ---------------------------------------- | ------- | ---------------------- | ------------------------------------------------------------ |
-| cosmos.client.system.avgCpuLoad          | Percent | 95th, 99th + histogram | SDK measures avg. system-wide CPU every 5 seconds. This meter captures the 5-second avg. CPU usage measurements. |
-| cosmos.client.system.freeMemoryAvailable | MB      | None                   | SDK measures free memory available for the process in MB every 5 seconds. This meter captures the 5-second measurements. |
+`CosmosMetricCategory.SYSTEM` groups measurements that don't depend on a particular operation or request. CPU load and available memory describe the host and JVM, respectively. The Gateway V2 gauge describes one Cosmos client, not the health of the host or the Cosmos DB service.
+
+| Name                                     | Unit                    | Percentiles            | Description                                                  |
+| ---------------------------------------- | ----------------------- | ---------------------- | ------------------------------------------------------------ |
+| cosmos.client.system.avgCpuLoad          | Percent                 | 95th, 99th + histogram | SDK measures avg. system-wide CPU every 5 seconds. This meter captures the 5-second avg. CPU usage measurements. |
+| cosmos.client.system.freeMemoryAvailable | MB                      | None                   | SDK measures free memory available for the process in MB every 5 seconds. This meter captures the 5-second measurements. |
+| cosmos.client.gw.v2.enabled              | Boolean (`1.0` / `0.0`) | None                   | Whether this client can currently route eligible requests through Gateway V2 (thin client). Tagged only with `ClientCorrelationId`. |
+
+#### Reading the Gateway V2 gauge
+
+- **`1.0`** means the client can use Gateway V2 for supported operations. It doesn't mean every request uses V2. For example, metadata requests still use Gateway V1.
+- **`0.0`** means the client can't currently use Gateway V2. This includes Direct mode and Gateway clients using V1. It doesn't indicate a failed request.
+
+Gateway V2 requires Gateway mode, HTTP/2, and a V2 read endpoint advertised by the account. Clients using resource tokens or a permission feed aren't eligible. By default, the gauge stays at `0.0` until the SDK's connectivity probe succeeds. An explicit `COSMOS.THINCLIENT_ENABLED` system property or `COSMOS_THINCLIENT_ENABLED` environment variable overrides the probe: `false` disables V2, and `true` bypasses the probe but not the other requirements.
+
+With client metrics enabled, the default categories include `SYSTEM`. The SDK registers the gauge at client initialization. Each read uses the current configuration and cached endpoint and probe results, so you can sample an idle client without sending a request or starting a probe. Closing the client removes its gauge even if other clients still use the same registry.
+
+To disable only this gauge, call `configureMeter(CosmosMetricName.GATEWAY_V2_ENABLED, new CosmosMicrometerMeterOptions().setEnabled(false))` on your `CosmosMicrometerMetricsOptions` before building the client.
 
 ### Metrics for per-partition circuit breaker (across operations, tagged with `ClientCorrelationId` and `Container`)
 

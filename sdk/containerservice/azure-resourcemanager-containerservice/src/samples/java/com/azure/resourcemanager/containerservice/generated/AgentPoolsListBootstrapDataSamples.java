@@ -9,7 +9,7 @@ package com.azure.resourcemanager.containerservice.generated;
  */
 public final class AgentPoolsListBootstrapDataSamples {
     /*
-     * x-ms-original-file: 2026-09-02-preview/AgentPoolsListBootstrapData.json
+     * x-ms-original-file: 2026-10-02-preview/AgentPoolsListBootstrapData.json
      */
     /**
      * Sample code: List Bootstrap Data for FlexNode Agent Pool.

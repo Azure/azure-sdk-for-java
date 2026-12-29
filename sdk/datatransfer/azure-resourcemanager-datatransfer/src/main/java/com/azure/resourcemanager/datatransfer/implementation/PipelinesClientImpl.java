@@ -642,26 +642,27 @@ public final class PipelinesClientImpl implements PipelinesClient {
      * @return the {@link PollerFlux} for polling of the pipeline resource definition.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<Void>, Void> beginUpdateAsync(String resourceGroupName, String pipelineName,
-        PipelinesPatch pipeline) {
+    private PollerFlux<PollResult<PipelineInner>, PipelineInner> beginUpdateAsync(String resourceGroupName,
+        String pipelineName, PipelinesPatch pipeline) {
         Mono<Response<Flux<ByteBuffer>>> mono = updateWithResponseAsync(resourceGroupName, pipelineName, pipeline);
-        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
-            this.client.getContext());
+        return this.client.<PipelineInner, PipelineInner>getLroResult(mono, this.client.getHttpPipeline(),
+            PipelineInner.class, PipelineInner.class, this.client.getContext());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String pipelineName,
-        PipelinesPatch pipeline) {
+    public SyncPoller<PollResult<PipelineInner>, PipelineInner> beginUpdate(String resourceGroupName,
+        String pipelineName, PipelinesPatch pipeline) {
         return beginUpdate(resourceGroupName, pipelineName, pipeline, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String pipelineName,
-        PipelinesPatch pipeline, Context context) {
+    public SyncPoller<PollResult<PipelineInner>, PipelineInner> beginUpdate(String resourceGroupName,
+        String pipelineName, PipelinesPatch pipeline, Context context) {
         Response<BinaryData> response = updateWithResponse(resourceGroupName, pipelineName, pipeline, context);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, context);
+        return this.client.<PipelineInner, PipelineInner>getLroResult(response, PipelineInner.class,
+            PipelineInner.class, context);
     }
 
     /**
@@ -677,21 +678,22 @@ public final class PipelinesClientImpl implements PipelinesClient {
      * @return the pipeline resource definition on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Void> updateAsync(String resourceGroupName, String pipelineName, PipelinesPatch pipeline) {
+    private Mono<PipelineInner> updateAsync(String resourceGroupName, String pipelineName, PipelinesPatch pipeline) {
         return beginUpdateAsync(resourceGroupName, pipelineName, pipeline).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline) {
-        update(resourceGroupName, pipelineName, pipeline, Context.NONE);
+    public PipelineInner update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline) {
+        return update(resourceGroupName, pipelineName, pipeline, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline, Context context) {
-        this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, pipelineName, pipeline, context));
+    public PipelineInner update(String resourceGroupName, String pipelineName, PipelinesPatch pipeline,
+        Context context) {
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, pipelineName, pipeline, context));
     }
 
     /**

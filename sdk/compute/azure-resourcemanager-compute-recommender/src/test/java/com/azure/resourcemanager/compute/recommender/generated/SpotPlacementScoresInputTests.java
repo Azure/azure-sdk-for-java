@@ -6,6 +6,7 @@ package com.azure.resourcemanager.compute.recommender.generated;
 
 import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.compute.recommender.models.ResourceSize;
+import com.azure.resourcemanager.compute.recommender.models.SpotPlacementPriority;
 import com.azure.resourcemanager.compute.recommender.models.SpotPlacementScoresInput;
 import java.util.Arrays;
 import org.junit.jupiter.api.Assertions;
@@ -14,12 +15,13 @@ public final class SpotPlacementScoresInputTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SpotPlacementScoresInput model = BinaryData.fromString(
-            "{\"desiredLocations\":[\"umjgrtfwvuk\",\"gaudcc\",\"nhsjcnyej\"],\"desiredSizes\":[{\"sku\":\"yhtnapczwlokjye\"},{\"sku\":\"kvnipjoxz\"},{\"sku\":\"chgejspodm\"},{\"sku\":\"lzydehojwyahux\"}],\"desiredCount\":1511051439,\"availabilityZones\":false}")
+            "{\"desiredLocations\":[\"umjgrtfwvuk\",\"gaudcc\",\"nhsjcnyej\"],\"desiredSizes\":[{\"sku\":\"yhtnapczwlokjye\"},{\"sku\":\"kvnipjoxz\"},{\"sku\":\"chgejspodm\"},{\"sku\":\"lzydehojwyahux\"}],\"desiredCount\":1511051439,\"availabilityZones\":false,\"priority\":\"SpotPlus\"}")
             .toObject(SpotPlacementScoresInput.class);
         Assertions.assertEquals("umjgrtfwvuk", model.desiredLocations().get(0));
         Assertions.assertEquals("yhtnapczwlokjye", model.desiredSizes().get(0).sku());
         Assertions.assertEquals(1511051439, model.desiredCount());
         Assertions.assertFalse(model.availabilityZones());
+        Assertions.assertEquals(SpotPlacementPriority.SPOT_PLUS, model.priority());
     }
 
     @org.junit.jupiter.api.Test
@@ -30,11 +32,13 @@ public final class SpotPlacementScoresInputTests {
                     new ResourceSize().withSku("kvnipjoxz"), new ResourceSize().withSku("chgejspodm"),
                     new ResourceSize().withSku("lzydehojwyahux")))
                 .withDesiredCount(1511051439)
-                .withAvailabilityZones(false);
+                .withAvailabilityZones(false)
+                .withPriority(SpotPlacementPriority.SPOT_PLUS);
         model = BinaryData.fromObject(model).toObject(SpotPlacementScoresInput.class);
         Assertions.assertEquals("umjgrtfwvuk", model.desiredLocations().get(0));
         Assertions.assertEquals("yhtnapczwlokjye", model.desiredSizes().get(0).sku());
         Assertions.assertEquals(1511051439, model.desiredCount());
         Assertions.assertFalse(model.availabilityZones());
+        Assertions.assertEquals(SpotPlacementPriority.SPOT_PLUS, model.priority());
     }
 }

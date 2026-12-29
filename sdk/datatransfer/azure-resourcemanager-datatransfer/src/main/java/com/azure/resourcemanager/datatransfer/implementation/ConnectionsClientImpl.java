@@ -555,26 +555,27 @@ public final class ConnectionsClientImpl implements ConnectionsClient {
      * @return the {@link PollerFlux} for polling of the connection resource definition.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    private PollerFlux<PollResult<Void>, Void> beginUpdateAsync(String resourceGroupName, String connectionName,
-        ConnectionsPatch connection) {
+    private PollerFlux<PollResult<ConnectionInner>, ConnectionInner> beginUpdateAsync(String resourceGroupName,
+        String connectionName, ConnectionsPatch connection) {
         Mono<Response<Flux<ByteBuffer>>> mono = updateWithResponseAsync(resourceGroupName, connectionName, connection);
-        return this.client.<Void, Void>getLroResult(mono, this.client.getHttpPipeline(), Void.class, Void.class,
-            this.client.getContext());
+        return this.client.<ConnectionInner, ConnectionInner>getLroResult(mono, this.client.getHttpPipeline(),
+            ConnectionInner.class, ConnectionInner.class, this.client.getContext());
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String connectionName,
-        ConnectionsPatch connection) {
+    public SyncPoller<PollResult<ConnectionInner>, ConnectionInner> beginUpdate(String resourceGroupName,
+        String connectionName, ConnectionsPatch connection) {
         return beginUpdate(resourceGroupName, connectionName, connection, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    public SyncPoller<PollResult<Void>, Void> beginUpdate(String resourceGroupName, String connectionName,
-        ConnectionsPatch connection, Context context) {
+    public SyncPoller<PollResult<ConnectionInner>, ConnectionInner> beginUpdate(String resourceGroupName,
+        String connectionName, ConnectionsPatch connection, Context context) {
         Response<BinaryData> response = updateWithResponse(resourceGroupName, connectionName, connection, context);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, context);
+        return this.client.<ConnectionInner, ConnectionInner>getLroResult(response, ConnectionInner.class,
+            ConnectionInner.class, context);
     }
 
     /**
@@ -589,21 +590,24 @@ public final class ConnectionsClientImpl implements ConnectionsClient {
      * @return the connection resource definition on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Void> updateAsync(String resourceGroupName, String connectionName, ConnectionsPatch connection) {
+    private Mono<ConnectionInner> updateAsync(String resourceGroupName, String connectionName,
+        ConnectionsPatch connection) {
         return beginUpdateAsync(resourceGroupName, connectionName, connection).last()
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void update(String resourceGroupName, String connectionName, ConnectionsPatch connection) {
-        update(resourceGroupName, connectionName, connection, Context.NONE);
+    public ConnectionInner update(String resourceGroupName, String connectionName, ConnectionsPatch connection) {
+        return update(resourceGroupName, connectionName, connection, Context.NONE);
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public void update(String resourceGroupName, String connectionName, ConnectionsPatch connection, Context context) {
-        this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, connectionName, connection, context));
+    public ConnectionInner update(String resourceGroupName, String connectionName, ConnectionsPatch connection,
+        Context context) {
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, connectionName, connection, context));
     }
 
     /**
