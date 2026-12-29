@@ -38,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -284,6 +285,7 @@ class ServiceBusSessionManager implements AutoCloseable, IServiceBusSessionManag
         }
         return Mono.defer(() -> {
             final AtomicReference<ServiceBusAmqpConnection> operationConnection = new AtomicReference<>();
+            final AtomicInteger transportRetries = new AtomicInteger();
             return createSessionReceiveLink(operationConnection).flatMap(link -> link.getEndpointStates()
                 .filter(e -> e == AmqpEndpointState.ACTIVE)
                 .next()
@@ -338,7 +340,10 @@ class ServiceBusSessionManager implements AutoCloseable, IServiceBusSessionManag
                         // The link closed remotely with 'Detach {errorCondition:com.microsoft:timeout}' frame because
                         // the broker waited for N seconds (60 sec hard limit today) but there was no free or new session.
                         return Mono.delay(Duration.ZERO);
-                    } else if (kind == RecoveryKind.LINK || kind == RecoveryKind.CONNECTION) {
+                    } else if ((kind == RecoveryKind.LINK || kind == RecoveryKind.CONNECTION)
+                        && (receiverOptions.isRollingSessionReceiver()
+                            || transportRetries.getAndIncrement()
+                                < connectionCacheWrapper.getRetryOptions().getMaxRetries())) {
                         // Link or connection-level error — retry to acquire a fresh link (or connection) after a
                         // bounded backoff, so a link that repeatedly detaches quickly does not spin the retry loop.
                         return Mono.delay(retryBackoff);

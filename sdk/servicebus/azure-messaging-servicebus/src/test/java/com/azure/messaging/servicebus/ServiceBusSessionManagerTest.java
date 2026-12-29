@@ -35,6 +35,7 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
@@ -201,11 +202,50 @@ class ServiceBusSessionManagerTest {
     }
 
     @ParameterizedTest
+    @CsvSource({
+        "LINK_DETACH_FORCED, 0, false",
+        "LINK_DETACH_FORCED, 1, false",
+        "LINK_DETACH_FORCED, 0, true",
+        "LINK_DETACH_FORCED, 1, true",
+        "CONNECTION_FORCED, 0, false",
+        "CONNECTION_FORCED, 1, false",
+        "CONNECTION_FORCED, 0, true",
+        "CONNECTION_FORCED, 1, true" })
+    void publicAcquisitionHonorsTransportRetryBudget(AmqpErrorCondition condition, int maxRetries, boolean named) {
+        final ConnectionCacheWrapper wrapper = mock(ConnectionCacheWrapper.class);
+        when(wrapper.getConnection()).thenReturn(Mono.just(connection));
+        when(wrapper.getRetryOptions())
+            .thenReturn(new AmqpRetryOptions().setMaxRetries(maxRetries).setDelay(Duration.ofMillis(1)));
+        when(wrapper.getFullyQualifiedNamespace()).thenReturn(NAMESPACE);
+        final String sessionId = named ? "requested-session" : null;
+        final ReceiverOptions options = named
+            ? ReceiverOptions.createNamedSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, 1, MAX_LOCK_RENEWAL, false,
+                sessionId)
+            : createUnnamedSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, 1, MAX_LOCK_RENEWAL, false, null,
+                SESSION_IDLE_TIMEOUT);
+        sessionManager = new ServiceBusSessionManager(ENTITY_PATH, ENTITY_TYPE, wrapper, messageSerializer, options,
+            CLIENT_IDENTIFIER, NOOP_TRACER);
+        final AmqpException failure = new AmqpException(true, condition, "transport failure", null);
+        final AtomicInteger attempts = new AtomicInteger();
+        when(connection.createReceiveLink(anyString(), eq(ENTITY_PATH), any(ServiceBusReceiveMode.class), isNull(),
+            eq(ENTITY_TYPE), eq(CLIENT_IDENTIFIER), eq(sessionId)))
+                .thenAnswer(ignored -> attempts.incrementAndGet() <= maxRetries + 1
+                    ? Mono.error(failure)
+                    : Mono.error(new IllegalStateException("Exceeded the configured transport retry budget")));
+
+        StepVerifier.create(sessionManager.getActiveLink())
+            .expectErrorSatisfies(error -> assertSame(failure, error))
+            .verify(Duration.ofSeconds(2));
+        assertEquals(maxRetries + 1, attempts.get());
+    }
+
+    @ParameterizedTest
     @EnumSource(value = AmqpErrorCondition.class, names = { "LINK_DETACH_FORCED", "CONNECTION_FORCED" })
     void wrappedAcquisitionFailureRecovers(AmqpErrorCondition condition) {
         final ConnectionCacheWrapper wrapper = Mockito.mock(ConnectionCacheWrapper.class);
         when(wrapper.getConnection()).thenReturn(Mono.just(connection));
-        when(wrapper.getRetryOptions()).thenReturn(new AmqpRetryOptions().setDelay(Duration.ofMillis(1)));
+        when(wrapper.getRetryOptions())
+            .thenReturn(new AmqpRetryOptions().setMaxRetries(0).setDelay(Duration.ofMillis(1)));
         when(wrapper.getFullyQualifiedNamespace()).thenReturn(NAMESPACE);
         final ReceiverOptions options = createUnnamedSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, 1,
             MAX_LOCK_RENEWAL, false, 5, SESSION_IDLE_TIMEOUT);

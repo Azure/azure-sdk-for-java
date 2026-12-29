@@ -37,6 +37,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
@@ -703,6 +705,43 @@ public class ReactorSenderTest {
 
         endpointStatePublisher.assertNoSubscribers();
         shutdownSignals.assertNoSubscribers();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void unacknowledgedCloseFinalizesLocally(boolean callerTimesOut) throws IOException {
+        options.setTryTimeout(Duration.ofMillis(100));
+        doAnswer(invocation -> {
+            ((Runnable) invocation.getArgument(0)).run();
+            return null;
+        }).when(reactorDispatcher).invoke(any(Runnable.class));
+        final org.apache.qpid.proton.engine.Session protonSession = Proton.connection().session();
+        final Sender localSender = protonSession.sender("unacknowledged");
+        localSender.open();
+        reactorSender = new ReactorSender(amqpConnection, ENTITY_PATH, localSender, handler, reactorProvider,
+            tokenManager, messageSerializer, options, scheduler, AmqpMetricsProvider.noop());
+        Mono<Void> close = reactorSender.closeAsync();
+        if (callerTimesOut) {
+            close = close.timeout(Duration.ofMillis(20), Mono.empty());
+        }
+
+        StepVerifier.create(close).expectComplete().verify(VERIFY_TIMEOUT);
+        StepVerifier.create(reactorSender.isClosed()).expectComplete().verify(VERIFY_TIMEOUT);
+        StepVerifier.create(reactorSender.getEndpointStates())
+            .expectNext(AmqpEndpointState.ACTIVE)
+            .expectComplete()
+            .verify(VERIFY_TIMEOUT);
+        verify(tokenManager).close();
+        verify(handler).close();
+        endpointStatePublisher.assertNoSubscribers();
+        shutdownSignals.assertNoSubscribers();
+        authorizationResults.assertNoSubscribers();
+        assertEquals(EndpointState.CLOSED, localSender.getLocalState());
+        Assertions.assertNotSame(localSender, protonSession.sender("unacknowledged"));
+
+        endpointStatePublisher.complete();
+        StepVerifier.create(reactorSender.closeAsync()).expectComplete().verify(VERIFY_TIMEOUT);
+        verify(tokenManager, times(1)).close();
     }
 
     /**

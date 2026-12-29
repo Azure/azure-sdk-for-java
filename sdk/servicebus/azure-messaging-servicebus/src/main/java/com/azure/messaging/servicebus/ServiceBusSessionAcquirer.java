@@ -29,6 +29,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Objects;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
@@ -56,6 +57,8 @@ import static com.azure.core.amqp.implementation.ClientConstants.ENTITY_PATH_KEY
  * For session enabled {@link ServiceBusProcessorClient} and {@link ServiceBusSessionReceiverAsyncClient},
  * the {@code timeoutRetryDisabled} is false, hence session acquirer retries on broker timeout. Retries are spaced by a
  * bounded backoff to avoid a tight CPU-burning loop when acquire attempts fail fast.
+ * Public acquisitions honor the configured retry budget for transport failures; processor acquisitions keep retrying.
+ * Waiting for an available session does not consume that transport retry budget.
  * </p>
  */
 final class ServiceBusSessionAcquirer {
@@ -66,6 +69,8 @@ final class ServiceBusSessionAcquirer {
     private final MessagingEntityType entityType;
     private final Duration tryTimeout;
     private final boolean timeoutRetryDisabled;
+    private final boolean isProcessor;
+    private final int maxTransportRetries;
     // Client-side guard for the non-retry (sync ServiceBusSessionReceiverClient) path.
     private final Duration clientSideTimeout;
     // Backoff between session-acquire retries on the retry-enabled (async receiver / processor) path.
@@ -89,6 +94,13 @@ final class ServiceBusSessionAcquirer {
     ServiceBusSessionAcquirer(ClientLogger logger, String identifier, String entityPath, MessagingEntityType entityType,
         ServiceBusReceiveMode receiveMode, Duration tryTimeout, boolean timeoutRetryDisabled,
         ConnectionCacheWrapper connectionCacheWrapper) {
+        this(logger, identifier, entityPath, entityType, receiveMode, tryTimeout, timeoutRetryDisabled,
+            connectionCacheWrapper, false);
+    }
+
+    ServiceBusSessionAcquirer(ClientLogger logger, String identifier, String entityPath, MessagingEntityType entityType,
+        ServiceBusReceiveMode receiveMode, Duration tryTimeout, boolean timeoutRetryDisabled,
+        ConnectionCacheWrapper connectionCacheWrapper, boolean isProcessor) {
         assert connectionCacheWrapper.isV2();
         this.logger = logger;
         this.identifier = identifier;
@@ -96,6 +108,8 @@ final class ServiceBusSessionAcquirer {
         this.entityType = entityType;
         this.tryTimeout = tryTimeout;
         this.timeoutRetryDisabled = timeoutRetryDisabled;
+        this.isProcessor = isProcessor;
+        this.maxTransportRetries = connectionCacheWrapper.getRetryOptions().getMaxRetries();
         // Bound a single acquire attempt on the sync (non-retry) path so that a hung broker/link that
         // never sends its detach surfaces a timeout in ~2x the tryTimeout, instead of blocking the
         // caller for the full operation timeout (the sum of all retry try-timeouts, ~245s with default
@@ -156,6 +170,7 @@ final class ServiceBusSessionAcquirer {
     private Mono<Session> acquireIntern(String sessionId) {
         return Mono.defer(() -> {
             final AtomicReference<ServiceBusAmqpConnection> operationConnection = new AtomicReference<>();
+            final AtomicInteger transportRetries = new AtomicInteger();
             if (timeoutRetryDisabled) {
                 return acquireSession(sessionId, operationConnection)
                     .timeout(clientSideTimeout,
@@ -188,7 +203,7 @@ final class ServiceBusSessionAcquirer {
                             if (failedConnection != null) {
                                 connectionCacheWrapper.invalidateConnection(failedConnection);
                             }
-                            return Mono.delay(retryBackoff);
+                            return retryTransportFailure(sessionId, t, transportRetries);
                         }
                         if (isTimeoutError(t)) {
                             logger.atVerbose()
@@ -203,15 +218,22 @@ final class ServiceBusSessionAcquirer {
                         if (kind == RecoveryKind.LINK) {
                             logger.atWarning()
                                 .addKeyValue(ENTITY_PATH_KEY, entityPath)
-                                .log("Link-level error acquiring session, retrying.", t);
+                                .log("Link-level error acquiring session.", t);
                             // Retry link-level failures after the same bounded backoff so repeated fast
                             // link detaches do not spin in a tight CPU-burning loop.
-                            return Mono.delay(retryBackoff);
+                            return retryTransportFailure(sessionId, t, transportRetries);
                         }
                         return publishError(sessionId, t, true);
                     })));
             }
         });
+    }
+
+    private Mono<Long> retryTransportFailure(String sessionId, Throwable error, AtomicInteger transportRetries) {
+        if (!isProcessor && transportRetries.getAndIncrement() >= maxTransportRetries) {
+            return publishError(sessionId, error, true);
+        }
+        return Mono.delay(retryBackoff);
     }
 
     /**

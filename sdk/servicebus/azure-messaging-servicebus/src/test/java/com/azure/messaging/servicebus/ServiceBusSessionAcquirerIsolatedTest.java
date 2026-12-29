@@ -7,10 +7,13 @@ import com.azure.core.amqp.AmqpRetryOptions;
 import com.azure.core.amqp.exception.AmqpErrorCondition;
 import com.azure.core.amqp.exception.AmqpErrorContext;
 import com.azure.core.amqp.exception.AmqpException;
+import com.azure.core.amqp.implementation.MessageSerializer;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.messaging.servicebus.implementation.MessagingEntityType;
 import com.azure.messaging.servicebus.implementation.ServiceBusAmqpConnection;
 import com.azure.messaging.servicebus.implementation.ServiceBusReceiveLink;
+import com.azure.messaging.servicebus.implementation.instrumentation.ReceiverKind;
+import com.azure.messaging.servicebus.implementation.instrumentation.ServiceBusReceiverInstrumentation;
 import com.azure.messaging.servicebus.models.ServiceBusReceiveMode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -20,6 +23,7 @@ import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
@@ -312,6 +316,87 @@ public class ServiceBusSessionAcquirerIsolatedTest {
         Mockito.verify(wrapper, Mockito.times(2)).invalidateConnection(any(ServiceBusAmqpConnection.class));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "LINK_DETACH_FORCED, 0, false",
+        "LINK_DETACH_FORCED, 1, false",
+        "LINK_DETACH_FORCED, 0, true",
+        "LINK_DETACH_FORCED, 1, true",
+        "CONNECTION_FORCED, 0, false",
+        "CONNECTION_FORCED, 1, false",
+        "CONNECTION_FORCED, 0, true",
+        "CONNECTION_FORCED, 1, true" })
+    public void shouldBoundPublicTransportRetries(AmqpErrorCondition condition, int maxRetries, boolean named) {
+        final AmqpException failure = new AmqpException(true, condition, "transport failure", null);
+        final Deque<Mono<ServiceBusReceiveLink>> links = new ArrayDeque<>();
+        for (int attempt = 0; attempt <= maxRetries; attempt++) {
+            links.add(Mono.error(failure));
+        }
+        links.add(Mono.error(new IllegalStateException("Exceeded the configured transport retry budget")));
+        final OnCreateSessionLink onCreate = new OnCreateSessionLink(links);
+        final ConnectionCacheWrapper wrapper = createMockConnectionWrapper(onCreate);
+        wrapper.getRetryOptions().setMaxRetries(maxRetries);
+        final ServiceBusSessionAcquirer acquirer = createSessionAcquirer(wrapper, false);
+
+        try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+            verifier.create(() -> named ? acquirer.acquire("session") : acquirer.acquire())
+                .thenAwait(RETRY_BACKOFF.multipliedBy(maxRetries + 2))
+                .verifyErrorSatisfies(error -> Assertions.assertSame(failure, error));
+        }
+        Assertions.assertEquals(1, onCreate.pending());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = AmqpErrorCondition.class, names = { "LINK_DETACH_FORCED", "CONNECTION_FORCED" })
+    public void shouldPreserveProcessorTransportRecovery(AmqpErrorCondition condition) {
+        final AmqpException failure = new AmqpException(true, condition, "transport failure", null);
+        final RuntimeException terminal = new RuntimeException("stop processor acquisition");
+        final Deque<Mono<ServiceBusReceiveLink>> links = new ArrayDeque<>();
+        links.add(Mono.error(failure));
+        links.add(Mono.error(failure));
+        links.add(Mono.error(terminal));
+        final ConnectionCacheWrapper wrapper = createMockConnectionWrapper(new OnCreateSessionLink(links));
+        wrapper.getRetryOptions().setMaxRetries(0);
+        final ServiceBusSessionAcquirer acquirer = new ServiceBusSessionAcquirer(LOGGER, IDENTIFIER, ENTITY_PATH,
+            ENTITY_TYPE, RECEIVE_MODE, TRY_TIMEOUT, false, wrapper, true);
+
+        try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+            verifier.create(acquirer::acquire)
+                .thenAwait(RETRY_BACKOFF.multipliedBy(3))
+                .verifyErrorSatisfies(error -> Assertions.assertSame(terminal, error));
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "LINK_DETACH_FORCED, false",
+        "LINK_DETACH_FORCED, true",
+        "CONNECTION_FORCED, false",
+        "CONNECTION_FORCED, true" })
+    public void shouldPreserveSessionReceiverProcessorIdentity(AmqpErrorCondition condition, boolean processor) {
+        final AmqpException failure = new AmqpException(true, condition, "transport failure", null);
+        final RuntimeException terminal = new RuntimeException("stop processor acquisition");
+        final Deque<Mono<ServiceBusReceiveLink>> links = new ArrayDeque<>();
+        links.add(Mono.error(failure));
+        links.add(Mono.error(failure));
+        links.add(Mono.error(terminal));
+        final OnCreateSessionLink onCreate = new OnCreateSessionLink(links);
+        final ConnectionCacheWrapper wrapper = createMockConnectionWrapper(onCreate);
+        wrapper.getRetryOptions().setMaxRetries(0);
+        final ServiceBusReceiverInstrumentation instrumentation = new ServiceBusReceiverInstrumentation(null, null,
+            "namespace", ENTITY_PATH, null, processor ? ReceiverKind.PROCESSOR : ReceiverKind.ASYNC_RECEIVER);
+        final ReceiverOptions options
+            = ReceiverOptions.createUnnamedSessionOptions(RECEIVE_MODE, 0, Duration.ZERO, false, null, TRY_TIMEOUT);
+        try (ServiceBusSessionReceiverAsyncClient receiver = new ServiceBusSessionReceiverAsyncClient("namespace",
+            ENTITY_PATH, ENTITY_TYPE, options, wrapper, instrumentation, mock(MessageSerializer.class), () -> {
+            }, IDENTIFIER, false); VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+            verifier.create(receiver::acceptNextSession)
+                .thenAwait(RETRY_BACKOFF.multipliedBy(3))
+                .verifyErrorSatisfies(error -> Assertions.assertSame(processor ? terminal : failure, error));
+        }
+        Assertions.assertEquals(processor ? 0 : 2, onCreate.pending());
+    }
+
     @Test
     @Execution(ExecutionMode.SAME_THREAD)
     public void shouldRetryOnBrokerTimeoutErrorIfRetryEnabled() {
@@ -322,6 +407,7 @@ public class ServiceBusSessionAcquirerIsolatedTest {
         sessionLinks.add(Mono.error(error));
         final OnCreateSessionLink onCreateSessionLink = new OnCreateSessionLink(sessionLinks);
         final ConnectionCacheWrapper cacheWrapper = createMockConnectionWrapper(onCreateSessionLink);
+        cacheWrapper.getRetryOptions().setMaxRetries(0);
         final ServiceBusSessionAcquirer sessionAcquirer = createSessionAcquirer(cacheWrapper, false);
 
         try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
@@ -342,6 +428,7 @@ public class ServiceBusSessionAcquirerIsolatedTest {
         sessionLinks.add(Mono.error(error));
         final OnCreateSessionLink onCreateSessionLink = new OnCreateSessionLink(sessionLinks);
         final ConnectionCacheWrapper cacheWrapper = createMockConnectionWrapper(onCreateSessionLink);
+        cacheWrapper.getRetryOptions().setMaxRetries(0);
         final ServiceBusSessionAcquirer sessionAcquirer = createSessionAcquirer(cacheWrapper, false);
 
         try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
