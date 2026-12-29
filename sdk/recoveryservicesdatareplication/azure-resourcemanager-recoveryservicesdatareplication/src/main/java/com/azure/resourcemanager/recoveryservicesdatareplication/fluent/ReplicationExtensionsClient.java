@@ -11,7 +11,7 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.Context;
 import com.azure.core.util.polling.SyncPoller;
-import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.models.ReplicationExtensionModelInner;
+import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.models.ReplicationExtensionInner;
 
 /**
  * An instance of this class provides access to all the operations defined in ReplicationExtensionsClient.
@@ -30,7 +30,7 @@ public interface ReplicationExtensionsClient {
      * @return the details of the replication extension along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<ReplicationExtensionModelInner> getWithResponse(String resourceGroupName, String vaultName,
+    Response<ReplicationExtensionInner> getWithResponse(String resourceGroupName, String vaultName,
         String replicationExtensionName, Context context);
 
     /**
@@ -45,7 +45,7 @@ public interface ReplicationExtensionsClient {
      * @return the details of the replication extension.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ReplicationExtensionModelInner get(String resourceGroupName, String vaultName, String replicationExtensionName);
+    ReplicationExtensionInner get(String resourceGroupName, String vaultName, String replicationExtensionName);
 
     /**
      * Creates the replication extension in the given vault.
@@ -60,9 +60,8 @@ public interface ReplicationExtensionsClient {
      * @return the {@link SyncPoller} for polling of replication extension model.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<ReplicationExtensionModelInner>, ReplicationExtensionModelInner> beginCreate(
-        String resourceGroupName, String vaultName, String replicationExtensionName,
-        ReplicationExtensionModelInner resource);
+    SyncPoller<PollResult<ReplicationExtensionInner>, ReplicationExtensionInner> beginCreate(String resourceGroupName,
+        String vaultName, String replicationExtensionName, ReplicationExtensionInner resource);
 
     /**
      * Creates the replication extension in the given vault.
@@ -78,9 +77,8 @@ public interface ReplicationExtensionsClient {
      * @return the {@link SyncPoller} for polling of replication extension model.
      */
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
-    SyncPoller<PollResult<ReplicationExtensionModelInner>, ReplicationExtensionModelInner> beginCreate(
-        String resourceGroupName, String vaultName, String replicationExtensionName,
-        ReplicationExtensionModelInner resource, Context context);
+    SyncPoller<PollResult<ReplicationExtensionInner>, ReplicationExtensionInner> beginCreate(String resourceGroupName,
+        String vaultName, String replicationExtensionName, ReplicationExtensionInner resource, Context context);
 
     /**
      * Creates the replication extension in the given vault.
@@ -95,8 +93,8 @@ public interface ReplicationExtensionsClient {
      * @return replication extension model.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ReplicationExtensionModelInner create(String resourceGroupName, String vaultName, String replicationExtensionName,
-        ReplicationExtensionModelInner resource);
+    ReplicationExtensionInner create(String resourceGroupName, String vaultName, String replicationExtensionName,
+        ReplicationExtensionInner resource);
 
     /**
      * Creates the replication extension in the given vault.
@@ -112,8 +110,8 @@ public interface ReplicationExtensionsClient {
      * @return replication extension model.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    ReplicationExtensionModelInner create(String resourceGroupName, String vaultName, String replicationExtensionName,
-        ReplicationExtensionModelInner resource, Context context);
+    ReplicationExtensionInner create(String resourceGroupName, String vaultName, String replicationExtensionName,
+        ReplicationExtensionInner resource, Context context);
 
     /**
      * Deletes the replication extension in the given vault.
@@ -184,7 +182,7 @@ public interface ReplicationExtensionsClient {
      * @return the list of replication extensions in the given vault as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<ReplicationExtensionModelInner> list(String resourceGroupName, String vaultName);
+    PagedIterable<ReplicationExtensionInner> list(String resourceGroupName, String vaultName);
 
     /**
      * Gets the list of replication extensions in the given vault.
@@ -198,5 +196,5 @@ public interface ReplicationExtensionsClient {
      * @return the list of replication extensions in the given vault as paginated response with {@link PagedIterable}.
      */
     @ServiceMethod(returns = ReturnType.COLLECTION)
-    PagedIterable<ReplicationExtensionModelInner> list(String resourceGroupName, String vaultName, Context context);
+    PagedIterable<ReplicationExtensionInner> list(String resourceGroupName, String vaultName, Context context);
 }

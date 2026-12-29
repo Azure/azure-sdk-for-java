@@ -56,25 +56,25 @@ public final class ProtectedItemsClientImpl implements ProtectedItemsClient {
     /**
      * The service client containing this operation class.
      */
-    private final RecoveryServicesDataReplicationManagementClientImpl client;
+    private final DataReplicationMgmtClientImpl client;
 
     /**
      * Initializes an instance of ProtectedItemsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    ProtectedItemsClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
+    ProtectedItemsClientImpl(DataReplicationMgmtClientImpl client) {
         this.service
             = RestProxy.create(ProtectedItemsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for RecoveryServicesDataReplicationManagementClientProtectedItems to be
-     * used by the proxy service to perform REST calls.
+     * The interface defining all the services for DataReplicationMgmtClientProtectedItems to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientProtectedItems")
+    @ServiceInterface(name = "DataReplicationMgmtClientProtectedItems")
     public interface ProtectedItemsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/protectedItems/{protectedItemName}")

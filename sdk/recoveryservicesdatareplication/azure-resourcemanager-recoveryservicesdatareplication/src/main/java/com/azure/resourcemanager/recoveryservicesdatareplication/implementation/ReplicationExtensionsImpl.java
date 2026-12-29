@@ -10,8 +10,8 @@ import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.util.Context;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.ReplicationExtensionsClient;
-import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.models.ReplicationExtensionModelInner;
-import com.azure.resourcemanager.recoveryservicesdatareplication.models.ReplicationExtensionModel;
+import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.models.ReplicationExtensionInner;
+import com.azure.resourcemanager.recoveryservicesdatareplication.models.ReplicationExtension;
 import com.azure.resourcemanager.recoveryservicesdatareplication.models.ReplicationExtensions;
 
 public final class ReplicationExtensionsImpl implements ReplicationExtensions {
@@ -27,19 +27,19 @@ public final class ReplicationExtensionsImpl implements ReplicationExtensions {
         this.serviceManager = serviceManager;
     }
 
-    public Response<ReplicationExtensionModel> getWithResponse(String resourceGroupName, String vaultName,
+    public Response<ReplicationExtension> getWithResponse(String resourceGroupName, String vaultName,
         String replicationExtensionName, Context context) {
-        Response<ReplicationExtensionModelInner> inner
+        Response<ReplicationExtensionInner> inner
             = this.serviceClient().getWithResponse(resourceGroupName, vaultName, replicationExtensionName, context);
         return new SimpleResponse<>(inner.getRequest(), inner.getStatusCode(), inner.getHeaders(),
-            new ReplicationExtensionModelImpl(inner.getValue(), this.manager()));
+            new ReplicationExtensionImpl(inner.getValue(), this.manager()));
     }
 
-    public ReplicationExtensionModel get(String resourceGroupName, String vaultName, String replicationExtensionName) {
-        ReplicationExtensionModelInner inner
+    public ReplicationExtension get(String resourceGroupName, String vaultName, String replicationExtensionName) {
+        ReplicationExtensionInner inner
             = this.serviceClient().get(resourceGroupName, vaultName, replicationExtensionName);
         if (inner != null) {
-            return new ReplicationExtensionModelImpl(inner, this.manager());
+            return new ReplicationExtensionImpl(inner, this.manager());
         } else {
             return null;
         }
@@ -53,21 +53,21 @@ public final class ReplicationExtensionsImpl implements ReplicationExtensions {
         this.serviceClient().delete(resourceGroupName, vaultName, replicationExtensionName, context);
     }
 
-    public PagedIterable<ReplicationExtensionModel> list(String resourceGroupName, String vaultName) {
+    public PagedIterable<ReplicationExtension> list(String resourceGroupName, String vaultName) {
         return this.list(resourceGroupName, vaultName, Context.NONE);
     }
 
-    public PagedIterable<ReplicationExtensionModel> list(String resourceGroupName, String vaultName, Context context) {
-        PagedIterable<ReplicationExtensionModelInner> inner
+    public PagedIterable<ReplicationExtension> list(String resourceGroupName, String vaultName, Context context) {
+        PagedIterable<ReplicationExtensionInner> inner
             = this.serviceClient().list(resourceGroupName, vaultName, context);
-        return ResourceManagerUtils.mapPage(inner, inner1 -> new ReplicationExtensionModelImpl(inner1, this.manager()));
+        return ResourceManagerUtils.mapPage(inner, inner1 -> new ReplicationExtensionImpl(inner1, this.manager()));
     }
 
-    public ReplicationExtensionModel getById(String id) {
+    public ReplicationExtension getById(String id) {
         return this.getByIdWithResponse(id, Context.NONE).getValue();
     }
 
-    public Response<ReplicationExtensionModel> getByIdWithResponse(String id, Context context) {
+    public Response<ReplicationExtension> getByIdWithResponse(String id, Context context) {
         String resourceGroupName = ResourceManagerUtils.getRequiredValueFromIdByParameterName(id,
             "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/replicationExtensions/{replicationExtensionName}",
             "resourceGroupName", "resourceGroups", LOGGER);
@@ -105,7 +105,7 @@ public final class ReplicationExtensionsImpl implements ReplicationExtensions {
         return this.serviceManager;
     }
 
-    public ReplicationExtensionModelImpl define(String name) {
-        return new ReplicationExtensionModelImpl(name, this.manager());
+    public ReplicationExtensionImpl define(String name) {
+        return new ReplicationExtensionImpl(name, this.manager());
     }
 }

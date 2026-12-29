@@ -71,9 +71,9 @@ public class ProtectedItemModelCustomProperties implements JsonSerializable<Prot
                 }
                 // Use the discriminator value to determine which subtype should be deserialized.
                 if ("HyperVToAzStackHCI".equals(discriminatorValue)) {
-                    return HyperVToAzStackHCIProtectedItemModelCustomProperties.fromJson(readerToUse.reset());
+                    return HyperVToAzStackHciProtectedItemCustomProps.fromJson(readerToUse.reset());
                 } else if ("VMwareToAzStackHCI".equals(discriminatorValue)) {
-                    return VMwareToAzStackHCIProtectedItemModelCustomProperties.fromJson(readerToUse.reset());
+                    return VMwareToAzStackHciProtectedItemCustomProps.fromJson(readerToUse.reset());
                 } else {
                     return fromJsonKnownDiscriminator(readerToUse.reset());
                 }

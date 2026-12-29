@@ -24,7 +24,7 @@ public interface ReplicationExtensions {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the details of the replication extension along with {@link Response}.
      */
-    Response<ReplicationExtensionModel> getWithResponse(String resourceGroupName, String vaultName,
+    Response<ReplicationExtension> getWithResponse(String resourceGroupName, String vaultName,
         String replicationExtensionName, Context context);
 
     /**
@@ -38,7 +38,7 @@ public interface ReplicationExtensions {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the details of the replication extension.
      */
-    ReplicationExtensionModel get(String resourceGroupName, String vaultName, String replicationExtensionName);
+    ReplicationExtension get(String resourceGroupName, String vaultName, String replicationExtensionName);
 
     /**
      * Deletes the replication extension in the given vault.
@@ -75,7 +75,7 @@ public interface ReplicationExtensions {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the list of replication extensions in the given vault as paginated response with {@link PagedIterable}.
      */
-    PagedIterable<ReplicationExtensionModel> list(String resourceGroupName, String vaultName);
+    PagedIterable<ReplicationExtension> list(String resourceGroupName, String vaultName);
 
     /**
      * Gets the list of replication extensions in the given vault.
@@ -88,7 +88,7 @@ public interface ReplicationExtensions {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the list of replication extensions in the given vault as paginated response with {@link PagedIterable}.
      */
-    PagedIterable<ReplicationExtensionModel> list(String resourceGroupName, String vaultName, Context context);
+    PagedIterable<ReplicationExtension> list(String resourceGroupName, String vaultName, Context context);
 
     /**
      * Gets the details of the replication extension.
@@ -99,7 +99,7 @@ public interface ReplicationExtensions {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the details of the replication extension along with {@link Response}.
      */
-    ReplicationExtensionModel getById(String id);
+    ReplicationExtension getById(String id);
 
     /**
      * Gets the details of the replication extension.
@@ -111,7 +111,7 @@ public interface ReplicationExtensions {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the details of the replication extension along with {@link Response}.
      */
-    Response<ReplicationExtensionModel> getByIdWithResponse(String id, Context context);
+    Response<ReplicationExtension> getByIdWithResponse(String id, Context context);
 
     /**
      * Deletes the replication extension in the given vault.
@@ -135,10 +135,10 @@ public interface ReplicationExtensions {
     void deleteByIdWithResponse(String id, Context context);
 
     /**
-     * Begins definition for a new ReplicationExtensionModel resource.
+     * Begins definition for a new ReplicationExtension resource.
      * 
      * @param name resource name.
-     * @return the first stage of the new ReplicationExtensionModel definition.
+     * @return the first stage of the new ReplicationExtension definition.
      */
-    ReplicationExtensionModel.DefinitionStages.Blank define(String name);
+    ReplicationExtension.DefinitionStages.Blank define(String name);
 }

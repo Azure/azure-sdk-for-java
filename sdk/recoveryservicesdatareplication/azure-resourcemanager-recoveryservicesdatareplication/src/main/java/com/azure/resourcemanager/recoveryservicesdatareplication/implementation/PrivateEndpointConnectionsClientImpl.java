@@ -52,26 +52,25 @@ public final class PrivateEndpointConnectionsClientImpl implements PrivateEndpoi
     /**
      * The service client containing this operation class.
      */
-    private final RecoveryServicesDataReplicationManagementClientImpl client;
+    private final DataReplicationMgmtClientImpl client;
 
     /**
      * Initializes an instance of PrivateEndpointConnectionsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    PrivateEndpointConnectionsClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
+    PrivateEndpointConnectionsClientImpl(DataReplicationMgmtClientImpl client) {
         this.service = RestProxy.create(PrivateEndpointConnectionsService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for
-     * RecoveryServicesDataReplicationManagementClientPrivateEndpointConnections to be used by the proxy service to
-     * perform REST calls.
+     * The interface defining all the services for DataReplicationMgmtClientPrivateEndpointConnections to be used by the
+     * proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientPrivateEndpointConnections")
+    @ServiceInterface(name = "DataReplicationMgmtClientPrivateEndpointConnections")
     public interface PrivateEndpointConnectionsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/privateEndpointConnections/{privateEndpointConnectionName}")

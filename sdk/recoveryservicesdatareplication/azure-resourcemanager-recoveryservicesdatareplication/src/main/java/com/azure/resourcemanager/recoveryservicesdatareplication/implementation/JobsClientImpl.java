@@ -43,24 +43,24 @@ public final class JobsClientImpl implements JobsClient {
     /**
      * The service client containing this operation class.
      */
-    private final RecoveryServicesDataReplicationManagementClientImpl client;
+    private final DataReplicationMgmtClientImpl client;
 
     /**
      * Initializes an instance of JobsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    JobsClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
+    JobsClientImpl(DataReplicationMgmtClientImpl client) {
         this.service = RestProxy.create(JobsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for RecoveryServicesDataReplicationManagementClientJobs to be used by the
-     * proxy service to perform REST calls.
+     * The interface defining all the services for DataReplicationMgmtClientJobs to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientJobs")
+    @ServiceInterface(name = "DataReplicationMgmtClientJobs")
     public interface JobsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/jobs/{jobName}")

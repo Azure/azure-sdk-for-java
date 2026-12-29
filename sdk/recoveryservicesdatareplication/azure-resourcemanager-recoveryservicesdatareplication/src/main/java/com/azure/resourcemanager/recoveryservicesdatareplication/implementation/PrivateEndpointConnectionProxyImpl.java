@@ -82,7 +82,7 @@ public final class PrivateEndpointConnectionProxyImpl
 
     public PrivateEndpointConnectionProxy create(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getPrivateEndpointConnectionProxies()
+            .getPrivateEndpointConnProxies()
             .createWithResponse(resourceGroupName, vaultName, privateEndpointConnectionProxyName, this.innerModel(),
                 context)
             .getValue();
@@ -102,7 +102,7 @@ public final class PrivateEndpointConnectionProxyImpl
 
     public PrivateEndpointConnectionProxy refresh(Context context) {
         this.innerObject = serviceManager.serviceClient()
-            .getPrivateEndpointConnectionProxies()
+            .getPrivateEndpointConnProxies()
             .getWithResponse(resourceGroupName, vaultName, privateEndpointConnectionProxyName, context)
             .getValue();
         return this;
@@ -110,12 +110,12 @@ public final class PrivateEndpointConnectionProxyImpl
 
     public Response<PrivateEndpointConnectionProxy> validateWithResponse(PrivateEndpointConnectionProxyInner body,
         Context context) {
-        return serviceManager.privateEndpointConnectionProxies()
+        return serviceManager.privateEndpointConnProxies()
             .validateWithResponse(resourceGroupName, vaultName, privateEndpointConnectionProxyName, body, context);
     }
 
     public PrivateEndpointConnectionProxy validate(PrivateEndpointConnectionProxyInner body) {
-        return serviceManager.privateEndpointConnectionProxies()
+        return serviceManager.privateEndpointConnProxies()
             .validate(resourceGroupName, vaultName, privateEndpointConnectionProxyName, body);
     }
 

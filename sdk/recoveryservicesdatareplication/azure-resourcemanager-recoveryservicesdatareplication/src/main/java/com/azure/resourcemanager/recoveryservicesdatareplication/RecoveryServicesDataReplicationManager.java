@@ -24,24 +24,22 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.RecoveryServicesDataReplicationManagementClient;
+import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.DataReplicationMgmtClient;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.CheckNameAvailabilitiesImpl;
+import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.DataReplicationMgmtClientBuilder;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.DeploymentPreflightsImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.EmailConfigurationsImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.EventsImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.FabricAgentsImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.FabricsImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.JobsImpl;
-import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.LocationBasedOperationResultsImpl;
-import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.OperationResultsImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.OperationsImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.PoliciesImpl;
-import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.PrivateEndpointConnectionProxiesImpl;
+import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.PrivateEndpointConnProxiesImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.PrivateEndpointConnectionsImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.PrivateLinkResourcesImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ProtectedItemsImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.RecoveryPointsImpl;
-import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.RecoveryServicesDataReplicationManagementClientBuilder;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ReplicationExtensionsImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.implementation.VaultsImpl;
 import com.azure.resourcemanager.recoveryservicesdatareplication.models.CheckNameAvailabilities;
@@ -51,11 +49,9 @@ import com.azure.resourcemanager.recoveryservicesdatareplication.models.Events;
 import com.azure.resourcemanager.recoveryservicesdatareplication.models.FabricAgents;
 import com.azure.resourcemanager.recoveryservicesdatareplication.models.Fabrics;
 import com.azure.resourcemanager.recoveryservicesdatareplication.models.Jobs;
-import com.azure.resourcemanager.recoveryservicesdatareplication.models.LocationBasedOperationResults;
-import com.azure.resourcemanager.recoveryservicesdatareplication.models.OperationResults;
 import com.azure.resourcemanager.recoveryservicesdatareplication.models.Operations;
 import com.azure.resourcemanager.recoveryservicesdatareplication.models.Policies;
-import com.azure.resourcemanager.recoveryservicesdatareplication.models.PrivateEndpointConnectionProxies;
+import com.azure.resourcemanager.recoveryservicesdatareplication.models.PrivateEndpointConnProxies;
 import com.azure.resourcemanager.recoveryservicesdatareplication.models.PrivateEndpointConnections;
 import com.azure.resourcemanager.recoveryservicesdatareplication.models.PrivateLinkResources;
 import com.azure.resourcemanager.recoveryservicesdatareplication.models.ProtectedItems;
@@ -93,7 +89,7 @@ public final class RecoveryServicesDataReplicationManager {
 
     private PrivateEndpointConnections privateEndpointConnections;
 
-    private PrivateEndpointConnectionProxies privateEndpointConnectionProxies;
+    private PrivateEndpointConnProxies privateEndpointConnProxies;
 
     private PrivateLinkResources privateLinkResources;
 
@@ -107,17 +103,13 @@ public final class RecoveryServicesDataReplicationManager {
 
     private DeploymentPreflights deploymentPreflights;
 
-    private OperationResults operationResults;
-
-    private LocationBasedOperationResults locationBasedOperationResults;
-
-    private final RecoveryServicesDataReplicationManagementClient clientObject;
+    private final DataReplicationMgmtClient clientObject;
 
     private RecoveryServicesDataReplicationManager(HttpPipeline httpPipeline, AzureProfile profile,
         Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new RecoveryServicesDataReplicationManagementClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new DataReplicationMgmtClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .subscriptionId(profile.getSubscriptionId())
             .defaultPollInterval(defaultPollInterval)
@@ -439,16 +431,16 @@ public final class RecoveryServicesDataReplicationManager {
     }
 
     /**
-     * Gets the resource collection API of PrivateEndpointConnectionProxies. It manages PrivateEndpointConnectionProxy.
+     * Gets the resource collection API of PrivateEndpointConnProxies. It manages PrivateEndpointConnectionProxy.
      * 
-     * @return Resource collection API of PrivateEndpointConnectionProxies.
+     * @return Resource collection API of PrivateEndpointConnProxies.
      */
-    public PrivateEndpointConnectionProxies privateEndpointConnectionProxies() {
-        if (this.privateEndpointConnectionProxies == null) {
-            this.privateEndpointConnectionProxies
-                = new PrivateEndpointConnectionProxiesImpl(clientObject.getPrivateEndpointConnectionProxies(), this);
+    public PrivateEndpointConnProxies privateEndpointConnProxies() {
+        if (this.privateEndpointConnProxies == null) {
+            this.privateEndpointConnProxies
+                = new PrivateEndpointConnProxiesImpl(clientObject.getPrivateEndpointConnProxies(), this);
         }
-        return privateEndpointConnectionProxies;
+        return privateEndpointConnProxies;
     }
 
     /**
@@ -488,7 +480,7 @@ public final class RecoveryServicesDataReplicationManager {
     }
 
     /**
-     * Gets the resource collection API of ReplicationExtensions. It manages ReplicationExtensionModel.
+     * Gets the resource collection API of ReplicationExtensions. It manages ReplicationExtension.
      * 
      * @return Resource collection API of ReplicationExtensions.
      */
@@ -525,37 +517,12 @@ public final class RecoveryServicesDataReplicationManager {
     }
 
     /**
-     * Gets the resource collection API of OperationResults.
+     * Gets wrapped service client DataReplicationMgmtClient providing direct access to the underlying auto-generated
+     * API implementation, based on Azure REST API.
      * 
-     * @return Resource collection API of OperationResults.
+     * @return Wrapped service client DataReplicationMgmtClient.
      */
-    public OperationResults operationResults() {
-        if (this.operationResults == null) {
-            this.operationResults = new OperationResultsImpl(clientObject.getOperationResults(), this);
-        }
-        return operationResults;
-    }
-
-    /**
-     * Gets the resource collection API of LocationBasedOperationResults.
-     * 
-     * @return Resource collection API of LocationBasedOperationResults.
-     */
-    public LocationBasedOperationResults locationBasedOperationResults() {
-        if (this.locationBasedOperationResults == null) {
-            this.locationBasedOperationResults
-                = new LocationBasedOperationResultsImpl(clientObject.getLocationBasedOperationResults(), this);
-        }
-        return locationBasedOperationResults;
-    }
-
-    /**
-     * Gets wrapped service client RecoveryServicesDataReplicationManagementClient providing direct access to the
-     * underlying auto-generated API implementation, based on Azure REST API.
-     * 
-     * @return Wrapped service client RecoveryServicesDataReplicationManagementClient.
-     */
-    public RecoveryServicesDataReplicationManagementClient serviceClient() {
+    public DataReplicationMgmtClient serviceClient() {
         return this.clientObject;
     }
 }

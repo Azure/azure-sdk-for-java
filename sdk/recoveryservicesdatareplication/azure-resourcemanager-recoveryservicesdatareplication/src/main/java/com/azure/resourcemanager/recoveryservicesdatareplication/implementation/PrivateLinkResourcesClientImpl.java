@@ -43,25 +43,25 @@ public final class PrivateLinkResourcesClientImpl implements PrivateLinkResource
     /**
      * The service client containing this operation class.
      */
-    private final RecoveryServicesDataReplicationManagementClientImpl client;
+    private final DataReplicationMgmtClientImpl client;
 
     /**
      * Initializes an instance of PrivateLinkResourcesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    PrivateLinkResourcesClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
+    PrivateLinkResourcesClientImpl(DataReplicationMgmtClientImpl client) {
         this.service = RestProxy.create(PrivateLinkResourcesService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for RecoveryServicesDataReplicationManagementClientPrivateLinkResources
-     * to be used by the proxy service to perform REST calls.
+     * The interface defining all the services for DataReplicationMgmtClientPrivateLinkResources to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientPrivateLinkResources")
+    @ServiceInterface(name = "DataReplicationMgmtClientPrivateLinkResources")
     public interface PrivateLinkResourcesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}/privateLinkResources/{privateLinkResourceName}")

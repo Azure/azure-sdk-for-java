@@ -102,7 +102,7 @@ public final class JobModelProperties implements JsonSerializable<JobModelProper
     /*
      * Job model custom properties.
      */
-    private JobModelCustomProperties customProperties;
+    private JobCustomProperties customProperties;
 
     /*
      * Gets or sets the provisioning state of the job.
@@ -264,7 +264,7 @@ public final class JobModelProperties implements JsonSerializable<JobModelProper
      * 
      * @return the customProperties value.
      */
-    public JobModelCustomProperties customProperties() {
+    public JobCustomProperties customProperties() {
         return this.customProperties;
     }
 
@@ -304,7 +304,7 @@ public final class JobModelProperties implements JsonSerializable<JobModelProper
                 reader.nextToken();
 
                 if ("customProperties".equals(fieldName)) {
-                    deserializedJobModelProperties.customProperties = JobModelCustomProperties.fromJson(reader);
+                    deserializedJobModelProperties.customProperties = JobCustomProperties.fromJson(reader);
                 } else if ("displayName".equals(fieldName)) {
                     deserializedJobModelProperties.displayName = reader.getString();
                 } else if ("state".equals(fieldName)) {

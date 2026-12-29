@@ -39,25 +39,25 @@ public final class DeploymentPreflightsClientImpl implements DeploymentPreflight
     /**
      * The service client containing this operation class.
      */
-    private final RecoveryServicesDataReplicationManagementClientImpl client;
+    private final DataReplicationMgmtClientImpl client;
 
     /**
      * Initializes an instance of DeploymentPreflightsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    DeploymentPreflightsClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
+    DeploymentPreflightsClientImpl(DataReplicationMgmtClientImpl client) {
         this.service = RestProxy.create(DeploymentPreflightsService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for RecoveryServicesDataReplicationManagementClientDeploymentPreflights
-     * to be used by the proxy service to perform REST calls.
+     * The interface defining all the services for DataReplicationMgmtClientDeploymentPreflights to be used by the proxy
+     * service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientDeploymentPreflights")
+    @ServiceInterface(name = "DataReplicationMgmtClientDeploymentPreflights")
     public interface DeploymentPreflightsService {
         @Headers({ "Content-Type: application/json" })
         @Post("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/deployments/{deploymentId}/preflight")

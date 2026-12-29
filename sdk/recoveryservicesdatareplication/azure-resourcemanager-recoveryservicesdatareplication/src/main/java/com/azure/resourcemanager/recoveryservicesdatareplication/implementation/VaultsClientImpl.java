@@ -54,24 +54,24 @@ public final class VaultsClientImpl implements VaultsClient {
     /**
      * The service client containing this operation class.
      */
-    private final RecoveryServicesDataReplicationManagementClientImpl client;
+    private final DataReplicationMgmtClientImpl client;
 
     /**
      * Initializes an instance of VaultsClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    VaultsClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
+    VaultsClientImpl(DataReplicationMgmtClientImpl client) {
         this.service = RestProxy.create(VaultsService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for RecoveryServicesDataReplicationManagementClientVaults to be used by
-     * the proxy service to perform REST calls.
+     * The interface defining all the services for DataReplicationMgmtClientVaults to be used by the proxy service to
+     * perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientVaults")
+    @ServiceInterface(name = "DataReplicationMgmtClientVaults")
     public interface VaultsService {
         @Headers({ "Content-Type: application/json" })
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.DataReplication/replicationVaults/{vaultName}")

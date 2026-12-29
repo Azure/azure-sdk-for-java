@@ -40,26 +40,25 @@ public final class CheckNameAvailabilitiesClientImpl implements CheckNameAvailab
     /**
      * The service client containing this operation class.
      */
-    private final RecoveryServicesDataReplicationManagementClientImpl client;
+    private final DataReplicationMgmtClientImpl client;
 
     /**
      * Initializes an instance of CheckNameAvailabilitiesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    CheckNameAvailabilitiesClientImpl(RecoveryServicesDataReplicationManagementClientImpl client) {
+    CheckNameAvailabilitiesClientImpl(DataReplicationMgmtClientImpl client) {
         this.service = RestProxy.create(CheckNameAvailabilitiesService.class, client.getHttpPipeline(),
             client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for
-     * RecoveryServicesDataReplicationManagementClientCheckNameAvailabilities to be used by the proxy service to perform
-     * REST calls.
+     * The interface defining all the services for DataReplicationMgmtClientCheckNameAvailabilities to be used by the
+     * proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "RecoveryServicesDataReplicationManagementClientCheckNameAvailabilities")
+    @ServiceInterface(name = "DataReplicationMgmtClientCheckNameAvailabilities")
     public interface CheckNameAvailabilitiesService {
         @Headers({ "Content-Type: application/json" })
         @Post("/subscriptions/{subscriptionId}/providers/Microsoft.DataReplication/locations/{location}/checkNameAvailability")
