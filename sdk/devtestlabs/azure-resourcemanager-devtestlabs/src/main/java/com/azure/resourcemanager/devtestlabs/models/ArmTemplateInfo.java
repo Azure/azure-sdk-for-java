@@ -5,7 +5,6 @@
 package com.azure.resourcemanager.devtestlabs.models;
 
 import com.azure.resourcemanager.devtestlabs.fluent.models.ArmTemplateInfoInner;
-import java.util.Map;
 
 /**
  * An immutable client-side representation of ArmTemplateInfo.
@@ -16,14 +15,14 @@ public interface ArmTemplateInfo {
      * 
      * @return the template value.
      */
-    Map<String, Object> template();
+    Object template();
 
     /**
      * Gets the parameters property: The parameters of the ARM template.
      * 
      * @return the parameters value.
      */
-    Map<String, Object> parameters();
+    Object parameters();
 
     /**
      * Gets the inner com.azure.resourcemanager.devtestlabs.fluent.models.ArmTemplateInfoInner object.

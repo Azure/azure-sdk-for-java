@@ -71,8 +71,8 @@ public final class LabVirtualMachinePropertiesImpl implements LabVirtualMachineP
         return this.innerModel().size();
     }
 
-    public String userName() {
-        return this.innerModel().userName();
+    public String username() {
+        return this.innerModel().username();
     }
 
     public String password() {

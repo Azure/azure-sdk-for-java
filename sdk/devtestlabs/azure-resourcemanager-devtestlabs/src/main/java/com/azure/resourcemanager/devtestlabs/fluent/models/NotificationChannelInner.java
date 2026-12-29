@@ -151,25 +151,25 @@ public final class NotificationChannelInner extends ProxyResource {
     }
 
     /**
-     * Get the webHookUrl property: The webhook URL to send notifications to.
+     * Get the webhookUrl property: The webhook URL to send notifications to.
      * 
-     * @return the webHookUrl value.
+     * @return the webhookUrl value.
      */
-    public String webHookUrl() {
-        return this.innerProperties() == null ? null : this.innerProperties().webHookUrl();
+    public String webhookUrl() {
+        return this.innerProperties() == null ? null : this.innerProperties().webhookUrl();
     }
 
     /**
-     * Set the webHookUrl property: The webhook URL to send notifications to.
+     * Set the webhookUrl property: The webhook URL to send notifications to.
      * 
-     * @param webHookUrl the webHookUrl value to set.
+     * @param webhookUrl the webhookUrl value to set.
      * @return the NotificationChannelInner object itself.
      */
-    public NotificationChannelInner withWebHookUrl(String webHookUrl) {
+    public NotificationChannelInner withWebhookUrl(String webhookUrl) {
         if (this.innerProperties() == null) {
             this.innerProperties = new NotificationChannelProperties();
         }
-        this.innerProperties().withWebHookUrl(webHookUrl);
+        this.innerProperties().withWebhookUrl(webhookUrl);
         return this;
     }
 

@@ -185,7 +185,7 @@ public final class ArtifactInner extends ProxyResource {
      * 
      * @return the parameters value.
      */
-    public Map<String, Object> parameters() {
+    public Object parameters() {
         return this.innerProperties() == null ? null : this.innerProperties().parameters();
     }
 

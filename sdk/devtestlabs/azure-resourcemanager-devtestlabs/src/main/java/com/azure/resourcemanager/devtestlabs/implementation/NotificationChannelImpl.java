@@ -53,8 +53,8 @@ public final class NotificationChannelImpl
         return this.innerModel().systemData();
     }
 
-    public String webHookUrl() {
-        return this.innerModel().webHookUrl();
+    public String webhookUrl() {
+        return this.innerModel().webhookUrl();
     }
 
     public String emailRecipient() {
@@ -216,8 +216,8 @@ public final class NotificationChannelImpl
         }
     }
 
-    public NotificationChannelImpl withWebHookUrl(String webHookUrl) {
-        this.innerModel().withWebHookUrl(webHookUrl);
+    public NotificationChannelImpl withWebhookUrl(String webhookUrl) {
+        this.innerModel().withWebhookUrl(webhookUrl);
         return this;
     }
 

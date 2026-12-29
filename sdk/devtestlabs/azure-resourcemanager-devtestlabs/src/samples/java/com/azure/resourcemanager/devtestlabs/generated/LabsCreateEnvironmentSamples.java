@@ -28,7 +28,7 @@ public final class LabsCreateEnvironmentSamples {
                 .withLocation("{location}")
                 .withTags(mapOf("tagName1", "tagValue1"))
                 .withSize("Standard_A2_v2")
-                .withUserName("{userName}")
+                .withUsername("{userName}")
                 .withPassword("fakeTokenPlaceholder")
                 .withLabSubnetName("{virtualnetwork-subnet-name}")
                 .withLabVirtualNetworkId(

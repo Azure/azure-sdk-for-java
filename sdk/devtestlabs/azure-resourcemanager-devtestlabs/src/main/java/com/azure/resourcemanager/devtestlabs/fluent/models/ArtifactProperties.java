@@ -11,7 +11,6 @@ import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
-import java.util.Map;
 
 /**
  * Properties of an artifact.
@@ -51,7 +50,7 @@ public final class ArtifactProperties implements JsonSerializable<ArtifactProper
     /*
      * The artifact's parameters.
      */
-    private Map<String, Object> parameters;
+    private Object parameters;
 
     /*
      * The artifact's creation date.
@@ -123,7 +122,7 @@ public final class ArtifactProperties implements JsonSerializable<ArtifactProper
      * 
      * @return the parameters value.
      */
-    public Map<String, Object> parameters() {
+    public Object parameters() {
         return this.parameters;
     }
 
@@ -169,8 +168,7 @@ public final class ArtifactProperties implements JsonSerializable<ArtifactProper
                 } else if ("targetOsType".equals(fieldName)) {
                     deserializedArtifactProperties.targetOsType = reader.getString();
                 } else if ("parameters".equals(fieldName)) {
-                    Map<String, Object> parameters = reader.readMap(reader1 -> reader1.readUntyped());
-                    deserializedArtifactProperties.parameters = parameters;
+                    deserializedArtifactProperties.parameters = reader.readUntyped();
                 } else if ("createdDate".equals(fieldName)) {
                     deserializedArtifactProperties.createdDate = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));

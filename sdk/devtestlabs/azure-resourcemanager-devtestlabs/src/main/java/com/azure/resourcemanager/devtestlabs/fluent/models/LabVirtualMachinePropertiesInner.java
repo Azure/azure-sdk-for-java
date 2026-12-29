@@ -80,7 +80,7 @@ public final class LabVirtualMachinePropertiesInner implements JsonSerializable<
     /*
      * The user name of the virtual machine.
      */
-    private String userName;
+    private String username;
 
     /*
      * The password of the virtual machine administrator.
@@ -365,22 +365,22 @@ public final class LabVirtualMachinePropertiesInner implements JsonSerializable<
     }
 
     /**
-     * Get the userName property: The user name of the virtual machine.
+     * Get the username property: The user name of the virtual machine.
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    public String userName() {
-        return this.userName;
+    public String username() {
+        return this.username;
     }
 
     /**
-     * Set the userName property: The user name of the virtual machine.
+     * Set the username property: The user name of the virtual machine.
      * 
-     * @param userName the userName value to set.
+     * @param username the username value to set.
      * @return the LabVirtualMachinePropertiesInner object itself.
      */
-    public LabVirtualMachinePropertiesInner withUserName(String userName) {
-        this.userName = userName;
+    public LabVirtualMachinePropertiesInner withUsername(String username) {
+        this.username = username;
         return this;
     }
 
@@ -794,7 +794,7 @@ public final class LabVirtualMachinePropertiesInner implements JsonSerializable<
             this.createdDate == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.createdDate));
         jsonWriter.writeStringField("customImageId", this.customImageId);
         jsonWriter.writeStringField("size", this.size);
-        jsonWriter.writeStringField("userName", this.userName);
+        jsonWriter.writeStringField("userName", this.username);
         jsonWriter.writeStringField("password", this.password);
         jsonWriter.writeStringField("sshKey", this.sshKey);
         jsonWriter.writeBooleanField("isAuthenticationWithSshKey", this.isAuthenticationWithSshKey);
@@ -851,7 +851,7 @@ public final class LabVirtualMachinePropertiesInner implements JsonSerializable<
                 } else if ("size".equals(fieldName)) {
                     deserializedLabVirtualMachinePropertiesInner.size = reader.getString();
                 } else if ("userName".equals(fieldName)) {
-                    deserializedLabVirtualMachinePropertiesInner.userName = reader.getString();
+                    deserializedLabVirtualMachinePropertiesInner.username = reader.getString();
                 } else if ("password".equals(fieldName)) {
                     deserializedLabVirtualMachinePropertiesInner.password = reader.getString();
                 } else if ("sshKey".equals(fieldName)) {

@@ -130,11 +130,11 @@ public interface LabVirtualMachine {
     String size();
 
     /**
-     * Gets the userName property: The user name of the virtual machine.
+     * Gets the username property: The user name of the virtual machine.
      * 
-     * @return the userName value.
+     * @return the username value.
      */
-    String userName();
+    String username();
 
     /**
      * Gets the password property: The password of the virtual machine administrator.
@@ -373,7 +373,7 @@ public interface LabVirtualMachine {
         interface WithCreate extends DefinitionStages.WithLocation, DefinitionStages.WithTags,
             DefinitionStages.WithNotes, DefinitionStages.WithOwnerObjectId, DefinitionStages.WithOwnerUserPrincipalName,
             DefinitionStages.WithCreatedDate, DefinitionStages.WithCustomImageId, DefinitionStages.WithSize,
-            DefinitionStages.WithUserName, DefinitionStages.WithPassword, DefinitionStages.WithSshKey,
+            DefinitionStages.WithUsername, DefinitionStages.WithPassword, DefinitionStages.WithSshKey,
             DefinitionStages.WithIsAuthenticationWithSshKey, DefinitionStages.WithLabSubnetName,
             DefinitionStages.WithLabVirtualNetworkId, DefinitionStages.WithDisallowPublicIpAddress,
             DefinitionStages.WithArtifacts, DefinitionStages.WithGalleryImageReference, DefinitionStages.WithPlanId,
@@ -509,16 +509,16 @@ public interface LabVirtualMachine {
         }
 
         /**
-         * The stage of the LabVirtualMachine definition allowing to specify userName.
+         * The stage of the LabVirtualMachine definition allowing to specify username.
          */
-        interface WithUserName {
+        interface WithUsername {
             /**
-             * Specifies the userName property: The user name of the virtual machine..
+             * Specifies the username property: The user name of the virtual machine..
              * 
-             * @param userName The user name of the virtual machine.
+             * @param username The user name of the virtual machine.
              * @return the next definition stage.
              */
-            WithCreate withUserName(String userName);
+            WithCreate withUsername(String username);
         }
 
         /**

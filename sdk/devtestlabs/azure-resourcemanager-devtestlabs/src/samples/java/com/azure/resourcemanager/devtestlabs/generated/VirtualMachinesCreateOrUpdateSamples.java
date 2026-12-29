@@ -27,7 +27,7 @@ public final class VirtualMachinesCreateOrUpdateSamples {
             .withRegion("{location}")
             .withTags(mapOf("tagName1", "tagValue1"))
             .withSize("Standard_A2_v2")
-            .withUserName("{userName}")
+            .withUsername("{userName}")
             .withPassword("{userPassword}")
             .withLabSubnetName("{virtualNetworkName}Subnet")
             .withLabVirtualNetworkId(

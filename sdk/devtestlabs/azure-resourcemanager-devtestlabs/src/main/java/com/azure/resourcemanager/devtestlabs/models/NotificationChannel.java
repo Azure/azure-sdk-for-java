@@ -60,11 +60,11 @@ public interface NotificationChannel {
     SystemData systemData();
 
     /**
-     * Gets the webHookUrl property: The webhook URL to send notifications to.
+     * Gets the webhookUrl property: The webhook URL to send notifications to.
      * 
-     * @return the webHookUrl value.
+     * @return the webhookUrl value.
      */
-    String webHookUrl();
+    String webhookUrl();
 
     /**
      * Gets the emailRecipient property: The email recipient to send notifications to (can be a list of semi-colon
@@ -181,7 +181,7 @@ public interface NotificationChannel {
          * resource to be created, but also allows for any other optional properties to be specified.
          */
         interface WithCreate extends DefinitionStages.WithLocation, DefinitionStages.WithTags,
-            DefinitionStages.WithWebHookUrl, DefinitionStages.WithEmailRecipient,
+            DefinitionStages.WithWebhookUrl, DefinitionStages.WithEmailRecipient,
             DefinitionStages.WithNotificationLocale, DefinitionStages.WithDescription, DefinitionStages.WithEvents {
             /**
              * Executes the create request.
@@ -234,16 +234,16 @@ public interface NotificationChannel {
         }
 
         /**
-         * The stage of the NotificationChannel definition allowing to specify webHookUrl.
+         * The stage of the NotificationChannel definition allowing to specify webhookUrl.
          */
-        interface WithWebHookUrl {
+        interface WithWebhookUrl {
             /**
-             * Specifies the webHookUrl property: The webhook URL to send notifications to..
+             * Specifies the webhookUrl property: The webhook URL to send notifications to..
              * 
-             * @param webHookUrl The webhook URL to send notifications to.
+             * @param webhookUrl The webhook URL to send notifications to.
              * @return the next definition stage.
              */
-            WithCreate withWebHookUrl(String webHookUrl);
+            WithCreate withWebhookUrl(String webhookUrl);
         }
 
         /**

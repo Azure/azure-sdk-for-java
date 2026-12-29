@@ -22,7 +22,7 @@ public final class NotificationChannelProperties implements JsonSerializable<Not
     /*
      * The webhook URL to send notifications to.
      */
-    private String webHookUrl;
+    private String webhookUrl;
 
     /*
      * The email recipient to send notifications to (can be a list of semi-colon separated email addresses).
@@ -66,22 +66,22 @@ public final class NotificationChannelProperties implements JsonSerializable<Not
     }
 
     /**
-     * Get the webHookUrl property: The webhook URL to send notifications to.
+     * Get the webhookUrl property: The webhook URL to send notifications to.
      * 
-     * @return the webHookUrl value.
+     * @return the webhookUrl value.
      */
-    public String webHookUrl() {
-        return this.webHookUrl;
+    public String webhookUrl() {
+        return this.webhookUrl;
     }
 
     /**
-     * Set the webHookUrl property: The webhook URL to send notifications to.
+     * Set the webhookUrl property: The webhook URL to send notifications to.
      * 
-     * @param webHookUrl the webHookUrl value to set.
+     * @param webhookUrl the webhookUrl value to set.
      * @return the NotificationChannelProperties object itself.
      */
-    public NotificationChannelProperties withWebHookUrl(String webHookUrl) {
-        this.webHookUrl = webHookUrl;
+    public NotificationChannelProperties withWebhookUrl(String webhookUrl) {
+        this.webhookUrl = webhookUrl;
         return this;
     }
 
@@ -202,7 +202,7 @@ public final class NotificationChannelProperties implements JsonSerializable<Not
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeStringField("webHookUrl", this.webHookUrl);
+        jsonWriter.writeStringField("webHookUrl", this.webhookUrl);
         jsonWriter.writeStringField("emailRecipient", this.emailRecipient);
         jsonWriter.writeStringField("notificationLocale", this.notificationLocale);
         jsonWriter.writeStringField("description", this.description);
@@ -222,7 +222,7 @@ public final class NotificationChannelProperties implements JsonSerializable<Not
         return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
             NotificationChannelProperties::new, (deserializedNotificationChannelProperties, fieldName, reader) -> {
                 if ("webHookUrl".equals(fieldName)) {
-                    deserializedNotificationChannelProperties.webHookUrl = reader.getString();
+                    deserializedNotificationChannelProperties.webhookUrl = reader.getString();
                 } else if ("emailRecipient".equals(fieldName)) {
                     deserializedNotificationChannelProperties.emailRecipient = reader.getString();
                 } else if ("notificationLocale".equals(fieldName)) {

@@ -69,13 +69,8 @@ public final class ArmTemplateImpl implements ArmTemplate {
         return this.innerModel().icon();
     }
 
-    public Map<String, Object> contents() {
-        Map<String, Object> inner = this.innerModel().contents();
-        if (inner != null) {
-            return Collections.unmodifiableMap(inner);
-        } else {
-            return Collections.emptyMap();
-        }
+    public Object contents() {
+        return this.innerModel().contents();
     }
 
     public OffsetDateTime createdDate() {

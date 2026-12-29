@@ -105,8 +105,8 @@ public final class LabVirtualMachineImpl
         return this.innerModel().size();
     }
 
-    public String userName() {
-        return this.innerModel().userName();
+    public String username() {
+        return this.innerModel().username();
     }
 
     public String password() {
@@ -480,8 +480,8 @@ public final class LabVirtualMachineImpl
         return this;
     }
 
-    public LabVirtualMachineImpl withUserName(String userName) {
-        this.innerModel().withUserName(userName);
+    public LabVirtualMachineImpl withUsername(String username) {
+        this.innerModel().withUsername(username);
         return this;
     }
 

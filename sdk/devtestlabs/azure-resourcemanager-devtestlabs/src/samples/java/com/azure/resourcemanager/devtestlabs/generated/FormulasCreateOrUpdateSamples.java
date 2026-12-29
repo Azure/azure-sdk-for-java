@@ -34,7 +34,7 @@ public final class FormulasCreateOrUpdateSamples {
             .withFormulaContent(new LabVirtualMachineCreationParameter().withLocation("{location}")
                 .withNotes("Ubuntu Server 20.10")
                 .withSize("Standard_B1ms")
-                .withUserName("user")
+                .withUsername("user")
                 .withIsAuthenticationWithSshKey(false)
                 .withLabSubnetName("Dtl{labName}Subnet")
                 .withLabVirtualNetworkId("/virtualnetworks/dtl{labName}")
