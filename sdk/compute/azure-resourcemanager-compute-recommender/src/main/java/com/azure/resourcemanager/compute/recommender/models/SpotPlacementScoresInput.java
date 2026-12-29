@@ -38,6 +38,16 @@ public final class SpotPlacementScoresInput implements JsonSerializable<SpotPlac
      */
     private Boolean availabilityZones;
 
+    /*
+     * The virtual machine priority to generate placement scores for: `Spot` scores Classic Spot capacity and `SpotPlus`
+     * scores Spot Plus capacity. The value is matched case-insensitively and leading or trailing whitespace is not
+     * trimmed. An explicit value is honored whether or not Spot Plus placement scores are enabled for the subscription.
+     * If omitted or null, `SpotPlus` is used when Spot Plus placement scores are enabled for the subscription;
+     * otherwise `Spot` is used. Any other value, including an empty or whitespace-only string or a non-string value, is
+     * rejected with HTTP status 400 and error code `ParameterValueInvalid`; the error message lists the allowed values.
+     */
+    private SpotPlacementPriority priority;
+
     /**
      * Creates an instance of SpotPlacementScoresInput class.
      */
@@ -129,6 +139,38 @@ public final class SpotPlacementScoresInput implements JsonSerializable<SpotPlac
     }
 
     /**
+     * Get the priority property: The virtual machine priority to generate placement scores for: `Spot` scores Classic
+     * Spot capacity and `SpotPlus` scores Spot Plus capacity. The value is matched case-insensitively and leading or
+     * trailing whitespace is not trimmed. An explicit value is honored whether or not Spot Plus placement scores are
+     * enabled for the subscription. If omitted or null, `SpotPlus` is used when Spot Plus placement scores are enabled
+     * for the subscription; otherwise `Spot` is used. Any other value, including an empty or whitespace-only string or
+     * a non-string value, is rejected with HTTP status 400 and error code `ParameterValueInvalid`; the error message
+     * lists the allowed values.
+     * 
+     * @return the priority value.
+     */
+    public SpotPlacementPriority priority() {
+        return this.priority;
+    }
+
+    /**
+     * Set the priority property: The virtual machine priority to generate placement scores for: `Spot` scores Classic
+     * Spot capacity and `SpotPlus` scores Spot Plus capacity. The value is matched case-insensitively and leading or
+     * trailing whitespace is not trimmed. An explicit value is honored whether or not Spot Plus placement scores are
+     * enabled for the subscription. If omitted or null, `SpotPlus` is used when Spot Plus placement scores are enabled
+     * for the subscription; otherwise `Spot` is used. Any other value, including an empty or whitespace-only string or
+     * a non-string value, is rejected with HTTP status 400 and error code `ParameterValueInvalid`; the error message
+     * lists the allowed values.
+     * 
+     * @param priority the priority value to set.
+     * @return the SpotPlacementScoresInput object itself.
+     */
+    public SpotPlacementScoresInput withPriority(SpotPlacementPriority priority) {
+        this.priority = priority;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -139,6 +181,7 @@ public final class SpotPlacementScoresInput implements JsonSerializable<SpotPlac
             (writer, element) -> writer.writeString(element));
         jsonWriter.writeNumberField("desiredCount", this.desiredCount);
         jsonWriter.writeBooleanField("availabilityZones", this.availabilityZones);
+        jsonWriter.writeStringField("priority", this.priority == null ? null : this.priority.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -168,6 +211,9 @@ public final class SpotPlacementScoresInput implements JsonSerializable<SpotPlac
                     deserializedSpotPlacementScoresInput.desiredCount = reader.getNullable(JsonReader::getInt);
                 } else if ("availabilityZones".equals(fieldName)) {
                     deserializedSpotPlacementScoresInput.availabilityZones = reader.getNullable(JsonReader::getBoolean);
+                } else if ("priority".equals(fieldName)) {
+                    deserializedSpotPlacementScoresInput.priority
+                        = SpotPlacementPriority.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

@@ -6,6 +6,10 @@
 - Added support for service version 2026-12-06.
 
 ### Breaking Changes
+- When session authentication is enabled, session acquisition failures other than HTTP 403, 5xx, or HTTP 400 with the
+  `FeatureNotEnabled` error code now fail requests using the Blob pipeline that attempted acquisition. Previously,
+  those requests fell back to bearer token authentication, as requests from other clients waiting on the same
+  acquisition still do.
 - Shared key SAS generation now throws `IllegalArgumentException` if `requestHeaders` (`srh`) or
   `requestQueryParameters` (`srq`) contains entries. Use a user delegation SAS to require these headers or query
   parameters. Shared key SAS tokens generated previously did not enforce them.

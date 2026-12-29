@@ -12,8 +12,8 @@ public final class ComputePlacementScoresBaseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputePlacementScoresBaseInner model = BinaryData.fromString(
-            "{\"properties\":{\"supportedResourceTypes\":[\"oginuvamiheognar\",\"zxtheotusivyevcc\",\"qi\"]},\"id\":\"hungbwjzrnf\",\"name\":\"gxg\",\"type\":\"spemvtzfk\"}")
+            "{\"properties\":{\"supportedResourceTypes\":[\"rnfygxgispem\"]},\"id\":\"zfkufubljofx\",\"name\":\"eofjaeqjh\",\"type\":\"jbasvmsmjqulngs\"}")
             .toObject(ComputePlacementScoresBaseInner.class);
-        Assertions.assertEquals("oginuvamiheognar", model.properties().supportedResourceTypes().get(0));
+        Assertions.assertEquals("rnfygxgispem", model.properties().supportedResourceTypes().get(0));
     }
 }

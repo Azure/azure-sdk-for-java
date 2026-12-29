@@ -21,7 +21,7 @@ public final class ComputePlacementScoresGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"supportedResourceTypes\":[\"nbacfi\"]},\"id\":\"l\",\"name\":\"bxetqgtzxdpn\",\"type\":\"bqqwxrj\"}";
+            = "{\"properties\":{\"supportedResourceTypes\":[\"nteiwaopv\",\"mijcmmxdcufufs\"]},\"id\":\"ymzidn\",\"name\":\"ezcxtbzsgfyccsne\",\"type\":\"mdwzjeiachboo\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,8 +31,8 @@ public final class ComputePlacementScoresGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ComputePlacementScoresBase response
-            = manager.computePlacementScores().getWithResponse("c", com.azure.core.util.Context.NONE).getValue();
+            = manager.computePlacementScores().getWithResponse("wisdkft", com.azure.core.util.Context.NONE).getValue();
 
-        Assertions.assertEquals("nbacfi", response.properties().supportedResourceTypes().get(0));
+        Assertions.assertEquals("nteiwaopv", response.properties().supportedResourceTypes().get(0));
     }
 }

@@ -166,7 +166,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -199,7 +199,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
         if ((validationError = validateNotNull(poolName, "poolName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, APPLICATION_JSON,
             context), () -> this.client.getContext());
     }
@@ -233,7 +233,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, APPLICATION_JSON,
             context);
     }
@@ -280,7 +280,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
         } else {
             body.validate();
         }
-        return withContext(context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, ifMatch, APPLICATION_JSON,
             APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
@@ -322,7 +322,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
             body.validate();
         }
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, ifMatch, APPLICATION_JSON,
             APPLICATION_JSON, body, context);
     }
@@ -463,7 +463,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
         if (body != null) {
             body.validate();
         }
-        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, ifMatch, APPLICATION_JSON,
             body, context), () -> this.client.getContext());
     }
@@ -503,7 +503,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
             body.validate();
         }
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, ifMatch, APPLICATION_JSON,
             body, context);
     }
@@ -551,7 +551,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, ifMatch, context),
             () -> this.client.getContext());
     }
@@ -587,7 +587,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, ifMatch, context);
     }
 
@@ -733,7 +733,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                     resourceGroupName, networkManagerName, skipToken, skip, top, sortKey, sortValue, APPLICATION_JSON,
                     context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -772,7 +772,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                 resourceGroupName, networkManagerName, skipToken, skip, top, sortKey, sortValue, APPLICATION_JSON,
                 context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
@@ -861,8 +861,8 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
             return Mono.error(validationError);
         }
         return withContext(context -> service.getPoolUsage(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, networkManagerName,
-            poolName, APPLICATION_JSON, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            networkManagerName, poolName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -894,7 +894,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getPoolUsage(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getPoolUsage(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, APPLICATION_JSON,
             context);
     }
@@ -949,7 +949,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
         }
         return withContext(
             context -> service
-                .listAssociatedResources(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listAssociatedResources(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, APPLICATION_JSON,
                     context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
@@ -985,7 +985,7 @@ public final class IpamPoolsClientImpl implements IpamPoolsClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listAssociatedResources(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listAssociatedResources(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, networkManagerName, poolName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }

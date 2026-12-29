@@ -205,9 +205,12 @@
     <!-- DO NOT run this profile with release. It is only a local source-refresh tool and must never rewrite the
          shipping azure-storage-blob JAR. -->
     <!-- -->
-    <!-- To update the vendored sources, run Maven with '-Dshade-apache-arrow-format', extract the attached sources
-         JAR, and review the relocated apachearrow and flatbuffers packages. Copy only the source files used by the
-         internal reader, preserve their notices, and rerun the Arrow fixture and installed-consumer checks. -->
+    <!-- cspell:ignore cgmanifest -->
+    <!-- From this module, run mvn package -DskipTests -Dshade-apache-arrow-format on JDK 17 or later.
+         Compare the attached sources JAR with the curated apachearrow and flatbuffers packages. Retain only
+         the reader's required subset, local Java 8 adaptations and notices. When refreshing sources, match
+         cgmanifest.json to the versions actually vendored, then rebuild without the profile and rerun
+         BlobListArrowGoldenDecodeTests, BlobListArrowStreamReaderRejectionTests and installed-consumer checks. -->
     <profile>
       <id>shade-apache-arrow-format</id>
       <activation>
@@ -232,6 +235,21 @@
 
       <build>
         <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-enforcer-plugin</artifactId>
+            <version>3.6.3</version> <!-- {x-version-update;org.apache.maven.plugins:maven-enforcer-plugin;external_dependency} -->
+            <configuration>
+              <rules>
+                <bannedDependencies>
+                  <includes>
+                    <include>org.apache.arrow:arrow-format:[19.0.0]</include> <!-- {x-include-update;org.apache.arrow:arrow-format;external_dependency} -->
+                    <include>com.google.flatbuffers:flatbuffers-java:[25.2.10]</include> <!-- {x-include-update;com.google.flatbuffers:flatbuffers-java;external_dependency} -->
+                  </includes>
+                </bannedDependencies>
+              </rules>
+            </configuration>
+          </plugin>
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-shade-plugin</artifactId>
@@ -259,6 +277,10 @@
                   <include>org.apache.arrow:arrow-format</include>
                   <include>com.google.flatbuffers:flatbuffers-java</include>
                 </includes>
+                <!-- The project's curated copies would otherwise shadow the relocated upstream sources. -->
+                <excludes>
+                  <exclude>com.azure:azure-storage-blob</exclude>
+                </excludes>
               </artifactSet>
 
               <relocations>

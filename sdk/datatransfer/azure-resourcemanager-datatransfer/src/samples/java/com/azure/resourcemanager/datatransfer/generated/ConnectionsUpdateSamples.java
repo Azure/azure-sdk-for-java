@@ -4,7 +4,7 @@
 
 package com.azure.resourcemanager.datatransfer.generated;
 
-import com.azure.resourcemanager.datatransfer.models.ConnectionsPatch;
+import com.azure.resourcemanager.datatransfer.models.Connection;
 
 /**
  * Samples for Connections Update.
@@ -20,7 +20,9 @@ public final class ConnectionsUpdateSamples {
      */
     public static void
         updatesTheConnectionResource(com.azure.resourcemanager.datatransfer.DataTransferManager manager) {
-        manager.connections()
-            .update("testRG", "testConnection", new ConnectionsPatch(), com.azure.core.util.Context.NONE);
+        Connection resource = manager.connections()
+            .getByResourceGroupWithResponse("testRG", "testConnection", com.azure.core.util.Context.NONE)
+            .getValue();
+        resource.update().apply();
     }
 }
