@@ -14,16 +14,16 @@ import java.io.IOException;
  * Nginx Public IP Address.
  */
 @Fluent
-public final class NginxPublicIPAddress implements JsonSerializable<NginxPublicIPAddress> {
+public final class NginxPublicIpAddress implements JsonSerializable<NginxPublicIpAddress> {
     /*
      * The id property.
      */
     private String id;
 
     /**
-     * Creates an instance of NginxPublicIPAddress class.
+     * Creates an instance of NginxPublicIpAddress class.
      */
-    public NginxPublicIPAddress() {
+    public NginxPublicIpAddress() {
     }
 
     /**
@@ -39,9 +39,9 @@ public final class NginxPublicIPAddress implements JsonSerializable<NginxPublicI
      * Set the id property: The id property.
      * 
      * @param id the id value to set.
-     * @return the NginxPublicIPAddress object itself.
+     * @return the NginxPublicIpAddress object itself.
      */
-    public NginxPublicIPAddress withId(String id) {
+    public NginxPublicIpAddress withId(String id) {
         this.id = id;
         return this;
     }
@@ -57,18 +57,18 @@ public final class NginxPublicIPAddress implements JsonSerializable<NginxPublicI
     }
 
     /**
-     * Reads an instance of NginxPublicIPAddress from the JsonReader.
+     * Reads an instance of NginxPublicIpAddress from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of NginxPublicIPAddress if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of NginxPublicIpAddress if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the NginxPublicIPAddress.
+     * @throws IOException If an error occurs while reading the NginxPublicIpAddress.
      */
-    public static NginxPublicIPAddress fromJson(JsonReader jsonReader) throws IOException {
+    public static NginxPublicIpAddress fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NginxPublicIPAddress::new, (deserializedNginxPublicIPAddress, fieldName, reader) -> {
+            NginxPublicIpAddress::new, (deserializedNginxPublicIpAddress, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
-                    deserializedNginxPublicIPAddress.id = reader.getString();
+                    deserializedNginxPublicIpAddress.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

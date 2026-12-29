@@ -18,7 +18,7 @@ public final class NginxNetworkProfile implements JsonSerializable<NginxNetworkP
     /*
      * Nginx Frontend IP Configuration
      */
-    private NginxFrontendIPConfiguration frontEndIPConfiguration;
+    private NginxFrontendIpConfiguration frontEndIpConfiguration;
 
     /*
      * Nginx Network Interface Configuration
@@ -32,22 +32,22 @@ public final class NginxNetworkProfile implements JsonSerializable<NginxNetworkP
     }
 
     /**
-     * Get the frontEndIPConfiguration property: Nginx Frontend IP Configuration.
+     * Get the frontEndIpConfiguration property: Nginx Frontend IP Configuration.
      * 
-     * @return the frontEndIPConfiguration value.
+     * @return the frontEndIpConfiguration value.
      */
-    public NginxFrontendIPConfiguration frontEndIPConfiguration() {
-        return this.frontEndIPConfiguration;
+    public NginxFrontendIpConfiguration frontEndIpConfiguration() {
+        return this.frontEndIpConfiguration;
     }
 
     /**
-     * Set the frontEndIPConfiguration property: Nginx Frontend IP Configuration.
+     * Set the frontEndIpConfiguration property: Nginx Frontend IP Configuration.
      * 
-     * @param frontEndIPConfiguration the frontEndIPConfiguration value to set.
+     * @param frontEndIpConfiguration the frontEndIpConfiguration value to set.
      * @return the NginxNetworkProfile object itself.
      */
-    public NginxNetworkProfile withFrontEndIPConfiguration(NginxFrontendIPConfiguration frontEndIPConfiguration) {
-        this.frontEndIPConfiguration = frontEndIPConfiguration;
+    public NginxNetworkProfile withFrontEndIpConfiguration(NginxFrontendIpConfiguration frontEndIpConfiguration) {
+        this.frontEndIpConfiguration = frontEndIpConfiguration;
         return this;
     }
 
@@ -78,7 +78,7 @@ public final class NginxNetworkProfile implements JsonSerializable<NginxNetworkP
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeJsonField("frontEndIPConfiguration", this.frontEndIPConfiguration);
+        jsonWriter.writeJsonField("frontEndIPConfiguration", this.frontEndIpConfiguration);
         jsonWriter.writeJsonField("networkInterfaceConfiguration", this.networkInterfaceConfiguration);
         return jsonWriter.writeEndObject();
     }
@@ -95,8 +95,8 @@ public final class NginxNetworkProfile implements JsonSerializable<NginxNetworkP
         return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
             NginxNetworkProfile::new, (deserializedNginxNetworkProfile, fieldName, reader) -> {
                 if ("frontEndIPConfiguration".equals(fieldName)) {
-                    deserializedNginxNetworkProfile.frontEndIPConfiguration
-                        = NginxFrontendIPConfiguration.fromJson(reader);
+                    deserializedNginxNetworkProfile.frontEndIpConfiguration
+                        = NginxFrontendIpConfiguration.fromJson(reader);
                 } else if ("networkInterfaceConfiguration".equals(fieldName)) {
                     deserializedNginxNetworkProfile.networkInterfaceConfiguration
                         = NginxNetworkInterfaceConfiguration.fromJson(reader);

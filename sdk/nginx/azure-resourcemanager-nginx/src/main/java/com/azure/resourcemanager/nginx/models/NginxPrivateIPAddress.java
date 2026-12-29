@@ -14,16 +14,16 @@ import java.io.IOException;
  * Nginx Private IP Address.
  */
 @Fluent
-public final class NginxPrivateIPAddress implements JsonSerializable<NginxPrivateIPAddress> {
+public final class NginxPrivateIpAddress implements JsonSerializable<NginxPrivateIpAddress> {
     /*
      * The privateIPAddress property.
      */
-    private String privateIPAddress;
+    private String privateIpAddress;
 
     /*
      * Nginx Private IP Allocation Method
      */
-    private NginxPrivateIPAllocationMethod privateIPAllocationMethod;
+    private NginxPrivateIpAllocationMethod privateIpAllocationMethod;
 
     /*
      * The subnetId property.
@@ -31,49 +31,49 @@ public final class NginxPrivateIPAddress implements JsonSerializable<NginxPrivat
     private String subnetId;
 
     /**
-     * Creates an instance of NginxPrivateIPAddress class.
+     * Creates an instance of NginxPrivateIpAddress class.
      */
-    public NginxPrivateIPAddress() {
+    public NginxPrivateIpAddress() {
     }
 
     /**
-     * Get the privateIPAddress property: The privateIPAddress property.
+     * Get the privateIpAddress property: The privateIPAddress property.
      * 
-     * @return the privateIPAddress value.
+     * @return the privateIpAddress value.
      */
-    public String privateIPAddress() {
-        return this.privateIPAddress;
+    public String privateIpAddress() {
+        return this.privateIpAddress;
     }
 
     /**
-     * Set the privateIPAddress property: The privateIPAddress property.
+     * Set the privateIpAddress property: The privateIPAddress property.
      * 
-     * @param privateIPAddress the privateIPAddress value to set.
-     * @return the NginxPrivateIPAddress object itself.
+     * @param privateIpAddress the privateIpAddress value to set.
+     * @return the NginxPrivateIpAddress object itself.
      */
-    public NginxPrivateIPAddress withPrivateIPAddress(String privateIPAddress) {
-        this.privateIPAddress = privateIPAddress;
+    public NginxPrivateIpAddress withPrivateIpAddress(String privateIpAddress) {
+        this.privateIpAddress = privateIpAddress;
         return this;
     }
 
     /**
-     * Get the privateIPAllocationMethod property: Nginx Private IP Allocation Method.
+     * Get the privateIpAllocationMethod property: Nginx Private IP Allocation Method.
      * 
-     * @return the privateIPAllocationMethod value.
+     * @return the privateIpAllocationMethod value.
      */
-    public NginxPrivateIPAllocationMethod privateIPAllocationMethod() {
-        return this.privateIPAllocationMethod;
+    public NginxPrivateIpAllocationMethod privateIpAllocationMethod() {
+        return this.privateIpAllocationMethod;
     }
 
     /**
-     * Set the privateIPAllocationMethod property: Nginx Private IP Allocation Method.
+     * Set the privateIpAllocationMethod property: Nginx Private IP Allocation Method.
      * 
-     * @param privateIPAllocationMethod the privateIPAllocationMethod value to set.
-     * @return the NginxPrivateIPAddress object itself.
+     * @param privateIpAllocationMethod the privateIpAllocationMethod value to set.
+     * @return the NginxPrivateIpAddress object itself.
      */
-    public NginxPrivateIPAddress
-        withPrivateIPAllocationMethod(NginxPrivateIPAllocationMethod privateIPAllocationMethod) {
-        this.privateIPAllocationMethod = privateIPAllocationMethod;
+    public NginxPrivateIpAddress
+        withPrivateIpAllocationMethod(NginxPrivateIpAllocationMethod privateIpAllocationMethod) {
+        this.privateIpAllocationMethod = privateIpAllocationMethod;
         return this;
     }
 
@@ -90,9 +90,9 @@ public final class NginxPrivateIPAddress implements JsonSerializable<NginxPrivat
      * Set the subnetId property: The subnetId property.
      * 
      * @param subnetId the subnetId value to set.
-     * @return the NginxPrivateIPAddress object itself.
+     * @return the NginxPrivateIpAddress object itself.
      */
-    public NginxPrivateIPAddress withSubnetId(String subnetId) {
+    public NginxPrivateIpAddress withSubnetId(String subnetId) {
         this.subnetId = subnetId;
         return this;
     }
@@ -103,31 +103,31 @@ public final class NginxPrivateIPAddress implements JsonSerializable<NginxPrivat
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeStringField("privateIPAddress", this.privateIPAddress);
+        jsonWriter.writeStringField("privateIPAddress", this.privateIpAddress);
         jsonWriter.writeStringField("privateIPAllocationMethod",
-            this.privateIPAllocationMethod == null ? null : this.privateIPAllocationMethod.toString());
+            this.privateIpAllocationMethod == null ? null : this.privateIpAllocationMethod.toString());
         jsonWriter.writeStringField("subnetId", this.subnetId);
         return jsonWriter.writeEndObject();
     }
 
     /**
-     * Reads an instance of NginxPrivateIPAddress from the JsonReader.
+     * Reads an instance of NginxPrivateIpAddress from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of NginxPrivateIPAddress if the JsonReader was pointing to an instance of it, or null if it
+     * @return An instance of NginxPrivateIpAddress if the JsonReader was pointing to an instance of it, or null if it
      * was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the NginxPrivateIPAddress.
+     * @throws IOException If an error occurs while reading the NginxPrivateIpAddress.
      */
-    public static NginxPrivateIPAddress fromJson(JsonReader jsonReader) throws IOException {
+    public static NginxPrivateIpAddress fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NginxPrivateIPAddress::new, (deserializedNginxPrivateIPAddress, fieldName, reader) -> {
+            NginxPrivateIpAddress::new, (deserializedNginxPrivateIpAddress, fieldName, reader) -> {
                 if ("privateIPAddress".equals(fieldName)) {
-                    deserializedNginxPrivateIPAddress.privateIPAddress = reader.getString();
+                    deserializedNginxPrivateIpAddress.privateIpAddress = reader.getString();
                 } else if ("privateIPAllocationMethod".equals(fieldName)) {
-                    deserializedNginxPrivateIPAddress.privateIPAllocationMethod
-                        = NginxPrivateIPAllocationMethod.fromString(reader.getString());
+                    deserializedNginxPrivateIpAddress.privateIpAllocationMethod
+                        = NginxPrivateIpAllocationMethod.fromString(reader.getString());
                 } else if ("subnetId".equals(fieldName)) {
-                    deserializedNginxPrivateIPAddress.subnetId = reader.getString();
+                    deserializedNginxPrivateIpAddress.subnetId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

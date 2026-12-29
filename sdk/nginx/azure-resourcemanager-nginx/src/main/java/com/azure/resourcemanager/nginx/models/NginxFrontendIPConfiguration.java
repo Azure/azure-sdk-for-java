@@ -15,60 +15,60 @@ import java.util.List;
  * Nginx Frontend IP Configuration.
  */
 @Fluent
-public final class NginxFrontendIPConfiguration implements JsonSerializable<NginxFrontendIPConfiguration> {
+public final class NginxFrontendIpConfiguration implements JsonSerializable<NginxFrontendIpConfiguration> {
     /*
      * The publicIPAddresses property.
      */
-    private List<NginxPublicIPAddress> publicIPAddresses;
+    private List<NginxPublicIpAddress> publicIpAddresses;
 
     /*
      * The privateIPAddresses property.
      */
-    private List<NginxPrivateIPAddress> privateIPAddresses;
+    private List<NginxPrivateIpAddress> privateIpAddresses;
 
     /**
-     * Creates an instance of NginxFrontendIPConfiguration class.
+     * Creates an instance of NginxFrontendIpConfiguration class.
      */
-    public NginxFrontendIPConfiguration() {
+    public NginxFrontendIpConfiguration() {
     }
 
     /**
-     * Get the publicIPAddresses property: The publicIPAddresses property.
+     * Get the publicIpAddresses property: The publicIPAddresses property.
      * 
-     * @return the publicIPAddresses value.
+     * @return the publicIpAddresses value.
      */
-    public List<NginxPublicIPAddress> publicIPAddresses() {
-        return this.publicIPAddresses;
+    public List<NginxPublicIpAddress> publicIpAddresses() {
+        return this.publicIpAddresses;
     }
 
     /**
-     * Set the publicIPAddresses property: The publicIPAddresses property.
+     * Set the publicIpAddresses property: The publicIPAddresses property.
      * 
-     * @param publicIPAddresses the publicIPAddresses value to set.
-     * @return the NginxFrontendIPConfiguration object itself.
+     * @param publicIpAddresses the publicIpAddresses value to set.
+     * @return the NginxFrontendIpConfiguration object itself.
      */
-    public NginxFrontendIPConfiguration withPublicIPAddresses(List<NginxPublicIPAddress> publicIPAddresses) {
-        this.publicIPAddresses = publicIPAddresses;
+    public NginxFrontendIpConfiguration withPublicIpAddresses(List<NginxPublicIpAddress> publicIpAddresses) {
+        this.publicIpAddresses = publicIpAddresses;
         return this;
     }
 
     /**
-     * Get the privateIPAddresses property: The privateIPAddresses property.
+     * Get the privateIpAddresses property: The privateIPAddresses property.
      * 
-     * @return the privateIPAddresses value.
+     * @return the privateIpAddresses value.
      */
-    public List<NginxPrivateIPAddress> privateIPAddresses() {
-        return this.privateIPAddresses;
+    public List<NginxPrivateIpAddress> privateIpAddresses() {
+        return this.privateIpAddresses;
     }
 
     /**
-     * Set the privateIPAddresses property: The privateIPAddresses property.
+     * Set the privateIpAddresses property: The privateIPAddresses property.
      * 
-     * @param privateIPAddresses the privateIPAddresses value to set.
-     * @return the NginxFrontendIPConfiguration object itself.
+     * @param privateIpAddresses the privateIpAddresses value to set.
+     * @return the NginxFrontendIpConfiguration object itself.
      */
-    public NginxFrontendIPConfiguration withPrivateIPAddresses(List<NginxPrivateIPAddress> privateIPAddresses) {
-        this.privateIPAddresses = privateIPAddresses;
+    public NginxFrontendIpConfiguration withPrivateIpAddresses(List<NginxPrivateIpAddress> privateIpAddresses) {
+        this.privateIpAddresses = privateIpAddresses;
         return this;
     }
 
@@ -78,32 +78,32 @@ public final class NginxFrontendIPConfiguration implements JsonSerializable<Ngin
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeArrayField("publicIPAddresses", this.publicIPAddresses,
+        jsonWriter.writeArrayField("publicIPAddresses", this.publicIpAddresses,
             (writer, element) -> writer.writeJson(element));
-        jsonWriter.writeArrayField("privateIPAddresses", this.privateIPAddresses,
+        jsonWriter.writeArrayField("privateIPAddresses", this.privateIpAddresses,
             (writer, element) -> writer.writeJson(element));
         return jsonWriter.writeEndObject();
     }
 
     /**
-     * Reads an instance of NginxFrontendIPConfiguration from the JsonReader.
+     * Reads an instance of NginxFrontendIpConfiguration from the JsonReader.
      * 
      * @param jsonReader The JsonReader being read.
-     * @return An instance of NginxFrontendIPConfiguration if the JsonReader was pointing to an instance of it, or null
+     * @return An instance of NginxFrontendIpConfiguration if the JsonReader was pointing to an instance of it, or null
      * if it was pointing to JSON null.
-     * @throws IOException If an error occurs while reading the NginxFrontendIPConfiguration.
+     * @throws IOException If an error occurs while reading the NginxFrontendIpConfiguration.
      */
-    public static NginxFrontendIPConfiguration fromJson(JsonReader jsonReader) throws IOException {
+    public static NginxFrontendIpConfiguration fromJson(JsonReader jsonReader) throws IOException {
         return com.azure.resourcemanager.nginx.implementation.ResourceManagerUtils.readObject(jsonReader,
-            NginxFrontendIPConfiguration::new, (deserializedNginxFrontendIPConfiguration, fieldName, reader) -> {
+            NginxFrontendIpConfiguration::new, (deserializedNginxFrontendIpConfiguration, fieldName, reader) -> {
                 if ("publicIPAddresses".equals(fieldName)) {
-                    List<NginxPublicIPAddress> publicIPAddresses
-                        = reader.readArray(reader1 -> NginxPublicIPAddress.fromJson(reader1));
-                    deserializedNginxFrontendIPConfiguration.publicIPAddresses = publicIPAddresses;
+                    List<NginxPublicIpAddress> publicIpAddresses
+                        = reader.readArray(reader1 -> NginxPublicIpAddress.fromJson(reader1));
+                    deserializedNginxFrontendIpConfiguration.publicIpAddresses = publicIpAddresses;
                 } else if ("privateIPAddresses".equals(fieldName)) {
-                    List<NginxPrivateIPAddress> privateIPAddresses
-                        = reader.readArray(reader1 -> NginxPrivateIPAddress.fromJson(reader1));
-                    deserializedNginxFrontendIPConfiguration.privateIPAddresses = privateIPAddresses;
+                    List<NginxPrivateIpAddress> privateIpAddresses
+                        = reader.readArray(reader1 -> NginxPrivateIpAddress.fromJson(reader1));
+                    deserializedNginxFrontendIpConfiguration.privateIpAddresses = privateIpAddresses;
                 } else {
                     reader.skipChildren();
                 }

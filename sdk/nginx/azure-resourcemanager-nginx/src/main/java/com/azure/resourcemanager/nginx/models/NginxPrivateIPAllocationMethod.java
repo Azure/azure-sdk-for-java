@@ -10,42 +10,42 @@ import java.util.Collection;
 /**
  * Nginx Private IP Allocation Method.
  */
-public final class NginxPrivateIPAllocationMethod extends ExpandableStringEnum<NginxPrivateIPAllocationMethod> {
+public final class NginxPrivateIpAllocationMethod extends ExpandableStringEnum<NginxPrivateIpAllocationMethod> {
     /**
-     * Static value Static for NginxPrivateIPAllocationMethod.
+     * Static value Static for NginxPrivateIpAllocationMethod.
      */
-    public static final NginxPrivateIPAllocationMethod STATIC = fromString("Static");
+    public static final NginxPrivateIpAllocationMethod STATIC = fromString("Static");
 
     /**
-     * Static value Dynamic for NginxPrivateIPAllocationMethod.
+     * Static value Dynamic for NginxPrivateIpAllocationMethod.
      */
-    public static final NginxPrivateIPAllocationMethod DYNAMIC = fromString("Dynamic");
+    public static final NginxPrivateIpAllocationMethod DYNAMIC = fromString("Dynamic");
 
     /**
-     * Creates a new instance of NginxPrivateIPAllocationMethod value.
+     * Creates a new instance of NginxPrivateIpAllocationMethod value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Deprecated
-    public NginxPrivateIPAllocationMethod() {
+    public NginxPrivateIpAllocationMethod() {
     }
 
     /**
-     * Creates or finds a NginxPrivateIPAllocationMethod from its string representation.
+     * Creates or finds a NginxPrivateIpAllocationMethod from its string representation.
      * 
      * @param name a name to look for.
-     * @return the corresponding NginxPrivateIPAllocationMethod.
+     * @return the corresponding NginxPrivateIpAllocationMethod.
      */
-    public static NginxPrivateIPAllocationMethod fromString(String name) {
-        return fromString(name, NginxPrivateIPAllocationMethod.class);
+    public static NginxPrivateIpAllocationMethod fromString(String name) {
+        return fromString(name, NginxPrivateIpAllocationMethod.class);
     }
 
     /**
-     * Gets known NginxPrivateIPAllocationMethod values.
+     * Gets known NginxPrivateIpAllocationMethod values.
      * 
-     * @return known NginxPrivateIPAllocationMethod values.
+     * @return known NginxPrivateIpAllocationMethod values.
      */
-    public static Collection<NginxPrivateIPAllocationMethod> values() {
-        return values(NginxPrivateIPAllocationMethod.class);
+    public static Collection<NginxPrivateIpAllocationMethod> values() {
+        return values(NginxPrivateIpAllocationMethod.class);
     }
 }
