@@ -30,12 +30,6 @@ public final class AcsIncomingCallCustomContext implements JsonSerializable<AcsI
     @Generated
     private Map<String, String> voipHeaders;
 
-    /*
-     * Teams phone call details associated with the incoming call.
-     */
-    @Generated
-    private AcsIncomingCallTeamsPhoneCallDetails teamsPhoneCallDetails;
-
     /**
      * Creates an instance of AcsIncomingCallCustomContext class.
      */
@@ -64,23 +58,12 @@ public final class AcsIncomingCallCustomContext implements JsonSerializable<AcsI
     }
 
     /**
-     * Get the teamsPhoneCallDetails property: Teams phone call details associated with the incoming call.
-     * 
-     * @return the teamsPhoneCallDetails value.
-     */
-    @Generated
-    public AcsIncomingCallTeamsPhoneCallDetails getTeamsPhoneCallDetails() {
-        return this.teamsPhoneCallDetails;
-    }
-
-    /**
      * {@inheritDoc}
      */
     @Generated
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeJsonField("teamsPhoneCallDetails", this.teamsPhoneCallDetails);
         return jsonWriter.writeEndObject();
     }
 
@@ -107,9 +90,6 @@ public final class AcsIncomingCallCustomContext implements JsonSerializable<AcsI
                 } else if ("voipHeaders".equals(fieldName)) {
                     Map<String, String> voipHeaders = reader.readMap(reader1 -> reader1.getString());
                     deserializedAcsIncomingCallCustomContext.voipHeaders = voipHeaders;
-                } else if ("teamsPhoneCallDetails".equals(fieldName)) {
-                    deserializedAcsIncomingCallCustomContext.teamsPhoneCallDetails
-                        = AcsIncomingCallTeamsPhoneCallDetails.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }

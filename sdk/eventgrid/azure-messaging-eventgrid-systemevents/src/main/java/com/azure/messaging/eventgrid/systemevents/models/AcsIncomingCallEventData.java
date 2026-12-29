@@ -66,12 +66,6 @@ public final class AcsIncomingCallEventData implements JsonSerializable<AcsIncom
     private CommunicationIdentifierModel onBehalfOfCaller;
 
     /*
-     * Display metadata associated with the incoming call arrival.
-     */
-    @Generated
-    private AcsIncomingCallCallArrivalDisplayInfo callArrivalDisplayInfo;
-
-    /*
      * CorrelationId (CallId).
      */
     @Generated
@@ -174,16 +168,6 @@ public final class AcsIncomingCallEventData implements JsonSerializable<AcsIncom
     }
 
     /**
-     * Get the callArrivalDisplayInfo property: Display metadata associated with the incoming call arrival.
-     *
-     * @return the callArrivalDisplayInfo value.
-     */
-    @Generated
-    public AcsIncomingCallCallArrivalDisplayInfo getCallArrivalDisplayInfo() {
-        return this.callArrivalDisplayInfo;
-    }
-
-    /**
      * Get the correlationId property: CorrelationId (CallId).
      *
      * @return the correlationId value.
@@ -208,7 +192,6 @@ public final class AcsIncomingCallEventData implements JsonSerializable<AcsIncom
         jsonWriter.writeStringField("incomingCallContext", this.incomingCallContext);
         jsonWriter.writeJsonField("onBehalfOfCallee", this.onBehalfOfCommunicationIdentifier);
         jsonWriter.writeJsonField("onBehalfOf", this.onBehalfOfCaller);
-        jsonWriter.writeJsonField("callArrivalDisplayInfo", this.callArrivalDisplayInfo);
         jsonWriter.writeStringField("correlationId", this.correlationId);
         return jsonWriter.writeEndObject();
     }
@@ -233,7 +216,6 @@ public final class AcsIncomingCallEventData implements JsonSerializable<AcsIncom
             String incomingCallContext = null;
             CommunicationIdentifierModel onBehalfOfCommunicationIdentifier = null;
             CommunicationIdentifierModel onBehalfOfCaller = null;
-            AcsIncomingCallCallArrivalDisplayInfo callArrivalDisplayInfo = null;
             String correlationId = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
@@ -254,8 +236,6 @@ public final class AcsIncomingCallEventData implements JsonSerializable<AcsIncom
                     onBehalfOfCommunicationIdentifier = CommunicationIdentifierModel.fromJson(reader);
                 } else if ("onBehalfOf".equals(fieldName)) {
                     onBehalfOfCaller = CommunicationIdentifierModel.fromJson(reader);
-                } else if ("callArrivalDisplayInfo".equals(fieldName)) {
-                    callArrivalDisplayInfo = AcsIncomingCallCallArrivalDisplayInfo.fromJson(reader);
                 } else if ("correlationId".equals(fieldName)) {
                     correlationId = reader.getString();
                 } else {
@@ -269,7 +249,6 @@ public final class AcsIncomingCallEventData implements JsonSerializable<AcsIncom
             deserializedAcsIncomingCallEventData.incomingCallContext = incomingCallContext;
             deserializedAcsIncomingCallEventData.onBehalfOfCommunicationIdentifier = onBehalfOfCommunicationIdentifier;
             deserializedAcsIncomingCallEventData.onBehalfOfCaller = onBehalfOfCaller;
-            deserializedAcsIncomingCallEventData.callArrivalDisplayInfo = callArrivalDisplayInfo;
             deserializedAcsIncomingCallEventData.correlationId = correlationId;
             return deserializedAcsIncomingCallEventData;
         });
