@@ -8,9 +8,9 @@ import com.azure.core.http.HttpPipeline;
 import java.time.Duration;
 
 /**
- * The interface for ContainerOrchestratorRuntimeManagementClient class.
+ * The interface for ContainerOrchestratorRuntimeMgmtClient class.
  */
-public interface ContainerOrchestratorRuntimeManagementClient {
+public interface ContainerOrchestratorRuntimeMgmtClient {
     /**
      * Gets Service host.
      * 

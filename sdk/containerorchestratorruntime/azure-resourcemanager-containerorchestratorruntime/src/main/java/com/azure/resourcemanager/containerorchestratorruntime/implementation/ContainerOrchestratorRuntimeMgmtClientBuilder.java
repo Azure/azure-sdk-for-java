@@ -15,10 +15,10 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import java.time.Duration;
 
 /**
- * A builder for creating a new instance of the ContainerOrchestratorRuntimeManagementClientImpl type.
+ * A builder for creating a new instance of the ContainerOrchestratorRuntimeMgmtClientImpl type.
  */
-@ServiceClientBuilder(serviceClients = { ContainerOrchestratorRuntimeManagementClientImpl.class })
-public final class ContainerOrchestratorRuntimeManagementClientBuilder {
+@ServiceClientBuilder(serviceClients = { ContainerOrchestratorRuntimeMgmtClientImpl.class })
+public final class ContainerOrchestratorRuntimeMgmtClientBuilder {
     /*
      * Service host
      */
@@ -28,9 +28,9 @@ public final class ContainerOrchestratorRuntimeManagementClientBuilder {
      * Sets Service host.
      * 
      * @param endpoint the endpoint value.
-     * @return the ContainerOrchestratorRuntimeManagementClientBuilder.
+     * @return the ContainerOrchestratorRuntimeMgmtClientBuilder.
      */
-    public ContainerOrchestratorRuntimeManagementClientBuilder endpoint(String endpoint) {
+    public ContainerOrchestratorRuntimeMgmtClientBuilder endpoint(String endpoint) {
         this.endpoint = endpoint;
         return this;
     }
@@ -44,9 +44,9 @@ public final class ContainerOrchestratorRuntimeManagementClientBuilder {
      * Sets The environment to connect to.
      * 
      * @param environment the environment value.
-     * @return the ContainerOrchestratorRuntimeManagementClientBuilder.
+     * @return the ContainerOrchestratorRuntimeMgmtClientBuilder.
      */
-    public ContainerOrchestratorRuntimeManagementClientBuilder environment(AzureEnvironment environment) {
+    public ContainerOrchestratorRuntimeMgmtClientBuilder environment(AzureEnvironment environment) {
         this.environment = environment;
         return this;
     }
@@ -60,9 +60,9 @@ public final class ContainerOrchestratorRuntimeManagementClientBuilder {
      * Sets The HTTP pipeline to send requests through.
      * 
      * @param pipeline the pipeline value.
-     * @return the ContainerOrchestratorRuntimeManagementClientBuilder.
+     * @return the ContainerOrchestratorRuntimeMgmtClientBuilder.
      */
-    public ContainerOrchestratorRuntimeManagementClientBuilder pipeline(HttpPipeline pipeline) {
+    public ContainerOrchestratorRuntimeMgmtClientBuilder pipeline(HttpPipeline pipeline) {
         this.pipeline = pipeline;
         return this;
     }
@@ -76,9 +76,9 @@ public final class ContainerOrchestratorRuntimeManagementClientBuilder {
      * Sets The default poll interval for long-running operation.
      * 
      * @param defaultPollInterval the defaultPollInterval value.
-     * @return the ContainerOrchestratorRuntimeManagementClientBuilder.
+     * @return the ContainerOrchestratorRuntimeMgmtClientBuilder.
      */
-    public ContainerOrchestratorRuntimeManagementClientBuilder defaultPollInterval(Duration defaultPollInterval) {
+    public ContainerOrchestratorRuntimeMgmtClientBuilder defaultPollInterval(Duration defaultPollInterval) {
         this.defaultPollInterval = defaultPollInterval;
         return this;
     }
@@ -92,19 +92,19 @@ public final class ContainerOrchestratorRuntimeManagementClientBuilder {
      * Sets The serializer to serialize an object into a string.
      * 
      * @param serializerAdapter the serializerAdapter value.
-     * @return the ContainerOrchestratorRuntimeManagementClientBuilder.
+     * @return the ContainerOrchestratorRuntimeMgmtClientBuilder.
      */
-    public ContainerOrchestratorRuntimeManagementClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
+    public ContainerOrchestratorRuntimeMgmtClientBuilder serializerAdapter(SerializerAdapter serializerAdapter) {
         this.serializerAdapter = serializerAdapter;
         return this;
     }
 
     /**
-     * Builds an instance of ContainerOrchestratorRuntimeManagementClientImpl with the provided parameters.
+     * Builds an instance of ContainerOrchestratorRuntimeMgmtClientImpl with the provided parameters.
      * 
-     * @return an instance of ContainerOrchestratorRuntimeManagementClientImpl.
+     * @return an instance of ContainerOrchestratorRuntimeMgmtClientImpl.
      */
-    public ContainerOrchestratorRuntimeManagementClientImpl buildClient() {
+    public ContainerOrchestratorRuntimeMgmtClientImpl buildClient() {
         String localEndpoint = (endpoint != null) ? endpoint : "https://management.azure.com";
         AzureEnvironment localEnvironment = (environment != null) ? environment : AzureEnvironment.AZURE;
         HttpPipeline localPipeline = (pipeline != null)
@@ -115,7 +115,7 @@ public final class ContainerOrchestratorRuntimeManagementClientBuilder {
         SerializerAdapter localSerializerAdapter = (serializerAdapter != null)
             ? serializerAdapter
             : SerializerFactory.createDefaultManagementSerializerAdapter();
-        ContainerOrchestratorRuntimeManagementClientImpl client = new ContainerOrchestratorRuntimeManagementClientImpl(
+        ContainerOrchestratorRuntimeMgmtClientImpl client = new ContainerOrchestratorRuntimeMgmtClientImpl(
             localPipeline, localSerializerAdapter, localDefaultPollInterval, localEnvironment, localEndpoint);
         return client;
     }

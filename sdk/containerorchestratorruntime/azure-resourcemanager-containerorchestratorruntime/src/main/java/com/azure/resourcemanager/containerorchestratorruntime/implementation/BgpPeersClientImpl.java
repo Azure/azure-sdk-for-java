@@ -52,24 +52,24 @@ public final class BgpPeersClientImpl implements BgpPeersClient {
     /**
      * The service client containing this operation class.
      */
-    private final ContainerOrchestratorRuntimeManagementClientImpl client;
+    private final ContainerOrchestratorRuntimeMgmtClientImpl client;
 
     /**
      * Initializes an instance of BgpPeersClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    BgpPeersClientImpl(ContainerOrchestratorRuntimeManagementClientImpl client) {
+    BgpPeersClientImpl(ContainerOrchestratorRuntimeMgmtClientImpl client) {
         this.service = RestProxy.create(BgpPeersService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ContainerOrchestratorRuntimeManagementClientBgpPeers to be used by
-     * the proxy service to perform REST calls.
+     * The interface defining all the services for ContainerOrchestratorRuntimeMgmtClientBgpPeers to be used by the
+     * proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ContainerOrchestratorRuntimeManagementClientBgpPeers")
+    @ServiceInterface(name = "ContainerOrchestratorRuntimeMgmtClientBgpPeers")
     public interface BgpPeersService {
         @Headers({ "Content-Type: application/json" })
         @Get("/{resourceUri}/providers/Microsoft.KubernetesRuntime/bgpPeers/{bgpPeerName}")

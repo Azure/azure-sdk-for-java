@@ -28,7 +28,7 @@ import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
 import com.azure.resourcemanager.containerorchestratorruntime.fluent.BgpPeersClient;
-import com.azure.resourcemanager.containerorchestratorruntime.fluent.ContainerOrchestratorRuntimeManagementClient;
+import com.azure.resourcemanager.containerorchestratorruntime.fluent.ContainerOrchestratorRuntimeMgmtClient;
 import com.azure.resourcemanager.containerorchestratorruntime.fluent.LoadBalancersClient;
 import com.azure.resourcemanager.containerorchestratorruntime.fluent.OperationsClient;
 import com.azure.resourcemanager.containerorchestratorruntime.fluent.ServicesClient;
@@ -43,11 +43,10 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 /**
- * Initializes a new instance of the ContainerOrchestratorRuntimeManagementClientImpl type.
+ * Initializes a new instance of the ContainerOrchestratorRuntimeMgmtClientImpl type.
  */
-@ServiceClient(builder = ContainerOrchestratorRuntimeManagementClientBuilder.class)
-public final class ContainerOrchestratorRuntimeManagementClientImpl
-    implements ContainerOrchestratorRuntimeManagementClient {
+@ServiceClient(builder = ContainerOrchestratorRuntimeMgmtClientBuilder.class)
+public final class ContainerOrchestratorRuntimeMgmtClientImpl implements ContainerOrchestratorRuntimeMgmtClient {
     /**
      * Service host.
      */
@@ -189,7 +188,7 @@ public final class ContainerOrchestratorRuntimeManagementClientImpl
     }
 
     /**
-     * Initializes an instance of ContainerOrchestratorRuntimeManagementClient client.
+     * Initializes an instance of ContainerOrchestratorRuntimeMgmtClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
      * @param serializerAdapter The serializer to serialize an object into a string.
@@ -197,7 +196,7 @@ public final class ContainerOrchestratorRuntimeManagementClientImpl
      * @param environment The Azure environment.
      * @param endpoint Service host.
      */
-    ContainerOrchestratorRuntimeManagementClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
+    ContainerOrchestratorRuntimeMgmtClientImpl(HttpPipeline httpPipeline, SerializerAdapter serializerAdapter,
         Duration defaultPollInterval, AzureEnvironment environment, String endpoint) {
         this.httpPipeline = httpPipeline;
         this.serializerAdapter = serializerAdapter;
@@ -379,5 +378,5 @@ public final class ContainerOrchestratorRuntimeManagementClientImpl
         }
     }
 
-    private static final ClientLogger LOGGER = new ClientLogger(ContainerOrchestratorRuntimeManagementClientImpl.class);
+    private static final ClientLogger LOGGER = new ClientLogger(ContainerOrchestratorRuntimeMgmtClientImpl.class);
 }

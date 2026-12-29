@@ -46,24 +46,24 @@ public final class ServicesClientImpl implements ServicesClient {
     /**
      * The service client containing this operation class.
      */
-    private final ContainerOrchestratorRuntimeManagementClientImpl client;
+    private final ContainerOrchestratorRuntimeMgmtClientImpl client;
 
     /**
      * Initializes an instance of ServicesClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    ServicesClientImpl(ContainerOrchestratorRuntimeManagementClientImpl client) {
+    ServicesClientImpl(ContainerOrchestratorRuntimeMgmtClientImpl client) {
         this.service = RestProxy.create(ServicesService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ContainerOrchestratorRuntimeManagementClientServices to be used by
-     * the proxy service to perform REST calls.
+     * The interface defining all the services for ContainerOrchestratorRuntimeMgmtClientServices to be used by the
+     * proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ContainerOrchestratorRuntimeManagementClientServices")
+    @ServiceInterface(name = "ContainerOrchestratorRuntimeMgmtClientServices")
     public interface ServicesService {
         @Headers({ "Content-Type: application/json" })
         @Get("/{resourceUri}/providers/Microsoft.KubernetesRuntime/services/{serviceName}")

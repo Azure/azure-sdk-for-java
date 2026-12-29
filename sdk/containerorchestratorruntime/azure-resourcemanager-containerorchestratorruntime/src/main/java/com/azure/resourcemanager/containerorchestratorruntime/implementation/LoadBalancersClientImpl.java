@@ -52,25 +52,25 @@ public final class LoadBalancersClientImpl implements LoadBalancersClient {
     /**
      * The service client containing this operation class.
      */
-    private final ContainerOrchestratorRuntimeManagementClientImpl client;
+    private final ContainerOrchestratorRuntimeMgmtClientImpl client;
 
     /**
      * Initializes an instance of LoadBalancersClientImpl.
      * 
      * @param client the instance of the service client containing this operation class.
      */
-    LoadBalancersClientImpl(ContainerOrchestratorRuntimeManagementClientImpl client) {
+    LoadBalancersClientImpl(ContainerOrchestratorRuntimeMgmtClientImpl client) {
         this.service
             = RestProxy.create(LoadBalancersService.class, client.getHttpPipeline(), client.getSerializerAdapter());
         this.client = client;
     }
 
     /**
-     * The interface defining all the services for ContainerOrchestratorRuntimeManagementClientLoadBalancers to be used
-     * by the proxy service to perform REST calls.
+     * The interface defining all the services for ContainerOrchestratorRuntimeMgmtClientLoadBalancers to be used by the
+     * proxy service to perform REST calls.
      */
     @Host("{endpoint}")
-    @ServiceInterface(name = "ContainerOrchestratorRuntimeManagementClientLoadBalancers")
+    @ServiceInterface(name = "ContainerOrchestratorRuntimeMgmtClientLoadBalancers")
     public interface LoadBalancersService {
         @Headers({ "Content-Type: application/json" })
         @Get("/{resourceUri}/providers/Microsoft.KubernetesRuntime/loadBalancers/{loadBalancerName}")

@@ -24,9 +24,9 @@ import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.core.util.logging.ClientLogger;
-import com.azure.resourcemanager.containerorchestratorruntime.fluent.ContainerOrchestratorRuntimeManagementClient;
+import com.azure.resourcemanager.containerorchestratorruntime.fluent.ContainerOrchestratorRuntimeMgmtClient;
 import com.azure.resourcemanager.containerorchestratorruntime.implementation.BgpPeersImpl;
-import com.azure.resourcemanager.containerorchestratorruntime.implementation.ContainerOrchestratorRuntimeManagementClientBuilder;
+import com.azure.resourcemanager.containerorchestratorruntime.implementation.ContainerOrchestratorRuntimeMgmtClientBuilder;
 import com.azure.resourcemanager.containerorchestratorruntime.implementation.LoadBalancersImpl;
 import com.azure.resourcemanager.containerorchestratorruntime.implementation.OperationsImpl;
 import com.azure.resourcemanager.containerorchestratorruntime.implementation.ServicesImpl;
@@ -58,13 +58,13 @@ public final class ContainerOrchestratorRuntimeManager {
 
     private Services services;
 
-    private final ContainerOrchestratorRuntimeManagementClient clientObject;
+    private final ContainerOrchestratorRuntimeMgmtClient clientObject;
 
     private ContainerOrchestratorRuntimeManager(HttpPipeline httpPipeline, AzureProfile profile,
         Duration defaultPollInterval) {
         Objects.requireNonNull(httpPipeline, "'httpPipeline' cannot be null.");
         Objects.requireNonNull(profile, "'profile' cannot be null.");
-        this.clientObject = new ContainerOrchestratorRuntimeManagementClientBuilder().pipeline(httpPipeline)
+        this.clientObject = new ContainerOrchestratorRuntimeMgmtClientBuilder().pipeline(httpPipeline)
             .endpoint(profile.getEnvironment().getResourceManagerEndpoint())
             .defaultPollInterval(defaultPollInterval)
             .buildClient();
@@ -335,12 +335,12 @@ public final class ContainerOrchestratorRuntimeManager {
     }
 
     /**
-     * Gets wrapped service client ContainerOrchestratorRuntimeManagementClient providing direct access to the
-     * underlying auto-generated API implementation, based on Azure REST API.
+     * Gets wrapped service client ContainerOrchestratorRuntimeMgmtClient providing direct access to the underlying
+     * auto-generated API implementation, based on Azure REST API.
      * 
-     * @return Wrapped service client ContainerOrchestratorRuntimeManagementClient.
+     * @return Wrapped service client ContainerOrchestratorRuntimeMgmtClient.
      */
-    public ContainerOrchestratorRuntimeManagementClient serviceClient() {
+    public ContainerOrchestratorRuntimeMgmtClient serviceClient() {
         return this.clientObject;
     }
 }
