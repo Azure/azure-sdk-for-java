@@ -32,13 +32,6 @@ public final class RenewLocksResult implements JsonSerializable<RenewLocksResult
     private List<String> succeededLockTokens;
 
     /**
-     * Creates an instance of RenewLocksResult class.
-     */
-    @Generated
-    private RenewLocksResult() {
-    }
-
-    /**
      * Get the failedLockTokens property: Array of FailedLockToken for failed cloud events. Each FailedLockToken
      * includes the lock token along with the related error information (namely, the error code and description).
      *
@@ -98,5 +91,12 @@ public final class RenewLocksResult implements JsonSerializable<RenewLocksResult
             }
             return deserializedRenewLocksResult;
         });
+    }
+
+    /**
+     * Creates an instance of RenewLocksResult class.
+     */
+    @Generated
+    private RenewLocksResult() {
     }
 }

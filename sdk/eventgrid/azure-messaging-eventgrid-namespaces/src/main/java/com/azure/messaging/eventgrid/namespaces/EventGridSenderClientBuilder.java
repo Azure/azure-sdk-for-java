@@ -75,22 +75,6 @@ public final class EventGridSenderClientBuilder implements HttpTrait<EventGridSe
     }
 
     /*
-     * The HTTP client used to send the request.
-     */
-    @Generated
-    private HttpClient httpClient;
-
-    /**
-     * {@inheritDoc}.
-     */
-    @Generated
-    @Override
-    public EventGridSenderClientBuilder httpClient(HttpClient httpClient) {
-        this.httpClient = httpClient;
-        return this;
-    }
-
-    /*
      * The HTTP pipeline to send requests through.
      */
     @Generated
@@ -106,6 +90,22 @@ public final class EventGridSenderClientBuilder implements HttpTrait<EventGridSe
             LOGGER.atInfo().log("HttpPipeline is being set to 'null' when it was previously configured.");
         }
         this.pipeline = pipeline;
+        return this;
+    }
+
+    /*
+     * The HTTP client used to send the request.
+     */
+    @Generated
+    private HttpClient httpClient;
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Generated
+    @Override
+    public EventGridSenderClientBuilder httpClient(HttpClient httpClient) {
+        this.httpClient = httpClient;
         return this;
     }
 
@@ -268,6 +268,19 @@ public final class EventGridSenderClientBuilder implements HttpTrait<EventGridSe
         return this;
     }
 
+    private String topicName;
+
+    /**
+     * Sets the topic name.
+     *
+     * @param topicName the topic name.
+     * @return the EventGridSenderClientBuilder.
+     */
+    public EventGridSenderClientBuilder topicName(String topicName) {
+        this.topicName = topicName;
+        return this;
+    }
+
     /**
      * Builds an instance of EventGridSenderClientImpl with the provided parameters.
      *
@@ -282,13 +295,6 @@ public final class EventGridSenderClientBuilder implements HttpTrait<EventGridSe
         EventGridSenderClientImpl client = new EventGridSenderClientImpl(localPipeline,
             JacksonAdapter.createDefaultSerializerAdapter(), this.endpoint, localServiceVersion);
         return client;
-    }
-
-    @Generated
-    private void validateClient() {
-        // This method is invoked from 'buildInnerClient'/'buildClient' method.
-        // Developer can customize this method, to validate that the necessary conditions are met for the new client.
-        Objects.requireNonNull(endpoint, "'endpoint' cannot be null.");
     }
 
     @Generated
@@ -337,9 +343,11 @@ public final class EventGridSenderClientBuilder implements HttpTrait<EventGridSe
      *
      * @return an instance of EventGridSenderAsyncClient.
      */
-    @Generated
     public EventGridSenderAsyncClient buildAsyncClient() {
-        return new EventGridSenderAsyncClient(buildInnerClient());
+        if (CoreUtils.isNullOrEmpty(topicName)) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException("Topic name cannot be null or empty"));
+        }
+        return new EventGridSenderAsyncClient(buildInnerClient(), topicName);
     }
 
     /**
@@ -347,10 +355,19 @@ public final class EventGridSenderClientBuilder implements HttpTrait<EventGridSe
      *
      * @return an instance of EventGridSenderClient.
      */
-    @Generated
     public EventGridSenderClient buildClient() {
-        return new EventGridSenderClient(buildInnerClient());
+        if (CoreUtils.isNullOrEmpty(topicName)) {
+            throw LOGGER.logExceptionAsError(new IllegalArgumentException("Topic name cannot be null or empty"));
+        }
+        return new EventGridSenderClient(buildInnerClient(), topicName);
     }
 
     private static final ClientLogger LOGGER = new ClientLogger(EventGridSenderClientBuilder.class);
+
+    @Generated
+    private void validateClient() {
+        // This method is invoked from 'buildInnerClient'/'buildClient' method.
+        // Developer can customize this method, to validate that the necessary conditions are met for the new client.
+        Objects.requireNonNull(endpoint, "'endpoint' cannot be null.");
+    }
 }

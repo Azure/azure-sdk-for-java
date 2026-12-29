@@ -13,9 +13,11 @@ import com.azure.core.exception.ResourceModifiedException;
 import com.azure.core.exception.ResourceNotFoundException;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
+import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.models.CloudEvent;
 import com.azure.core.util.BinaryData;
 import com.azure.messaging.eventgrid.namespaces.implementation.EventGridSenderClientImpl;
+import java.util.List;
 
 /**
  * Initializes a new instance of the synchronous EventGridSenderClient type.
@@ -26,14 +28,17 @@ public final class EventGridSenderClient {
     @Generated
     private final EventGridSenderClientImpl serviceClient;
 
+    private final String topicName;
+
     /**
      * Initializes an instance of EventGridSenderClient class.
      *
      * @param serviceClient the service client implementation.
+     * @param topicName the topicName for this client.
      */
-    @Generated
-    EventGridSenderClient(EventGridSenderClientImpl serviceClient) {
+    EventGridSenderClient(EventGridSenderClientImpl serviceClient, String topicName) {
         this.serviceClient = serviceClient;
+        this.topicName = topicName;
     }
 
     /**
@@ -131,7 +136,6 @@ public final class EventGridSenderClient {
     /**
      * Publish a single Cloud Event to a namespace topic.
      *
-     * @param topicName Topic Name.
      * @param event Single Cloud Event being published.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -139,14 +143,75 @@ public final class EventGridSenderClient {
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the result of the Publish operation.
      */
-    @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    PublishResult send(String topicName, CloudEvent event) {
-        // Generated convenience method for sendWithResponse
+    public void send(CloudEvent event) {
         RequestOptions requestOptions = new RequestOptions();
-        return sendWithResponse(topicName, BinaryData.fromObject(event), requestOptions).getValue()
-            .toObject(PublishResult.class);
+        sendWithResponse(topicName, BinaryData.fromObject(event), requestOptions);
+    }
+
+    /**
+     * Publish a single Cloud Event to a namespace topic.
+     *
+     * @param event Array of Cloud Events being published.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @return The {@link Response} of the send operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<Void> sendWithResponse(CloudEvent event, RequestOptions requestOptions) {
+        Response<BinaryData> response = sendWithResponse(topicName, BinaryData.fromObject(event), requestOptions);
+        return new SimpleResponse<>(response, null);
+    }
+
+    /**
+     * Publish a batch of Cloud Events to a namespace topic.
+     *
+     * @param events Array of Cloud Events being published.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public void send(List<CloudEvent> events) {
+        RequestOptions requestOptions = new RequestOptions();
+        sendEventsWithResponse(topicName, BinaryData.fromObject(events), requestOptions);
+    }
+
+    /**
+     * Publish a batch of Cloud Events to a namespace topic.
+     *
+     * @param events Array of Cloud Events being published.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @return The {@link Response} of the send operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<Void> sendWithResponse(List<CloudEvent> events, RequestOptions requestOptions) {
+        Response<BinaryData> response
+            = sendEventsWithResponse(topicName, BinaryData.fromObject(events), requestOptions);
+        return new SimpleResponse<>(response, null);
+    }
+
+    /**
+     * Gets the topicName for this client.
+     *
+     * @return the topic name.
+     */
+    public String getTopicName() {
+        return topicName;
     }
 }

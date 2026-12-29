@@ -13,10 +13,11 @@ import com.azure.core.exception.ResourceModifiedException;
 import com.azure.core.exception.ResourceNotFoundException;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
+import com.azure.core.http.rest.SimpleResponse;
 import com.azure.core.models.CloudEvent;
 import com.azure.core.util.BinaryData;
-import com.azure.core.util.FluxUtil;
 import com.azure.messaging.eventgrid.namespaces.implementation.EventGridSenderClientImpl;
+import java.util.List;
 import reactor.core.publisher.Mono;
 
 /**
@@ -28,14 +29,17 @@ public final class EventGridSenderAsyncClient {
     @Generated
     private final EventGridSenderClientImpl serviceClient;
 
+    private final String topicName;
+
     /**
      * Initializes an instance of EventGridSenderAsyncClient class.
      *
      * @param serviceClient the service client implementation.
+     * @param topicName the topicName for this client.
      */
-    @Generated
-    EventGridSenderAsyncClient(EventGridSenderClientImpl serviceClient) {
+    EventGridSenderAsyncClient(EventGridSenderClientImpl serviceClient, String topicName) {
         this.serviceClient = serviceClient;
+        this.topicName = topicName;
     }
 
     /**
@@ -134,7 +138,6 @@ public final class EventGridSenderAsyncClient {
     /**
      * Publish a single Cloud Event to a namespace topic.
      *
-     * @param topicName Topic Name.
      * @param event Single Cloud Event being published.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws HttpResponseException thrown if the request is rejected by server.
@@ -144,12 +147,76 @@ public final class EventGridSenderAsyncClient {
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
      * @return the result of the Publish operation on successful completion of {@link Mono}.
      */
-    @Generated
     @ServiceMethod(returns = ReturnType.SINGLE)
-    Mono<PublishResult> send(String topicName, CloudEvent event) {
-        // Generated convenience method for sendWithResponse
+    public Mono<Void> send(CloudEvent event) {
         RequestOptions requestOptions = new RequestOptions();
-        return sendWithResponse(topicName, BinaryData.fromObject(event), requestOptions).flatMap(FluxUtil::toMono)
-            .map(protocolMethodData -> protocolMethodData.toObject(PublishResult.class));
+        return sendWithResponse(topicName, BinaryData.fromObject(event), requestOptions).then();
+    }
+
+    /**
+     * Publish a single Cloud Event to a namespace topic.
+     *
+     * @param event Single Cloud Event being published.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of the Publish operation on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Void>> sendWithResponse(CloudEvent event, RequestOptions requestOptions) {
+        return sendWithResponse(topicName, BinaryData.fromObject(event), requestOptions).map(response -> {
+            return new SimpleResponse<>(response, null);
+        });
+    }
+
+    /**
+     * Publish a batch of Cloud Events to a namespace topic.
+     *
+     * @param events Array of Cloud Events being published.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of the Publish operation on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Void> send(List<CloudEvent> events) {
+        RequestOptions requestOptions = new RequestOptions();
+        return sendEventsWithResponse(topicName, BinaryData.fromObject(events), requestOptions).then();
+    }
+
+    /**
+     * Publish a batch of Cloud Events to a namespace topic.
+     *
+     * @param events Array of Cloud Events being published.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the result of the Publish operation on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Void>> sendWithResponse(List<CloudEvent> events, RequestOptions requestOptions) {
+        return sendEventsWithResponse(topicName, BinaryData.fromObject(events), requestOptions).map(response -> {
+            return new SimpleResponse<>(response, null);
+        });
+    }
+
+    /**
+     * Gets the topicName for this client.
+     *
+     * @return the topic name.
+     */
+    public String getTopicName() {
+        return topicName;
     }
 }
