@@ -116,26 +116,27 @@ public final class ReactorConnectionCache<T extends ReactorConnection> implement
                 sink.next(connection);
             }
         }).cacheInvalidateIf(c -> {
-            if (c.isDisposed()) {
-                // Connection disposed for any reason. Clean up the force-invalidate marker if it
-                // was targeting this connection so it is not accidentally consumed by a future
-                // connection that happens to have the same ID.
-                forceInvalidateConnectionId.compareAndSet(c.getId(), null);
-                withConnectionId(logger, c.getId()).log("The connection is closed, requesting a new connection.");
-                return true;
+            synchronized (lock) {
+                if (c.isDisposed()) {
+                    // Connection disposed for any reason. Clean up the force-invalidate marker if it
+                    // was targeting this connection so it is not accidentally consumed by a future
+                    // connection that happens to have the same ID.
+                    forceInvalidateConnectionId.compareAndSet(c.getId(), null);
+                    withConnectionId(logger, c.getId()).log("The connection is closed, requesting a new connection.");
+                    return true;
+                }
+                final String targetId = forceInvalidateConnectionId.get();
+                if (targetId != null
+                    && targetId.equals(c.getId())
+                    && forceInvalidateConnectionId.compareAndSet(targetId, null)) {
+                    // Keep marker consumption and close initiation atomic with respect to other cache lookups.
+                    withConnectionId(logger, c.getId()).log("Force-invalidating and closing connection for recovery.");
+                    closeConnection(c, logger, "Force-invalidated for recovery.");
+                    return true;
+                }
+                // No forced invalidation targeted this connection - emit it from cache.
+                return false;
             }
-            final String targetId = forceInvalidateConnectionId.get();
-            if (targetId != null
-                && targetId.equals(c.getId())
-                && forceInvalidateConnectionId.compareAndSet(targetId, null)) {
-                // invalidateConnection() marked this connection dirty.
-                // Close it here — the cache owns the connection lifecycle.
-                withConnectionId(logger, c.getId()).log("Force-invalidating and closing connection for recovery.");
-                closeConnection(c, logger, "Force-invalidated for recovery.");
-                return true;
-            }
-            // No forced invalidation targeted this connection — emit it from cache.
-            return false;
         });
     }
 

@@ -35,6 +35,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -398,6 +400,53 @@ public class ReactorConnectionCacheTest {
         } finally {
             connectionSupplier.dispose();
             connectionCache.dispose();
+        }
+    }
+
+    @Test
+    public void concurrentLookupsDoNotEmitConnectionWhileInvalidationClosesIt() throws Exception {
+        final ReactorConnection first = mock(ReactorConnection.class);
+        final ReactorConnection replacement = mock(ReactorConnection.class);
+        when(first.getId()).thenReturn("failed-connection");
+        when(replacement.getId()).thenReturn("replacement-connection");
+        when(first.connectAndAwaitToActive()).thenReturn(Mono.just(first));
+        when(replacement.connectAndAwaitToActive()).thenReturn(Mono.just(replacement));
+        when(replacement.closeAsync()).thenReturn(Mono.empty());
+        final AtomicBoolean disposed = new AtomicBoolean();
+        when(first.isDisposed()).thenAnswer(invocation -> disposed.get());
+        final CountDownLatch closing = new CountDownLatch(1);
+        final CountDownLatch releaseClose = new CountDownLatch(1);
+        final CountDownLatch secondLookupStarted = new CountDownLatch(1);
+        when(first.closeAsync()).thenAnswer(invocation -> {
+            closing.countDown();
+            Assertions.assertTrue(releaseClose.await(5, TimeUnit.SECONDS));
+            disposed.set(true);
+            return Mono.empty();
+        });
+        final AtomicInteger supplied = new AtomicInteger();
+        final ReactorConnectionCache<ReactorConnection> cache
+            = new ReactorConnectionCache<>(() -> supplied.getAndIncrement() == 0 ? first : replacement, FQDN,
+                ENTITY_PATH, retryPolicy, new HashMap<>());
+        final ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            Assertions.assertSame(first, cache.get().block(VERIFY_TIMEOUT));
+            cache.invalidateConnection(first.getId());
+            final Future<ReactorConnection> invalidatingLookup
+                = executor.submit(() -> cache.get().block(VERIFY_TIMEOUT));
+            Assertions.assertTrue(closing.await(5, TimeUnit.SECONDS));
+            final Future<ReactorConnection> concurrentLookup = executor.submit(() -> {
+                secondLookupStarted.countDown();
+                return cache.get().block(VERIFY_TIMEOUT);
+            });
+            Assertions.assertTrue(secondLookupStarted.await(5, TimeUnit.SECONDS));
+            Assertions.assertThrows(TimeoutException.class, () -> concurrentLookup.get(250, TimeUnit.MILLISECONDS));
+            releaseClose.countDown();
+            Assertions.assertSame(replacement, invalidatingLookup.get(5, TimeUnit.SECONDS));
+            Assertions.assertSame(replacement, concurrentLookup.get(5, TimeUnit.SECONDS));
+        } finally {
+            releaseClose.countDown();
+            executor.shutdownNow();
+            cache.dispose();
         }
     }
 

@@ -4,6 +4,7 @@
 package com.azure.core.amqp.implementation;
 
 import com.azure.core.amqp.exception.AmqpErrorCondition;
+import com.azure.core.amqp.exception.AmqpErrorContext;
 import com.azure.core.amqp.exception.AmqpException;
 import com.azure.core.amqp.exception.OperationCancelledException;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,8 @@ import reactor.core.Exceptions;
 import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests for {@link RecoveryKind#classify(Throwable)}.
@@ -126,6 +129,25 @@ class RecoveryKindTest {
     void notFoundReturnsFatal() {
         final AmqpException error = new AmqpException(false, AmqpErrorCondition.NOT_FOUND, "not found", null);
         assertEquals(RecoveryKind.FATAL, RecoveryKind.classify(error));
+    }
+
+    @Test
+    void transientNotFoundFromExceptionUtilReturnsLink() {
+        final AmqpException error
+            = (AmqpException) ExceptionUtil.toException(AmqpErrorCondition.NOT_FOUND.getErrorCondition(),
+                "An entity was not found.", new AmqpErrorContext("test.servicebus.windows.net"));
+        assertTrue(error.isTransient());
+        assertEquals(RecoveryKind.LINK, RecoveryKind.classify(error));
+    }
+
+    @Test
+    void messageNotFoundFromExceptionUtilReturnsFatal() {
+        final AmqpException error
+            = (AmqpException) ExceptionUtil.toException(AmqpErrorCondition.MESSAGE_NOT_FOUND.getErrorCondition(),
+                "The message sequence number is unavailable.", new AmqpErrorContext("test.servicebus.windows.net"));
+        assertFalse(error.isTransient());
+        assertEquals(RecoveryKind.FATAL, RecoveryKind.classify(error));
+        assertEquals(RecoveryKind.FATAL, RecoveryKind.classify(Exceptions.retryExhausted("inner retry", error)));
     }
 
     @Test

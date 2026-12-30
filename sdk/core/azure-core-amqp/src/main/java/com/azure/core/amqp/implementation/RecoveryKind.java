@@ -99,8 +99,10 @@ public enum RecoveryKind {
                     case OPERATION_CANCELLED:
                         return LINK;
 
-                    // Fatal errors — do not retry.
                     case NOT_FOUND:
+                        return amqpError.isTransient() ? LINK : FATAL;
+
+                    // Fatal errors — do not retry.
                     case UNAUTHORIZED_ACCESS:
                     case LINK_PAYLOAD_SIZE_EXCEEDED:
                     case NOT_ALLOWED:
@@ -111,6 +113,7 @@ public enum RecoveryKind {
                     case ARGUMENT_ERROR:
                     case ARGUMENT_OUT_OF_RANGE_ERROR:
                     case ILLEGAL_STATE:
+                    case MESSAGE_NOT_FOUND:
                     case MESSAGE_LOCK_LOST:
                     case STORE_LOCK_LOST_ERROR:
                     case SESSION_CANNOT_BE_LOCKED:
@@ -129,7 +132,6 @@ public enum RecoveryKind {
                     // Session lock loss means the session link is invalid and
                     // a fresh link must be acquired for a new session.
                     case SESSION_LOCK_LOST:
-                    case MESSAGE_NOT_FOUND:
                         return LINK;
 
                     default:
