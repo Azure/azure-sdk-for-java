@@ -99,8 +99,10 @@ public enum RecoveryKind {
                     case OPERATION_CANCELLED:
                         return LINK;
 
-                    // Fatal errors — do not retry.
                     case NOT_FOUND:
+                        return amqpError.isTransient() ? LINK : FATAL;
+
+                    // Fatal errors — do not retry.
                     case UNAUTHORIZED_ACCESS:
                     case LINK_PAYLOAD_SIZE_EXCEEDED:
                     case NOT_ALLOWED:
