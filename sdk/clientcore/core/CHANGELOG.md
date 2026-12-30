@@ -32,6 +32,9 @@
 - Fixed `ImplUtils` failing to initialize in GraalVM native images, which don't include the `UTF-32BE`/`UTF-32LE`
   charsets by default. This broke code that depends on it, such as writing buffered `BinaryData` to an `OutputStream`
   and building `http-netty4` or `http-okhttp3` clients. UTF-32 is now looked up only when decoding a UTF-32 BOM.
+- Fixed `BinaryData.fromStream(InputStream, Long)` failing with `Resetting to invalid mark` when the content is read
+  again, such as when a request is retried, if the stream is a `BufferedInputStream` and the content fills its buffer
+  (8 KB by default).
 
 ### Other Changes
 

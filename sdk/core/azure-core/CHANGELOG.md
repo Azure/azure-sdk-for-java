@@ -18,6 +18,9 @@
 - Removed Jackson `--initialize-at-build-time` directives and `-H:+ReportExceptionStackTraces` from `azure-core`'s
   GraalVM `native-image.properties`, and deferred `UTF-32BE`/`UTF-32LE` charset lookup in `ImplUtils` until a UTF-32
   BOM is decoded. ([#43146](https://github.com/Azure/azure-sdk-for-java/issues/43146))
+- Fixed `BinaryData.fromStream(InputStream, Long)` failing with `Resetting to invalid mark` when the content is read
+  again, such as when a request is retried, if the stream is a `BufferedInputStream` and the content fills its buffer
+  (8 KB by default).
 
 ### Other Changes
 

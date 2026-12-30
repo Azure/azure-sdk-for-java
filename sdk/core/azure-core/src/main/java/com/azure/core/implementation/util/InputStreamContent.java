@@ -60,7 +60,9 @@ public final class InputStreamContent extends BinaryDataContent {
         this.length = length;
         this.isReplayable = canMarkReset(inputStream, length);
         if (this.isReplayable) {
-            inputStream.mark(length.intValue());
+            // Reaching the end of the stream takes one more read after 'length' bytes. BufferedInputStream drops the mark
+            // if its buffer is full and has reached the limit at that point, so leave room for one more byte.
+            inputStream.mark(length.intValue() + 1);
             this.content = () -> resettableContent(inputStream);
         } else {
             this.content = () -> inputStream;
