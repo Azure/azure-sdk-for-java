@@ -48,6 +48,7 @@ import java.util.stream.Collectors;
 
 /**
  * Entry point to RedHatOpenShiftHostedControlPlanesManager.
+ * Microsoft.RedHatOpenShift Resource Provider management API.
  */
 public final class RedHatOpenShiftHostedControlPlanesManager {
     private Operations operations;

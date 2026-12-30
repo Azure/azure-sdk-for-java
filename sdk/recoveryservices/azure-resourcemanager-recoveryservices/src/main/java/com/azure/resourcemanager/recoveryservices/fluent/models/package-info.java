@@ -4,5 +4,6 @@
 
 /**
  * Package containing the inner data models for RecoveryServicesManagementClient.
+ * Recovery Services Client.
  */
 package com.azure.resourcemanager.recoveryservices.fluent.models;

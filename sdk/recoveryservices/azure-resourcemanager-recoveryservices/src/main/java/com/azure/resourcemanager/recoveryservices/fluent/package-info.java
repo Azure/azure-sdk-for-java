@@ -4,5 +4,6 @@
 
 /**
  * Package containing the service clients for RecoveryServicesManagementClient.
+ * Recovery Services Client.
  */
 package com.azure.resourcemanager.recoveryservices.fluent;

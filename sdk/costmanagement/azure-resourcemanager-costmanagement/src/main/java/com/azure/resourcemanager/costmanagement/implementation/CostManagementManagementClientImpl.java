@@ -134,20 +134,6 @@ public final class CostManagementManagementClientImpl implements CostManagementM
     }
 
     /**
-     * The GenerateDetailedCostReportOperationStatusClient object to access its operations.
-     */
-    private final GenerateDetailedCostReportOperationStatusClient generateDetailedCostReportOperationStatus;
-
-    /**
-     * Gets the GenerateDetailedCostReportOperationStatusClient object to access its operations.
-     * 
-     * @return the GenerateDetailedCostReportOperationStatusClient object.
-     */
-    public GenerateDetailedCostReportOperationStatusClient getGenerateDetailedCostReportOperationStatus() {
-        return this.generateDetailedCostReportOperationStatus;
-    }
-
-    /**
      * The OperationsClient object to access its operations.
      */
     private final OperationsClient operations;
@@ -201,6 +187,20 @@ public final class CostManagementManagementClientImpl implements CostManagementM
      */
     public GenerateDetailedCostReportOperationResultsClient getGenerateDetailedCostReportOperationResults() {
         return this.generateDetailedCostReportOperationResults;
+    }
+
+    /**
+     * The GenerateDetailedCostReportOperationStatusClient object to access its operations.
+     */
+    private final GenerateDetailedCostReportOperationStatusClient generateDetailedCostReportOperationStatus;
+
+    /**
+     * Gets the GenerateDetailedCostReportOperationStatusClient object to access its operations.
+     *
+     * @return the GenerateDetailedCostReportOperationStatusClient object.
+     */
+    public GenerateDetailedCostReportOperationStatusClient getGenerateDetailedCostReportOperationStatus() {
+        return this.generateDetailedCostReportOperationStatus;
     }
 
     /**
@@ -443,12 +443,12 @@ public final class CostManagementManagementClientImpl implements CostManagementM
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.apiVersion = "2026-06-01";
-        this.generateDetailedCostReportOperationStatus = new GenerateDetailedCostReportOperationStatusClientImpl(this);
         this.operations = new OperationsClientImpl(this);
         this.budgets = new BudgetsClientImpl(this);
         this.exports = new ExportsClientImpl(this);
         this.generateDetailedCostReportOperationResults
             = new GenerateDetailedCostReportOperationResultsClientImpl(this);
+        this.generateDetailedCostReportOperationStatus = new GenerateDetailedCostReportOperationStatusClientImpl(this);
         this.views = new ViewsClientImpl(this);
         this.alerts = new AlertsClientImpl(this);
         this.scheduledActions = new ScheduledActionsClientImpl(this);

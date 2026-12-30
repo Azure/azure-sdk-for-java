@@ -90,7 +90,7 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-testcontainers</artifactId>
-      <version>4.2.0</version> <!-- {x-version-update;springboot4_org.springframework.boot:spring-boot-testcontainers;external_dependency} -->
+      <version>4.2.1</version> <!-- {x-version-update;springboot4_org.springframework.boot:spring-boot-testcontainers;external_dependency} -->
     </dependency>
     <dependency>
       <groupId>org.testcontainers</groupId>
@@ -122,13 +122,13 @@
     <dependency>
       <groupId>com.microsoft.sqlserver</groupId>
       <artifactId>mssql-jdbc</artifactId>
-      <version>13.6.2.jre11</version> <!-- {x-version-update;springboot4_com.microsoft.sqlserver:mssql-jdbc;external_dependency} -->
+      <version>13.6.3.jre11</version> <!-- {x-version-update;springboot4_com.microsoft.sqlserver:mssql-jdbc;external_dependency} -->
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-test</artifactId>
-      <version>7.1.0</version> <!-- {x-version-update;springboot4_org.springframework:spring-test;external_dependency} -->
+      <version>7.1.1</version> <!-- {x-version-update;springboot4_org.springframework:spring-test;external_dependency} -->
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -198,9 +198,9 @@
           <rules>
             <bannedDependencies>
               <includes>
-                <include>org.springframework.boot:spring-boot-testcontainers:[4.2.0]</include> <!-- {x-include-update;springboot4_org.springframework.boot:spring-boot-testcontainers;external_dependency} -->
+                <include>org.springframework.boot:spring-boot-testcontainers:[4.2.1]</include> <!-- {x-include-update;springboot4_org.springframework.boot:spring-boot-testcontainers;external_dependency} -->
                 <include>org.testcontainers:testcontainers-azure:[2.0.5]</include> <!-- {x-include-update;springboot4_org.testcontainers:testcontainers-azure;external_dependency} -->
-                <include>com.microsoft.sqlserver:mssql-jdbc:[13.6.2.jre11]</include> <!-- {x-include-update;springboot4_com.microsoft.sqlserver:mssql-jdbc;external_dependency} -->
+                <include>com.microsoft.sqlserver:mssql-jdbc:[13.6.3.jre11]</include> <!-- {x-include-update;springboot4_com.microsoft.sqlserver:mssql-jdbc;external_dependency} -->
               </includes>
             </bannedDependencies>
           </rules>

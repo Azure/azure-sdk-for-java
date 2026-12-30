@@ -52,17 +52,18 @@ import java.util.stream.Collectors;
 
 /**
  * Entry point to DataTransferManager.
+ * Azure Data Transfer service resource provider.
  */
 public final class DataTransferManager {
     private Operations operations;
 
-    private FlowProfiles flowProfiles;
-
-    private Pipelines pipelines;
-
     private Connections connections;
 
     private Flows flows;
+
+    private Pipelines pipelines;
+
+    private FlowProfiles flowProfiles;
 
     private StorageTransferFlows storageTransferFlows;
 
@@ -298,30 +299,6 @@ public final class DataTransferManager {
     }
 
     /**
-     * Gets the resource collection API of FlowProfiles. It manages FlowProfile.
-     * 
-     * @return Resource collection API of FlowProfiles.
-     */
-    public FlowProfiles flowProfiles() {
-        if (this.flowProfiles == null) {
-            this.flowProfiles = new FlowProfilesImpl(clientObject.getFlowProfiles(), this);
-        }
-        return flowProfiles;
-    }
-
-    /**
-     * Gets the resource collection API of Pipelines. It manages Pipeline.
-     * 
-     * @return Resource collection API of Pipelines.
-     */
-    public Pipelines pipelines() {
-        if (this.pipelines == null) {
-            this.pipelines = new PipelinesImpl(clientObject.getPipelines(), this);
-        }
-        return pipelines;
-    }
-
-    /**
      * Gets the resource collection API of Connections. It manages Connection.
      * 
      * @return Resource collection API of Connections.
@@ -343,6 +320,30 @@ public final class DataTransferManager {
             this.flows = new FlowsImpl(clientObject.getFlows(), this);
         }
         return flows;
+    }
+
+    /**
+     * Gets the resource collection API of Pipelines. It manages Pipeline.
+     *
+     * @return Resource collection API of Pipelines.
+     */
+    public Pipelines pipelines() {
+        if (this.pipelines == null) {
+            this.pipelines = new PipelinesImpl(clientObject.getPipelines(), this);
+        }
+        return pipelines;
+    }
+
+    /**
+     * Gets the resource collection API of FlowProfiles. It manages FlowProfile.
+     *
+     * @return Resource collection API of FlowProfiles.
+     */
+    public FlowProfiles flowProfiles() {
+        if (this.flowProfiles == null) {
+            this.flowProfiles = new FlowProfilesImpl(clientObject.getFlowProfiles(), this);
+        }
+        return flowProfiles;
     }
 
     /**

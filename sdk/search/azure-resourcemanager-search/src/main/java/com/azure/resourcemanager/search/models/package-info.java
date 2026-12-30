@@ -4,5 +4,6 @@
 
 /**
  * Package containing the data models for SearchServiceManagementClient.
+ * Client that can be used to manage Azure AI Search services and API keys.
  */
 package com.azure.resourcemanager.search.models;

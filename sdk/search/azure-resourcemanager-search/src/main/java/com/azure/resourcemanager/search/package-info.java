@@ -4,5 +4,6 @@
 
 /**
  * Package containing the classes for SearchServiceManagementClient.
+ * Client that can be used to manage Azure AI Search services and API keys.
  */
 package com.azure.resourcemanager.search;

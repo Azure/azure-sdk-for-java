@@ -1,6 +1,18 @@
 # Release History
 
-## 7.7.0 (Unreleased)
+## 7.7.0-beta.1 (Unreleased)
+
+### Spring Cloud Azure Dependencies (BOM)
+
+#### Dependency Updates
+
+- Upgrade Spring Boot dependencies to 4.2.1 and Spring Cloud dependencies to 2026.0.1. ([#51841](https://github.com/Azure/azure-sdk-for-java/pull/51841))
+
+### Spring Cloud Azure Docker Compose
+
+#### Bugs Fixed
+
+- Fixed emulator host port lookup with newer Spring Boot 4.x Docker Compose releases while retaining compatibility with earlier 4.x releases. ([#51840](https://github.com/Azure/azure-sdk-for-java/pull/51840))
 
 ### Spring Cloud Azure Messaging and Stream Binders
 

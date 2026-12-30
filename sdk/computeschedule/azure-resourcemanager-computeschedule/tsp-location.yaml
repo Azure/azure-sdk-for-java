@@ -1,4 +1,5 @@
 directory: specification/computeschedule/ComputeSchedule.Management
 commit: efcac4df1ba355ac1f695aeb65378eacf052357c
+entrypointFile: client.tsp
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 
