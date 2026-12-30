@@ -302,7 +302,7 @@ engine:
   args:
     - --deny-tool=shell
     - --deny-tool=write
-model: gpt-5.6-terra
+model: gpt-5.6-sol
 
 tools:
   bash: false
@@ -434,7 +434,7 @@ covers the exact previous head and current base; otherwise it covers the full PR
 ## agent: `data-plane-review-critic`
 ---
 description: Verifies Java data-plane review candidates and rejects false positives, duplicates, unsupported assertions, and harmful fixes.
-model: gpt-5.6-terra
+model: gpt-5.6-sol
 ---
 
 {{#runtime-import .github/agents/data-plane-review-critic.agent.md}}
