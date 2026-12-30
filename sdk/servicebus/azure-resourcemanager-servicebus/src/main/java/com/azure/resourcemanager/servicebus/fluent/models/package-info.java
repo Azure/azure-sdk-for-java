@@ -4,6 +4,5 @@
 
 /**
  * Package containing the inner data models for ServiceBus.
- * Azure Service Bus client.
  */
 package com.azure.resourcemanager.servicebus.fluent.models;

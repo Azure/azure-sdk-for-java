@@ -4,6 +4,5 @@
 
 /**
  * Package containing the service clients for ServiceBus.
- * Azure Service Bus client.
  */
 package com.azure.resourcemanager.servicebus.fluent;
