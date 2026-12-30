@@ -110,10 +110,17 @@ parameters:
   - name: PersistOidcToken
     type: boolean
     default: false
+  - name: UsePermissiveNetworkIsolation
+    type: boolean
+    default: false
 
 extends:
   template: /eng/pipelines/templates/stages/1es-redirect.yml
   parameters:
+    UsePermissiveNetworkIsolation: ${{ parameters.UsePermissiveNetworkIsolation }}
     stages:
       - template: /eng/pipelines/templates/stages/archetype-sdk-tests-isolated.yml
-        parameters: ${{ parameters }}
+        parameters:
+          ${{ each parameter in parameters }}:
+            ${{ if ne(parameter.key, 'UsePermissiveNetworkIsolation') }}:
+              ${{ parameter.key }}: ${{ parameter.value }}
