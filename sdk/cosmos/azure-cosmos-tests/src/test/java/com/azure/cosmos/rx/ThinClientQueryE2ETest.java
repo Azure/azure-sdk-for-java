@@ -12,6 +12,8 @@ import com.azure.cosmos.CosmosDiagnosticsContext;
 import com.azure.cosmos.CosmosDiagnosticsRequestInfo;
 import com.azure.cosmos.CosmosException;
 import com.azure.cosmos.CosmosTestResourceRegistry;
+import com.azure.cosmos.GatewayConnectionConfig;
+import com.azure.cosmos.Http2ConnectionConfig;
 import com.azure.cosmos.models.CompositePath;
 import com.azure.cosmos.models.CompositePathSortOrder;
 import com.azure.cosmos.models.CosmosBulkOperations;
@@ -931,6 +933,50 @@ public class ThinClientQueryE2ETest extends TestSuiteBase {
     // single-partition aggregate/GROUP BY tests above (which set a partition key and never merge
     // across partitions). Each helper also asserts the Direct baseline genuinely contacted more than
     // one partition key range, proving the cross-partition merge path actually ran.
+
+    @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT)
+    public void countRequestChargeAcrossTransports() {
+        GatewayConnectionConfig gateway = new GatewayConnectionConfig()
+            .setHttp2ConnectionConfig(new Http2ConnectionConfig().setEnabled(false));
+        try (CosmosAsyncClient gatewayClient = createGatewayRxDocumentClient().gatewayMode(gateway).buildAsyncClient()) {
+            for (CosmosAsyncClient client : Arrays.asList(directClient, gatewayClient, thinClient)) {
+                CosmosAsyncDatabase database = client.getDatabase(directContainer.getDatabase().getId());
+                CosmosAsyncContainer hash = database.getContainer(directContainer.getId());
+                boolean thin = client == thinClient;
+                String count = "SELECT VALUE COUNT(1) FROM c";
+                assertCountBudget(database.getContainer(crossPartitionContainerId), count,
+                    new CosmosQueryRequestOptions(), 30, 15, thin);
+                assertCountBudget(hash, count, new CosmosQueryRequestOptions().setPartitionKey(new PartitionKey(commonPk)),
+                    seededDocs.size(), 10, thin);
+                assertCountBudget(hash, count + " WHERE c." + PK_FIELD + " IN ('" + commonPk + "', 'absent')",
+                    new CosmosQueryRequestOptions(), seededDocs.size(), 15, thin);
+
+                // Gateway V2 still shares the proxy's routing hashes with the backend's HPK filter.
+                if (!thin) {
+                    PartitionKey prefix = new PartitionKeyBuilder().add(hierarchicalKeys.get(0)[0]).build();
+                    assertCountBudget(database.getContainer(hierarchicalContainerId), count,
+                        new CosmosQueryRequestOptions().setPartitionKey(prefix), HIER_USERS_PER_TENANT, 10, false);
+                }
+            }
+        }
+    }
+
+    private static void assertCountBudget(CosmosAsyncContainer container, String query,
+        CosmosQueryRequestOptions options, int expected, double budget, boolean thin) {
+        List<FeedResponse<Integer>> pages = container.queryItems(query, options, Integer.class)
+            .byPage().collectList().block();
+        List<Integer> counts = new ArrayList<>();
+        double charge = 0;
+        for (FeedResponse<Integer> page : pages) {
+            if (thin) {
+                assertThinClientEndpointUsed(page.getCosmosDiagnostics());
+            }
+            counts.addAll(page.getResults());
+            charge += page.getRequestCharge();
+        }
+        assertThat(counts).isEqualTo(Collections.singletonList(expected));
+        assertThat(charge).as("Total RU for %s", query).isPositive().isLessThanOrEqualTo(budget);
+    }
 
     @Test(groups = {"thinclient", "thinclientEndpointProbe"}, timeOut = TIMEOUT)
     public void testCrossPartitionCount() {

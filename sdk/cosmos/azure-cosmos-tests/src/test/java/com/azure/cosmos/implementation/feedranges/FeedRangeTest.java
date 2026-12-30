@@ -20,6 +20,7 @@ import com.azure.cosmos.implementation.routing.Range;
 import com.azure.cosmos.models.FeedRange;
 import com.azure.cosmos.models.PartitionKeyDefinition;
 import com.azure.cosmos.models.PartitionKeyDefinitionVersion;
+import com.azure.cosmos.models.PartitionKind;
 import org.apache.commons.io.IOUtils;
 import org.mockito.Mockito;
 import org.testng.annotations.BeforeClass;
@@ -30,7 +31,9 @@ import reactor.test.StepVerifier;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
@@ -241,6 +244,53 @@ public class FeedRangeTest {
         Range<String> range = new Range<>("AA", "BB", true, false);
         FeedRangeEpkImpl feedRangeEPK = new FeedRangeEpkImpl(range);
         assertThat(range).isEqualTo(feedRangeEPK.getRange());
+    }
+
+    @Test(groups = "unit")
+    public void queryPlanSkipsFeedRangeResolution() {
+        RxDocumentServiceRequest request = RxDocumentServiceRequest.createFromName(mockDiagnosticsClientContext(),
+            OperationType.QueryPlan, "/dbs/db/colls/col/docs", ResourceType.Document);
+        FeedRangeEpkImpl feedRange = new FeedRangeEpkImpl(new Range<>("AA", "BB", true, false));
+        assertThat(feedRange.populateFeedRangeFilteringHeaders(Mockito.mock(IRoutingMapProvider.class), request,
+            Mono.error(new AssertionError("Query plans are collection scoped"))).block()).isSameAs(request);
+        assertThat(request.getEffectiveRange()).isNull();
+        assertThat(request.getHeaders()).doesNotContainKeys(HttpConstants.HttpHeaders.START_EPK,
+            HttpConstants.HttpHeaders.END_EPK, HttpConstants.HttpHeaders.READ_FEED_KEY_TYPE);
+    }
+
+    @Test(groups = "unit")
+    public void prefixFallbackPreservesNarrowerContinuation() {
+        PartitionKeyDefinition definition = new PartitionKeyDefinition();
+        definition.setKind(PartitionKind.MULTI_HASH);
+        definition.setPaths(Arrays.asList("/tenant", "/user"));
+        DocumentCollection collection = new DocumentCollection();
+        collection.setPartitionKey(definition);
+        PartitionKeyInternal key = PartitionKeyInternal.fromObjectArray(Collections.singletonList("tenant"), true);
+        Range<String> prefix = key.getEPKRangeForPrefixPartitionKey(definition);
+        String split = prefix.getMin() + "20";
+        PartitionKeyRange physical = new PartitionKeyRange("1", "", split);
+        IRoutingMapProvider provider = Mockito.mock(IRoutingMapProvider.class);
+        when(provider.tryGetOverlappingRangesAsync(any(), any(), any(), anyBoolean(), any()))
+            .thenReturn(Mono.just(Utils.ValueHolder.initialize(Collections.singletonList(physical))));
+
+        for (boolean resumed : new boolean[] {false, true}) {
+            RxDocumentServiceRequest request = RxDocumentServiceRequest.createFromName(mockDiagnosticsClientContext(),
+                OperationType.Query, "/dbs/db/colls/col/docs", ResourceType.Document);
+            request.setPartialPartitionKey(key);
+            String start = prefix.getMin() + (resumed ? "01" : "00");
+            Range<String> leaf = new Range<>(start, split, true, false);
+            new FeedRangeEpkImpl(leaf).populateFeedRangeFilteringHeaders(provider, request,
+                Mono.just(new Utils.ValueHolder<>(collection))).block();
+
+            assertThat(request.getEffectiveRange()).isEqualTo(leaf);
+            assertThat(request.getPartitionKeyRangeIdentity().getPartitionKeyRangeId()).isEqualTo("1");
+            assertThat(request.getHeaders()).doesNotContainKey(HttpConstants.HttpHeaders.PARTITION_KEY)
+                .containsEntry(HttpConstants.HttpHeaders.START_EPK, resumed ? start : prefix.getMin())
+                .containsEntry(HttpConstants.HttpHeaders.END_EPK, resumed ? split : prefix.getMax())
+                .containsEntry(HttpConstants.HttpHeaders.READ_FEED_KEY_TYPE, ReadFeedKeyType.EffectivePartitionKeyRange.name());
+            assertThat(request.getHeaders().get(HttpConstants.HttpHeaders.PARTIAL_PARTITION_KEY))
+                .isEqualTo(resumed ? null : key.toJson());
+        }
     }
 
     @Test(groups = "unit")

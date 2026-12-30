@@ -195,6 +195,7 @@ public class HttpConstants {
 
         // Partition headers
         public static final String PARTITION_KEY = "x-ms-documentdb-partitionkey";
+        public static final String PARTIAL_PARTITION_KEY = "x-ms-documentdb-partialpartitionkey";
         public static final String PARTITION_KEY_RANGE_ID = "x-ms-documentdb-partitionkeyrangeid";
 
         // Error response sub status code

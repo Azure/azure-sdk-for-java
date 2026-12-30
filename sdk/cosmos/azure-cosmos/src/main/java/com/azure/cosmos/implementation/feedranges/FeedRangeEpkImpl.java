@@ -12,8 +12,10 @@ import com.azure.cosmos.implementation.IRoutingMapProvider;
 import com.azure.cosmos.implementation.InvalidPartitionException;
 import com.azure.cosmos.implementation.JsonSerializable;
 import com.azure.cosmos.implementation.MetadataDiagnosticsContext;
+import com.azure.cosmos.implementation.OperationType;
 import com.azure.cosmos.implementation.PartitionKeyRange;
 import com.azure.cosmos.implementation.ReadFeedKeyType;
+import com.azure.cosmos.implementation.ResourceType;
 import com.azure.cosmos.implementation.RxDocumentServiceRequest;
 import com.azure.cosmos.implementation.Utils;
 import com.azure.cosmos.implementation.apachecommons.collections.list.UnmodifiableList;
@@ -21,6 +23,7 @@ import com.azure.cosmos.implementation.routing.PartitionKeyInternalHelper;
 import com.azure.cosmos.implementation.routing.PartitionKeyRangeIdentity;
 import com.azure.cosmos.implementation.routing.Range;
 import com.azure.cosmos.models.ModelBridgeInternal;
+import com.azure.cosmos.models.PartitionKind;
 import reactor.core.publisher.Mono;
 
 import java.util.ArrayList;
@@ -36,6 +39,39 @@ public final class FeedRangeEpkImpl extends FeedRangeInternal {
         new FeedRangeEpkImpl(PartitionKeyInternalHelper.FullRange);
 
     private final Range<String> range;
+
+    public static Range<String> intersect(Range<String> requestedRange, Range<String> physicalRange) {
+        // The ranges overlap, and the physical range has an inclusive minimum and exclusive maximum.
+        boolean useRequestedMin = requestedRange.getMin().compareTo(physicalRange.getMin()) >= 0;
+        boolean useRequestedMax = requestedRange.getMax().compareTo(physicalRange.getMax()) < 0;
+        return new Range<>(
+            useRequestedMin ? requestedRange.getMin() : physicalRange.getMin(),
+            useRequestedMax ? requestedRange.getMax() : physicalRange.getMax(),
+            !useRequestedMin || requestedRange.isMinInclusive(),
+            useRequestedMax && requestedRange.isMaxInclusive());
+    }
+
+    // After an HPK split, the same boundary may be stored with extra zero-filled hash components.
+    public static boolean sameHpkBoundary(String left, String right) {
+        String shorter = left.length() <= right.length() ? left : right;
+        String longer = left.length() <= right.length() ? right : left;
+        if (!longer.startsWith(shorter)) {
+            return false;
+        }
+        for (int i = shorter.length(); i < longer.length(); i++) {
+            if (longer.charAt(i) != '0') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean matchesHpkRange(Range<String> other) {
+        return this.range.isMinInclusive() == other.isMinInclusive()
+            && this.range.isMaxInclusive() == other.isMaxInclusive()
+            && sameHpkBoundary(this.range.getMin(), other.getMin())
+            && sameHpkBoundary(this.range.getMax(), other.getMax());
+    }
 
     public FeedRangeEpkImpl(final Range<String> range) {
         checkNotNull(range, "Argument 'range' must not be null");
@@ -146,6 +182,10 @@ public final class FeedRangeEpkImpl extends FeedRangeInternal {
             collectionResolutionMono,
             "Argument 'collectionResolutionMono' must not be null");
 
+        if (request.getOperationType() == OperationType.QueryPlan) {
+            return Mono.just(request);
+        }
+
         MetadataDiagnosticsContext metadataDiagnosticsCtx =
             BridgeInternal.getMetaDataDiagnosticContext(request.requestContext.cosmosDiagnostics);
 
@@ -210,34 +250,37 @@ public final class FeedRangeEpkImpl extends FeedRangeInternal {
                             return Mono.error(goneException);
                         }
 
-                        final Range<String> singleRange = pkRanges.get(0).toRange();
-                        if (singleRange.getMin().equals(this.range.getMin()) &&
-                            singleRange.getMax().equals(this.range.getMax())) {
-
-                            // 2) The EpkRange spans exactly one physical partition
-                            // In this case we can route to the physical pkrange id
-                            request.routeTo(new PartitionKeyRangeIdentity(pkRanges.get(0).getId()));
-                            request.setHasFeedRangeFilteringBeenApplied(true);
-                        } else {
-                            // 3) The EpkRange spans less than single physical partition
-                            // In this case we route to the physical partition and
-                            // pass the epk range headers to filter within partition
-                            request.routeTo(new PartitionKeyRangeIdentity(pkRanges.get(0).getId()));
-
-                            final Map<String, String> headers = request.getHeaders();
-                            headers.put(
-                                HttpConstants.HttpHeaders.READ_FEED_KEY_TYPE,
-                                ReadFeedKeyType.EffectivePartitionKeyRange.name());
-                            headers.put(
-                                HttpConstants.HttpHeaders.START_EPK,
-                                this.range.getMin());
-                            headers.put(
-                                HttpConstants.HttpHeaders.END_EPK,
-                                this.range.getMax());
-
-                            request.setHasFeedRangeFilteringBeenApplied(true);
+                        PartitionKeyRange physical = pkRanges.get(0);
+                        request.routeTo(new PartitionKeyRangeIdentity(physical.getId()));
+                        Range<String> physicalRange = physical.toRange();
+                        Map<String, String> headers = request.getHeaders();
+                        boolean hpkQuery = request.getOperationType() == OperationType.Query
+                            && request.getResourceType() == ResourceType.Document
+                            && collection.getPartitionKey().getKind() == PartitionKind.MULTI_HASH;
+                        boolean wholePartition = hpkQuery
+                            ? matchesHpkRange(physicalRange) : this.range.equals(physicalRange);
+                        Range<String> filter = wholePartition ? null : this.range;
+                        if (hpkQuery && request.getPartialPartitionKey() != null
+                            && !request.getPartialPartitionKey().getComponents().isEmpty()
+                            && !headers.containsKey(HttpConstants.HttpHeaders.PARTITION_KEY)) {
+                            Range<String> prefix = request.getPartialPartitionKey()
+                                .getEPKRangeForPrefixPartitionKey(collection.getPartitionKey());
+                            // A narrower continuation or explicit feed range still needs its own filter.
+                            if (matchesHpkRange(intersect(prefix, physicalRange))) {
+                                headers.put(HttpConstants.HttpHeaders.PARTIAL_PARTITION_KEY,
+                                    request.getPartialPartitionKey().toJson());
+                                // Older backends need the entire prefix. The range id selects the leaf.
+                                filter = prefix;
+                            }
                         }
 
+                        if (filter != null) {
+                            headers.put(HttpConstants.HttpHeaders.READ_FEED_KEY_TYPE,
+                                ReadFeedKeyType.EffectivePartitionKeyRange.name());
+                            headers.put(HttpConstants.HttpHeaders.START_EPK, filter.getMin());
+                            headers.put(HttpConstants.HttpHeaders.END_EPK, filter.getMax());
+                        }
+                        request.setHasFeedRangeFilteringBeenApplied(true);
                         return Mono.just(request);
                     });
             });

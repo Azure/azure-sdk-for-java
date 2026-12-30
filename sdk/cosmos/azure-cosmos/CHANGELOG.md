@@ -11,6 +11,7 @@
 #### Breaking Changes
 
 #### Bugs Fixed
+* Reduced redundant EPK filtering for hierarchical partition key queries by sending the logical prefix alongside a compatible EPK fallback. - See [Issue 51653](https://github.com/Azure/azure-sdk-for-java/issues/51653)
 * Fixed ORDER BY query continuation token values not being escaped correctly when resuming a query. - See [PR 51702](https://github.com/Azure/azure-sdk-for-java/pull/51702)
 * Fixed missing partition key range IDs in request diagnostics and client metrics for gateway failures, including fault-injected errors. - See [PR 51321](https://github.com/Azure/azure-sdk-for-java/pull/51321)
 * Fixed bulk and transactional batch create and upsert operations bypassing the existing opt-in invalid item ID validation. Invalid bulk items now fail individually without preventing valid items from being processed.

@@ -627,7 +627,8 @@ public final class RntbdConstants {
         ReadConsistencyStrategy((short)0x00FE, RntbdTokenType.Byte, false),
         // QueryPlan headers for proxy — IDs match server-side RntbdConstants.cs
         SupportedQueryFeatures((short) 0x00FF, RntbdTokenType.String, false),
-        QueryVersion((short) 0x0100, RntbdTokenType.SmallString, false);
+        QueryVersion((short) 0x0100, RntbdTokenType.SmallString, false),
+        PartialPartitionKey((short) 0x0108, RntbdTokenType.String, false);
 
         public static final List<RntbdRequestHeader> thinClientHeadersInOrderList = Arrays.asList(
             EffectivePartitionKey,

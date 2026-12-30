@@ -4,6 +4,7 @@
 package com.azure.cosmos.implementation;
 
 import com.azure.cosmos.implementation.http.HttpTransportSerializer;
+import com.azure.cosmos.implementation.routing.PartitionKeyInternal;
 import org.apache.commons.collections4.map.HashedMap;
 import org.apache.commons.lang3.StringUtils;
 import org.mockito.Mockito;
@@ -36,8 +37,8 @@ public class RxDocumentServiceRequestTest {
         "forceNameCacheRefresh", "endpointOverride", "activityId", "originalSessionToken", "partitionKeyRangeIdentity",
         "defaultReplicaIndex", "isAddressRefresh", "isForcedAddressRefresh", "requestContext",
         "faultInjectionRequestContext", "partitionKeyInternal", "partitionKeyDefinition", "effectivePartitionKey",
-        "feedRange", "effectiveRange", "numberOfItemsInBatchRequest", "contentAsByteArray", "useGatewayMode",
-        "useThinClientMode", "isDisposed", "entityId", "isFeed", "authorizationTokenType", "properties",
+        "feedRange", "effectiveRange", "partialPartitionKey", "numberOfItemsInBatchRequest", "contentAsByteArray",
+        "useGatewayMode", "useThinClientMode", "isDisposed", "entityId", "isFeed", "authorizationTokenType", "properties",
         "throughputControlGroupName", "intendedCollectionRidPassedIntoSDK", "isBarrierRequest", "responseTimeout",
         "nonIdempotentWriteRetriesEnabled", "hasFeedRangeFilteringBeenApplied",
         "isPerPartitionAutomaticFailoverEnabledAndWriteRequest", "httpTransportSerializer"));
@@ -473,6 +474,8 @@ public class RxDocumentServiceRequestTest {
             ResourceType.Document);
         original.setAddressRefresh(true, true);
         original.setEffectivePartitionKey("effective-partition-key");
+        PartitionKeyInternal partialPartitionKey = PartitionKeyInternal.fromObjectArray(Arrays.asList("tenant"), true);
+        original.setPartialPartitionKey(partialPartitionKey);
         original.setNumberOfItemsInBatchRequest(42);
         original.entityId = "entity-id";
         original.authorizationTokenType = AuthorizationTokenType.ResourceToken;
@@ -491,6 +494,7 @@ public class RxDocumentServiceRequestTest {
         assertThat(cloned.isAddressRefresh()).isTrue();
         assertThat(cloned.shouldForceAddressRefresh()).isTrue();
         assertThat(cloned.getEffectivePartitionKey()).isEqualTo("effective-partition-key");
+        assertThat(cloned.getPartialPartitionKey()).isSameAs(partialPartitionKey);
         assertThat(cloned.getNumberOfItemsInBatchRequest()).isEqualTo(42);
         assertThat(cloned.entityId).isEqualTo("entity-id");
         assertThat(cloned.authorizationTokenType).isEqualTo(AuthorizationTokenType.ResourceToken);

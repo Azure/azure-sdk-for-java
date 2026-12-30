@@ -76,6 +76,8 @@ public class RxDocumentServiceRequest implements Cloneable {
     private String effectivePartitionKey;
     private FeedRangeInternal feedRange;
     private Range<String> effectiveRange;
+    private PartitionKeyInternal partialPartitionKey;
+
     private int numberOfItemsInBatchRequest;
 
     private byte[] contentAsByteArray;
@@ -910,6 +912,14 @@ public class RxDocumentServiceRequest implements Cloneable {
         this.feedRange = feedRange;
     }
 
+    public PartitionKeyInternal getPartialPartitionKey() {
+        return this.partialPartitionKey;
+    }
+
+    public void setPartialPartitionKey(PartitionKeyInternal partialPartitionKey) {
+        this.partialPartitionKey = partialPartitionKey;
+    }
+
     public Range<String> getEffectiveRange() {
         return this.effectiveRange;
     }
@@ -1086,6 +1096,7 @@ public class RxDocumentServiceRequest implements Cloneable {
         rxDocumentServiceRequest.requestContext = this.requestContext.clone();
         rxDocumentServiceRequest.feedRange = this.feedRange;
         rxDocumentServiceRequest.effectiveRange = this.effectiveRange;
+        rxDocumentServiceRequest.partialPartitionKey = this.partialPartitionKey;
         rxDocumentServiceRequest.isFeed = this.isFeed;
         rxDocumentServiceRequest.resourceId = this.resourceId;
         rxDocumentServiceRequest.hasFeedRangeFilteringBeenApplied = this.hasFeedRangeFilteringBeenApplied;
