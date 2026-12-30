@@ -12,6 +12,11 @@
   nested metadata. The converters do not send `azure_name` as an application property.
 - Outbound message handlers use the configured destination by default. To retain per-message routing, set `spring.cloud.stream.servicebus.bindings.<binding>.producer.dynamic-destination-enabled` or `spring.cloud.stream.eventhubs.bindings.<binding>.producer.dynamic-destination-enabled` to `true` for that producer. Applications configuring a Spring Integration handler directly can use `setDynamicDestinationEnabled(true)`. Only set `AzureHeaders.NAME` from trusted application routing logic after validating the destination.
 
+#### Bugs Fixed
+
+- When converting a single Event Hubs event to a Spring message, non-null system properties now take precedence over
+  application properties with the same name.
+
 ## 7.6.0 (2026-12-23)
 - This release is compatible with Spring Boot 4.0.0-4.2.0. (Note: 4.2.x (x>0) should be supported, but they aren't tested with this release.)
 - This release is compatible with Spring Cloud 2025.1.0-2026.0.0. (Note: 2026.0.x (x>0) should be supported, but they aren't tested with this release.)

@@ -124,7 +124,7 @@ public class EventHubsMessageConverter extends AbstractJacksonAzureMessageConver
         headers.putAll(getSystemProperties(azureMessage));
         azureMessage.getProperties().forEach((key, value) -> {
             if (!isAzureControlHeader(key) && !EVENT_HUBS_CONTROL_HEADERS.contains(key)) {
-                headers.put(key, value);
+                headers.putIfAbsent(key, value);
             }
         });
         return headers;

@@ -22,7 +22,10 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.springframework.messaging.support.NativeMessageHeaderAccessor.NATIVE_HEADERS;
 
 public class EventHubsMessageConverterTests extends UnaryAzureMessageConverterTests<EventData> {
@@ -84,6 +87,31 @@ public class EventHubsMessageConverterTests extends UnaryAzureMessageConverterTe
         Map<String, Object> headerHeadersMap = converter.buildCustomHeaders(eventData);
         assertEquals(headerHeadersMap.get("fake-header"), "fake-value");
         assertEquals(eventData.getBodyAsString(), EVENT_DATA);
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void nonNullSystemPropertiesTakePrecedenceOverApplicationProperties() {
+        EventData eventData = mock(EventData.class);
+        Map<String, Object> systemProperties = new HashMap<>();
+        systemProperties.put("shared", "system-value");
+        systemProperties.put("system-only", "kept");
+        systemProperties.put("empty-system-value", null);
+        when(eventData.getSystemProperties()).thenReturn(systemProperties);
+        when(eventData.getProperties()).thenReturn(Map.of(
+            "shared", "application-value", "application-only", "kept", "empty-system-value", "application-value"));
+        when(eventData.getBody()).thenReturn(EVENT_DATA.getBytes(StandardCharsets.UTF_8));
+        Object localHeader = new Object();
+
+        MessageHeaders headers = getConverter()
+            .toMessage(eventData, Map.of(AzureHeaders.CHECKPOINTER, localHeader), String.class)
+            .getHeaders();
+
+        assertEquals("system-value", headers.get("shared"));
+        assertEquals("kept", headers.get("system-only"));
+        assertEquals("kept", headers.get("application-only"));
+        assertEquals("application-value", headers.get("empty-system-value"));
+        assertSame(localHeader, headers.get(AzureHeaders.CHECKPOINTER));
     }
 
     @Test
