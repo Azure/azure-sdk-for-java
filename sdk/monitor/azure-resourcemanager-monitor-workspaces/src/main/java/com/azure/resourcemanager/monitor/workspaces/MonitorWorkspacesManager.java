@@ -56,6 +56,7 @@ import java.util.stream.Collectors;
 
 /**
  * Entry point to MonitorWorkspacesManager.
+ * Monitor Management Client.
  */
 public final class MonitorWorkspacesManager {
     private Operations operations;

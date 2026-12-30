@@ -4,5 +4,6 @@
 
 /**
  * Package containing the inner data models for MonitorWorkspaces.
+ * Monitor Management Client.
  */
 package com.azure.resourcemanager.monitor.workspaces.fluent.models;

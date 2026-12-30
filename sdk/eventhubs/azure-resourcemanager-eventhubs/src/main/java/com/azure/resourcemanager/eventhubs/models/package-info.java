@@ -4,5 +4,6 @@
 
 /**
  * Package containing the data models for EventHubsManagementClient.
+ * Azure Event Hubs client.
  */
 package com.azure.resourcemanager.eventhubs.models;

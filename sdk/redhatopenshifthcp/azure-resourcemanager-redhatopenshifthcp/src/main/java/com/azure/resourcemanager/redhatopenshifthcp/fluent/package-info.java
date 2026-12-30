@@ -4,5 +4,6 @@
 
 /**
  * Package containing the service clients for RedHatOpenShiftHostedControlPlanes.
+ * Microsoft.RedHatOpenShift Resource Provider management API.
  */
 package com.azure.resourcemanager.redhatopenshifthcp.fluent;

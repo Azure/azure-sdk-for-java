@@ -40,13 +40,6 @@ public interface CostManagementManagementClient {
     Duration getDefaultPollInterval();
 
     /**
-     * Gets the GenerateDetailedCostReportOperationStatusClient object to access its operations.
-     * 
-     * @return the GenerateDetailedCostReportOperationStatusClient object.
-     */
-    GenerateDetailedCostReportOperationStatusClient getGenerateDetailedCostReportOperationStatus();
-
-    /**
      * Gets the OperationsClient object to access its operations.
      * 
      * @return the OperationsClient object.
@@ -73,6 +66,13 @@ public interface CostManagementManagementClient {
      * @return the GenerateDetailedCostReportOperationResultsClient object.
      */
     GenerateDetailedCostReportOperationResultsClient getGenerateDetailedCostReportOperationResults();
+
+    /**
+     * Gets the GenerateDetailedCostReportOperationStatusClient object to access its operations.
+     *
+     * @return the GenerateDetailedCostReportOperationStatusClient object.
+     */
+    GenerateDetailedCostReportOperationStatusClient getGenerateDetailedCostReportOperationStatus();
 
     /**
      * Gets the ViewsClient object to access its operations.

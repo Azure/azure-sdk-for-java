@@ -4,5 +4,6 @@
 
 /**
  * Package containing the data models for ServiceBus.
+ * Azure Service Bus client.
  */
 package com.azure.resourcemanager.servicebus.models;
