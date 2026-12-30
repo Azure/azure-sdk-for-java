@@ -412,3 +412,4 @@ public class VertxHttpClientTimeoutTests {
         }
     }
 }
+// DefaultDeny PR validation - do not merge

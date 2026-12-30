@@ -596,3 +596,4 @@ class VoiceLiveTracerTest {
             connectSpan.getAttributes().get(VoiceLiveTracer.GEN_AI_VOICE_INPUT_SAMPLE_RATE).longValue());
     }
 }
+// DefaultDeny PR validation - do not merge

@@ -457,3 +457,4 @@ public class TestUtils {
         return GLOBAL_CONFIGURATION.get(propertyName, defaultValue);
     }
 }
+// DefaultDeny PR validation - do not merge

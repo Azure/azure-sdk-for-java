@@ -636,3 +636,4 @@ public class BinaryDataTest {
         return result;
     }
 }
+// DefaultDeny PR validation - do not merge

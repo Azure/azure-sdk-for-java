@@ -343,3 +343,4 @@ public class ProxyOptionsTests {
         assertNull(proxyConfig.getProxyAddress());
     }
 }
+// DefaultDeny PR validation - do not merge

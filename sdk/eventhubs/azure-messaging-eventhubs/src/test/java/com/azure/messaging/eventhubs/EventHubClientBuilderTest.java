@@ -398,3 +398,4 @@ public class EventHubClientBuilderTest {
         }
     }
 }
+// DefaultDeny PR validation - do not merge
