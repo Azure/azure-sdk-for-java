@@ -14,8 +14,9 @@ Azure Core v1 APIs, not `io.clientcore` APIs.
 
 Review a PR only when it changes a package's public Java surface, implementation
 behavior, POM, version metadata, CHANGELOG, README, samples, tests, generated
-metadata, or generation configuration. On a synchronize event, review only the
-pushed range. Supporting files may be read after the gate passes.
+metadata, or generation configuration. In the workflow, review the exported
+range. It covers the full PR when a prior report does not cover the previous
+head. Supporting files may be read after the gate passes.
 
 ## Rule references
 
@@ -116,8 +117,8 @@ Before dispatching the critic, confirm every candidate:
 ```markdown
 ## Java Data-Plane SDK Review
 
-_Automated review by Copilot. Reviewed `<package>` at `<short-sha>`. This is
-advisory and does not replace APIView, CI, or human review._
+_Automated review by Copilot. Reviewed `<package>` at `<full-head-sha>` against
+`<full-base-sha>`. This is advisory and does not replace APIView, CI, or human review._
 
 No findings.
 ```

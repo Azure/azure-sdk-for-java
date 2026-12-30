@@ -71,12 +71,22 @@ java-service-client-context, java-service-client-context-async,
 java-response-logical-entity, java-response-async-logical-entity,
 java-params-complex-naming, and java-params-complex. -->
 
-Use standard CRUD verbs, no `Async` method suffix, `Context`/`RequestOptions`
-only on maximal sync overloads, and `WithResponse` for complete responses.
+Use standard CRUD verbs, no `Async` method suffix, and `WithResponse` for
+complete responses. Direct `Context` parameters belong on maximal sync
+overloads; async methods use Reactor subscriber context.
+
+`RequestOptions` is valid on sync and async protocol methods. Protocol methods
+expose the service wire shape, often as a raw `BinaryData` payload or response.
+Convenience methods map that shape to SDK models or simpler arguments. Verify
+the signature and source; `WithResponse` and `@Generated` alone do not identify
+a protocol method.
 Group related naming inconsistencies into one finding.
 
 **Correct form:** `createWidget(...)` and
 `createWidgetWithResponse(..., Context context)`.
+For example, `ContentSafetyAsyncClient.analyzeTextWithResponse(BinaryData,
+RequestOptions)` exposes a raw `Mono<Response<BinaryData>>`, while
+`analyzeText(AnalyzeTextOptions)` maps it to `Mono<AnalyzeTextResult>`.
 
 ## `DP-METHOD-02`: use an options bag for more than six parameters
 

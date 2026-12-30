@@ -1,0 +1,92 @@
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+
+spec = importlib.util.spec_from_file_location("export_snapshot", Path(__file__).with_name("export-snapshot.py"))
+snapshot = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(snapshot)
+PACKAGE = "sdk/widgets/azure-widgets"
+CLIENT = f"{PACKAGE}/src/main/java/WidgetClient.java"
+MODEL = f"{PACKAGE}/src/main/java/Widget.java"
+
+
+class SnapshotTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.folder = Path(temp.name)
+        self.repo = self.folder / "repo"
+        self.repo.mkdir()
+        self.git("init", "--quiet")
+        self.git("config", "user.name", "Fixture")
+        self.git("config", "user.email", "fixture@example.test")
+        self.git("config", "remote.origin.url", self.repo.as_uri())
+        self.write(CLIENT, "class WidgetClient {}\n")
+        self.write(f"{PACKAGE}/README.md", "# Widget SDK\n")
+        self.base = self.commit("base")
+        self.write(CLIENT, "class WidgetClient { Widget get() { return null; } }\n")
+        self.before = self.commit("first change")
+        self.write(MODEL, "class Widget {}\n")
+        self.head = self.commit("latest change")
+        self.comments = []
+
+    def git(self, *args):
+        return snapshot.git(self.repo, *args).decode().strip()
+
+    def write(self, name, data):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(data, encoding="utf-8")
+
+    def commit(self, title):
+        self.git("add", ".")
+        self.git("commit", "--quiet", "-m", title)
+        return self.git("rev-parse", "HEAD")
+
+    def api(self, endpoint, *args):
+        if "/compare/" in endpoint:
+            return {"merge_base_commit": {"sha": self.base}}
+        if "/comments?" in endpoint:
+            return [self.comments]
+        return dict(number=1, head={"sha": self.head}, base={"sha": self.base, "ref": "main"},
+                    draft=False, title="Fixture", body=None, user={"login": "fixture"})
+
+    def export(self):
+        output = self.folder / "snapshot"
+        with patch.object(snapshot, "api", side_effect=self.api):
+            snapshot.export(self.repo, output, "Azure/azure-sdk-for-java", 1, self.head, self.before, self.head)
+        return output, json.loads((output / "index.json").read_bytes())
+
+    def test_missing_previous_review_covers_all_pr_changes(self):
+        output, index = self.export()
+        self.assertEqual("full", index["range_kind"])
+        self.assertEqual({CLIENT, MODEL}, set(index["changed"]))
+        self.assertIn("get()", (output / index["files"][CLIENT]["head"]).read_text())
+        self.assertIn("WidgetClient {}", (output / index["files"][CLIENT]["base"]).read_text())
+        self.assertIn(f"{PACKAGE}/README.md", index["files"])
+
+    def test_verified_prior_coverage_limits_new_findings_to_push(self):
+        report = (f"_Automated review by Copilot. Reviewed `azure-widgets` at `{self.before}` against\n"
+                  f"`{self.base}`. Advisory only._\n{snapshot.MARKER}")
+        self.comments = [{"user": {"login": "github-actions[bot]"}, "body": report}]
+        output, index = self.export()
+        self.assertEqual("pushed", index["range_kind"])
+        self.assertEqual([MODEL], index["changed"])
+        self.assertIn(CLIENT, index["files"])
+        self.assertNotIn(CLIENT, (output / "changes.diff").read_text())
+
+    def test_stale_head_fails_before_export(self):
+        with patch.object(snapshot, "api", side_effect=self.api), self.assertRaisesRegex(ValueError, "head moved"):
+            snapshot.export(self.repo, self.folder / "snapshot", "Azure/azure-sdk-for-java", 1,
+                            self.before, self.before, self.head)
+        self.assertFalse((self.folder / "snapshot").exists())
+
+    def test_size_limit_does_not_leave_a_publishable_index(self):
+        with patch.object(snapshot, "LIMIT", 10), self.assertRaisesRegex(ValueError, "10-byte review snapshot limit"):
+            self.export()
+        self.assertFalse((self.folder / "snapshot" / "index.json").exists())

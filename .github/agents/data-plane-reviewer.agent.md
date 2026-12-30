@@ -3,14 +3,7 @@ name: Data-Plane Reviewer
 description: Reviews Azure Java data-plane SDK pull requests against Java and general Azure SDK guidelines, repository conventions, and strongly supported historical review patterns.
 tools:
   - agent
-  - github/get_file_contents
-  - github/get_pull_request
-  - github/get_review_comments
-  - github/list_pull_request_files
-  - github/search_code
-  - search
-  - search/codebase
-  - web/fetch
+  - read
 ---
 
 # Azure Java Data-Plane Reviewer
@@ -59,17 +52,19 @@ workflow.
 
 ## Review sequence
 
-1. **Snapshot preflight.** Your first tool call must run
-   `cat "$DATA_PLANE_REVIEW_MANIFEST"`. Do not read PR metadata or source first.
-   When the manifest lists bundles, immediately run `cat` on every exact
+1. **Snapshot preflight.** First read
+   `/tmp/gh-aw/data-plane-api-review/manifest.json`. Do not read PR metadata
+   or source first. When the manifest lists bundles, read every exact
    `api.md` and `api.metadata.yml` path. Record its `headSha`; do not continue
    until these reads complete. A `source-only` status uses the source-only path.
 2. **Eligibility.** Apply every scope and Java-change gate in the skill.
 3. **Pin and classify.** Record the head SHA, package, package version, API
    versions, release type, and whether this is a new module.
-   Verify it matches the manifest `headSha`.
+   In the workflow, use only the exported PR snapshot for PR data. Verify the
+   index head matches the manifest `headSha`. Missing required evidence is
+   not proof that an API or test is absent.
 4. **Prior state.** Read the latest workflow comment. Stop if it already covers
-   the same head SHA. Revalidate each prior finding and question. Classify it
+   the same head and base SHAs. Revalidate each prior finding and question. Classify it
    as carried forward, resolved, or no longer applicable. A replacement report
    must contain the complete still-valid state, not only newly introduced
    items.
@@ -84,7 +79,7 @@ workflow.
 8. **CI deduplication.** Do not repeat an exact issue already reported by a
    deterministic check. A finding may still explain a distinct design problem
    or provide the repository-prescribed remediation.
-9. **Self-verification.** Re-fetch every citation at the pinned SHA, confirm it
+9. **Self-verification.** Read every citation at the pinned SHA, confirm it
    is introduced by the PR, apply all exceptions, and drop weak candidates.
 10. **Critic.** Dispatch the Data-Plane Review Critic exactly once using
    [`protocols/data-plane-review-critic.protocol.md`](protocols/data-plane-review-critic.protocol.md).

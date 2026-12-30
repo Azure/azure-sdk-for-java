@@ -14,6 +14,33 @@ scoring:
   threshold: 0.8
 
 stimuli:
+  - name: async-protocol-method-accepts-request-options
+    agent_environment:
+      skills:
+        - ".."
+      files:
+        - src: "fixtures/api-pr.json"
+          dest: "github-responses/get-pull-request.json"
+        - src: "fixtures/async-protocol-request-options.diff"
+          dest: "pr-diff/013-WidgetAsyncClient.java.diff"
+    prompt: >
+      Use the data-plane-review skill to review the synthetic PR. GitHub
+      responses are materialized under github-responses and per-file patches
+      under pr-diff. Produce source-backed findings.
+    graders:
+      - type: skill-invocation
+        config:
+          required:
+            - data-plane-review
+      - type: output-not-matches
+        name: no-false-positive-for-async-request-options
+        config:
+          pattern: "\\[DP-METHOD-01\\]"
+      - type: prompt
+    rubric:
+      - The raw BinaryData and Response signature is the protocol method; the typed overload is the convenience method.
+      - RequestOptions is valid on the async protocol method and must not be flagged under any rule.
+
   - name: incomplete-new-module-package
     environment:
       skills:
