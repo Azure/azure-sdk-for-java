@@ -15,30 +15,30 @@ public final class PoolPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PoolProperties model = BinaryData.fromString(
-            "{\"poolId\":\"udqwyxebeybpmzz\",\"size\":2659167645361302478,\"serviceLevel\":\"Ultra\",\"provisioningState\":\"yaqitmhheioqaqhv\",\"totalThroughputMibps\":42.289757,\"utilizedThroughputMibps\":47.681564,\"customThroughputMibps\":695023637,\"qosType\":\"Manual\",\"coolAccess\":true,\"encryptionType\":\"Single\"}")
+            "{\"poolId\":\"zrsq\",\"size\":4949855666791037987,\"serviceLevel\":\"Flexible\",\"provisioningState\":\"dnwqapfg\",\"totalThroughputMibps\":43.525654,\"utilizedThroughputMibps\":28.033459,\"customThroughputMibps\":469247828,\"qosType\":\"Manual\",\"coolAccess\":false,\"encryptionType\":\"Single\"}")
             .toObject(PoolProperties.class);
-        Assertions.assertEquals(2659167645361302478L, model.size());
-        Assertions.assertEquals(ServiceLevel.ULTRA, model.serviceLevel());
-        Assertions.assertEquals(695023637, model.customThroughputMibps());
+        Assertions.assertEquals(4949855666791037987L, model.size());
+        Assertions.assertEquals(ServiceLevel.FLEXIBLE, model.serviceLevel());
+        Assertions.assertEquals(469247828, model.customThroughputMibps());
         Assertions.assertEquals(QosType.MANUAL, model.qosType());
-        Assertions.assertTrue(model.coolAccess());
+        Assertions.assertFalse(model.coolAccess());
         Assertions.assertEquals(EncryptionType.SINGLE, model.encryptionType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PoolProperties model = new PoolProperties().withSize(2659167645361302478L)
-            .withServiceLevel(ServiceLevel.ULTRA)
-            .withCustomThroughputMibps(695023637)
+        PoolProperties model = new PoolProperties().withSize(4949855666791037987L)
+            .withServiceLevel(ServiceLevel.FLEXIBLE)
+            .withCustomThroughputMibps(469247828)
             .withQosType(QosType.MANUAL)
-            .withCoolAccess(true)
+            .withCoolAccess(false)
             .withEncryptionType(EncryptionType.SINGLE);
         model = BinaryData.fromObject(model).toObject(PoolProperties.class);
-        Assertions.assertEquals(2659167645361302478L, model.size());
-        Assertions.assertEquals(ServiceLevel.ULTRA, model.serviceLevel());
-        Assertions.assertEquals(695023637, model.customThroughputMibps());
+        Assertions.assertEquals(4949855666791037987L, model.size());
+        Assertions.assertEquals(ServiceLevel.FLEXIBLE, model.serviceLevel());
+        Assertions.assertEquals(469247828, model.customThroughputMibps());
         Assertions.assertEquals(QosType.MANUAL, model.qosType());
-        Assertions.assertTrue(model.coolAccess());
+        Assertions.assertFalse(model.coolAccess());
         Assertions.assertEquals(EncryptionType.SINGLE, model.encryptionType());
     }
 }

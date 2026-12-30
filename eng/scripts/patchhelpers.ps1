@@ -70,19 +70,11 @@ function GetVersionInfoForMavenArtifact($ArtifactId, $GroupId = "com.azure") {
 function UpdateDependencies($ArtifactInfos) {
     foreach ($artifactId in $ArtifactInfos.Keys) {
         $deps = @{}
-        $sdkVersion = $ArtifactInfos[$artifactId].LatestGAOrPatchVersion
-        $groupPath = $ArtifactInfos[$artifactId].GroupId -replace '\.', '/'
-        # Use the internal Azure Artifacts feed instead of repo1.maven.org because the public
-        # Maven Central endpoint is blocked on the build agent network.
-        $pomFileUri = "$PackageRepositoryUri/$groupPath/$artifactId/$sdkVersion/$artifactId-$sdkVersion.pom"
-        $headers = @{}
-        if ($env:SYSTEM_ACCESSTOKEN -and $PackageRepositoryUri -match "pkgs.dev.azure.com") {
-          $headers["Authorization"] = "Bearer $env:SYSTEM_ACCESSTOKEN"
-        }
-        $webResponseObj = Invoke-WebRequest -Uri $pomFileUri -UserAgent "azure-sdk-for-java" -Headers $headers
-        $dependencies = ([xml]$webResponseObj.Content).project.dependencies.dependency | Where-Object { (([String]::IsNullOrWhiteSpace($_.scope)) -or ($_.scope -eq 'compile')) }
+        $artifact = $ArtifactInfos[$artifactId]
+        $pom = Get-PublishedMavenPom -GroupId $artifact.GroupId -ArtifactId $artifactId -Version $artifact.LatestGAOrPatchVersion
+        $dependencies = $pom.project.dependencies.dependency | Where-Object { (([String]::IsNullOrWhiteSpace($_.scope)) -or ($_.scope -eq 'compile')) }
         $dependencies | ForEach-Object { $deps[$_.artifactId] = $_.version }
-        $ArtifactInfos[$artifactId].Dependencies = $deps
+        $artifact.Dependencies = $deps
     }
 
     return

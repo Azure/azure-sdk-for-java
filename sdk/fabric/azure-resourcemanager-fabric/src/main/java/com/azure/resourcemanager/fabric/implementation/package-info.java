@@ -4,5 +4,6 @@
 
 /**
  * Package containing the implementations for Fabric.
+ * Microsoft.Fabric Resource Provider management API.
  */
 package com.azure.resourcemanager.fabric.implementation;

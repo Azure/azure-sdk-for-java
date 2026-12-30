@@ -2,4 +2,5 @@ directory: specification/devcenter/DevCenter
 # commit on branch java_temp_fix_DevCenter
 commit: d636ed97d5f61ce65ffb5ff18dc97a4dceffcd83
 repo: Azure/azure-rest-api-specs
+entrypointFile: client.tsp
 cleanup: true

@@ -4,5 +4,6 @@
 
 /**
  * Package containing the implementations for RecoveryServicesManagementClient.
+ * Recovery Services Client.
  */
 package com.azure.resourcemanager.recoveryservices.implementation;

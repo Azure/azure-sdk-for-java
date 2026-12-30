@@ -13,7 +13,7 @@ import com.azure.resourcemanager.containerservice.models.AgentFabricMembershipSk
  */
 public final class AgentFabricMembershipsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-02-preview/AgentFabricMemberships_CreateOrUpdate.json
+     * x-ms-original-file: 2026-10-02-preview/AgentFabricMemberships_CreateOrUpdate.json
      */
     /**
      * Sample code: Create or update AgentFabric Membership.

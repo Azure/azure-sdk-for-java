@@ -23,7 +23,7 @@ public final class NetAppResourceRegionInfosListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"storageToNetworkProximity\":\"T1AndT2\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"ndsbdw\",\"isAvailable\":true},{\"availabilityZone\":\"rzmwn\",\"isAvailable\":false},{\"availabilityZone\":\"gttmvmmagoaqyl\",\"isAvailable\":false},{\"availabilityZone\":\"jiuazjc\",\"isAvailable\":false}]},\"id\":\"tpfinzcpdltkr\",\"name\":\"gjmtbdrvcqguefzh\",\"type\":\"mpheqdur\"}]}";
+            = "{\"value\":[{\"properties\":{\"storageToNetworkProximity\":\"Default\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"jjekrknfdrugj\",\"isAvailable\":true},{\"availabilityZone\":\"gtxk\",\"isAvailable\":true}]},\"id\":\"lcr\",\"name\":\"jdkl\",\"type\":\"tcsubmzoo\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,11 +33,11 @@ public final class NetAppResourceRegionInfosListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<RegionInfoResource> response
-            = manager.netAppResourceRegionInfos().list("hzlwxaea", com.azure.core.util.Context.NONE);
+            = manager.netAppResourceRegionInfos().list("lsyasv", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(RegionStorageToNetworkProximity.T1AND_T2,
+        Assertions.assertEquals(RegionStorageToNetworkProximity.DEFAULT,
             response.iterator().next().storageToNetworkProximity());
-        Assertions.assertEquals("ndsbdw",
+        Assertions.assertEquals("jjekrknfdrugj",
             response.iterator().next().availabilityZoneMappings().get(0).availabilityZone());
         Assertions.assertTrue(response.iterator().next().availabilityZoneMappings().get(0).isAvailable());
     }

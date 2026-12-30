@@ -14,26 +14,29 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Public IP configuration applied to a secondary NIC on an agent pool. `ipTags` and `publicIPPrefixID` are mutually
- * exclusive, matching the primary NIC's behavior. For more information, see https://aka.ms/aks/multi-nic.
+ * Public IP configuration for one address family on a Standard secondary NIC. Each NIC requires IPv4 and may also
+ * configure IPv6 on a dual-stack cluster and secondary subnet. IP tags cannot be combined with a public IP prefix on
+ * any configuration of the same NIC. For more information, see https://aka.ms/aks/multi-nic.
  */
 @Fluent
 public final class AgentPoolNICPublicIPAddressConfiguration
     implements JsonSerializable<AgentPoolNICPublicIPAddressConfiguration> {
     /*
-     * IP version of the public IP provisioned for this NIC. Required: its presence is what enables public IP
-     * provisioning, so an empty configuration allocates nothing. `IPv4` is the only accepted value.
+     * Address family of this public IP configuration. IPv4 is required on the NIC; an additional IPv6 configuration
+     * requires a dual-stack cluster and secondary subnet. Each family may appear at most once.
      */
     private AgentPoolNICPublicIPAddressVersion publicIPAddressVersion;
 
     /*
-     * IP tags to attach to the public IP allocated for this NIC. Each tag's `ipTagType` must be `FirstPartyUsage`,
-     * `NetworkDomain`, or `RoutingPreference`. Mutually exclusive with `publicIPPrefixID`.
+     * IP tags supported for the address family of this public IP configuration. Each tag's `ipTagType` must be
+     * `FirstPartyUsage`, `NetworkDomain`, or `RoutingPreference`. RoutingPreference=Internet is supported only for
+     * IPv4. No configuration on the same NIC may use a public IP prefix when tags are specified.
      */
     private List<IpTag> ipTags;
 
     /*
-     * The resource ID of a public IP prefix to draw this NIC's public IP from. Mutually exclusive with `ipTags`.
+     * The resource ID of a public IP prefix with the same address family as this configuration. An IPv6 prefix requires
+     * an IPv4 prefix on the same NIC. No configuration on that NIC may use IP tags when a prefix is specified.
      */
     private String publicIPPrefixID;
 
@@ -44,9 +47,9 @@ public final class AgentPoolNICPublicIPAddressConfiguration
     }
 
     /**
-     * Get the publicIPAddressVersion property: IP version of the public IP provisioned for this NIC. Required: its
-     * presence is what enables public IP provisioning, so an empty configuration allocates nothing. `IPv4` is the only
-     * accepted value.
+     * Get the publicIPAddressVersion property: Address family of this public IP configuration. IPv4 is required on the
+     * NIC; an additional IPv6 configuration requires a dual-stack cluster and secondary subnet. Each family may appear
+     * at most once.
      * 
      * @return the publicIPAddressVersion value.
      */
@@ -55,9 +58,9 @@ public final class AgentPoolNICPublicIPAddressConfiguration
     }
 
     /**
-     * Set the publicIPAddressVersion property: IP version of the public IP provisioned for this NIC. Required: its
-     * presence is what enables public IP provisioning, so an empty configuration allocates nothing. `IPv4` is the only
-     * accepted value.
+     * Set the publicIPAddressVersion property: Address family of this public IP configuration. IPv4 is required on the
+     * NIC; an additional IPv6 configuration requires a dual-stack cluster and secondary subnet. Each family may appear
+     * at most once.
      * 
      * @param publicIPAddressVersion the publicIPAddressVersion value to set.
      * @return the AgentPoolNICPublicIPAddressConfiguration object itself.
@@ -69,8 +72,9 @@ public final class AgentPoolNICPublicIPAddressConfiguration
     }
 
     /**
-     * Get the ipTags property: IP tags to attach to the public IP allocated for this NIC. Each tag's `ipTagType` must
-     * be `FirstPartyUsage`, `NetworkDomain`, or `RoutingPreference`. Mutually exclusive with `publicIPPrefixID`.
+     * Get the ipTags property: IP tags supported for the address family of this public IP configuration. Each tag's
+     * `ipTagType` must be `FirstPartyUsage`, `NetworkDomain`, or `RoutingPreference`. RoutingPreference=Internet is
+     * supported only for IPv4. No configuration on the same NIC may use a public IP prefix when tags are specified.
      * 
      * @return the ipTags value.
      */
@@ -79,8 +83,9 @@ public final class AgentPoolNICPublicIPAddressConfiguration
     }
 
     /**
-     * Set the ipTags property: IP tags to attach to the public IP allocated for this NIC. Each tag's `ipTagType` must
-     * be `FirstPartyUsage`, `NetworkDomain`, or `RoutingPreference`. Mutually exclusive with `publicIPPrefixID`.
+     * Set the ipTags property: IP tags supported for the address family of this public IP configuration. Each tag's
+     * `ipTagType` must be `FirstPartyUsage`, `NetworkDomain`, or `RoutingPreference`. RoutingPreference=Internet is
+     * supported only for IPv4. No configuration on the same NIC may use a public IP prefix when tags are specified.
      * 
      * @param ipTags the ipTags value to set.
      * @return the AgentPoolNICPublicIPAddressConfiguration object itself.
@@ -91,8 +96,9 @@ public final class AgentPoolNICPublicIPAddressConfiguration
     }
 
     /**
-     * Get the publicIPPrefixID property: The resource ID of a public IP prefix to draw this NIC's public IP from.
-     * Mutually exclusive with `ipTags`.
+     * Get the publicIPPrefixID property: The resource ID of a public IP prefix with the same address family as this
+     * configuration. An IPv6 prefix requires an IPv4 prefix on the same NIC. No configuration on that NIC may use IP
+     * tags when a prefix is specified.
      * 
      * @return the publicIPPrefixID value.
      */
@@ -101,8 +107,9 @@ public final class AgentPoolNICPublicIPAddressConfiguration
     }
 
     /**
-     * Set the publicIPPrefixID property: The resource ID of a public IP prefix to draw this NIC's public IP from.
-     * Mutually exclusive with `ipTags`.
+     * Set the publicIPPrefixID property: The resource ID of a public IP prefix with the same address family as this
+     * configuration. An IPv6 prefix requires an IPv4 prefix on the same NIC. No configuration on that NIC may use IP
+     * tags when a prefix is specified.
      * 
      * @param publicIPPrefixID the publicIPPrefixID value to set.
      * @return the AgentPoolNICPublicIPAddressConfiguration object itself.

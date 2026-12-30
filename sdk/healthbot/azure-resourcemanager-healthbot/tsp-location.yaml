@@ -1,4 +1,5 @@
 directory: specification/healthbot/HealthBot.Management
 commit: b0f9eae206e2260d2e20e04a0bc2df9774745893
+entrypointFile: client.tsp
 repo: Azure/azure-rest-api-specs
 additionalDirectories: 

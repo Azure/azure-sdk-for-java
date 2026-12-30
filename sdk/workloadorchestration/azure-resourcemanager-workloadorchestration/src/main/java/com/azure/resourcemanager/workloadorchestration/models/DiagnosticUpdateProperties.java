@@ -15,10 +15,24 @@ import java.io.IOException;
  */
 @Immutable
 public final class DiagnosticUpdateProperties implements JsonSerializable<DiagnosticUpdateProperties> {
+    /*
+     * The status of the last operation.
+     */
+    private ProvisioningState provisioningState;
+
     /**
      * Creates an instance of DiagnosticUpdateProperties class.
      */
     public DiagnosticUpdateProperties() {
+    }
+
+    /**
+     * Get the provisioningState property: The status of the last operation.
+     * 
+     * @return the provisioningState value.
+     */
+    public ProvisioningState provisioningState() {
+        return this.provisioningState;
     }
 
     /**
@@ -42,7 +56,12 @@ public final class DiagnosticUpdateProperties implements JsonSerializable<Diagno
         return com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.readObject(
             jsonReader, DiagnosticUpdateProperties::new,
             (deserializedDiagnosticUpdateProperties, fieldName, reader) -> {
-                reader.skipChildren();
+                if ("provisioningState".equals(fieldName)) {
+                    deserializedDiagnosticUpdateProperties.provisioningState
+                        = ProvisioningState.fromString(reader.getString());
+                } else {
+                    reader.skipChildren();
+                }
             });
     }
 }

@@ -14,153 +14,151 @@ public final class StepTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Step model = BinaryData.fromString(
-            "{\"name\":\"oaguhic\",\"description\":\"lizst\",\"errorMessage\":\"sjvh\",\"status\":\"eftkwqe\",\"startTimeUtc\":\"2021-09-20T03:07:47Z\",\"endTimeUtc\":\"2021-12-09T22:39:35Z\",\"lastUpdatedTimeUtc\":\"2021-09-05T09:38:44Z\",\"expectedExecutionTime\":\"aepwamcxtcz\",\"steps\":[{\"name\":\"uknijduyye\",\"description\":\"ydjfb\",\"errorMessage\":\"yv\",\"status\":\"ulrtywikdmh\",\"startTimeUtc\":\"2021-06-23T09:58:16Z\",\"endTimeUtc\":\"2021-06-20T02:09:46Z\",\"lastUpdatedTimeUtc\":\"2021-06-12T20:26:25Z\",\"expectedExecutionTime\":\"hgauacdixmxufrs\",\"steps\":[{\"name\":\"gdkfnoz\",\"description\":\"oqbvjhvefgwbmqj\",\"errorMessage\":\"ntasfaymxbu\",\"status\":\"zealbmqkyo\",\"startTimeUtc\":\"2021-02-05T18:36:14Z\",\"endTimeUtc\":\"2021-12-04T15:32:33Z\",\"lastUpdatedTimeUtc\":\"2021-08-27T22:04:20Z\",\"expectedExecutionTime\":\"tsu\",\"steps\":[{},{},{}]},{\"name\":\"gxjc\",\"description\":\"zrrscub\",\"errorMessage\":\"sd\",\"status\":\"pxqwo\",\"startTimeUtc\":\"2021-06-12T06:08:58Z\",\"endTimeUtc\":\"2021-09-20T06:50:41Z\",\"lastUpdatedTimeUtc\":\"2021-03-03T11:14:29Z\",\"expectedExecutionTime\":\"rmmuabwibvjo\",\"steps\":[{},{},{}]},{\"name\":\"mcyefoyzbam\",\"description\":\"neo\",\"errorMessage\":\"fkak\",\"status\":\"ldtve\",\"startTimeUtc\":\"2021-01-09T05:30:45Z\",\"endTimeUtc\":\"2021-05-03T22:13:18Z\",\"lastUpdatedTimeUtc\":\"2021-03-19T15:36:01Z\",\"expectedExecutionTime\":\"jknyu\",\"steps\":[{}]}]},{\"name\":\"txpnrupza\",\"description\":\"rdixt\",\"errorMessage\":\"kidswys\",\"status\":\"ruffgllukk\",\"startTimeUtc\":\"2021-08-03T14:58:49Z\",\"endTimeUtc\":\"2021-07-17T07:58:07Z\",\"lastUpdatedTimeUtc\":\"2021-09-14T02:31:15Z\",\"expectedExecutionTime\":\"qhvmblcouqe\",\"steps\":[{\"name\":\"cdsziryrand\",\"description\":\"pmbltoormkfql\",\"errorMessage\":\"ldykalsygaolnjp\",\"status\":\"bmjk\",\"startTimeUtc\":\"2021-03-23T11:57:04Z\",\"endTimeUtc\":\"2021-11-15T02:45:09Z\",\"lastUpdatedTimeUtc\":\"2021-06-16T22:07:38Z\",\"expectedExecutionTime\":\"xxahmrnadzyqegxy\",\"steps\":[{},{},{},{}]},{\"name\":\"nbm\",\"description\":\"bjijkgqxnh\",\"errorMessage\":\"keznjaujvaa\",\"status\":\"ggiycwkdtaawxwf\",\"startTimeUtc\":\"2021-05-27T21:19:02Z\",\"endTimeUtc\":\"2021-08-31T11:37:22Z\",\"lastUpdatedTimeUtc\":\"2021-01-24T09:38:53Z\",\"expectedExecutionTime\":\"mbzmqk\",\"steps\":[{},{},{}]},{\"name\":\"nxwbjsidbirkfp\",\"description\":\"okdgoge\",\"errorMessage\":\"jymrhbg\",\"status\":\"ozkyewnfnzh\",\"startTimeUtc\":\"2021-03-12T14:10:09Z\",\"endTimeUtc\":\"2021-10-27T04:54:24Z\",\"lastUpdatedTimeUtc\":\"2021-01-04T18:23:18Z\",\"expectedExecutionTime\":\"jkutycyarnr\",\"steps\":[{},{},{},{}]}]}]}")
+            "{\"name\":\"k\",\"description\":\"qzolxrzvhqjw\",\"errorMessage\":\"htgv\",\"status\":\"pcrrk\",\"startTimeUtc\":\"2021-05-02T07:39:43Z\",\"endTimeUtc\":\"2021-01-02T13:01:04Z\",\"lastUpdatedTimeUtc\":\"2021-03-17T00:53:20Z\",\"expectedExecutionTime\":\"mwrokcdxfzzzwyja\",\"steps\":[{\"name\":\"hguynuchlgmltxdw\",\"description\":\"ozusgz\",\"errorMessage\":\"ns\",\"status\":\"jzfpafolpymwamx\",\"startTimeUtc\":\"2021-02-11T00:06:57Z\",\"endTimeUtc\":\"2021-08-15T20:30:22Z\",\"lastUpdatedTimeUtc\":\"2021-04-30T11:50:39Z\",\"expectedExecutionTime\":\"phtvdu\",\"steps\":[{\"name\":\"lejchcsr\",\"description\":\"knmzlanrupdwvnp\",\"errorMessage\":\"nzqtpjhmqrhvt\",\"status\":\"aiwdcxsmlzzhz\",\"startTimeUtc\":\"2021-05-03T02:50:47Z\",\"endTimeUtc\":\"2021-01-14T23:36:36Z\",\"lastUpdatedTimeUtc\":\"2021-10-31T09:18:19Z\",\"expectedExecutionTime\":\"dlhqvlnnpxyba\",\"steps\":[{}]},{\"name\":\"eaarbgjekglklbyu\",\"description\":\"dw\",\"errorMessage\":\"vmzegj\",\"status\":\"fhjirwgdnqzbrfk\",\"startTimeUtc\":\"2021-02-01T12:15:25Z\",\"endTimeUtc\":\"2021-01-01T19:33:39Z\",\"lastUpdatedTimeUtc\":\"2021-02-24T15:57:42Z\",\"expectedExecutionTime\":\"sjcitdigsxc\",\"steps\":[{}]}]},{\"name\":\"plkeuachtomflryt\",\"description\":\"fpfmdgycxnmskwh\",\"errorMessage\":\"jyslurl\",\"status\":\"hhkvpedwqs\",\"startTimeUtc\":\"2021-03-01T09:46:36Z\",\"endTimeUtc\":\"2021-03-04T07:38:45Z\",\"lastUpdatedTimeUtc\":\"2021-05-15T06:20:33Z\",\"expectedExecutionTime\":\"wwsko\",\"steps\":[{\"name\":\"rwi\",\"description\":\"vqejosovy\",\"errorMessage\":\"leaesi\",\"status\":\"qtljqobbpihehc\",\"startTimeUtc\":\"2021-08-28T02:47:30Z\",\"endTimeUtc\":\"2021-10-17T04:17:59Z\",\"lastUpdatedTimeUtc\":\"2021-04-12T02:56:05Z\",\"expectedExecutionTime\":\"rjb\",\"steps\":[{},{}]},{\"name\":\"dlvykfrex\",\"description\":\"s\",\"errorMessage\":\"wjksghudgzhxo\",\"status\":\"ggsvoujkxibdaf\",\"startTimeUtc\":\"2021-03-04T05:06:03Z\",\"endTimeUtc\":\"2021-11-12T05:02:40Z\",\"lastUpdatedTimeUtc\":\"2020-12-21T17:28:28Z\",\"expectedExecutionTime\":\"kxfbvfbhdyirhp\",\"steps\":[{},{}]}]},{\"name\":\"deimawzov\",\"description\":\"kumuikjcjca\",\"errorMessage\":\"bwsnsqow\",\"status\":\"comlikytwvczc\",\"startTimeUtc\":\"2021-11-22T01:38:52Z\",\"endTimeUtc\":\"2021-11-30T01:50Z\",\"lastUpdatedTimeUtc\":\"2021-02-11T15:53:01Z\",\"expectedExecutionTime\":\"yfdvlvhbwrnfxtgd\",\"steps\":[{\"name\":\"hehnmnaoya\",\"description\":\"coeqswankltytm\",\"errorMessage\":\"roznnhdrlktgj\",\"status\":\"gguxhemlwyw\",\"startTimeUtc\":\"2021-05-18T15:10:58Z\",\"endTimeUtc\":\"2021-03-18T16:55:16Z\",\"lastUpdatedTimeUtc\":\"2021-06-22T17:51:20Z\",\"expectedExecutionTime\":\"ukklelss\",\"steps\":[{},{}]}]}]}")
             .toObject(Step.class);
-        Assertions.assertEquals("oaguhic", model.name());
-        Assertions.assertEquals("lizst", model.description());
-        Assertions.assertEquals("sjvh", model.errorMessage());
-        Assertions.assertEquals("eftkwqe", model.status());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-20T03:07:47Z"), model.startTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-12-09T22:39:35Z"), model.endTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-05T09:38:44Z"), model.lastUpdatedTimeUtc());
-        Assertions.assertEquals("aepwamcxtcz", model.expectedExecutionTime());
-        Assertions.assertEquals("uknijduyye", model.steps().get(0).name());
-        Assertions.assertEquals("ydjfb", model.steps().get(0).description());
-        Assertions.assertEquals("yv", model.steps().get(0).errorMessage());
-        Assertions.assertEquals("ulrtywikdmh", model.steps().get(0).status());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-23T09:58:16Z"), model.steps().get(0).startTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-20T02:09:46Z"), model.steps().get(0).endTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-12T20:26:25Z"),
+        Assertions.assertEquals("k", model.name());
+        Assertions.assertEquals("qzolxrzvhqjw", model.description());
+        Assertions.assertEquals("htgv", model.errorMessage());
+        Assertions.assertEquals("pcrrk", model.status());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-02T07:39:43Z"), model.startTimeUtc());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-02T13:01:04Z"), model.endTimeUtc());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-03-17T00:53:20Z"), model.lastUpdatedTimeUtc());
+        Assertions.assertEquals("mwrokcdxfzzzwyja", model.expectedExecutionTime());
+        Assertions.assertEquals("hguynuchlgmltxdw", model.steps().get(0).name());
+        Assertions.assertEquals("ozusgz", model.steps().get(0).description());
+        Assertions.assertEquals("ns", model.steps().get(0).errorMessage());
+        Assertions.assertEquals("jzfpafolpymwamx", model.steps().get(0).status());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-11T00:06:57Z"), model.steps().get(0).startTimeUtc());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-15T20:30:22Z"), model.steps().get(0).endTimeUtc());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-30T11:50:39Z"),
             model.steps().get(0).lastUpdatedTimeUtc());
-        Assertions.assertEquals("hgauacdixmxufrs", model.steps().get(0).expectedExecutionTime());
-        Assertions.assertEquals("gdkfnoz", model.steps().get(0).steps().get(0).name());
-        Assertions.assertEquals("oqbvjhvefgwbmqj", model.steps().get(0).steps().get(0).description());
-        Assertions.assertEquals("ntasfaymxbu", model.steps().get(0).steps().get(0).errorMessage());
-        Assertions.assertEquals("zealbmqkyo", model.steps().get(0).steps().get(0).status());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-05T18:36:14Z"),
+        Assertions.assertEquals("phtvdu", model.steps().get(0).expectedExecutionTime());
+        Assertions.assertEquals("lejchcsr", model.steps().get(0).steps().get(0).name());
+        Assertions.assertEquals("knmzlanrupdwvnp", model.steps().get(0).steps().get(0).description());
+        Assertions.assertEquals("nzqtpjhmqrhvt", model.steps().get(0).steps().get(0).errorMessage());
+        Assertions.assertEquals("aiwdcxsmlzzhz", model.steps().get(0).steps().get(0).status());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-03T02:50:47Z"),
             model.steps().get(0).steps().get(0).startTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-12-04T15:32:33Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-14T23:36:36Z"),
             model.steps().get(0).steps().get(0).endTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-27T22:04:20Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-31T09:18:19Z"),
             model.steps().get(0).steps().get(0).lastUpdatedTimeUtc());
-        Assertions.assertEquals("tsu", model.steps().get(0).steps().get(0).expectedExecutionTime());
+        Assertions.assertEquals("dlhqvlnnpxyba", model.steps().get(0).steps().get(0).expectedExecutionTime());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         Step model
-            = new Step().withName("oaguhic")
-                .withDescription("lizst")
-                .withErrorMessage("sjvh")
-                .withStatus("eftkwqe")
-                .withStartTimeUtc(OffsetDateTime.parse("2021-09-20T03:07:47Z"))
-                .withEndTimeUtc(OffsetDateTime.parse("2021-12-09T22:39:35Z"))
-                .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-09-05T09:38:44Z"))
-                .withExpectedExecutionTime("aepwamcxtcz")
+            = new Step().withName("k")
+                .withDescription("qzolxrzvhqjw")
+                .withErrorMessage("htgv")
+                .withStatus("pcrrk")
+                .withStartTimeUtc(OffsetDateTime.parse("2021-05-02T07:39:43Z"))
+                .withEndTimeUtc(OffsetDateTime.parse("2021-01-02T13:01:04Z"))
+                .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-03-17T00:53:20Z"))
+                .withExpectedExecutionTime("mwrokcdxfzzzwyja")
                 .withSteps(
                     Arrays
                         .asList(
-                            new Step().withName("uknijduyye")
-                                .withDescription("ydjfb")
-                                .withErrorMessage("yv")
-                                .withStatus("ulrtywikdmh")
-                                .withStartTimeUtc(OffsetDateTime.parse("2021-06-23T09:58:16Z"))
-                                .withEndTimeUtc(OffsetDateTime.parse("2021-06-20T02:09:46Z"))
-                                .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-06-12T20:26:25Z"))
-                                .withExpectedExecutionTime("hgauacdixmxufrs")
-                                .withSteps(
-                                    Arrays.asList(
-                                        new Step().withName("gdkfnoz")
-                                            .withDescription("oqbvjhvefgwbmqj")
-                                            .withErrorMessage("ntasfaymxbu")
-                                            .withStatus("zealbmqkyo")
-                                            .withStartTimeUtc(OffsetDateTime.parse("2021-02-05T18:36:14Z"))
-                                            .withEndTimeUtc(OffsetDateTime.parse("2021-12-04T15:32:33Z"))
-                                            .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-08-27T22:04:20Z"))
-                                            .withExpectedExecutionTime("tsu")
-                                            .withSteps(Arrays.asList(new Step(), new Step(), new Step())),
-                                        new Step().withName("gxjc")
-                                            .withDescription("zrrscub")
-                                            .withErrorMessage("sd")
-                                            .withStatus("pxqwo")
-                                            .withStartTimeUtc(OffsetDateTime.parse("2021-06-12T06:08:58Z"))
-                                            .withEndTimeUtc(OffsetDateTime.parse("2021-09-20T06:50:41Z"))
-                                            .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-03-03T11:14:29Z"))
-                                            .withExpectedExecutionTime("rmmuabwibvjo")
-                                            .withSteps(Arrays.asList(new Step(), new Step(), new Step())),
-                                        new Step().withName("mcyefoyzbam")
-                                            .withDescription("neo")
-                                            .withErrorMessage("fkak")
-                                            .withStatus("ldtve")
-                                            .withStartTimeUtc(OffsetDateTime.parse("2021-01-09T05:30:45Z"))
-                                            .withEndTimeUtc(OffsetDateTime.parse("2021-05-03T22:13:18Z"))
-                                            .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-03-19T15:36:01Z"))
-                                            .withExpectedExecutionTime("jknyu")
-                                            .withSteps(Arrays.asList(new Step())))),
-                            new Step().withName("txpnrupza")
-                                .withDescription("rdixt")
-                                .withErrorMessage("kidswys")
-                                .withStatus("ruffgllukk")
-                                .withStartTimeUtc(OffsetDateTime.parse("2021-08-03T14:58:49Z"))
-                                .withEndTimeUtc(OffsetDateTime.parse("2021-07-17T07:58:07Z"))
-                                .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-09-14T02:31:15Z"))
-                                .withExpectedExecutionTime("qhvmblcouqe")
+                            new Step().withName("hguynuchlgmltxdw")
+                                .withDescription("ozusgz")
+                                .withErrorMessage("ns")
+                                .withStatus("jzfpafolpymwamx")
+                                .withStartTimeUtc(OffsetDateTime.parse("2021-02-11T00:06:57Z"))
+                                .withEndTimeUtc(OffsetDateTime.parse("2021-08-15T20:30:22Z"))
+                                .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-04-30T11:50:39Z"))
+                                .withExpectedExecutionTime("phtvdu")
                                 .withSteps(Arrays.asList(
-                                    new Step().withName("cdsziryrand")
-                                        .withDescription("pmbltoormkfql")
-                                        .withErrorMessage("ldykalsygaolnjp")
-                                        .withStatus("bmjk")
-                                        .withStartTimeUtc(OffsetDateTime.parse("2021-03-23T11:57:04Z"))
-                                        .withEndTimeUtc(OffsetDateTime.parse("2021-11-15T02:45:09Z"))
-                                        .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-06-16T22:07:38Z"))
-                                        .withExpectedExecutionTime("xxahmrnadzyqegxy")
-                                        .withSteps(Arrays.asList(new Step(), new Step(), new Step(), new Step())),
-                                    new Step().withName("nbm")
-                                        .withDescription("bjijkgqxnh")
-                                        .withErrorMessage("keznjaujvaa")
-                                        .withStatus("ggiycwkdtaawxwf")
-                                        .withStartTimeUtc(OffsetDateTime.parse("2021-05-27T21:19:02Z"))
-                                        .withEndTimeUtc(OffsetDateTime.parse("2021-08-31T11:37:22Z"))
-                                        .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-01-24T09:38:53Z"))
-                                        .withExpectedExecutionTime("mbzmqk")
-                                        .withSteps(Arrays.asList(new Step(), new Step(), new Step())),
-                                    new Step().withName("nxwbjsidbirkfp")
-                                        .withDescription("okdgoge")
-                                        .withErrorMessage("jymrhbg")
-                                        .withStatus("ozkyewnfnzh")
-                                        .withStartTimeUtc(OffsetDateTime.parse("2021-03-12T14:10:09Z"))
-                                        .withEndTimeUtc(OffsetDateTime.parse("2021-10-27T04:54:24Z"))
-                                        .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-01-04T18:23:18Z"))
-                                        .withExpectedExecutionTime("jkutycyarnr")
-                                        .withSteps(Arrays.asList(new Step(), new Step(), new Step(), new Step()))))));
+                                    new Step().withName("lejchcsr")
+                                        .withDescription("knmzlanrupdwvnp")
+                                        .withErrorMessage("nzqtpjhmqrhvt")
+                                        .withStatus("aiwdcxsmlzzhz")
+                                        .withStartTimeUtc(OffsetDateTime.parse("2021-05-03T02:50:47Z"))
+                                        .withEndTimeUtc(OffsetDateTime.parse("2021-01-14T23:36:36Z"))
+                                        .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-10-31T09:18:19Z"))
+                                        .withExpectedExecutionTime("dlhqvlnnpxyba")
+                                        .withSteps(Arrays.asList(new Step())),
+                                    new Step().withName("eaarbgjekglklbyu")
+                                        .withDescription("dw")
+                                        .withErrorMessage("vmzegj")
+                                        .withStatus("fhjirwgdnqzbrfk")
+                                        .withStartTimeUtc(OffsetDateTime.parse("2021-02-01T12:15:25Z"))
+                                        .withEndTimeUtc(OffsetDateTime.parse("2021-01-01T19:33:39Z"))
+                                        .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-02-24T15:57:42Z"))
+                                        .withExpectedExecutionTime("sjcitdigsxc")
+                                        .withSteps(Arrays.asList(new Step())))),
+                            new Step().withName("plkeuachtomflryt")
+                                .withDescription("fpfmdgycxnmskwh")
+                                .withErrorMessage("jyslurl")
+                                .withStatus("hhkvpedwqs")
+                                .withStartTimeUtc(OffsetDateTime.parse("2021-03-01T09:46:36Z"))
+                                .withEndTimeUtc(OffsetDateTime.parse("2021-03-04T07:38:45Z"))
+                                .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-05-15T06:20:33Z"))
+                                .withExpectedExecutionTime("wwsko")
+                                .withSteps(Arrays.asList(
+                                    new Step().withName("rwi")
+                                        .withDescription("vqejosovy")
+                                        .withErrorMessage("leaesi")
+                                        .withStatus("qtljqobbpihehc")
+                                        .withStartTimeUtc(OffsetDateTime.parse("2021-08-28T02:47:30Z"))
+                                        .withEndTimeUtc(OffsetDateTime.parse("2021-10-17T04:17:59Z"))
+                                        .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-04-12T02:56:05Z"))
+                                        .withExpectedExecutionTime("rjb")
+                                        .withSteps(Arrays.asList(new Step(), new Step())),
+                                    new Step().withName("dlvykfrex")
+                                        .withDescription("s")
+                                        .withErrorMessage("wjksghudgzhxo")
+                                        .withStatus("ggsvoujkxibdaf")
+                                        .withStartTimeUtc(OffsetDateTime.parse("2021-03-04T05:06:03Z"))
+                                        .withEndTimeUtc(OffsetDateTime.parse("2021-11-12T05:02:40Z"))
+                                        .withLastUpdatedTimeUtc(OffsetDateTime.parse("2020-12-21T17:28:28Z"))
+                                        .withExpectedExecutionTime("kxfbvfbhdyirhp")
+                                        .withSteps(Arrays.asList(new Step(), new Step())))),
+                            new Step().withName("deimawzov")
+                                .withDescription("kumuikjcjca")
+                                .withErrorMessage("bwsnsqow")
+                                .withStatus("comlikytwvczc")
+                                .withStartTimeUtc(OffsetDateTime.parse("2021-11-22T01:38:52Z"))
+                                .withEndTimeUtc(OffsetDateTime.parse("2021-11-30T01:50Z"))
+                                .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-02-11T15:53:01Z"))
+                                .withExpectedExecutionTime("yfdvlvhbwrnfxtgd")
+                                .withSteps(Arrays.asList(new Step().withName("hehnmnaoya")
+                                    .withDescription("coeqswankltytm")
+                                    .withErrorMessage("roznnhdrlktgj")
+                                    .withStatus("gguxhemlwyw")
+                                    .withStartTimeUtc(OffsetDateTime.parse("2021-05-18T15:10:58Z"))
+                                    .withEndTimeUtc(OffsetDateTime.parse("2021-03-18T16:55:16Z"))
+                                    .withLastUpdatedTimeUtc(OffsetDateTime.parse("2021-06-22T17:51:20Z"))
+                                    .withExpectedExecutionTime("ukklelss")
+                                    .withSteps(Arrays.asList(new Step(), new Step()))))));
         model = BinaryData.fromObject(model).toObject(Step.class);
-        Assertions.assertEquals("oaguhic", model.name());
-        Assertions.assertEquals("lizst", model.description());
-        Assertions.assertEquals("sjvh", model.errorMessage());
-        Assertions.assertEquals("eftkwqe", model.status());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-20T03:07:47Z"), model.startTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-12-09T22:39:35Z"), model.endTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-05T09:38:44Z"), model.lastUpdatedTimeUtc());
-        Assertions.assertEquals("aepwamcxtcz", model.expectedExecutionTime());
-        Assertions.assertEquals("uknijduyye", model.steps().get(0).name());
-        Assertions.assertEquals("ydjfb", model.steps().get(0).description());
-        Assertions.assertEquals("yv", model.steps().get(0).errorMessage());
-        Assertions.assertEquals("ulrtywikdmh", model.steps().get(0).status());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-23T09:58:16Z"), model.steps().get(0).startTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-20T02:09:46Z"), model.steps().get(0).endTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-12T20:26:25Z"),
+        Assertions.assertEquals("k", model.name());
+        Assertions.assertEquals("qzolxrzvhqjw", model.description());
+        Assertions.assertEquals("htgv", model.errorMessage());
+        Assertions.assertEquals("pcrrk", model.status());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-02T07:39:43Z"), model.startTimeUtc());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-02T13:01:04Z"), model.endTimeUtc());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-03-17T00:53:20Z"), model.lastUpdatedTimeUtc());
+        Assertions.assertEquals("mwrokcdxfzzzwyja", model.expectedExecutionTime());
+        Assertions.assertEquals("hguynuchlgmltxdw", model.steps().get(0).name());
+        Assertions.assertEquals("ozusgz", model.steps().get(0).description());
+        Assertions.assertEquals("ns", model.steps().get(0).errorMessage());
+        Assertions.assertEquals("jzfpafolpymwamx", model.steps().get(0).status());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-11T00:06:57Z"), model.steps().get(0).startTimeUtc());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-15T20:30:22Z"), model.steps().get(0).endTimeUtc());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-30T11:50:39Z"),
             model.steps().get(0).lastUpdatedTimeUtc());
-        Assertions.assertEquals("hgauacdixmxufrs", model.steps().get(0).expectedExecutionTime());
-        Assertions.assertEquals("gdkfnoz", model.steps().get(0).steps().get(0).name());
-        Assertions.assertEquals("oqbvjhvefgwbmqj", model.steps().get(0).steps().get(0).description());
-        Assertions.assertEquals("ntasfaymxbu", model.steps().get(0).steps().get(0).errorMessage());
-        Assertions.assertEquals("zealbmqkyo", model.steps().get(0).steps().get(0).status());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-05T18:36:14Z"),
+        Assertions.assertEquals("phtvdu", model.steps().get(0).expectedExecutionTime());
+        Assertions.assertEquals("lejchcsr", model.steps().get(0).steps().get(0).name());
+        Assertions.assertEquals("knmzlanrupdwvnp", model.steps().get(0).steps().get(0).description());
+        Assertions.assertEquals("nzqtpjhmqrhvt", model.steps().get(0).steps().get(0).errorMessage());
+        Assertions.assertEquals("aiwdcxsmlzzhz", model.steps().get(0).steps().get(0).status());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-03T02:50:47Z"),
             model.steps().get(0).steps().get(0).startTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-12-04T15:32:33Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-14T23:36:36Z"),
             model.steps().get(0).steps().get(0).endTimeUtc());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-27T22:04:20Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-31T09:18:19Z"),
             model.steps().get(0).steps().get(0).lastUpdatedTimeUtc());
-        Assertions.assertEquals("tsu", model.steps().get(0).steps().get(0).expectedExecutionTime());
+        Assertions.assertEquals("dlhqvlnnpxyba", model.steps().get(0).steps().get(0).expectedExecutionTime());
     }
 }

@@ -19,7 +19,7 @@ import reactor.core.publisher.Mono;
 public final class ResourceGuardsGetDefaultDisableSoftDeleteRequestsObjectWithResponseMockTests {
     @Test
     public void testGetDefaultDisableSoftDeleteRequestsObjectWithResponse() throws Exception {
-        String responseStr = "{\"id\":\"qxfuojrngif\",\"name\":\"rzpasccbiuimzdly\",\"type\":\"dfqwmkyoq\"}";
+        String responseStr = "{\"id\":\"ujztcz\",\"name\":\"tqjtwhauu\",\"type\":\"fprnjl\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -29,7 +29,7 @@ public final class ResourceGuardsGetDefaultDisableSoftDeleteRequestsObjectWithRe
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         DppBaseResource response = manager.resourceGuards()
-            .getDefaultDisableSoftDeleteRequestsObjectWithResponse("qqoli", "r", "aiouaubrjt",
+            .getDefaultDisableSoftDeleteRequestsObjectWithResponse("flqo", "quvre", "mrnjh",
                 com.azure.core.util.Context.NONE)
             .getValue();
 

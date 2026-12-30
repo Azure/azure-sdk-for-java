@@ -12,24 +12,24 @@ public final class BackupPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupProperties model = BinaryData.fromString(
-            "{\"backupId\":\"gfhzovawjvzunlut\",\"creationDate\":\"2021-09-06T05:22:37Z\",\"snapshotCreationDate\":\"2021-12-09T15:55:09Z\",\"completionDate\":\"2021-01-27T13:07:29Z\",\"provisioningState\":\"peilpjzuaejxdu\",\"size\":5626601025362687280,\"label\":\"bbtdzumvee\",\"backupType\":\"Manual\",\"failureReason\":\"ozuhkfp\",\"volumeResourceId\":\"sjyofdx\",\"useExistingSnapshot\":false,\"snapshotName\":\"dttouwaboekqvkel\",\"backupPolicyResourceId\":\"mvb\",\"isLargeVolume\":true}")
+            "{\"backupId\":\"uthnnprnxipeilpj\",\"creationDate\":\"2021-06-04T13:01:56Z\",\"snapshotCreationDate\":\"2021-10-12T12:24:32Z\",\"completionDate\":\"2021-06-21T03:54:01Z\",\"provisioningState\":\"ltskzbbtd\",\"size\":1585824709452414573,\"label\":\"ekg\",\"backupType\":\"Manual\",\"failureReason\":\"uh\",\"volumeResourceId\":\"fpbsjyofdxl\",\"useExistingSnapshot\":false,\"snapshotName\":\"ttouwaboekqvkel\",\"backupPolicyResourceId\":\"mvb\",\"isLargeVolume\":true}")
             .toObject(BackupProperties.class);
-        Assertions.assertEquals("bbtdzumvee", model.label());
-        Assertions.assertEquals("sjyofdx", model.volumeResourceId());
+        Assertions.assertEquals("ekg", model.label());
+        Assertions.assertEquals("fpbsjyofdxl", model.volumeResourceId());
         Assertions.assertFalse(model.useExistingSnapshot());
-        Assertions.assertEquals("dttouwaboekqvkel", model.snapshotName());
+        Assertions.assertEquals("ttouwaboekqvkel", model.snapshotName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupProperties model = new BackupProperties().withLabel("bbtdzumvee")
-            .withVolumeResourceId("sjyofdx")
+        BackupProperties model = new BackupProperties().withLabel("ekg")
+            .withVolumeResourceId("fpbsjyofdxl")
             .withUseExistingSnapshot(false)
-            .withSnapshotName("dttouwaboekqvkel");
+            .withSnapshotName("ttouwaboekqvkel");
         model = BinaryData.fromObject(model).toObject(BackupProperties.class);
-        Assertions.assertEquals("bbtdzumvee", model.label());
-        Assertions.assertEquals("sjyofdx", model.volumeResourceId());
+        Assertions.assertEquals("ekg", model.label());
+        Assertions.assertEquals("fpbsjyofdxl", model.volumeResourceId());
         Assertions.assertFalse(model.useExistingSnapshot());
-        Assertions.assertEquals("dttouwaboekqvkel", model.snapshotName());
+        Assertions.assertEquals("ttouwaboekqvkel", model.snapshotName());
     }
 }

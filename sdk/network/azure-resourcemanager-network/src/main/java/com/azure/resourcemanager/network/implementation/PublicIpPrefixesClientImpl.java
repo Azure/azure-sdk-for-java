@@ -36,7 +36,7 @@ import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.network.fluent.PublicIpPrefixesClient;
 import com.azure.resourcemanager.network.fluent.models.PublicIpPrefixInner;
-import com.azure.resourcemanager.network.implementation.models.PublicIPPrefixListResult;
+import com.azure.resourcemanager.network.implementation.models.PublicIpPrefixListResult;
 import com.azure.resourcemanager.network.models.TagsObject;
 import com.azure.resourcemanager.resources.fluentcore.collection.InnerSupportsDelete;
 import com.azure.resourcemanager.resources.fluentcore.collection.InnerSupportsGet;
@@ -121,7 +121,7 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
         @Get("/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/publicIPPrefixes")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PublicIPPrefixListResult>> listByResourceGroup(@HostParam("endpoint") String endpoint,
+        Mono<Response<PublicIpPrefixListResult>> listByResourceGroup(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @PathParam("resourceGroupName") String resourceGroupName, @HeaderParam("Accept") String accept,
             Context context);
@@ -130,7 +130,7 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
         @Get("/subscriptions/{subscriptionId}/providers/Microsoft.Network/publicIPPrefixes")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PublicIPPrefixListResult>> list(@HostParam("endpoint") String endpoint,
+        Mono<Response<PublicIpPrefixListResult>> list(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("subscriptionId") String subscriptionId,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -138,7 +138,7 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PublicIPPrefixListResult>> listNext(
+        Mono<Response<PublicIpPrefixListResult>> listNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
 
@@ -146,12 +146,12 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
         @Get("{nextLink}")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<PublicIPPrefixListResult>> listAllNext(
+        Mono<Response<PublicIpPrefixListResult>> listAllNext(
             @PathParam(value = "nextLink", encoded = true) String nextLink, @HostParam("endpoint") String endpoint,
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -182,8 +182,8 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
             return Mono.error(validationError);
         }
         return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, publicIpPrefixName,
-            expand, APPLICATION_JSON, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            publicIpPrefixName, expand, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -213,7 +213,7 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, publicIpPrefixName, expand, APPLICATION_JSON, context);
     }
 
@@ -259,8 +259,9 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
             parameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName, publicIpPrefixName,
-            APPLICATION_JSON, APPLICATION_JSON, parameters, context), () -> this.client.getContext());
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            publicIpPrefixName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -294,7 +295,7 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, publicIpPrefixName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -406,9 +407,10 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
         } else {
             parameters.validate();
         }
-        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, publicIpPrefixName, APPLICATION_JSON, APPLICATION_JSON,
-            parameters, context), () -> this.client.getContext());
+        return withContext(context -> service.updateTags(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            publicIpPrefixName, APPLICATION_JSON, APPLICATION_JSON, parameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -442,7 +444,7 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
             parameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, publicIpPrefixName, APPLICATION_JSON, APPLICATION_JSON,
             parameters, context);
     }
@@ -483,7 +485,7 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, publicIpPrefixName, context),
             () -> this.client.getContext());
     }
@@ -513,7 +515,7 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, publicIpPrefixName, context);
     }
 
@@ -615,7 +617,7 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
         }
         return withContext(
             context -> service
-                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+                .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                     this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -644,7 +646,7 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
         }
         context = this.client.mergeContext(context);
         return service
-            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            .listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
@@ -700,7 +702,7 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                     APPLICATION_JSON, context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
@@ -724,7 +726,7 @@ public final class PublicIpPrefixesClientImpl implements InnerSupportsGet<Public
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(),
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(),
                 APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }

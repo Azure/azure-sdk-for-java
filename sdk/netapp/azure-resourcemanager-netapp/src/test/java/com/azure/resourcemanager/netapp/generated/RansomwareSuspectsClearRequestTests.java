@@ -13,20 +13,20 @@ import org.junit.jupiter.api.Assertions;
 public final class RansomwareSuspectsClearRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RansomwareSuspectsClearRequest model = BinaryData.fromString(
-            "{\"resolution\":\"FalsePositive\",\"extensions\":[\"fsmlmbtxhwgfw\",\"rtawcoezb\",\"hubskhudygooo\",\"kqfqjbvl\"]}")
-            .toObject(RansomwareSuspectsClearRequest.class);
+        RansomwareSuspectsClearRequest model
+            = BinaryData.fromString("{\"resolution\":\"FalsePositive\",\"extensions\":[\"uh\"]}")
+                .toObject(RansomwareSuspectsClearRequest.class);
         Assertions.assertEquals(RansomwareSuspectResolution.FALSE_POSITIVE, model.resolution());
-        Assertions.assertEquals("fsmlmbtxhwgfw", model.extensions().get(0));
+        Assertions.assertEquals("uh", model.extensions().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RansomwareSuspectsClearRequest model
             = new RansomwareSuspectsClearRequest().withResolution(RansomwareSuspectResolution.FALSE_POSITIVE)
-                .withExtensions(Arrays.asList("fsmlmbtxhwgfw", "rtawcoezb", "hubskhudygooo", "kqfqjbvl"));
+                .withExtensions(Arrays.asList("uh"));
         model = BinaryData.fromObject(model).toObject(RansomwareSuspectsClearRequest.class);
         Assertions.assertEquals(RansomwareSuspectResolution.FALSE_POSITIVE, model.resolution());
-        Assertions.assertEquals("fsmlmbtxhwgfw", model.extensions().get(0));
+        Assertions.assertEquals("uh", model.extensions().get(0));
     }
 }

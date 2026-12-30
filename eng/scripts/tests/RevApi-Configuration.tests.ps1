@@ -40,7 +40,7 @@ Describe 'SDK-local RevApi configuration' -Tag 'UnitTest' {
     }
 
     It 'keeps only active cross-SDK policy in the shared <Family> configuration' -TestCases @(
-        @{ Family = 'track2'; DifferenceCount = 4 }
+        @{ Family = 'track2'; DifferenceCount = 5 }
         @{ Family = 'clientcore'; DifferenceCount = 0 }
     ) {
         param($Family, $DifferenceCount)
@@ -63,6 +63,22 @@ Describe 'SDK-local RevApi configuration' -Tag 'UnitTest' {
         $treeFilter = ($shared | Where-Object extension -EQ 'class-and-package-tree-filter-provider').configuration
         $treeFilter.PSObject.Properties.Name | Should -Not -Contain 'ignoredClasses'
         $treeFilter.ignoredPackagesPatterns.Count | Should -BeGreaterThan 0
+    }
+
+    It 'ignores only private-to-public method visibility increases in Track 2 management-plane packages' {
+        $sharedPath = Join-Path $script:RepositoryRoot 'eng' 'lintingconfigs' 'revapi' 'track2' 'revapi.json'
+        $shared = Get-Content -LiteralPath $sharedPath -Raw | ConvertFrom-Json
+        $extension = $shared | Where-Object extension -EQ 'revapi.differences'
+        $extension.configuration.ignore | Should -Be $true
+        $differences = @($extension.configuration.differences | Where-Object code -EQ 'java.method.visibilityIncreased')
+        $differences.Count | Should -Be 1
+        $differences[0].oldVisibility | Should -BeExactly 'private'
+        $differences[0].newVisibility | Should -BeExactly 'public'
+        $differences[0].PSObject.Properties.Name | Should -Not -Contain 'new'
+        $differences[0].PSObject.Properties.Name | Should -Not -Contain 'regex'
+        $differences[0].old.matcher | Should -BeExactly 'java'
+        $differences[0].old.match |
+            Should -BeExactly 'type com.azure.resourcemanager.** { ^*(**); }'
     }
 
     It 'uses discoverable, non-conflicting configuration for every migrated SDK' {

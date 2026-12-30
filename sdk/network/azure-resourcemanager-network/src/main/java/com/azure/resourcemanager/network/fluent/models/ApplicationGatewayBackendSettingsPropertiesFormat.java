@@ -63,6 +63,23 @@ public final class ApplicationGatewayBackendSettingsPropertiesFormat
     private Boolean enableL4ClientIpPreservation;
 
     /*
+     * Whether to pick server name indication from the backend server name for Tls protocol. Default value is false.
+     */
+    private Boolean pickServerNameIndicationFromBackendAddress;
+
+    /*
+     * Verify or skip both chain and expiry validations of the certificate on the backend server. Default is set to
+     * true.
+     */
+    private Boolean validateCertChainAndExpiry;
+
+    /*
+     * When enabled, verifies if the Common Name of the certificate provided by the backend server matches the Server
+     * Name Indication (SNI) value. Default value is true.
+     */
+    private Boolean validateSni;
+
+    /*
      * The provisioning state of the backend HTTP settings resource.
      */
     private ProvisioningState provisioningState;
@@ -243,6 +260,74 @@ public final class ApplicationGatewayBackendSettingsPropertiesFormat
     }
 
     /**
+     * Get the pickServerNameIndicationFromBackendAddress property: Whether to pick server name indication from the
+     * backend server name for Tls protocol. Default value is false.
+     * 
+     * @return the pickServerNameIndicationFromBackendAddress value.
+     */
+    public Boolean pickServerNameIndicationFromBackendAddress() {
+        return this.pickServerNameIndicationFromBackendAddress;
+    }
+
+    /**
+     * Set the pickServerNameIndicationFromBackendAddress property: Whether to pick server name indication from the
+     * backend server name for Tls protocol. Default value is false.
+     * 
+     * @param pickServerNameIndicationFromBackendAddress the pickServerNameIndicationFromBackendAddress value to set.
+     * @return the ApplicationGatewayBackendSettingsPropertiesFormat object itself.
+     */
+    public ApplicationGatewayBackendSettingsPropertiesFormat
+        withPickServerNameIndicationFromBackendAddress(Boolean pickServerNameIndicationFromBackendAddress) {
+        this.pickServerNameIndicationFromBackendAddress = pickServerNameIndicationFromBackendAddress;
+        return this;
+    }
+
+    /**
+     * Get the validateCertChainAndExpiry property: Verify or skip both chain and expiry validations of the certificate
+     * on the backend server. Default is set to true.
+     * 
+     * @return the validateCertChainAndExpiry value.
+     */
+    public Boolean validateCertChainAndExpiry() {
+        return this.validateCertChainAndExpiry;
+    }
+
+    /**
+     * Set the validateCertChainAndExpiry property: Verify or skip both chain and expiry validations of the certificate
+     * on the backend server. Default is set to true.
+     * 
+     * @param validateCertChainAndExpiry the validateCertChainAndExpiry value to set.
+     * @return the ApplicationGatewayBackendSettingsPropertiesFormat object itself.
+     */
+    public ApplicationGatewayBackendSettingsPropertiesFormat
+        withValidateCertChainAndExpiry(Boolean validateCertChainAndExpiry) {
+        this.validateCertChainAndExpiry = validateCertChainAndExpiry;
+        return this;
+    }
+
+    /**
+     * Get the validateSni property: When enabled, verifies if the Common Name of the certificate provided by the
+     * backend server matches the Server Name Indication (SNI) value. Default value is true.
+     * 
+     * @return the validateSni value.
+     */
+    public Boolean validateSni() {
+        return this.validateSni;
+    }
+
+    /**
+     * Set the validateSni property: When enabled, verifies if the Common Name of the certificate provided by the
+     * backend server matches the Server Name Indication (SNI) value. Default value is true.
+     * 
+     * @param validateSni the validateSni value to set.
+     * @return the ApplicationGatewayBackendSettingsPropertiesFormat object itself.
+     */
+    public ApplicationGatewayBackendSettingsPropertiesFormat withValidateSni(Boolean validateSni) {
+        this.validateSni = validateSni;
+        return this;
+    }
+
+    /**
      * Get the provisioningState property: The provisioning state of the backend HTTP settings resource.
      * 
      * @return the provisioningState value.
@@ -274,6 +359,10 @@ public final class ApplicationGatewayBackendSettingsPropertiesFormat
         jsonWriter.writeStringField("hostName", this.hostname);
         jsonWriter.writeBooleanField("pickHostNameFromBackendAddress", this.pickHostnameFromBackendAddress);
         jsonWriter.writeBooleanField("enableL4ClientIpPreservation", this.enableL4ClientIpPreservation);
+        jsonWriter.writeBooleanField("pickServerNameIndicationFromBackendAddress",
+            this.pickServerNameIndicationFromBackendAddress);
+        jsonWriter.writeBooleanField("validateCertChainAndExpiry", this.validateCertChainAndExpiry);
+        jsonWriter.writeBooleanField("validateSNI", this.validateSni);
         return jsonWriter.writeEndObject();
     }
 
@@ -312,6 +401,15 @@ public final class ApplicationGatewayBackendSettingsPropertiesFormat
                         = reader.getNullable(JsonReader::getBoolean);
                 } else if ("enableL4ClientIpPreservation".equals(fieldName)) {
                     deserializedApplicationGatewayBackendSettingsPropertiesFormat.enableL4ClientIpPreservation
+                        = reader.getNullable(JsonReader::getBoolean);
+                } else if ("pickServerNameIndicationFromBackendAddress".equals(fieldName)) {
+                    deserializedApplicationGatewayBackendSettingsPropertiesFormat.pickServerNameIndicationFromBackendAddress
+                        = reader.getNullable(JsonReader::getBoolean);
+                } else if ("validateCertChainAndExpiry".equals(fieldName)) {
+                    deserializedApplicationGatewayBackendSettingsPropertiesFormat.validateCertChainAndExpiry
+                        = reader.getNullable(JsonReader::getBoolean);
+                } else if ("validateSNI".equals(fieldName)) {
+                    deserializedApplicationGatewayBackendSettingsPropertiesFormat.validateSni
                         = reader.getNullable(JsonReader::getBoolean);
                 } else if ("provisioningState".equals(fieldName)) {
                     deserializedApplicationGatewayBackendSettingsPropertiesFormat.provisioningState

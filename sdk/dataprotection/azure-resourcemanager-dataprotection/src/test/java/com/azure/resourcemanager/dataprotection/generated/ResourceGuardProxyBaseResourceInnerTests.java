@@ -15,39 +15,35 @@ public final class ResourceGuardProxyBaseResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceGuardProxyBaseResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"resourceGuardResourceId\":\"uffkmrqemvvh\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"rjfut\",\"defaultResourceRequest\":\"oe\"},{\"vaultCriticalOperation\":\"vewzcj\",\"defaultResourceRequest\":\"m\"},{\"vaultCriticalOperation\":\"pmguaadraufac\",\"defaultResourceRequest\":\"ahzovajjziuxxp\"},{\"vaultCriticalOperation\":\"neekulfg\",\"defaultResourceRequest\":\"qubkw\"}],\"lastUpdatedTime\":\"enr\",\"description\":\"utujba\"},\"id\":\"juohminyflnorw\",\"name\":\"duvwpklvxwmygd\",\"type\":\"pgpqchiszepnnb\"}")
+            "{\"properties\":{\"resourceGuardResourceId\":\"cse\",\"resourceGuardOperationDetails\":[{\"vaultCriticalOperation\":\"npjhlfzswpchwahf\",\"defaultResourceRequest\":\"usnfepgfewet\"},{\"vaultCriticalOperation\":\"yxgncxykxhdjhli\",\"defaultResourceRequest\":\"bcxf\"}],\"lastUpdatedTime\":\"cporxvxcjz\",\"description\":\"izxfpxt\"},\"id\":\"scjavftju\",\"name\":\"dqazkmtgguwpijra\",\"type\":\"civmmg\"}")
             .toObject(ResourceGuardProxyBaseResourceInner.class);
-        Assertions.assertEquals("uffkmrqemvvh", model.properties().resourceGuardResourceId());
-        Assertions.assertEquals("rjfut",
+        Assertions.assertEquals("cse", model.properties().resourceGuardResourceId());
+        Assertions.assertEquals("npjhlfzswpchwahf",
             model.properties().resourceGuardOperationDetails().get(0).vaultCriticalOperation());
-        Assertions.assertEquals("oe",
+        Assertions.assertEquals("usnfepgfewet",
             model.properties().resourceGuardOperationDetails().get(0).defaultResourceRequest());
-        Assertions.assertEquals("enr", model.properties().lastUpdatedTime());
-        Assertions.assertEquals("utujba", model.properties().description());
+        Assertions.assertEquals("cporxvxcjz", model.properties().lastUpdatedTime());
+        Assertions.assertEquals("izxfpxt", model.properties().description());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ResourceGuardProxyBaseResourceInner model = new ResourceGuardProxyBaseResourceInner()
-            .withProperties(new ResourceGuardProxyBase().withResourceGuardResourceId("uffkmrqemvvh")
+            .withProperties(new ResourceGuardProxyBase().withResourceGuardResourceId("cse")
                 .withResourceGuardOperationDetails(Arrays.asList(
-                    new ResourceGuardOperationDetail().withVaultCriticalOperation("rjfut")
-                        .withDefaultResourceRequest("oe"),
-                    new ResourceGuardOperationDetail().withVaultCriticalOperation("vewzcj")
-                        .withDefaultResourceRequest("m"),
-                    new ResourceGuardOperationDetail().withVaultCriticalOperation("pmguaadraufac")
-                        .withDefaultResourceRequest("ahzovajjziuxxp"),
-                    new ResourceGuardOperationDetail().withVaultCriticalOperation("neekulfg")
-                        .withDefaultResourceRequest("qubkw")))
-                .withLastUpdatedTime("enr")
-                .withDescription("utujba"));
+                    new ResourceGuardOperationDetail().withVaultCriticalOperation("npjhlfzswpchwahf")
+                        .withDefaultResourceRequest("usnfepgfewet"),
+                    new ResourceGuardOperationDetail().withVaultCriticalOperation("yxgncxykxhdjhli")
+                        .withDefaultResourceRequest("bcxf")))
+                .withLastUpdatedTime("cporxvxcjz")
+                .withDescription("izxfpxt"));
         model = BinaryData.fromObject(model).toObject(ResourceGuardProxyBaseResourceInner.class);
-        Assertions.assertEquals("uffkmrqemvvh", model.properties().resourceGuardResourceId());
-        Assertions.assertEquals("rjfut",
+        Assertions.assertEquals("cse", model.properties().resourceGuardResourceId());
+        Assertions.assertEquals("npjhlfzswpchwahf",
             model.properties().resourceGuardOperationDetails().get(0).vaultCriticalOperation());
-        Assertions.assertEquals("oe",
+        Assertions.assertEquals("usnfepgfewet",
             model.properties().resourceGuardOperationDetails().get(0).defaultResourceRequest());
-        Assertions.assertEquals("enr", model.properties().lastUpdatedTime());
-        Assertions.assertEquals("utujba", model.properties().description());
+        Assertions.assertEquals("cporxvxcjz", model.properties().lastUpdatedTime());
+        Assertions.assertEquals("izxfpxt", model.properties().description());
     }
 }

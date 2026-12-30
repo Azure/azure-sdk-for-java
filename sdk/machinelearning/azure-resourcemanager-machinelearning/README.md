@@ -2,7 +2,7 @@
 
 Azure Resource Manager Machine Learning client library for Java.
 
-This package contains Microsoft Azure SDK for Machine Learning Management SDK. These APIs allow end users to operate on Azure Machine Learning Workspace resources. Package api-version 2026-07-01. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
+This package contains Microsoft Azure SDK for Machine Learning Management SDK. These APIs allow end users to operate on Azure Machine Learning Workspace resources. Package api-version 2026-09-01. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ## We'd love to hear your feedback
 
@@ -32,7 +32,7 @@ Various documentation is available to help you get started
 <dependency>
     <groupId>com.azure.resourcemanager</groupId>
     <artifactId>azure-resourcemanager-machinelearning</artifactId>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})
@@ -71,6 +71,18 @@ See [API design][design] for general introduction on design and key concepts on 
 ## Examples
 
 ```java
+storageAccountId = storageManager.storageAccounts()
+    .define(storageName)
+    .withRegion(REGION)
+    .withExistingResourceGroup(resourceGroupName)
+    .withSku(StorageAccountSkuType.STANDARD_LRS)
+    .withMinimumTlsVersion(MinimumTlsVersion.TLS1_2)
+    .withHnsEnabled(false)
+    .withAccessFromAzureServices()
+    .withOnlyHttpsTraffic()
+    .withGeneralPurposeAccountKindV2()
+    .create()
+    .id();
 workspace = machineLearningManager.workspaces()
     .define(workspaceName)
     .withExistingResourceGroup(resourceGroupName)
@@ -78,19 +90,7 @@ workspace = machineLearningManager.workspaces()
     .withSku(new Sku().withName("Basic").withTier(SkuTier.BASIC))
     .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED))
     .withFriendlyName(workspaceName)
-    .withStorageAccount(storageManager.storageAccounts()
-        .define(storageName)
-        .withRegion(REGION)
-        .withExistingResourceGroup(resourceGroupName)
-        .withSku(StorageAccountSkuType.STANDARD_LRS)
-        .withMinimumTlsVersion(MinimumTlsVersion.TLS1_0)
-        .withHnsEnabled(false)
-        .withAccessFromAzureServices()
-        .withOnlyHttpsTraffic()
-        .withBlobStorageAccountKind()
-        .withAccessTier(AccessTier.HOT)
-        .create()
-        .id())
+    .withStorageAccount(storageAccountId)
     .withKeyVault(keyVaultManager.vaults()
         .define(keyVaultName)
         .withRegion(REGION)

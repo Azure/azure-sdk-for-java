@@ -12,8 +12,8 @@ public final class OperationJobExtendedInfoInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OperationJobExtendedInfoInner model
-            = BinaryData.fromString("{\"objectType\":\"OperationJobExtendedInfo\",\"jobId\":\"pukgriwflzlfb\"}")
+            = BinaryData.fromString("{\"objectType\":\"OperationJobExtendedInfo\",\"jobId\":\"pkdeemaofmxagkvt\"}")
                 .toObject(OperationJobExtendedInfoInner.class);
-        Assertions.assertEquals("pukgriwflzlfb", model.jobId());
+        Assertions.assertEquals("pkdeemaofmxagkvt", model.jobId());
     }
 }

@@ -14,18 +14,18 @@ public final class BackupPolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BackupPolicy model = BinaryData.fromString(
-            "{\"objectType\":\"BackupPolicy\",\"policyRules\":[{\"objectType\":\"BasePolicyRule\",\"name\":\"xgfpelolppv\"}],\"datasourceTypes\":[\"r\"]}")
+            "{\"objectType\":\"BackupPolicy\",\"policyRules\":[{\"objectType\":\"BasePolicyRule\",\"name\":\"rvqeevtoepryutn\"}],\"datasourceTypes\":[\"tpzdmovzvfvaawzq\"]}")
             .toObject(BackupPolicy.class);
-        Assertions.assertEquals("r", model.datasourceTypes().get(0));
-        Assertions.assertEquals("xgfpelolppv", model.policyRules().get(0).name());
+        Assertions.assertEquals("tpzdmovzvfvaawzq", model.datasourceTypes().get(0));
+        Assertions.assertEquals("rvqeevtoepryutn", model.policyRules().get(0).name());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupPolicy model = new BackupPolicy().withDatasourceTypes(Arrays.asList("r"))
-            .withPolicyRules(Arrays.asList(new BasePolicyRule().withName("xgfpelolppv")));
+        BackupPolicy model = new BackupPolicy().withDatasourceTypes(Arrays.asList("tpzdmovzvfvaawzq"))
+            .withPolicyRules(Arrays.asList(new BasePolicyRule().withName("rvqeevtoepryutn")));
         model = BinaryData.fromObject(model).toObject(BackupPolicy.class);
-        Assertions.assertEquals("r", model.datasourceTypes().get(0));
-        Assertions.assertEquals("xgfpelolppv", model.policyRules().get(0).name());
+        Assertions.assertEquals("tpzdmovzvfvaawzq", model.datasourceTypes().get(0));
+        Assertions.assertEquals("rvqeevtoepryutn", model.policyRules().get(0).name());
     }
 }

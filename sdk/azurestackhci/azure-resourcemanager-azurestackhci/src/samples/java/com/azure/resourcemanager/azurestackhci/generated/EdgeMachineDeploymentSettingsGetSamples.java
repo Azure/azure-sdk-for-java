@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineDeploymentSettingsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineDeploymentSettings_Get.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineDeploymentSettings_Get.json
      */
     /**
      * Sample code: EdgeMachineDeploymentSettings_Get.

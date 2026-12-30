@@ -12,19 +12,19 @@ public final class RangeBasedItemLevelRestoreCriteriaTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RangeBasedItemLevelRestoreCriteria model = BinaryData.fromString(
-            "{\"objectType\":\"RangeBasedItemLevelRestoreCriteria\",\"minMatchingValue\":\"sgzvahapjyzhpv\",\"maxMatchingValue\":\"zcjrvxdjzlmwlx\"}")
+            "{\"objectType\":\"RangeBasedItemLevelRestoreCriteria\",\"minMatchingValue\":\"lpstdbhhxsrzdz\",\"maxMatchingValue\":\"erscdntne\"}")
             .toObject(RangeBasedItemLevelRestoreCriteria.class);
-        Assertions.assertEquals("sgzvahapjyzhpv", model.minMatchingValue());
-        Assertions.assertEquals("zcjrvxdjzlmwlx", model.maxMatchingValue());
+        Assertions.assertEquals("lpstdbhhxsrzdz", model.minMatchingValue());
+        Assertions.assertEquals("erscdntne", model.maxMatchingValue());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RangeBasedItemLevelRestoreCriteria model
-            = new RangeBasedItemLevelRestoreCriteria().withMinMatchingValue("sgzvahapjyzhpv")
-                .withMaxMatchingValue("zcjrvxdjzlmwlx");
+            = new RangeBasedItemLevelRestoreCriteria().withMinMatchingValue("lpstdbhhxsrzdz")
+                .withMaxMatchingValue("erscdntne");
         model = BinaryData.fromObject(model).toObject(RangeBasedItemLevelRestoreCriteria.class);
-        Assertions.assertEquals("sgzvahapjyzhpv", model.minMatchingValue());
-        Assertions.assertEquals("zcjrvxdjzlmwlx", model.maxMatchingValue());
+        Assertions.assertEquals("lpstdbhhxsrzdz", model.minMatchingValue());
+        Assertions.assertEquals("erscdntne", model.maxMatchingValue());
     }
 }

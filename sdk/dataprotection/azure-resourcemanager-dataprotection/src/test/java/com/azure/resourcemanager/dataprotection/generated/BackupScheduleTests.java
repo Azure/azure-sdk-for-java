@@ -12,19 +12,20 @@ import org.junit.jupiter.api.Assertions;
 public final class BackupScheduleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        BackupSchedule model
-            = BinaryData.fromString("{\"repeatingTimeIntervals\":[\"jcdh\"],\"timeZone\":\"fjvfbgofeljagr\"}")
-                .toObject(BackupSchedule.class);
-        Assertions.assertEquals("jcdh", model.repeatingTimeIntervals().get(0));
-        Assertions.assertEquals("fjvfbgofeljagr", model.timeZone());
+        BackupSchedule model = BinaryData.fromString(
+            "{\"repeatingTimeIntervals\":[\"hmgorffukiscv\",\"mzhwplefaxvxi\",\"cbtgnhnz\"],\"timeZone\":\"qxtjjfzqlqhyca\"}")
+            .toObject(BackupSchedule.class);
+        Assertions.assertEquals("hmgorffukiscv", model.repeatingTimeIntervals().get(0));
+        Assertions.assertEquals("qxtjjfzqlqhyca", model.timeZone());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BackupSchedule model
-            = new BackupSchedule().withRepeatingTimeIntervals(Arrays.asList("jcdh")).withTimeZone("fjvfbgofeljagr");
+        BackupSchedule model = new BackupSchedule()
+            .withRepeatingTimeIntervals(Arrays.asList("hmgorffukiscv", "mzhwplefaxvxi", "cbtgnhnz"))
+            .withTimeZone("qxtjjfzqlqhyca");
         model = BinaryData.fromObject(model).toObject(BackupSchedule.class);
-        Assertions.assertEquals("jcdh", model.repeatingTimeIntervals().get(0));
-        Assertions.assertEquals("fjvfbgofeljagr", model.timeZone());
+        Assertions.assertEquals("hmgorffukiscv", model.repeatingTimeIntervals().get(0));
+        Assertions.assertEquals("qxtjjfzqlqhyca", model.timeZone());
     }
 }

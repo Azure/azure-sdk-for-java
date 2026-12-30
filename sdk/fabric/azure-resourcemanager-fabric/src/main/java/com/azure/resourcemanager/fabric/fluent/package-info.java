@@ -4,5 +4,6 @@
 
 /**
  * Package containing the service clients for Fabric.
+ * Microsoft.Fabric Resource Provider management API.
  */
 package com.azure.resourcemanager.fabric.fluent;

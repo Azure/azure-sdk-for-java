@@ -12,23 +12,23 @@ public final class AccessListUsersSuccessResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AccessListUsersSuccessResponseInner model = BinaryData.fromString(
-            "{\"kind\":\"hp\",\"metadata\":{\"first\":\"gymare\",\"last\":\"ajxq\",\"prev\":\"jhkycub\",\"next\":\"dgssofwqmzqal\",\"total_size\":1473869810},\"data\":[{\"kind\":\"jpxac\",\"id\":\"udfnbyxba\",\"metadata\":{\"self\":\"jyvayffimrzrtuz\",\"resource_name\":\"gsexne\",\"created_at\":\"dnw\",\"updated_at\":\"mewzsyyc\",\"deleted_at\":\"zsoibjudpfrxtr\"},\"email\":\"zvaytdwkqbr\",\"full_name\":\"bpaxhexiilivpdt\",\"auth_type\":\"r\"},{\"kind\":\"d\",\"id\":\"axoruzfgsquy\",\"metadata\":{\"self\":\"xxle\",\"resource_name\":\"ramxjezwlwnw\",\"created_at\":\"qlcvydy\",\"updated_at\":\"tdooaoj\",\"deleted_at\":\"iodkooebwnujhem\"},\"email\":\"bvdkcrodtjin\",\"full_name\":\"jlfltkacjvefkdlf\",\"auth_type\":\"kggkfpa\"}]}")
+            "{\"kind\":\"wlmdjrkv\",\"metadata\":{\"first\":\"vfvpdbodaciz\",\"last\":\"q\",\"prev\":\"krribdeibqi\",\"next\":\"kghv\",\"total_size\":1070567995},\"data\":[{\"kind\":\"krefajpjo\",\"id\":\"kqnyh\",\"metadata\":{\"self\":\"j\",\"resource_name\":\"ivfxzsjabibsyst\",\"created_at\":\"fsdjpvkvp\",\"updated_at\":\"xbkzbzkdvncj\",\"deleted_at\":\"udurgkakmokz\"},\"email\":\"jk\",\"full_name\":\"fhmouwq\",\"auth_type\":\"zrfze\"}]}")
             .toObject(AccessListUsersSuccessResponseInner.class);
-        Assertions.assertEquals("hp", model.kind());
-        Assertions.assertEquals("gymare", model.metadata().first());
-        Assertions.assertEquals("ajxq", model.metadata().last());
-        Assertions.assertEquals("jhkycub", model.metadata().prev());
-        Assertions.assertEquals("dgssofwqmzqal", model.metadata().next());
-        Assertions.assertEquals(1473869810, model.metadata().totalSize());
-        Assertions.assertEquals("jpxac", model.data().get(0).kind());
-        Assertions.assertEquals("udfnbyxba", model.data().get(0).id());
-        Assertions.assertEquals("jyvayffimrzrtuz", model.data().get(0).metadata().self());
-        Assertions.assertEquals("gsexne", model.data().get(0).metadata().resourceName());
-        Assertions.assertEquals("dnw", model.data().get(0).metadata().createdAt());
-        Assertions.assertEquals("mewzsyyc", model.data().get(0).metadata().updatedAt());
-        Assertions.assertEquals("zsoibjudpfrxtr", model.data().get(0).metadata().deletedAt());
-        Assertions.assertEquals("zvaytdwkqbr", model.data().get(0).email());
-        Assertions.assertEquals("bpaxhexiilivpdt", model.data().get(0).fullName());
-        Assertions.assertEquals("r", model.data().get(0).authType());
+        Assertions.assertEquals("wlmdjrkv", model.kind());
+        Assertions.assertEquals("vfvpdbodaciz", model.metadata().first());
+        Assertions.assertEquals("q", model.metadata().last());
+        Assertions.assertEquals("krribdeibqi", model.metadata().prev());
+        Assertions.assertEquals("kghv", model.metadata().next());
+        Assertions.assertEquals(1070567995, model.metadata().totalSize());
+        Assertions.assertEquals("krefajpjo", model.data().get(0).kind());
+        Assertions.assertEquals("kqnyh", model.data().get(0).id());
+        Assertions.assertEquals("j", model.data().get(0).metadata().self());
+        Assertions.assertEquals("ivfxzsjabibsyst", model.data().get(0).metadata().resourceName());
+        Assertions.assertEquals("fsdjpvkvp", model.data().get(0).metadata().createdAt());
+        Assertions.assertEquals("xbkzbzkdvncj", model.data().get(0).metadata().updatedAt());
+        Assertions.assertEquals("udurgkakmokz", model.data().get(0).metadata().deletedAt());
+        Assertions.assertEquals("jk", model.data().get(0).email());
+        Assertions.assertEquals("fhmouwq", model.data().get(0).fullName());
+        Assertions.assertEquals("zrfze", model.data().get(0).authType());
     }
 }

@@ -8,7 +8,19 @@
 
 ### Bugs Fixed
 
+- Fixed logs query result conversion taking quadratic time in the number of rows, which made queries returning
+  large result sets take minutes to complete.
+
 ### Other Changes
+
+## 1.1.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
 
 ## 1.1.1 (2026-11-02)
 

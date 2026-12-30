@@ -22,7 +22,7 @@ public final class EdgeMachineVolumesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"volumeConfiguration\":{\"reserved\":\"xqwqykmvugf\"},\"reportedProperties\":{\"partitionId\":\"hoxurhc\",\"offsetInBytes\":3353435076315365400,\"name\":\"hwtamvmbg\",\"path\":\"xh\",\"parentDiskId\":\"uhke\",\"isBoot\":false,\"sizeInBytes\":\"qic\",\"sizeRemainingInBytes\":\"dxvbeqzjdwxt\",\"fileSystem\":\"pdwnee\"},\"provisioningState\":\"Succeeded\"},\"id\":\"lxug\",\"name\":\"rwvn\",\"type\":\"faofkvfruxz\"}]}";
+            = "{\"value\":[{\"properties\":{\"volumeConfiguration\":{\"reserved\":\"zeurdoxkl\"},\"reportedProperties\":{\"partitionId\":\"tsiz\",\"offsetInBytes\":9170251798982814372,\"name\":\"ldpkihqhnfu\",\"path\":\"vwadxcezxe\",\"parentDiskId\":\"tfebqoqi\",\"isBoot\":true,\"sizeInBytes\":\"ak\",\"sizeRemainingInBytes\":\"tifmftwr\",\"fileSystem\":\"mriipzgfofuad\"},\"provisioningState\":\"PartiallyConnected\"},\"id\":\"eaqkg\",\"name\":\"tbargeeynqls\",\"type\":\"rgaxoyvgjjpfyxh\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,9 +32,8 @@ public final class EdgeMachineVolumesListMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<EdgeMachineVolume> response
-            = manager.edgeMachineVolumes().list("zibixrgsrwxxqkwa", "gcbgdgosi", com.azure.core.util.Context.NONE);
+            = manager.edgeMachineVolumes().list("imyhxnpdggllydu", "ufdmzucxvzvwlxd", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("xqwqykmvugf",
-            response.iterator().next().properties().volumeConfiguration().reserved());
+        Assertions.assertEquals("zeurdoxkl", response.iterator().next().properties().volumeConfiguration().reserved());
     }
 }

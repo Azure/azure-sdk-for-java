@@ -1,6 +1,6 @@
 # Release History
 
-## 2.56.0-beta.1 (Unreleased)
+## 2.56.0-beta.2 (Unreleased)
 
 ### Features Added
 
@@ -9,6 +9,114 @@
 ### Bugs Fixed
 
 ### Other Changes
+
+## 2.56.0-beta.1 (2026-12-29)
+
+
+### Breaking Changes
+
+#### `models.DataMaskingFunction` was modified
+
+* `models.DataMaskingFunction[] values()` -> `java.util.Collection values()`
+* `valueOf(java.lang.String)` was removed
+* `toString()` was removed
+
+#### `models.DataMaskingRuleState` was modified
+
+* `models.DataMaskingRuleState[] values()` -> `java.util.Collection values()`
+* `toString()` was removed
+* `valueOf(java.lang.String)` was removed
+
+#### `models.PrivateEndpointProvisioningState` was modified
+
+* `READY` was removed
+* `APPROVING` was removed
+* `DROPPING` was removed
+* `REJECTING` was removed
+
+### Features Added
+
+- Package API version: Microsoft.Sql to `2026-11-01-preview`.
+* `models.ManagedInstanceAdministratorPrincipalType` was added
+
+* `models.ReaderEndpointProvisioningState` was added
+
+* `models.ReaderEndpointPrimaryInfo` was added
+
+* `models.ServerProtectionSettingsProperties` was added
+
+* `models.RestorableDroppedManagedInstanceProperties` was added
+
+* `models.LinkModeType` was added
+
+* `models.ExecutionType` was added
+
+* `models.ImmutabilityStatus` was added
+
+* `models.DistributedAvailabilityGroupDatabaseOperationProperties` was added
+
+* `models.MetricQuery` was added
+
+* `models.DatabaseOperationType` was added
+
+* `models.QueryMetricIntervalDetails` was added
+
+* `models.BlockDropWhenImmutablePitrBackupInRetention` was added
+
+* `models.QueryMetrics` was added
+
+* `models.EndpointTrustedRootCertificateInfo` was added
+
+* `models.ReaderEndpointUpdate` was added
+
+* `models.ServerProtectionSettingsName` was added
+
+* `models.DataSyncParticipantUserAssignedIdentity` was added
+
+* `models.DataSyncParticipantIdentityType` was added
+
+* `models.QueryMetric` was added
+
+* `models.ExternalAdminStatus` was added
+
+* `models.DataSyncParticipantIdentity` was added
+
+#### `models.ElasticPoolUpdate` was modified
+
+* `currentSku()` was added
+
+#### `models.DataMaskingFunction` was modified
+
+* `DataMaskingFunction()` was added
+
+#### `models.DatabaseUpdate` was modified
+
+* `provisioningState()` was added
+
+#### `models.DataMaskingRuleState` was modified
+
+* `DataMaskingRuleState()` was added
+
+#### `models.ServerExternalAdministrator` was modified
+
+* `withStatus(models.ExternalAdminStatus)` was added
+* `status()` was added
+
+#### `models.PrivateEndpointProvisioningState` was modified
+
+* `IN_PROGRESS` was added
+* `CREATED` was added
+* `SUCCEEDED` was added
+* `CANCELED` was added
+
+## 2.55.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-resources` from `2.56.1` to version `2.56.2`.
+- Upgraded `azure-resourcemanager-storage` from `2.60.1` to version `2.60.2`.
 
 ## 2.55.1 (2026-11-02)
 
@@ -27,6 +135,15 @@
 
 - Upgraded `azure-resourcemanager-resources` from `2.54.4` to version `2.55.0`.
 - Upgraded `azure-resourcemanager-storage` from `2.58.1` to version `2.58.2`.
+
+## 2.54.2 (2026-10-06)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-resourcemanager-storage` from `2.57.2` to version `2.58.1`.
+- Upgraded `azure-resourcemanager-resources` from `2.54.3` to version `2.54.4`.
 
 ## 2.55.0-beta.1 (2026-09-09)
 
@@ -99,15 +216,6 @@
 * `CREATED` was added
 * `SUCCEEDED` was added
 * `CANCELED` was added
-
-## 2.54.2 (2026-10-06)
-
-### Other Changes
-
-#### Dependency Updates
-
-- Upgraded `azure-resourcemanager-storage` from `2.57.2` to version `2.58.1`.
-- Upgraded `azure-resourcemanager-resources` from `2.54.3` to version `2.54.4`.
 
 ## 2.54.1 (2026-08-18)
 

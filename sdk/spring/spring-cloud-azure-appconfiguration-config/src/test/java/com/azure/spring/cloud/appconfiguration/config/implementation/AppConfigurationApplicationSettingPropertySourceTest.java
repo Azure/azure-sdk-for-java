@@ -2,6 +2,7 @@
 // Licensed under the MIT License.
 package com.azure.spring.cloud.appconfiguration.config.implementation;
 
+import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.EMPTY_LABEL;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.AppConfigurationConstants.FEATURE_FLAG_CONTENT_TYPE;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.TestConstants.TEST_CONN_STRING;
 import static com.azure.spring.cloud.appconfiguration.config.implementation.TestConstants.TEST_KEY_1;
@@ -33,7 +34,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
@@ -41,12 +45,18 @@ import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
 import org.springframework.boot.context.properties.source.InvalidConfigurationPropertyValueException;
 
+import com.azure.core.exception.HttpResponseException;
+import com.azure.core.http.HttpResponse;
 import com.azure.core.util.Context;
 import com.azure.data.appconfiguration.models.ConfigurationSetting;
 import com.azure.data.appconfiguration.models.FeatureFlagConfigurationSetting;
+import com.azure.data.appconfiguration.models.SecretReferenceConfigurationSetting;
 import com.azure.data.appconfiguration.models.SettingSelector;
+import com.azure.security.keyvault.secrets.models.KeyVaultSecret;
 import com.azure.spring.cloud.appconfiguration.config.implementation.http.policy.TracingInfo;
+import com.azure.spring.cloud.appconfiguration.config.implementation.properties.AppConfigurationKeyValueSelector;
 import com.azure.spring.cloud.appconfiguration.config.implementation.properties.AppConfigurationProperties;
+import com.azure.spring.cloud.appconfiguration.config.implementation.stores.AppConfigurationSecretClientManager;
 
 public class AppConfigurationApplicationSettingPropertySourceTest {
 
@@ -148,6 +158,48 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
         assertThat(propertySource.getProperty(TEST_KEY_1)).isEqualTo(TEST_VALUE_1);
         assertThat(propertySource.getProperty(TEST_KEY_2)).isEqualTo(TEST_VALUE_2);
         assertThat(propertySource.getProperty(TEST_KEY_3)).isEqualTo(TEST_VALUE_3);
+    }
+
+    @ParameterizedTest
+    @CsvSource(value = {
+        "dev,prod|prod|dev|dev,prod",
+        ",prod|prod|NO_LABEL|NO_LABEL,prod",
+        "prod,|NO_LABEL|NO_LABEL|prod,NO_LABEL",
+        "dev,prod,dev|dev|dev|dev,prod,dev",
+        "prod,dev,prod|prod|dev|prod,dev,prod",
+        "null|prod|dev|dev,prod",
+        "''|NO_LABEL|NO_LABEL|NO_LABEL"
+    }, delimiter = '|', nullValues = "null")
+    public void lastConfiguredLabelWins(String labelFilter, String expectedLabel, String expectedFallback,
+        String expectedLoadOrder) {
+        String[] labels = new AppConfigurationKeyValueSelector().setLabelFilter(labelFilter)
+            .getLabelFilter(List.of("dev", "prod"));
+        AppConfigurationApplicationSettingPropertySource source = new AppConfigurationApplicationSettingPropertySource(
+            TEST_STORE_NAME, clientMock, keyVaultClientFactoryMock, KEY_FILTER, labels, null, featureFlagClientMock);
+
+        when(clientMock.listSettings(Mockito.any(), Mockito.any(Context.class))).thenAnswer(invocation -> {
+            SettingSelector selector = invocation.getArgument(0);
+            String label = selector.getLabelFilter();
+            return List.of(
+                new ConfigurationSetting().setKey(KEY_FILTER + "shared").setValue(label),
+                new ConfigurationSetting().setKey(KEY_FILTER + ("prod".equals(label) ? "prodOnly" : "fallbackOnly"))
+                    .setValue(label));
+        });
+
+        source.initProperties(null, contextMock);
+
+        assertThat(source.getProperty("shared"))
+            .isEqualTo("NO_LABEL".equals(expectedLabel) ? EMPTY_LABEL : expectedLabel);
+        assertThat(source.getProperty("fallbackOnly"))
+            .isEqualTo("NO_LABEL".equals(expectedFallback) ? EMPTY_LABEL : expectedFallback);
+
+        String expectedLabels = expectedLoadOrder.replace("NO_LABEL", EMPTY_LABEL);
+        assertThat(source.getName()).isEqualTo(TEST_STORE_NAME + expectedLabels);
+        ArgumentCaptor<SettingSelector> selectorCaptor = ArgumentCaptor.forClass(SettingSelector.class);
+        verify(clientMock, Mockito.times(expectedLabels.split(",").length))
+            .listSettings(selectorCaptor.capture(), Mockito.any(Context.class));
+        assertThat(selectorCaptor.getAllValues()).extracting(SettingSelector::getLabelFilter)
+            .containsExactly(expectedLabels.split(","));
     }
 
     @Test
@@ -479,5 +531,85 @@ public class AppConfigurationApplicationSettingPropertySourceTest {
         assertThat(refreshedFeatureFlagClient.getFeatureFlags()).isEmpty();
         assertThat(refreshedPropertySource.getPropertyNames()).containsExactly(TEST_KEY_2);
         assertThat(refreshedPropertySource.getProperty(TEST_KEY_2)).isEqualTo(TEST_VALUE_2);
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "false,false", "false,true", "true,false", "true,true" })
+    public void settingTransformationPreservesOrderAndSourceMetadata(boolean snapshot, boolean explicitTrim) {
+        String origin = "https://origin.azconfig.io";
+        String endpoint = "https://replica.azconfig.io";
+        AppConfigurationApplicationSettingPropertySource source;
+        if (snapshot) {
+            source = new AppConfigurationSnapshotPropertySource(TEST_STORE_NAME, clientMock,
+                keyVaultClientFactoryMock, "snapshot", featureFlagClientMock);
+            when(clientMock.getEndpoint()).thenReturn(endpoint);
+        } else {
+            source = propertySource;
+            when(clientMock.getOriginClient()).thenReturn(origin);
+        }
+        String prefix = explicitTrim ? "/custom/" : KEY_FILTER;
+        ConfigurationSetting first = new ConfigurationSetting().setKey(" " + prefix + "shared ").setValue("first");
+        ConfigurationSetting json = new ConfigurationSetting().setKey(prefix + "shared")
+            .setContentType(JSON_CONTENT_TYPE).setValue("{\"nested\":\"json\"}");
+        SecretReferenceConfigurationSetting secret = new SecretReferenceConfigurationSetting(
+            prefix + "shared/nested", "https://test.vault.azure.net/secrets/secret");
+        ConfigurationSetting last = new ConfigurationSetting().setKey(prefix + "shared").setValue("last");
+        List<ConfigurationSetting> settings = List.of(first, json, secret, FEATURE_FLAG, last);
+        if (snapshot) {
+            when(clientMock.listSettingSnapshot("snapshot", contextMock)).thenReturn(settings);
+        } else {
+            when(clientMock.listSettings(Mockito.any(), Mockito.same(contextMock))).thenReturn(settings);
+        }
+        AppConfigurationSecretClientManager secretClient = Mockito.mock(AppConfigurationSecretClientManager.class);
+        when(keyVaultClientFactoryMock.getClient("https://test.vault.azure.net")).thenReturn(secretClient);
+        String expectedPrefix = snapshot && !explicitTrim ? ".foo." : "";
+        when(secretClient.getSecret(Mockito.any())).thenAnswer(invocation -> {
+            assertThat(source.getProperty(expectedPrefix + "shared.nested")).isEqualTo("json");
+            return new KeyVaultSecret("secret", "secret-value");
+        });
+
+        source.initProperties(explicitTrim ? List.of(prefix) : null, contextMock);
+
+        assertThat(source.getPropertyNames()).containsExactly(expectedPrefix + "shared", expectedPrefix + "shared.nested");
+        assertThat(source.getProperty(expectedPrefix + "shared")).isEqualTo("last");
+        assertThat(source.getProperty(expectedPrefix + "shared.nested")).isEqualTo("secret-value");
+        assertThat(source.getName()).isEqualTo(TEST_STORE_NAME + (snapshot ? "" : EMPTY_LABEL));
+        InOrder order = Mockito.inOrder(clientMock, clientMock.getTracingInfo(), secretClient, featureFlagClientMock);
+        order.verify(clientMock.getTracingInfo()).resetAiConfigurationTracing();
+        if (snapshot) {
+            order.verify(clientMock).listSettingSnapshot("snapshot", contextMock);
+        } else {
+            order.verify(clientMock).listSettings(Mockito.any(), Mockito.same(contextMock));
+        }
+        order.verify(clientMock.getTracingInfo()).updateAiConfigurationTracing(first.getContentType());
+        order.verify(clientMock.getTracingInfo()).updateAiConfigurationTracing(JSON_CONTENT_TYPE);
+        order.verify(clientMock.getTracingInfo()).updateAiConfigurationTracing(secret.getContentType());
+        order.verify(secretClient).getSecret(Mockito.any());
+        if (snapshot) {
+            order.verify(clientMock.getTracingInfo()).updateAiConfigurationTracing(FEATURE_FLAG_CONTENT_TYPE);
+        }
+        order.verify(clientMock.getTracingInfo()).updateAiConfigurationTracing(last.getContentType());
+        order.verify(featureFlagClientMock).processFeatureFlags(
+            snapshot ? List.of(FEATURE_FLAG) : Collections.emptyList(), snapshot ? endpoint : origin);
+    }
+
+    @Test
+    public void missingSnapshotReferencePreservesSurroundingOverwriteOrder() {
+        ConfigurationSetting reference = new ConfigurationSetting().setKey("reference")
+            .setContentType(SNAPSHOT_REF_CONTENT_TYPE).setValue("{\"snapshot_name\":\"missing\"}");
+        ConfigurationSetting first = new ConfigurationSetting().setKey(KEY_FILTER + "shared").setValue("first");
+        ConfigurationSetting last = new ConfigurationSetting().setKey(KEY_FILTER + "shared").setValue("last");
+        HttpResponse response = Mockito.mock(HttpResponse.class);
+        when(response.getStatusCode()).thenReturn(404);
+        when(clientMock.listSettings(Mockito.any(), Mockito.same(contextMock)))
+            .thenReturn(List.of(first, reference, last));
+        when(clientMock.listSettingSnapshot("missing", contextMock))
+            .thenThrow(new HttpResponseException("Missing snapshot", response));
+
+        propertySource.initProperties(null, contextMock);
+
+        assertThat(propertySource.getPropertyNames()).containsExactly("shared");
+        assertThat(propertySource.getProperty("shared")).isEqualTo("last");
+        verify(clientMock.getTracingInfo()).resetUsesSnapshotReference();
     }
 }

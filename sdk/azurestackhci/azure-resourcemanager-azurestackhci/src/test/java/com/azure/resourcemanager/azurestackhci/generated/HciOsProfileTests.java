@@ -10,7 +10,8 @@ import com.azure.resourcemanager.azurestackhci.models.HciOsProfile;
 public final class HciOsProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        HciOsProfile model = BinaryData.fromString("{\"bootType\":\"fphwpnu\",\"assemblyVersion\":\"iywzejy\"}")
-            .toObject(HciOsProfile.class);
+        HciOsProfile model
+            = BinaryData.fromString("{\"bootType\":\"jyuojqtobaxkjeyt\",\"assemblyVersion\":\"lbfjkwr\"}")
+                .toObject(HciOsProfile.class);
     }
 }

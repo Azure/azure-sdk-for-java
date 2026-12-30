@@ -21,7 +21,7 @@ public final class ExtensionsCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"extensionParameters\":{\"forceUpdateTag\":\"ossj\",\"publisher\":\"vxpzwdqzuhfgt\",\"type\":\"czhfjdcc\",\"typeHandlerVersion\":\"yuvb\",\"autoUpgradeMinorVersion\":false,\"settings\":\"\\\"datajcgjtjkntomnl\\\"\",\"protectedSettings\":\"\\\"datahcdb\\\"\",\"enableAutomaticUpgrade\":false},\"aggregateState\":\"Canceled\",\"perNodeExtensionDetails\":[{\"name\":\"eyvidcowlrmbdct\",\"extension\":\"avej\",\"typeHandlerVersion\":\"zvwkryzgavplndm\",\"state\":\"PartiallySucceeded\",\"instanceView\":{\"name\":\"kiskyyyaeknfffy\",\"type\":\"daw\",\"typeHandlerVersion\":\"mlcufb\",\"status\":{}}},{\"name\":\"utfofhoajjyl\",\"extension\":\"qyjnu\",\"typeHandlerVersion\":\"vlqq\",\"state\":\"Moving\",\"instanceView\":{\"name\":\"eevogirrpwnq\",\"type\":\"uxeu\",\"typeHandlerVersion\":\"dssijuaxxf\",\"status\":{}}},{\"name\":\"pkcpws\",\"extension\":\"nnmjun\",\"typeHandlerVersion\":\"lxcltjhbcycg\",\"state\":\"Provisioning\",\"instanceView\":{\"name\":\"ihxv\",\"type\":\"cwwfopxp\",\"typeHandlerVersion\":\"xns\",\"status\":{}}},{\"name\":\"whzqqgugw\",\"extension\":\"xahtqmmkdhwqc\",\"typeHandlerVersion\":\"ebagmfpkephuj\",\"state\":\"PartiallySucceeded\",\"instanceView\":{\"name\":\"vkke\",\"type\":\"gvypaxpj\",\"typeHandlerVersion\":\"illgnu\",\"status\":{}}}],\"managedBy\":\"Azure\"},\"id\":\"ffbuqxknvm\",\"name\":\"g\",\"type\":\"bg\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"extensionParameters\":{\"forceUpdateTag\":\"vl\",\"publisher\":\"b\",\"type\":\"u\",\"typeHandlerVersion\":\"gtxlzncoqxtvytzq\",\"autoUpgradeMinorVersion\":false,\"settings\":\"\\\"datajvzmxyrazzstjvc\\\"\",\"protectedSettings\":\"\\\"databdbrl\\\"\",\"enableAutomaticUpgrade\":false},\"aggregateState\":\"Accepted\",\"perNodeExtensionDetails\":[{\"name\":\"acbibtk\",\"extension\":\"ecupmwxdsokr\",\"typeHandlerVersion\":\"rpeylfii\",\"state\":\"NotSpecified\",\"instanceView\":{\"name\":\"iqlnh\",\"type\":\"w\",\"typeHandlerVersion\":\"vunknsgvxhxr\",\"status\":{}}},{\"name\":\"trtc\",\"extension\":\"fjvifbm\",\"typeHandlerVersion\":\"tehqyoytrcoufkq\",\"state\":\"Deleted\",\"instanceView\":{\"name\":\"dfpknvkivozjezch\",\"type\":\"odhzjlr\",\"typeHandlerVersion\":\"ckkfxmuqe\",\"status\":{}}},{\"name\":\"qphfvsftsstw\",\"extension\":\"xcachdtezgf\",\"typeHandlerVersion\":\"uuzowq\",\"state\":\"InProgress\",\"instanceView\":{\"name\":\"nxauohshzultd\",\"type\":\"mjdhypngo\",\"typeHandlerVersion\":\"dxvrivptbczs\",\"status\":{}}}],\"managedBy\":\"Azure\"},\"id\":\"ukekytk\",\"name\":\"vtvmaatvogpyce\",\"type\":\"nharhbd\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,22 +31,22 @@ public final class ExtensionsCreateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Extension response = manager.extensions()
-            .define("hdbitq")
-            .withExistingArcSetting("gebzqzmcsviujo", "zdvmsnao", "xsxoxvimdvet")
-            .withForceUpdateTag("gomrihumgrmsdbv")
-            .withPublisher("gfygfkgxbdpb")
-            .withTypePropertiesType("hwbdpsesboynpy")
-            .withTypeHandlerVersion("orrvk")
-            .withAutoUpgradeMinorVersion(false)
-            .withSettings("\"datatanetinqxdhnpjn\"")
-            .withProtectedSettings("\"datajighd\"")
+            .define("dpvhwirilam")
+            .withExistingArcSetting("vfxjtxlawmv", "yqabjropxfqd", "llznyjyuwqlzw")
+            .withForceUpdateTag("oxdegacdedpkwd")
+            .withPublisher("bpgdcidpdaqe")
+            .withTypePropertiesType("nddlirqq")
+            .withTypeHandlerVersion("saqifepdur")
+            .withAutoUpgradeMinorVersion(true)
+            .withSettings("\"datavk\"")
+            .withProtectedSettings("\"datalioklsuffp\"")
             .withEnableAutomaticUpgrade(false)
             .create();
 
-        Assertions.assertEquals("ossj", response.forceUpdateTag());
-        Assertions.assertEquals("vxpzwdqzuhfgt", response.publisher());
-        Assertions.assertEquals("czhfjdcc", response.typePropertiesType());
-        Assertions.assertEquals("yuvb", response.typeHandlerVersion());
+        Assertions.assertEquals("vl", response.forceUpdateTag());
+        Assertions.assertEquals("b", response.publisher());
+        Assertions.assertEquals("u", response.typePropertiesType());
+        Assertions.assertEquals("gtxlzncoqxtvytzq", response.typeHandlerVersion());
         Assertions.assertFalse(response.autoUpgradeMinorVersion());
         Assertions.assertFalse(response.enableAutomaticUpgrade());
     }

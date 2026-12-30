@@ -44,7 +44,7 @@ public interface ComputePlacementScores {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return computePlacementScores API response along with {@link Response}.
+     * @return the results of scoring placement for regular virtual machines along with {@link Response}.
      */
     Response<ComputePlacementScoresResponse> postWithResponse(String location,
         ComputePlacementScoresInput computePlacementScoresInput, Context context);
@@ -58,7 +58,7 @@ public interface ComputePlacementScores {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return computePlacementScores API response.
+     * @return the results of scoring placement for regular virtual machines.
      */
     ComputePlacementScoresResponse post(String location, ComputePlacementScoresInput computePlacementScoresInput);
 }

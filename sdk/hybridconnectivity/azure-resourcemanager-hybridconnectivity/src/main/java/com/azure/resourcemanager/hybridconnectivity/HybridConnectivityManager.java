@@ -54,7 +54,7 @@ import java.util.stream.Collectors;
 
 /**
  * Entry point to HybridConnectivityManager.
- * REST API for public clouds.
+ * REST API for Hybrid Connectivity.
  */
 public final class HybridConnectivityManager {
     private Operations operations;

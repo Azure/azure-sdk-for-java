@@ -1,6 +1,7 @@
 # Copyright (c) Microsoft Corporation. All rights reserved.
 # Licensed under the MIT License.
 
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -61,6 +62,19 @@ class DesignatedLibraryTests(unittest.TestCase):
             sync_emitter.add_designated_libraries(True, self.cached)
 
         self.save.assert_not_called()
+
+
+class SpecsDependencyTests(unittest.TestCase):
+    def test_times_out_resolving_specs_main(self):
+        with patch.object(
+            sync_emitter.subprocess,
+            "check_output",
+            side_effect=subprocess.TimeoutExpired(["git", "ls-remote"], 30),
+        ) as check_output:
+            with self.assertRaisesRegex(RuntimeError, "Timed out resolving Azure/azure-rest-api-specs main"):
+                sync_emitter.fetch_specs_dev_dependencies()
+
+        self.assertEqual(check_output.call_args.kwargs["timeout"], 30)
 
 
 if __name__ == "__main__":

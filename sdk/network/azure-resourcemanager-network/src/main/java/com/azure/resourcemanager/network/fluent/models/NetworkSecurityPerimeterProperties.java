@@ -4,17 +4,18 @@
 
 package com.azure.resourcemanager.network.fluent.models;
 
-import com.azure.core.annotation.Immutable;
+import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
 import com.azure.json.JsonWriter;
+import com.azure.resourcemanager.network.models.NspCreateMode;
 import com.azure.resourcemanager.network.models.NspProvisioningState;
 import java.io.IOException;
 
 /**
  * Properties of network security perimeter.
  */
-@Immutable
+@Fluent
 public final class NetworkSecurityPerimeterProperties implements JsonSerializable<NetworkSecurityPerimeterProperties> {
     /*
      * The provisioning state of the scope assignment resource.
@@ -25,6 +26,20 @@ public final class NetworkSecurityPerimeterProperties implements JsonSerializabl
      * perimeter guid of the network security perimeter.
      */
     private String perimeterGuid;
+
+    /*
+     * The perimeter creation mode. When omitted, the createMode is set to Default. This property cannot be changed
+     * after creation.
+     */
+    private NspCreateMode createMode;
+
+    /*
+     * The resource ID of the primary network security perimeter in another region for which the geo-linked perimeter is
+     * created. Required when createMode is GeoLinkedPerimeter and empty for a primary perimeter. The source/primary
+     * perimeter can itself be a geo-linked perimeter. This property cannot be changed after creation. E.g.
+     * "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkSecurityPerimeters/{networkSecurityPerimeterName}"
+     */
+    private String remotePerimeterId;
 
     /**
      * Creates an instance of NetworkSecurityPerimeterProperties class.
@@ -51,6 +66,56 @@ public final class NetworkSecurityPerimeterProperties implements JsonSerializabl
     }
 
     /**
+     * Get the createMode property: The perimeter creation mode. When omitted, the createMode is set to Default. This
+     * property cannot be changed after creation.
+     * 
+     * @return the createMode value.
+     */
+    public NspCreateMode createMode() {
+        return this.createMode;
+    }
+
+    /**
+     * Set the createMode property: The perimeter creation mode. When omitted, the createMode is set to Default. This
+     * property cannot be changed after creation.
+     * 
+     * @param createMode the createMode value to set.
+     * @return the NetworkSecurityPerimeterProperties object itself.
+     */
+    public NetworkSecurityPerimeterProperties withCreateMode(NspCreateMode createMode) {
+        this.createMode = createMode;
+        return this;
+    }
+
+    /**
+     * Get the remotePerimeterId property: The resource ID of the primary network security perimeter in another region
+     * for which the geo-linked perimeter is created. Required when createMode is GeoLinkedPerimeter and empty for a
+     * primary perimeter. The source/primary perimeter can itself be a geo-linked perimeter. This property cannot be
+     * changed after creation. E.g.
+     * "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkSecurityPerimeters/{networkSecurityPerimeterName}".
+     * 
+     * @return the remotePerimeterId value.
+     */
+    public String remotePerimeterId() {
+        return this.remotePerimeterId;
+    }
+
+    /**
+     * Set the remotePerimeterId property: The resource ID of the primary network security perimeter in another region
+     * for which the geo-linked perimeter is created. Required when createMode is GeoLinkedPerimeter and empty for a
+     * primary perimeter. The source/primary perimeter can itself be a geo-linked perimeter. This property cannot be
+     * changed after creation. E.g.
+     * "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.Network/networkSecurityPerimeters/{networkSecurityPerimeterName}".
+     * 
+     * @param remotePerimeterId the remotePerimeterId value to set.
+     * @return the NetworkSecurityPerimeterProperties object itself.
+     */
+    public NetworkSecurityPerimeterProperties withRemotePerimeterId(String remotePerimeterId) {
+        this.remotePerimeterId = remotePerimeterId;
+        return this;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -64,6 +129,8 @@ public final class NetworkSecurityPerimeterProperties implements JsonSerializabl
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
+        jsonWriter.writeStringField("createMode", this.createMode == null ? null : this.createMode.toString());
+        jsonWriter.writeStringField("remotePerimeterId", this.remotePerimeterId);
         return jsonWriter.writeEndObject();
     }
 
@@ -84,6 +151,11 @@ public final class NetworkSecurityPerimeterProperties implements JsonSerializabl
                         = NspProvisioningState.fromString(reader.getString());
                 } else if ("perimeterGuid".equals(fieldName)) {
                     deserializedNetworkSecurityPerimeterProperties.perimeterGuid = reader.getString();
+                } else if ("createMode".equals(fieldName)) {
+                    deserializedNetworkSecurityPerimeterProperties.createMode
+                        = NspCreateMode.fromString(reader.getString());
+                } else if ("remotePerimeterId".equals(fieldName)) {
+                    deserializedNetworkSecurityPerimeterProperties.remotePerimeterId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }

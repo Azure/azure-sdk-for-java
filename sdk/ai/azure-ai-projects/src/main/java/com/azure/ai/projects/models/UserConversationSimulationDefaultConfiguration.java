@@ -4,6 +4,7 @@
 package com.azure.ai.projects.models;
 
 import com.azure.ai.agents.models.UserConversationSimulationAudioEffectsConfiguration;
+import com.azure.ai.agents.models.UserConversationSimulationSimulatorType;
 import com.azure.ai.agents.models.UserConversationSimulationUserBehaviorConfiguration;
 import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
@@ -193,6 +194,8 @@ public final class UserConversationSimulationDefaultConfiguration
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
+        jsonWriter.writeStringField("simulator_type",
+            this.simulatorType == null ? null : this.simulatorType.toString());
         jsonWriter.writeNumberField("max_num_turns", this.maximumNumberOfTurns);
         jsonWriter.writeNumberField("conversation_repetitions", this.conversationRepetitions);
         jsonWriter.writeNumberField("desired_num_turns", this.desiredNumberOfTurns);
@@ -217,7 +220,10 @@ public final class UserConversationSimulationDefaultConfiguration
         return com.azure.ai.projects.implementation.ClientUtils.readObject(jsonReader,
             UserConversationSimulationDefaultConfiguration::new,
             (deserializedUserConversationSimulationDefaultConfiguration, fieldName, reader) -> {
-                if ("max_num_turns".equals(fieldName)) {
+                if ("simulator_type".equals(fieldName)) {
+                    deserializedUserConversationSimulationDefaultConfiguration.simulatorType
+                        = UserConversationSimulationSimulatorType.fromString(reader.getString());
+                } else if ("max_num_turns".equals(fieldName)) {
                     deserializedUserConversationSimulationDefaultConfiguration.maximumNumberOfTurns
                         = reader.getNullable(JsonReader::getInt);
                 } else if ("conversation_repetitions".equals(fieldName)) {
@@ -305,6 +311,40 @@ public final class UserConversationSimulationDefaultConfiguration
     @Generated
     public UserConversationSimulationDefaultConfiguration setDesiredNumberOfTurns(Integer desiredNumberOfTurns) {
         this.desiredNumberOfTurns = desiredNumberOfTurns;
+        return this;
+    }
+
+    /*
+     * Simulator strategy used to drive the simulated user turns (`default` or `adversarial`). When set on a test case's
+     * `simulation_configuration`, overrides the run-level `default_simulation_configuration.simulator_type`.
+     */
+    @Generated
+    private UserConversationSimulationSimulatorType simulatorType;
+
+    /**
+     * Get the simulatorType property: Simulator strategy used to drive the simulated user turns (`default` or
+     * `adversarial`). When set on a test case's `simulation_configuration`, overrides the run-level
+     * `default_simulation_configuration.simulator_type`.
+     *
+     * @return the simulatorType value.
+     */
+    @Generated
+    public UserConversationSimulationSimulatorType getSimulatorType() {
+        return this.simulatorType;
+    }
+
+    /**
+     * Set the simulatorType property: Simulator strategy used to drive the simulated user turns (`default` or
+     * `adversarial`). When set on a test case's `simulation_configuration`, overrides the run-level
+     * `default_simulation_configuration.simulator_type`.
+     *
+     * @param simulatorType the simulatorType value to set.
+     * @return the UserConversationSimulationDefaultConfiguration object itself.
+     */
+    @Generated
+    public UserConversationSimulationDefaultConfiguration
+        setSimulatorType(UserConversationSimulationSimulatorType simulatorType) {
+        this.simulatorType = simulatorType;
         return this;
     }
 }

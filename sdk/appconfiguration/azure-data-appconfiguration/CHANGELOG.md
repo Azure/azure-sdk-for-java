@@ -8,7 +8,20 @@
 
 ### Bugs Fixed
 
+- Fixed the native-image proxy registration to reference the App Configuration service interface used by the client.
+
 ### Other Changes
+
+- Updated configuration setting, snapshot, label, and operation conversions to use their streaming JSON contracts instead of reflection-based serialization.
+
+## 1.12.2 (2026-12-11)
+
+### Other Changes
+
+#### Dependency Updates
+
+- Upgraded `azure-core` from `1.61.0` to version `1.62.0`.
+- Upgraded `azure-core-http-netty` from `1.17.0` to version `1.18.0`.
 
 ## 1.12.1 (2026-11-19)
 

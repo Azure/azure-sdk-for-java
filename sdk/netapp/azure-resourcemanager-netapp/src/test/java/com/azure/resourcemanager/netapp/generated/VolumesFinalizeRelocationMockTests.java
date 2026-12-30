@@ -28,7 +28,7 @@ public final class VolumesFinalizeRelocationMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.volumes()
-            .finalizeRelocation("qqekewvnqvcdlgu", "ucmfdj", "nlaxpunjqikcz", "vitac",
+            .finalizeRelocation("mvmsxbae", "wjcnkottl", "uhvajmailfemjjza", "zwjiqullq",
                 com.azure.core.util.Context.NONE);
 
     }

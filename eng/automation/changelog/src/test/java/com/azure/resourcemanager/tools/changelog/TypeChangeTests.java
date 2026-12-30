@@ -163,7 +163,7 @@ public class TypeChangeTests {
         assertEquals("### Breaking Changes\n\n#### `ResourceOperation` was modified\n\n* " + change + ".\n\n",
             result.getString("changelog"));
         assertEquals(1, result.getJSONArray("breakingChanges").length());
-        assertEquals("`ResourceOperation`: changed from " + oldType + " to " + newType + ".",
+        assertEquals("`ResourceOperation`: Changed from " + oldType + " to " + newType + ".",
             result.getJSONArray("breakingChanges").getString(0));
     }
 

@@ -13,7 +13,7 @@ import java.util.Arrays;
  */
 public final class ComputePlacementScoresPostSamples {
     /*
-     * x-ms-original-file: 2026-10-05-preview/GenerateComputePlacementScoresWithoutDesiredLocation.json
+     * x-ms-original-file: 2026-12-05/GenerateComputePlacementScoresWithoutDesiredLocation.json
      */
     /**
      * Sample code: Returns compute VM placement scores using the request URI location as the desired location when
@@ -34,7 +34,7 @@ public final class ComputePlacementScoresPostSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-05-preview/GenerateComputePlacementScores.json
+     * x-ms-original-file: 2026-12-05/GenerateComputePlacementScores.json
      */
     /**
      * Sample code: Returns compute VM placement scores for given configurations.

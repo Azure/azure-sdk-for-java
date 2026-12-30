@@ -134,20 +134,6 @@ public final class PolicyManagementClientImpl implements PolicyManagementClient 
     }
 
     /**
-     * The PolicyAssignmentsClient object to access its operations.
-     */
-    private final PolicyAssignmentsClient policyAssignments;
-
-    /**
-     * Gets the PolicyAssignmentsClient object to access its operations.
-     * 
-     * @return the PolicyAssignmentsClient object.
-     */
-    public PolicyAssignmentsClient getPolicyAssignments() {
-        return this.policyAssignments;
-    }
-
-    /**
      * The DataPolicyManifestsClient object to access its operations.
      */
     private final DataPolicyManifestsClient dataPolicyManifests;
@@ -159,6 +145,20 @@ public final class PolicyManagementClientImpl implements PolicyManagementClient 
      */
     public DataPolicyManifestsClient getDataPolicyManifests() {
         return this.dataPolicyManifests;
+    }
+
+    /**
+     * The PolicyAssignmentsClient object to access its operations.
+     */
+    private final PolicyAssignmentsClient policyAssignments;
+
+    /**
+     * Gets the PolicyAssignmentsClient object to access its operations.
+     * 
+     * @return the PolicyAssignmentsClient object.
+     */
+    public PolicyAssignmentsClient getPolicyAssignments() {
+        return this.policyAssignments;
     }
 
     /**
@@ -249,8 +249,8 @@ public final class PolicyManagementClientImpl implements PolicyManagementClient 
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
         this.apiVersion = "2026-06-01";
-        this.policyAssignments = new PolicyAssignmentsClientImpl(this);
         this.dataPolicyManifests = new DataPolicyManifestsClientImpl(this);
+        this.policyAssignments = new PolicyAssignmentsClientImpl(this);
         this.policyDefinitions = new PolicyDefinitionsClientImpl(this);
         this.policyDefinitionVersions = new PolicyDefinitionVersionsClientImpl(this);
         this.policySetDefinitions = new PolicySetDefinitionsClientImpl(this);

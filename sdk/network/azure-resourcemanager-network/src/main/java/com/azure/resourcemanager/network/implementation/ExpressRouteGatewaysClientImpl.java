@@ -202,7 +202,7 @@ public final class ExpressRouteGatewaysClientImpl
             Context context);
     }
 
-    private static final String TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE = "2026-05-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -229,7 +229,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -259,7 +259,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, APPLICATION_JSON, context);
     }
 
@@ -305,7 +305,7 @@ public final class ExpressRouteGatewaysClientImpl
             putExpressRouteGatewayParameters.validate();
         }
         return withContext(context -> service.createOrUpdate(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             expressRouteGatewayName, APPLICATION_JSON, APPLICATION_JSON, putExpressRouteGatewayParameters, context),
             () -> this.client.getContext());
     }
@@ -342,7 +342,7 @@ public final class ExpressRouteGatewaysClientImpl
             putExpressRouteGatewayParameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.createOrUpdate(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, APPLICATION_JSON,
             APPLICATION_JSON, putExpressRouteGatewayParameters, context);
     }
@@ -467,9 +467,10 @@ public final class ExpressRouteGatewaysClientImpl
         } else {
             expressRouteGatewayParameters.validate();
         }
-        return withContext(context -> service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
-            this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, APPLICATION_JSON,
-            APPLICATION_JSON, expressRouteGatewayParameters, context), () -> this.client.getContext());
+        return withContext(context -> service.updateTags(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            expressRouteGatewayName, APPLICATION_JSON, APPLICATION_JSON, expressRouteGatewayParameters, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -504,7 +505,7 @@ public final class ExpressRouteGatewaysClientImpl
             expressRouteGatewayParameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.updateTags(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, APPLICATION_JSON,
             APPLICATION_JSON, expressRouteGatewayParameters, context);
     }
@@ -619,7 +620,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, context),
             () -> this.client.getContext());
     }
@@ -650,7 +651,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, context);
     }
 
@@ -746,7 +747,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(
-            context -> service.listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+            context -> service.listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
                 this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -772,7 +773,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listByResourceGroup(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
     }
 
@@ -803,7 +804,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.listBySubscription(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
 
@@ -823,7 +824,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.listBySubscription(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.listBySubscription(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), APPLICATION_JSON, context);
     }
 
@@ -860,7 +861,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getFailoverAllTestsDetails(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             expressRouteGatewayName, type, fetchLatest, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -892,7 +893,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getFailoverAllTestsDetails(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getFailoverAllTestsDetails(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, type, fetchLatest,
             APPLICATION_JSON, context);
     }
@@ -1060,7 +1061,7 @@ public final class ExpressRouteGatewaysClientImpl
         }
         return withContext(
             context -> service.getFailoverSingleTestDetails(this.client.getEndpoint(),
-                TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+                TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
                 expressRouteGatewayName, peeringLocation, failoverTestId, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
@@ -1098,7 +1099,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getFailoverSingleTestDetails(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getFailoverSingleTestDetails(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, peeringLocation,
             failoverTestId, APPLICATION_JSON, context);
     }
@@ -1235,7 +1236,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.startSiteFailoverTest(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             expressRouteGatewayName, peeringLocation, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -1268,7 +1269,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.startSiteFailoverTest(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.startSiteFailoverTest(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, peeringLocation,
             APPLICATION_JSON, context);
     }
@@ -1384,7 +1385,7 @@ public final class ExpressRouteGatewaysClientImpl
             stopParameters.validate();
         }
         return withContext(context -> service.stopSiteFailoverTest(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             expressRouteGatewayName, APPLICATION_JSON, APPLICATION_JSON, stopParameters, context),
             () -> this.client.getContext());
     }
@@ -1420,7 +1421,7 @@ public final class ExpressRouteGatewaysClientImpl
             stopParameters.validate();
         }
         context = this.client.mergeContext(context);
-        return service.stopSiteFailoverTest(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.stopSiteFailoverTest(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, APPLICATION_JSON,
             APPLICATION_JSON, stopParameters, context);
     }
@@ -1530,7 +1531,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getRoutesInformation(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             expressRouteGatewayName, attemptRefresh, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -1560,7 +1561,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getRoutesInformation(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getRoutesInformation(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, attemptRefresh,
             APPLICATION_JSON, context);
     }
@@ -1698,7 +1699,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         return withContext(context -> service.getResiliencyInformation(this.client.getEndpoint(),
-            TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
+            TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, this.client.getSubscriptionId(), resourceGroupName,
             expressRouteGatewayName, attemptRefresh, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -1728,7 +1729,7 @@ public final class ExpressRouteGatewaysClientImpl
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getResiliencyInformation(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_FIVE_ZERO_ONE,
+        return service.getResiliencyInformation(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             this.client.getSubscriptionId(), resourceGroupName, expressRouteGatewayName, attemptRefresh,
             APPLICATION_JSON, context);
     }

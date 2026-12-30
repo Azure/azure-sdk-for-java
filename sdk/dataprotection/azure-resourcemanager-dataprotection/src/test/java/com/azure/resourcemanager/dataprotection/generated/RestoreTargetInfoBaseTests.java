@@ -13,18 +13,18 @@ public final class RestoreTargetInfoBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RestoreTargetInfoBase model = BinaryData.fromString(
-            "{\"objectType\":\"RestoreTargetInfoBase\",\"recoveryOption\":\"FailIfExists\",\"restoreLocation\":\"ngmtsavjcb\"}")
+            "{\"objectType\":\"RestoreTargetInfoBase\",\"recoveryOption\":\"FailIfExists\",\"restoreLocation\":\"tgccymvaolpss\"}")
             .toObject(RestoreTargetInfoBase.class);
         Assertions.assertEquals(RecoveryOption.FAIL_IF_EXISTS, model.recoveryOption());
-        Assertions.assertEquals("ngmtsavjcb", model.restoreLocation());
+        Assertions.assertEquals("tgccymvaolpss", model.restoreLocation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RestoreTargetInfoBase model = new RestoreTargetInfoBase().withRecoveryOption(RecoveryOption.FAIL_IF_EXISTS)
-            .withRestoreLocation("ngmtsavjcb");
+            .withRestoreLocation("tgccymvaolpss");
         model = BinaryData.fromObject(model).toObject(RestoreTargetInfoBase.class);
         Assertions.assertEquals(RecoveryOption.FAIL_IF_EXISTS, model.recoveryOption());
-        Assertions.assertEquals("ngmtsavjcb", model.restoreLocation());
+        Assertions.assertEquals("tgccymvaolpss", model.restoreLocation());
     }
 }

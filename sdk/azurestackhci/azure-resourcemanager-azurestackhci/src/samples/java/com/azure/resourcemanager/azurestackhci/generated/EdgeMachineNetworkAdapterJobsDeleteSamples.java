@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class EdgeMachineNetworkAdapterJobsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineNetworkAdapterJobs_Delete.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineNetworkAdapterJobs_Delete.json
      */
     /**
      * Sample code: EdgeMachineNetworkAdapterJobs_Delete.

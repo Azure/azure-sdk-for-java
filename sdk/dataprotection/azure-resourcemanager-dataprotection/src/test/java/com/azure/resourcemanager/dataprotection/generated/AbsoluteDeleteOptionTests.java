@@ -12,15 +12,15 @@ public final class AbsoluteDeleteOptionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AbsoluteDeleteOption model
-            = BinaryData.fromString("{\"objectType\":\"AbsoluteDeleteOption\",\"duration\":\"tnvyqiatkzwp\"}")
+            = BinaryData.fromString("{\"objectType\":\"AbsoluteDeleteOption\",\"duration\":\"khihihlhzds\"}")
                 .toObject(AbsoluteDeleteOption.class);
-        Assertions.assertEquals("tnvyqiatkzwp", model.duration());
+        Assertions.assertEquals("khihihlhzds", model.duration());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AbsoluteDeleteOption model = new AbsoluteDeleteOption().withDuration("tnvyqiatkzwp");
+        AbsoluteDeleteOption model = new AbsoluteDeleteOption().withDuration("khihihlhzds");
         model = BinaryData.fromObject(model).toObject(AbsoluteDeleteOption.class);
-        Assertions.assertEquals("tnvyqiatkzwp", model.duration());
+        Assertions.assertEquals("khihihlhzds", model.duration());
     }
 }

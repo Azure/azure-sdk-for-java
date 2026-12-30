@@ -13,13 +13,12 @@ public final class RegionInfosListTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegionInfosList model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"storageToNetworkProximity\":\"T1AndAcrossT2\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"ohyuemslynsq\",\"isAvailable\":false}]},\"id\":\"oobrlttyms\",\"name\":\"nygq\",\"type\":\"nfwqzdzgtilaxhn\"},{\"properties\":{\"storageToNetworkProximity\":\"T1AndT2\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"jouw\",\"isAvailable\":true}]},\"id\":\"oyzunbixxr\",\"name\":\"ikvcpwp\",\"type\":\"clrcivtsox\"}],\"nextLink\":\"kenx\"}")
+            "{\"value\":[{\"properties\":{\"storageToNetworkProximity\":\"T1AndAcrossT2\",\"availabilityZoneMappings\":[{\"availabilityZone\":\"br\",\"isAvailable\":true},{\"availabilityZone\":\"l\",\"isAvailable\":false},{\"availabilityZone\":\"utvlxhr\",\"isAvailable\":true},{\"availabilityZone\":\"mblcouqehbhbcds\",\"isAvailable\":false}]},\"id\":\"randoypmb\",\"name\":\"t\",\"type\":\"ormkfqlwxldyk\"}],\"nextLink\":\"sy\"}")
             .toObject(RegionInfosList.class);
         Assertions.assertEquals(RegionStorageToNetworkProximity.T1AND_ACROSS_T2,
             model.value().get(0).storageToNetworkProximity());
-        Assertions.assertEquals("ohyuemslynsq",
-            model.value().get(0).availabilityZoneMappings().get(0).availabilityZone());
-        Assertions.assertFalse(model.value().get(0).availabilityZoneMappings().get(0).isAvailable());
-        Assertions.assertEquals("kenx", model.nextLink());
+        Assertions.assertEquals("br", model.value().get(0).availabilityZoneMappings().get(0).availabilityZone());
+        Assertions.assertTrue(model.value().get(0).availabilityZoneMappings().get(0).isAvailable());
+        Assertions.assertEquals("sy", model.nextLink());
     }
 }

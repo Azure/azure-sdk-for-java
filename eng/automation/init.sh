@@ -12,5 +12,5 @@ npm ci 2>&1
 cd ../../..
 
 cat << EOF > $2
-{"envs": {"PATH": "$JAVA_HOME_11_X64/bin:$PATH", "JAVA_HOME": "$JAVA_HOME_11_X64"}}
+{"envs": {"PATH": "${JAVA_HOME_17_X64:?JDK 17 is required for SDK automation}/bin:$PATH", "JAVA_HOME": "$JAVA_HOME_17_X64"}}
 EOF

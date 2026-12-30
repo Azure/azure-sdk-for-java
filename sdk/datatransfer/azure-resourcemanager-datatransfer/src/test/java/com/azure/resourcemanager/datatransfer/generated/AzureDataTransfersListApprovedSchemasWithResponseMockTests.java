@@ -25,7 +25,7 @@ public final class AzureDataTransfersListApprovedSchemasWithResponseMockTests {
     @Test
     public void testListApprovedSchemasWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":[{\"id\":\"aodkwwnbafoc\",\"connectionId\":\"hzhaquvwsxb\",\"status\":\"Approved\",\"name\":\"ervqchoadhrsxqvz\",\"content\":\"pabdsrg\",\"direction\":\"Receive\",\"schemaUri\":\"lzrsub\",\"schemaType\":\"Zip\"},{\"id\":\"hjnlt\",\"connectionId\":\"tjdvqydieqqkwa\",\"status\":\"Approved\",\"name\":\"xv\",\"content\":\"xoebwg\",\"direction\":\"Send\",\"schemaUri\":\"banbaupwtzv\",\"schemaType\":\"Xsd\"},{\"id\":\"ozkxbzrpejplss\",\"connectionId\":\"bttt\",\"status\":\"New\",\"name\":\"xunrswgkpjhboy\",\"content\":\"ebhuhkslgwlokhu\",\"direction\":\"Receive\",\"schemaUri\":\"yzcqypzqzufg\",\"schemaType\":\"Zip\"},{\"id\":\"jyvdwtfxptpqayam\",\"connectionId\":\"cf\",\"status\":\"New\",\"name\":\"xsnxocuullojk\",\"content\":\"yhgww\",\"direction\":\"Receive\",\"schemaUri\":\"dbdljz\",\"schemaType\":\"Zip\"}]}";
+            = "{\"value\":[{\"id\":\"krukizyhgsqt\",\"connectionId\":\"s\",\"status\":\"New\",\"name\":\"fpjbqggwe\",\"content\":\"w\",\"direction\":\"Send\",\"schemaUri\":\"n\",\"schemaType\":\"Xsd\"},{\"id\":\"zuscstunmlh\",\"connectionId\":\"fbklciichgjsysmv\",\"status\":\"Approved\",\"name\":\"wxfkzsifcuvbdujg\",\"content\":\"xvecbbwjt\",\"direction\":\"Receive\",\"schemaUri\":\"izagbbgiar\",\"schemaType\":\"Xsd\"},{\"id\":\"pgdqxwabzrw\",\"connectionId\":\"rxhaclcdosqkp\",\"status\":\"New\",\"name\":\"kifmmainw\",\"content\":\"d\",\"direction\":\"Receive\",\"schemaUri\":\"qwuntob\",\"schemaType\":\"Xsd\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,17 +36,17 @@ public final class AzureDataTransfersListApprovedSchemasWithResponseMockTests {
 
         SchemasListResult response = manager.azureDataTransfers()
             .listApprovedSchemasWithResponse(
-                new ListApprovedSchemasRequest().withPipeline("knpdgzigjsu").withDirection(Direction.RECEIVE),
+                new ListApprovedSchemasRequest().withPipeline("ujegqdtadra").withDirection(Direction.SEND),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("aodkwwnbafoc", response.value().get(0).id());
-        Assertions.assertEquals("hzhaquvwsxb", response.value().get(0).connectionId());
-        Assertions.assertEquals(SchemaStatus.APPROVED, response.value().get(0).status());
-        Assertions.assertEquals("ervqchoadhrsxqvz", response.value().get(0).name());
-        Assertions.assertEquals("pabdsrg", response.value().get(0).content());
-        Assertions.assertEquals(Direction.RECEIVE, response.value().get(0).direction());
-        Assertions.assertEquals("lzrsub", response.value().get(0).schemaUri());
-        Assertions.assertEquals(SchemaType.ZIP, response.value().get(0).schemaType());
+        Assertions.assertEquals("krukizyhgsqt", response.value().get(0).id());
+        Assertions.assertEquals("s", response.value().get(0).connectionId());
+        Assertions.assertEquals(SchemaStatus.NEW, response.value().get(0).status());
+        Assertions.assertEquals("fpjbqggwe", response.value().get(0).name());
+        Assertions.assertEquals("w", response.value().get(0).content());
+        Assertions.assertEquals(Direction.SEND, response.value().get(0).direction());
+        Assertions.assertEquals("n", response.value().get(0).schemaUri());
+        Assertions.assertEquals(SchemaType.XSD, response.value().get(0).schemaType());
     }
 }
