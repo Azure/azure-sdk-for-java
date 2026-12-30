@@ -79,8 +79,11 @@ def export(root, output, repository, number, expected_head, before, after):
     full = sorted(path for path in changes(merge_base) if package(path))
     changed = sorted(set(changes(start)) & set(full))
     packages = sorted({package(path) for path in full})
-    current_files = tree(root, head, packages)
-    old_files = tree(root, merge_base, packages)
+    prior_paths = sorted({path for path in re.findall(r"`(sdk/[^`\n]+):\d+`", previous or "")
+                          if package(path)})
+    evidence_paths = sorted(set(packages) | set(prior_paths))
+    current_files = tree(root, head, evidence_paths)
+    old_files = tree(root, merge_base, evidence_paths)
     output.mkdir()
     used = 0
 
@@ -92,15 +95,18 @@ def export(root, output, repository, number, expected_head, before, after):
         (output / name).write_bytes(data)
 
     evidence = {}
-    relevant = {path for path in full if path.endswith((".java", ".md", ".xml", ".tsp", ".yml", ".yaml", "_metadata.json"))}
-    relevant.update(path for path in current_files if package(path) and (
+    relevant = set(prior_paths) | {
+        path for path in full if path.endswith((".java", ".md", ".xml", ".tsp", ".yml", ".yaml", "_metadata.json"))
+    }
+    relevant.update(path for path in current_files if package(path) in packages and (
         path.rsplit("/", 1)[0] in packages and path.endswith((".xml", ".md", ".yml", ".yaml"))
-        or "/src/main/java/" in path and path.endswith(("Client.java", "ClientBuilder.java", "/module-info.java"))
+        or path.endswith(".java") and (
+            "/src/main/java/" in path
+            or any(segment in path for segment in ("/src/test/", "/src/samples/", "/customization/"))
+            and "generated" not in PurePosixPath(path).parts
+        )
         or path.endswith("_metadata.json")
     ))
-    # Prior citations can point to paths that have since returned to their base contents.
-    if previous:
-        relevant.update(path for path in re.findall(r"`(sdk/[^`\n]+):\d+`", previous) if package(path) in packages)
 
     for path in sorted(relevant):
         entry = {}

@@ -13,6 +13,9 @@ spec.loader.exec_module(snapshot)
 PACKAGE = "sdk/widgets/azure-widgets"
 CLIENT = f"{PACKAGE}/src/main/java/WidgetClient.java"
 MODEL = f"{PACKAGE}/src/main/java/Widget.java"
+TEST = f"{PACKAGE}/src/test/java/WidgetClientTest.java"
+SAMPLE = f"{PACKAGE}/src/samples/java/WidgetSample.java"
+HELPER = f"{PACKAGE}/src/main/java/WidgetHelper.java"
 
 
 class SnapshotTest(unittest.TestCase):
@@ -28,6 +31,8 @@ class SnapshotTest(unittest.TestCase):
         self.git("config", "remote.origin.url", self.repo.as_uri())
         self.write(CLIENT, "class WidgetClient {}\n")
         self.write(f"{PACKAGE}/README.md", "# Widget SDK\n")
+        for path in (TEST, SAMPLE, HELPER):
+            self.write(path, f"class {Path(path).stem} {{}}\n")
         self.base = self.commit("base")
         self.write(CLIENT, "class WidgetClient { Widget get() { return null; } }\n")
         self.before = self.commit("first change")
@@ -69,6 +74,23 @@ class SnapshotTest(unittest.TestCase):
         self.assertIn("get()", (output / index["files"][CLIENT]["head"]).read_text())
         self.assertIn("WidgetClient {}", (output / index["files"][CLIENT]["base"]).read_text())
         self.assertIn(f"{PACKAGE}/README.md", index["files"])
+        for path in (TEST, SAMPLE, HELPER):
+            entry = index["files"][path]
+            self.assertEqual(entry["head"], entry["base"])
+            self.assertIn(Path(path).stem, (output / entry["head"]).read_text())
+
+    def test_full_package_revert_keeps_prior_citation_for_reconciliation(self):
+        self.git("rm", MODEL)
+        self.write(CLIENT, "class WidgetClient {}\n")
+        self.write("eng/fixture.txt", "engineering change\n")
+        self.head = self.commit("undo SDK changes")
+        self.comments = [{"user": {"login": "github-actions[bot]"},
+                          "body": f"**[DP-METHOD-02] Example** -- `{CLIENT}:1`\n{snapshot.MARKER}"}]
+        _, index = self.export()
+        self.assertEqual([], index["packages"])
+        self.assertEqual([], index["changed"])
+        self.assertIn(CLIENT, index["previous_report"])
+        self.assertEqual(index["files"][CLIENT]["base"], index["files"][CLIENT]["head"])
 
     def test_verified_prior_coverage_limits_new_findings_to_push(self):
         report = (f"_Automated review by Copilot. Reviewed `azure-widgets` at `{self.before}` against\n"

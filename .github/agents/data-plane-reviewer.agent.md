@@ -57,7 +57,9 @@ workflow.
    or source first. When the manifest lists bundles, read every exact
    `api.md` and `api.metadata.yml` path. Record its `headSha`; do not continue
    until these reads complete. A `source-only` status uses the source-only path.
-2. **Eligibility.** Apply every scope and Java-change gate in the skill.
+2. **Eligibility.** Apply the scope and Java-change gate to new findings.
+   If the export includes a prior report, reconcile it even when the change
+   gate does not pass.
 3. **Pin and classify.** Record the head SHA, package, package version, API
    versions, release type, and whether this is a new module.
    In the workflow, use only the exported PR snapshot for PR data. Verify the
