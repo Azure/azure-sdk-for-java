@@ -209,8 +209,10 @@ public class DefaultMessageHandler extends AbstractMessageProducingHandler {
     }
 
     /**
-     * Enables destination overrides through {@link AzureHeaders#NAME}. Disabled by default.
-     * Enable only when the application sets the header from trusted routing logic.
+     * Enables destination overrides through {@link AzureHeaders#NAME}. Disabled by default. If disabled or
+     * the header is absent, the handler uses the configured destination. If enabled and present, the header
+     * must be a nonblank string. Enable only when the application validates the destination and sets the header
+     * from trusted routing logic.
      *
      * @param dynamicDestinationEnabled whether to allow per-message destinations.
      */

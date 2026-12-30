@@ -136,15 +136,24 @@ class ServiceBusMessageConverterTests {
     @Test
     void applicationPropertiesCannotSetAzureControlHeaders() {
         when(receivedMessage.getApplicationProperties()).thenReturn(Map.of(
-            AzureHeaders.NAME, "local-destination", AzureHeaders.CHECKPOINTER, "application-property", "custom", "kept"));
+            AzureHeaders.NAME, "local-destination",
+            AzureHeaders.CHECKPOINTER, "application-property",
+            AzureHeaders.SCHEDULED_ENQUEUE_MESSAGE, 5000,
+            ServiceBusMessageHeaders.RECEIVED_MESSAGE_CONTEXT, "application-property",
+            ServiceBusMessageHeaders.SESSION_ID, "application-session",
+            "azure_order_id", "order-123"));
         when(receivedMessage.getSessionId()).thenReturn(SERVICE_BUS_SESSION_ID);
+        when(receivedMessage.getScheduledEnqueueTime()).thenReturn(SERVICE_BUS_SCHEDULED_ENQUEUE_TIME);
 
         MessageHeaders headers = messageConverter.toMessage(receivedMessage, String.class).getHeaders();
 
         assertFalse(headers.containsKey(AzureHeaders.NAME));
         assertFalse(headers.containsKey(AzureHeaders.CHECKPOINTER));
+        assertFalse(headers.containsKey(AzureHeaders.SCHEDULED_ENQUEUE_MESSAGE));
+        assertFalse(headers.containsKey(ServiceBusMessageHeaders.RECEIVED_MESSAGE_CONTEXT));
         assertEquals(SERVICE_BUS_SESSION_ID, headers.get(ServiceBusMessageHeaders.SESSION_ID));
-        assertEquals("kept", headers.get("custom"));
+        assertEquals(SERVICE_BUS_SCHEDULED_ENQUEUE_TIME, headers.get(ServiceBusMessageHeaders.SCHEDULED_ENQUEUE_TIME));
+        assertEquals("order-123", headers.get("azure_order_id"));
     }
 
     @Test

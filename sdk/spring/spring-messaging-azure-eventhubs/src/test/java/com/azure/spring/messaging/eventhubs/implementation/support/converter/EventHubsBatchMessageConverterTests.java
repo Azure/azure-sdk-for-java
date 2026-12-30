@@ -116,13 +116,14 @@ public class EventHubsBatchMessageConverterTests {
         EventData event = new EventData(payload1);
         event.getProperties().put(AzureHeaders.NAME, "local-destination");
         event.getProperties().put(AzureHeaders.PARTITION_KEY, "application-partition");
-        event.getProperties().put("custom", "kept");
+        event.getProperties().put(EventHubsHeaders.OFFSET, "application-offset");
+        event.getProperties().put("azure_order_id", "order-123");
         EventBatchContext batch = new EventBatchContext(partitionContext, List.of(event), checkpointStore,
             lastEnqueuedEventProperties);
 
         Message<String> converted = batchConverter.toMessage(batch, String.class);
 
-        assertEquals(List.of(Map.of("custom", "kept")),
+        assertEquals(List.of(Map.of("azure_order_id", "order-123")),
             converted.getHeaders().get(EventHubsHeaders.BATCH_CONVERTED_APPLICATION_PROPERTIES));
         assertTrue(event.getProperties().containsKey(AzureHeaders.NAME));
     }

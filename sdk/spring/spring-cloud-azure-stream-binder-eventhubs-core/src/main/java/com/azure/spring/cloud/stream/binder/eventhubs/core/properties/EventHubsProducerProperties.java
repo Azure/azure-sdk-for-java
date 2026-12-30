@@ -3,6 +3,7 @@
 
 package com.azure.spring.cloud.stream.binder.eventhubs.core.properties;
 
+import com.azure.spring.messaging.AzureHeaders;
 import com.azure.spring.messaging.eventhubs.core.properties.ProducerProperties;
 
 import java.time.Duration;
@@ -26,6 +27,13 @@ public class EventHubsProducerProperties extends ProducerProperties {
      * Default: false
      */
     private boolean sync;
+
+    /**
+     * Whether this producer binding allows {@link AzureHeaders#NAME} to select an Event Hub for an individual message.
+     * Defaults to {@code false}. If disabled or the header is absent, the producer uses the configured destination.
+     * If enabled and present, the header must be a nonblank string. The application must validate the destination
+     * and set the header from trusted routing logic; enabling this property does not configure an allowlist.
+     */
     private boolean dynamicDestinationEnabled;
 
     /**
@@ -64,7 +72,8 @@ public class EventHubsProducerProperties extends ProducerProperties {
     }
 
     /**
-     * Enables per-message destinations. Enable only if the application validates and sets the routing header.
+     * Enables destination overrides through {@link AzureHeaders#NAME} for this producer binding.
+     * Enable only if the application validates and sets the routing header.
      *
      * @param dynamicDestinationEnabled whether to allow per-message destinations.
      */

@@ -3,6 +3,7 @@
 
 package com.azure.spring.cloud.stream.binder.servicebus.core.properties;
 
+import com.azure.spring.messaging.AzureHeaders;
 import com.azure.spring.messaging.servicebus.core.properties.ProducerProperties;
 
 import java.time.Duration;
@@ -21,6 +22,14 @@ public class ServiceBusProducerProperties extends ProducerProperties implements 
     }
 
     private boolean sync = false;
+
+    /**
+     * Whether this producer binding allows {@link AzureHeaders#NAME} to select a Service Bus destination for an
+     * individual message. Defaults to {@code false}. If disabled or the header is absent, the producer uses the
+     * configured destination. If enabled and present, the header must be a nonblank string. The application must
+     * validate the destination and set the header from trusted routing logic; enabling this property does not
+     * configure an allowlist.
+     */
     private boolean dynamicDestinationEnabled;
     private Duration sendTimeout = Duration.ofMillis(10000);
 
@@ -55,7 +64,8 @@ public class ServiceBusProducerProperties extends ProducerProperties implements 
     }
 
     /**
-     * Enables per-message destinations. Enable only if the application validates and sets the routing header.
+     * Enables destination overrides through {@link AzureHeaders#NAME} for this producer binding.
+     * Enable only if the application validates and sets the routing header.
      *
      * @param dynamicDestinationEnabled whether to allow per-message destinations.
      */
