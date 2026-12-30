@@ -6,11 +6,13 @@ package com.azure.messaging.servicebus;
 import com.azure.core.amqp.AmqpRetryPolicy;
 import com.azure.core.amqp.AmqpSession;
 import com.azure.core.amqp.AmqpTransaction;
+import com.azure.core.amqp.FixedAmqpRetryPolicy;
 import com.azure.core.amqp.exception.AmqpException;
 import com.azure.core.amqp.implementation.CreditFlowMode;
 import com.azure.core.amqp.implementation.MessageFlux;
 import com.azure.core.amqp.implementation.MessageSerializer;
 import com.azure.core.amqp.implementation.RequestResponseChannelClosedException;
+import com.azure.core.amqp.implementation.RecoveryKind;
 import com.azure.core.amqp.implementation.RetryUtil;
 import com.azure.core.amqp.implementation.StringUtil;
 import com.azure.core.amqp.implementation.handler.DeliveryNotOnLinkException;
@@ -38,9 +40,12 @@ import com.azure.messaging.servicebus.models.PurgeMessagesResult;
 import com.azure.messaging.servicebus.models.ServiceBusReceiveMode;
 import reactor.core.Disposable;
 import reactor.core.Disposables;
+import reactor.core.Exceptions;
 import reactor.core.publisher.BaseSubscriber;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.util.function.Tuple2;
+import reactor.util.function.Tuples;
 
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -1836,13 +1841,21 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
 
         // The Mono, when subscribed, creates a ServiceBusReceiveLink in the ServiceBusAmqpConnection emitted by the connectionProcessor
         //
-        final Mono<ServiceBusReceiveLink> receiveLinkMono = connectionProcessor.flatMap(connection -> {
-            return connection.createReceiveLink(linkName, entityPath, receiverOptions.getReceiveMode(), null,
-                entityType, identifier);
+        final AtomicReference<ServiceBusAmqpConnection> operationConnection = new AtomicReference<>();
+        final AtomicReference<ServiceBusAmqpConnection> activeConnection = new AtomicReference<>();
+        final Mono<Tuple2<ServiceBusReceiveLink, ServiceBusAmqpConnection>> receiveLinkMono = Mono.defer(() -> {
+            operationConnection.set(null);
+            return connectionProcessor.flatMap(connection -> {
+                operationConnection.set(connection);
+                return connection
+                    .createReceiveLink(linkName, entityPath, receiverOptions.getReceiveMode(), null, entityType,
+                        identifier)
+                    .map(link -> Tuples.of(link, connection));
+            });
         }).doOnNext(next -> {
             LOGGER.atVerbose()
                 .addKeyValue(LINK_NAME_KEY, linkName)
-                .addKeyValue(ENTITY_PATH_KEY, next.getEntityPath())
+                .addKeyValue(ENTITY_PATH_KEY, next.getT1().getEntityPath())
                 .addKeyValue("mode", receiverOptions.getReceiveMode())
                 .addKeyValue("isSessionEnabled", false)
                 .addKeyValue(ENTITY_TYPE_KEY, entityType)
@@ -1857,16 +1870,42 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
         // [2]. When we try to create a new session (to host the new link) but on a connection being disposed,
         //      the retry can eventually receive a new connection and then proceed with creating session and link.
         //
-        final Mono<ServiceBusReceiveLink> retryableReceiveLinkMono
+        final Mono<Tuple2<ServiceBusReceiveLink, ServiceBusAmqpConnection>> retryableReceiveLinkMono
             = RetryUtil.withRetry(receiveLinkMono.onErrorMap(RequestResponseChannelClosedException.class, e -> {
-                // When the current connection is being disposed, the V1 ConnectionProcessor or V2 ReactorConnectionCache
-                // can produce a new connection if downstream request. In this context, treat
-                // RequestResponseChannelClosedException error from the following two sources as retry-able so that
-                // retry can obtain a new connection -
-                // 1. error from the RequestResponseChannel scoped to the current connection being disposed,
-                // 2. error from the V2 RequestResponseChannelCache scoped to the current connection being disposed.
-                //
                 return new AmqpException(true, e.getMessage(), e, null);
+            }).onErrorResume(e -> {
+                final RecoveryKind recoveryKind = RecoveryKind.classify(e);
+                if (recoveryKind == RecoveryKind.LINK || recoveryKind == RecoveryKind.CONNECTION) {
+                    LOGGER.atWarning()
+                        .addKeyValue(LINK_NAME_KEY, linkName)
+                        .addKeyValue("recoveryKind", recoveryKind)
+                        .log("Receive link creation failed, performing {} recovery.", recoveryKind, e);
+
+                    // The receive-link factory evicts an already-closed session without closing healthy siblings.
+                    // CONNECTION recovery also invalidates the connection used by this attempt.
+                    final ServiceBusAmqpConnection failedConnection = operationConnection.getAndSet(null);
+                    Mono<Void> recovery = Mono.<Void>fromRunnable(() -> {
+                        if (failedConnection == null) {
+                            return;
+                        }
+                        if (recoveryKind == RecoveryKind.CONNECTION) {
+                            connectionCacheWrapper.invalidateConnection(failedConnection);
+                        }
+                    }).onErrorResume(error -> {
+                        LOGGER.atWarning()
+                            .addKeyValue(LINK_NAME_KEY, linkName)
+                            .log("Error invalidating connection during {} recovery.", recoveryKind, error);
+                        return Mono.empty();
+                    });
+
+                    // Use the shared retry-filter wrapper so non-AMQP errors classified as
+                    // LINK/CONNECTION (e.g., IllegalStateException) are wrapped as transient
+                    // AmqpException and accepted by RetryUtil.createRetry. Centralising this
+                    // logic in RecoveryUtils keeps the sender and receiver paths consistent.
+                    final Throwable retriable = RecoveryUtils.asRetriable(e);
+                    return recovery.then(Mono.error(retriable));
+                }
+                return Mono.error(RecoveryUtils.asRetriable(e));
             }), connectionCacheWrapper.getRetryOptions(), "Failed to create receive link " + linkName, true);
 
         // A Flux that produces a new AmqpReceiveLink each time it receives a request from the below
@@ -1881,9 +1920,35 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
             // 'MonoFlatmap'. We'll filter out these cached (closed) links to avoid ServiceBusReceiveLinkProcessor from doing
             // unusable work (creating subscriptions and attempting to place the credit) on those links and associated logging.
             // See the PR description (https://github.com/Azure/azure-sdk-for-java/pull/33204) for more details.
-            .filter(link -> !link.isDisposed());
+            .filter(link -> !link.getT1().isDisposed())
+            // Repeat can start another acquisition before the current link fails. Bind endpoint recovery
+            // to the connection whose link is delivered, not that speculative acquisition.
+            .doOnNext(link -> activeConnection.set(link.getT2()))
+            .map(Tuple2::getT1);
 
-        final AmqpRetryPolicy retryPolicy = RetryUtil.getRetryPolicy(connectionCacheWrapper.getRetryOptions());
+        final AmqpRetryPolicy delegate = RetryUtil.getRetryPolicy(connectionCacheWrapper.getRetryOptions());
+        final AmqpRetryPolicy retryPolicy = new FixedAmqpRetryPolicy(connectionCacheWrapper.getRetryOptions()) {
+            @Override
+            public Duration calculateRetryDelay(Throwable error, int attempt) {
+                // Link acquisition has already exhausted its retry budget and terminated the upstream.
+                if (Exceptions.isRetryExhausted(error)) {
+                    return null;
+                }
+                if (RecoveryKind.classify(error) == RecoveryKind.CONNECTION) {
+                    final ServiceBusAmqpConnection failedConnection = activeConnection.getAndSet(null);
+                    if (failedConnection != null) {
+                        try {
+                            connectionCacheWrapper.invalidateConnection(failedConnection);
+                        } catch (RuntimeException cleanupError) {
+                            LOGGER.atWarning()
+                                .addKeyValue(LINK_NAME_KEY, linkName)
+                                .log("Error invalidating connection after receive endpoint failure.", cleanupError);
+                        }
+                    }
+                }
+                return delegate.calculateRetryDelay(RecoveryUtils.asRetriable(error), attempt);
+            }
+        };
         final ServiceBusAsyncConsumer newConsumer;
         if (isOnV2) {
             final MessageFlux messageFlux = new MessageFlux(receiveLinkFlux, receiverOptions.getPrefetchCount(),
@@ -2002,6 +2067,7 @@ public final class ServiceBusReceiverAsyncClient implements AutoCloseable {
      * Map the error to {@link ServiceBusException}
      */
     private Throwable mapError(Throwable throwable, ServiceBusErrorSource errorSource) {
+        throwable = RecoveryUtils.unwrapRetryExhaustion(throwable);
         if (!(throwable instanceof ServiceBusException)) {
             return new ServiceBusException(throwable, errorSource);
         }

@@ -6,12 +6,15 @@ package com.azure.messaging.servicebus;
 import com.azure.core.amqp.AmqpEndpointState;
 import com.azure.core.amqp.AmqpRetryMode;
 import com.azure.core.amqp.AmqpRetryOptions;
+import com.azure.core.amqp.AmqpSession;
 import com.azure.core.amqp.exception.AmqpErrorCondition;
 import com.azure.core.amqp.exception.AmqpErrorContext;
 import com.azure.core.amqp.exception.AmqpException;
+import com.azure.core.amqp.exception.OperationCancelledException;
 import com.azure.core.amqp.implementation.AmqpLinkProvider;
 import com.azure.core.amqp.implementation.AmqpSendLink;
 import com.azure.core.amqp.implementation.ConnectionOptions;
+import com.azure.core.amqp.implementation.ExceptionUtil;
 import com.azure.core.amqp.implementation.MessageSerializer;
 import com.azure.core.amqp.implementation.ReactorConnectionCache;
 import com.azure.core.amqp.implementation.ReactorDispatcher;
@@ -20,6 +23,7 @@ import com.azure.core.amqp.implementation.ReactorHandlerProvider;
 import com.azure.core.amqp.implementation.ReactorProvider;
 import com.azure.core.amqp.implementation.TokenManager;
 import com.azure.core.amqp.implementation.TokenManagerProvider;
+import com.azure.core.amqp.implementation.RetryUtil;
 import com.azure.core.amqp.implementation.handler.ConnectionHandler;
 import com.azure.core.amqp.implementation.handler.SendLinkHandler;
 import com.azure.core.amqp.implementation.handler.SessionHandler;
@@ -27,7 +31,10 @@ import com.azure.core.util.BinaryData;
 import com.azure.messaging.servicebus.implementation.MessagingEntityType;
 import com.azure.messaging.servicebus.implementation.ServiceBusAmqpLinkProvider;
 import com.azure.messaging.servicebus.implementation.ServiceBusReactorAmqpConnection;
+import com.azure.messaging.servicebus.implementation.instrumentation.ReceiverKind;
+import com.azure.messaging.servicebus.implementation.instrumentation.ServiceBusReceiverInstrumentation;
 import com.azure.messaging.servicebus.implementation.instrumentation.ServiceBusSenderInstrumentation;
+import com.azure.messaging.servicebus.models.ServiceBusReceiveMode;
 import org.apache.qpid.proton.amqp.transport.DeliveryState;
 import org.apache.qpid.proton.engine.Connection;
 import org.apache.qpid.proton.engine.EndpointState;
@@ -40,6 +47,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.junit.jupiter.api.parallel.Isolated;
@@ -67,6 +78,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -654,8 +666,472 @@ public class ServiceBusSenderAsyncClientRecoveryIsolatedTest {
         return MockEndpoint.create(connectionId, QUEUE_NAME, RETRY_OPTIONS, sessionsCnt, linksPerSession);
     }
 
+    @Test
+    void resourceLimitFromExceptionUtilRetriesWithoutClosingResources() {
+        final Exception error
+            = ExceptionUtil.toException(AmqpErrorCondition.RESOURCE_LIMIT_EXCEEDED.getErrorCondition(),
+                "resource limit", new AmqpErrorContext(FQDN));
+        Assertions.assertFalse(((AmqpException) error).isTransient());
+        final AmqpException retriable = (AmqpException) RecoveryUtils.asRetriable(error);
+        Assertions.assertTrue(retriable.isTransient());
+        Assertions.assertEquals(AmqpErrorCondition.RESOURCE_LIMIT_EXCEEDED, retriable.getErrorCondition());
+        Assertions.assertSame(((AmqpException) error).getContext(), retriable.getContext());
+        Assertions.assertSame(error, retriable.getCause());
+        try (MockEndpoint endpoint = createMockEndpoint(1, new int[] { 1 })) {
+            final AmqpSendLink link = endpoint.getAmqpSendLink(0, 0);
+            when(link.send(any(Message.class))).thenReturn(Mono.error(error)).thenReturn(Mono.empty());
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache
+                = createConnectionCache(singleConnectionSupplier(endpoint));
+            final ServiceBusSenderAsyncClient client = createSenderAsyncClient(cache, false);
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                verifier.create(() -> client.sendMessage(createMessageToSend()))
+                    .thenAwait(VIRTUAL_TIME_SHIFT)
+                    .expectComplete()
+                    .verify(Duration.ofSeconds(5));
+                verify(link, times(2)).send(any(Message.class));
+                verify(link, Mockito.never()).closeAsync();
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 0, 1 })
+    void resourceLimitExhaustionPreservesQuotaReason(int retries) {
+        final Exception error
+            = ExceptionUtil.toException(AmqpErrorCondition.RESOURCE_LIMIT_EXCEEDED.getErrorCondition(),
+                "resource limit", new AmqpErrorContext(FQDN));
+        try (MockEndpoint endpoint = createMockEndpoint(1, new int[] { 1 })) {
+            final AmqpSendLink link = endpoint.getAmqpSendLink(0, 0);
+            when(link.send(any(Message.class))).thenReturn(Mono.error(error));
+            final AmqpRetryOptions options = new AmqpRetryOptions(RETRY_OPTIONS).setMaxRetries(retries);
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache = new ReactorConnectionCache<>(
+                singleConnectionSupplier(endpoint), FQDN, QUEUE_NAME, getRetryPolicy(options), new HashMap<>());
+            final ServiceBusSenderAsyncClient client = new ServiceBusSenderAsyncClient(QUEUE_NAME,
+                MessagingEntityType.QUEUE, new ConnectionCacheWrapper(cache), options, DEFAULT_INSTRUMENTATION,
+                messageSerializer, onClientClosed, "", CLIENT_IDENTIFIER);
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                verifier.create(() -> client.sendMessage(createMessageToSend()))
+                    .thenAwait(VIRTUAL_TIME_SHIFT)
+                    .expectErrorSatisfies(failure -> {
+                        final ServiceBusException exception = (ServiceBusException) failure;
+                        Assertions.assertEquals(ServiceBusFailureReason.QUOTA_EXCEEDED, exception.getReason());
+                        Assertions.assertEquals(ServiceBusErrorSource.SEND, exception.getErrorSource());
+                    })
+                    .verify(Duration.ofSeconds(5));
+                verify(link, times(retries + 1)).send(any(Message.class));
+                verify(link, Mockito.never()).closeAsync();
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "false,false", "true,false", "false,true", "true,true" })
+    void nonCompletingNegotiationReplacesLink(boolean batchSize, boolean cancel) {
+        try (MockEndpoint endpoint = createMockEndpoint(1, new int[] { 2 })) {
+            final AmqpSendLink failed = endpoint.getAmqpSendLink(0, 0);
+            when(failed.closeAsync()).thenAnswer(invocation -> {
+                endpoint.emitCurrentSendLinkCompletion();
+                return Mono.empty();
+            });
+            when(endpoint.getAmqpSendLink(0, 1).send(any(Message.class))).thenReturn(Mono.empty());
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache = createConnectionCache(() -> {
+                final ServiceBusReactorAmqpConnection result = endpoint.arrange();
+                when(failed.getLinkSize()).thenReturn(Mono.never());
+                when(failed.getMaxBatchSize()).thenReturn(Mono.never());
+                return result;
+            });
+            final ServiceBusSenderAsyncClient client = createSenderAsyncClient(cache, false);
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                final StepVerifier.Step<Void> verification = verifier.create(
+                    () -> batchSize ? client.createMessageBatch().then() : client.sendMessage(createMessageToSend()));
+                if (cancel) {
+                    verification.thenAwait(Duration.ofMillis(1)).thenCancel().verify(Duration.ofSeconds(5));
+                } else {
+                    verification.thenAwait(VIRTUAL_TIME_SHIFT).expectComplete().verify(Duration.ofSeconds(5));
+                }
+                verify(failed).closeAsync();
+                verify(endpoint.getAmqpSendLink(0, 1), Mockito.never()).closeAsync();
+                Assertions.assertFalse(cache.isCurrentConnectionClosed());
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void cancellationAfterNegotiationDoesNotCloseTheLink(boolean batch) {
+        try (MockEndpoint endpoint = createMockEndpoint(1, new int[] { 1 })) {
+            final AmqpSendLink link = endpoint.getAmqpSendLink(0, 0);
+            final AtomicBoolean sending = new AtomicBoolean();
+            final Mono<Void> pendingSend = Mono.<Void>never().doOnSubscribe(ignored -> sending.set(true));
+            when(link.send(any(Message.class))).thenReturn(pendingSend);
+            when(link.send(anyList())).thenReturn(pendingSend);
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache
+                = createConnectionCache(singleConnectionSupplier(endpoint));
+            final ServiceBusSenderAsyncClient client = createSenderAsyncClient(cache, false);
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                verifier
+                    .create(() -> batch
+                        ? client.sendMessages(createMessagesToSend(2))
+                        : client.sendMessage(createMessageToSend()))
+                    .thenAwait(Duration.ofMillis(1))
+                    .then(() -> Assertions.assertTrue(sending.get()))
+                    .thenCancel()
+                    .verify(Duration.ofSeconds(5));
+                verify(link, Mockito.never()).closeAsync();
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void ordinarySendTimeoutKeepsTheLink(boolean neverCompletes) {
+        try (MockEndpoint endpoint = createMockEndpoint(1, new int[] { 1 })) {
+            final AmqpSendLink link = endpoint.getAmqpSendLink(0, 0);
+            when(link.send(any(Message.class)))
+                .thenReturn(neverCompletes ? Mono.never() : Mono.error(new java.util.concurrent.TimeoutException()))
+                .thenReturn(Mono.empty());
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache
+                = createConnectionCache(singleConnectionSupplier(endpoint));
+            final ServiceBusSenderAsyncClient client = createSenderAsyncClient(cache, false);
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                verifier.create(() -> client.sendMessage(createMessageToSend()))
+                    .thenAwait(VIRTUAL_TIME_SHIFT)
+                    .expectComplete()
+                    .verify(Duration.ofSeconds(5));
+                verify(link, times(2)).send(any(Message.class));
+                verify(link, Mockito.never()).closeAsync();
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void timeoutWithoutRepeatedAttemptsKeepsTheLink(boolean interveningResponse) {
+        try (MockEndpoint endpoint = createMockEndpoint(1, new int[] { 1 })) {
+            final AmqpSendLink link = endpoint.getAmqpSendLink(0, 0);
+            final Mono<Void> timeout = Mono.error(new java.util.concurrent.TimeoutException());
+            if (interveningResponse) {
+                when(link.send(any(Message.class))).thenReturn(timeout)
+                    .thenReturn(Mono.error(new AmqpException(true, AmqpErrorCondition.SERVER_BUSY_ERROR, "busy", null)))
+                    .thenReturn(timeout)
+                    .thenReturn(Mono.empty());
+            } else {
+                when(link.send(any(Message.class))).thenReturn(timeout).thenReturn(Mono.empty());
+            }
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache
+                = createConnectionCache(singleConnectionSupplier(endpoint));
+            final AmqpRetryOptions options
+                = new AmqpRetryOptions(RETRY_OPTIONS).setMaxRetries(interveningResponse ? 2 : 0)
+                    .setTryTimeout(Duration.ofSeconds(3));
+            final ServiceBusSenderAsyncClient client = new ServiceBusSenderAsyncClient(QUEUE_NAME,
+                MessagingEntityType.QUEUE, new ConnectionCacheWrapper(cache), options, DEFAULT_INSTRUMENTATION,
+                messageSerializer, onClientClosed, "", CLIENT_IDENTIFIER);
+            final AtomicBoolean failed = new AtomicBoolean();
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                verifier.create(
+                    () -> client.sendMessage(createMessageToSend()).onErrorResume(ServiceBusException.class, error -> {
+                        failed.set(true);
+                        Assertions.assertInstanceOf(java.util.concurrent.TimeoutException.class, error.getCause());
+                        return client.sendMessage(createMessageToSend());
+                    })).thenAwait(Duration.ofSeconds(30)).expectComplete().verify(Duration.ofSeconds(5));
+                Assertions.assertTrue(failed.get());
+                verify(link, times(interveningResponse ? 4 : 2)).send(any(Message.class));
+                verify(link, Mockito.never()).closeAsync();
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({ "outer,false,true", "java,false,true", "amqp,false,true", "outer,true,true", "outer,false,false" })
+    void exhaustedSendTimeoutRetiresOnlyItsLinkWithoutResending(String timeout, boolean batch, boolean remoteClose) {
+        try (MockEndpoint endpoint = createMockEndpoint(2, new int[] { 2, 1 })) {
+            final AmqpSendLink failed = endpoint.getAmqpSendLink(0, 0);
+            final AmqpSendLink replacement = endpoint.getAmqpSendLink(0, 1);
+            final AmqpSendLink healthy = endpoint.getAmqpSendLink(1, 0);
+            final Sinks.Many<AmqpEndpointState> failedStates
+                = Sinks.many().replay().latestOrDefault(AmqpEndpointState.ACTIVE);
+            final AtomicBoolean locallyClosed = new AtomicBoolean();
+            final AtomicBoolean cleanupCancelled = new AtomicBoolean();
+            when(failed.isDisposed()).thenAnswer(invocation -> locallyClosed.get());
+            final Mono<Void> failure = "outer".equals(timeout)
+                ? Mono.never()
+                : Mono.error("java".equals(timeout)
+                    ? new java.util.concurrent.TimeoutException("No send progress")
+                    : new AmqpException(true, AmqpErrorCondition.TIMEOUT_ERROR, "No send progress", null));
+            when(failed.send(any(Message.class))).thenReturn(failure);
+            when(failed.send(anyList())).thenReturn(failure);
+            when(failed.closeAsync()).thenAnswer(invocation -> {
+                locallyClosed.set(true);
+                if (remoteClose) {
+                    failedStates.emitComplete(Sinks.EmitFailureHandler.FAIL_FAST);
+                }
+                return remoteClose ? Mono.empty() : Mono.<Void>never().doOnCancel(() -> cleanupCancelled.set(true));
+            });
+            when(replacement.send(any(Message.class))).thenReturn(Mono.empty());
+            when(healthy.send(any(Message.class))).thenReturn(Mono.empty());
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache = createConnectionCache(() -> {
+                final ServiceBusReactorAmqpConnection connection = endpoint.arrange();
+                when(failed.getEndpointStates()).thenReturn(failedStates.asFlux());
+                // Route replacement handlers to their entity's session, not the last session created by the fixture.
+                doAnswer(invocation -> {
+                    final String entity = invocation.getArgument(3);
+                    return endpoint.mockSendSessions.mockSendSessions.get(QUEUE_NAME.equals(entity) ? 0 : 1)
+                        .moveToNextSendLink()
+                        .getSendLinkHandler();
+                }).when(endpoint.handlerProvider).createSendLinkHandler(anyString(), any(), anyString(), anyString());
+                return connection;
+            });
+            final AmqpRetryOptions options
+                = new AmqpRetryOptions(RETRY_OPTIONS).setMaxRetries(1).setTryTimeout(Duration.ofSeconds(3));
+            final ServiceBusSenderAsyncClient client = new ServiceBusSenderAsyncClient(QUEUE_NAME,
+                MessagingEntityType.QUEUE, new ConnectionCacheWrapper(cache), options, DEFAULT_INSTRUMENTATION,
+                messageSerializer, onClientClosed, "", CLIENT_IDENTIFIER);
+            final ServiceBusSenderAsyncClient sibling = new ServiceBusSenderAsyncClient("other-queue",
+                MessagingEntityType.QUEUE, new ConnectionCacheWrapper(cache), options, DEFAULT_INSTRUMENTATION,
+                messageSerializer, onClientClosed, "", CLIENT_IDENTIFIER);
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                final ServiceBusMessage nextMessage = new ServiceBusMessage("new-operation").setMessageId("next");
+                verifier.create(() -> client.createMessageBatch()
+                    .then(sibling.sendMessage(createMessageToSend()))
+                    .then(Mono.defer(() -> batch
+                        ? client.sendMessages(createMessagesToSend(2))
+                        : client.sendMessage(createMessageToSend())))
+                    .onErrorResume(ServiceBusException.class, error -> {
+                        Assertions.assertEquals("amqp".equals(timeout)
+                            ? ServiceBusFailureReason.SERVICE_TIMEOUT
+                            : ServiceBusFailureReason.GENERAL_ERROR, error.getReason());
+                        Assertions.assertEquals(ServiceBusErrorSource.SEND, error.getErrorSource());
+                        verify(failed, Mockito.atLeastOnce()).closeAsync();
+                        Assertions.assertFalse(cleanupCancelled.get());
+                        verify(replacement, Mockito.never()).send(any(Message.class));
+                        return sibling.sendMessage(createMessageToSend()).then(client.sendMessage(nextMessage));
+                    })).thenAwait(Duration.ofSeconds(30)).expectComplete().verify(Duration.ofSeconds(5));
+                if (batch) {
+                    verify(failed, times(2)).send(anyList());
+                } else {
+                    verify(failed, times(2)).send(any(Message.class));
+                }
+                final ArgumentCaptor<Message> sent = ArgumentCaptor.forClass(Message.class);
+                verify(replacement).send(sent.capture());
+                Assertions.assertEquals("next", sent.getValue().getMessageId());
+                verify(healthy, times(2)).send(any(Message.class));
+                verify(healthy, Mockito.never()).closeAsync();
+                Assertions.assertFalse(cache.isCurrentConnectionClosed());
+                Assertions.assertEquals(!remoteClose, cleanupCancelled.get());
+            } finally {
+                client.close();
+                sibling.close();
+                cache.dispose();
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(
+        value = AmqpErrorCondition.class,
+        names = { "NOT_FOUND", "UNAUTHORIZED_ACCESS", "MESSAGE_LOCK_LOST", "SESSION_CANNOT_BE_LOCKED" })
+    void nonRetriableErrorsStayNonRetriable(AmqpErrorCondition condition) {
+        final AmqpException error = new AmqpException(false, condition, "terminal", null);
+        Assertions.assertSame(error, RecoveryUtils.asRetriable(error));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void sessionRemovalUsesTheSameKeyAsCreation(boolean crossEntityTransactions) {
+        try (MockEndpoint endpoint = createMockEndpoint(2, new int[] { 0, 0 })) {
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache
+                = createConnectionCache(() -> endpoint.arrange(crossEntityTransactions));
+            try {
+                final ServiceBusReactorAmqpConnection connection = cache.get().block(Duration.ofSeconds(5));
+                final AmqpSession first = connection.createSession(QUEUE_NAME).block(Duration.ofSeconds(5));
+                Assertions.assertNotNull(first);
+                Assertions.assertTrue(connection.removeSession(QUEUE_NAME));
+                final AmqpSession replacement = connection.createSession(QUEUE_NAME).block(Duration.ofSeconds(5));
+                Assertions.assertNotNull(replacement);
+                Assertions.assertNotSame(first, replacement);
+            } finally {
+                cache.dispose();
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void delayedReceiveLinkFailureDoesNotRemoveReplacementSession(boolean crossEntityTransactions) {
+        try (MockEndpoint endpoint = createMockEndpoint(2, new int[] { 0, 0 })) {
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache
+                = createConnectionCache(() -> Mockito.spy(endpoint.arrange(crossEntityTransactions)));
+            final ServiceBusReactorAmqpConnection connection = cache.get().block(Duration.ofSeconds(5));
+            final AmqpSession failedSession = connection.createSession(QUEUE_NAME).block(Duration.ofSeconds(5));
+            final AtomicReference<AmqpSession> replacement = new AtomicReference<>();
+            final Sinks.One<Void> failureHandled = Sinks.one();
+            Mockito.doAnswer(invocation -> {
+                Assertions.assertTrue(connection.removeSession(QUEUE_NAME));
+                replacement.set(connection.createSession(QUEUE_NAME).block(Duration.ofSeconds(5)));
+                Assertions.assertNotSame(failedSession, replacement.get());
+                return Mono.error(RETRIABLE_LINK_ERROR)
+                    .doAfterTerminate(() -> failureHandled.emitEmpty(Sinks.EmitFailureHandler.FAIL_FAST));
+            })
+                .doReturn(Mono.error(NON_RETRIABLE_ERROR_1))
+                .when(connection)
+                .createReceiveLink(anyString(), anyString(), any(ServiceBusReceiveMode.class), any(),
+                    any(MessagingEntityType.class), anyString());
+            final ServiceBusReceiverAsyncClient client = new ServiceBusReceiverAsyncClient(FQDN, QUEUE_NAME,
+                MessagingEntityType.QUEUE,
+                ReceiverOptions.createNonSessionOptions(ServiceBusReceiveMode.PEEK_LOCK, 1, null, false),
+                new ConnectionCacheWrapper(cache), Duration.ofSeconds(10),
+                new ServiceBusReceiverInstrumentation(null, null, FQDN, QUEUE_NAME, null, ReceiverKind.ASYNC_RECEIVER),
+                messageSerializer, onClientClosed, CLIENT_IDENTIFIER);
+            try {
+                StepVerifier.create(client.receiveMessages()).then(() -> {
+                    failureHandled.asMono().block(Duration.ofSeconds(5));
+                    Assertions.assertNotNull(replacement.get());
+                    Assertions.assertFalse(replacement.get().isDisposed());
+                }).thenCancel().verify(Duration.ofSeconds(5));
+                Assertions.assertSame(connection, cache.get().block(Duration.ofSeconds(5)));
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
+    }
+
+    @Test
+    void shouldRecoverAfterNegotiationRetriesAreExhausted() {
+        try (MockEndpoint endpoint = createMockEndpoint(1, new int[] { 2 })) {
+            final AmqpSendLink failed = endpoint.getAmqpSendLink(0, 0);
+            final AmqpRetryOptions negotiationOptions = new AmqpRetryOptions(RETRY_OPTIONS).setMaxRetries(0);
+            when(failed.closeAsync()).thenAnswer(invocation -> {
+                endpoint.emitCurrentSendLinkError(RETRIABLE_LINK_ERROR);
+                return Mono.empty();
+            });
+            when(endpoint.getAmqpSendLink(0, 1).send(any(Message.class))).thenReturn(Mono.empty());
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache = createConnectionCache(() -> {
+                final ServiceBusReactorAmqpConnection result = endpoint.arrange();
+                when(failed.getLinkSize()).thenReturn(
+                    RetryUtil.withRetry(Mono.<Integer>error(RETRIABLE_LINK_ERROR), negotiationOptions, "negotiation"));
+                return result;
+            });
+            final ServiceBusSenderAsyncClient client = createSenderAsyncClient(cache, false);
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                verifier.create(() -> client.sendMessage(createMessageToSend()))
+                    .thenAwait(VIRTUAL_TIME_SHIFT)
+                    .expectComplete()
+                    .verify(Duration.ofSeconds(5));
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
+    }
+
+    @Test
+    void shouldInvalidateConnectionBeforeNonCompletingLinkClose() {
+        final List<SessionLinkCount> counts = new ArrayList<>();
+        counts.add(new SessionLinkCount(1, new int[] { 1 }));
+        counts.add(new SessionLinkCount(1, new int[] { 1 }));
+        try (MockEndpoints endpoints = createMockEndpoints(counts)) {
+            final AtomicInteger supplied = new AtomicInteger();
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache
+                = createConnectionCache(() -> endpoints.get(supplied.getAndIncrement()).arrange());
+            final AmqpSendLink failed = endpoints.get(0).getAmqpSendLink(0, 0);
+            when(failed.send(any(Message.class))).thenReturn(Mono.error(RETRIABLE_CONNECTION_ERROR));
+            when(failed.closeAsync()).thenReturn(Mono.never());
+            when(endpoints.get(1).getAmqpSendLink(0, 0).send(any(Message.class))).thenReturn(Mono.empty());
+            final ServiceBusSenderAsyncClient client = createSenderAsyncClient(cache, false);
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                verifier.create(() -> client.sendMessage(createMessageToSend()))
+                    .thenAwait(VIRTUAL_TIME_SHIFT)
+                    .expectComplete()
+                    .verify(Duration.ofSeconds(5));
+                Assertions.assertEquals(2, supplied.get());
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
+    }
+
+    @Test
+    void delayedConnectionErrorMustNotInvalidateReplacement() {
+        final List<SessionLinkCount> counts = new ArrayList<>();
+        counts.add(new SessionLinkCount(1, new int[] { 1 }));
+        counts.add(new SessionLinkCount(1, new int[] { 1 }));
+        try (MockEndpoints endpoints = createMockEndpoints(counts)) {
+            final AtomicInteger supplied = new AtomicInteger();
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache
+                = createConnectionCache(() -> endpoints.get(supplied.getAndIncrement()).arrange());
+            final AmqpSendLink failed = endpoints.get(0).getAmqpSendLink(0, 0);
+            when(failed.send(any(Message.class))).thenAnswer(invocation -> {
+                endpoints.get(0).emitConnectionError(RETRIABLE_CONNECTION_ERROR);
+                return cache.get().then(Mono.error(RETRIABLE_CONNECTION_ERROR));
+            });
+            when(failed.closeAsync()).thenReturn(Mono.empty());
+            when(endpoints.get(1).getAmqpSendLink(0, 0).send(any(Message.class))).thenReturn(Mono.empty());
+            final ServiceBusSenderAsyncClient client = createSenderAsyncClient(cache, false);
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                verifier.create(() -> client.sendMessage(createMessageToSend()))
+                    .thenAwait(VIRTUAL_TIME_SHIFT)
+                    .expectComplete()
+                    .verify(Duration.ofSeconds(5));
+                Assertions.assertEquals(2, supplied.get());
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
+    }
+
     private MockEndpoints createMockEndpoints(List<SessionLinkCount> sessionLinkCountList) {
         return MockEndpoints.create(QUEUE_NAME, RETRY_OPTIONS, sessionLinkCountList);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void abortedSendRecoversItsLink(boolean withCause) {
+        try (MockEndpoint endpoint = createMockEndpoint(1, new int[] { 2 })) {
+            final OperationCancelledException aborted = withCause
+                ? new OperationCancelledException("Delivery advance failed", new IllegalStateException("advance"), null)
+                : new OperationCancelledException("Released", null);
+            final AmqpSendLink failed = endpoint.getAmqpSendLink(0, 0);
+            when(failed.send(any(Message.class))).thenReturn(Mono.error(aborted));
+            when(failed.closeAsync()).thenAnswer(invocation -> {
+                endpoint.emitCurrentSendLinkCompletion();
+                return Mono.empty();
+            });
+            when(endpoint.getAmqpSendLink(0, 1).send(any(Message.class))).thenReturn(Mono.empty());
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache
+                = createConnectionCache(singleConnectionSupplier(endpoint));
+            final ServiceBusSenderAsyncClient client = createSenderAsyncClient(cache, false);
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                verifier.create(() -> client.sendMessage(createMessageToSend()))
+                    .thenAwait(VIRTUAL_TIME_SHIFT)
+                    .expectComplete()
+                    .verify(Duration.ofSeconds(5));
+                verify(failed).closeAsync();
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
     }
 
     private Supplier<ServiceBusReactorAmqpConnection> singleConnectionSupplier(MockEndpoint endpoint) {
@@ -849,6 +1325,10 @@ public class ServiceBusSenderAsyncClientRecoveryIsolatedTest {
         }
 
         ServiceBusReactorAmqpConnection arrange() {
+            return arrange(false);
+        }
+
+        ServiceBusReactorAmqpConnection arrange(boolean crossEntityTransactions) {
             if (arranged.getAndSet(true)) {
                 throw new RuntimeException("Only one connection can be obtained from a MockEndpoint instance.");
             }
@@ -889,7 +1369,8 @@ public class ServiceBusSenderAsyncClientRecoveryIsolatedTest {
             // New tests only for ReactorConnectionCache introduced in v2.
             final boolean isV2 = true;
             return new ServiceBusReactorAmqpConnection(connectionId, connectionOptions, reactorProvider,
-                handlerProvider, linkProvider, tokenManagerProvider, messageSerializer, false, isV2, false);
+                handlerProvider, linkProvider, tokenManagerProvider, messageSerializer, crossEntityTransactions, isV2,
+                false);
         }
 
         AmqpSendLink getAmqpSendLink(int sessionIdx, int linkIdx) {

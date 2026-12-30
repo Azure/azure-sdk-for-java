@@ -2450,7 +2450,7 @@ public final class ServiceBusClientBuilder
             final boolean timeoutRetryDisabled = false;
             final ServiceBusSessionAcquirer sessionAcquirer
                 = new ServiceBusSessionAcquirer(logger, clientIdentifier, entityPath, entityType, receiveMode,
-                    retryOptions.getTryTimeout(), timeoutRetryDisabled, connectionCacheWrapper);
+                    retryOptions.getTryTimeout(), timeoutRetryDisabled, connectionCacheWrapper, true);
 
             final ServiceBusReceiverInstrumentation instrumentation = new ServiceBusReceiverInstrumentation(
                 createTracer(clientOptions), meter, connectionCacheWrapper.getFullyQualifiedNamespace(), entityPath,
