@@ -5,6 +5,7 @@ package com.azure.spring.cloud.docker.compose.implementation.service.connection.
 
 import com.azure.spring.cloud.autoconfigure.implementation.storage.blob.properties.AzureStorageBlobConnectionDetails;
 import com.azure.spring.cloud.autoconfigure.implementation.storage.queue.properties.AzureStorageQueueConnectionDetails;
+import com.azure.spring.cloud.docker.compose.implementation.service.connection.DockerComposePortLookup;
 import org.springframework.boot.docker.compose.core.RunningService;
 import org.springframework.boot.docker.compose.service.connection.DockerComposeConnectionDetailsFactory;
 import org.springframework.boot.docker.compose.service.connection.DockerComposeConnectionSource;
@@ -37,7 +38,7 @@ class StorageQueueDockerComposeConnectionDetailsFactory
         StorageQueueContainerConnectionDetails(RunningService service) {
             super(service);
             this.host = service.host();
-            this.port = service.ports().get(STORAGE_QUEUE_PORT);
+            this.port = DockerComposePortLookup.getTcpHostPort(service.ports(), STORAGE_QUEUE_PORT);
         }
 
         @Override

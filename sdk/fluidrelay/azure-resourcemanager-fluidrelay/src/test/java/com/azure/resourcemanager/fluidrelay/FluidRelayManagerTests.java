@@ -8,7 +8,6 @@ import com.azure.core.http.policy.HttpLogDetailLevel;
 import com.azure.core.http.policy.HttpLogOptions;
 import com.azure.core.management.AzureEnvironment;
 import com.azure.core.management.Region;
-import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.profile.AzureProfile;
 import com.azure.core.test.TestProxyTestBase;
 import com.azure.core.test.annotation.LiveOnly;
@@ -16,12 +15,16 @@ import com.azure.core.util.Configuration;
 import com.azure.core.util.CoreUtils;
 import com.azure.resourcemanager.test.utils.TestUtilities;
 import com.azure.resourcemanager.fluidrelay.models.FluidRelayServer;
+import com.azure.resourcemanager.fluidrelay.models.OperationResult;
 import com.azure.resourcemanager.resources.ResourceManager;
 import com.azure.resourcemanager.resources.fluentcore.policy.ProviderRegistrationPolicy;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.Locale;
 import java.util.Random;
+import java.util.stream.Collectors;
 
 public class FluidRelayManagerTests extends TestProxyTestBase {
     private static final Random RANDOM = new Random();
@@ -65,34 +68,27 @@ public class FluidRelayManagerTests extends TestProxyTestBase {
 
     @Test
     @LiveOnly
-    public void testCreateFluidRelayServer() {
-        FluidRelayServer server = null;
-        try {
-            String serverName = "server" + randomPadding();
-            // @embedmeStart
-            server = fluidRelayManager.fluidRelayServers()
-                .define(serverName)
-                .withRegion(REGION)
-                .withExistingResourceGroup(resourceGroupName)
-                .create();
-            // @embedmeEnd
-            server.refresh();
-            Assertions.assertEquals(server.name(), serverName);
-            Assertions.assertEquals(server.name(), fluidRelayManager.fluidRelayServers().getById(server.id()).name());
-            Assertions.assertTrue(fluidRelayManager.fluidRelayServers().list().stream().count() > 0);
-        } finally {
-            if (server != null) {
-                try {
-                    fluidRelayManager.fluidRelayServers().deleteById(server.id());
-                } catch (ManagementException e) {
-                    if (e.getResponse() != null && e.getResponse().getStatusCode() == 202) {
-                        System.err.println("Warning: Fluid Relay delete was accepted but the SDK rejected HTTP 202.");
-                    } else {
-                        throw e;
-                    }
-                }
-            }
-        }
+    public void testListFluidRelayResources() {
+        // Azure Fluid Relay no longer allows new server creation ("New tenant creation is disabled by Azure Fluid
+        // Relay.") ahead of its retirement, so exercise the read-only management operations instead.
+        // @embedmeStart
+        List<OperationResult> operations
+            = fluidRelayManager.fluidRelayOperations().list().stream().collect(Collectors.toList());
+        List<FluidRelayServer> servers = fluidRelayManager.fluidRelayServers()
+            .listByResourceGroup(resourceGroupName)
+            .stream()
+            .collect(Collectors.toList());
+        // @embedmeEnd
+        Assertions.assertTrue(operations.stream()
+            .anyMatch(operation -> operation.name() != null
+                && operation.name().toLowerCase(Locale.ROOT).startsWith("microsoft.fluidrelay/fluidrelayservers/")));
+        String resourceGroupSegment = "/resourcegroups/" + resourceGroupName.toLowerCase(Locale.ROOT) + "/";
+        Assertions.assertTrue(
+            servers.stream().allMatch(server -> server.id().toLowerCase(Locale.ROOT).contains(resourceGroupSegment)));
+        Assertions.assertTrue(fluidRelayManager.fluidRelayServers()
+            .list()
+            .stream()
+            .allMatch(server -> !CoreUtils.isNullOrEmpty(server.id())));
     }
 
     private static String randomPadding() {

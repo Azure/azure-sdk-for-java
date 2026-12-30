@@ -91,7 +91,7 @@ def compile_arm_package(sdk_root: str, module: str) -> bool:
     return True
 
 
-def check_revapi(package_path: str, previous_version: str) -> Optional[bool]:
+def check_revapi(package_path: str, previous_version: str) -> Optional[Tuple[bool, List[str]]]:
     """Return the breaking-change result, or None if Revapi could not check compatibility."""
     maven = shutil.which("mvn")
     if not maven:
@@ -123,11 +123,18 @@ def check_revapi(package_path: str, previous_version: str) -> Optional[bool]:
         return None
 
     if result.returncode == 0:
-        return False
+        return False, []
 
     output = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout)
-    if re.search("The following API problems caused the build to fail:", output, re.IGNORECASE):
-        return True
+    marker = re.search("The following API problems caused the build to fail:", output, re.IGNORECASE)
+    if marker:
+        items = []
+        for line in output[marker.end():].strip().splitlines():
+            match = re.fullmatch(r"\[ERROR\] ([\w.-]+: \S.*?)(?: https?://\S+)?", line)
+            if not match:
+                break
+            items.append(match.group(1))
+        return True, items
 
     error = re.search(r"^\[ERROR\] (.+)", output, re.MULTILINE)
     reason = error.group(1) if error else "no compatibility result"
