@@ -91,6 +91,7 @@ steps:
       $prRoot = Join-Path $hostRoot 'data-plane-review-pr'
       $outputRoot = '/tmp/gh-aw/data-plane-api-review'
       $manifestPath = Join-Path $outputRoot 'manifest.json'
+      $revisionPath = Join-Path $hostRoot 'data-plane-review-revision.json'
       $manifest = [ordered]@{
         schemaVersion = 1
         repository = $env:DATA_PLANE_REVIEW_REPOSITORY
@@ -182,10 +183,12 @@ steps:
           throw "PR snapshot export failed with exit code $LASTEXITCODE."
         }
         $env:GH_TOKEN = ''
-        $snapshot = Get-Content -LiteralPath (Join-Path $snapshotRoot 'index.json') -Raw | ConvertFrom-Json
+        $snapshot = Get-Content -LiteralPath (Join-Path $snapshotRoot 'index.json') -Raw |
+          ConvertFrom-Json -AsHashtable
         @{ number = $snapshot.number; head = $snapshot.head; base = $snapshot.base } |
           ConvertTo-Json -Compress |
-          Set-Content -LiteralPath (Join-Path $hostRoot 'data-plane-review-revision.json') -Encoding utf8
+          Set-Content -LiteralPath $revisionPath -Encoding utf8
+        Write-Host "Exported PR $($snapshot.number) at $($snapshot.head), review range $($snapshot.range_kind)."
         $packagePaths = @($snapshot.packages)
 
         foreach ($packagePath in $packagePaths) {
@@ -280,6 +283,9 @@ steps:
       Write-ReviewManifest
       if (Test-Path -LiteralPath $prRoot) {
         Remove-Item -LiteralPath $prRoot -Recurse -Force
+      }
+      if (-not (Test-Path -LiteralPath $revisionPath -PathType Leaf)) {
+        throw "No review revision was exported: $($manifest.reason)"
       }
 
   - name: Upload the reviewed PR revision
