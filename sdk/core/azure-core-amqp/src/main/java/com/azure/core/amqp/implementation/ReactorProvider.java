@@ -10,6 +10,7 @@ import com.azure.core.util.logging.ClientLogger;
 import org.apache.qpid.proton.Proton;
 import org.apache.qpid.proton.reactor.Reactor;
 import org.apache.qpid.proton.reactor.ReactorOptions;
+import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Scheduler;
 import reactor.core.scheduler.Schedulers;
 
@@ -25,6 +26,7 @@ public class ReactorProvider {
     private final Object lock = new Object();
     private Reactor reactor;
     private ReactorDispatcher reactorDispatcher;
+    private ReactorExecutor reactorExecutor;
 
     /**
      * Gets the Reactor of this instance.
@@ -45,6 +47,12 @@ public class ReactorProvider {
     public ReactorDispatcher getReactorDispatcher() {
         synchronized (lock) {
             return reactorDispatcher;
+        }
+    }
+
+    Mono<Void> getReactorClosed() {
+        synchronized (lock) {
+            return reactorExecutor == null ? Mono.empty() : reactorExecutor.isClosed();
         }
     }
 
@@ -113,7 +121,11 @@ public class ReactorProvider {
         // connection's long disposed.
         final Scheduler scheduler = Schedulers.newSingle("reactor-executor");
 
-        return new ReactorExecutor(reactor, scheduler, connectionId, reactorExceptionHandler, pendingTasksDuration,
-            fullyQualifiedNamespace);
+        final ReactorExecutor executor = new ReactorExecutor(reactor, scheduler, connectionId, reactorExceptionHandler,
+            pendingTasksDuration, fullyQualifiedNamespace);
+        synchronized (lock) {
+            this.reactorExecutor = executor;
+        }
+        return executor;
     }
 }

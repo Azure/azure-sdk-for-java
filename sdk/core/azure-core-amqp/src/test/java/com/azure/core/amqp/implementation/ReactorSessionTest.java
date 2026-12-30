@@ -19,10 +19,12 @@ import com.azure.core.amqp.implementation.handler.SendLinkHandler;
 import com.azure.core.amqp.implementation.handler.SessionHandler;
 import com.azure.core.test.utils.metrics.TestMeasurement;
 import com.azure.core.test.utils.metrics.TestMeter;
+import org.apache.qpid.proton.Proton;
 import org.apache.qpid.proton.amqp.Symbol;
 import org.apache.qpid.proton.amqp.transaction.Coordinator;
 import org.apache.qpid.proton.amqp.transport.ErrorCondition;
 import org.apache.qpid.proton.engine.EndpointState;
+import org.apache.qpid.proton.engine.BaseHandler;
 import org.apache.qpid.proton.engine.Event;
 import org.apache.qpid.proton.engine.Receiver;
 import org.apache.qpid.proton.engine.Record;
@@ -36,6 +38,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import reactor.core.Disposable;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
@@ -52,6 +55,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -213,6 +218,54 @@ public class ReactorSessionTest {
     /**
      * Verifies that we can create the producer.
      */
+    @Test
+    void locallyClosedProducerIsReplacedBeforeRemoteClose() {
+        final String linkName = "test-link-name";
+        final Session realSession = Proton.connection().session();
+        final ProtonSessionWrapper protonSession = new ProtonSessionWrapper(realSession, handler, reactorProvider);
+        reactorSession = new ReactorSession(amqpConnection, protonSession, reactorHandlerProvider,
+            new AmqpLinkProvider(), cbsNodeSupplier, tokenManagerProvider, serializer, new AmqpRetryOptions());
+        final TokenManager tokenManager = mock(TokenManager.class);
+        when(tokenManagerProvider.getTokenManager(cbsNodeSupplier, ENTITY_PATH)).thenReturn(tokenManager);
+        when(tokenManager.authorize()).thenReturn(Mono.just(1000L));
+        when(tokenManager.getAuthorizationResults()).thenReturn(Flux.never());
+        when(reactorHandlerProvider.createSendLinkHandler(eq(ID), eq(HOST), anyString(), eq(ENTITY_PATH)))
+            .thenAnswer(invocation -> new SendLinkHandler(ID, HOST, invocation.getArgument(2), ENTITY_PATH,
+                AmqpMetricsProvider.noop()));
+        when(event.getSession()).thenReturn(realSession);
+        handler.onSessionRemoteOpen(event);
+        final AmqpRetryPolicy policy = new FixedAmqpRetryPolicy(new AmqpRetryOptions().setTryTimeout(TIMEOUT));
+        final AmqpLink first
+            = reactorSession.createProducer(linkName, ENTITY_PATH, TIMEOUT, policy, new HashMap<>()).block(TIMEOUT);
+        assertNotNull(first);
+        final Sender firstEndpoint = realSession.sender(first.getLinkName());
+        final SendLinkHandler firstHandler = (SendLinkHandler) BaseHandler.getHandler(firstEndpoint);
+        final Disposable closing = ((AmqpSendLink) first).closeAsync().subscribe();
+        try {
+            assertTrue(first.isDisposed());
+            assertEquals(EndpointState.CLOSED, firstEndpoint.getLocalState());
+            Assertions.assertNotEquals(EndpointState.CLOSED, firstEndpoint.getRemoteState());
+            final AmqpLink replacement
+                = reactorSession.createProducer(linkName, ENTITY_PATH, TIMEOUT, policy, new HashMap<>()).block(TIMEOUT);
+            Assertions.assertNotSame(first, replacement);
+            assertNotNull(replacement);
+            final Sender replacementEndpoint = realSession.sender(replacement.getLinkName());
+            Assertions.assertNotSame(firstEndpoint, replacementEndpoint);
+            assertSame(firstHandler, BaseHandler.getHandler(firstEndpoint));
+            assertEquals(EndpointState.ACTIVE, replacementEndpoint.getLocalState());
+            final Event closeEvent = mock(Event.class);
+            when(closeEvent.getLink()).thenReturn(firstEndpoint);
+            firstHandler.onLinkRemoteClose(closeEvent);
+            assertSame(replacement,
+                reactorSession.createProducer(linkName, ENTITY_PATH, TIMEOUT, policy, new HashMap<>()).block(TIMEOUT));
+            assertEquals(EndpointState.ACTIVE, replacementEndpoint.getLocalState());
+            assertTrue(reactorSession.removeLink(replacement.getLinkName()));
+            assertEquals(EndpointState.CLOSED, replacementEndpoint.getLocalState());
+        } finally {
+            closing.dispose();
+        }
+    }
+
     @Test
     void createProducerAgainAfterException() {
         // Arrange

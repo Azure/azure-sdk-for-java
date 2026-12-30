@@ -8,6 +8,8 @@
 
 ### Bugs Fixed
 
+- Fixed reuse of locally closed send links while waiting for remote closure.
+
 ### Other Changes
 
 ## 2.13.1 (2026-12-02)

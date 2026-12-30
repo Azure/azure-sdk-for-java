@@ -30,6 +30,13 @@ import java.time.Duration;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Objects;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -216,6 +223,178 @@ public class ReactorConnectionCacheTest {
 
             // Assert that total two connections were supplied.
             connectionSupplier.assertInvocationCount(2);
+        } finally {
+            connectionSupplier.dispose();
+            connectionCache.dispose();
+        }
+    }
+
+    @Test
+    public void invalidateConnectionReplacesCachedConnectionOnNextGet() {
+        final ConnectionSupplier connectionSupplier = new ConnectionSupplier();
+        final ReactorConnectionCache<ReactorConnection> connectionCache
+            = new ReactorConnectionCache<>(connectionSupplier, FQDN, ENTITY_PATH, retryPolicy, new HashMap<>());
+        try {
+            final ReactorConnection[] c = new ReactorConnection[1];
+            final Mono<ReactorConnection> connectionMono = connectionCache.get();
+            // Populate the cache with the first connection.
+            StepVerifier.create(connectionMono, 0)
+                .thenRequest(1)
+                .then(() -> connectionSupplier.emitEndpointState(EndpointState.ACTIVE))
+                .expectNextMatches(con -> {
+                    Assertions.assertFalse(con.isDisposed());
+                    c[0] = con;
+                    return true;
+                })
+                .expectComplete()
+                .verify(VERIFY_TIMEOUT);
+            connectionSupplier.assertInvocationCount(1);
+
+            // Mark the connection used by the failed operation.
+            connectionCache.invalidateConnection(c[0].getId());
+
+            // Next subscription must close the marked connection and serve a brand-new one.
+            StepVerifier.create(connectionMono, 0)
+                .thenRequest(1)
+                .then(() -> connectionSupplier.emitEndpointState(EndpointState.ACTIVE))
+                .expectNextMatches(con -> {
+                    Assertions.assertFalse(con.isDisposed());
+                    Assertions.assertNotEquals(c[0], con);
+                    return true;
+                })
+                .expectComplete()
+                .verify(VERIFY_TIMEOUT);
+
+            // The previously cached connection should be closed by the cacheInvalidateIf branch.
+            Assertions.assertTrue(c[0].isDisposed());
+            // A second connection had to be supplied because the first was force-invalidated.
+            connectionSupplier.assertInvocationCount(2);
+        } finally {
+            connectionSupplier.dispose();
+            connectionCache.dispose();
+        }
+    }
+
+    @Test
+    public void invalidateConnectionDoesNotInvalidateNewlyCreatedConnection() {
+        // Asserts the AB-A safety property: invalidate() targets a specific connection-id, so a
+        // fresh connection created after the invalidation marker was consumed must NOT be evicted
+        // by a stale marker.
+        final ConnectionSupplier connectionSupplier = new ConnectionSupplier();
+        final ReactorConnectionCache<ReactorConnection> connectionCache
+            = new ReactorConnectionCache<>(connectionSupplier, FQDN, ENTITY_PATH, retryPolicy, new HashMap<>());
+        try {
+            final ReactorConnection[] c = new ReactorConnection[2];
+            final Mono<ReactorConnection> connectionMono = connectionCache.get();
+            StepVerifier.create(connectionMono, 0)
+                .thenRequest(1)
+                .then(() -> connectionSupplier.emitEndpointState(EndpointState.ACTIVE))
+                .expectNextMatches(con -> {
+                    c[0] = con;
+                    return true;
+                })
+                .expectComplete()
+                .verify(VERIFY_TIMEOUT);
+
+            connectionCache.invalidateConnection();
+
+            // Consume the invalidation marker and obtain the replacement connection.
+            StepVerifier.create(connectionMono, 0)
+                .thenRequest(1)
+                .then(() -> connectionSupplier.emitEndpointState(EndpointState.ACTIVE))
+                .expectNextMatches(con -> {
+                    c[1] = con;
+                    Assertions.assertNotEquals(c[0], c[1]);
+                    return true;
+                })
+                .expectComplete()
+                .verify(VERIFY_TIMEOUT);
+
+            // A delayed error from the old connection must not evict its replacement.
+            connectionCache.invalidateConnection(c[0].getId());
+
+            // The marker has been consumed; another get() must serve the same (cached) replacement
+            // connection without creating a third one.
+            StepVerifier.create(connectionMono, 0).thenRequest(1).expectNextMatches(con -> {
+                Assertions.assertEquals(c[1], con);
+                Assertions.assertFalse(con.isDisposed());
+                return true;
+            }).expectComplete().verify(VERIFY_TIMEOUT);
+
+            connectionSupplier.assertInvocationCount(2);
+        } finally {
+            connectionSupplier.dispose();
+            connectionCache.dispose();
+        }
+    }
+
+    @Test
+    public void delayedUntargetedInvalidationPreservesReplacementRecovery() throws Exception {
+        final ReactorConnection first = mock(ReactorConnection.class);
+        final ReactorConnection second = mock(ReactorConnection.class);
+        final ReactorConnection third = mock(ReactorConnection.class);
+        final ReactorConnection[] connections = { first, second, third };
+        for (int i = 0; i < connections.length; i++) {
+            when(connections[i].getId()).thenReturn("connection-" + i);
+            when(connections[i].connectAndAwaitToActive()).thenReturn(Mono.just(connections[i]));
+            when(connections[i].closeAsync()).thenReturn(Mono.empty());
+        }
+        final AtomicInteger supplied = new AtomicInteger();
+        final ReactorConnectionCache<ReactorConnection> cache = new ReactorConnectionCache<>(
+            () -> connections[supplied.getAndIncrement()], FQDN, ENTITY_PATH, retryPolicy, new HashMap<>());
+        final CountDownLatch captured = new CountDownLatch(1);
+        final CountDownLatch resume = new CountDownLatch(1);
+        final AtomicReference<Thread> invalidator = new AtomicReference<>();
+        final ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            Assertions.assertSame(first, cache.get().block(VERIFY_TIMEOUT));
+            when(first.getId()).thenAnswer(invocation -> {
+                if (Thread.currentThread() == invalidator.get()) {
+                    captured.countDown();
+                    Assertions.assertTrue(resume.await(30, TimeUnit.SECONDS));
+                }
+                return "connection-0";
+            });
+            final Future<?> pending = executor.submit(() -> {
+                invalidator.set(Thread.currentThread());
+                cache.invalidateConnection();
+            });
+            Assertions.assertTrue(captured.await(30, TimeUnit.SECONDS));
+            cache.invalidateConnection("connection-0");
+            Assertions.assertSame(second, cache.get().block(VERIFY_TIMEOUT));
+            cache.invalidateConnection("connection-1");
+            resume.countDown();
+            pending.get(30, TimeUnit.SECONDS);
+            Assertions.assertSame(third, cache.get().block(VERIFY_TIMEOUT));
+            Assertions.assertEquals(3, supplied.get());
+        } finally {
+            resume.countDown();
+            executor.shutdownNow();
+            cache.dispose();
+        }
+    }
+
+    @Test
+    public void invalidateConnectionWithoutCachedConnectionIsNoOp() {
+        final ConnectionSupplier connectionSupplier = new ConnectionSupplier();
+        final ReactorConnectionCache<ReactorConnection> connectionCache
+            = new ReactorConnectionCache<>(connectionSupplier, FQDN, ENTITY_PATH, retryPolicy, new HashMap<>());
+        try {
+            // No connection has been supplied yet.
+            connectionCache.invalidateConnection();
+            connectionSupplier.assertInvocationCount(0);
+
+            // First get() after the no-op invalidate() must still produce a connection normally.
+            StepVerifier.create(connectionCache.get(), 0)
+                .thenRequest(1)
+                .then(() -> connectionSupplier.emitEndpointState(EndpointState.ACTIVE))
+                .expectNextMatches(con -> {
+                    Assertions.assertFalse(con.isDisposed());
+                    return true;
+                })
+                .expectComplete()
+                .verify(VERIFY_TIMEOUT);
+            connectionSupplier.assertInvocationCount(1);
         } finally {
             connectionSupplier.dispose();
             connectionCache.dispose();
