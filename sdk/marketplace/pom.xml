@@ -11,5 +11,6 @@
 
   <modules>
     <module>azure-resourcemanager-marketplace-professionalservice</module>
+    <module>azure-resourcemanager-marketplace-saas</module>
   </modules>
 </project>

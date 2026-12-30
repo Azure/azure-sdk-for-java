@@ -40,6 +40,7 @@ import java.util.stream.Collectors;
 
 /**
  * Entry point to FabricManager.
+ * Microsoft.Fabric Resource Provider management API.
  */
 public final class FabricManager {
     private FabricCapacities fabricCapacities;

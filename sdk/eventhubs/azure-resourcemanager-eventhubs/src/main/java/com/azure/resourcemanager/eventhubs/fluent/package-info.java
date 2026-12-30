@@ -4,5 +4,6 @@
 
 /**
  * Package containing the service clients for EventHubsManagementClient.
+ * Azure Event Hubs client.
  */
 package com.azure.resourcemanager.eventhubs.fluent;

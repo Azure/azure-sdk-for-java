@@ -81,7 +81,9 @@ resource = dataProtectionManager.backupVaults()
         .withSecuritySettings(new SecuritySettings()
             .withSoftDeleteSettings(new SoftDeleteSettings().withState(SoftDeleteState.ALWAYS_ON)
                 .withRetentionDurationInDays(14.0D))
-            .withImmutabilitySettings(new ImmutabilitySettings().withState(ImmutabilityState.LOCKED)))
+            .withImmutabilitySettings(new ImmutabilitySettings().withState(ImmutabilityState.LOCKED)
+                .withConfiguration(
+                    new ImmutabilityConfiguration().withType(ImmutabilityType.AS_PER_POLICY))))
         .withStorageSettings(Collections
             .singletonList(new StorageSetting().withDatastoreType(StorageSettingStoreTypes.VAULT_STORE)
                 .withType(StorageSettingTypes.LOCALLY_REDUNDANT)))
