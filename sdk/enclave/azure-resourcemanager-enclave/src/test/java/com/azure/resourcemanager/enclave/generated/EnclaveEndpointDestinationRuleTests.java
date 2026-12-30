@@ -14,25 +14,25 @@ public final class EnclaveEndpointDestinationRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnclaveEndpointDestinationRule model = BinaryData.fromString(
-            "{\"protocols\":[\"ESP\",\"UDP\"],\"endpointRuleName\":\"gwklnsr\",\"destination\":\"feycxcktp\",\"ports\":\"merteeammxqiek\"}")
+            "{\"protocols\":[\"TCP\"],\"endpointRuleName\":\"fcohdxbzlmcmu\",\"destination\":\"cvhd\",\"ports\":\"v\"}")
             .toObject(EnclaveEndpointDestinationRule.class);
-        Assertions.assertEquals(EnclaveEndpointProtocol.ESP, model.protocols().get(0));
-        Assertions.assertEquals("gwklnsr", model.endpointRuleName());
-        Assertions.assertEquals("feycxcktp", model.destination());
-        Assertions.assertEquals("merteeammxqiek", model.ports());
+        Assertions.assertEquals(EnclaveEndpointProtocol.TCP, model.protocols().get(0));
+        Assertions.assertEquals("fcohdxbzlmcmu", model.endpointRuleName());
+        Assertions.assertEquals("cvhd", model.destination());
+        Assertions.assertEquals("v", model.ports());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EnclaveEndpointDestinationRule model = new EnclaveEndpointDestinationRule()
-            .withProtocols(Arrays.asList(EnclaveEndpointProtocol.ESP, EnclaveEndpointProtocol.UDP))
-            .withEndpointRuleName("gwklnsr")
-            .withDestination("feycxcktp")
-            .withPorts("merteeammxqiek");
+        EnclaveEndpointDestinationRule model
+            = new EnclaveEndpointDestinationRule().withProtocols(Arrays.asList(EnclaveEndpointProtocol.TCP))
+                .withEndpointRuleName("fcohdxbzlmcmu")
+                .withDestination("cvhd")
+                .withPorts("v");
         model = BinaryData.fromObject(model).toObject(EnclaveEndpointDestinationRule.class);
-        Assertions.assertEquals(EnclaveEndpointProtocol.ESP, model.protocols().get(0));
-        Assertions.assertEquals("gwklnsr", model.endpointRuleName());
-        Assertions.assertEquals("feycxcktp", model.destination());
-        Assertions.assertEquals("merteeammxqiek", model.ports());
+        Assertions.assertEquals(EnclaveEndpointProtocol.TCP, model.protocols().get(0));
+        Assertions.assertEquals("fcohdxbzlmcmu", model.endpointRuleName());
+        Assertions.assertEquals("cvhd", model.destination());
+        Assertions.assertEquals("v", model.ports());
     }
 }

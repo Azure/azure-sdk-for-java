@@ -13,24 +13,24 @@ public final class SubnetConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SubnetConfiguration model = BinaryData.fromString(
-            "{\"subnetName\":\"dudgwdslfhot\",\"subnetResourceId\":\"cynpwlbjnp\",\"networkPrefixSize\":1185214536,\"subnetDelegation\":\"ftadehxnltyfs\",\"addressPrefix\":\"pusuesn\",\"networkSecurityGroupResourceId\":\"dejbavo\",\"subnetPurpose\":\"General\"}")
+            "{\"subnetName\":\"avo\",\"subnetResourceId\":\"zdmohctbqvu\",\"networkPrefixSize\":1727666858,\"subnetDelegation\":\"dndnvow\",\"addressPrefix\":\"jjugwdkcglhslaz\",\"networkSecurityGroupResourceId\":\"yggdtjixh\",\"subnetPurpose\":\"AKSApiServer\"}")
             .toObject(SubnetConfiguration.class);
-        Assertions.assertEquals("dudgwdslfhot", model.subnetName());
-        Assertions.assertEquals(1185214536, model.networkPrefixSize());
-        Assertions.assertEquals("ftadehxnltyfs", model.subnetDelegation());
-        Assertions.assertEquals(SubnetPurpose.GENERAL, model.subnetPurpose());
+        Assertions.assertEquals("avo", model.subnetName());
+        Assertions.assertEquals(1727666858, model.networkPrefixSize());
+        Assertions.assertEquals("dndnvow", model.subnetDelegation());
+        Assertions.assertEquals(SubnetPurpose.AKSAPI_SERVER, model.subnetPurpose());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SubnetConfiguration model = new SubnetConfiguration().withSubnetName("dudgwdslfhot")
-            .withNetworkPrefixSize(1185214536)
-            .withSubnetDelegation("ftadehxnltyfs")
-            .withSubnetPurpose(SubnetPurpose.GENERAL);
+        SubnetConfiguration model = new SubnetConfiguration().withSubnetName("avo")
+            .withNetworkPrefixSize(1727666858)
+            .withSubnetDelegation("dndnvow")
+            .withSubnetPurpose(SubnetPurpose.AKSAPI_SERVER);
         model = BinaryData.fromObject(model).toObject(SubnetConfiguration.class);
-        Assertions.assertEquals("dudgwdslfhot", model.subnetName());
-        Assertions.assertEquals(1185214536, model.networkPrefixSize());
-        Assertions.assertEquals("ftadehxnltyfs", model.subnetDelegation());
-        Assertions.assertEquals(SubnetPurpose.GENERAL, model.subnetPurpose());
+        Assertions.assertEquals("avo", model.subnetName());
+        Assertions.assertEquals(1727666858, model.networkPrefixSize());
+        Assertions.assertEquals("dndnvow", model.subnetDelegation());
+        Assertions.assertEquals(SubnetPurpose.AKSAPI_SERVER, model.subnetPurpose());
     }
 }

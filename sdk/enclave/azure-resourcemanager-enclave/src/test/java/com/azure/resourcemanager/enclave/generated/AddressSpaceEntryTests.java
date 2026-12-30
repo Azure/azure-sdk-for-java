@@ -12,18 +12,18 @@ public final class AddressSpaceEntryTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AddressSpaceEntry model
-            = BinaryData.fromString("{\"prefixLength\":523400535,\"addressSpace\":\"asxazjpqyegualhb\"}")
+            = BinaryData.fromString("{\"prefixLength\":1146215181,\"addressSpace\":\"adehxnltyfsopp\"}")
                 .toObject(AddressSpaceEntry.class);
-        Assertions.assertEquals(523400535, model.prefixLength());
-        Assertions.assertEquals("asxazjpqyegualhb", model.addressSpace());
+        Assertions.assertEquals(1146215181, model.prefixLength());
+        Assertions.assertEquals("adehxnltyfsopp", model.addressSpace());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AddressSpaceEntry model
-            = new AddressSpaceEntry().withPrefixLength(523400535).withAddressSpace("asxazjpqyegualhb");
+            = new AddressSpaceEntry().withPrefixLength(1146215181).withAddressSpace("adehxnltyfsopp");
         model = BinaryData.fromObject(model).toObject(AddressSpaceEntry.class);
-        Assertions.assertEquals(523400535, model.prefixLength());
-        Assertions.assertEquals("asxazjpqyegualhb", model.addressSpace());
+        Assertions.assertEquals(1146215181, model.prefixLength());
+        Assertions.assertEquals("adehxnltyfsopp", model.addressSpace());
     }
 }

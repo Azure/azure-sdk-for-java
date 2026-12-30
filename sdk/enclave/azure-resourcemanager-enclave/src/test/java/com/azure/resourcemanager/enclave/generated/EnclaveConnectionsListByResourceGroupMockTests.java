@@ -22,7 +22,7 @@ public final class EnclaveConnectionsListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"state\":\"PendingApproval\",\"communityResourceId\":\"zaj\",\"sourceResourceId\":\"nsjhwjuyxxb\",\"sourceCidr\":\"vmv\",\"destinationEndpointId\":\"aytuadxkxeqbwp\",\"provisioningState\":\"Accepted\",\"resourceCollection\":[\"ksarcdrnxsluvl\",\"ladltxkpbqhvfd\",\"qjwkrhwz\",\"anojisgglmvokat\"],\"updateMode\":\"Manual\"},\"location\":\"ctibpvbka\",\"tags\":{\"g\":\"smz\",\"eivmak\":\"fwakw\"},\"id\":\"hysowljuxlkbect\",\"name\":\"tfjmskdchmaiub\",\"type\":\"vlzw\"}]}";
+            = "{\"value\":[{\"properties\":{\"state\":\"Failed\",\"communityResourceId\":\"ykipfsdyepf\",\"sourceResourceId\":\"ocmbezacf\",\"sourceCidr\":\"tga\",\"destinationEndpointId\":\"wyqejgaao\",\"provisioningState\":\"Updating\",\"resourceCollection\":[\"ppgkqzkc\",\"zmffngdyfcixrh\",\"cqvhoejgoiutgwrm\"],\"updateMode\":\"Manual\"},\"location\":\"qha\",\"tags\":{\"hncogmipnml\":\"tac\",\"v\":\"q\"},\"id\":\"bhikeaqgr\",\"name\":\"gpomxpu\",\"type\":\"dtsdfjy\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class EnclaveConnectionsListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<EnclaveConnectionResource> response
-            = manager.enclaveConnections().listByResourceGroup("veitit", com.azure.core.util.Context.NONE);
+            = manager.enclaveConnections().listByResourceGroup("razwzlpzbt", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ctibpvbka", response.iterator().next().location());
-        Assertions.assertEquals("smz", response.iterator().next().tags().get("g"));
-        Assertions.assertEquals("zaj", response.iterator().next().properties().communityResourceId());
-        Assertions.assertEquals("nsjhwjuyxxb", response.iterator().next().properties().sourceResourceId());
-        Assertions.assertEquals("vmv", response.iterator().next().properties().sourceCidr());
-        Assertions.assertEquals("aytuadxkxeqbwp", response.iterator().next().properties().destinationEndpointId());
+        Assertions.assertEquals("qha", response.iterator().next().location());
+        Assertions.assertEquals("tac", response.iterator().next().tags().get("hncogmipnml"));
+        Assertions.assertEquals("ykipfsdyepf", response.iterator().next().properties().communityResourceId());
+        Assertions.assertEquals("ocmbezacf", response.iterator().next().properties().sourceResourceId());
+        Assertions.assertEquals("tga", response.iterator().next().properties().sourceCidr());
+        Assertions.assertEquals("wyqejgaao", response.iterator().next().properties().destinationEndpointId());
     }
 }

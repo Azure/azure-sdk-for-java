@@ -10,6 +10,11 @@
 - [NotifyInitiator](#approval_notifyinitiator)
 - [Update](#approval_update)
 
+## CatalogServices
+
+- [Get](#catalogservices_get)
+- [List](#catalogservices_list)
+
 ## Community
 
 - [CheckAddressSpaceAvailability](#community_checkaddressspaceavailability)
@@ -67,6 +72,15 @@
 
 - [List](#operations_list)
 
+## ServiceCatalog
+
+- [CreateOrUpdate](#servicecatalog_createorupdate)
+- [Delete](#servicecatalog_delete)
+- [GetByResourceGroup](#servicecatalog_getbyresourcegroup)
+- [List](#servicecatalog_list)
+- [ListByResourceGroup](#servicecatalog_listbyresourcegroup)
+- [Update](#servicecatalog_update)
+
 ## TransitHub
 
 - [CreateOrUpdate](#transithub_createorupdate)
@@ -111,7 +125,7 @@ import java.util.Arrays;
  */
 public final class ApprovalCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Approvals_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/Approvals_CreateOrUpdate.json
      */
     /**
      * Sample code: Approval_CreateOrUpdate.
@@ -124,7 +138,7 @@ public final class ApprovalCreateOrUpdateSamples {
             .withExistingResourceUri(
                 "subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/enclaveconnections/TestMyEnclaveConnection")
             .withProperties(new ApprovalProperties().withParentResourceId(
-                "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/microsoft.mission/virtualenclaves/TestMyEnclave")
+                "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualEnclaves/TestMyEnclave")
                 .withGrandparentResourceId(
                     "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/testrg/providers/Microsoft.Mission/communities/TestMyCommunity")
                 .withApprovers(Arrays.asList(new Approver().withApproverEntraId("00000000-0000-0000-0000-000000000000")
@@ -150,7 +164,7 @@ public final class ApprovalCreateOrUpdateSamples {
  */
 public final class ApprovalDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Approvals_Delete.json
+     * x-ms-original-file: 2026-11-01-preview/Approvals_Delete.json
      */
     /**
      * Sample code: Approval_Delete.
@@ -174,7 +188,7 @@ public final class ApprovalDeleteSamples {
  */
 public final class ApprovalGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Approvals_Get.json
+     * x-ms-original-file: 2026-11-01-preview/Approvals_Get.json
      */
     /**
      * Sample code: Approval_Get.
@@ -198,7 +212,7 @@ public final class ApprovalGetSamples {
  */
 public final class ApprovalListByParentSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Approvals_ListByParent.json
+     * x-ms-original-file: 2026-11-01-preview/Approvals_ListByParent.json
      */
     /**
      * Sample code: Approval_ListByParent.
@@ -225,7 +239,7 @@ import com.azure.resourcemanager.enclave.models.ApprovalActionRequestApprovalSta
  */
 public final class ApprovalNotifyInitiatorSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Approvals_NotifyInitiator.json
+     * x-ms-original-file: 2026-11-01-preview/Approvals_NotifyInitiator.json
      */
     /**
      * Sample code: Approval_NotifyInitiator.
@@ -260,7 +274,7 @@ import java.util.Arrays;
  */
 public final class ApprovalUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Approvals_Update.json
+     * x-ms-original-file: 2026-11-01-preview/Approvals_Update.json
      */
     /**
      * Sample code: Approval_Update.
@@ -275,7 +289,7 @@ public final class ApprovalUpdateSamples {
             .getValue();
         resource.update()
             .withProperties(new ApprovalPatchProperties().withParentResourceId(
-                "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/microsoft.mission/virtualenclaves/TestMyEnclave")
+                "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualEnclaves/TestMyEnclave")
                 .withGrandparentResourceId(
                     "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/testrg/providers/Microsoft.Mission/communities/TestMyCommunity")
                 .withApprovers(Arrays.asList(new Approver().withApproverEntraId("00000000-0000-0000-0000-000000000000")
@@ -293,6 +307,49 @@ public final class ApprovalUpdateSamples {
 }
 ```
 
+### CatalogServices_Get
+
+```java
+/**
+ * Samples for CatalogServices Get.
+ */
+public final class CatalogServicesGetSamples {
+    /*
+     * x-ms-original-file: 2026-11-01-preview/CatalogServices_Get.json
+     */
+    /**
+     * Sample code: CatalogServices_Get.
+     * 
+     * @param manager Entry point to AzureEnclaveManager.
+     */
+    public static void catalogServicesGet(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
+        manager.catalogServices().getWithResponse("keyVaultV2", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### CatalogServices_List
+
+```java
+/**
+ * Samples for CatalogServices List.
+ */
+public final class CatalogServicesListSamples {
+    /*
+     * x-ms-original-file: 2026-11-01-preview/CatalogServices_ListBySubscription.json
+     */
+    /**
+     * Sample code: CatalogServices_ListBySubscription.
+     * 
+     * @param manager Entry point to AzureEnclaveManager.
+     */
+    public static void
+        catalogServicesListBySubscription(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
+        manager.catalogServices().list(com.azure.core.util.Context.NONE);
+    }
+}
+```
+
 ### Community_CheckAddressSpaceAvailability
 
 ```java
@@ -303,7 +360,7 @@ import com.azure.resourcemanager.enclave.models.CheckAddressSpaceAvailabilityReq
  */
 public final class CommunityCheckAddressSpaceAvailabilitySamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Community_PostCheckAddressSpaceAvailability.json
+     * x-ms-original-file: 2026-11-01-preview/Community_PostCheckAddressSpaceAvailability.json
      */
     /**
      * Sample code: Community_CheckAddressSpaceAvailability.
@@ -347,6 +404,7 @@ import com.azure.resourcemanager.enclave.models.Principal;
 import com.azure.resourcemanager.enclave.models.PrincipalType;
 import com.azure.resourcemanager.enclave.models.RoleAssignmentItem;
 import com.azure.resourcemanager.enclave.models.ServiceIdentifier;
+import com.azure.resourcemanager.enclave.models.SubnetJoinPolicyMode;
 import com.azure.resourcemanager.enclave.models.UserAssignedIdentity;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -357,7 +415,7 @@ import java.util.Map;
  */
 public final class CommunityCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Community_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/Community_CreateOrUpdate.json
      */
     /**
      * Sample code: Community_CreateOrUpdate.
@@ -372,7 +430,7 @@ public final class CommunityCreateOrUpdateSamples {
             .withTags(mapOf("sampletag", "samplevalue"))
             .withProperties(
                 new CommunityProperties().withAddressSpace("")
-                    .withDnsServers(Arrays.asList("azure.net"))
+                    .withDnsServers(Arrays.asList("10.0.0.4"))
                     .withGovernedServiceList(
                         Arrays
                             .asList(
@@ -448,6 +506,7 @@ public final class CommunityCreateOrUpdateSamples {
                             .withPrincipals(Arrays.asList(new Principal().withId("355a6bb0-abc0-4cba-000d-12a345b678c9")
                                 .withType(PrincipalType.USER)))))
                     .withFirewallSku(FirewallSKU.STANDARD)
+                    .withSubnetJoinPolicyMode(SubnetJoinPolicyMode.DENY)
                     .withGranularApprovalSettings(
                         new ApprovalSettings()
                             .withCommunityEndpointUpdate(
@@ -533,7 +592,7 @@ public final class CommunityCreateOrUpdateSamples {
  */
 public final class CommunityDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Community_Delete.json
+     * x-ms-original-file: 2026-11-01-preview/Community_Delete.json
      */
     /**
      * Sample code: Community_Delete.
@@ -554,7 +613,7 @@ public final class CommunityDeleteSamples {
  */
 public final class CommunityGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Community_Get.json
+     * x-ms-original-file: 2026-11-01-preview/Community_Get.json
      */
     /**
      * Sample code: Community_Get.
@@ -576,7 +635,7 @@ public final class CommunityGetByResourceGroupSamples {
  */
 public final class CommunityListSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Community_ListBySubscription.json
+     * x-ms-original-file: 2026-11-01-preview/Community_ListBySubscription.json
      */
     /**
      * Sample code: Community_ListBySubscription.
@@ -597,7 +656,7 @@ public final class CommunityListSamples {
  */
 public final class CommunityListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Community_ListByResourceGroup.json
+     * x-ms-original-file: 2026-11-01-preview/Community_ListByResourceGroup.json
      */
     /**
      * Sample code: Community_ListByResourceGroup.
@@ -622,11 +681,15 @@ import com.azure.resourcemanager.enclave.models.GovernedServiceItem;
 import com.azure.resourcemanager.enclave.models.GovernedServiceItemEnforcement;
 import com.azure.resourcemanager.enclave.models.GovernedServiceItemOption;
 import com.azure.resourcemanager.enclave.models.GovernedServiceItemPolicyAction;
+import com.azure.resourcemanager.enclave.models.ManagedServiceIdentity;
+import com.azure.resourcemanager.enclave.models.ManagedServiceIdentityType;
 import com.azure.resourcemanager.enclave.models.MandatoryApprover;
 import com.azure.resourcemanager.enclave.models.Principal;
 import com.azure.resourcemanager.enclave.models.PrincipalType;
 import com.azure.resourcemanager.enclave.models.RoleAssignmentItem;
 import com.azure.resourcemanager.enclave.models.ServiceIdentifier;
+import com.azure.resourcemanager.enclave.models.SubnetJoinPolicyMode;
+import com.azure.resourcemanager.enclave.models.UserAssignedIdentity;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -636,7 +699,7 @@ import java.util.Map;
  */
 public final class CommunityUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Community_Update.json
+     * x-ms-original-file: 2026-11-01-preview/Community_Update.json
      */
     /**
      * Sample code: Community_Update.
@@ -650,7 +713,7 @@ public final class CommunityUpdateSamples {
         resource.update()
             .withTags(mapOf("sampletag", "samplevalue"))
             .withProperties(
-                new CommunityPatchProperties().withDnsServers(Arrays.asList("azure.net"))
+                new CommunityPatchProperties().withDnsServers(Arrays.asList("10.0.0.4"))
                     .withGovernedServiceList(
                         Arrays
                             .asList(
@@ -725,6 +788,7 @@ public final class CommunityUpdateSamples {
                         new RoleAssignmentItem().withRoleDefinitionId("18d7d88d-d35e-4fb5-a5c3-7773c20a72d9")
                             .withPrincipals(Arrays.asList(new Principal().withId("355a6bb0-abc0-4cba-000d-12a345b678c9")
                                 .withType(PrincipalType.USER)))))
+                    .withSubnetJoinPolicyMode(SubnetJoinPolicyMode.DENY)
                     .withGranularApprovalSettings(
                         new ApprovalSettingsPatchProperties()
                             .withCommunityEndpointUpdate(
@@ -755,6 +819,11 @@ public final class CommunityUpdateSamples {
                             .withEnclaveMaintenanceMode(
                                 new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)))
                     .withAddressSpaces(Arrays.asList("10.0.0.0/16", "10.1.0.0/16")))
+            .withIdentity(new ManagedServiceIdentity()
+                .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/subid/resourceGroups/default-azurebatch-japaneast/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id1",
+                    new UserAssignedIdentity())))
             .apply();
     }
 
@@ -790,7 +859,7 @@ import java.util.Map;
  */
 public final class CommunityEndpointsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_CreateOrUpdate.json
      */
     /**
      * Sample code: CommunityEndpoints_CreateOrUpdate.
@@ -837,7 +906,7 @@ public final class CommunityEndpointsCreateOrUpdateSamples {
  */
 public final class CommunityEndpointsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_Delete.json
+     * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_Delete.json
      */
     /**
      * Sample code: CommunityEndpoints_Delete.
@@ -859,7 +928,7 @@ public final class CommunityEndpointsDeleteSamples {
  */
 public final class CommunityEndpointsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_Get.json
+     * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_Get.json
      */
     /**
      * Sample code: CommunityEndpoints_Get.
@@ -886,7 +955,7 @@ import com.azure.resourcemanager.enclave.models.ApprovalCallbackRequestResourceR
  */
 public final class CommunityEndpointsHandleApprovalCreationSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_HandleApprovalCreation.json
+     * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_HandleApprovalCreation.json
      */
     /**
      * Sample code: CommunityEndpoints_HandleApprovalCreation.
@@ -916,7 +985,7 @@ import com.azure.resourcemanager.enclave.models.ApprovalDeletionCallbackRequestR
  */
 public final class CommunityEndpointsHandleApprovalDeletionSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_HandleApprovalDeletion.json
+     * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_HandleApprovalDeletion.json
      */
     /**
      * Sample code: CommunityEndpoints_HandleApprovalDeletion.
@@ -942,7 +1011,7 @@ public final class CommunityEndpointsHandleApprovalDeletionSamples {
  */
 public final class CommunityEndpointsListByCommunityResourceSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_ListByCommunityResource.json
+     * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_ListByCommunityResource.json
      */
     /**
      * Sample code: CommunityEndpoints_ListByCommunityResource.
@@ -965,7 +1034,7 @@ public final class CommunityEndpointsListByCommunityResourceSamples {
  */
 public final class CommunityEndpointsListBySubscriptionSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_ListBySubscription.json
+     * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_ListBySubscription.json
      */
     /**
      * Sample code: CommunityEndpoints_ListBySubscription.
@@ -987,7 +1056,7 @@ public final class CommunityEndpointsListBySubscriptionSamples {
  */
 public final class CommunityEndpointsSyncSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_Sync.json
+     * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_Sync.json
      */
     /**
      * Sample code: CommunityEndpoints_Sync.
@@ -1020,7 +1089,7 @@ import java.util.Map;
  */
 public final class CommunityEndpointsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_Update.json
+     * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_Update.json
      */
     /**
      * Sample code: CommunityEndpoints_Update.
@@ -1073,7 +1142,7 @@ import java.util.Map;
  */
 public final class DedicatedHubCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/DedicatedHubs_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/DedicatedHubs_CreateOrUpdate.json
      */
     /**
      * Sample code: DedicatedHub_CreateOrUpdate.
@@ -1112,7 +1181,7 @@ public final class DedicatedHubCreateOrUpdateSamples {
  */
 public final class DedicatedHubDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/DedicatedHubs_Delete.json
+     * x-ms-original-file: 2026-11-01-preview/DedicatedHubs_Delete.json
      */
     /**
      * Sample code: DedicatedHub_Delete.
@@ -1134,7 +1203,7 @@ public final class DedicatedHubDeleteSamples {
  */
 public final class DedicatedHubGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/DedicatedHubs_Get.json
+     * x-ms-original-file: 2026-11-01-preview/DedicatedHubs_Get.json
      */
     /**
      * Sample code: DedicatedHub_Get.
@@ -1157,7 +1226,7 @@ public final class DedicatedHubGetSamples {
  */
 public final class DedicatedHubListByCommunityResourceSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/DedicatedHubs_ListByCommunityResource.json
+     * x-ms-original-file: 2026-11-01-preview/DedicatedHubs_ListByCommunityResource.json
      */
     /**
      * Sample code: DedicatedHub_ListByCommunityResource.
@@ -1180,7 +1249,7 @@ public final class DedicatedHubListByCommunityResourceSamples {
  */
 public final class DedicatedHubListBySubscriptionSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/DedicatedHubs_ListBySubscription.json
+     * x-ms-original-file: 2026-11-01-preview/DedicatedHubs_ListBySubscription.json
      */
     /**
      * Sample code: DedicatedHub_ListBySubscription.
@@ -1207,7 +1276,7 @@ import java.util.Map;
  */
 public final class DedicatedHubUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/DedicatedHubs_Update.json
+     * x-ms-original-file: 2026-11-01-preview/DedicatedHubs_Update.json
      */
     /**
      * Sample code: DedicatedHub_Update.
@@ -1250,7 +1319,7 @@ import java.util.Map;
  */
 public final class EnclaveConnectionCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveConnection_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveConnection_CreateOrUpdate.json
      */
     /**
      * Sample code: EnclaveConnection_CreateOrUpdate.
@@ -1266,10 +1335,10 @@ public final class EnclaveConnectionCreateOrUpdateSamples {
             .withProperties(new EnclaveConnectionProperties().withCommunityResourceId(
                 "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/testrg/providers/Microsoft.Mission/communities/TestMyCommunity")
                 .withSourceResourceId(
-                    "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/microsoft.mission/virtualenclaves/TestMyEnclave")
+                    "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualEnclaves/TestMyEnclave")
                 .withSourceCidr("10.0.0.0/24")
                 .withDestinationEndpointId(
-                    "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualenclaves/TestMyEnclave/enclaveendpoints/TestMyEnclaveEndpoint"))
+                    "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualEnclaves/TestMyEnclave/enclaveEndpoints/TestMyEnclaveEndpoint"))
             .create();
     }
 
@@ -1295,7 +1364,7 @@ public final class EnclaveConnectionCreateOrUpdateSamples {
  */
 public final class EnclaveConnectionDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveConnection_Delete.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveConnection_Delete.json
      */
     /**
      * Sample code: EnclaveConnection_Delete.
@@ -1316,7 +1385,7 @@ public final class EnclaveConnectionDeleteSamples {
  */
 public final class EnclaveConnectionGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveConnection_Get.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveConnection_Get.json
      */
     /**
      * Sample code: EnclaveConnection_Get.
@@ -1342,7 +1411,7 @@ import com.azure.resourcemanager.enclave.models.ApprovalCallbackRequestResourceR
  */
 public final class EnclaveConnectionHandleApprovalCreationSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveConnection_HandleApprovalCreation.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveConnection_HandleApprovalCreation.json
      */
     /**
      * Sample code: EnclaveConnection_HandleApprovalCreation.
@@ -1373,7 +1442,7 @@ import com.azure.resourcemanager.enclave.models.ApprovalDeletionCallbackRequestR
  */
 public final class EnclaveConnectionHandleApprovalDeletionSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveConnection_HandleApprovalDeletion.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveConnection_HandleApprovalDeletion.json
      */
     /**
      * Sample code: EnclaveConnection_HandleApprovalDeletion.
@@ -1398,7 +1467,7 @@ public final class EnclaveConnectionHandleApprovalDeletionSamples {
  */
 public final class EnclaveConnectionListSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveConnection_ListBySubscription.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveConnection_ListBySubscription.json
      */
     /**
      * Sample code: EnclaveConnection_ListBySubscription.
@@ -1420,7 +1489,7 @@ public final class EnclaveConnectionListSamples {
  */
 public final class EnclaveConnectionListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveConnection_ListByResourceGroup.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveConnection_ListByResourceGroup.json
      */
     /**
      * Sample code: EnclaveConnection_ListByResourceGroup.
@@ -1447,7 +1516,7 @@ import java.util.Map;
  */
 public final class EnclaveConnectionUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveConnection_Update.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveConnection_Update.json
      */
     /**
      * Sample code: EnclaveConnection_Update.
@@ -1494,7 +1563,7 @@ import java.util.Map;
  */
 public final class EnclaveEndpointsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveEndpoints_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveEndpoints_CreateOrUpdate.json
      */
     /**
      * Sample code: EnclaveEndpoints_CreateOrUpdate.
@@ -1538,7 +1607,7 @@ public final class EnclaveEndpointsCreateOrUpdateSamples {
  */
 public final class EnclaveEndpointsDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveEndpoints_Delete.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveEndpoints_Delete.json
      */
     /**
      * Sample code: EnclaveEndpoints_Delete.
@@ -1560,7 +1629,7 @@ public final class EnclaveEndpointsDeleteSamples {
  */
 public final class EnclaveEndpointsGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveEndpoints_Get.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveEndpoints_Get.json
      */
     /**
      * Sample code: EnclaveEndpoints_Get.
@@ -1586,7 +1655,7 @@ import com.azure.resourcemanager.enclave.models.ApprovalCallbackRequestResourceR
  */
 public final class EnclaveEndpointsHandleApprovalCreationSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveEndpoints_HandleApprovalCreation.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveEndpoints_HandleApprovalCreation.json
      */
     /**
      * Sample code: EnclaveEndpoints_HandleApprovalCreation.
@@ -1616,7 +1685,7 @@ import com.azure.resourcemanager.enclave.models.ApprovalDeletionCallbackRequestR
  */
 public final class EnclaveEndpointsHandleApprovalDeletionSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveEndpoints_HandleApprovalDeletion.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveEndpoints_HandleApprovalDeletion.json
      */
     /**
      * Sample code: EnclaveEndpoints_HandleApprovalDeletion.
@@ -1642,7 +1711,7 @@ public final class EnclaveEndpointsHandleApprovalDeletionSamples {
  */
 public final class EnclaveEndpointsListByEnclaveResourceSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveEndpoints_ListByEnclaveResource.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveEndpoints_ListByEnclaveResource.json
      */
     /**
      * Sample code: EnclaveEndpoints_ListByEnclaveResource.
@@ -1665,7 +1734,7 @@ public final class EnclaveEndpointsListByEnclaveResourceSamples {
  */
 public final class EnclaveEndpointsListBySubscriptionSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveEndpoints_ListBySubscription.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveEndpoints_ListBySubscription.json
      */
     /**
      * Sample code: EnclaveEndpoints_ListBySubscription.
@@ -1696,7 +1765,7 @@ import java.util.Map;
  */
 public final class EnclaveEndpointsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveEndpoints_Update.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveEndpoints_Update.json
      */
     /**
      * Sample code: EnclaveEndpoints_Update.
@@ -1740,7 +1809,7 @@ public final class EnclaveEndpointsUpdateSamples {
  */
 public final class OperationsListSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Operations_List.json
+     * x-ms-original-file: 2026-11-01-preview/Operations_List.json
      */
     /**
      * Sample code: Operations_List.
@@ -1749,6 +1818,187 @@ public final class OperationsListSamples {
      */
     public static void operationsList(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
         manager.operations().list(com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### ServiceCatalog_CreateOrUpdate
+
+```java
+import com.azure.resourcemanager.enclave.models.ServiceCatalogItem;
+import com.azure.resourcemanager.enclave.models.ServiceCatalogProperties;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Samples for ServiceCatalog CreateOrUpdate.
+ */
+public final class ServiceCatalogCreateOrUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-11-01-preview/ServiceCatalog_CreateOrUpdate.json
+     */
+    /**
+     * Sample code: ServiceCatalog_CreateOrUpdate.
+     * 
+     * @param manager Entry point to AzureEnclaveManager.
+     */
+    public static void serviceCatalogCreateOrUpdate(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
+        manager.serviceCatalogs()
+            .define("TestMyServiceCatalog")
+            .withRegion("westcentralus")
+            .withExistingResourceGroup("rgopenapi")
+            .withProperties(new ServiceCatalogProperties()
+                .withServices(Arrays.asList(new ServiceCatalogItem().withServiceName("keyVaultV2").withVersion("4.1"),
+                    new ServiceCatalogItem().withServiceName("aksV2"))))
+            .withTags(mapOf("environment", "production"))
+            .create();
+    }
+
+    // Use "Map.of" if available
+    @SuppressWarnings("unchecked")
+    private static <T> Map<String, T> mapOf(Object... inputs) {
+        Map<String, T> map = new HashMap<>();
+        for (int i = 0; i < inputs.length; i += 2) {
+            String key = (String) inputs[i];
+            T value = (T) inputs[i + 1];
+            map.put(key, value);
+        }
+        return map;
+    }
+}
+```
+
+### ServiceCatalog_Delete
+
+```java
+/**
+ * Samples for ServiceCatalog Delete.
+ */
+public final class ServiceCatalogDeleteSamples {
+    /*
+     * x-ms-original-file: 2026-11-01-preview/ServiceCatalog_Delete.json
+     */
+    /**
+     * Sample code: ServiceCatalog_Delete.
+     * 
+     * @param manager Entry point to AzureEnclaveManager.
+     */
+    public static void serviceCatalogDelete(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
+        manager.serviceCatalogs().delete("rgopenapi", "TestMyServiceCatalog", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### ServiceCatalog_GetByResourceGroup
+
+```java
+/**
+ * Samples for ServiceCatalog GetByResourceGroup.
+ */
+public final class ServiceCatalogGetByResourceGroupSamples {
+    /*
+     * x-ms-original-file: 2026-11-01-preview/ServiceCatalog_Get.json
+     */
+    /**
+     * Sample code: ServiceCatalog_Get.
+     * 
+     * @param manager Entry point to AzureEnclaveManager.
+     */
+    public static void serviceCatalogGet(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
+        manager.serviceCatalogs()
+            .getByResourceGroupWithResponse("rgopenapi", "TestMyServiceCatalog", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### ServiceCatalog_List
+
+```java
+/**
+ * Samples for ServiceCatalog List.
+ */
+public final class ServiceCatalogListSamples {
+    /*
+     * x-ms-original-file: 2026-11-01-preview/ServiceCatalog_ListBySubscription.json
+     */
+    /**
+     * Sample code: ServiceCatalog_ListBySubscription.
+     * 
+     * @param manager Entry point to AzureEnclaveManager.
+     */
+    public static void serviceCatalogListBySubscription(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
+        manager.serviceCatalogs().list(com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### ServiceCatalog_ListByResourceGroup
+
+```java
+/**
+ * Samples for ServiceCatalog ListByResourceGroup.
+ */
+public final class ServiceCatalogListByResourceGroupSamples {
+    /*
+     * x-ms-original-file: 2026-11-01-preview/ServiceCatalog_ListByResourceGroup.json
+     */
+    /**
+     * Sample code: ServiceCatalog_ListByResourceGroup.
+     * 
+     * @param manager Entry point to AzureEnclaveManager.
+     */
+    public static void
+        serviceCatalogListByResourceGroup(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
+        manager.serviceCatalogs().listByResourceGroup("rgopenapi", com.azure.core.util.Context.NONE);
+    }
+}
+```
+
+### ServiceCatalog_Update
+
+```java
+import com.azure.resourcemanager.enclave.models.ServiceCatalogItem;
+import com.azure.resourcemanager.enclave.models.ServiceCatalogPatchProperties;
+import com.azure.resourcemanager.enclave.models.ServiceCatalogResource;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Samples for ServiceCatalog Update.
+ */
+public final class ServiceCatalogUpdateSamples {
+    /*
+     * x-ms-original-file: 2026-11-01-preview/ServiceCatalog_Update.json
+     */
+    /**
+     * Sample code: ServiceCatalog_Update.
+     * 
+     * @param manager Entry point to AzureEnclaveManager.
+     */
+    public static void serviceCatalogUpdate(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
+        ServiceCatalogResource resource = manager.serviceCatalogs()
+            .getByResourceGroupWithResponse("rgopenapi", "TestMyServiceCatalog", com.azure.core.util.Context.NONE)
+            .getValue();
+        resource.update()
+            .withTags(mapOf("environment", "production", "updated", "true"))
+            .withProperties(new ServiceCatalogPatchProperties()
+                .withServices(Arrays.asList(new ServiceCatalogItem().withServiceName("keyVaultV2").withVersion("4.2"),
+                    new ServiceCatalogItem().withServiceName("aksV2"))))
+            .apply();
+    }
+
+    // Use "Map.of" if available
+    @SuppressWarnings("unchecked")
+    private static <T> Map<String, T> mapOf(Object... inputs) {
+        Map<String, T> map = new HashMap<>();
+        for (int i = 0; i < inputs.length; i += 2) {
+            String key = (String) inputs[i];
+            T value = (T) inputs[i + 1];
+            map.put(key, value);
+        }
+        return map;
     }
 }
 ```
@@ -1770,7 +2020,7 @@ import java.util.Map;
  */
 public final class TransitHubCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/TransitHub_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/TransitHub_CreateOrUpdate.json
      */
     /**
      * Sample code: TransitHub_CreateOrUpdate.
@@ -1812,7 +2062,7 @@ public final class TransitHubCreateOrUpdateSamples {
  */
 public final class TransitHubDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/TransitHub_Delete.json
+     * x-ms-original-file: 2026-11-01-preview/TransitHub_Delete.json
      */
     /**
      * Sample code: TransitHub_Delete.
@@ -1833,7 +2083,7 @@ public final class TransitHubDeleteSamples {
  */
 public final class TransitHubGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/TransitHub_Get.json
+     * x-ms-original-file: 2026-11-01-preview/TransitHub_Get.json
      */
     /**
      * Sample code: TransitHub_Get.
@@ -1855,7 +2105,7 @@ public final class TransitHubGetSamples {
  */
 public final class TransitHubListByCommunityResourceSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/TransitHub_ListByCommunityResource.json
+     * x-ms-original-file: 2026-11-01-preview/TransitHub_ListByCommunityResource.json
      */
     /**
      * Sample code: TransitHub_ListByCommunityResource.
@@ -1877,7 +2127,7 @@ public final class TransitHubListByCommunityResourceSamples {
  */
 public final class TransitHubListBySubscriptionSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/TransitHub_ListBySubscription.json
+     * x-ms-original-file: 2026-11-01-preview/TransitHub_ListBySubscription.json
      */
     /**
      * Sample code: TransitHub_ListBySubscription.
@@ -1908,7 +2158,7 @@ import java.util.Map;
  */
 public final class TransitHubUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/TransitHub_Update.json
+     * x-ms-original-file: 2026-11-01-preview/TransitHub_Update.json
      */
     /**
      * Sample code: TransitHub_Update.
@@ -1977,7 +2227,7 @@ import java.util.Map;
  */
 public final class VirtualEnclaveCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_CreateOrUpdate.json
      */
     /**
      * Sample code: VirtualEnclave_CreateOrUpdate.
@@ -1991,7 +2241,7 @@ public final class VirtualEnclaveCreateOrUpdateSamples {
             .withExistingResourceGroup("rgopenapi")
             .withTags(mapOf("Tag1", "Value1"))
             .withProperties(new VirtualEnclaveProperties().withCommunityResourceId(
-                "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/microsoft.mission/communities/TestMyCommunity")
+                "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/communities/TestMyCommunity")
                 .withBastionEnabled(true)
                 .withWorkloadResourceVisibility(ResourceVisibilityMode.DISABLED)
                 .withRbacInheritance(RbacInheritanceMode.DISABLED)
@@ -2018,6 +2268,7 @@ public final class VirtualEnclaveCreateOrUpdateSamples {
                 .withSubnetConfigurations(
                     Arrays.asList(new SubnetConfiguration().withSubnetName("test").withNetworkPrefixSize(26)))
                 .withAllowSubnetCommunication(true)
+                .withDnsServers(Arrays.asList("10.1.0.4", "10.1.0.5"))
                 .withEnclaveDefaultSettings(
                     new EnclaveDefaultSettingsModel().withDiagnosticDestination(DiagnosticDestination.BOTH))
                 .withMaintenanceModeConfiguration(new MaintenanceModeConfigurationModel()
@@ -2089,7 +2340,7 @@ public final class VirtualEnclaveCreateOrUpdateSamples {
  */
 public final class VirtualEnclaveDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_Delete.json
+     * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_Delete.json
      */
     /**
      * Sample code: VirtualEnclave_Delete.
@@ -2110,7 +2361,7 @@ public final class VirtualEnclaveDeleteSamples {
  */
 public final class VirtualEnclaveGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_Get.json
+     * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_Get.json
      */
     /**
      * Sample code: VirtualEnclave_Get.
@@ -2136,7 +2387,7 @@ import com.azure.resourcemanager.enclave.models.ApprovalCallbackRequestResourceR
  */
 public final class VirtualEnclaveHandleApprovalCreationSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_HandleApprovalCreation.json
+     * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_HandleApprovalCreation.json
      */
     /**
      * Sample code: VirtualEnclave_HandleApprovalCreation.
@@ -2167,7 +2418,7 @@ import com.azure.resourcemanager.enclave.models.ApprovalDeletionCallbackRequestR
  */
 public final class VirtualEnclaveHandleApprovalDeletionSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_HandleApprovalDeletion.json
+     * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_HandleApprovalDeletion.json
      */
     /**
      * Sample code: VirtualEnclave_HandleApprovalDeletion.
@@ -2192,7 +2443,7 @@ public final class VirtualEnclaveHandleApprovalDeletionSamples {
  */
 public final class VirtualEnclaveListSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_ListBySubscription.json
+     * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_ListBySubscription.json
      */
     /**
      * Sample code: VirtualEnclave_ListBySubscription.
@@ -2213,7 +2464,7 @@ public final class VirtualEnclaveListSamples {
  */
 public final class VirtualEnclaveListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_ListByResourceGroup.json
+     * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_ListByResourceGroup.json
      */
     /**
      * Sample code: VirtualEnclave_ListByResourceGroup.
@@ -2239,6 +2490,8 @@ import com.azure.resourcemanager.enclave.models.EnclaveResource;
 import com.azure.resourcemanager.enclave.models.MaintenanceModeConfigurationModelJustification;
 import com.azure.resourcemanager.enclave.models.MaintenanceModeConfigurationModelMode;
 import com.azure.resourcemanager.enclave.models.MaintenanceModeConfigurationPatchModel;
+import com.azure.resourcemanager.enclave.models.ManagedServiceIdentity;
+import com.azure.resourcemanager.enclave.models.ManagedServiceIdentityType;
 import com.azure.resourcemanager.enclave.models.MandatoryApprover;
 import com.azure.resourcemanager.enclave.models.Principal;
 import com.azure.resourcemanager.enclave.models.PrincipalType;
@@ -2246,6 +2499,7 @@ import com.azure.resourcemanager.enclave.models.RbacInheritanceMode;
 import com.azure.resourcemanager.enclave.models.ResourceVisibilityMode;
 import com.azure.resourcemanager.enclave.models.RoleAssignmentItem;
 import com.azure.resourcemanager.enclave.models.SubnetConfiguration;
+import com.azure.resourcemanager.enclave.models.UserAssignedIdentity;
 import com.azure.resourcemanager.enclave.models.VirtualEnclaveApprovalSettingsPatchProperties;
 import com.azure.resourcemanager.enclave.models.VirtualEnclavePatchProperties;
 import java.util.Arrays;
@@ -2257,7 +2511,7 @@ import java.util.Map;
  */
 public final class VirtualEnclaveUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_Update.json
+     * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_Update.json
      */
     /**
      * Sample code: VirtualEnclave_Update.
@@ -2265,6 +2519,82 @@ public final class VirtualEnclaveUpdateSamples {
      * @param manager Entry point to AzureEnclaveManager.
      */
     public static void virtualEnclaveUpdate(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
+        EnclaveResource resource = manager.virtualEnclaves()
+            .getByResourceGroupWithResponse("rgopenapi", "TestMyEnclave", com.azure.core.util.Context.NONE)
+            .getValue();
+        resource.update()
+            .withTags(mapOf("Tag1", "Value1"))
+            .withProperties(new VirtualEnclavePatchProperties().withBastionEnabled(true)
+                .withWorkloadResourceVisibility(ResourceVisibilityMode.DISABLED)
+                .withRbacInheritance(RbacInheritanceMode.DISABLED)
+                .withEnclaveRoleAssignments(Arrays.asList(
+                    new RoleAssignmentItem().withRoleDefinitionId("b24988ac-6180-42a0-ab88-20f7382dd24c")
+                        .withPrincipals(Arrays.asList(
+                            new Principal().withId("355a6bb0-abc0-4cba-000d-12a345b678c9").withType(PrincipalType.USER),
+                            new Principal().withId("355a6bb0-abc0-4cba-000d-12a345b678c0")
+                                .withType(PrincipalType.USER)))
+                        .withCondition("@RoleDefinition.Name StringNotEquals 'Owner'"),
+                    new RoleAssignmentItem().withRoleDefinitionId("18d7d88d-d35e-4fb5-a5c3-7773c20a72d9")
+                        .withPrincipals(Arrays.asList(new Principal().withId("355a6bb0-abc0-4cba-000d-12a345b678c9")
+                            .withType(PrincipalType.USER)))))
+                .withWorkloadRoleAssignments(Arrays.asList(
+                    new RoleAssignmentItem().withRoleDefinitionId("d73bb868-a0df-4d4d-bd69-98a00b01fccb")
+                        .withPrincipals(Arrays.asList(new Principal().withId("01234567-89ab-ef01-2345-0123456789ab")
+                            .withType(PrincipalType.GROUP)))
+                        .withCondition("@RoleDefinition.Name StringNotEquals 'Owner'"),
+                    new RoleAssignmentItem().withRoleDefinitionId("fb879df8-f326-4884-b1cf-06f3ad86be52")
+                        .withPrincipals(Arrays.asList(new Principal().withId("01234567-89ab-ef01-2345-0123456789ab")
+                            .withType(PrincipalType.GROUP)))))
+                .withAddressSpaces(
+                    Arrays.asList(new AddressSpaceEntry().withPrefixLength(23).withAddressSpace("10.1.0.0/23")))
+                .withSubnetConfigurations(
+                    Arrays.asList(new SubnetConfiguration().withSubnetName("test").withNetworkPrefixSize(26)))
+                .withDnsServers(Arrays.asList("10.1.0.6", "10.1.0.7"))
+                .withEnclaveDefaultSettings(
+                    new EnclaveDefaultSettingsPatchModel().withDiagnosticDestination(DiagnosticDestination.BOTH))
+                .withMaintenanceModeConfiguration(new MaintenanceModeConfigurationPatchModel()
+                    .withMode(MaintenanceModeConfigurationModelMode.OFF)
+                    .withPrincipals(Arrays.asList(
+                        new Principal().withId("355a6bb0-abc0-4cba-000d-12a345b678c9").withType(PrincipalType.USER)))
+                    .withJustification(MaintenanceModeConfigurationModelJustification.OFF))
+                .withDedicatedHubResourceId(
+                    "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestResourceGroup/providers/Microsoft.Mission/communities/TestMyCommunity/dedicatedHubs/TestDedicatedHub")
+                .withApprovalSettings(new VirtualEnclaveApprovalSettingsPatchProperties()
+                    .withEnclaveEndpointUpdate(
+                        new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
+                            .withMinimumApproversRequired(2)
+                            .withMandatoryApprovers(Arrays.asList(
+                                new MandatoryApprover().withApproverEntraId("00000000-0000-0000-0000-000000000001"))))
+                    .withConnectionCreation(
+                        new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
+                            .withMinimumApproversRequired(1)
+                            .withMandatoryApprovers(Arrays.asList(
+                                new MandatoryApprover().withApproverEntraId("00000000-0000-0000-0000-000000000002"))))
+                    .withConnectionUpdate(new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
+                        .withMinimumApproversRequired(1))
+                    .withEnclaveMaintenanceMode(
+                        new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
+                            .withMinimumApproversRequired(1)
+                            .withMandatoryApprovers(Arrays.asList(
+                                new MandatoryApprover().withApproverEntraId("00000000-0000-0000-0000-000000000003"))))))
+            .withIdentity(new ManagedServiceIdentity()
+                .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/subid/resourceGroups/default-azurebatch-japaneast/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id1",
+                    new UserAssignedIdentity())))
+            .apply();
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_Update_OmitDnsServers.json
+     */
+    /**
+     * Sample code: VirtualEnclave_Update_OmitDnsServers.
+     * 
+     * @param manager Entry point to AzureEnclaveManager.
+     */
+    public static void
+        virtualEnclaveUpdateOmitDnsServers(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
         EnclaveResource resource = manager.virtualEnclaves()
             .getByResourceGroupWithResponse("rgopenapi", "TestMyEnclave", com.azure.core.util.Context.NONE)
             .getValue();
@@ -2322,6 +2652,11 @@ public final class VirtualEnclaveUpdateSamples {
                             .withMinimumApproversRequired(1)
                             .withMandatoryApprovers(Arrays.asList(
                                 new MandatoryApprover().withApproverEntraId("00000000-0000-0000-0000-000000000003"))))))
+            .withIdentity(new ManagedServiceIdentity()
+                .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/subid/resourceGroups/default-azurebatch-japaneast/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id1",
+                    new UserAssignedIdentity())))
             .apply();
     }
 
@@ -2352,7 +2687,7 @@ import java.util.Map;
  */
 public final class WorkloadCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Workload_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/Workload_CreateOrUpdate.json
      */
     /**
      * Sample code: Workload_CreateOrUpdate.
@@ -2391,7 +2726,7 @@ public final class WorkloadCreateOrUpdateSamples {
  */
 public final class WorkloadDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Workload_Delete.json
+     * x-ms-original-file: 2026-11-01-preview/Workload_Delete.json
      */
     /**
      * Sample code: Workload_Delete.
@@ -2412,7 +2747,7 @@ public final class WorkloadDeleteSamples {
  */
 public final class WorkloadGetSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Workload_Get.json
+     * x-ms-original-file: 2026-11-01-preview/Workload_Get.json
      */
     /**
      * Sample code: Workload_Get.
@@ -2434,7 +2769,7 @@ public final class WorkloadGetSamples {
  */
 public final class WorkloadListByEnclaveResourceSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Workload_ListByEnclaveResource.json
+     * x-ms-original-file: 2026-11-01-preview/Workload_ListByEnclaveResource.json
      */
     /**
      * Sample code: Workload_ListByEnclaveResource.
@@ -2455,7 +2790,7 @@ public final class WorkloadListByEnclaveResourceSamples {
  */
 public final class WorkloadListBySubscriptionSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Workload_ListBySubscription.json
+     * x-ms-original-file: 2026-11-01-preview/Workload_ListBySubscription.json
      */
     /**
      * Sample code: Workload_ListBySubscription.
@@ -2482,7 +2817,7 @@ import java.util.Map;
  */
 public final class WorkloadUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Workload_Update.json
+     * x-ms-original-file: 2026-11-01-preview/Workload_Update.json
      */
     /**
      * Sample code: Workload_Update.

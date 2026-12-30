@@ -23,7 +23,7 @@ public final class ApprovalsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"parentResourceId\":\"ybajasqubf\",\"grandparentResourceId\":\"cywhj\",\"approvers\":[{\"approverEntraId\":\"chqohtfxcpupuk\",\"actionPerformed\":\"Rejected\",\"lastUpdatedAt\":\"2021-04-24T09:48:04Z\",\"mandatoryApprovalGroupMembershipIds\":[\"wdlvwtiwsmosaon\",\"qnamppultassa\"]},{\"approverEntraId\":\"kewnazeajbkajl\",\"actionPerformed\":\"Rejected\",\"lastUpdatedAt\":\"2021-09-19T09:46:32Z\",\"mandatoryApprovalGroupMembershipIds\":[\"dcvxodkrvfsxxby\",\"e\"]}],\"ticketId\":\"lvgecpwgoljtz\",\"createdAt\":\"2021-09-11T17:43:39Z\",\"stateChangedAt\":\"2021-09-16T06:13:11Z\",\"mandatoryApprovers\":[{\"approverEntraId\":\"bygoo\"},{\"approverEntraId\":\"xqapjxvazyjfucsa\"}],\"minimumApproversRequired\":7206438624439561718,\"approversApprovedCount\":2743967525442947516,\"mandatoryApproversApprovedCount\":7438913196486035950,\"approvedByEntraIds\":[\"asgmatrnzpd\",\"cd\"],\"requestMetadata\":{\"resourceAction\":\"akt\",\"approvalCallbackRoute\":\"ktz\",\"approvalCallbackPayload\":\"imyfpqdo\",\"approvalStatus\":\"Pending\"}},\"id\":\"nwyytfv\",\"name\":\"ct\",\"type\":\"jikffffgkuhznw\"}";
+            = "{\"properties\":{\"provisioningState\":\"Deleting\",\"parentResourceId\":\"uigvmua\",\"grandparentResourceId\":\"czfedyuep\",\"approvers\":[{\"approverEntraId\":\"lti\",\"actionPerformed\":\"Rejected\",\"lastUpdatedAt\":\"2021-08-20T19:38:51Z\",\"mandatoryApprovalGroupMembershipIds\":[\"weocfkumcfjxokye\",\"syasvfnkwmygjjek\",\"knfdr\",\"gjqyckgtxkrdtulc\"]}],\"ticketId\":\"jdkl\",\"createdAt\":\"2021-11-18T23:08:09Z\",\"stateChangedAt\":\"2021-08-03T21:07:38Z\",\"mandatoryApprovers\":[{\"approverEntraId\":\"zoonsv\"},{\"approverEntraId\":\"bch\"},{\"approverEntraId\":\"xfpwhd\"},{\"approverEntraId\":\"sl\"}],\"minimumApproversRequired\":6747566367170684315,\"approversApprovedCount\":3633730430805022785,\"mandatoryApproversApprovedCount\":5832812026972164584,\"approvedByEntraIds\":[\"yqshwyqxridtt\",\"saqjmkgx\",\"wqu\",\"uuylztpz\"],\"requestMetadata\":{\"resourceAction\":\"izevjyk\",\"approvalCallbackRoute\":\"vezefkhkqtwqle\",\"approvalCallbackPayload\":\"jzkcasfwzcntog\",\"approvalStatus\":\"Deleted\"}},\"id\":\"ajnrtwzvaq\",\"name\":\"ifmxawo\",\"type\":\"tfzknhrkm\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,21 +32,22 @@ public final class ApprovalsGetWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        ApprovalResource response
-            = manager.approvals().getWithResponse("vqtow", "h", com.azure.core.util.Context.NONE).getValue();
+        ApprovalResource response = manager.approvals()
+            .getWithResponse("qtnhjrfd", "fdvbbaexxjfwtg", com.azure.core.util.Context.NONE)
+            .getValue();
 
-        Assertions.assertEquals("ybajasqubf", response.properties().parentResourceId());
-        Assertions.assertEquals("cywhj", response.properties().grandparentResourceId());
-        Assertions.assertEquals("chqohtfxcpupuk", response.properties().approvers().get(0).approverEntraId());
+        Assertions.assertEquals("uigvmua", response.properties().parentResourceId());
+        Assertions.assertEquals("czfedyuep", response.properties().grandparentResourceId());
+        Assertions.assertEquals("lti", response.properties().approvers().get(0).approverEntraId());
         Assertions.assertEquals(ActionPerformed.REJECTED, response.properties().approvers().get(0).actionPerformed());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-24T09:48:04Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-20T19:38:51Z"),
             response.properties().approvers().get(0).lastUpdatedAt());
-        Assertions.assertEquals("lvgecpwgoljtz", response.properties().ticketId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-11T17:43:39Z"), response.properties().createdAt());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-16T06:13:11Z"), response.properties().stateChangedAt());
-        Assertions.assertEquals("akt", response.properties().requestMetadata().resourceAction());
-        Assertions.assertEquals("ktz", response.properties().requestMetadata().approvalCallbackRoute());
-        Assertions.assertEquals("imyfpqdo", response.properties().requestMetadata().approvalCallbackPayload());
-        Assertions.assertEquals(ApprovalStatus.PENDING, response.properties().requestMetadata().approvalStatus());
+        Assertions.assertEquals("jdkl", response.properties().ticketId());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-18T23:08:09Z"), response.properties().createdAt());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-08-03T21:07:38Z"), response.properties().stateChangedAt());
+        Assertions.assertEquals("izevjyk", response.properties().requestMetadata().resourceAction());
+        Assertions.assertEquals("vezefkhkqtwqle", response.properties().requestMetadata().approvalCallbackRoute());
+        Assertions.assertEquals("jzkcasfwzcntog", response.properties().requestMetadata().approvalCallbackPayload());
+        Assertions.assertEquals(ApprovalStatus.DELETED, response.properties().requestMetadata().approvalStatus());
     }
 }

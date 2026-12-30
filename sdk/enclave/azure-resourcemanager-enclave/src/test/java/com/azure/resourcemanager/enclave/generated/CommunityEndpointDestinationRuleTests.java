@@ -16,34 +16,34 @@ public final class CommunityEndpointDestinationRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommunityEndpointDestinationRule model = BinaryData.fromString(
-            "{\"destinationType\":\"IPAddress\",\"protocols\":[\"ESP\",\"ANY\"],\"transitHubResourceId\":\"ikzhajqglcfhmlrq\",\"direction\":\"Outbound\",\"endpointRuleName\":\"nqnzrd\",\"destination\":\"ovw\",\"ports\":\"nptgoeiybba\"}")
+            "{\"destinationType\":\"IPAddress\",\"protocols\":[\"ICMP\"],\"transitHubResourceId\":\"hsyrqunj\",\"direction\":\"Outbound\",\"endpointRuleName\":\"nxaulk\",\"destination\":\"kdk\",\"ports\":\"mjnnawtq\"}")
             .toObject(CommunityEndpointDestinationRule.class);
         Assertions.assertEquals(DestinationType.IPADDRESS, model.destinationType());
-        Assertions.assertEquals(CommunityEndpointProtocol.ESP, model.protocols().get(0));
-        Assertions.assertEquals("ikzhajqglcfhmlrq", model.transitHubResourceId());
+        Assertions.assertEquals(CommunityEndpointProtocol.ICMP, model.protocols().get(0));
+        Assertions.assertEquals("hsyrqunj", model.transitHubResourceId());
         Assertions.assertEquals(RuleDirection.OUTBOUND, model.direction());
-        Assertions.assertEquals("nqnzrd", model.endpointRuleName());
-        Assertions.assertEquals("ovw", model.destination());
-        Assertions.assertEquals("nptgoeiybba", model.ports());
+        Assertions.assertEquals("nxaulk", model.endpointRuleName());
+        Assertions.assertEquals("kdk", model.destination());
+        Assertions.assertEquals("mjnnawtq", model.ports());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CommunityEndpointDestinationRule model
             = new CommunityEndpointDestinationRule().withDestinationType(DestinationType.IPADDRESS)
-                .withProtocols(Arrays.asList(CommunityEndpointProtocol.ESP, CommunityEndpointProtocol.ANY))
-                .withTransitHubResourceId("ikzhajqglcfhmlrq")
+                .withProtocols(Arrays.asList(CommunityEndpointProtocol.ICMP))
+                .withTransitHubResourceId("hsyrqunj")
                 .withDirection(RuleDirection.OUTBOUND)
-                .withEndpointRuleName("nqnzrd")
-                .withDestination("ovw")
-                .withPorts("nptgoeiybba");
+                .withEndpointRuleName("nxaulk")
+                .withDestination("kdk")
+                .withPorts("mjnnawtq");
         model = BinaryData.fromObject(model).toObject(CommunityEndpointDestinationRule.class);
         Assertions.assertEquals(DestinationType.IPADDRESS, model.destinationType());
-        Assertions.assertEquals(CommunityEndpointProtocol.ESP, model.protocols().get(0));
-        Assertions.assertEquals("ikzhajqglcfhmlrq", model.transitHubResourceId());
+        Assertions.assertEquals(CommunityEndpointProtocol.ICMP, model.protocols().get(0));
+        Assertions.assertEquals("hsyrqunj", model.transitHubResourceId());
         Assertions.assertEquals(RuleDirection.OUTBOUND, model.direction());
-        Assertions.assertEquals("nqnzrd", model.endpointRuleName());
-        Assertions.assertEquals("ovw", model.destination());
-        Assertions.assertEquals("nptgoeiybba", model.ports());
+        Assertions.assertEquals("nxaulk", model.endpointRuleName());
+        Assertions.assertEquals("kdk", model.destination());
+        Assertions.assertEquals("mjnnawtq", model.ports());
     }
 }

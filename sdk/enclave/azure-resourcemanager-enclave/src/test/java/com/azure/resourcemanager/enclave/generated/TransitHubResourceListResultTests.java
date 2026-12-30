@@ -15,17 +15,18 @@ public final class TransitHubResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TransitHubResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"Deleting\",\"state\":\"Failed\",\"transitOption\":{\"type\":\"Gateway\",\"params\":{\"scaleUnits\":7341482721394376832,\"remoteVirtualNetworkId\":\"aeoisrvh\"}},\"resourceCollection\":[\"r\",\"fukiscvwmzhw\",\"lefaxvxilcbtgn\"],\"securityProvider\":\"AzureFirewall\"},\"location\":\"yqxtjjfzql\",\"tags\":{\"smieknlra\":\"cavodggxdbe\",\"iuagydwqfbylyrfg\":\"iaa\",\"ojocqwogf\":\"agt\",\"uxylfsbtkadpy\":\"zjvusfzldmo\"},\"id\":\"own\",\"name\":\"tgkbugrjqctojc\",\"type\":\"isofieypefojyqd\"}],\"nextLink\":\"u\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"NotSpecified\",\"state\":\"PendingApproval\",\"transitOption\":{\"type\":\"ExpressRoute\",\"params\":{\"scaleUnits\":4263543179549066035,\"remoteVirtualNetworkId\":\"gfmo\"}},\"resourceCollection\":[\"hpqgatjeaahhvj\"],\"securityProvider\":\"None\"},\"location\":\"kzyb\",\"tags\":{\"xkyxvxevblbj\":\"idjks\"},\"id\":\"dnlj\",\"name\":\"age\",\"type\":\"aulx\"},{\"properties\":{\"provisioningState\":\"Deleting\",\"state\":\"PendingUpdate\",\"transitOption\":{\"type\":\"Peering\",\"params\":{\"scaleUnits\":4409807448883678204,\"remoteVirtualNetworkId\":\"nlsvxeiz\"}},\"resourceCollection\":[\"klnsrmffey\",\"xcktpiymerteeamm\",\"qiekkkzddrt\"],\"securityProvider\":\"None\"},\"location\":\"jbmxvavre\",\"tags\":{\"xs\":\"esvecuijpx\",\"wsawddjibabxvi\":\"wprtu\"},\"id\":\"itvtzeexavo\",\"name\":\"tfgle\",\"type\":\"dmdqb\"},{\"properties\":{\"provisioningState\":\"Succeeded\",\"state\":\"Approved\",\"transitOption\":{\"type\":\"ExpressRoute\",\"params\":{\"scaleUnits\":7692078568165207428,\"remoteVirtualNetworkId\":\"lhhxudbxvodhtnsi\"}},\"resourceCollection\":[\"hzmme\",\"ckdlpag\",\"rcxfailcfxwmdb\"],\"securityProvider\":\"AzureFirewall\"},\"location\":\"gsftufqobrjlnacg\",\"tags\":{\"kizvytn\":\"knh\",\"aaeranokqgukk\":\"zvulj\",\"oylaxxul\":\"qnvb\",\"whryvycytdcl\":\"disdosfjbjsvgj\"},\"id\":\"gc\",\"name\":\"knfnwmbtmvpdv\",\"type\":\"dhttzaefedxihchr\"}],\"nextLink\":\"k\"}")
             .toObject(TransitHubResourceListResult.class);
-        Assertions.assertEquals("yqxtjjfzql", model.value().get(0).location());
-        Assertions.assertEquals("cavodggxdbe", model.value().get(0).tags().get("smieknlra"));
-        Assertions.assertEquals(TransitHubState.FAILED, model.value().get(0).properties().state());
-        Assertions.assertEquals(TransitOptionType.GATEWAY, model.value().get(0).properties().transitOption().type());
-        Assertions.assertEquals(7341482721394376832L,
+        Assertions.assertEquals("kzyb", model.value().get(0).location());
+        Assertions.assertEquals("idjks", model.value().get(0).tags().get("xkyxvxevblbj"));
+        Assertions.assertEquals(TransitHubState.PENDING_APPROVAL, model.value().get(0).properties().state());
+        Assertions.assertEquals(TransitOptionType.EXPRESS_ROUTE,
+            model.value().get(0).properties().transitOption().type());
+        Assertions.assertEquals(4263543179549066035L,
             model.value().get(0).properties().transitOption().params().scaleUnits());
-        Assertions.assertEquals("aeoisrvh",
+        Assertions.assertEquals("gfmo",
             model.value().get(0).properties().transitOption().params().remoteVirtualNetworkId());
-        Assertions.assertEquals(SecurityProvider.AZURE_FIREWALL, model.value().get(0).properties().securityProvider());
-        Assertions.assertEquals("u", model.nextLink());
+        Assertions.assertEquals(SecurityProvider.NONE, model.value().get(0).properties().securityProvider());
+        Assertions.assertEquals("k", model.nextLink());
     }
 }

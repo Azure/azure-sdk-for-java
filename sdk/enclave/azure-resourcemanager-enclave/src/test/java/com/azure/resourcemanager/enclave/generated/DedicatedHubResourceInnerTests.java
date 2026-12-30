@@ -16,21 +16,21 @@ public final class DedicatedHubResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DedicatedHubResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"vHubResourceId\":\"as\",\"firewallResourceId\":\"haq\",\"firewallPolicyResourceId\":\"ss\",\"designation\":\"Pooled\",\"provisioningState\":\"Running\"},\"location\":\"dsrezpdrhneuyow\",\"tags\":{\"sibircgpi\":\"wyt\"},\"id\":\"pzimejzanlfzxi\",\"name\":\"vrmbzono\",\"type\":\"i\"}")
+            "{\"properties\":{\"vHubResourceId\":\"mdjrkvfgbvfvp\",\"firewallResourceId\":\"odacizs\",\"firewallPolicyResourceId\":\"lhkrribdeibqipqk\",\"designation\":\"Pooled\",\"provisioningState\":\"Running\"},\"location\":\"zwmk\",\"tags\":{\"wkqnyhg\":\"ajpjo\",\"jivfxzsjabib\":\"ij\",\"jxbkzbzkdvn\":\"ystawfsdjpvkvp\"},\"id\":\"jabudurgkakmo\",\"name\":\"zhjjklffhmouwq\",\"type\":\"gzrf\"}")
             .toObject(DedicatedHubResourceInner.class);
-        Assertions.assertEquals("dsrezpdrhneuyow", model.location());
-        Assertions.assertEquals("wyt", model.tags().get("sibircgpi"));
+        Assertions.assertEquals("zwmk", model.location());
+        Assertions.assertEquals("ajpjo", model.tags().get("wkqnyhg"));
         Assertions.assertEquals(Designation.POOLED, model.properties().designation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DedicatedHubResourceInner model = new DedicatedHubResourceInner().withLocation("dsrezpdrhneuyow")
-            .withTags(mapOf("sibircgpi", "wyt"))
+        DedicatedHubResourceInner model = new DedicatedHubResourceInner().withLocation("zwmk")
+            .withTags(mapOf("wkqnyhg", "ajpjo", "jivfxzsjabib", "ij", "jxbkzbzkdvn", "ystawfsdjpvkvp"))
             .withProperties(new DedicatedHubProperties().withDesignation(Designation.POOLED));
         model = BinaryData.fromObject(model).toObject(DedicatedHubResourceInner.class);
-        Assertions.assertEquals("dsrezpdrhneuyow", model.location());
-        Assertions.assertEquals("wyt", model.tags().get("sibircgpi"));
+        Assertions.assertEquals("zwmk", model.location());
+        Assertions.assertEquals("ajpjo", model.tags().get("wkqnyhg"));
         Assertions.assertEquals(Designation.POOLED, model.properties().designation());
     }
 

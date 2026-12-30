@@ -12,18 +12,18 @@ public final class TransitOptionParamsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TransitOptionParams model
-            = BinaryData.fromString("{\"scaleUnits\":2575726098394881595,\"remoteVirtualNetworkId\":\"ysuxmprafwgck\"}")
+            = BinaryData.fromString("{\"scaleUnits\":2033607653228693671,\"remoteVirtualNetworkId\":\"vtsoxf\"}")
                 .toObject(TransitOptionParams.class);
-        Assertions.assertEquals(2575726098394881595L, model.scaleUnits());
-        Assertions.assertEquals("ysuxmprafwgck", model.remoteVirtualNetworkId());
+        Assertions.assertEquals(2033607653228693671L, model.scaleUnits());
+        Assertions.assertEquals("vtsoxf", model.remoteVirtualNetworkId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TransitOptionParams model = new TransitOptionParams().withScaleUnits(2575726098394881595L)
-            .withRemoteVirtualNetworkId("ysuxmprafwgck");
+        TransitOptionParams model
+            = new TransitOptionParams().withScaleUnits(2033607653228693671L).withRemoteVirtualNetworkId("vtsoxf");
         model = BinaryData.fromObject(model).toObject(TransitOptionParams.class);
-        Assertions.assertEquals(2575726098394881595L, model.scaleUnits());
-        Assertions.assertEquals("ysuxmprafwgck", model.remoteVirtualNetworkId());
+        Assertions.assertEquals(2033607653228693671L, model.scaleUnits());
+        Assertions.assertEquals("vtsoxf", model.remoteVirtualNetworkId());
     }
 }

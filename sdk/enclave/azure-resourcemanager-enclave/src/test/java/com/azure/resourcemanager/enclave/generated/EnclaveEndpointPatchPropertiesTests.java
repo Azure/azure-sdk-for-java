@@ -16,36 +16,29 @@ public final class EnclaveEndpointPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnclaveEndpointPatchProperties model = BinaryData.fromString(
-            "{\"ruleCollection\":[{\"protocols\":[\"ESP\",\"ICMP\",\"TCP\"],\"endpointRuleName\":\"udbxv\",\"destination\":\"htnsi\",\"ports\":\"dhzmmesckdlp\"},{\"protocols\":[\"AH\",\"TCP\",\"UDP\",\"ICMP\"],\"endpointRuleName\":\"ilcfxwmdboxd\",\"destination\":\"sftufqobrjlna\",\"ports\":\"cc\"}],\"updateMode\":\"Automatic\"}")
+            "{\"ruleCollection\":[{\"protocols\":[\"ICMP\",\"ICMP\",\"ICMP\"],\"endpointRuleName\":\"utmzlbiojlvfhrbb\",\"destination\":\"eqvcwwyyurmoch\",\"ports\":\"rprsnm\"}],\"updateMode\":\"Manual\"}")
             .toObject(EnclaveEndpointPatchProperties.class);
-        Assertions.assertEquals(EnclaveEndpointProtocol.ESP, model.ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("udbxv", model.ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("htnsi", model.ruleCollection().get(0).destination());
-        Assertions.assertEquals("dhzmmesckdlp", model.ruleCollection().get(0).ports());
-        Assertions.assertEquals(UpdateMode.AUTOMATIC, model.updateMode());
+        Assertions.assertEquals(EnclaveEndpointProtocol.ICMP, model.ruleCollection().get(0).protocols().get(0));
+        Assertions.assertEquals("utmzlbiojlvfhrbb", model.ruleCollection().get(0).endpointRuleName());
+        Assertions.assertEquals("eqvcwwyyurmoch", model.ruleCollection().get(0).destination());
+        Assertions.assertEquals("rprsnm", model.ruleCollection().get(0).ports());
+        Assertions.assertEquals(UpdateMode.MANUAL, model.updateMode());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EnclaveEndpointPatchProperties model = new EnclaveEndpointPatchProperties().withRuleCollection(Arrays.asList(
-            new EnclaveEndpointDestinationRule()
-                .withProtocols(Arrays.asList(EnclaveEndpointProtocol.ESP, EnclaveEndpointProtocol.ICMP,
-                    EnclaveEndpointProtocol.TCP))
-                .withEndpointRuleName("udbxv")
-                .withDestination("htnsi")
-                .withPorts("dhzmmesckdlp"),
-            new EnclaveEndpointDestinationRule()
-                .withProtocols(Arrays.asList(EnclaveEndpointProtocol.AH, EnclaveEndpointProtocol.TCP,
-                    EnclaveEndpointProtocol.UDP, EnclaveEndpointProtocol.ICMP))
-                .withEndpointRuleName("ilcfxwmdboxd")
-                .withDestination("sftufqobrjlna")
-                .withPorts("cc")))
-            .withUpdateMode(UpdateMode.AUTOMATIC);
+        EnclaveEndpointPatchProperties model
+            = new EnclaveEndpointPatchProperties().withRuleCollection(Arrays.asList(new EnclaveEndpointDestinationRule()
+                .withProtocols(Arrays.asList(EnclaveEndpointProtocol.ICMP, EnclaveEndpointProtocol.ICMP,
+                    EnclaveEndpointProtocol.ICMP))
+                .withEndpointRuleName("utmzlbiojlvfhrbb")
+                .withDestination("eqvcwwyyurmoch")
+                .withPorts("rprsnm"))).withUpdateMode(UpdateMode.MANUAL);
         model = BinaryData.fromObject(model).toObject(EnclaveEndpointPatchProperties.class);
-        Assertions.assertEquals(EnclaveEndpointProtocol.ESP, model.ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("udbxv", model.ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("htnsi", model.ruleCollection().get(0).destination());
-        Assertions.assertEquals("dhzmmesckdlp", model.ruleCollection().get(0).ports());
-        Assertions.assertEquals(UpdateMode.AUTOMATIC, model.updateMode());
+        Assertions.assertEquals(EnclaveEndpointProtocol.ICMP, model.ruleCollection().get(0).protocols().get(0));
+        Assertions.assertEquals("utmzlbiojlvfhrbb", model.ruleCollection().get(0).endpointRuleName());
+        Assertions.assertEquals("eqvcwwyyurmoch", model.ruleCollection().get(0).destination());
+        Assertions.assertEquals("rprsnm", model.ruleCollection().get(0).ports());
+        Assertions.assertEquals(UpdateMode.MANUAL, model.updateMode());
     }
 }

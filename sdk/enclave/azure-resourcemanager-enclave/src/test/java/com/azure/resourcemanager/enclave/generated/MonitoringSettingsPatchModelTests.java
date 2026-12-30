@@ -15,16 +15,16 @@ public final class MonitoringSettingsPatchModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MonitoringSettingsPatchModel model = BinaryData.fromString(
-            "{\"diagnosticDestinations\":[{\"destinationType\":\"CustomWorkspace\",\"customWorkspaceResourceId\":\"p\",\"diagnosticSettingsName\":\"dtpnapnyiropuhp\"},{\"destinationType\":\"CustomWorkspace\",\"customWorkspaceResourceId\":\"pgylg\",\"diagnosticSettingsName\":\"itxmedjvcslynqww\"},{\"destinationType\":\"CustomWorkspace\",\"customWorkspaceResourceId\":\"zzhxgktrm\",\"diagnosticSettingsName\":\"cnapkteoell\"},{\"destinationType\":\"EnclaveWorkspace\",\"customWorkspaceResourceId\":\"fdygpfqbuaceopz\",\"diagnosticSettingsName\":\"rhhuaopppcqeqx\"}],\"flowLogDestination\":{\"destinationType\":\"EnclaveWorkspace\",\"customWorkspaceResourceId\":\"ahzxctobgbk\",\"diagnosticSettingsName\":\"oizpostmgrcfbun\"}}")
+            "{\"diagnosticDestinations\":[{\"destinationType\":\"CustomWorkspace\",\"customWorkspaceResourceId\":\"sotftpvj\",\"diagnosticSettingsName\":\"exilzznfqqnvwpmq\"}],\"flowLogDestination\":{\"destinationType\":\"CustomWorkspace\",\"customWorkspaceResourceId\":\"oujmkcjhwqytj\",\"diagnosticSettingsName\":\"bnw\"}}")
             .toObject(MonitoringSettingsPatchModel.class);
         Assertions.assertEquals(MonitoringDestinationType.CUSTOM_WORKSPACE,
             model.diagnosticDestinations().get(0).destinationType());
-        Assertions.assertEquals("p", model.diagnosticDestinations().get(0).customWorkspaceResourceId());
-        Assertions.assertEquals("dtpnapnyiropuhp", model.diagnosticDestinations().get(0).diagnosticSettingsName());
-        Assertions.assertEquals(MonitoringDestinationType.ENCLAVE_WORKSPACE,
+        Assertions.assertEquals("sotftpvj", model.diagnosticDestinations().get(0).customWorkspaceResourceId());
+        Assertions.assertEquals("exilzznfqqnvwpmq", model.diagnosticDestinations().get(0).diagnosticSettingsName());
+        Assertions.assertEquals(MonitoringDestinationType.CUSTOM_WORKSPACE,
             model.flowLogDestination().destinationType());
-        Assertions.assertEquals("ahzxctobgbk", model.flowLogDestination().customWorkspaceResourceId());
-        Assertions.assertEquals("oizpostmgrcfbun", model.flowLogDestination().diagnosticSettingsName());
+        Assertions.assertEquals("oujmkcjhwqytj", model.flowLogDestination().customWorkspaceResourceId());
+        Assertions.assertEquals("bnw", model.flowLogDestination().diagnosticSettingsName());
     }
 
     @org.junit.jupiter.api.Test
@@ -32,29 +32,20 @@ public final class MonitoringSettingsPatchModelTests {
         MonitoringSettingsPatchModel model = new MonitoringSettingsPatchModel()
             .withDiagnosticDestinations(Arrays.asList(
                 new MonitoringDestinationPatchModel().withDestinationType(MonitoringDestinationType.CUSTOM_WORKSPACE)
-                    .withCustomWorkspaceResourceId("p")
-                    .withDiagnosticSettingsName("dtpnapnyiropuhp"),
-                new MonitoringDestinationPatchModel().withDestinationType(MonitoringDestinationType.CUSTOM_WORKSPACE)
-                    .withCustomWorkspaceResourceId("pgylg")
-                    .withDiagnosticSettingsName("itxmedjvcslynqww"),
-                new MonitoringDestinationPatchModel().withDestinationType(MonitoringDestinationType.CUSTOM_WORKSPACE)
-                    .withCustomWorkspaceResourceId("zzhxgktrm")
-                    .withDiagnosticSettingsName("cnapkteoell"),
-                new MonitoringDestinationPatchModel().withDestinationType(MonitoringDestinationType.ENCLAVE_WORKSPACE)
-                    .withCustomWorkspaceResourceId("fdygpfqbuaceopz")
-                    .withDiagnosticSettingsName("rhhuaopppcqeqx")))
+                    .withCustomWorkspaceResourceId("sotftpvj")
+                    .withDiagnosticSettingsName("exilzznfqqnvwpmq")))
             .withFlowLogDestination(
-                new MonitoringDestinationPatchModel().withDestinationType(MonitoringDestinationType.ENCLAVE_WORKSPACE)
-                    .withCustomWorkspaceResourceId("ahzxctobgbk")
-                    .withDiagnosticSettingsName("oizpostmgrcfbun"));
+                new MonitoringDestinationPatchModel().withDestinationType(MonitoringDestinationType.CUSTOM_WORKSPACE)
+                    .withCustomWorkspaceResourceId("oujmkcjhwqytj")
+                    .withDiagnosticSettingsName("bnw"));
         model = BinaryData.fromObject(model).toObject(MonitoringSettingsPatchModel.class);
         Assertions.assertEquals(MonitoringDestinationType.CUSTOM_WORKSPACE,
             model.diagnosticDestinations().get(0).destinationType());
-        Assertions.assertEquals("p", model.diagnosticDestinations().get(0).customWorkspaceResourceId());
-        Assertions.assertEquals("dtpnapnyiropuhp", model.diagnosticDestinations().get(0).diagnosticSettingsName());
-        Assertions.assertEquals(MonitoringDestinationType.ENCLAVE_WORKSPACE,
+        Assertions.assertEquals("sotftpvj", model.diagnosticDestinations().get(0).customWorkspaceResourceId());
+        Assertions.assertEquals("exilzznfqqnvwpmq", model.diagnosticDestinations().get(0).diagnosticSettingsName());
+        Assertions.assertEquals(MonitoringDestinationType.CUSTOM_WORKSPACE,
             model.flowLogDestination().destinationType());
-        Assertions.assertEquals("ahzxctobgbk", model.flowLogDestination().customWorkspaceResourceId());
-        Assertions.assertEquals("oizpostmgrcfbun", model.flowLogDestination().diagnosticSettingsName());
+        Assertions.assertEquals("oujmkcjhwqytj", model.flowLogDestination().customWorkspaceResourceId());
+        Assertions.assertEquals("bnw", model.flowLogDestination().diagnosticSettingsName());
     }
 }

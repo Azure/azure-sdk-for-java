@@ -15,21 +15,21 @@ import org.junit.jupiter.api.Assertions;
 public final class DedicatedHubPatchModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DedicatedHubPatchModel model = BinaryData.fromString(
-            "{\"properties\":{\"designation\":\"Pooled\"},\"tags\":{\"lbfjkwr\":\"tu\",\"hsyrqunj\":\"snkq\",\"akdkifmjnnawtqab\":\"hdenxaulk\"}}")
-            .toObject(DedicatedHubPatchModel.class);
-        Assertions.assertEquals(Designation.POOLED, model.properties().designation());
-        Assertions.assertEquals("tu", model.tags().get("lbfjkwr"));
+        DedicatedHubPatchModel model
+            = BinaryData.fromString("{\"properties\":{\"designation\":\"Reserved\"},\"tags\":{\"xxdtddmflh\":\"ct\"}}")
+                .toObject(DedicatedHubPatchModel.class);
+        Assertions.assertEquals(Designation.RESERVED, model.properties().designation());
+        Assertions.assertEquals("ct", model.tags().get("xxdtddmflh"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DedicatedHubPatchModel model = new DedicatedHubPatchModel()
-            .withProperties(new DedicatedHubPatchProperties().withDesignation(Designation.POOLED))
-            .withTags(mapOf("lbfjkwr", "tu", "hsyrqunj", "snkq", "akdkifmjnnawtqab", "hdenxaulk"));
+            .withProperties(new DedicatedHubPatchProperties().withDesignation(Designation.RESERVED))
+            .withTags(mapOf("xxdtddmflh", "ct"));
         model = BinaryData.fromObject(model).toObject(DedicatedHubPatchModel.class);
-        Assertions.assertEquals(Designation.POOLED, model.properties().designation());
-        Assertions.assertEquals("tu", model.tags().get("lbfjkwr"));
+        Assertions.assertEquals(Designation.RESERVED, model.properties().designation());
+        Assertions.assertEquals("ct", model.tags().get("xxdtddmflh"));
     }
 
     // Use "Map.of" if available

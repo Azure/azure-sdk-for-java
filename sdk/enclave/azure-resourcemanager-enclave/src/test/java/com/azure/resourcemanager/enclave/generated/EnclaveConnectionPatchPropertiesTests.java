@@ -12,14 +12,14 @@ public final class EnclaveConnectionPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnclaveConnectionPatchProperties model
-            = BinaryData.fromString("{\"sourceCidr\":\"kb\"}").toObject(EnclaveConnectionPatchProperties.class);
-        Assertions.assertEquals("kb", model.sourceCidr());
+            = BinaryData.fromString("{\"sourceCidr\":\"kpn\"}").toObject(EnclaveConnectionPatchProperties.class);
+        Assertions.assertEquals("kpn", model.sourceCidr());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EnclaveConnectionPatchProperties model = new EnclaveConnectionPatchProperties().withSourceCidr("kb");
+        EnclaveConnectionPatchProperties model = new EnclaveConnectionPatchProperties().withSourceCidr("kpn");
         model = BinaryData.fromObject(model).toObject(EnclaveConnectionPatchProperties.class);
-        Assertions.assertEquals("kb", model.sourceCidr());
+        Assertions.assertEquals("kpn", model.sourceCidr());
     }
 }

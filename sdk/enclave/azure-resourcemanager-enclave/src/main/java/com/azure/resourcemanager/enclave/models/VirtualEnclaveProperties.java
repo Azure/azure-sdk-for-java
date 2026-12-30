@@ -101,6 +101,12 @@ public final class VirtualEnclaveProperties implements JsonSerializable<VirtualE
     private Boolean allowSubnetCommunication;
 
     /*
+     * Ordered list of up to 20 unique IPv4 DNS server addresses. An empty list, or omitting the property on PUT, uses
+     * Azure-provided DNS. On PATCH, omitting the property leaves the current setting unchanged.
+     */
+    private List<String> dnsServers;
+
+    /*
      * Enclave default settings.
      */
     private EnclaveDefaultSettingsModel enclaveDefaultSettings;
@@ -395,6 +401,30 @@ public final class VirtualEnclaveProperties implements JsonSerializable<VirtualE
     }
 
     /**
+     * Get the dnsServers property: Ordered list of up to 20 unique IPv4 DNS server addresses. An empty list, or
+     * omitting the property on PUT, uses Azure-provided DNS. On PATCH, omitting the property leaves the current setting
+     * unchanged.
+     * 
+     * @return the dnsServers value.
+     */
+    public List<String> dnsServers() {
+        return this.dnsServers;
+    }
+
+    /**
+     * Set the dnsServers property: Ordered list of up to 20 unique IPv4 DNS server addresses. An empty list, or
+     * omitting the property on PUT, uses Azure-provided DNS. On PATCH, omitting the property leaves the current setting
+     * unchanged.
+     * 
+     * @param dnsServers the dnsServers value to set.
+     * @return the VirtualEnclaveProperties object itself.
+     */
+    public VirtualEnclaveProperties withDnsServers(List<String> dnsServers) {
+        this.dnsServers = dnsServers;
+        return this;
+    }
+
+    /**
      * Get the enclaveDefaultSettings property: Enclave default settings.
      * 
      * @return the enclaveDefaultSettings value.
@@ -519,6 +549,7 @@ public final class VirtualEnclaveProperties implements JsonSerializable<VirtualE
         jsonWriter.writeArrayField("subnetConfigurations", this.subnetConfigurations,
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeBooleanField("allowSubnetCommunication", this.allowSubnetCommunication);
+        jsonWriter.writeArrayField("dnsServers", this.dnsServers, (writer, element) -> writer.writeString(element));
         jsonWriter.writeJsonField("enclaveDefaultSettings", this.enclaveDefaultSettings);
         jsonWriter.writeJsonField("maintenanceModeConfiguration", this.maintenanceModeConfiguration);
         jsonWriter.writeStringField("dedicatedHubResourceId", this.dedicatedHubResourceId);
@@ -593,6 +624,9 @@ public final class VirtualEnclaveProperties implements JsonSerializable<VirtualE
                 } else if ("allowSubnetCommunication".equals(fieldName)) {
                     deserializedVirtualEnclaveProperties.allowSubnetCommunication
                         = reader.getNullable(JsonReader::getBoolean);
+                } else if ("dnsServers".equals(fieldName)) {
+                    List<String> dnsServers = reader.readArray(reader1 -> reader1.getString());
+                    deserializedVirtualEnclaveProperties.dnsServers = dnsServers;
                 } else if ("enclaveDefaultSettings".equals(fieldName)) {
                     deserializedVirtualEnclaveProperties.enclaveDefaultSettings
                         = EnclaveDefaultSettingsModel.fromJson(reader);

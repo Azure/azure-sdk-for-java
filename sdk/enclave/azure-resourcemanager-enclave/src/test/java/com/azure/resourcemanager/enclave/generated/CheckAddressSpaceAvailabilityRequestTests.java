@@ -12,23 +12,22 @@ public final class CheckAddressSpaceAvailabilityRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CheckAddressSpaceAvailabilityRequest model = BinaryData
-            .fromString(
-                "{\"communityResourceId\":\"lqtmldgxob\",\"prefixLength\":1646739085,\"addressSpace\":\"lnpkciay\"}")
+            .fromString("{\"communityResourceId\":\"a\",\"prefixLength\":593802124,\"addressSpace\":\"srdvetn\"}")
             .toObject(CheckAddressSpaceAvailabilityRequest.class);
-        Assertions.assertEquals("lqtmldgxob", model.communityResourceId());
-        Assertions.assertEquals(1646739085, model.prefixLength());
-        Assertions.assertEquals("lnpkciay", model.addressSpace());
+        Assertions.assertEquals("a", model.communityResourceId());
+        Assertions.assertEquals(593802124, model.prefixLength());
+        Assertions.assertEquals("srdvetn", model.addressSpace());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CheckAddressSpaceAvailabilityRequest model
-            = new CheckAddressSpaceAvailabilityRequest().withCommunityResourceId("lqtmldgxob")
-                .withPrefixLength(1646739085)
-                .withAddressSpace("lnpkciay");
+            = new CheckAddressSpaceAvailabilityRequest().withCommunityResourceId("a")
+                .withPrefixLength(593802124)
+                .withAddressSpace("srdvetn");
         model = BinaryData.fromObject(model).toObject(CheckAddressSpaceAvailabilityRequest.class);
-        Assertions.assertEquals("lqtmldgxob", model.communityResourceId());
-        Assertions.assertEquals(1646739085, model.prefixLength());
-        Assertions.assertEquals("lnpkciay", model.addressSpace());
+        Assertions.assertEquals("a", model.communityResourceId());
+        Assertions.assertEquals(593802124, model.prefixLength());
+        Assertions.assertEquals("srdvetn", model.addressSpace());
     }
 }

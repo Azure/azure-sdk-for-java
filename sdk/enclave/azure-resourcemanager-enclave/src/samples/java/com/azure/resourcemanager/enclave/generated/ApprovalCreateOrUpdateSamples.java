@@ -17,7 +17,7 @@ import java.util.Arrays;
  */
 public final class ApprovalCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Approvals_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/Approvals_CreateOrUpdate.json
      */
     /**
      * Sample code: Approval_CreateOrUpdate.
@@ -30,7 +30,7 @@ public final class ApprovalCreateOrUpdateSamples {
             .withExistingResourceUri(
                 "subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/enclaveconnections/TestMyEnclaveConnection")
             .withProperties(new ApprovalProperties().withParentResourceId(
-                "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/microsoft.mission/virtualenclaves/TestMyEnclave")
+                "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualEnclaves/TestMyEnclave")
                 .withGrandparentResourceId(
                     "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/testrg/providers/Microsoft.Mission/communities/TestMyCommunity")
                 .withApprovers(Arrays.asList(new Approver().withApproverEntraId("00000000-0000-0000-0000-000000000000")

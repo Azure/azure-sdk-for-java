@@ -24,7 +24,7 @@ public final class EnclaveEndpointsListByEnclaveResourceMockTests {
     @Test
     public void testListByEnclaveResource() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"ruleCollection\":[{\"protocols\":[\"ICMP\",\"ICMP\",\"ANY\"],\"endpointRuleName\":\"olgisu\",\"destination\":\"bteogfg\",\"ports\":\"ij\"}],\"resourceCollection\":[\"wlefksxqceazfpxg\"],\"provisioningState\":\"Accepted\",\"updateMode\":\"Manual\"},\"location\":\"luyqqaiossscyvai\",\"tags\":{\"owpsfxt\":\"uacvfy\"},\"id\":\"dhsoymhpv\",\"name\":\"yqfttehdpboujst\",\"type\":\"fvvdshxcdedsue\"}]}";
+            = "{\"value\":[{\"properties\":{\"ruleCollection\":[{\"protocols\":[\"TCP\",\"UDP\",\"ANY\"],\"endpointRuleName\":\"cyizy\",\"destination\":\"cvxodkrvfsxxby\",\"ports\":\"sqlv\"}],\"resourceCollection\":[\"pwgoljt\",\"xnmxsdobygoogxqa\",\"j\",\"vaz\"],\"provisioningState\":\"Succeeded\",\"updateMode\":\"Automatic\"},\"location\":\"ao\",\"tags\":{\"kvibfa\":\"os\",\"nzpducdaaktu\":\"gmat\"},\"id\":\"ktz\",\"name\":\"oimyfpqd\",\"type\":\"wkppnwyytfvp\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,17 +34,17 @@ public final class EnclaveEndpointsListByEnclaveResourceMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<EnclaveEndpointResource> response = manager.enclaveEndpoints()
-            .listByEnclaveResource("wjyofgwhnkbtl", "ljssm", com.azure.core.util.Context.NONE);
+            .listByEnclaveResource("nhqnampp", "ltassaekewna", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("luyqqaiossscyvai", response.iterator().next().location());
-        Assertions.assertEquals("uacvfy", response.iterator().next().tags().get("owpsfxt"));
-        Assertions.assertEquals(EnclaveEndpointProtocol.ICMP,
+        Assertions.assertEquals("ao", response.iterator().next().location());
+        Assertions.assertEquals("os", response.iterator().next().tags().get("kvibfa"));
+        Assertions.assertEquals(EnclaveEndpointProtocol.TCP,
             response.iterator().next().properties().ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("olgisu",
+        Assertions.assertEquals("cyizy",
             response.iterator().next().properties().ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("bteogfg",
+        Assertions.assertEquals("cvxodkrvfsxxby",
             response.iterator().next().properties().ruleCollection().get(0).destination());
-        Assertions.assertEquals("ij", response.iterator().next().properties().ruleCollection().get(0).ports());
-        Assertions.assertEquals(UpdateMode.MANUAL, response.iterator().next().properties().updateMode());
+        Assertions.assertEquals("sqlv", response.iterator().next().properties().ruleCollection().get(0).ports());
+        Assertions.assertEquals(UpdateMode.AUTOMATIC, response.iterator().next().properties().updateMode());
     }
 }

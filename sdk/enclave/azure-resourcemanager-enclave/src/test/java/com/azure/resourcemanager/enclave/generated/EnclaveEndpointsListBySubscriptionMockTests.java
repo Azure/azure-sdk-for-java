@@ -24,7 +24,7 @@ public final class EnclaveEndpointsListBySubscriptionMockTests {
     @Test
     public void testListBySubscription() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"ruleCollection\":[{\"protocols\":[\"TCP\",\"ICMP\"],\"endpointRuleName\":\"xsmyltrw\",\"destination\":\"fmtbgwjdxwn\",\"ports\":\"kurrdreyzjwh\"},{\"protocols\":[\"ICMP\",\"ANY\"],\"endpointRuleName\":\"wzzqseuzuukykcy\",\"destination\":\"yqqz\",\"ports\":\"c\"},{\"protocols\":[\"UDP\"],\"endpointRuleName\":\"tewfopazdazgbsq\",\"destination\":\"ewqcfu\",\"ports\":\"dpvozglqj\"},{\"protocols\":[\"TCP\",\"TCP\"],\"endpointRuleName\":\"lctzeyowmndcovd\",\"destination\":\"qauxzan\",\"ports\":\"kvfruwkudr\"}],\"resourceCollection\":[\"ftxudqy\",\"mebunaucmc\",\"rtneemmja\"],\"provisioningState\":\"Updating\",\"updateMode\":\"Manual\"},\"location\":\"fnohaitran\",\"tags\":{\"fbngfcocef\":\"rwgudasmxub\",\"trauds\":\"priylfmp\"},\"id\":\"hlcdc\",\"name\":\"lregpq\",\"type\":\"moj\"}]}";
+            = "{\"value\":[{\"properties\":{\"ruleCollection\":[{\"protocols\":[\"AH\",\"UDP\",\"AH\"],\"endpointRuleName\":\"kke\",\"destination\":\"kj\",\"ports\":\"awgazmxjqifh\"},{\"protocols\":[\"TCP\",\"ESP\"],\"endpointRuleName\":\"mlzaahzb\",\"destination\":\"roolkolir\",\"ports\":\"mojusuz\"},{\"protocols\":[\"TCP\"],\"endpointRuleName\":\"vaaxoiala\",\"destination\":\"xw\",\"ports\":\"okdxkukmkcz\"}],\"resourceCollection\":[\"h\",\"oq\",\"qshavlj\",\"k\"],\"provisioningState\":\"Updating\",\"updateMode\":\"Automatic\"},\"location\":\"nthbbnkgzukwd\",\"tags\":{\"jncjmlfuyfjbp\":\"kjthfce\",\"yjmqrf\":\"iddhlrufzc\",\"azrhxudd\":\"iocuselqkr\"},\"id\":\"mdtff\",\"name\":\"sjmrkkhm\",\"type\":\"dmdlgyqixokw\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,18 +34,17 @@ public final class EnclaveEndpointsListBySubscriptionMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<EnclaveEndpointResource> response
-            = manager.enclaveEndpoints().listBySubscription("ygnxcgjtfrnqukt", com.azure.core.util.Context.NONE);
+            = manager.enclaveEndpoints().listBySubscription("tfjikffffgkuh", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("fnohaitran", response.iterator().next().location());
-        Assertions.assertEquals("rwgudasmxub", response.iterator().next().tags().get("fbngfcocef"));
-        Assertions.assertEquals(EnclaveEndpointProtocol.TCP,
+        Assertions.assertEquals("nthbbnkgzukwd", response.iterator().next().location());
+        Assertions.assertEquals("kjthfce", response.iterator().next().tags().get("jncjmlfuyfjbp"));
+        Assertions.assertEquals(EnclaveEndpointProtocol.AH,
             response.iterator().next().properties().ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("xsmyltrw",
+        Assertions.assertEquals("kke",
             response.iterator().next().properties().ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("fmtbgwjdxwn",
-            response.iterator().next().properties().ruleCollection().get(0).destination());
-        Assertions.assertEquals("kurrdreyzjwh",
+        Assertions.assertEquals("kj", response.iterator().next().properties().ruleCollection().get(0).destination());
+        Assertions.assertEquals("awgazmxjqifh",
             response.iterator().next().properties().ruleCollection().get(0).ports());
-        Assertions.assertEquals(UpdateMode.MANUAL, response.iterator().next().properties().updateMode());
+        Assertions.assertEquals(UpdateMode.AUTOMATIC, response.iterator().next().properties().updateMode());
     }
 }

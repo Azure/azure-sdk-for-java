@@ -17,27 +17,28 @@ public final class TransitHubPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TransitHubPatchProperties model = BinaryData.fromString(
-            "{\"state\":\"PendingApproval\",\"transitOption\":{\"type\":\"ExpressRoute\",\"params\":{\"scaleUnits\":2080224947658838813,\"remoteVirtualNetworkId\":\"cxgkmoyxcdyui\"}},\"securityProvider\":\"None\"}")
+            "{\"state\":\"PendingApproval\",\"transitOption\":{\"type\":\"Gateway\",\"params\":{\"scaleUnits\":8277292798365451719,\"remoteVirtualNetworkId\":\"ezkgi\"}},\"securityProvider\":\"None\"}")
             .toObject(TransitHubPatchProperties.class);
         Assertions.assertEquals(TransitHubState.PENDING_APPROVAL, model.state());
-        Assertions.assertEquals(TransitOptionType.EXPRESS_ROUTE, model.transitOption().type());
-        Assertions.assertEquals(2080224947658838813L, model.transitOption().params().scaleUnits());
-        Assertions.assertEquals("cxgkmoyxcdyui", model.transitOption().params().remoteVirtualNetworkId());
+        Assertions.assertEquals(TransitOptionType.GATEWAY, model.transitOption().type());
+        Assertions.assertEquals(8277292798365451719L, model.transitOption().params().scaleUnits());
+        Assertions.assertEquals("ezkgi", model.transitOption().params().remoteVirtualNetworkId());
         Assertions.assertEquals(SecurityProvider.NONE, model.securityProvider());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TransitHubPatchProperties model = new TransitHubPatchProperties().withState(TransitHubState.PENDING_APPROVAL)
-            .withTransitOption(new TransitOption().withType(TransitOptionType.EXPRESS_ROUTE)
-                .withParams(new TransitOptionParams().withScaleUnits(2080224947658838813L)
-                    .withRemoteVirtualNetworkId("cxgkmoyxcdyui")))
-            .withSecurityProvider(SecurityProvider.NONE);
+        TransitHubPatchProperties model
+            = new TransitHubPatchProperties().withState(TransitHubState.PENDING_APPROVAL)
+                .withTransitOption(new TransitOption().withType(TransitOptionType.GATEWAY)
+                    .withParams(new TransitOptionParams().withScaleUnits(8277292798365451719L)
+                        .withRemoteVirtualNetworkId("ezkgi")))
+                .withSecurityProvider(SecurityProvider.NONE);
         model = BinaryData.fromObject(model).toObject(TransitHubPatchProperties.class);
         Assertions.assertEquals(TransitHubState.PENDING_APPROVAL, model.state());
-        Assertions.assertEquals(TransitOptionType.EXPRESS_ROUTE, model.transitOption().type());
-        Assertions.assertEquals(2080224947658838813L, model.transitOption().params().scaleUnits());
-        Assertions.assertEquals("cxgkmoyxcdyui", model.transitOption().params().remoteVirtualNetworkId());
+        Assertions.assertEquals(TransitOptionType.GATEWAY, model.transitOption().type());
+        Assertions.assertEquals(8277292798365451719L, model.transitOption().params().scaleUnits());
+        Assertions.assertEquals("ezkgi", model.transitOption().params().remoteVirtualNetworkId());
         Assertions.assertEquals(SecurityProvider.NONE, model.securityProvider());
     }
 }

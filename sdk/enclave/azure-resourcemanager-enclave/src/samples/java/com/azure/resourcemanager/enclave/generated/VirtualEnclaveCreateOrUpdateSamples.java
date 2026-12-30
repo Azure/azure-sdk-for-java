@@ -36,7 +36,7 @@ import java.util.Map;
  */
 public final class VirtualEnclaveCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_CreateOrUpdate.json
      */
     /**
      * Sample code: VirtualEnclave_CreateOrUpdate.
@@ -50,7 +50,7 @@ public final class VirtualEnclaveCreateOrUpdateSamples {
             .withExistingResourceGroup("rgopenapi")
             .withTags(mapOf("Tag1", "Value1"))
             .withProperties(new VirtualEnclaveProperties().withCommunityResourceId(
-                "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/microsoft.mission/communities/TestMyCommunity")
+                "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/communities/TestMyCommunity")
                 .withBastionEnabled(true)
                 .withWorkloadResourceVisibility(ResourceVisibilityMode.DISABLED)
                 .withRbacInheritance(RbacInheritanceMode.DISABLED)
@@ -77,6 +77,7 @@ public final class VirtualEnclaveCreateOrUpdateSamples {
                 .withSubnetConfigurations(
                     Arrays.asList(new SubnetConfiguration().withSubnetName("test").withNetworkPrefixSize(26)))
                 .withAllowSubnetCommunication(true)
+                .withDnsServers(Arrays.asList("10.1.0.4", "10.1.0.5"))
                 .withEnclaveDefaultSettings(
                     new EnclaveDefaultSettingsModel().withDiagnosticDestination(DiagnosticDestination.BOTH))
                 .withMaintenanceModeConfiguration(new MaintenanceModeConfigurationModel()

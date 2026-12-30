@@ -17,28 +17,27 @@ public final class TransitHubPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TransitHubProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Accepted\",\"state\":\"Failed\",\"transitOption\":{\"type\":\"Gateway\",\"params\":{\"scaleUnits\":8293741546882547786,\"remoteVirtualNetworkId\":\"frbbc\"}},\"resourceCollection\":[\"agtltdhlfkqoj\"],\"securityProvider\":\"None\"}")
+            "{\"provisioningState\":\"Failed\",\"state\":\"Approved\",\"transitOption\":{\"type\":\"Peering\",\"params\":{\"scaleUnits\":7456910744980546633,\"remoteVirtualNetworkId\":\"foobrlttyms\"}},\"resourceCollection\":[\"gqdnfwqzd\",\"gtilax\",\"nfhqlyvijouwivk\"],\"securityProvider\":\"AzureFirewall\"}")
             .toObject(TransitHubProperties.class);
-        Assertions.assertEquals(TransitHubState.FAILED, model.state());
-        Assertions.assertEquals(TransitOptionType.GATEWAY, model.transitOption().type());
-        Assertions.assertEquals(8293741546882547786L, model.transitOption().params().scaleUnits());
-        Assertions.assertEquals("frbbc", model.transitOption().params().remoteVirtualNetworkId());
-        Assertions.assertEquals(SecurityProvider.NONE, model.securityProvider());
+        Assertions.assertEquals(TransitHubState.APPROVED, model.state());
+        Assertions.assertEquals(TransitOptionType.PEERING, model.transitOption().type());
+        Assertions.assertEquals(7456910744980546633L, model.transitOption().params().scaleUnits());
+        Assertions.assertEquals("foobrlttyms", model.transitOption().params().remoteVirtualNetworkId());
+        Assertions.assertEquals(SecurityProvider.AZURE_FIREWALL, model.securityProvider());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TransitHubProperties model
-            = new TransitHubProperties().withState(TransitHubState.FAILED)
-                .withTransitOption(new TransitOption().withType(TransitOptionType.GATEWAY)
-                    .withParams(new TransitOptionParams().withScaleUnits(8293741546882547786L)
-                        .withRemoteVirtualNetworkId("frbbc")))
-                .withSecurityProvider(SecurityProvider.NONE);
+        TransitHubProperties model = new TransitHubProperties().withState(TransitHubState.APPROVED)
+            .withTransitOption(new TransitOption().withType(TransitOptionType.PEERING)
+                .withParams(new TransitOptionParams().withScaleUnits(7456910744980546633L)
+                    .withRemoteVirtualNetworkId("foobrlttyms")))
+            .withSecurityProvider(SecurityProvider.AZURE_FIREWALL);
         model = BinaryData.fromObject(model).toObject(TransitHubProperties.class);
-        Assertions.assertEquals(TransitHubState.FAILED, model.state());
-        Assertions.assertEquals(TransitOptionType.GATEWAY, model.transitOption().type());
-        Assertions.assertEquals(8293741546882547786L, model.transitOption().params().scaleUnits());
-        Assertions.assertEquals("frbbc", model.transitOption().params().remoteVirtualNetworkId());
-        Assertions.assertEquals(SecurityProvider.NONE, model.securityProvider());
+        Assertions.assertEquals(TransitHubState.APPROVED, model.state());
+        Assertions.assertEquals(TransitOptionType.PEERING, model.transitOption().type());
+        Assertions.assertEquals(7456910744980546633L, model.transitOption().params().scaleUnits());
+        Assertions.assertEquals("foobrlttyms", model.transitOption().params().remoteVirtualNetworkId());
+        Assertions.assertEquals(SecurityProvider.AZURE_FIREWALL, model.securityProvider());
     }
 }

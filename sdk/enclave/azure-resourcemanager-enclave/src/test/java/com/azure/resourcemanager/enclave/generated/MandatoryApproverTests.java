@@ -12,14 +12,14 @@ public final class MandatoryApproverTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MandatoryApprover model
-            = BinaryData.fromString("{\"approverEntraId\":\"cma\"}").toObject(MandatoryApprover.class);
-        Assertions.assertEquals("cma", model.approverEntraId());
+            = BinaryData.fromString("{\"approverEntraId\":\"xbezyiuokktwh\"}").toObject(MandatoryApprover.class);
+        Assertions.assertEquals("xbezyiuokktwh", model.approverEntraId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MandatoryApprover model = new MandatoryApprover().withApproverEntraId("cma");
+        MandatoryApprover model = new MandatoryApprover().withApproverEntraId("xbezyiuokktwh");
         model = BinaryData.fromObject(model).toObject(MandatoryApprover.class);
-        Assertions.assertEquals("cma", model.approverEntraId());
+        Assertions.assertEquals("xbezyiuokktwh", model.approverEntraId());
     }
 }

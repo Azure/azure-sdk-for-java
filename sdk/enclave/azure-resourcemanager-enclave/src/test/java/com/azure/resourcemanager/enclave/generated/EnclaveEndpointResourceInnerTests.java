@@ -19,39 +19,53 @@ public final class EnclaveEndpointResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnclaveEndpointResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"ruleCollection\":[{\"protocols\":[\"TCP\",\"AH\"],\"endpointRuleName\":\"obrltt\",\"destination\":\"sjnygqdnfwqzdzgt\",\"ports\":\"axhnfh\"}],\"resourceCollection\":[\"vi\"],\"provisioningState\":\"Accepted\",\"updateMode\":\"Automatic\"},\"location\":\"kxoyzunbixxr\",\"tags\":{\"vtsoxf\":\"vcpwpgclrc\",\"m\":\"kenx\",\"ao\":\"yefrpmpdnqqska\"},\"id\":\"vmm\",\"name\":\"npqfrtqlkzmeg\",\"type\":\"itgvkx\"}")
+            "{\"properties\":{\"ruleCollection\":[{\"protocols\":[\"ESP\",\"ANY\",\"UDP\"],\"endpointRuleName\":\"beglqg\",\"destination\":\"o\",\"ports\":\"betnluankrrfxee\"},{\"protocols\":[\"AH\"],\"endpointRuleName\":\"v\",\"destination\":\"vbmqzbqq\",\"ports\":\"aj\"},{\"protocols\":[\"ANY\",\"AH\",\"UDP\"],\"endpointRuleName\":\"veh\",\"destination\":\"uyxoaf\",\"ports\":\"oqltfae\"}],\"resourceCollection\":[\"nm\",\"gv\",\"irpghriypoqeyh\"],\"provisioningState\":\"Accepted\",\"updateMode\":\"Manual\"},\"location\":\"rlpyznuciqdsmexi\",\"tags\":{\"stgnl\":\"fuxtyasiibmiybnn\",\"vmqfoud\":\"hnmgixhcm\"},\"id\":\"rhc\",\"name\":\"yyprotwyp\",\"type\":\"ndm\"}")
             .toObject(EnclaveEndpointResourceInner.class);
-        Assertions.assertEquals("kxoyzunbixxr", model.location());
-        Assertions.assertEquals("vcpwpgclrc", model.tags().get("vtsoxf"));
-        Assertions.assertEquals(EnclaveEndpointProtocol.TCP,
+        Assertions.assertEquals("rlpyznuciqdsmexi", model.location());
+        Assertions.assertEquals("fuxtyasiibmiybnn", model.tags().get("stgnl"));
+        Assertions.assertEquals(EnclaveEndpointProtocol.ESP,
             model.properties().ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("obrltt", model.properties().ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("sjnygqdnfwqzdzgt", model.properties().ruleCollection().get(0).destination());
-        Assertions.assertEquals("axhnfh", model.properties().ruleCollection().get(0).ports());
-        Assertions.assertEquals(UpdateMode.AUTOMATIC, model.properties().updateMode());
+        Assertions.assertEquals("beglqg", model.properties().ruleCollection().get(0).endpointRuleName());
+        Assertions.assertEquals("o", model.properties().ruleCollection().get(0).destination());
+        Assertions.assertEquals("betnluankrrfxee", model.properties().ruleCollection().get(0).ports());
+        Assertions.assertEquals(UpdateMode.MANUAL, model.properties().updateMode());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EnclaveEndpointResourceInner model
-            = new EnclaveEndpointResourceInner().withLocation("kxoyzunbixxr")
-                .withTags(mapOf("vtsoxf", "vcpwpgclrc", "m", "kenx", "ao", "yefrpmpdnqqska"))
-                .withProperties(new EnclaveEndpointProperties()
-                    .withRuleCollection(Arrays.asList(new EnclaveEndpointDestinationRule()
-                        .withProtocols(Arrays.asList(EnclaveEndpointProtocol.TCP, EnclaveEndpointProtocol.AH))
-                        .withEndpointRuleName("obrltt")
-                        .withDestination("sjnygqdnfwqzdzgt")
-                        .withPorts("axhnfh")))
-                    .withUpdateMode(UpdateMode.AUTOMATIC));
+            = new EnclaveEndpointResourceInner().withLocation("rlpyznuciqdsmexi")
+                .withTags(mapOf("stgnl", "fuxtyasiibmiybnn", "vmqfoud", "hnmgixhcm"))
+                .withProperties(
+                    new EnclaveEndpointProperties()
+                        .withRuleCollection(Arrays.asList(
+                            new EnclaveEndpointDestinationRule()
+                                .withProtocols(Arrays.asList(EnclaveEndpointProtocol.ESP, EnclaveEndpointProtocol.ANY,
+                                    EnclaveEndpointProtocol.UDP))
+                                .withEndpointRuleName("beglqg")
+                                .withDestination("o")
+                                .withPorts("betnluankrrfxee"),
+                            new EnclaveEndpointDestinationRule()
+                                .withProtocols(Arrays.asList(EnclaveEndpointProtocol.AH))
+                                .withEndpointRuleName("v")
+                                .withDestination("vbmqzbqq")
+                                .withPorts("aj"),
+                            new EnclaveEndpointDestinationRule()
+                                .withProtocols(Arrays.asList(EnclaveEndpointProtocol.ANY, EnclaveEndpointProtocol.AH,
+                                    EnclaveEndpointProtocol.UDP))
+                                .withEndpointRuleName("veh")
+                                .withDestination("uyxoaf")
+                                .withPorts("oqltfae")))
+                        .withUpdateMode(UpdateMode.MANUAL));
         model = BinaryData.fromObject(model).toObject(EnclaveEndpointResourceInner.class);
-        Assertions.assertEquals("kxoyzunbixxr", model.location());
-        Assertions.assertEquals("vcpwpgclrc", model.tags().get("vtsoxf"));
-        Assertions.assertEquals(EnclaveEndpointProtocol.TCP,
+        Assertions.assertEquals("rlpyznuciqdsmexi", model.location());
+        Assertions.assertEquals("fuxtyasiibmiybnn", model.tags().get("stgnl"));
+        Assertions.assertEquals(EnclaveEndpointProtocol.ESP,
             model.properties().ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("obrltt", model.properties().ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("sjnygqdnfwqzdzgt", model.properties().ruleCollection().get(0).destination());
-        Assertions.assertEquals("axhnfh", model.properties().ruleCollection().get(0).ports());
-        Assertions.assertEquals(UpdateMode.AUTOMATIC, model.properties().updateMode());
+        Assertions.assertEquals("beglqg", model.properties().ruleCollection().get(0).endpointRuleName());
+        Assertions.assertEquals("o", model.properties().ruleCollection().get(0).destination());
+        Assertions.assertEquals("betnluankrrfxee", model.properties().ruleCollection().get(0).ports());
+        Assertions.assertEquals(UpdateMode.MANUAL, model.properties().updateMode());
     }
 
     // Use "Map.of" if available

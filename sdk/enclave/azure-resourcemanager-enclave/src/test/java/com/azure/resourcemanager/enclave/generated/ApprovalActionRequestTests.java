@@ -13,15 +13,15 @@ public final class ApprovalActionRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApprovalActionRequest model
-            = BinaryData.fromString("{\"approvalStatus\":\"Rejected\"}").toObject(ApprovalActionRequest.class);
-        Assertions.assertEquals(ApprovalActionRequestApprovalStatus.REJECTED, model.approvalStatus());
+            = BinaryData.fromString("{\"approvalStatus\":\"Approved\"}").toObject(ApprovalActionRequest.class);
+        Assertions.assertEquals(ApprovalActionRequestApprovalStatus.APPROVED, model.approvalStatus());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ApprovalActionRequest model
-            = new ApprovalActionRequest().withApprovalStatus(ApprovalActionRequestApprovalStatus.REJECTED);
+            = new ApprovalActionRequest().withApprovalStatus(ApprovalActionRequestApprovalStatus.APPROVED);
         model = BinaryData.fromObject(model).toObject(ApprovalActionRequest.class);
-        Assertions.assertEquals(ApprovalActionRequestApprovalStatus.REJECTED, model.approvalStatus());
+        Assertions.assertEquals(ApprovalActionRequestApprovalStatus.APPROVED, model.approvalStatus());
     }
 }

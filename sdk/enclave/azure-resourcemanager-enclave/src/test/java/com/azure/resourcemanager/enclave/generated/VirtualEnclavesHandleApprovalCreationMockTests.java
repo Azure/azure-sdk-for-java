@@ -23,7 +23,7 @@ import reactor.core.publisher.Mono;
 public final class VirtualEnclavesHandleApprovalCreationMockTests {
     @Test
     public void testHandleApprovalCreation() throws Exception {
-        String responseStr = "{\"message\":\"lakuflgbhgauacd\"}";
+        String responseStr = "{\"message\":\"ikxkxhneg\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,13 +33,13 @@ public final class VirtualEnclavesHandleApprovalCreationMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ApprovalActionResponse response = manager.virtualEnclaves()
-            .handleApprovalCreation("euknijduyyes", "ydjfb",
+            .handleApprovalCreation("fwwtjfdoes", "xhmw",
                 new ApprovalCallbackRequest()
-                    .withResourceRequestAction(ApprovalCallbackRequestResourceRequestAction.CREATE)
-                    .withApprovalStatus(ApprovalCallbackRequestApprovalStatus.APPROVED)
-                    .withApprovalCallbackPayload("hhulrtywikdm"),
+                    .withResourceRequestAction(ApprovalCallbackRequestResourceRequestAction.DELETE)
+                    .withApprovalStatus(ApprovalCallbackRequestApprovalStatus.REJECTED)
+                    .withApprovalCallbackPayload("ky"),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("lakuflgbhgauacd", response.message());
+        Assertions.assertEquals("ikxkxhneg", response.message());
     }
 }

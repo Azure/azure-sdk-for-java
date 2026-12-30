@@ -15,24 +15,23 @@ public final class ApprovalSettingConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApprovalSettingConfiguration model = BinaryData.fromString(
-            "{\"approvalPolicy\":\"Required\",\"minimumApproversRequired\":1223642392,\"mandatoryApprovers\":[{\"approverEntraId\":\"nqecanoaeup\"},{\"approverEntraId\":\"hy\"},{\"approverEntraId\":\"ltrpmopj\"}]}")
+            "{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":526995730,\"mandatoryApprovers\":[{\"approverEntraId\":\"uaodsfcpk\"},{\"approverEntraId\":\"xodpuozmyzydagfu\"}]}")
             .toObject(ApprovalSettingConfiguration.class);
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED, model.approvalPolicy());
-        Assertions.assertEquals(1223642392, model.minimumApproversRequired());
-        Assertions.assertEquals("nqecanoaeup", model.mandatoryApprovers().get(0).approverEntraId());
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED, model.approvalPolicy());
+        Assertions.assertEquals(526995730, model.minimumApproversRequired());
+        Assertions.assertEquals("uaodsfcpk", model.mandatoryApprovers().get(0).approverEntraId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ApprovalSettingConfiguration model
-            = new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
-                .withMinimumApproversRequired(1223642392)
-                .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("nqecanoaeup"),
-                    new MandatoryApprover().withApproverEntraId("hy"),
-                    new MandatoryApprover().withApproverEntraId("ltrpmopj")));
+            = new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)
+                .withMinimumApproversRequired(526995730)
+                .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("uaodsfcpk"),
+                    new MandatoryApprover().withApproverEntraId("xodpuozmyzydagfu")));
         model = BinaryData.fromObject(model).toObject(ApprovalSettingConfiguration.class);
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED, model.approvalPolicy());
-        Assertions.assertEquals(1223642392, model.minimumApproversRequired());
-        Assertions.assertEquals("nqecanoaeup", model.mandatoryApprovers().get(0).approverEntraId());
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED, model.approvalPolicy());
+        Assertions.assertEquals(526995730, model.minimumApproversRequired());
+        Assertions.assertEquals("uaodsfcpk", model.mandatoryApprovers().get(0).approverEntraId());
     }
 }

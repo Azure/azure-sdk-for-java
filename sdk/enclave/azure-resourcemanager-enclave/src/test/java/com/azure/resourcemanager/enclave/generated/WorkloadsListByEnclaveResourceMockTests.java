@@ -22,7 +22,7 @@ public final class WorkloadsListByEnclaveResourceMockTests {
     @Test
     public void testListByEnclaveResource() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Succeeded\",\"resourceGroupCollection\":[\"cjimryvwgcwwpbmz\",\"w\",\"sydsxwefohe\",\"bvopwndyqle\"],\"managedOnBehalfOfConfiguration\":{\"moboBrokerResources\":[{\"id\":\"mtkhlowkxxpvbr\"},{\"id\":\"jmzsyzfh\"},{\"id\":\"lhikcyychunsj\"}]}},\"location\":\"jrtwsz\",\"tags\":{\"hvtrrmhwrbfdpyf\":\"uic\",\"lrocuyzlwh\":\"ubhvj\"},\"id\":\"memhooclutnpq\",\"name\":\"emc\",\"type\":\"jk\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Canceled\",\"resourceGroupCollection\":[\"xgkqusybwp\",\"dacarvvlfnty\"],\"managedOnBehalfOfConfiguration\":{\"moboBrokerResources\":[{\"id\":\"wenaz\"},{\"id\":\"ohzrsqalsx\"},{\"id\":\"nwqapfgsdpcvess\"},{\"id\":\"hhkuuip\"}]}},\"location\":\"q\",\"tags\":{\"qyv\":\"ekvalblhtjq\",\"a\":\"eh\"},\"id\":\"mxhzzysevus\",\"name\":\"ivzrrryveimipsk\",\"type\":\"yzatvfuzkaft\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,11 @@ public final class WorkloadsListByEnclaveResourceMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<WorkloadResource> response = manager.workloads()
-            .listByEnclaveResource("kjxnqpvwgfstmhq", "kizmdksaoafclu", com.azure.core.util.Context.NONE);
+        PagedIterable<WorkloadResource> response
+            = manager.workloads().listByEnclaveResource("kceysfaqegplw", "ysh", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("jrtwsz", response.iterator().next().location());
-        Assertions.assertEquals("uic", response.iterator().next().tags().get("hvtrrmhwrbfdpyf"));
-        Assertions.assertEquals("cjimryvwgcwwpbmz",
-            response.iterator().next().properties().resourceGroupCollection().get(0));
+        Assertions.assertEquals("q", response.iterator().next().location());
+        Assertions.assertEquals("ekvalblhtjq", response.iterator().next().tags().get("qyv"));
+        Assertions.assertEquals("xgkqusybwp", response.iterator().next().properties().resourceGroupCollection().get(0));
     }
 }

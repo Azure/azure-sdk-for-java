@@ -9,7 +9,7 @@ package com.azure.resourcemanager.enclave.generated;
  */
 public final class CommunityEndpointsSyncSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_Sync.json
+     * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_Sync.json
      */
     /**
      * Sample code: CommunityEndpoints_Sync.

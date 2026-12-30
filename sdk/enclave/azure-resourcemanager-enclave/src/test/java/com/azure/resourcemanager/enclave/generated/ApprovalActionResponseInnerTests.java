@@ -12,7 +12,7 @@ public final class ApprovalActionResponseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApprovalActionResponseInner model
-            = BinaryData.fromString("{\"message\":\"hfwdsjnkaljutiis\"}").toObject(ApprovalActionResponseInner.class);
-        Assertions.assertEquals("hfwdsjnkaljutiis", model.message());
+            = BinaryData.fromString("{\"message\":\"rslpmutwuoeg\"}").toObject(ApprovalActionResponseInner.class);
+        Assertions.assertEquals("rslpmutwuoeg", model.message());
     }
 }

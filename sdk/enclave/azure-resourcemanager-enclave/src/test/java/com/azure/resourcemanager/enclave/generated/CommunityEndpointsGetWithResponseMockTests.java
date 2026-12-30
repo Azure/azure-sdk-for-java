@@ -25,7 +25,7 @@ public final class CommunityEndpointsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"ruleCollection\":[{\"destinationType\":\"IPAddress\",\"protocols\":[\"HTTP\",\"ESP\",\"HTTPS\"],\"transitHubResourceId\":\"xkvvcs\",\"direction\":\"Outbound\",\"endpointRuleName\":\"uvdjkqxetqm\",\"destination\":\"ivrjjxnwxdc\",\"ports\":\"ojxl\"},{\"destinationType\":\"ServiceTag\",\"protocols\":[\"HTTP\",\"UDP\"],\"transitHubResourceId\":\"quwzp\",\"direction\":\"Inbound\",\"endpointRuleName\":\"elwcerwkwb\",\"destination\":\"xljtxbusqtbxxn\",\"ports\":\"i\"},{\"destinationType\":\"IPAddress\",\"protocols\":[\"HTTPS\",\"ANY\"],\"transitHubResourceId\":\"zpa\",\"direction\":\"Outbound\",\"endpointRuleName\":\"nadbu\",\"destination\":\"r\",\"ports\":\"fllmqiy\"}],\"resourceCollection\":[\"oellnkkiiwvmt\",\"mxpymdjf\",\"axroqvqpilrgunc\",\"nlduwzorxsbm\"],\"provisioningState\":\"Succeeded\",\"updateMode\":\"Manual\",\"syncTo\":[\"mxkqvf\",\"epdxcltuubwyvpj\",\"owcpjqduqgixexky\"],\"syncFrom\":\"bwljavhuerk\",\"syncStatus\":\"Succeeded\",\"syncDestinationStatuses\":[{\"destinationId\":\"gliegftcvbiif\",\"status\":\"PartiallySucceeded\",\"errorMessage\":\"dwgdn\",\"lastSyncTime\":\"2021-05-22T03:32:58Z\"}],\"syncPerformedBy\":{\"principalId\":\"mwdhcebuvczldbg\",\"principalType\":\"zoutb\",\"tenantId\":\"aqgzekajclyzgs\",\"performedAt\":\"2021-07-18T11:47:33Z\",\"correlationId\":\"rbjgmn\"}},\"location\":\"otvmrxk\",\"tags\":{\"yfluiyuosnuudte\":\"bvvjbhvhdiq\",\"buubpyrowt\":\"vhyibdrqrsw\",\"czevjnn\":\"oxztfwfqch\"},\"id\":\"tagfyvrtpqp\",\"name\":\"mhzcgkrepdqh\",\"type\":\"yhwqw\"}";
+            = "{\"properties\":{\"ruleCollection\":[{\"destinationType\":\"FQDN\",\"protocols\":[\"ESP\",\"TCP\"],\"transitHubResourceId\":\"ihtpmnoejhql\",\"direction\":\"Outbound\",\"endpointRuleName\":\"b\",\"destination\":\"yrfgxkyd\",\"ports\":\"yp\"},{\"destinationType\":\"PrivateNetwork\",\"protocols\":[\"TCP\",\"ESP\"],\"transitHubResourceId\":\"hl\",\"direction\":\"Inbound\",\"endpointRuleName\":\"ejpewpyjlfxampqc\",\"destination\":\"g\",\"ports\":\"qxbpiatwfauje\"},{\"destinationType\":\"PrivateNetwork\",\"protocols\":[\"ANY\"],\"transitHubResourceId\":\"akgddhjkrukizy\",\"direction\":\"Inbound\",\"endpointRuleName\":\"tnqsktx\",\"destination\":\"p\",\"ports\":\"qggweeiwdh\"}],\"resourceCollection\":[\"cgbfzuscstun\"],\"provisioningState\":\"NotSpecified\",\"updateMode\":\"Automatic\",\"syncTo\":[\"klciichgjsysm\"],\"syncFrom\":\"o\",\"syncStatus\":\"PartiallySucceeded\",\"syncDestinationStatuses\":[{\"destinationId\":\"kzsifcuvb\",\"status\":\"PartiallySucceeded\",\"errorMessage\":\"gcwx\",\"lastSyncTime\":\"2021-12-09T05:09Z\"}],\"syncPerformedBy\":{\"principalId\":\"bwjtrdx\",\"principalType\":\"izagbbgiar\",\"tenantId\":\"sy\",\"performedAt\":\"2021-05-16T02:23:20Z\",\"correlationId\":\"gdqxwabzrw\"}},\"location\":\"rxhaclcdosqkp\",\"tags\":{\"d\":\"gkifmmainwh\"},\"id\":\"kp\",\"name\":\"qwuntob\",\"type\":\"izazz\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,21 +35,20 @@ public final class CommunityEndpointsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CommunityEndpointResource response = manager.communityEndpoints()
-            .getWithResponse("d", "absr", "rsnrhp", com.azure.core.util.Context.NONE)
+            .getWithResponse("nqbdnddbboz", "yvrmkjm", "it", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("otvmrxk", response.location());
-        Assertions.assertEquals("bvvjbhvhdiq", response.tags().get("yfluiyuosnuudte"));
-        Assertions.assertEquals(DestinationType.IPADDRESS,
-            response.properties().ruleCollection().get(0).destinationType());
-        Assertions.assertEquals(CommunityEndpointProtocol.HTTP,
+        Assertions.assertEquals("rxhaclcdosqkp", response.location());
+        Assertions.assertEquals("gkifmmainwh", response.tags().get("d"));
+        Assertions.assertEquals(DestinationType.FQDN, response.properties().ruleCollection().get(0).destinationType());
+        Assertions.assertEquals(CommunityEndpointProtocol.ESP,
             response.properties().ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("xkvvcs", response.properties().ruleCollection().get(0).transitHubResourceId());
+        Assertions.assertEquals("ihtpmnoejhql", response.properties().ruleCollection().get(0).transitHubResourceId());
         Assertions.assertEquals(RuleDirection.OUTBOUND, response.properties().ruleCollection().get(0).direction());
-        Assertions.assertEquals("uvdjkqxetqm", response.properties().ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("ivrjjxnwxdc", response.properties().ruleCollection().get(0).destination());
-        Assertions.assertEquals("ojxl", response.properties().ruleCollection().get(0).ports());
-        Assertions.assertEquals(UpdateMode.MANUAL, response.properties().updateMode());
-        Assertions.assertEquals("mxkqvf", response.properties().syncTo().get(0));
+        Assertions.assertEquals("b", response.properties().ruleCollection().get(0).endpointRuleName());
+        Assertions.assertEquals("yrfgxkyd", response.properties().ruleCollection().get(0).destination());
+        Assertions.assertEquals("yp", response.properties().ruleCollection().get(0).ports());
+        Assertions.assertEquals(UpdateMode.AUTOMATIC, response.properties().updateMode());
+        Assertions.assertEquals("klciichgjsysm", response.properties().syncTo().get(0));
     }
 }

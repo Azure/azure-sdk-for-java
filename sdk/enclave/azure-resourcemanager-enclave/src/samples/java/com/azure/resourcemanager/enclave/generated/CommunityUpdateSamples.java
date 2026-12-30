@@ -13,11 +13,15 @@ import com.azure.resourcemanager.enclave.models.GovernedServiceItem;
 import com.azure.resourcemanager.enclave.models.GovernedServiceItemEnforcement;
 import com.azure.resourcemanager.enclave.models.GovernedServiceItemOption;
 import com.azure.resourcemanager.enclave.models.GovernedServiceItemPolicyAction;
+import com.azure.resourcemanager.enclave.models.ManagedServiceIdentity;
+import com.azure.resourcemanager.enclave.models.ManagedServiceIdentityType;
 import com.azure.resourcemanager.enclave.models.MandatoryApprover;
 import com.azure.resourcemanager.enclave.models.Principal;
 import com.azure.resourcemanager.enclave.models.PrincipalType;
 import com.azure.resourcemanager.enclave.models.RoleAssignmentItem;
 import com.azure.resourcemanager.enclave.models.ServiceIdentifier;
+import com.azure.resourcemanager.enclave.models.SubnetJoinPolicyMode;
+import com.azure.resourcemanager.enclave.models.UserAssignedIdentity;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,7 +31,7 @@ import java.util.Map;
  */
 public final class CommunityUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Community_Update.json
+     * x-ms-original-file: 2026-11-01-preview/Community_Update.json
      */
     /**
      * Sample code: Community_Update.
@@ -41,7 +45,7 @@ public final class CommunityUpdateSamples {
         resource.update()
             .withTags(mapOf("sampletag", "samplevalue"))
             .withProperties(
-                new CommunityPatchProperties().withDnsServers(Arrays.asList("azure.net"))
+                new CommunityPatchProperties().withDnsServers(Arrays.asList("10.0.0.4"))
                     .withGovernedServiceList(
                         Arrays
                             .asList(
@@ -116,6 +120,7 @@ public final class CommunityUpdateSamples {
                         new RoleAssignmentItem().withRoleDefinitionId("18d7d88d-d35e-4fb5-a5c3-7773c20a72d9")
                             .withPrincipals(Arrays.asList(new Principal().withId("355a6bb0-abc0-4cba-000d-12a345b678c9")
                                 .withType(PrincipalType.USER)))))
+                    .withSubnetJoinPolicyMode(SubnetJoinPolicyMode.DENY)
                     .withGranularApprovalSettings(
                         new ApprovalSettingsPatchProperties()
                             .withCommunityEndpointUpdate(
@@ -146,6 +151,11 @@ public final class CommunityUpdateSamples {
                             .withEnclaveMaintenanceMode(
                                 new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)))
                     .withAddressSpaces(Arrays.asList("10.0.0.0/16", "10.1.0.0/16")))
+            .withIdentity(new ManagedServiceIdentity()
+                .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/subid/resourceGroups/default-azurebatch-japaneast/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id1",
+                    new UserAssignedIdentity())))
             .apply();
     }
 

@@ -11,7 +11,7 @@ import com.azure.resourcemanager.enclave.models.CheckAddressSpaceAvailabilityReq
  */
 public final class CommunityCheckAddressSpaceAvailabilitySamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Community_PostCheckAddressSpaceAvailability.json
+     * x-ms-original-file: 2026-11-01-preview/Community_PostCheckAddressSpaceAvailability.json
      */
     /**
      * Sample code: Community_CheckAddressSpaceAvailability.

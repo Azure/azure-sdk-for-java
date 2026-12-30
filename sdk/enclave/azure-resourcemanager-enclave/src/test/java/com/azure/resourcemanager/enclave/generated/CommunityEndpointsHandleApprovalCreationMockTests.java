@@ -23,7 +23,7 @@ import reactor.core.publisher.Mono;
 public final class CommunityEndpointsHandleApprovalCreationMockTests {
     @Test
     public void testHandleApprovalCreation() throws Exception {
-        String responseStr = "{\"message\":\"rhjul\"}";
+        String responseStr = "{\"message\":\"fetwi\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,13 +33,13 @@ public final class CommunityEndpointsHandleApprovalCreationMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ApprovalActionResponse response = manager.communityEndpoints()
-            .handleApprovalCreation("yykyalu", "ekdfqnhttwd", "wrczfjjnnuxxrk",
+            .handleApprovalCreation("ytnkqb", "lahovuuwx", "mehjnhjioti",
                 new ApprovalCallbackRequest()
-                    .withResourceRequestAction(ApprovalCallbackRequestResourceRequestAction.UPDATE)
+                    .withResourceRequestAction(ApprovalCallbackRequestResourceRequestAction.RESET)
                     .withApprovalStatus(ApprovalCallbackRequestApprovalStatus.APPROVED)
-                    .withApprovalCallbackPayload("nulwempdci"),
+                    .withApprovalCallbackPayload("cngkegxcypxb"),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("rhjul", response.message());
+        Assertions.assertEquals("fetwi", response.message());
     }
 }

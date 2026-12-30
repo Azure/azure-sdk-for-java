@@ -16,20 +16,21 @@ public final class VirtualEnclaveApprovalSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VirtualEnclaveApprovalSettings model = BinaryData.fromString(
-            "{\"enclaveEndpointUpdate\":{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":1813223927,\"mandatoryApprovers\":[{\"approverEntraId\":\"b\"},{\"approverEntraId\":\"uofqwe\"},{\"approverEntraId\":\"kh\"}]},\"connectionCreation\":{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":1963784255,\"mandatoryApprovers\":[{\"approverEntraId\":\"xfw\"},{\"approverEntraId\":\"ybcibvyvdcsit\"}]},\"connectionUpdate\":{\"approvalPolicy\":\"Required\",\"minimumApproversRequired\":1611277697,\"mandatoryApprovers\":[{\"approverEntraId\":\"ctehfiqscjey\"},{\"approverEntraId\":\"vhezrkgqhcj\"}]},\"enclaveMaintenanceMode\":{\"approvalPolicy\":\"Required\",\"minimumApproversRequired\":450468139,\"mandatoryApprovers\":[{\"approverEntraId\":\"qsl\"},{\"approverEntraId\":\"yyvxyqjpkcattpn\"},{\"approverEntraId\":\"jcrcczsqpjhvmda\"}]}}")
+            "{\"enclaveEndpointUpdate\":{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":1181952393,\"mandatoryApprovers\":[{\"approverEntraId\":\"qsc\"},{\"approverEntraId\":\"eypvhezrkg\"},{\"approverEntraId\":\"hcjrefovgmk\"}]},\"connectionCreation\":{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":1641560645,\"mandatoryApprovers\":[{\"approverEntraId\":\"yqjpkcatt\"}]},\"connectionUpdate\":{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":1035421848,\"mandatoryApprovers\":[{\"approverEntraId\":\"zsqpjhvmdajvny\"},{\"approverEntraId\":\"ounqecano\"},{\"approverEntraId\":\"eupfhyhltrpm\"}]},\"enclaveMaintenanceMode\":{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":1490971149,\"mandatoryApprovers\":[{\"approverEntraId\":\"u\"}]}}")
             .toObject(VirtualEnclaveApprovalSettings.class);
         Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED, model.enclaveEndpointUpdate().approvalPolicy());
-        Assertions.assertEquals(1813223927, model.enclaveEndpointUpdate().minimumApproversRequired());
-        Assertions.assertEquals("b", model.enclaveEndpointUpdate().mandatoryApprovers().get(0).approverEntraId());
+        Assertions.assertEquals(1181952393, model.enclaveEndpointUpdate().minimumApproversRequired());
+        Assertions.assertEquals("qsc", model.enclaveEndpointUpdate().mandatoryApprovers().get(0).approverEntraId());
         Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED, model.connectionCreation().approvalPolicy());
-        Assertions.assertEquals(1963784255, model.connectionCreation().minimumApproversRequired());
-        Assertions.assertEquals("xfw", model.connectionCreation().mandatoryApprovers().get(0).approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED, model.connectionUpdate().approvalPolicy());
-        Assertions.assertEquals(1611277697, model.connectionUpdate().minimumApproversRequired());
-        Assertions.assertEquals("ctehfiqscjey", model.connectionUpdate().mandatoryApprovers().get(0).approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED, model.enclaveMaintenanceMode().approvalPolicy());
-        Assertions.assertEquals(450468139, model.enclaveMaintenanceMode().minimumApproversRequired());
-        Assertions.assertEquals("qsl", model.enclaveMaintenanceMode().mandatoryApprovers().get(0).approverEntraId());
+        Assertions.assertEquals(1641560645, model.connectionCreation().minimumApproversRequired());
+        Assertions.assertEquals("yqjpkcatt", model.connectionCreation().mandatoryApprovers().get(0).approverEntraId());
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED, model.connectionUpdate().approvalPolicy());
+        Assertions.assertEquals(1035421848, model.connectionUpdate().minimumApproversRequired());
+        Assertions.assertEquals("zsqpjhvmdajvny",
+            model.connectionUpdate().mandatoryApprovers().get(0).approverEntraId());
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED, model.enclaveMaintenanceMode().approvalPolicy());
+        Assertions.assertEquals(1490971149, model.enclaveMaintenanceMode().minimumApproversRequired());
+        Assertions.assertEquals("u", model.enclaveMaintenanceMode().mandatoryApprovers().get(0).approverEntraId());
     }
 
     @org.junit.jupiter.api.Test
@@ -37,35 +38,35 @@ public final class VirtualEnclaveApprovalSettingsTests {
         VirtualEnclaveApprovalSettings model = new VirtualEnclaveApprovalSettings()
             .withEnclaveEndpointUpdate(
                 new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)
-                    .withMinimumApproversRequired(1813223927)
-                    .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("b"),
-                        new MandatoryApprover().withApproverEntraId("uofqwe"),
-                        new MandatoryApprover().withApproverEntraId("kh"))))
+                    .withMinimumApproversRequired(1181952393)
+                    .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("qsc"),
+                        new MandatoryApprover().withApproverEntraId("eypvhezrkg"),
+                        new MandatoryApprover().withApproverEntraId("hcjrefovgmk"))))
             .withConnectionCreation(new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)
-                .withMinimumApproversRequired(1963784255)
-                .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("xfw"),
-                    new MandatoryApprover().withApproverEntraId("ybcibvyvdcsit"))))
-            .withConnectionUpdate(new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
-                .withMinimumApproversRequired(1611277697)
-                .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("ctehfiqscjey"),
-                    new MandatoryApprover().withApproverEntraId("vhezrkgqhcj"))))
-            .withEnclaveMaintenanceMode(new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
-                .withMinimumApproversRequired(450468139)
-                .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("qsl"),
-                    new MandatoryApprover().withApproverEntraId("yyvxyqjpkcattpn"),
-                    new MandatoryApprover().withApproverEntraId("jcrcczsqpjhvmda"))));
+                .withMinimumApproversRequired(1641560645)
+                .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("yqjpkcatt"))))
+            .withConnectionUpdate(new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)
+                .withMinimumApproversRequired(1035421848)
+                .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("zsqpjhvmdajvny"),
+                    new MandatoryApprover().withApproverEntraId("ounqecano"),
+                    new MandatoryApprover().withApproverEntraId("eupfhyhltrpm"))))
+            .withEnclaveMaintenanceMode(
+                new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)
+                    .withMinimumApproversRequired(1490971149)
+                    .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("u"))));
         model = BinaryData.fromObject(model).toObject(VirtualEnclaveApprovalSettings.class);
         Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED, model.enclaveEndpointUpdate().approvalPolicy());
-        Assertions.assertEquals(1813223927, model.enclaveEndpointUpdate().minimumApproversRequired());
-        Assertions.assertEquals("b", model.enclaveEndpointUpdate().mandatoryApprovers().get(0).approverEntraId());
+        Assertions.assertEquals(1181952393, model.enclaveEndpointUpdate().minimumApproversRequired());
+        Assertions.assertEquals("qsc", model.enclaveEndpointUpdate().mandatoryApprovers().get(0).approverEntraId());
         Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED, model.connectionCreation().approvalPolicy());
-        Assertions.assertEquals(1963784255, model.connectionCreation().minimumApproversRequired());
-        Assertions.assertEquals("xfw", model.connectionCreation().mandatoryApprovers().get(0).approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED, model.connectionUpdate().approvalPolicy());
-        Assertions.assertEquals(1611277697, model.connectionUpdate().minimumApproversRequired());
-        Assertions.assertEquals("ctehfiqscjey", model.connectionUpdate().mandatoryApprovers().get(0).approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED, model.enclaveMaintenanceMode().approvalPolicy());
-        Assertions.assertEquals(450468139, model.enclaveMaintenanceMode().minimumApproversRequired());
-        Assertions.assertEquals("qsl", model.enclaveMaintenanceMode().mandatoryApprovers().get(0).approverEntraId());
+        Assertions.assertEquals(1641560645, model.connectionCreation().minimumApproversRequired());
+        Assertions.assertEquals("yqjpkcatt", model.connectionCreation().mandatoryApprovers().get(0).approverEntraId());
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED, model.connectionUpdate().approvalPolicy());
+        Assertions.assertEquals(1035421848, model.connectionUpdate().minimumApproversRequired());
+        Assertions.assertEquals("zsqpjhvmdajvny",
+            model.connectionUpdate().mandatoryApprovers().get(0).approverEntraId());
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED, model.enclaveMaintenanceMode().approvalPolicy());
+        Assertions.assertEquals(1490971149, model.enclaveMaintenanceMode().minimumApproversRequired());
+        Assertions.assertEquals("u", model.enclaveMaintenanceMode().mandatoryApprovers().get(0).approverEntraId());
     }
 }

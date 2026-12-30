@@ -14,22 +14,22 @@ public final class ApprovalCallbackRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApprovalCallbackRequest model = BinaryData.fromString(
-            "{\"resourceRequestAction\":\"Delete\",\"approvalStatus\":\"Approved\",\"approvalCallbackPayload\":\"osggbhc\"}")
+            "{\"resourceRequestAction\":\"Reset\",\"approvalStatus\":\"Rejected\",\"approvalCallbackPayload\":\"dldwmgxc\"}")
             .toObject(ApprovalCallbackRequest.class);
-        Assertions.assertEquals(ApprovalCallbackRequestResourceRequestAction.DELETE, model.resourceRequestAction());
-        Assertions.assertEquals(ApprovalCallbackRequestApprovalStatus.APPROVED, model.approvalStatus());
-        Assertions.assertEquals("osggbhc", model.approvalCallbackPayload());
+        Assertions.assertEquals(ApprovalCallbackRequestResourceRequestAction.RESET, model.resourceRequestAction());
+        Assertions.assertEquals(ApprovalCallbackRequestApprovalStatus.REJECTED, model.approvalStatus());
+        Assertions.assertEquals("dldwmgxc", model.approvalCallbackPayload());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ApprovalCallbackRequest model = new ApprovalCallbackRequest()
-            .withResourceRequestAction(ApprovalCallbackRequestResourceRequestAction.DELETE)
-            .withApprovalStatus(ApprovalCallbackRequestApprovalStatus.APPROVED)
-            .withApprovalCallbackPayload("osggbhc");
+            .withResourceRequestAction(ApprovalCallbackRequestResourceRequestAction.RESET)
+            .withApprovalStatus(ApprovalCallbackRequestApprovalStatus.REJECTED)
+            .withApprovalCallbackPayload("dldwmgxc");
         model = BinaryData.fromObject(model).toObject(ApprovalCallbackRequest.class);
-        Assertions.assertEquals(ApprovalCallbackRequestResourceRequestAction.DELETE, model.resourceRequestAction());
-        Assertions.assertEquals(ApprovalCallbackRequestApprovalStatus.APPROVED, model.approvalStatus());
-        Assertions.assertEquals("osggbhc", model.approvalCallbackPayload());
+        Assertions.assertEquals(ApprovalCallbackRequestResourceRequestAction.RESET, model.resourceRequestAction());
+        Assertions.assertEquals(ApprovalCallbackRequestApprovalStatus.REJECTED, model.approvalStatus());
+        Assertions.assertEquals("dldwmgxc", model.approvalCallbackPayload());
     }
 }

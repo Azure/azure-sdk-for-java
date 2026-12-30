@@ -28,7 +28,7 @@ public final class EnclaveEndpointsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"ruleCollection\":[{\"protocols\":[\"UDP\",\"ESP\",\"ANY\"],\"endpointRuleName\":\"bbvto\",\"destination\":\"rpogwphchg\",\"ports\":\"nhtukfacihmbf\"},{\"protocols\":[\"ESP\",\"UDP\",\"ESP\"],\"endpointRuleName\":\"bxvqxbnuvw\",\"destination\":\"asgom\",\"ports\":\"jzwxuqgovsxpwwz\"},{\"protocols\":[\"ICMP\"],\"endpointRuleName\":\"khtgfredmlscgrll\",\"destination\":\"na\",\"ports\":\"jowazhpab\"},{\"protocols\":[\"ANY\"],\"endpointRuleName\":\"yotgkwsxnsrqorc\",\"destination\":\"nmvceb\",\"ports\":\"etqujxcxxq\"}],\"resourceCollection\":[\"qjkedwqurc\",\"ojmrvvxwjongzse\",\"qqrsil\"],\"provisioningState\":\"Succeeded\",\"updateMode\":\"Automatic\"},\"location\":\"xk\",\"tags\":{\"tejrthc\":\"bvriaqgvtojrulfu\"},\"id\":\"jzhxlyubqjrost\",\"name\":\"rjeqmtzzbeqrztr\",\"type\":\"alx\"}";
+            = "{\"properties\":{\"ruleCollection\":[{\"protocols\":[\"UDP\"],\"endpointRuleName\":\"mdzgsszxvc\",\"destination\":\"bbxuharlsirn\",\"ports\":\"labvoyngsuxxc\"},{\"protocols\":[\"ESP\",\"UDP\"],\"endpointRuleName\":\"ogh\",\"destination\":\"a\",\"ports\":\"janormovdxxu\"},{\"protocols\":[\"TCP\",\"ANY\"],\"endpointRuleName\":\"oilunwemhdee\",\"destination\":\"slkyozd\",\"ports\":\"zjuegrh\"}],\"resourceCollection\":[\"slejtvxj\"],\"provisioningState\":\"Succeeded\",\"updateMode\":\"Manual\"},\"location\":\"fiobpnjodfc\",\"tags\":{\"q\":\"qwm\"},\"id\":\"moxsa\",\"name\":\"uxejgwecywnfyszz\",\"type\":\"czs\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,29 +37,39 @@ public final class EnclaveEndpointsCreateOrUpdateMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        EnclaveEndpointResource response = manager.enclaveEndpoints()
-            .define("ghmp")
-            .withRegion("svalpnptwtrkxgpa")
-            .withExistingVirtualEnclave("zmijajwo", "xfsv")
-            .withTags(mapOf("lhld", "gxyqvnjobf", "giudjpxpq", "uhzzgqlmfaew", "xheq", "ttqhnmhkrezsds", "qgwokmikp",
-                "gcruxspinym"))
-            .withProperties(
-                new EnclaveEndpointProperties().withRuleCollection(Arrays.asList(new EnclaveEndpointDestinationRule()
-                    .withProtocols(Arrays.asList(EnclaveEndpointProtocol.ANY, EnclaveEndpointProtocol.AH,
-                        EnclaveEndpointProtocol.AH))
-                    .withEndpointRuleName("gtzjcv")
-                    .withDestination("qlapsnsso")
-                    .withPorts("xpavid"))).withUpdateMode(UpdateMode.AUTOMATIC))
-            .create();
+        EnclaveEndpointResource response
+            = manager.enclaveEndpoints()
+                .define("aqymhcctopuowyr")
+                .withRegion("whldxwhie")
+                .withExistingVirtualEnclave("bcyanrfvqtvk", "gvoogxkfna")
+                .withTags(mapOf("smfx", "q", "kitbfjtd", "cvprst", "rqxw", "otnplfacqocc"))
+                .withProperties(
+                    new EnclaveEndpointProperties()
+                        .withRuleCollection(
+                            Arrays.asList(
+                                new EnclaveEndpointDestinationRule()
+                                    .withProtocols(
+                                        Arrays.asList(EnclaveEndpointProtocol.ANY, EnclaveEndpointProtocol.ICMP))
+                                    .withEndpointRuleName("hczygxvhajpxe")
+                                    .withDestination("qnwhscozawmvg")
+                                    .withPorts("mpk"),
+                                new EnclaveEndpointDestinationRule()
+                                    .withProtocols(
+                                        Arrays.asList(EnclaveEndpointProtocol.ANY, EnclaveEndpointProtocol.ANY))
+                                    .withEndpointRuleName("ljfewxqo")
+                                    .withDestination("xudnmckap")
+                                    .withPorts("knq")))
+                        .withUpdateMode(UpdateMode.MANUAL))
+                .create();
 
-        Assertions.assertEquals("xk", response.location());
-        Assertions.assertEquals("bvriaqgvtojrulfu", response.tags().get("tejrthc"));
+        Assertions.assertEquals("fiobpnjodfc", response.location());
+        Assertions.assertEquals("qwm", response.tags().get("q"));
         Assertions.assertEquals(EnclaveEndpointProtocol.UDP,
             response.properties().ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("bbvto", response.properties().ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("rpogwphchg", response.properties().ruleCollection().get(0).destination());
-        Assertions.assertEquals("nhtukfacihmbf", response.properties().ruleCollection().get(0).ports());
-        Assertions.assertEquals(UpdateMode.AUTOMATIC, response.properties().updateMode());
+        Assertions.assertEquals("mdzgsszxvc", response.properties().ruleCollection().get(0).endpointRuleName());
+        Assertions.assertEquals("bbxuharlsirn", response.properties().ruleCollection().get(0).destination());
+        Assertions.assertEquals("labvoyngsuxxc", response.properties().ruleCollection().get(0).ports());
+        Assertions.assertEquals(UpdateMode.MANUAL, response.properties().updateMode());
     }
 
     // Use "Map.of" if available

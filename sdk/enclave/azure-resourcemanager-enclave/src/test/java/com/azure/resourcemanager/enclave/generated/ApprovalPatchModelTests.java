@@ -19,51 +19,51 @@ public final class ApprovalPatchModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ApprovalPatchModel model = BinaryData.fromString(
-            "{\"properties\":{\"parentResourceId\":\"noxaxmqeqal\",\"grandparentResourceId\":\"jnhgwydyyn\",\"approvers\":[{\"approverEntraId\":\"khgb\",\"actionPerformed\":\"Approved\",\"lastUpdatedAt\":\"2021-09-12T06:08:07Z\",\"mandatoryApprovalGroupMembershipIds\":[\"rfdl\",\"ukhpyrneizjcp\",\"ogkhnmgbr\",\"uxddbhfh\"]}],\"ticketId\":\"paz\",\"createdAt\":\"2021-06-14T12:47:01Z\",\"stateChangedAt\":\"2021-08-07T06:14:56Z\",\"requestMetadata\":{\"resourceAction\":\"jxhpdulontacn\",\"approvalCallbackRoute\":\"w\",\"approvalCallbackPayload\":\"htuevrhrljy\",\"approvalStatus\":\"Deleted\"}}}")
+            "{\"properties\":{\"parentResourceId\":\"utgqztwh\",\"grandparentResourceId\":\"mupgxy\",\"approvers\":[{\"approverEntraId\":\"dxabbujfta\",\"actionPerformed\":\"Rejected\",\"lastUpdatedAt\":\"2021-02-04T12:21:23Z\",\"mandatoryApprovalGroupMembershipIds\":[\"lqpx\",\"ucafedd\"]}],\"ticketId\":\"nlzafwxudgnh\",\"createdAt\":\"2021-06-14T13:01:38Z\",\"stateChangedAt\":\"2021-02-20T06:36:38Z\",\"requestMetadata\":{\"resourceAction\":\"talvnbwgp\",\"approvalCallbackRoute\":\"meluclvdjj\",\"approvalCallbackPayload\":\"yrdnqod\",\"approvalStatus\":\"Approved\"}}}")
             .toObject(ApprovalPatchModel.class);
-        Assertions.assertEquals("noxaxmqeqal", model.properties().parentResourceId());
-        Assertions.assertEquals("jnhgwydyyn", model.properties().grandparentResourceId());
-        Assertions.assertEquals("khgb", model.properties().approvers().get(0).approverEntraId());
-        Assertions.assertEquals(ActionPerformed.APPROVED, model.properties().approvers().get(0).actionPerformed());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-12T06:08:07Z"),
+        Assertions.assertEquals("utgqztwh", model.properties().parentResourceId());
+        Assertions.assertEquals("mupgxy", model.properties().grandparentResourceId());
+        Assertions.assertEquals("dxabbujfta", model.properties().approvers().get(0).approverEntraId());
+        Assertions.assertEquals(ActionPerformed.REJECTED, model.properties().approvers().get(0).actionPerformed());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-04T12:21:23Z"),
             model.properties().approvers().get(0).lastUpdatedAt());
-        Assertions.assertEquals("paz", model.properties().ticketId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-14T12:47:01Z"), model.properties().createdAt());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-07T06:14:56Z"), model.properties().stateChangedAt());
-        Assertions.assertEquals("jxhpdulontacn", model.properties().requestMetadata().resourceAction());
-        Assertions.assertEquals("w", model.properties().requestMetadata().approvalCallbackRoute());
-        Assertions.assertEquals("htuevrhrljy", model.properties().requestMetadata().approvalCallbackPayload());
-        Assertions.assertEquals(ApprovalStatus.DELETED, model.properties().requestMetadata().approvalStatus());
+        Assertions.assertEquals("nlzafwxudgnh", model.properties().ticketId());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-14T13:01:38Z"), model.properties().createdAt());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-20T06:36:38Z"), model.properties().stateChangedAt());
+        Assertions.assertEquals("talvnbwgp", model.properties().requestMetadata().resourceAction());
+        Assertions.assertEquals("meluclvdjj", model.properties().requestMetadata().approvalCallbackRoute());
+        Assertions.assertEquals("yrdnqod", model.properties().requestMetadata().approvalCallbackPayload());
+        Assertions.assertEquals(ApprovalStatus.APPROVED, model.properties().requestMetadata().approvalStatus());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ApprovalPatchModel model
-            = new ApprovalPatchModel().withProperties(new ApprovalPatchProperties().withParentResourceId("noxaxmqeqal")
-                .withGrandparentResourceId("jnhgwydyyn")
-                .withApprovers(Arrays.asList(new Approver().withApproverEntraId("khgb")
-                    .withActionPerformed(ActionPerformed.APPROVED)
-                    .withLastUpdatedAt(OffsetDateTime.parse("2021-09-12T06:08:07Z"))))
-                .withTicketId("paz")
-                .withCreatedAt(OffsetDateTime.parse("2021-06-14T12:47:01Z"))
-                .withStateChangedAt(OffsetDateTime.parse("2021-08-07T06:14:56Z"))
-                .withRequestMetadata(new RequestMetadataUpdatableProperties().withResourceAction("jxhpdulontacn")
-                    .withApprovalCallbackRoute("w")
-                    .withApprovalCallbackPayload("htuevrhrljy")
-                    .withApprovalStatus(ApprovalStatus.DELETED)));
+            = new ApprovalPatchModel().withProperties(new ApprovalPatchProperties().withParentResourceId("utgqztwh")
+                .withGrandparentResourceId("mupgxy")
+                .withApprovers(Arrays.asList(new Approver().withApproverEntraId("dxabbujfta")
+                    .withActionPerformed(ActionPerformed.REJECTED)
+                    .withLastUpdatedAt(OffsetDateTime.parse("2021-02-04T12:21:23Z"))))
+                .withTicketId("nlzafwxudgnh")
+                .withCreatedAt(OffsetDateTime.parse("2021-06-14T13:01:38Z"))
+                .withStateChangedAt(OffsetDateTime.parse("2021-02-20T06:36:38Z"))
+                .withRequestMetadata(new RequestMetadataUpdatableProperties().withResourceAction("talvnbwgp")
+                    .withApprovalCallbackRoute("meluclvdjj")
+                    .withApprovalCallbackPayload("yrdnqod")
+                    .withApprovalStatus(ApprovalStatus.APPROVED)));
         model = BinaryData.fromObject(model).toObject(ApprovalPatchModel.class);
-        Assertions.assertEquals("noxaxmqeqal", model.properties().parentResourceId());
-        Assertions.assertEquals("jnhgwydyyn", model.properties().grandparentResourceId());
-        Assertions.assertEquals("khgb", model.properties().approvers().get(0).approverEntraId());
-        Assertions.assertEquals(ActionPerformed.APPROVED, model.properties().approvers().get(0).actionPerformed());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-12T06:08:07Z"),
+        Assertions.assertEquals("utgqztwh", model.properties().parentResourceId());
+        Assertions.assertEquals("mupgxy", model.properties().grandparentResourceId());
+        Assertions.assertEquals("dxabbujfta", model.properties().approvers().get(0).approverEntraId());
+        Assertions.assertEquals(ActionPerformed.REJECTED, model.properties().approvers().get(0).actionPerformed());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-04T12:21:23Z"),
             model.properties().approvers().get(0).lastUpdatedAt());
-        Assertions.assertEquals("paz", model.properties().ticketId());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-14T12:47:01Z"), model.properties().createdAt());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-07T06:14:56Z"), model.properties().stateChangedAt());
-        Assertions.assertEquals("jxhpdulontacn", model.properties().requestMetadata().resourceAction());
-        Assertions.assertEquals("w", model.properties().requestMetadata().approvalCallbackRoute());
-        Assertions.assertEquals("htuevrhrljy", model.properties().requestMetadata().approvalCallbackPayload());
-        Assertions.assertEquals(ApprovalStatus.DELETED, model.properties().requestMetadata().approvalStatus());
+        Assertions.assertEquals("nlzafwxudgnh", model.properties().ticketId());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-14T13:01:38Z"), model.properties().createdAt());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-02-20T06:36:38Z"), model.properties().stateChangedAt());
+        Assertions.assertEquals("talvnbwgp", model.properties().requestMetadata().resourceAction());
+        Assertions.assertEquals("meluclvdjj", model.properties().requestMetadata().approvalCallbackRoute());
+        Assertions.assertEquals("yrdnqod", model.properties().requestMetadata().approvalCallbackPayload());
+        Assertions.assertEquals(ApprovalStatus.APPROVED, model.properties().requestMetadata().approvalStatus());
     }
 }

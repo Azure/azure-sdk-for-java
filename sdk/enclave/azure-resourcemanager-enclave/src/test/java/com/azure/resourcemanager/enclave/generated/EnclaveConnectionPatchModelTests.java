@@ -14,21 +14,21 @@ import org.junit.jupiter.api.Assertions;
 public final class EnclaveConnectionPatchModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        EnclaveConnectionPatchModel model
-            = BinaryData.fromString("{\"properties\":{\"sourceCidr\":\"em\"},\"tags\":{\"swtwkozzwc\":\"ohu\"}}")
-                .toObject(EnclaveConnectionPatchModel.class);
-        Assertions.assertEquals("em", model.properties().sourceCidr());
-        Assertions.assertEquals("ohu", model.tags().get("swtwkozzwc"));
+        EnclaveConnectionPatchModel model = BinaryData.fromString(
+            "{\"properties\":{\"sourceCidr\":\"athwt\"},\"tags\":{\"emwmdxmebwjs\":\"b\",\"f\":\"jpahlxvea\",\"qcttadijaeukmrsi\":\"xnmwmqtibxyijddt\"}}")
+            .toObject(EnclaveConnectionPatchModel.class);
+        Assertions.assertEquals("athwt", model.properties().sourceCidr());
+        Assertions.assertEquals("b", model.tags().get("emwmdxmebwjs"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EnclaveConnectionPatchModel model = new EnclaveConnectionPatchModel()
-            .withProperties(new EnclaveConnectionPatchProperties().withSourceCidr("em"))
-            .withTags(mapOf("swtwkozzwc", "ohu"));
+            .withProperties(new EnclaveConnectionPatchProperties().withSourceCidr("athwt"))
+            .withTags(mapOf("emwmdxmebwjs", "b", "f", "jpahlxvea", "qcttadijaeukmrsi", "xnmwmqtibxyijddt"));
         model = BinaryData.fromObject(model).toObject(EnclaveConnectionPatchModel.class);
-        Assertions.assertEquals("em", model.properties().sourceCidr());
-        Assertions.assertEquals("ohu", model.tags().get("swtwkozzwc"));
+        Assertions.assertEquals("athwt", model.properties().sourceCidr());
+        Assertions.assertEquals("b", model.tags().get("emwmdxmebwjs"));
     }
 
     // Use "Map.of" if available

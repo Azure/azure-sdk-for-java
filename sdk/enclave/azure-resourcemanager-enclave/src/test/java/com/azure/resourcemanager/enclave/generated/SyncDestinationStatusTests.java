@@ -11,7 +11,7 @@ public final class SyncDestinationStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SyncDestinationStatus model = BinaryData.fromString(
-            "{\"destinationId\":\"pfhvfslk\",\"status\":\"PartiallySucceeded\",\"errorMessage\":\"jlrigjkskyrioovz\",\"lastSyncTime\":\"2021-09-07T04:56:07Z\"}")
+            "{\"destinationId\":\"bpxuckpggqoweyi\",\"status\":\"Failed\",\"errorMessage\":\"lisn\",\"lastSyncTime\":\"2021-08-28T22:05:24Z\"}")
             .toObject(SyncDestinationStatus.class);
     }
 }

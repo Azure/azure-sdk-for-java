@@ -40,46 +40,45 @@ public final class CommunityResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommunityResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"addressSpace\":\"fgdkzzew\",\"dnsServers\":[\"hqcrailvpnpp\",\"uflrwd\"],\"provisioningState\":\"Running\",\"resourceCollection\":[\"yjrxsagafcnih\",\"wqapnedgfbcvk\",\"vq\",\"pkeqdcvdrhvoo\"],\"managedResourceGroupName\":\"otbobzdopcj\",\"managedOnBehalfOfConfiguration\":{\"moboBrokerResources\":[{\"id\":\"ld\"},{\"id\":\"gx\"},{\"id\":\"rslpmutwuoeg\"},{\"id\":\"khjwn\"}]},\"governedServiceList\":[{\"serviceId\":\"PostgreSQL\",\"serviceName\":\"uicpd\",\"option\":\"NotApplicable\",\"enforcement\":\"Enabled\",\"policyAction\":\"AuditOnly\",\"initiatives\":[\"mpaxmodfvuefywsb\",\"fvmwy\",\"rfouyftaakcpw\"]},{\"serviceId\":\"CosmosDB\",\"serviceName\":\"vqtmnub\",\"option\":\"ExceptionOnly\",\"enforcement\":\"Enabled\",\"policyAction\":\"None\",\"initiatives\":[\"ndjmquxvyp\",\"mg\"]}],\"policyOverride\":\"None\",\"communityRoleAssignments\":[{\"roleDefinitionId\":\"hojvpajqgxysmocm\",\"principals\":[{\"id\":\"qvmkcxo\",\"type\":\"Group\"}],\"condition\":\"vhelxprglyatdd\"},{\"roleDefinitionId\":\"kcbcue\",\"principals\":[{\"id\":\"xgc\",\"type\":\"User\"},{\"id\":\"ibrhosxsdqr\",\"type\":\"User\"},{\"id\":\"o\",\"type\":\"Group\"}],\"condition\":\"bmrqyibahwfl\"}],\"firewallSku\":\"Basic\",\"subnetJoinPolicyMode\":\"Audit\",\"approvalSettings\":{\"communityEndpointUpdate\":{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":608767660,\"mandatoryApprovers\":[{\"approverEntraId\":\"yvoqa\"}]},\"enclaveEndpointUpdate\":{\"approvalPolicy\":\"Required\",\"minimumApproversRequired\":837458643,\"mandatoryApprovers\":[{\"approverEntraId\":\"giwbwoenwa\"}]},\"enclaveCreation\":{\"approvalPolicy\":\"Required\",\"minimumApproversRequired\":2130378751,\"mandatoryApprovers\":[{\"approverEntraId\":\"nqxwbp\"},{\"approverEntraId\":\"kulpiujwaasi\"},{\"approverEntraId\":\"qiiobyuqer\"},{\"approverEntraId\":\"qlpqwcciuq\"}]},\"connectionCreation\":{\"approvalPolicy\":\"Required\",\"minimumApproversRequired\":164113652,\"mandatoryApprovers\":[{\"approverEntraId\":\"vfbtkuwh\"},{\"approverEntraId\":\"mhykojoxafnndl\"},{\"approverEntraId\":\"ichkoymkcdyhb\"}]},\"connectionUpdate\":{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":426200809,\"mandatoryApprovers\":[{\"approverEntraId\":\"q\"},{\"approverEntraId\":\"ovvqfovljxywsu\"},{\"approverEntraId\":\"syrsndsytgadgvra\"}]},\"communityMaintenanceMode\":{\"approvalPolicy\":\"Required\",\"minimumApproversRequired\":2046621104,\"mandatoryApprovers\":[{\"approverEntraId\":\"arrwlquu\"}]},\"enclaveMaintenanceMode\":{\"approvalPolicy\":\"Required\",\"minimumApproversRequired\":1823399080,\"mandatoryApprovers\":[{\"approverEntraId\":\"wiipfpub\"}]}},\"maintenanceModeConfiguration\":{\"mode\":\"On\",\"principals\":[{\"id\":\"iftohqkvpu\",\"type\":\"Group\"},{\"id\":\"sgplsakn\",\"type\":\"User\"}],\"justification\":\"Governance\"},\"dedicatedHubList\":[{\"properties\":{\"vHubResourceId\":\"ph\",\"firewallResourceId\":\"pxodlqiyntorzih\",\"firewallPolicyResourceId\":\"osjswsr\",\"designation\":\"Reserved\",\"provisioningState\":\"NotSpecified\"},\"location\":\"pzbchck\",\"tags\":{\"suiizynkedyat\":\"qioxi\",\"ypyynpcdpumnzg\":\"wyhqmibzyhwits\",\"biknsorgjhxbld\":\"wznm\"},\"id\":\"lwwrl\",\"name\":\"dmtnc\",\"type\":\"ok\"}],\"monitoringSettings\":{\"diagnosticDestinations\":[{\"destinationType\":\"EnclaveWorkspace\",\"customWorkspaceResourceId\":\"yhgsy\",\"diagnosticSettingsName\":\"ogjltdtbnnhad\"}],\"flowLogDestination\":{\"destinationType\":\"CommunityWorkspace\",\"customWorkspaceResourceId\":\"kvci\",\"diagnosticSettingsName\":\"nvpamq\"}},\"addressSpaces\":[\"queziky\"]},\"identity\":{\"principalId\":\"xkalla\",\"tenantId\":\"elwuipi\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"xxmueedn\":{\"principalId\":\"z\",\"clientId\":\"gvvcnayrhyr\"},\"tdaaygdvwvg\":{\"principalId\":\"dvstkw\",\"clientId\":\"tchealmf\"},\"himdbl\":{\"principalId\":\"ohgwxrtfudxepxg\",\"clientId\":\"agvrvmnpkuk\"}}},\"location\":\"wi\",\"tags\":{\"zk\":\"jhfjxwm\"},\"id\":\"foqreyfkzik\",\"name\":\"jawneaiv\",\"type\":\"wczelpci\"}")
+            "{\"properties\":{\"addressSpace\":\"jw\",\"dnsServers\":[\"qsluicp\",\"ggkzzlvmbmpa\"],\"provisioningState\":\"Updating\",\"resourceCollection\":[\"vuefywsbpfvmwyh\"],\"managedResourceGroupName\":\"ouyftaakc\",\"managedOnBehalfOfConfiguration\":{\"moboBrokerResources\":[{\"id\":\"vqtmnub\"},{\"id\":\"kpzksmondjmq\"}]},\"governedServiceList\":[{\"serviceId\":\"PostgreSQL\",\"serviceName\":\"omgkopkwho\",\"option\":\"ExceptionOnly\",\"enforcement\":\"Enabled\",\"policyAction\":\"None\",\"initiatives\":[\"smocmbq\",\"qvmkcxo\",\"apvhelxprgly\",\"tddckcb\"]},{\"serviceId\":\"KeyVault\",\"serviceName\":\"jrjxgciqibrhosx\",\"option\":\"NotApplicable\",\"enforcement\":\"Disabled\",\"policyAction\":\"AuditOnly\",\"initiatives\":[\"i\"]},{\"serviceId\":\"AKS\",\"serviceName\":\"qyib\",\"option\":\"Deny\",\"enforcement\":\"Disabled\",\"policyAction\":\"None\",\"initiatives\":[\"tmhrkwofyyvoqacp\",\"expbtg\",\"wbwo\",\"nwashrtd\"]},{\"serviceId\":\"Logic\",\"serviceName\":\"nqxwbp\",\"option\":\"Deny\",\"enforcement\":\"Enabled\",\"policyAction\":\"AuditOnly\",\"initiatives\":[\"aasipqi\",\"obyu\"]}],\"policyOverride\":\"Enclave\",\"communityRoleAssignments\":[{\"roleDefinitionId\":\"lp\",\"principals\":[{\"id\":\"ciuqgbdb\",\"type\":\"Group\"},{\"id\":\"auvfbtkuwhhmhyk\",\"type\":\"User\"},{\"id\":\"oxafn\",\"type\":\"ServicePrincipal\"},{\"id\":\"lpichk\",\"type\":\"ServicePrincipal\"}],\"condition\":\"kcdyhbpk\"},{\"roleDefinitionId\":\"pwdreqnovvqf\",\"principals\":[{\"id\":\"jxywsuws\",\"type\":\"Group\"},{\"id\":\"s\",\"type\":\"Group\"}],\"condition\":\"ytgadgvraeaene\"},{\"roleDefinitionId\":\"nzar\",\"principals\":[{\"id\":\"q\",\"type\":\"Group\"},{\"id\":\"ijfqkacewiipfp\",\"type\":\"User\"},{\"id\":\"ji\",\"type\":\"Group\"},{\"id\":\"wifto\",\"type\":\"User\"}],\"condition\":\"vpuvks\"}],\"firewallSku\":\"Basic\",\"subnetJoinPolicyMode\":\"Audit\",\"approvalSettings\":{\"communityEndpointUpdate\":{\"approvalPolicy\":\"Required\",\"minimumApproversRequired\":1486406311,\"mandatoryApprovers\":[{\"approverEntraId\":\"ljphuopxodl\"}]},\"enclaveEndpointUpdate\":{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":1759738487,\"mandatoryApprovers\":[{\"approverEntraId\":\"ihleos\"},{\"approverEntraId\":\"swsrms\"},{\"approverEntraId\":\"yzrpzbchckqqzq\"}]},\"enclaveCreation\":{\"approvalPolicy\":\"Required\",\"minimumApproversRequired\":1168629825,\"mandatoryApprovers\":[{\"approverEntraId\":\"i\"},{\"approverEntraId\":\"ynkedyatrwyhqmib\"},{\"approverEntraId\":\"yhwitsmypyynpcdp\"},{\"approverEntraId\":\"mnzgmwznmabi\"}]},\"connectionCreation\":{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":284256630,\"mandatoryApprovers\":[{\"approverEntraId\":\"xbldtlwwrlkdmtn\"},{\"approverEntraId\":\"vokotllxdyh\"}]},\"connectionUpdate\":{\"approvalPolicy\":\"Required\",\"minimumApproversRequired\":1150957892,\"mandatoryApprovers\":[{\"approverEntraId\":\"ltdtbnnhad\"}]},\"communityMaintenanceMode\":{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":1190564384,\"mandatoryApprovers\":[{\"approverEntraId\":\"khnvpam\"},{\"approverEntraId\":\"gxqquezik\"},{\"approverEntraId\":\"wggxkallat\"},{\"approverEntraId\":\"elwuipi\"}]},\"enclaveMaintenanceMode\":{\"approvalPolicy\":\"NotRequired\",\"minimumApproversRequired\":120709025,\"mandatoryApprovers\":[{\"approverEntraId\":\"gvvcnayrhyr\"}]}},\"maintenanceModeConfiguration\":{\"mode\":\"General\",\"principals\":[{\"id\":\"eedndrdvstkwqqtc\",\"type\":\"Group\"},{\"id\":\"alm\",\"type\":\"ServicePrincipal\"},{\"id\":\"tdaaygdvwvg\",\"type\":\"Group\"}],\"justification\":\"Networking\"},\"dedicatedHubList\":[{\"properties\":{\"vHubResourceId\":\"tfudxepx\",\"firewallResourceId\":\"qagvrvm\",\"firewallPolicyResourceId\":\"k\",\"designation\":\"Pooled\",\"provisioningState\":\"NotSpecified\"},\"location\":\"dblx\",\"tags\":{\"j\":\"mfnjh\",\"oqreyfkzikfjawn\":\"wmszkk\",\"vxwc\":\"a\"},\"id\":\"elpcirelsfeaenwa\",\"name\":\"fatkld\",\"type\":\"xbjhwuaanozjosph\"}],\"monitoringSettings\":{\"diagnosticDestinations\":[{\"destinationType\":\"EnclaveWorkspace\",\"customWorkspaceResourceId\":\"rvxaglrvimjwosy\",\"diagnosticSettingsName\":\"itc\"}],\"flowLogDestination\":{\"destinationType\":\"CustomWorkspace\",\"customWorkspaceResourceId\":\"k\",\"diagnosticSettingsName\":\"umiekkezzi\"}},\"addressSpaces\":[\"yf\"]},\"identity\":{\"principalId\":\"gqggebdunygae\",\"tenantId\":\"db\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"hhyxxrw\":{\"principalId\":\"xllrxcyjm\",\"clientId\":\"dsuvarmywdmjsjqb\"}}},\"location\":\"co\",\"tags\":{\"xkgymareqnajxqu\":\"p\"},\"id\":\"jhkycub\",\"name\":\"ddg\",\"type\":\"sofwqmzqalkrmnji\"}")
             .toObject(CommunityResourceInner.class);
-        Assertions.assertEquals("wi", model.location());
-        Assertions.assertEquals("jhfjxwm", model.tags().get("zk"));
-        Assertions.assertEquals("fgdkzzew", model.properties().addressSpace());
-        Assertions.assertEquals("hqcrailvpnpp", model.properties().dnsServers().get(0));
+        Assertions.assertEquals("co", model.location());
+        Assertions.assertEquals("p", model.tags().get("xkgymareqnajxqu"));
+        Assertions.assertEquals("jw", model.properties().addressSpace());
+        Assertions.assertEquals("qsluicp", model.properties().dnsServers().get(0));
         Assertions.assertEquals(ServiceIdentifier.POSTGRE_SQL,
             model.properties().governedServiceList().get(0).serviceId());
-        Assertions.assertEquals(GovernedServiceItemOption.NOT_APPLICABLE,
+        Assertions.assertEquals(GovernedServiceItemOption.EXCEPTION_ONLY,
             model.properties().governedServiceList().get(0).option());
         Assertions.assertEquals(GovernedServiceItemEnforcement.ENABLED,
             model.properties().governedServiceList().get(0).enforcement());
-        Assertions.assertEquals(GovernedServiceItemPolicyAction.AUDIT_ONLY,
+        Assertions.assertEquals(GovernedServiceItemPolicyAction.NONE,
             model.properties().governedServiceList().get(0).policyAction());
-        Assertions.assertEquals(CommunityPropertiesPolicyOverride.NONE, model.properties().policyOverride());
-        Assertions.assertEquals("hojvpajqgxysmocm",
-            model.properties().communityRoleAssignments().get(0).roleDefinitionId());
-        Assertions.assertEquals("qvmkcxo",
+        Assertions.assertEquals(CommunityPropertiesPolicyOverride.ENCLAVE, model.properties().policyOverride());
+        Assertions.assertEquals("lp", model.properties().communityRoleAssignments().get(0).roleDefinitionId());
+        Assertions.assertEquals("ciuqgbdb",
             model.properties().communityRoleAssignments().get(0).principals().get(0).id());
         Assertions.assertEquals(PrincipalType.GROUP,
             model.properties().communityRoleAssignments().get(0).principals().get(0).type());
-        Assertions.assertEquals("vhelxprglyatdd", model.properties().communityRoleAssignments().get(0).condition());
+        Assertions.assertEquals("kcdyhbpk", model.properties().communityRoleAssignments().get(0).condition());
         Assertions.assertEquals(FirewallSKU.BASIC, model.properties().firewallSku());
         Assertions.assertEquals(SubnetJoinPolicyMode.AUDIT, model.properties().subnetJoinPolicyMode());
-        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED,
+        Assertions.assertEquals(ApprovalPolicy.REQUIRED,
             model.properties().granularApprovalSettings().communityEndpointUpdate().approvalPolicy());
-        Assertions.assertEquals(608767660,
+        Assertions.assertEquals(1486406311,
             model.properties().granularApprovalSettings().communityEndpointUpdate().minimumApproversRequired());
-        Assertions.assertEquals("yvoqa",
+        Assertions.assertEquals("ljphuopxodl",
             model.properties()
                 .granularApprovalSettings()
                 .communityEndpointUpdate()
                 .mandatoryApprovers()
                 .get(0)
                 .approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED,
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED,
             model.properties().granularApprovalSettings().enclaveEndpointUpdate().approvalPolicy());
-        Assertions.assertEquals(837458643,
+        Assertions.assertEquals(1759738487,
             model.properties().granularApprovalSettings().enclaveEndpointUpdate().minimumApproversRequired());
-        Assertions.assertEquals("giwbwoenwa",
+        Assertions.assertEquals("ihleos",
             model.properties()
                 .granularApprovalSettings()
                 .enclaveEndpointUpdate()
@@ -88,214 +87,224 @@ public final class CommunityResourceInnerTests {
                 .approverEntraId());
         Assertions.assertEquals(ApprovalPolicy.REQUIRED,
             model.properties().granularApprovalSettings().enclaveCreation().approvalPolicy());
-        Assertions.assertEquals(2130378751,
+        Assertions.assertEquals(1168629825,
             model.properties().granularApprovalSettings().enclaveCreation().minimumApproversRequired());
-        Assertions.assertEquals("nqxwbp",
+        Assertions.assertEquals("i",
             model.properties()
                 .granularApprovalSettings()
                 .enclaveCreation()
                 .mandatoryApprovers()
                 .get(0)
                 .approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED,
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED,
             model.properties().granularApprovalSettings().connectionCreation().approvalPolicy());
-        Assertions.assertEquals(164113652,
+        Assertions.assertEquals(284256630,
             model.properties().granularApprovalSettings().connectionCreation().minimumApproversRequired());
-        Assertions.assertEquals("vfbtkuwh",
+        Assertions.assertEquals("xbldtlwwrlkdmtn",
             model.properties()
                 .granularApprovalSettings()
                 .connectionCreation()
                 .mandatoryApprovers()
                 .get(0)
                 .approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED,
+        Assertions.assertEquals(ApprovalPolicy.REQUIRED,
             model.properties().granularApprovalSettings().connectionUpdate().approvalPolicy());
-        Assertions.assertEquals(426200809,
+        Assertions.assertEquals(1150957892,
             model.properties().granularApprovalSettings().connectionUpdate().minimumApproversRequired());
-        Assertions.assertEquals("q",
+        Assertions.assertEquals("ltdtbnnhad",
             model.properties()
                 .granularApprovalSettings()
                 .connectionUpdate()
                 .mandatoryApprovers()
                 .get(0)
                 .approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED,
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED,
             model.properties().granularApprovalSettings().communityMaintenanceMode().approvalPolicy());
-        Assertions.assertEquals(2046621104,
+        Assertions.assertEquals(1190564384,
             model.properties().granularApprovalSettings().communityMaintenanceMode().minimumApproversRequired());
-        Assertions.assertEquals("arrwlquu",
+        Assertions.assertEquals("khnvpam",
             model.properties()
                 .granularApprovalSettings()
                 .communityMaintenanceMode()
                 .mandatoryApprovers()
                 .get(0)
                 .approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED,
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED,
             model.properties().granularApprovalSettings().enclaveMaintenanceMode().approvalPolicy());
-        Assertions.assertEquals(1823399080,
+        Assertions.assertEquals(120709025,
             model.properties().granularApprovalSettings().enclaveMaintenanceMode().minimumApproversRequired());
-        Assertions.assertEquals("wiipfpub",
+        Assertions.assertEquals("gvvcnayrhyr",
             model.properties()
                 .granularApprovalSettings()
                 .enclaveMaintenanceMode()
                 .mandatoryApprovers()
                 .get(0)
                 .approverEntraId());
-        Assertions.assertEquals(MaintenanceModeConfigurationModelMode.ON,
+        Assertions.assertEquals(MaintenanceModeConfigurationModelMode.GENERAL,
             model.properties().maintenanceModeConfiguration().mode());
-        Assertions.assertEquals("iftohqkvpu",
+        Assertions.assertEquals("eedndrdvstkwqqtc",
             model.properties().maintenanceModeConfiguration().principals().get(0).id());
         Assertions.assertEquals(PrincipalType.GROUP,
             model.properties().maintenanceModeConfiguration().principals().get(0).type());
-        Assertions.assertEquals(MaintenanceModeConfigurationModelJustification.GOVERNANCE,
+        Assertions.assertEquals(MaintenanceModeConfigurationModelJustification.NETWORKING,
             model.properties().maintenanceModeConfiguration().justification());
         Assertions.assertEquals(MonitoringDestinationType.ENCLAVE_WORKSPACE,
             model.properties().monitoringSettings().diagnosticDestinations().get(0).destinationType());
-        Assertions.assertEquals("yhgsy",
+        Assertions.assertEquals("rvxaglrvimjwosy",
             model.properties().monitoringSettings().diagnosticDestinations().get(0).customWorkspaceResourceId());
-        Assertions.assertEquals("ogjltdtbnnhad",
+        Assertions.assertEquals("itc",
             model.properties().monitoringSettings().diagnosticDestinations().get(0).diagnosticSettingsName());
-        Assertions.assertEquals(MonitoringDestinationType.COMMUNITY_WORKSPACE,
+        Assertions.assertEquals(MonitoringDestinationType.CUSTOM_WORKSPACE,
             model.properties().monitoringSettings().flowLogDestination().destinationType());
-        Assertions.assertEquals("kvci",
+        Assertions.assertEquals("k",
             model.properties().monitoringSettings().flowLogDestination().customWorkspaceResourceId());
-        Assertions.assertEquals("nvpamq",
+        Assertions.assertEquals("umiekkezzi",
             model.properties().monitoringSettings().flowLogDestination().diagnosticSettingsName());
-        Assertions.assertEquals("queziky", model.properties().addressSpaces().get(0));
+        Assertions.assertEquals("yf", model.properties().addressSpaces().get(0));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CommunityResourceInner model
-            = new CommunityResourceInner().withLocation("wi")
-                .withTags(mapOf("zk", "jhfjxwm"))
-                .withProperties(new CommunityProperties().withAddressSpace("fgdkzzew")
-                    .withDnsServers(Arrays.asList("hqcrailvpnpp", "uflrwd"))
-                    .withGovernedServiceList(Arrays.asList(
-                        new GovernedServiceItem().withServiceId(ServiceIdentifier.POSTGRE_SQL)
-                            .withOption(GovernedServiceItemOption.NOT_APPLICABLE)
-                            .withEnforcement(GovernedServiceItemEnforcement.ENABLED)
-                            .withPolicyAction(GovernedServiceItemPolicyAction.AUDIT_ONLY),
-                        new GovernedServiceItem().withServiceId(ServiceIdentifier.COSMOS_DB)
-                            .withOption(GovernedServiceItemOption.EXCEPTION_ONLY)
-                            .withEnforcement(GovernedServiceItemEnforcement.ENABLED)
-                            .withPolicyAction(GovernedServiceItemPolicyAction.NONE)))
-                    .withPolicyOverride(CommunityPropertiesPolicyOverride.NONE)
-                    .withCommunityRoleAssignments(Arrays.asList(
-                        new RoleAssignmentItem().withRoleDefinitionId("hojvpajqgxysmocm")
-                            .withPrincipals(
-                                Arrays.asList(new Principal().withId("qvmkcxo").withType(PrincipalType.GROUP)))
-                            .withCondition("vhelxprglyatdd"),
-                        new RoleAssignmentItem()
-                            .withRoleDefinitionId("kcbcue")
-                            .withPrincipals(
-                                Arrays.asList(new Principal().withId("xgc").withType(PrincipalType.USER),
-                                    new Principal().withId("ibrhosxsdqr").withType(PrincipalType.USER),
-                                    new Principal().withId("o").withType(PrincipalType.GROUP)))
-                            .withCondition("bmrqyibahwfl")))
-                    .withFirewallSku(FirewallSKU.BASIC)
-                    .withSubnetJoinPolicyMode(SubnetJoinPolicyMode.AUDIT)
-                    .withGranularApprovalSettings(new ApprovalSettings()
-                        .withCommunityEndpointUpdate(
-                            new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)
-                                .withMinimumApproversRequired(608767660)
-                                .withMandatoryApprovers(
-                                    Arrays.asList(new MandatoryApprover().withApproverEntraId("yvoqa"))))
-                        .withEnclaveEndpointUpdate(
-                            new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
-                                .withMinimumApproversRequired(837458643)
-                                .withMandatoryApprovers(
-                                    Arrays.asList(new MandatoryApprover().withApproverEntraId("giwbwoenwa"))))
-                        .withEnclaveCreation(new ApprovalSettingConfiguration()
-                            .withApprovalPolicy(ApprovalPolicy.REQUIRED)
-                            .withMinimumApproversRequired(2130378751)
-                            .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("nqxwbp"),
-                                new MandatoryApprover().withApproverEntraId("kulpiujwaasi"),
-                                new MandatoryApprover().withApproverEntraId("qiiobyuqer"),
-                                new MandatoryApprover().withApproverEntraId("qlpqwcciuq"))))
-                        .withConnectionCreation(
-                            new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
-                                .withMinimumApproversRequired(164113652)
-                                .withMandatoryApprovers(
-                                    Arrays.asList(new MandatoryApprover().withApproverEntraId("vfbtkuwh"),
-                                        new MandatoryApprover().withApproverEntraId("mhykojoxafnndl"),
-                                        new MandatoryApprover().withApproverEntraId("ichkoymkcdyhb"))))
-                        .withConnectionUpdate(
-                            new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)
-                                .withMinimumApproversRequired(426200809)
-                                .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("q"),
-                                    new MandatoryApprover().withApproverEntraId("ovvqfovljxywsu"),
-                                    new MandatoryApprover().withApproverEntraId("syrsndsytgadgvra"))))
-                        .withCommunityMaintenanceMode(
-                            new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
-                                .withMinimumApproversRequired(2046621104)
-                                .withMandatoryApprovers(
-                                    Arrays.asList(new MandatoryApprover().withApproverEntraId("arrwlquu"))))
-                        .withEnclaveMaintenanceMode(new ApprovalSettingConfiguration()
-                            .withApprovalPolicy(ApprovalPolicy.REQUIRED)
-                            .withMinimumApproversRequired(1823399080)
+        CommunityResourceInner model = new CommunityResourceInner().withLocation("co")
+            .withTags(mapOf("xkgymareqnajxqu", "p"))
+            .withProperties(new CommunityProperties().withAddressSpace("jw")
+                .withDnsServers(Arrays.asList("qsluicp", "ggkzzlvmbmpa"))
+                .withGovernedServiceList(Arrays.asList(
+                    new GovernedServiceItem().withServiceId(ServiceIdentifier.POSTGRE_SQL)
+                        .withOption(GovernedServiceItemOption.EXCEPTION_ONLY)
+                        .withEnforcement(GovernedServiceItemEnforcement.ENABLED)
+                        .withPolicyAction(GovernedServiceItemPolicyAction.NONE),
+                    new GovernedServiceItem().withServiceId(ServiceIdentifier.KEY_VAULT)
+                        .withOption(GovernedServiceItemOption.NOT_APPLICABLE)
+                        .withEnforcement(GovernedServiceItemEnforcement.DISABLED)
+                        .withPolicyAction(GovernedServiceItemPolicyAction.AUDIT_ONLY),
+                    new GovernedServiceItem().withServiceId(ServiceIdentifier.AKS)
+                        .withOption(GovernedServiceItemOption.DENY)
+                        .withEnforcement(GovernedServiceItemEnforcement.DISABLED)
+                        .withPolicyAction(GovernedServiceItemPolicyAction.NONE),
+                    new GovernedServiceItem().withServiceId(ServiceIdentifier.LOGIC)
+                        .withOption(GovernedServiceItemOption.DENY)
+                        .withEnforcement(GovernedServiceItemEnforcement.ENABLED)
+                        .withPolicyAction(GovernedServiceItemPolicyAction.AUDIT_ONLY)))
+                .withPolicyOverride(CommunityPropertiesPolicyOverride.ENCLAVE)
+                .withCommunityRoleAssignments(Arrays.asList(
+                    new RoleAssignmentItem().withRoleDefinitionId("lp")
+                        .withPrincipals(Arrays.asList(new Principal().withId("ciuqgbdb").withType(PrincipalType.GROUP),
+                            new Principal().withId("auvfbtkuwhhmhyk").withType(PrincipalType.USER),
+                            new Principal().withId("oxafn").withType(PrincipalType.SERVICE_PRINCIPAL),
+                            new Principal().withId("lpichk").withType(PrincipalType.SERVICE_PRINCIPAL)))
+                        .withCondition("kcdyhbpk"),
+                    new RoleAssignmentItem().withRoleDefinitionId("pwdreqnovvqf")
+                        .withPrincipals(Arrays.asList(new Principal().withId("jxywsuws").withType(PrincipalType.GROUP),
+                            new Principal().withId("s").withType(PrincipalType.GROUP)))
+                        .withCondition("ytgadgvraeaene"),
+                    new RoleAssignmentItem().withRoleDefinitionId("nzar")
+                        .withPrincipals(Arrays.asList(new Principal().withId("q").withType(PrincipalType.GROUP),
+                            new Principal().withId("ijfqkacewiipfp").withType(PrincipalType.USER),
+                            new Principal().withId("ji").withType(PrincipalType.GROUP),
+                            new Principal().withId("wifto").withType(PrincipalType.USER)))
+                        .withCondition("vpuvks")))
+                .withFirewallSku(FirewallSKU.BASIC)
+                .withSubnetJoinPolicyMode(SubnetJoinPolicyMode.AUDIT)
+                .withGranularApprovalSettings(new ApprovalSettings()
+                    .withCommunityEndpointUpdate(
+                        new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
+                            .withMinimumApproversRequired(1486406311)
                             .withMandatoryApprovers(
-                                Arrays.asList(new MandatoryApprover().withApproverEntraId("wiipfpub")))))
-                    .withMaintenanceModeConfiguration(
-                        new MaintenanceModeConfigurationModel().withMode(MaintenanceModeConfigurationModelMode.ON)
-                            .withPrincipals(
-                                Arrays.asList(new Principal().withId("iftohqkvpu").withType(PrincipalType.GROUP),
-                                    new Principal().withId("sgplsakn").withType(PrincipalType.USER)))
-                            .withJustification(MaintenanceModeConfigurationModelJustification.GOVERNANCE))
-                    .withMonitoringSettings(new MonitoringSettingsModel()
-                        .withDiagnosticDestinations(Arrays.asList(
-                            new MonitoringDestination().withDestinationType(MonitoringDestinationType.ENCLAVE_WORKSPACE)
-                                .withCustomWorkspaceResourceId("yhgsy")
-                                .withDiagnosticSettingsName("ogjltdtbnnhad")))
-                        .withFlowLogDestination(new MonitoringDestination()
-                            .withDestinationType(MonitoringDestinationType.COMMUNITY_WORKSPACE)
-                            .withCustomWorkspaceResourceId("kvci")
-                            .withDiagnosticSettingsName("nvpamq")))
-                    .withAddressSpaces(Arrays.asList("queziky")))
-                .withIdentity(
-                    new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                        .withUserAssignedIdentities(mapOf("xxmueedn", new UserAssignedIdentity(), "tdaaygdvwvg",
-                            new UserAssignedIdentity(), "himdbl", new UserAssignedIdentity())));
+                                Arrays.asList(new MandatoryApprover().withApproverEntraId("ljphuopxodl"))))
+                    .withEnclaveEndpointUpdate(
+                        new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)
+                            .withMinimumApproversRequired(1759738487)
+                            .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("ihleos"),
+                                new MandatoryApprover().withApproverEntraId("swsrms"),
+                                new MandatoryApprover().withApproverEntraId("yzrpzbchckqqzq"))))
+                    .withEnclaveCreation(new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
+                        .withMinimumApproversRequired(1168629825)
+                        .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("i"),
+                            new MandatoryApprover().withApproverEntraId("ynkedyatrwyhqmib"),
+                            new MandatoryApprover().withApproverEntraId("yhwitsmypyynpcdp"),
+                            new MandatoryApprover().withApproverEntraId("mnzgmwznmabi"))))
+                    .withConnectionCreation(
+                        new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)
+                            .withMinimumApproversRequired(284256630)
+                            .withMandatoryApprovers(
+                                Arrays.asList(new MandatoryApprover().withApproverEntraId("xbldtlwwrlkdmtn"),
+                                    new MandatoryApprover().withApproverEntraId("vokotllxdyh"))))
+                    .withConnectionUpdate(new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
+                        .withMinimumApproversRequired(1150957892)
+                        .withMandatoryApprovers(
+                            Arrays.asList(new MandatoryApprover().withApproverEntraId("ltdtbnnhad"))))
+                    .withCommunityMaintenanceMode(new ApprovalSettingConfiguration()
+                        .withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)
+                        .withMinimumApproversRequired(1190564384)
+                        .withMandatoryApprovers(Arrays.asList(new MandatoryApprover().withApproverEntraId("khnvpam"),
+                            new MandatoryApprover().withApproverEntraId("gxqquezik"),
+                            new MandatoryApprover().withApproverEntraId("wggxkallat"),
+                            new MandatoryApprover().withApproverEntraId("elwuipi"))))
+                    .withEnclaveMaintenanceMode(
+                        new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.NOT_REQUIRED)
+                            .withMinimumApproversRequired(120709025)
+                            .withMandatoryApprovers(
+                                Arrays.asList(new MandatoryApprover().withApproverEntraId("gvvcnayrhyr")))))
+                .withMaintenanceModeConfiguration(
+                    new MaintenanceModeConfigurationModel().withMode(MaintenanceModeConfigurationModelMode.GENERAL)
+                        .withPrincipals(
+                            Arrays.asList(new Principal().withId("eedndrdvstkwqqtc").withType(PrincipalType.GROUP),
+                                new Principal().withId("alm").withType(PrincipalType.SERVICE_PRINCIPAL),
+                                new Principal().withId("tdaaygdvwvg").withType(PrincipalType.GROUP)))
+                        .withJustification(MaintenanceModeConfigurationModelJustification.NETWORKING))
+                .withMonitoringSettings(new MonitoringSettingsModel()
+                    .withDiagnosticDestinations(Arrays.asList(
+                        new MonitoringDestination().withDestinationType(MonitoringDestinationType.ENCLAVE_WORKSPACE)
+                            .withCustomWorkspaceResourceId("rvxaglrvimjwosy")
+                            .withDiagnosticSettingsName("itc")))
+                    .withFlowLogDestination(
+                        new MonitoringDestination().withDestinationType(MonitoringDestinationType.CUSTOM_WORKSPACE)
+                            .withCustomWorkspaceResourceId("k")
+                            .withDiagnosticSettingsName("umiekkezzi")))
+                .withAddressSpaces(Arrays.asList("yf")))
+            .withIdentity(
+                new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                    .withUserAssignedIdentities(mapOf("hhyxxrw", new UserAssignedIdentity())));
         model = BinaryData.fromObject(model).toObject(CommunityResourceInner.class);
-        Assertions.assertEquals("wi", model.location());
-        Assertions.assertEquals("jhfjxwm", model.tags().get("zk"));
-        Assertions.assertEquals("fgdkzzew", model.properties().addressSpace());
-        Assertions.assertEquals("hqcrailvpnpp", model.properties().dnsServers().get(0));
+        Assertions.assertEquals("co", model.location());
+        Assertions.assertEquals("p", model.tags().get("xkgymareqnajxqu"));
+        Assertions.assertEquals("jw", model.properties().addressSpace());
+        Assertions.assertEquals("qsluicp", model.properties().dnsServers().get(0));
         Assertions.assertEquals(ServiceIdentifier.POSTGRE_SQL,
             model.properties().governedServiceList().get(0).serviceId());
-        Assertions.assertEquals(GovernedServiceItemOption.NOT_APPLICABLE,
+        Assertions.assertEquals(GovernedServiceItemOption.EXCEPTION_ONLY,
             model.properties().governedServiceList().get(0).option());
         Assertions.assertEquals(GovernedServiceItemEnforcement.ENABLED,
             model.properties().governedServiceList().get(0).enforcement());
-        Assertions.assertEquals(GovernedServiceItemPolicyAction.AUDIT_ONLY,
+        Assertions.assertEquals(GovernedServiceItemPolicyAction.NONE,
             model.properties().governedServiceList().get(0).policyAction());
-        Assertions.assertEquals(CommunityPropertiesPolicyOverride.NONE, model.properties().policyOverride());
-        Assertions.assertEquals("hojvpajqgxysmocm",
-            model.properties().communityRoleAssignments().get(0).roleDefinitionId());
-        Assertions.assertEquals("qvmkcxo",
+        Assertions.assertEquals(CommunityPropertiesPolicyOverride.ENCLAVE, model.properties().policyOverride());
+        Assertions.assertEquals("lp", model.properties().communityRoleAssignments().get(0).roleDefinitionId());
+        Assertions.assertEquals("ciuqgbdb",
             model.properties().communityRoleAssignments().get(0).principals().get(0).id());
         Assertions.assertEquals(PrincipalType.GROUP,
             model.properties().communityRoleAssignments().get(0).principals().get(0).type());
-        Assertions.assertEquals("vhelxprglyatdd", model.properties().communityRoleAssignments().get(0).condition());
+        Assertions.assertEquals("kcdyhbpk", model.properties().communityRoleAssignments().get(0).condition());
         Assertions.assertEquals(FirewallSKU.BASIC, model.properties().firewallSku());
         Assertions.assertEquals(SubnetJoinPolicyMode.AUDIT, model.properties().subnetJoinPolicyMode());
-        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED,
+        Assertions.assertEquals(ApprovalPolicy.REQUIRED,
             model.properties().granularApprovalSettings().communityEndpointUpdate().approvalPolicy());
-        Assertions.assertEquals(608767660,
+        Assertions.assertEquals(1486406311,
             model.properties().granularApprovalSettings().communityEndpointUpdate().minimumApproversRequired());
-        Assertions.assertEquals("yvoqa",
+        Assertions.assertEquals("ljphuopxodl",
             model.properties()
                 .granularApprovalSettings()
                 .communityEndpointUpdate()
                 .mandatoryApprovers()
                 .get(0)
                 .approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED,
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED,
             model.properties().granularApprovalSettings().enclaveEndpointUpdate().approvalPolicy());
-        Assertions.assertEquals(837458643,
+        Assertions.assertEquals(1759738487,
             model.properties().granularApprovalSettings().enclaveEndpointUpdate().minimumApproversRequired());
-        Assertions.assertEquals("giwbwoenwa",
+        Assertions.assertEquals("ihleos",
             model.properties()
                 .granularApprovalSettings()
                 .enclaveEndpointUpdate()
@@ -304,80 +313,80 @@ public final class CommunityResourceInnerTests {
                 .approverEntraId());
         Assertions.assertEquals(ApprovalPolicy.REQUIRED,
             model.properties().granularApprovalSettings().enclaveCreation().approvalPolicy());
-        Assertions.assertEquals(2130378751,
+        Assertions.assertEquals(1168629825,
             model.properties().granularApprovalSettings().enclaveCreation().minimumApproversRequired());
-        Assertions.assertEquals("nqxwbp",
+        Assertions.assertEquals("i",
             model.properties()
                 .granularApprovalSettings()
                 .enclaveCreation()
                 .mandatoryApprovers()
                 .get(0)
                 .approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED,
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED,
             model.properties().granularApprovalSettings().connectionCreation().approvalPolicy());
-        Assertions.assertEquals(164113652,
+        Assertions.assertEquals(284256630,
             model.properties().granularApprovalSettings().connectionCreation().minimumApproversRequired());
-        Assertions.assertEquals("vfbtkuwh",
+        Assertions.assertEquals("xbldtlwwrlkdmtn",
             model.properties()
                 .granularApprovalSettings()
                 .connectionCreation()
                 .mandatoryApprovers()
                 .get(0)
                 .approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED,
+        Assertions.assertEquals(ApprovalPolicy.REQUIRED,
             model.properties().granularApprovalSettings().connectionUpdate().approvalPolicy());
-        Assertions.assertEquals(426200809,
+        Assertions.assertEquals(1150957892,
             model.properties().granularApprovalSettings().connectionUpdate().minimumApproversRequired());
-        Assertions.assertEquals("q",
+        Assertions.assertEquals("ltdtbnnhad",
             model.properties()
                 .granularApprovalSettings()
                 .connectionUpdate()
                 .mandatoryApprovers()
                 .get(0)
                 .approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED,
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED,
             model.properties().granularApprovalSettings().communityMaintenanceMode().approvalPolicy());
-        Assertions.assertEquals(2046621104,
+        Assertions.assertEquals(1190564384,
             model.properties().granularApprovalSettings().communityMaintenanceMode().minimumApproversRequired());
-        Assertions.assertEquals("arrwlquu",
+        Assertions.assertEquals("khnvpam",
             model.properties()
                 .granularApprovalSettings()
                 .communityMaintenanceMode()
                 .mandatoryApprovers()
                 .get(0)
                 .approverEntraId());
-        Assertions.assertEquals(ApprovalPolicy.REQUIRED,
+        Assertions.assertEquals(ApprovalPolicy.NOT_REQUIRED,
             model.properties().granularApprovalSettings().enclaveMaintenanceMode().approvalPolicy());
-        Assertions.assertEquals(1823399080,
+        Assertions.assertEquals(120709025,
             model.properties().granularApprovalSettings().enclaveMaintenanceMode().minimumApproversRequired());
-        Assertions.assertEquals("wiipfpub",
+        Assertions.assertEquals("gvvcnayrhyr",
             model.properties()
                 .granularApprovalSettings()
                 .enclaveMaintenanceMode()
                 .mandatoryApprovers()
                 .get(0)
                 .approverEntraId());
-        Assertions.assertEquals(MaintenanceModeConfigurationModelMode.ON,
+        Assertions.assertEquals(MaintenanceModeConfigurationModelMode.GENERAL,
             model.properties().maintenanceModeConfiguration().mode());
-        Assertions.assertEquals("iftohqkvpu",
+        Assertions.assertEquals("eedndrdvstkwqqtc",
             model.properties().maintenanceModeConfiguration().principals().get(0).id());
         Assertions.assertEquals(PrincipalType.GROUP,
             model.properties().maintenanceModeConfiguration().principals().get(0).type());
-        Assertions.assertEquals(MaintenanceModeConfigurationModelJustification.GOVERNANCE,
+        Assertions.assertEquals(MaintenanceModeConfigurationModelJustification.NETWORKING,
             model.properties().maintenanceModeConfiguration().justification());
         Assertions.assertEquals(MonitoringDestinationType.ENCLAVE_WORKSPACE,
             model.properties().monitoringSettings().diagnosticDestinations().get(0).destinationType());
-        Assertions.assertEquals("yhgsy",
+        Assertions.assertEquals("rvxaglrvimjwosy",
             model.properties().monitoringSettings().diagnosticDestinations().get(0).customWorkspaceResourceId());
-        Assertions.assertEquals("ogjltdtbnnhad",
+        Assertions.assertEquals("itc",
             model.properties().monitoringSettings().diagnosticDestinations().get(0).diagnosticSettingsName());
-        Assertions.assertEquals(MonitoringDestinationType.COMMUNITY_WORKSPACE,
+        Assertions.assertEquals(MonitoringDestinationType.CUSTOM_WORKSPACE,
             model.properties().monitoringSettings().flowLogDestination().destinationType());
-        Assertions.assertEquals("kvci",
+        Assertions.assertEquals("k",
             model.properties().monitoringSettings().flowLogDestination().customWorkspaceResourceId());
-        Assertions.assertEquals("nvpamq",
+        Assertions.assertEquals("umiekkezzi",
             model.properties().monitoringSettings().flowLogDestination().diagnosticSettingsName());
-        Assertions.assertEquals("queziky", model.properties().addressSpaces().get(0));
+        Assertions.assertEquals("yf", model.properties().addressSpaces().get(0));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
     }
 

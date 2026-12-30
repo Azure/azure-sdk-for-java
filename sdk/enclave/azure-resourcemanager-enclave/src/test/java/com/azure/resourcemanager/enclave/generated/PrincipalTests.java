@@ -12,16 +12,17 @@ import org.junit.jupiter.api.Assertions;
 public final class PrincipalTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        Principal model = BinaryData.fromString("{\"id\":\"gnzscxaqwo\",\"type\":\"User\"}").toObject(Principal.class);
-        Assertions.assertEquals("gnzscxaqwo", model.id());
-        Assertions.assertEquals(PrincipalType.USER, model.type());
+        Principal model
+            = BinaryData.fromString("{\"id\":\"enjbdlwtgrhp\",\"type\":\"Group\"}").toObject(Principal.class);
+        Assertions.assertEquals("enjbdlwtgrhp", model.id());
+        Assertions.assertEquals(PrincipalType.GROUP, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Principal model = new Principal().withId("gnzscxaqwo").withType(PrincipalType.USER);
+        Principal model = new Principal().withId("enjbdlwtgrhp").withType(PrincipalType.GROUP);
         model = BinaryData.fromObject(model).toObject(Principal.class);
-        Assertions.assertEquals("gnzscxaqwo", model.id());
-        Assertions.assertEquals(PrincipalType.USER, model.type());
+        Assertions.assertEquals("enjbdlwtgrhp", model.id());
+        Assertions.assertEquals(PrincipalType.GROUP, model.type());
     }
 }
