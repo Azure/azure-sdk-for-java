@@ -15,6 +15,7 @@ import reactor.core.Exceptions;
 import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -137,6 +138,16 @@ class RecoveryKindTest {
                 "An entity was not found.", new AmqpErrorContext("test.servicebus.windows.net"));
         assertTrue(error.isTransient());
         assertEquals(RecoveryKind.LINK, RecoveryKind.classify(error));
+    }
+
+    @Test
+    void messageNotFoundFromExceptionUtilReturnsFatal() {
+        final AmqpException error
+            = (AmqpException) ExceptionUtil.toException(AmqpErrorCondition.MESSAGE_NOT_FOUND.getErrorCondition(),
+                "The message sequence number is unavailable.", new AmqpErrorContext("test.servicebus.windows.net"));
+        assertFalse(error.isTransient());
+        assertEquals(RecoveryKind.FATAL, RecoveryKind.classify(error));
+        assertEquals(RecoveryKind.FATAL, RecoveryKind.classify(Exceptions.retryExhausted("inner retry", error)));
     }
 
     @Test
