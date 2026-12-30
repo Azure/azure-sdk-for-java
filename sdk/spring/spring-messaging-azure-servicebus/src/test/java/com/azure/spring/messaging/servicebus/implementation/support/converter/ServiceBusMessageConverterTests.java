@@ -134,14 +134,15 @@ class ServiceBusMessageConverterTests {
     }
 
     @Test
-    void applicationPropertiesCannotSetAzureControlHeaders() {
+    void applicationPropertiesCannotSetSharedOrServiceBusControlHeaders() {
+        String otherServiceHeader = "azure_eventhubs_offset";
         when(receivedMessage.getApplicationProperties()).thenReturn(Map.of(
             AzureHeaders.NAME, "local-destination",
             AzureHeaders.CHECKPOINTER, "application-property",
             AzureHeaders.SCHEDULED_ENQUEUE_MESSAGE, 5000,
             ServiceBusMessageHeaders.RECEIVED_MESSAGE_CONTEXT, "application-property",
             ServiceBusMessageHeaders.SESSION_ID, "application-session",
-            "azure_eventhubs_offset", "application-offset",
+            otherServiceHeader, "application-offset",
             "azure_service_bus_customer_segment", "retail"));
         when(receivedMessage.getSessionId()).thenReturn(SERVICE_BUS_SESSION_ID);
         when(receivedMessage.getScheduledEnqueueTime()).thenReturn(SERVICE_BUS_SCHEDULED_ENQUEUE_TIME);
@@ -151,7 +152,7 @@ class ServiceBusMessageConverterTests {
         assertFalse(headers.containsKey(AzureHeaders.NAME));
         assertFalse(headers.containsKey(AzureHeaders.CHECKPOINTER));
         assertFalse(headers.containsKey(ServiceBusMessageHeaders.RECEIVED_MESSAGE_CONTEXT));
-        assertFalse(headers.containsKey("azure_eventhubs_offset"));
+        assertEquals("application-offset", headers.get(otherServiceHeader));
         assertEquals(SERVICE_BUS_SESSION_ID, headers.get(ServiceBusMessageHeaders.SESSION_ID));
         assertEquals(SERVICE_BUS_SCHEDULED_ENQUEUE_TIME, headers.get(ServiceBusMessageHeaders.SCHEDULED_ENQUEUE_TIME));
         assertEquals(5000, headers.get(AzureHeaders.SCHEDULED_ENQUEUE_MESSAGE));

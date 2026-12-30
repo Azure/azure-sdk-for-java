@@ -6,10 +6,10 @@
 
 #### Breaking Changes
 
-- Service Bus and Event Hubs no longer promote application properties that match reserved Azure message header
-  names to top-level Spring headers. Other custom property names are unchanged, including names with an `azure_`
-  prefix. Event Hubs batches retain each event's application properties as nested metadata. The converters do
-  not send `azure_name` as an application property.
+- Service Bus and Event Hubs no longer promote application properties that match shared Azure control headers or
+  the receiving service's reserved headers to top-level Spring headers. Other custom property names are unchanged,
+  including names with an `azure_` prefix. Event Hubs batches retain each event's application properties as
+  nested metadata. The converters do not send `azure_name` as an application property.
 - Outbound message handlers use the configured destination by default. To retain per-message routing, set `spring.cloud.stream.servicebus.bindings.<binding>.producer.dynamic-destination-enabled` or `spring.cloud.stream.eventhubs.bindings.<binding>.producer.dynamic-destination-enabled` to `true` for that producer. Applications configuring a Spring Integration handler directly can use `setDynamicDestinationEnabled(true)`. Only set `AzureHeaders.NAME` from trusted application routing logic after validating the destination.
 
 ## 7.6.0 (2026-12-23)

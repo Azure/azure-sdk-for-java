@@ -87,19 +87,20 @@ public class EventHubsMessageConverterTests extends UnaryAzureMessageConverterTe
     }
 
     @Test
-    void applicationPropertiesCannotSetAzureControlHeaders() {
+    void applicationPropertiesCannotSetSharedOrEventHubsControlHeaders() {
+        String otherServiceHeader = "azure_service_bus_enqueued_time";
         EventData eventData = new EventData(EVENT_DATA);
         eventData.getProperties().put(AzureHeaders.NAME, "local-destination");
         eventData.getProperties().put(AzureHeaders.PARTITION_KEY, "application-partition");
         eventData.getProperties().put(EventHubsHeaders.LAST_ENQUEUED_EVENT_PROPERTIES, "application-property");
-        eventData.getProperties().put("azure_service_bus_message_id", "application-id");
+        eventData.getProperties().put(otherServiceHeader, "application-time");
         eventData.getProperties().put("azure_eventhubs_customer_segment", "retail");
 
         MessageHeaders headers = getConverter().toMessage(eventData, String.class).getHeaders();
 
         assertFalse(headers.containsKey(AzureHeaders.NAME));
         assertFalse(headers.containsKey(EventHubsHeaders.LAST_ENQUEUED_EVENT_PROPERTIES));
-        assertFalse(headers.containsKey("azure_service_bus_message_id"));
+        assertEquals("application-time", headers.get(otherServiceHeader));
         assertEquals(eventData.getPartitionKey(), headers.get(AzureHeaders.PARTITION_KEY));
         assertEquals("retail", headers.get("azure_eventhubs_customer_segment"));
     }
