@@ -201,7 +201,7 @@ public final class ServiceBusSessionReceiverAsyncClient implements AutoCloseable
         if (connectionCacheWrapper.isV2()) {
             this.sessionAcquirer = new ServiceBusSessionAcquirer(LOGGER, identifier, entityPath, entityType,
                 receiverOptions.getReceiveMode(), connectionCacheWrapper.getRetryOptions().getTryTimeout(),
-                timeoutRetryDisabled, connectionCacheWrapper);
+                timeoutRetryDisabled, connectionCacheWrapper, instrumentation.isProcessorInstrumentation());
             this.unNamedSessionManager = null;
         } else {
             this.unNamedSessionManager = new ServiceBusSessionManager(entityPath, entityType, connectionCacheWrapper,

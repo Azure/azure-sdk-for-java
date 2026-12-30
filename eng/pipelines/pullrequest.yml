@@ -5,6 +5,7 @@ pr:
     - feature/*
     - hotfix/*
     - release/*
+    - fix/amqp-tiered-recovery-foundations
   paths:
     include:
       - "*"
