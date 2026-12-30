@@ -4,6 +4,7 @@
 package com.azure.spring.cloud.docker.compose.implementation.service.connection.bus;
 
 import com.azure.spring.cloud.autoconfigure.implementation.servicebus.properties.AzureServiceBusConnectionDetails;
+import com.azure.spring.cloud.docker.compose.implementation.service.connection.DockerComposePortLookup;
 import org.springframework.boot.docker.compose.core.RunningService;
 import org.springframework.boot.docker.compose.service.connection.DockerComposeConnectionDetailsFactory;
 import org.springframework.boot.docker.compose.service.connection.DockerComposeConnectionSource;
@@ -36,7 +37,7 @@ class ServiceBusDockerComposeConnectionDetailsFactory
         ServiceBusContainerConnectionDetails(RunningService service) {
             super(service);
             this.host = service.host();
-            this.port = service.ports().get(SERVICE_BUS_PORT);
+            this.port = DockerComposePortLookup.getTcpHostPort(service.ports(), SERVICE_BUS_PORT);
         }
 
         @Override
