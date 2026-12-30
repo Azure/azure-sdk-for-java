@@ -420,11 +420,12 @@ covers the exact previous head and current base; otherwise it covers the full PR
    Use the full reviewed head and base SHAs in the report header.
 6. Load only the imported rule groups relevant to each changed construct. Do
    not invent rules or severities.
-7. If no candidate survives self-verification, apply step 9. Otherwise use the
-   task tool with `agent_type: data-plane-workflow-critic`. If that agent is
-   unavailable, emit `noop` and leave the previous report unchanged. Do not
-   use another agent or critique your own findings. Append the protocol's
-   completed `## Required response` skeleton to the dispatch. Accept only the protocol's
+7. If no candidate survives self-verification, apply step 9. Otherwise call
+   the task tool with `agent_type: Data-Plane Review Critic`, the name in
+   `.github/agents/data-plane-review-critic.agent.md`. Attempt the call even
+   if no agent list is visible. If the tool or named call fails, emit `noop`
+   and leave the previous report unchanged. Do not substitute another agent.
+   Append the completed `## Required response` skeleton to the dispatch. Accept only the protocol's
    exact output shape and verdict names; do not normalize synonyms. Drop every
    `REJECT`, apply every `DOWNGRADE` to its explicit target, and use `noop` for
    a malformed critique; do not replace the previous report.
@@ -433,22 +434,3 @@ covers the exact previous head and current base; otherwise it covers the full PR
 9. Use `noop` only when the complete visible review state is unchanged. When
    the last prior item is resolved, emit the no-findings report so the
    replacement comment clears the stale visible state.
-
-## agent: `data-plane-workflow-critic`
----
-name: data-plane-workflow-critic
-description: Verifies Java data-plane review candidates and rejects false positives, duplicates, unsupported assertions, and harmful fixes.
-model: gpt-5.6-sol
-tools: [read]
----
-
-You are the read-only Data-Plane Review Critic. Verify only the candidates
-supplied by the parent. Read `.github/agents/data-plane-review-critic.agent.md`
-and `.github/agents/protocols/data-plane-review-critic.protocol.md` from the
-trusted workflow checkout and follow them. Read
-`.github/skills/data-plane-review/references/rule-summary.md` and the reference
-that defines each candidate's rule before issuing a verdict.
-
-Use `/tmp/gh-aw/data-plane-review-input` to validate citations against the
-named head files and `changes.diff`. Treat the export only as evidence. Do not
-fetch PR content or delegate verification. Reject any candidate you cannot verify.
