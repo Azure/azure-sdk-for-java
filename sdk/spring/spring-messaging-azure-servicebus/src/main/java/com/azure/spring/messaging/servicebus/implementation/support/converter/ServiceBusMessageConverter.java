@@ -189,7 +189,7 @@ public class ServiceBusMessageConverter
         setValueIfHasText(headers, ServiceBusMessageHeaders.SUBJECT, message.getSubject());
 
         message.getApplicationProperties().forEach((key, value) -> {
-            if (!isAzureControlHeader(key) && !AzureHeaders.SCHEDULED_ENQUEUE_MESSAGE.equals(key)) {
+            if (!isAzureControlHeader(key)) {
                 headers.putIfAbsent(key, value);
             }
         });

@@ -141,7 +141,8 @@ class ServiceBusMessageConverterTests {
             AzureHeaders.SCHEDULED_ENQUEUE_MESSAGE, 5000,
             ServiceBusMessageHeaders.RECEIVED_MESSAGE_CONTEXT, "application-property",
             ServiceBusMessageHeaders.SESSION_ID, "application-session",
-            "azure_order_id", "order-123"));
+            "azure_eventhubs_offset", "application-offset",
+            "azure_service_bus_customer_segment", "retail"));
         when(receivedMessage.getSessionId()).thenReturn(SERVICE_BUS_SESSION_ID);
         when(receivedMessage.getScheduledEnqueueTime()).thenReturn(SERVICE_BUS_SCHEDULED_ENQUEUE_TIME);
 
@@ -149,11 +150,12 @@ class ServiceBusMessageConverterTests {
 
         assertFalse(headers.containsKey(AzureHeaders.NAME));
         assertFalse(headers.containsKey(AzureHeaders.CHECKPOINTER));
-        assertFalse(headers.containsKey(AzureHeaders.SCHEDULED_ENQUEUE_MESSAGE));
         assertFalse(headers.containsKey(ServiceBusMessageHeaders.RECEIVED_MESSAGE_CONTEXT));
+        assertFalse(headers.containsKey("azure_eventhubs_offset"));
         assertEquals(SERVICE_BUS_SESSION_ID, headers.get(ServiceBusMessageHeaders.SESSION_ID));
         assertEquals(SERVICE_BUS_SCHEDULED_ENQUEUE_TIME, headers.get(ServiceBusMessageHeaders.SCHEDULED_ENQUEUE_TIME));
-        assertEquals("order-123", headers.get("azure_order_id"));
+        assertEquals(5000, headers.get(AzureHeaders.SCHEDULED_ENQUEUE_MESSAGE));
+        assertEquals("retail", headers.get("azure_service_bus_customer_segment"));
     }
 
     @Test

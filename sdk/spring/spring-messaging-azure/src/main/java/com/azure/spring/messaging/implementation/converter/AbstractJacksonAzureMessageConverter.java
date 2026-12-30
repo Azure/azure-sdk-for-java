@@ -27,6 +27,7 @@ import java.util.Set;
 @SuppressWarnings("deprecation")
 public abstract class AbstractJacksonAzureMessageConverter<I, O> implements AzureMessageConverter<I, O> {
 
+    // Keep service-specific names aligned with EventHubsHeaders and ServiceBusMessageHeaders.
     private static final Set<String> AZURE_CONTROL_HEADERS = Set.of(
         AzureHeaders.NAME,
         AzureHeaders.PARTITION_ID,
@@ -34,7 +35,37 @@ public abstract class AbstractJacksonAzureMessageConverter<I, O> implements Azur
         AzureHeaders.PARTITION_KEY,
         AzureHeaders.BATCH_CONVERTED_PARTITION_KEY,
         AzureHeaders.CHECKPOINTER,
-        AzureHeaders.MESSAGE_SESSION);
+        AzureHeaders.MESSAGE_SESSION,
+        "azure_eventhubs_enqueued_time",
+        "azure_eventhubs_batch_converted_enqueued_time",
+        "azure_eventhubs_offset",
+        "azure_eventhubs_batch_converted_offset",
+        "azure_eventhubs_sequence_number",
+        "azure_eventhubs_batch_converted_sequence_number",
+        "azure_eventhubs_last_enqueued_event_properties",
+        "azure_eventhubs_batch_converted_system_properties",
+        "azure_eventhubs_batch_converted_application_properties",
+        "azure_service_bus_correlation_id",
+        "azure_service_bus_message_id",
+        "azure_service_bus_partition_key",
+        "azure_service_bus_to",
+        "azure_service_bus_time_to_live",
+        "azure_service_bus_scheduled_enqueue_time",
+        "azure_service_bus_reply_to_session_id",
+        "azure_service_bus_session_id",
+        "azure_service_bus_received_message_context",
+        "azure_service_bus_dead_letter_error_description",
+        "azure_service_bus_dead_letter_reason",
+        "azure_service_bus_dead_letter_source",
+        "azure_service_bus_delivery_count",
+        "azure_service_bus_enqueued_sequence_number",
+        "azure_service_bus_enqueued_time",
+        "azure_service_bus_expires_at",
+        "azure_service_bus_lock_token",
+        "azure_service_bus_locked_until",
+        "azure_service_bus_sequence_number",
+        "azure_service_bus_state",
+        "azure_service_bus_subject");
 
     /**
      * Get the object mapper.
@@ -132,16 +163,13 @@ public abstract class AbstractJacksonAzureMessageConverter<I, O> implements Azur
     }
 
     /**
-     * Determines whether an application property has a shared Azure control name or uses a reserved
-     * service-specific header namespace.
+     * Determines whether an application property has the exact name of a reserved Azure message header.
      *
      * @param name the application property name.
      * @return whether the property is reserved.
      */
     protected static boolean isAzureControlHeader(String name) {
-        return AZURE_CONTROL_HEADERS.contains(name)
-            || name.startsWith("azure_eventhubs_")
-            || name.startsWith("azure_service_bus_");
+        return AZURE_CONTROL_HEADERS.contains(name);
     }
 
 

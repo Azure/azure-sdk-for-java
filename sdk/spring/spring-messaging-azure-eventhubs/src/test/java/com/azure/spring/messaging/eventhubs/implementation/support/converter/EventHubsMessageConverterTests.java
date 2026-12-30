@@ -92,14 +92,16 @@ public class EventHubsMessageConverterTests extends UnaryAzureMessageConverterTe
         eventData.getProperties().put(AzureHeaders.NAME, "local-destination");
         eventData.getProperties().put(AzureHeaders.PARTITION_KEY, "application-partition");
         eventData.getProperties().put(EventHubsHeaders.LAST_ENQUEUED_EVENT_PROPERTIES, "application-property");
-        eventData.getProperties().put("azure_order_id", "order-123");
+        eventData.getProperties().put("azure_service_bus_message_id", "application-id");
+        eventData.getProperties().put("azure_eventhubs_customer_segment", "retail");
 
         MessageHeaders headers = getConverter().toMessage(eventData, String.class).getHeaders();
 
         assertFalse(headers.containsKey(AzureHeaders.NAME));
         assertFalse(headers.containsKey(EventHubsHeaders.LAST_ENQUEUED_EVENT_PROPERTIES));
+        assertFalse(headers.containsKey("azure_service_bus_message_id"));
         assertEquals(eventData.getPartitionKey(), headers.get(AzureHeaders.PARTITION_KEY));
-        assertEquals("order-123", headers.get("azure_order_id"));
+        assertEquals("retail", headers.get("azure_eventhubs_customer_segment"));
     }
 
     @Test

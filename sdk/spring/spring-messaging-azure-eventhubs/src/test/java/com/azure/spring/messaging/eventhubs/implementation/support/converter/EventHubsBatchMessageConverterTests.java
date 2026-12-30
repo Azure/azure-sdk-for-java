@@ -112,20 +112,20 @@ public class EventHubsBatchMessageConverterTests {
     }
 
     @Test
-    void batchApplicationPropertiesExcludeAzureControlHeaders() {
+    void batchApplicationPropertiesArePreservedWithoutBecomingTopLevelHeaders() {
         EventData event = new EventData(payload1);
-        event.getProperties().put(AzureHeaders.NAME, "local-destination");
-        event.getProperties().put(AzureHeaders.PARTITION_KEY, "application-partition");
-        event.getProperties().put(EventHubsHeaders.OFFSET, "application-offset");
-        event.getProperties().put("azure_order_id", "order-123");
+        Map<String, Object> properties = Map.of(AzureHeaders.NAME, "event-label",
+            EventHubsHeaders.OFFSET, "application-offset", "azure_eventhubs_customer_segment", "retail");
+        event.getProperties().putAll(properties);
         EventBatchContext batch = new EventBatchContext(partitionContext, List.of(event), checkpointStore,
             lastEnqueuedEventProperties);
 
         Message<String> converted = batchConverter.toMessage(batch, String.class);
 
-        assertEquals(List.of(Map.of("azure_order_id", "order-123")),
+        assertEquals(List.of(properties),
             converted.getHeaders().get(EventHubsHeaders.BATCH_CONVERTED_APPLICATION_PROPERTIES));
-        assertTrue(event.getProperties().containsKey(AzureHeaders.NAME));
+        assertFalse(converted.getHeaders().containsKey(AzureHeaders.NAME));
+        assertFalse(converted.getHeaders().containsKey(EventHubsHeaders.OFFSET));
     }
 
     @Test
