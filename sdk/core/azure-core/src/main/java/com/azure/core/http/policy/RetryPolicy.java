@@ -11,6 +11,7 @@ import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.implementation.ImplUtils;
 import com.azure.core.implementation.logging.LoggingKeys;
+import com.azure.core.implementation.util.ClientCertificateBindingException;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.logging.LoggingEventBuilder;
@@ -282,6 +283,10 @@ public class RetryPolicy implements HttpPipelinePolicy {
 
         // Unwrap the throwable.
         Throwable causalThrowable = Exceptions.unwrap(throwable);
+        if (isClientCertificateBindingError(causalThrowable)) {
+            return false;
+        }
+
         RequestRetryCondition requestRetryCondition
             = new RequestRetryCondition(null, causalThrowable, tryCount, retriedExceptions);
 
@@ -296,6 +301,18 @@ public class RetryPolicy implements HttpPipelinePolicy {
         }
 
         // Finally just return false as this can't be retried.
+        return false;
+    }
+
+    // A request that wasn't sent because it couldn't be bound to its TLS client certificate would fail the same way
+    // again. HTTP clients may wrap that error, so this checks the whole causal chain.
+    private static boolean isClientCertificateBindingError(Throwable throwable) {
+        for (Throwable cause = throwable; cause != null; cause = cause.getCause()) {
+            if (cause instanceof ClientCertificateBindingException) {
+                return true;
+            }
+        }
+
         return false;
     }
 

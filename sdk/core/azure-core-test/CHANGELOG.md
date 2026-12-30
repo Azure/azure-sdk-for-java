@@ -9,6 +9,8 @@
   headers, or when the request context opts in using `TestProxyPlaybackClient.REWRITE_LOCATION_HEADER`, which
   Location-only LROs, including ARM, need to keep polling on the playback host. Other locations, relative locations,
   and malformed authorities are preserved. Recorded schemes are retained. Record and live modes are unchanged.
+- `AssertingClient` now reports whether the client it wraps supports certificate binding, through
+  `HttpClient.supportsClientCertificateBinding()`.
 
 ### Breaking Changes
 
