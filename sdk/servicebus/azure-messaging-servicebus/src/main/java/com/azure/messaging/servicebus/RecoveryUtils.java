@@ -53,6 +53,11 @@ final class RecoveryUtils {
         }
         final RecoveryKind kind = RecoveryKind.classify(error);
         if (kind == RecoveryKind.LINK || kind == RecoveryKind.CONNECTION) {
+            if (error instanceof AmqpException) {
+                final AmqpException amqpError = (AmqpException) error;
+                return new AmqpException(true, amqpError.getErrorCondition(), error.getMessage(), error,
+                    amqpError.getContext());
+            }
             return new AmqpException(true, error.getMessage(), error, null);
         }
         return error;

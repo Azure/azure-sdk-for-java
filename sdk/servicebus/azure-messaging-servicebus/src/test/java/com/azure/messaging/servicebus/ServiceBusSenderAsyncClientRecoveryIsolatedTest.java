@@ -731,6 +731,75 @@ public class ServiceBusSenderAsyncClientRecoveryIsolatedTest {
     }
 
     @ParameterizedTest
+    @EnumSource(value = AmqpErrorCondition.class, names = { "SESSION_LOCK_LOST", "MESSAGE_NOT_FOUND" })
+    void linkRecoveryExhaustionPreservesFailureReason(AmqpErrorCondition condition) {
+        final ServiceBusFailureReason reason = condition == AmqpErrorCondition.SESSION_LOCK_LOST
+            ? ServiceBusFailureReason.SESSION_LOCK_LOST
+            : ServiceBusFailureReason.MESSAGE_NOT_FOUND;
+        final AmqpErrorContext context = new AmqpErrorContext(FQDN);
+        final AmqpException error
+            = (AmqpException) ExceptionUtil.toException(condition.getErrorCondition(), "link failure", context);
+        try (MockEndpoint endpoint = createMockEndpoint(1, new int[] { 1 })) {
+            final AmqpSendLink link = endpoint.getAmqpSendLink(0, 0);
+            when(link.send(any(Message.class))).thenReturn(Mono.error(error));
+            final AmqpRetryOptions options = new AmqpRetryOptions(RETRY_OPTIONS).setMaxRetries(0);
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache = new ReactorConnectionCache<>(
+                singleConnectionSupplier(endpoint), FQDN, QUEUE_NAME, getRetryPolicy(options), new HashMap<>());
+            final ServiceBusSenderAsyncClient client = new ServiceBusSenderAsyncClient(QUEUE_NAME,
+                MessagingEntityType.QUEUE, new ConnectionCacheWrapper(cache), options, DEFAULT_INSTRUMENTATION,
+                messageSerializer, onClientClosed, "", CLIENT_IDENTIFIER);
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                verifier.create(() -> client.sendMessage(createMessageToSend()))
+                    .thenAwait(VIRTUAL_TIME_SHIFT)
+                    .expectErrorSatisfies(failure -> {
+                        final ServiceBusException exception = (ServiceBusException) failure;
+                        Assertions.assertEquals(reason, exception.getReason());
+                        final AmqpException cause = (AmqpException) exception.getCause();
+                        Assertions.assertEquals(condition, cause.getErrorCondition());
+                        Assertions.assertSame(context, cause.getContext());
+                    })
+                    .verify(Duration.ofSeconds(5));
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
+    }
+
+    @Test
+    void stalledLinkCloseDoesNotReplaceExhaustedSendFailure() {
+        final AmqpException error
+            = new AmqpException(true, AmqpErrorCondition.PROTON_IO, "transport failure", new AmqpErrorContext(FQDN));
+        final AtomicBoolean cleanupCancelled = new AtomicBoolean();
+        try (MockEndpoint endpoint = createMockEndpoint(1, new int[] { 1 })) {
+            final AmqpSendLink link = endpoint.getAmqpSendLink(0, 0);
+            when(link.send(any(Message.class))).thenReturn(Mono.error(error));
+            when(link.closeAsync()).thenReturn(Mono.<Void>never().doOnCancel(() -> cleanupCancelled.set(true)));
+            final AmqpRetryOptions options = new AmqpRetryOptions(RETRY_OPTIONS).setMaxRetries(0);
+            final ReactorConnectionCache<ServiceBusReactorAmqpConnection> cache = new ReactorConnectionCache<>(
+                singleConnectionSupplier(endpoint), FQDN, QUEUE_NAME, getRetryPolicy(options), new HashMap<>());
+            final ServiceBusSenderAsyncClient client = new ServiceBusSenderAsyncClient(QUEUE_NAME,
+                MessagingEntityType.QUEUE, new ConnectionCacheWrapper(cache), options, DEFAULT_INSTRUMENTATION,
+                messageSerializer, onClientClosed, "", CLIENT_IDENTIFIER);
+            try (VirtualTimeStepVerifier verifier = new VirtualTimeStepVerifier()) {
+                verifier.create(() -> client.sendMessage(createMessageToSend()))
+                    .thenAwait(VIRTUAL_TIME_SHIFT)
+                    .expectErrorSatisfies(failure -> {
+                        final ServiceBusException exception = (ServiceBusException) failure;
+                        Assertions.assertEquals(ServiceBusFailureReason.SERVICE_COMMUNICATION_ERROR,
+                            exception.getReason());
+                        Assertions.assertTrue(exception.isTransient());
+                    })
+                    .verify(Duration.ofSeconds(5));
+                Assertions.assertTrue(cleanupCancelled.get(), "Stalled cleanup must remain independently bounded.");
+            } finally {
+                client.close();
+                cache.dispose();
+            }
+        }
+    }
+
+    @ParameterizedTest
     @CsvSource({ "false,false", "true,false", "false,true", "true,true" })
     void nonCompletingNegotiationReplacesLink(boolean batchSize, boolean cancel) {
         try (MockEndpoint endpoint = createMockEndpoint(1, new int[] { 2 })) {

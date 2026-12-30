@@ -1352,6 +1352,35 @@ class ServiceBusSenderAsyncClientTest {
         verify(managementNode).schedule(anyList(), eq(instant), eq(vendorBatchSize), eq(LINK_NAME), isNull());
     }
 
+    @ParameterizedTest
+    @MethodSource("selectStack")
+    void managementOperationsUseReplacementSendLinkName(boolean isV2) {
+        arrangeIfV2(isV2);
+        final String replacementName = "replacement-link";
+        final AmqpSendLink replacement = mock(AmqpSendLink.class);
+        when(replacement.getLinkName()).thenReturn(replacementName);
+        when(replacement.getLinkSize()).thenReturn(Mono.just(MAX_MESSAGE_LENGTH_BYTES));
+        when(replacement.getMaxBatchSize()).thenReturn(Mono.just(MAX_MESSAGE_LENGTH_BYTES));
+        when(connection.createSendLink(eq(ENTITY_NAME), eq(ENTITY_NAME), any(AmqpRetryOptions.class), isNull(),
+            eq(CLIENT_IDENTIFIER))).thenReturn(Mono.just(sendLink))
+                .thenReturn(Mono.just(replacement))
+                .thenReturn(Mono.just(sendLink));
+        when(managementNode.schedule(anyList(), any(OffsetDateTime.class), anyInt(), anyString(), isNull()))
+            .thenReturn(Flux.just(42L));
+        when(managementNode.cancelScheduledMessages(any(), anyString())).thenReturn(Mono.empty());
+
+        StepVerifier.create(sender.createMessageBatch()).expectNextCount(1).verifyComplete();
+        StepVerifier.create(sender.scheduleMessages(Collections.singletonList(new ServiceBusMessage("scheduled")),
+            OffsetDateTime.now().plusMinutes(1))).expectNext(42L).verifyComplete();
+        when(sendLink.isDisposed()).thenReturn(true);
+        StepVerifier.create(sender.createMessageBatch()).expectNextCount(1).verifyComplete();
+        StepVerifier.create(sender.cancelScheduledMessage(42L)).verifyComplete();
+        StepVerifier.create(sender.cancelScheduledMessages(Collections.singletonList(42L))).verifyComplete();
+
+        verify(managementNode).schedule(anyList(), any(OffsetDateTime.class), anyInt(), eq(replacementName), isNull());
+        verify(managementNode, times(2)).cancelScheduledMessages(any(), eq(replacementName));
+    }
+
     /**
      * Verifies that scheduleMessage(single) passes the raw link size (100 MB) to managementNode.schedule(),
      * NOT the 1 MB cap. The single-message schedule path (scheduleMessageInternal) does not go through

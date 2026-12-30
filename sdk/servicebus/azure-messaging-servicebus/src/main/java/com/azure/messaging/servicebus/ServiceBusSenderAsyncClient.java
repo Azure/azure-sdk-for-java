@@ -1016,7 +1016,7 @@ public final class ServiceBusSenderAsyncClient implements AutoCloseable {
                 }
             });
         })
-            .doOnNext(link -> linkName.compareAndSet(null, link.getLinkName()))
+            .doOnNext(link -> linkName.updateAndGet(current -> link.isDisposed() ? current : link.getLinkName()))
             .onErrorMap(RequestResponseChannelClosedException.class, e -> {
                 // The 'RequestResponseChannelCache' can throw 'RequestResponseChannelClosedException' if it's parent
                 // connection being disposed. A channel cache instance is tied to its parent connection, hence
@@ -1110,10 +1110,10 @@ public final class ServiceBusSenderAsyncClient implements AutoCloseable {
     /**
      * Performs reactive tiered recovery based on the classified error. For LINK recovery, closes the
      * send link so the next retry creates a fresh one. For CONNECTION recovery, invalidates the
-     * operation's connection before awaiting link closure so a stalled close cannot prevent eviction.
+     * operation's connection before initiating link closure so a stalled close cannot prevent eviction.
      *
-     * <p>Called from {@code onErrorResume} at each send call site so that recovery completes before
-     * the error is re-emitted and the standard retry logic re-subscribes.</p>
+     * <p>Called from {@code onErrorResume} at each send call site. Retirement starts before the error
+     * is re-emitted without awaiting peer acknowledgement or replacing the original operation error.</p>
      */
     private Mono<Void> recoverBeforeRetry(Throwable error, String callSite, AtomicReference<AmqpSendLink> linkRef,
         AtomicReference<ServiceBusAmqpConnection> connectionRef) {
@@ -1128,36 +1128,24 @@ public final class ServiceBusSenderAsyncClient implements AutoCloseable {
             .addKeyValue("callSite", callSite)
             .log("Performing {} recovery before retry.", kind, error);
 
-        // Close the operation-scoped send link so the next retry creates a fresh one.
-        // Using a per-operation AtomicReference (not a class-level field) prevents concurrent send
-        // operations from accidentally closing each other's links.
-        // Use closeAsync() rather than dispose() to avoid blocking the Reactor thread.
-        Mono<Void> recovery = Mono.empty();
-        final AmqpSendLink link = linkRef != null ? linkRef.getAndSet(null) : null;
-        if (link != null) {
-            recovery = Mono.defer(() -> {
-                Mono<Void> close = link.closeAsync();
-                return close != null ? close : Mono.empty();
-            }).onErrorResume(closeErr -> {
-                logger.atVerbose()
-                    .addKeyValue(ENTITY_PATH_KEY, entityName)
-                    .log("Error closing stale send link during recovery.", closeErr);
-                return Mono.empty();
-            });
-        }
-        linkName.set(null);
-
-        // For CONNECTION errors, invalidate the cached connection so the next get() closes it
-        // and creates a fresh one. Matches Go SDK's Namespace.Recover().
-        if (kind == RecoveryKind.CONNECTION) {
-            final ServiceBusAmqpConnection failedConnection = connectionRef.getAndSet(null);
-            if (failedConnection != null) {
-                recovery = Mono.fromRunnable(() -> connectionCacheWrapper.invalidateConnection(failedConnection))
-                    .then(recovery);
+        return Mono.fromRunnable(() -> {
+            if (kind == RecoveryKind.CONNECTION) {
+                final ServiceBusAmqpConnection failedConnection = connectionRef.getAndSet(null);
+                if (failedConnection != null) {
+                    connectionCacheWrapper.invalidateConnection(failedConnection);
+                }
             }
-        }
 
-        return recovery;
+            final AmqpSendLink link = linkRef != null ? linkRef.getAndSet(null) : null;
+            if (link != null) {
+                linkName.compareAndSet(link.getLinkName(), null);
+                // closeAsync retires the link on subscription; peer acknowledgement is independently bounded.
+                Mono.defer(link::closeAsync).timeout(retryOptions.getTryTimeout()).subscribe(unused -> {
+                }, closeErr -> logger.atWarning()
+                    .addKeyValue(ENTITY_PATH_KEY, entityName)
+                    .log("Error closing stale send link during recovery.", closeErr));
+            }
+        });
     }
 
     private String entityId() {
