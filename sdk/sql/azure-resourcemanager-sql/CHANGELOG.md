@@ -1,6 +1,6 @@
 # Release History
 
-## 2.56.0-beta.1 (2026-12-03)
+## 2.56.0-beta.1 (2026-12-29)
 
 
 ### Breaking Changes

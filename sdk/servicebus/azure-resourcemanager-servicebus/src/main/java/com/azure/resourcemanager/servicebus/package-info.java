@@ -4,5 +4,6 @@
 
 /**
  * Package containing the classes for ServiceBus.
+ * Azure Service Bus client.
  */
 package com.azure.resourcemanager.servicebus;

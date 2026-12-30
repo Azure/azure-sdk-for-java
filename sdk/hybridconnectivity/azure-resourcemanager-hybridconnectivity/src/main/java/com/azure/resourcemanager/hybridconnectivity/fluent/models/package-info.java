@@ -4,6 +4,6 @@
 
 /**
  * Package containing the inner data models for HybridConnectivity.
- * REST API for public clouds.
+ * REST API for Hybrid Connectivity.
  */
 package com.azure.resourcemanager.hybridconnectivity.fluent.models;

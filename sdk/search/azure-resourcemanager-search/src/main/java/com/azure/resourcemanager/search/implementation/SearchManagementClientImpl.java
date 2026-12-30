@@ -207,20 +207,6 @@ public final class SearchManagementClientImpl extends AzureServiceClient impleme
     }
 
     /**
-     * The UsagesClient object to access its operations.
-     */
-    private final UsagesClient usages;
-
-    /**
-     * Gets the UsagesClient object to access its operations.
-     * 
-     * @return the UsagesClient object.
-     */
-    public UsagesClient getUsages() {
-        return this.usages;
-    }
-
-    /**
      * The AdminKeysClient object to access its operations.
      */
     private final AdminKeysClient adminKeys;
@@ -263,6 +249,20 @@ public final class SearchManagementClientImpl extends AzureServiceClient impleme
     }
 
     /**
+     * The UsagesClient object to access its operations.
+     */
+    private final UsagesClient usages;
+
+    /**
+     * Gets the UsagesClient object to access its operations.
+     *
+     * @return the UsagesClient object.
+     */
+    public UsagesClient getUsages() {
+        return this.usages;
+    }
+
+    /**
      * Initializes an instance of SearchManagementClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
@@ -286,10 +286,10 @@ public final class SearchManagementClientImpl extends AzureServiceClient impleme
         this.sharedPrivateLinkResources = new SharedPrivateLinkResourcesClientImpl(this);
         this.networkSecurityPerimeterConfigurations = new NetworkSecurityPerimeterConfigurationsClientImpl(this);
         this.services = new ServicesClientImpl(this);
-        this.usages = new UsagesClientImpl(this);
         this.adminKeys = new AdminKeysClientImpl(this);
         this.queryKeys = new QueryKeysClientImpl(this);
         this.privateLinkResources = new PrivateLinkResourcesClientImpl(this);
+        this.usages = new UsagesClientImpl(this);
         this.service
             = RestProxy.create(SearchManagementClientService.class, this.httpPipeline, this.getSerializerAdapter());
     }

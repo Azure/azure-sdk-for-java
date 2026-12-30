@@ -4,5 +4,6 @@
 
 /**
  * Package containing the implementations for MonitorWorkspaces.
+ * Monitor Management Client.
  */
 package com.azure.resourcemanager.monitor.workspaces.implementation;

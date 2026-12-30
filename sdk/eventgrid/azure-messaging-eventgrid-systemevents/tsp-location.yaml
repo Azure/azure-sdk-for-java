@@ -1,4 +1,5 @@
 directory: specification/eventgrid/data-plane/EventGridSystemEvents
 commit: 7089f3d2a4ed7e765d66f5f5e3be0b8b1eed6c1a
+entrypointFile: client.tsp
 repo: Azure/azure-rest-api-specs
 additionalDirectories:

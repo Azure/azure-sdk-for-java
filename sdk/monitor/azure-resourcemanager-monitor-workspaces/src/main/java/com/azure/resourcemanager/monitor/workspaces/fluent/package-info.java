@@ -4,5 +4,6 @@
 
 /**
  * Package containing the service clients for MonitorWorkspaces.
+ * Monitor Management Client.
  */
 package com.azure.resourcemanager.monitor.workspaces.fluent;

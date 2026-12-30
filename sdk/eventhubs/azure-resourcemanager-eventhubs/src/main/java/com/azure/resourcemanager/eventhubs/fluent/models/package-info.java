@@ -4,5 +4,6 @@
 
 /**
  * Package containing the inner data models for EventHubsManagementClient.
+ * Azure Event Hubs client.
  */
 package com.azure.resourcemanager.eventhubs.fluent.models;

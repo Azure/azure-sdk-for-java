@@ -46,6 +46,7 @@ import java.util.stream.Collectors;
 
 /**
  * Entry point to AppnetworkManager.
+ * Microsoft.AppLink Resource Provider management API.
  */
 public final class AppnetworkManager {
     private Operations operations;
