@@ -18,6 +18,36 @@ This section includes changes in `spring-cloud-azure-docker-compose` module.
 
 - Fixed emulator host port lookup with newer Spring Boot 4.x Docker Compose releases while retaining compatibility with earlier 4.x releases. ([#51840](https://github.com/Azure/azure-sdk-for-java/pull/51840))
 
+### Spring Cloud Azure Autoconfigure
+
+This section includes changes in `spring-cloud-azure-autoconfigure` module.
+
+#### Breaking Changes
+
+- Service Bus no longer falls back when an explicitly selected service credential cannot be resolved. Configure a
+  complete service credential or remove the explicit configuration to inherit global defaults. ([#51873](https://github.com/Azure/azure-sdk-for-java/pull/51873))
+
+#### Bugs Fixed
+
+- Preserve the configured authentication scope when auto-configuring an Azure Service Bus namespace. ([#51873](https://github.com/Azure/azure-sdk-for-java/pull/51873))
+
+### Spring Cloud Azure Core
+
+This section includes changes in `spring-cloud-azure-core` module.
+
+#### Other Changes
+
+- Define an internal authentication scope and allow copying common Azure properties without copying credentials. ([#51873](https://github.com/Azure/azure-sdk-for-java/pull/51873))
+
+### Spring Cloud Azure Service
+
+This section includes changes in `spring-cloud-azure-service` module.
+
+#### Other Changes
+
+- Apply the namespace authentication scope when configuring the Service Bus client builder. Callers without an
+  explicit scope retain the existing credential resolution. ([#51873](https://github.com/Azure/azure-sdk-for-java/pull/51873))
+
 ### Spring Cloud Azure Stream Binder Event Hubs
 
 This section includes changes in `spring-cloud-azure-stream-binder-eventhubs` module.

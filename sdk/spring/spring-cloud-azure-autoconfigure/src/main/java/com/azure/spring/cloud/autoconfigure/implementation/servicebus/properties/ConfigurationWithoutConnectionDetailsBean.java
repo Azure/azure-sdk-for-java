@@ -5,11 +5,13 @@ package com.azure.spring.cloud.autoconfigure.implementation.servicebus.propertie
 
 import com.azure.spring.cloud.autoconfigure.implementation.condition.ConditionalOnAnyProperty;
 import com.azure.spring.cloud.autoconfigure.implementation.context.properties.AzureGlobalProperties;
-import com.azure.spring.cloud.autoconfigure.implementation.properties.utils.AzureGlobalPropertiesUtils;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.env.Environment;
+import org.springframework.util.StringUtils;
 
 @ConditionalOnMissingBean(type = "com.azure.spring.cloud.autoconfigure.implementation.servicebus.properties.AzureServiceBusConnectionDetails")
 @ConditionalOnProperty(value = "spring.cloud.azure.servicebus.enabled", havingValue = "true", matchIfMissing = true)
@@ -29,8 +31,12 @@ class ConfigurationWithoutConnectionDetailsBean {
     @Bean
     @ConditionalOnMissingBean
     @ConfigurationProperties(AzureServiceBusProperties.PREFIX)
-    AzureServiceBusProperties azureServiceBusProperties() {
-        return AzureGlobalPropertiesUtils.loadProperties(azureGlobalProperties, new AzureServiceBusProperties());
+    AzureServiceBusProperties azureServiceBusProperties(Environment environment) {
+        Binder binder = Binder.get(environment);
+        boolean hasConnectionString = binder.bind(AzureServiceBusProperties.PREFIX + ".connection-string", String.class)
+            .map(StringUtils::hasText)
+            .orElse(false);
+        return AzureServiceBusPropertiesConfiguration.loadDefaults(azureGlobalProperties, binder, hasConnectionString);
     }
 
 }

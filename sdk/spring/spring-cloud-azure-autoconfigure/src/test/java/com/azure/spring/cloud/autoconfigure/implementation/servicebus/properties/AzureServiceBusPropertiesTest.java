@@ -5,16 +5,85 @@ package com.azure.spring.cloud.autoconfigure.implementation.servicebus.propertie
 
 import com.azure.core.amqp.AmqpTransportType;
 import com.azure.core.management.AzureEnvironment;
+import com.azure.spring.cloud.autoconfigure.implementation.context.properties.AzureGlobalProperties;
+import com.azure.spring.cloud.autoconfigure.implementation.properties.utils.AzureGlobalPropertiesUtils;
+import com.azure.spring.cloud.core.implementation.authentication.AuthenticationScope;
 import com.azure.spring.cloud.core.properties.profile.AzureEnvironmentProperties;
 import com.azure.spring.cloud.core.provider.AzureProfileOptionsProvider;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
+
+import java.util.Map;
 
 import static com.azure.spring.cloud.core.provider.AzureProfileOptionsProvider.CloudType.AZURE_CHINA;
 import static com.azure.spring.cloud.core.provider.AzureProfileOptionsProvider.CloudType.AZURE_US_GOVERNMENT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 class AzureServiceBusPropertiesTest {
+
+    @Test
+    void withoutAnAuthenticationSelectionInheritsGlobalDefaults() {
+        AzureGlobalProperties global = new AzureGlobalProperties();
+        global.getCredential().setManagedIdentityEnabled(true);
+        global.getProfile().setCloudType(AZURE_US_GOVERNMENT);
+        Binder binder = new Binder(new MapConfigurationPropertySource());
+
+        AzureServiceBusProperties properties = AzureServiceBusPropertiesConfiguration.loadDefaults(global, binder, false);
+
+        assertTrue(properties.getCredential().isManagedIdentityEnabled());
+        assertEquals(AZURE_US_GOVERNMENT, properties.getProfile().getCloudType());
+    }
+
+    @Test
+    void explicitConnectionStringScopeKeepsOnlyNonCredentialDefaults() {
+        AzureGlobalProperties global = new AzureGlobalProperties();
+        global.getCredential().setTokenCredentialBeanName("default-credential");
+        global.getProfile().setCloudType(AZURE_US_GOVERNMENT);
+        Binder binder = new Binder(new MapConfigurationPropertySource());
+
+        AzureServiceBusProperties properties = AzureServiceBusPropertiesConfiguration.loadDefaults(global, binder, true);
+
+        assertNull(properties.getCredential().getTokenCredentialBeanName());
+        assertEquals(AZURE_US_GOVERNMENT, properties.getProfile().getCloudType());
+        assertEquals("default-credential", global.getCredential().getTokenCredentialBeanName());
+    }
+
+    @Test
+    void loadingNonCredentialDefaultsDoesNotReadOrReplaceCredentials() {
+        AzureGlobalProperties global = spy(new AzureGlobalProperties());
+        global.getProfile().setCloudType(AZURE_US_GOVERNMENT);
+        AzureServiceBusProperties properties = new AzureServiceBusProperties();
+        properties.getCredential().setTokenCredentialBeanName("service-credential");
+
+        AzureGlobalPropertiesUtils.loadProperties(global, properties, false);
+
+        verify(global, never()).getCredential();
+        assertEquals("service-credential", properties.getCredential().getTokenCredentialBeanName());
+        assertEquals(AZURE_US_GOVERNMENT, properties.getProfile().getCloudType());
+    }
+
+    @Test
+    void serviceClientIdCanKeepTheInheritedManagedIdentityMode() {
+        AzureGlobalProperties global = new AzureGlobalProperties();
+        global.getCredential().setManagedIdentityEnabled(true);
+        Binder binder = new Binder(new MapConfigurationPropertySource(
+            Map.of(AzureServiceBusProperties.PREFIX + ".credential.client-id", "service-client")));
+
+        AzureServiceBusProperties defaults = AzureServiceBusPropertiesConfiguration.loadDefaults(global, binder, false);
+        AzureServiceBusProperties properties =
+            binder.bind(AzureServiceBusProperties.PREFIX, Bindable.ofInstance(defaults)).get();
+
+        assertEquals(AuthenticationScope.SERVICE_CREDENTIAL, properties.authenticationScope());
+        assertTrue(properties.getCredential().isManagedIdentityEnabled());
+        assertEquals("service-client", properties.getCredential().getClientId());
+    }
 
     @Test
     void defaultAmqpTransportTypeIsNull() {

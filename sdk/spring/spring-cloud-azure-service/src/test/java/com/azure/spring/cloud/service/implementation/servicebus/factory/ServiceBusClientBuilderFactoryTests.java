@@ -8,16 +8,23 @@ import com.azure.core.amqp.AmqpTransportType;
 import com.azure.core.amqp.ProxyOptions;
 import com.azure.core.credential.TokenCredential;
 import com.azure.messaging.servicebus.ServiceBusClientBuilder;
+import com.azure.spring.cloud.core.implementation.authentication.AuthenticationScope;
+import com.azure.spring.cloud.core.implementation.credential.resolver.AzureTokenCredentialResolver;
 import com.azure.spring.cloud.service.implementation.AzureAmqpClientBuilderFactoryBaseTests;
 import com.azure.spring.cloud.service.implementation.servicebus.properties.ServiceBusClientCommonTestProperties;
 import com.azure.spring.cloud.service.implementation.servicebus.properties.ServiceBusNamespaceTestProperties;
 import org.junit.jupiter.api.Test;
 import org.mockito.verification.VerificationMode;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 class ServiceBusClientBuilderFactoryTests extends AzureAmqpClientBuilderFactoryBaseTests<
     ServiceBusClientBuilder,
@@ -49,6 +56,37 @@ class ServiceBusClientBuilderFactoryTests extends AzureAmqpClientBuilderFactoryB
         final ServiceBusClientBuilder builder = factoryExt.build();
 
         verify(builder, times(1)).connectionString(connectionString);
+    }
+
+    @Test
+    void serviceCredentialCannotFallBackWhenResolutionFails() {
+        ServiceBusNamespaceTestProperties properties = createNamespaceProperties(AuthenticationScope.SERVICE_CREDENTIAL);
+        ServiceBusClientBuilderFactoryExt factory = new ServiceBusClientBuilderFactoryExt(properties);
+
+        IllegalStateException failure = assertThrows(IllegalStateException.class, factory::build);
+
+        assertTrue(failure.getMessage().contains("spring.cloud.azure.servicebus"));
+    }
+
+    @Test
+    void explicitConnectionStringScopeDoesNotConsultTokenResolver() {
+        ServiceBusNamespaceTestProperties properties = createNamespaceProperties(AuthenticationScope.CONNECTION_STRING);
+        properties.setConnectionString("scoped-connection-string");
+        ServiceBusClientBuilderFactoryExt factory = new ServiceBusClientBuilderFactoryExt(properties);
+        AzureTokenCredentialResolver resolver = mock(AzureTokenCredentialResolver.class);
+        factory.setTokenCredentialResolver(resolver);
+
+        ServiceBusClientBuilder builder = factory.build();
+
+        verify(builder).connectionString("scoped-connection-string");
+        verifyNoInteractions(resolver);
+    }
+
+    private static ServiceBusNamespaceTestProperties createNamespaceProperties(AuthenticationScope scope) {
+        ServiceBusNamespaceTestProperties properties = spy(new ServiceBusNamespaceTestProperties());
+        when(properties.authenticationScope()).thenReturn(scope);
+        properties.setNamespace("test-namespace");
+        return properties;
     }
 
     @Override

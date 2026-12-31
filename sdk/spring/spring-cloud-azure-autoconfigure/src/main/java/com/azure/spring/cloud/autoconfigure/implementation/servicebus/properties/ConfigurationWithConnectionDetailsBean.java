@@ -4,7 +4,6 @@
 package com.azure.spring.cloud.autoconfigure.implementation.servicebus.properties;
 
 import com.azure.spring.cloud.autoconfigure.implementation.context.properties.AzureGlobalProperties;
-import com.azure.spring.cloud.autoconfigure.implementation.properties.utils.AzureGlobalPropertiesUtils;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.service.connection.ConnectionDetails;
@@ -13,6 +12,7 @@ import org.springframework.boot.context.properties.bind.Bindable;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
+import org.springframework.util.StringUtils;
 
 @ConditionalOnClass(ConnectionDetails.class)
 @ConditionalOnBean(AzureServiceBusConnectionDetails.class)
@@ -33,13 +33,15 @@ class ConfigurationWithConnectionDetailsBean {
 
     @Bean
     AzureServiceBusProperties azureServiceBusProperties() {
+        Binder binder = Binder.get(environment);
+        String connectionString = connectionDetails.getConnectionString();
         AzureServiceBusProperties propertiesLoadFromGlobalProperties =
-            AzureGlobalPropertiesUtils.loadProperties(globalProperties, new AzureServiceBusProperties());
-        BindResult<AzureServiceBusProperties> bindResult = Binder.get(environment)
+            AzureServiceBusPropertiesConfiguration.loadDefaults(globalProperties, binder, StringUtils.hasText(connectionString));
+        BindResult<AzureServiceBusProperties> bindResult = binder
             .bind(AzureServiceBusProperties.PREFIX, Bindable.ofInstance(propertiesLoadFromGlobalProperties));
         AzureServiceBusProperties properties = bindResult.isBound() ? bindResult.get()
             : propertiesLoadFromGlobalProperties;
-        properties.setConnectionString(connectionDetails.getConnectionString());
+        properties.setConnectionString(connectionString);
         properties.setNamespace(null);
         return properties;
     }

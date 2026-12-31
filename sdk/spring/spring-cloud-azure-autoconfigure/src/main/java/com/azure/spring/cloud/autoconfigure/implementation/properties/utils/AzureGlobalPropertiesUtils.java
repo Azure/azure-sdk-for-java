@@ -31,7 +31,21 @@ public final class AzureGlobalPropertiesUtils {
      * @return The Azure Service's properties.
      */
     public static <T extends AzureProperties> T loadProperties(AzureGlobalProperties source, T target) {
-        AzurePropertiesUtils.copyAzureCommonProperties(source, target);
+        return loadProperties(source, target, true);
+    }
+
+    /**
+     * Loads global defaults, optionally leaving the target credential options untouched.
+     *
+     * @param source the global Azure properties
+     * @param target the Azure service properties to populate
+     * @param inheritCredential whether to inherit the global credential options
+     * @param <T> the type of the Azure service properties
+     * @return the populated service properties
+     */
+    public static <T extends AzureProperties> T loadProperties(AzureGlobalProperties source, T target,
+        boolean inheritCredential) {
+        AzurePropertiesUtils.copyAzureCommonProperties(source, target, inheritCredential);
 
         if (target.getClient() instanceof ClientOptionsProvider.HttpClientOptions) {
             BeanUtils.copyProperties(source.getClient().getHttp(), target.getClient());

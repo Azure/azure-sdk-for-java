@@ -38,6 +38,19 @@ public final class AzurePropertiesUtils {
      * @param <T> The type of the target that extends AzureProperties.
      */
     public static <T extends AzureProperties> void copyAzureCommonProperties(AzureProperties source, T target) {
+        copyAzureCommonProperties(source, target, true);
+    }
+
+    /**
+     * Copies common Azure properties, optionally omitting the credential options entirely.
+     *
+     * @param source the Azure properties to copy from
+     * @param target the Azure properties to copy to
+     * @param copyCredential whether to copy credential options; when false, the target credentials are left unchanged
+     * @param <T> the type of the target Azure properties
+     */
+    public static <T extends AzureProperties> void copyAzureCommonProperties(AzureProperties source, T target,
+        boolean copyCredential) {
         // call explicitly for these fields could be defined as final
         BeanUtils.copyProperties(source.getClient(), target.getClient());
         copyHttpClientProperties(source, target, false);
@@ -45,7 +58,9 @@ public final class AzurePropertiesUtils {
         BeanUtils.copyProperties(source.getProxy(), target.getProxy());
         BeanUtils.copyProperties(source.getProfile(), target.getProfile());
         BeanUtils.copyProperties(source.getProfile().getEnvironment(), target.getProfile().getEnvironment());
-        BeanUtils.copyProperties(source.getCredential(), target.getCredential());
+        if (copyCredential) {
+            BeanUtils.copyProperties(source.getCredential(), target.getCredential());
+        }
 
         if (source instanceof RetryOptionsProvider && target instanceof RetryOptionsProvider) {
             RetryOptionsProvider.RetryOptions sourceRetry = ((RetryOptionsProvider) source).getRetry();
