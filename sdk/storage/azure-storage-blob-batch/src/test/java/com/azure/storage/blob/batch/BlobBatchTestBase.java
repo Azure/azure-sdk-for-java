@@ -52,6 +52,11 @@ public class BlobBatchTestBase extends TestProxyTestBase {
         super.beforeTest();
         prefix = StorageCommonTestUtils.getCrc32(testContextManager.getTestPlaybackRecordingName());
 
+        // Offline tests do not need service clients or the test proxy.
+        if (testContextManager.doNotRecordTest()) {
+            return;
+        }
+
         if (getTestMode() != TestMode.LIVE) {
             interceptorManager.addSanitizers(
                 Collections.singletonList(new TestProxySanitizer("sig=(.*)", "REDACTED", TestProxySanitizerType.URL)));
@@ -74,7 +79,7 @@ public class BlobBatchTestBase extends TestProxyTestBase {
     @Override
     protected void afterTest() {
         super.afterTest();
-        if (getTestMode() == TestMode.PLAYBACK) {
+        if (getTestMode() == TestMode.PLAYBACK || testContextManager.doNotRecordTest()) {
             return;
         }
 
