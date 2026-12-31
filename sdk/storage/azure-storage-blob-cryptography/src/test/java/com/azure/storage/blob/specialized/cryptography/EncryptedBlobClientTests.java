@@ -11,6 +11,7 @@ import com.azure.core.http.HttpRequest;
 import com.azure.core.http.HttpResponse;
 import com.azure.core.test.http.MockHttpResponse;
 import com.azure.core.test.http.NoOpHttpClient;
+import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
 import com.azure.core.util.FluxUtil;
 import com.azure.json.JsonProviders;
@@ -25,6 +26,9 @@ import com.azure.storage.blob.models.BlobStorageException;
 import com.azure.storage.blob.implementation.util.BlobGetLayoutOptions;
 import com.azure.storage.blob.options.BlobDownloadToFileOptions;
 import com.azure.storage.blob.options.BlobInputStreamOptions;
+import com.azure.storage.blob.options.BlobParallelUploadOptions;
+import com.azure.storage.blob.options.BlobUploadFromFileOptions;
+import com.azure.storage.blob.options.BlockBlobOutputStreamOptions;
 import com.azure.storage.blob.specialized.BlobInputStream;
 import com.azure.storage.common.ParallelTransferOptions;
 import org.junit.jupiter.api.Test;
@@ -39,6 +43,7 @@ import reactor.test.StepVerifier;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 // TODO: Re-enable when getLayout is made public.
 // import java.net.URI;
 import java.nio.ByteBuffer;
@@ -46,13 +51,21 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 
 import static com.azure.storage.common.test.shared.StorageCommonTestUtils.convertInputStreamToByteArray;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -134,6 +147,103 @@ public class EncryptedBlobClientTests {
                 .buildEncryptedBlobClient();
 
         assertArrayEquals(plaintext, encryptedBlobClient.downloadContent().toBytes());
+    }
+
+    @ParameterizedTest
+    @MethodSource("uploadPathSupplier")
+    void uploadDoesNotModifyCallerMetadata(String name, UploadPath uploadPath, @TempDir Path directory)
+        throws Exception {
+        InMemoryBlobHttpClient httpClient = new InMemoryBlobHttpClient();
+        EncryptedBlobClientBuilder builder = createBuilder(httpClient);
+        Path file = Files.write(directory.resolve("upload.bin"), PLAINTEXT);
+        Map<String, String> metadata = new HashMap<>(Collections.singletonMap("app", "demo"));
+
+        // An unmodifiable view fails the upload if anything is written to the caller's map.
+        uploadPath.upload(builder, file, Collections.unmodifiableMap(metadata));
+
+        assertEquals(Collections.singletonMap("app", "demo"), metadata);
+        HttpHeaders uploaded = httpClient.getUploadedMetadata("blob");
+        assertEquals("demo", uploaded.getValue(HttpHeaderName.fromString("x-ms-meta-app")));
+        assertNotNull(uploaded.getValue(CryptographyConstants.ENCRYPTION_METADATA_HEADER));
+        assertArrayEquals(PLAINTEXT, builder.buildEncryptedBlobClient().downloadContent().toBytes());
+    }
+
+    private static Stream<Arguments> uploadPathSupplier() {
+        return Stream.of(
+            Arguments.of("sync uploadWithResponse",
+                (UploadPath) (builder, file, metadata) -> builder.buildEncryptedBlobClient()
+                    .uploadWithResponse(
+                        new BlobParallelUploadOptions(BinaryData.fromBytes(PLAINTEXT)).setMetadata(metadata), null,
+                        Context.NONE)),
+            Arguments.of("async uploadWithResponse",
+                (UploadPath) (builder, file, metadata) -> builder.buildEncryptedBlobAsyncClient()
+                    .uploadWithResponse(Flux.just(ByteBuffer.wrap(PLAINTEXT)), null, null, metadata, null, null)
+                    .block()),
+            Arguments.of("sync uploadFromFileWithResponse",
+                (UploadPath) (builder, file, metadata) -> builder.buildEncryptedBlobClient()
+                    .uploadFromFileWithResponse(new BlobUploadFromFileOptions(file.toString()).setMetadata(metadata),
+                        null, Context.NONE)),
+            Arguments.of("getBlobOutputStream", (UploadPath) (builder, file, metadata) -> {
+                try (OutputStream outputStream = builder.buildEncryptedBlobClient()
+                    .getBlobOutputStream(new BlockBlobOutputStreamOptions().setMetadata(metadata))) {
+                    outputStream.write(PLAINTEXT);
+                }
+            }));
+    }
+
+    @Test
+    void overlappingUploadsSharingMetadataCanBeDecrypted() {
+        InMemoryBlobHttpClient httpClient = new InMemoryBlobHttpClient();
+        EncryptedBlobClientBuilder builder = createBuilder(httpClient);
+        EncryptedBlobAsyncClient first = builder.blobName("first").buildEncryptedBlobAsyncClient();
+        EncryptedBlobAsyncClient second = builder.blobName("second").buildEncryptedBlobAsyncClient();
+        Map<String, String> metadata = new ConcurrentHashMap<>(Collections.singletonMap("app", "demo"));
+        byte[] secondPlaintext = "second blob".getBytes(StandardCharsets.UTF_8);
+
+        // The plaintext is read after the encryption data is generated but before the blob is sent, so this runs the
+        // whole second upload in the middle of the first one.
+        Flux<ByteBuffer> firstData = second
+            .uploadWithResponse(
+                new BlobParallelUploadOptions(BinaryData.fromBytes(secondPlaintext)).setMetadata(metadata))
+            .thenMany(Flux.just(ByteBuffer.wrap(PLAINTEXT)));
+
+        StepVerifier.create(first.uploadWithResponse(new BlobParallelUploadOptions(firstData).setMetadata(metadata)))
+            .expectNextCount(1)
+            .verifyComplete();
+
+        assertArrayEquals(secondPlaintext, second.downloadContent().block().toBytes());
+        assertArrayEquals(PLAINTEXT, first.downloadContent().block().toBytes());
+    }
+
+    @ParameterizedTest
+    @MethodSource("existingEncryptionDataSupplier")
+    void uploadReplacesExistingEncryptionData(Map<String, String> metadata, List<String> existingKeys)
+        throws IOException {
+        InMemoryBlobHttpClient httpClient = new InMemoryBlobHttpClient();
+        FakeKey key = new FakeKey("keyId", new byte[256]);
+        EncryptedBlobClient client = createBuilder(httpClient, key).buildEncryptedBlobClient();
+        String existingEncryptionData = serialize(encrypt(EncryptionVersion.V2, key).getEncryptionData());
+        existingKeys.forEach(existingKey -> metadata.put(existingKey, existingEncryptionData));
+        Map<String, String> originalMetadata = new HashMap<>(metadata);
+
+        client.uploadWithResponse(new BlobParallelUploadOptions(BinaryData.fromBytes(PLAINTEXT)).setMetadata(metadata),
+            null, Context.NONE);
+
+        assertArrayEquals(PLAINTEXT, client.downloadContent().toBytes());
+        // The name in the caller's map isn't kept, as some readers only find the encryption data by its exact name.
+        assertEquals(Collections.singleton("encryptiondata"), client.getProperties().getMetadata().keySet());
+        assertEquals(originalMetadata, metadata);
+    }
+
+    private static Stream<Arguments> existingEncryptionDataSupplier() {
+        // Metadata names are case-insensitive, so other tools may have changed the case of the existing key.
+        return Stream
+            .of(Collections.singletonList("encryptiondata"), Collections.singletonList("Encryptiondata"),
+                Collections.singletonList("EncryptionData"), Collections.singletonList("ENCRYPTIONDATA"),
+                Arrays.asList("encryptiondata", "EncryptionData"), Arrays.asList("EncryptionData", "encryptiondata"))
+            .flatMap(existingKeys -> Stream.of(Arguments.of(new HashMap<>(), existingKeys),
+                Arguments.of(new LinkedHashMap<>(), existingKeys),
+                Arguments.of(new TreeMap<>(String.CASE_INSENSITIVE_ORDER), existingKeys)));
     }
 
     // TODO: Delete when getLayout is made public; replaced by encryptedClientGetLayoutBypassesDecryption below.
@@ -499,6 +609,50 @@ public class EncryptedBlobClientTests {
             if (encryptionData != null) {
                 headers.set(CryptographyConstants.ENCRYPTION_METADATA_HEADER, encryptionData);
             }
+        }
+    }
+
+    @FunctionalInterface
+    private interface UploadPath {
+        void upload(EncryptedBlobClientBuilder builder, Path file, Map<String, String> metadata) throws Exception;
+    }
+
+    /**
+     * Stores blobs uploaded with a single request and serves them back with the metadata they were uploaded with.
+     */
+    private static final class InMemoryBlobHttpClient implements HttpClient {
+        private final Map<String, byte[]> contents = new ConcurrentHashMap<>();
+        private final Map<String, HttpHeaders> metadata = new ConcurrentHashMap<>();
+
+        private HttpHeaders getUploadedMetadata(String blobName) {
+            return metadata.get("/container/" + blobName);
+        }
+
+        @Override
+        public Mono<HttpResponse> send(HttpRequest request) {
+            String path = request.getUrl().getPath();
+            HttpHeaders headers = new HttpHeaders().set(HttpHeaderName.ETAG, "\"" + ETAG + "\"")
+                .set(HttpHeaderName.fromString("x-ms-blob-type"), "BlockBlob");
+
+            if (request.getHttpMethod() == HttpMethod.PUT) {
+                return FluxUtil.collectBytesInByteBufferStream(request.getBody()).map(body -> {
+                    HttpHeaders uploaded = new HttpHeaders();
+                    request.getHeaders()
+                        .stream()
+                        .filter(header -> header.getName().startsWith("x-ms-meta-"))
+                        .forEach(
+                            header -> uploaded.set(HttpHeaderName.fromString(header.getName()), header.getValue()));
+                    metadata.put(path, uploaded);
+                    contents.put(path, body);
+                    return new MockHttpResponse(request, 201, headers, new byte[0]);
+                });
+            }
+
+            byte[] content = contents.get(path);
+            headers.setAllHttpHeaders(metadata.get(path))
+                .set(HttpHeaderName.CONTENT_LENGTH, String.valueOf(content.length));
+            return Mono.just(new MockHttpResponse(request, 200, headers,
+                request.getHttpMethod() == HttpMethod.HEAD ? new byte[0] : content));
         }
     }
 

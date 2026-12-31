@@ -57,6 +57,7 @@ import java.security.GeneralSecurityException;
 import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -452,9 +453,14 @@ public class EncryptedBlobAsyncClient extends BlobAsyncClient {
     public Mono<Response<BlockBlobItem>> uploadWithResponse(BlobParallelUploadOptions options) {
         try {
             StorageImplUtils.assertNotNull("options", options);
-            // Can't use a Collections.emptyMap() because we add metadata for encryption.
-            final Map<String, String> metadataFinal
-                = options.getMetadata() == null ? new HashMap<>() : options.getMetadata();
+            // Encryption data is added to the metadata, so copy it to leave the caller's map unchanged. Metadata names
+            // are case-insensitive, so existing encryption data is removed whatever its case, or it could be sent
+            // instead of the new one.
+            final Map<String, String> metadataFinal = new LinkedHashMap<>();
+            if (options.getMetadata() != null) {
+                metadataFinal.putAll(options.getMetadata());
+                metadataFinal.keySet().removeIf(ENCRYPTION_DATA_KEY::equalsIgnoreCase);
+            }
 
             final ParallelTransferOptions parallelTransferOptions
                 = ModelHelper.populateAndApplyDefaults(options.getParallelTransferOptions());
@@ -695,10 +701,10 @@ public class EncryptedBlobAsyncClient extends BlobAsyncClient {
     }
 
     /**
-     * Encrypt the blob and add the encryption metadata to the customer's metadata.
+     * Encrypt the blob and add the encryption metadata to the metadata sent with the blob.
      *
      * @param plainText The data to encrypt
-     * @param metadata The customer's metadata to be updated.
+     * @param metadata The metadata sent with the blob, which is updated. This must not be the customer's map.
      * @return A Mono containing the cipher text
      */
     private Flux<ByteBuffer> prepareToSendEncryptedRequest(Flux<ByteBuffer> plainText, Map<String, String> metadata) {

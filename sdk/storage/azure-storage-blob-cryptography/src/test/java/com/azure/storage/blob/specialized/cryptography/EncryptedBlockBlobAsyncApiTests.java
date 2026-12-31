@@ -407,7 +407,7 @@ public class EncryptedBlockBlobAsyncApiTests extends BlobCryptographyTestBase {
         StepVerifier
             .create(bec.uploadWithResponse(DATA.getDefaultFlux(), null, null, metadata, null, null)
                 .then(bec.getProperties()))
-            .assertNext(properties -> assertEquals(metadata, properties.getMetadata()))
+            .assertNext(properties -> assertEncryptedBlobMetadata(metadata, properties.getMetadata()))
             .verifyComplete();
 
         // Buffered upload
@@ -417,7 +417,7 @@ public class EncryptedBlockBlobAsyncApiTests extends BlobCryptographyTestBase {
         StepVerifier
             .create(bec.uploadWithResponse(DATA.getDefaultFlux(), parallelTransferOptions, null, metadata, null, null)
                 .then(bec.getProperties()))
-            .assertNext(properties -> assertEquals(metadata, properties.getMetadata()))
+            .assertNext(properties -> assertEncryptedBlobMetadata(metadata, properties.getMetadata()))
             .verifyComplete();
     }
 

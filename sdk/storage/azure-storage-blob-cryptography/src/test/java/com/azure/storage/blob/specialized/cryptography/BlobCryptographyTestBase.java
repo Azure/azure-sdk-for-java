@@ -61,14 +61,18 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 import static com.azure.core.test.utils.TestUtils.assertArraysEqual;
 import static com.azure.core.test.utils.TestUtils.assertByteBuffersEqual;
+import static com.azure.storage.blob.specialized.cryptography.CryptographyConstants.ENCRYPTION_DATA_KEY;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class BlobCryptographyTestBase extends TestProxyTestBase {
     protected static final TestEnvironment ENV = TestEnvironment.getInstance();
@@ -258,6 +262,15 @@ public class BlobCryptographyTestBase extends TestProxyTestBase {
         return RECEIVED_ETAG.equals(match)
             ? ebbac.getProperties().map(BlobProperties::getETag)
             : Mono.justOrEmpty(match).defaultIfEmpty("null");
+    }
+
+    /**
+     * Validates that the blob has the metadata passed by the caller along with the encryption data added by the client.
+     */
+    protected static void assertEncryptedBlobMetadata(Map<String, String> expected, Map<String, String> actual) {
+        Map<String, String> actualWithoutEncryptionData = new HashMap<>(actual);
+        assertNotNull(actualWithoutEncryptionData.remove(ENCRYPTION_DATA_KEY));
+        assertEquals(expected, actualWithoutEncryptionData);
     }
 
     protected static List<String> convertNulls(String... conditions) {

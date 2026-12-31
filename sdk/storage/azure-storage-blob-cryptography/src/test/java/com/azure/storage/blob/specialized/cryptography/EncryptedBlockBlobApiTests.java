@@ -600,7 +600,7 @@ public class EncryptedBlockBlobApiTests extends BlobCryptographyTestBase {
         }
 
         bec.uploadWithResponse(new BlobParallelUploadOptions(DATA.getDefaultBinaryData()).setMetadata(metadata), null);
-        assertEquals(metadata, bec.getProperties().getMetadata());
+        assertEncryptedBlobMetadata(metadata, bec.getProperties().getMetadata());
 
         // Buffered upload
         ParallelTransferOptions parallelTransferOptions
@@ -609,7 +609,7 @@ public class EncryptedBlockBlobApiTests extends BlobCryptographyTestBase {
         bec.uploadWithResponse(new BlobParallelUploadOptions(DATA.getDefaultBinaryData())
             .setParallelTransferOptions(parallelTransferOptions)
             .setMetadata(metadata), null);
-        assertEquals(metadata, bec.getProperties().getMetadata());
+        assertEncryptedBlobMetadata(metadata, bec.getProperties().getMetadata());
     }
 
     // This test checks that access conditions in encryption clients are successfully set
