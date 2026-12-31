@@ -13,11 +13,11 @@ public final class UsagesPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsagesProperties model = BinaryData.fromString(
-            "{\"usages\":{\"value\":294736838,\"usagesType\":\"Combined\"},\"unit\":\"ayqigynduhav\",\"name\":{\"value\":\"kthumaqolbgycdui\",\"localizedValue\":\"tgccymvaolpss\"},\"resourceType\":\"lfmmdnbbglzpswi\",\"quotaPeriod\":\"mcwyhzdxssadb\",\"isQuotaApplicable\":true,\"properties\":\"\\\"datadfznudaodv\\\"\"}")
+            "{\"usages\":{\"value\":992785532,\"usagesType\":\"Individual\"},\"unit\":\"gureodkwobdag\",\"name\":{\"value\":\"bqdxbx\",\"localizedValue\":\"kbogqxndlkzgx\"},\"resourceType\":\"ripl\",\"quotaPeriod\":\"odxun\",\"isQuotaApplicable\":true,\"properties\":\"\\\"dataxmubyyntwlrbq\\\"\"}")
             .toObject(UsagesProperties.class);
-        Assertions.assertEquals(294736838, model.usages().value());
-        Assertions.assertEquals(UsagesTypes.COMBINED, model.usages().usagesType());
-        Assertions.assertEquals("kthumaqolbgycdui", model.name().value());
-        Assertions.assertEquals("lfmmdnbbglzpswi", model.resourceType());
+        Assertions.assertEquals(992785532, model.usages().value());
+        Assertions.assertEquals(UsagesTypes.INDIVIDUAL, model.usages().usagesType());
+        Assertions.assertEquals("bqdxbx", model.name().value());
+        Assertions.assertEquals("ripl", model.resourceType());
     }
 }

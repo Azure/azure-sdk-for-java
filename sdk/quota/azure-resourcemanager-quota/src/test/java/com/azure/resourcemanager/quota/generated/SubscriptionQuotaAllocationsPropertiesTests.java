@@ -12,18 +12,19 @@ public final class SubscriptionQuotaAllocationsPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SubscriptionQuotaAllocationsProperties model = BinaryData.fromString(
-            "{\"resourceName\":\"mv\",\"limit\":6390574886473750480,\"shareableQuota\":7699661261462782532,\"name\":{\"value\":\"hkfpbs\",\"localizedValue\":\"ofd\"}}")
+            "{\"resourceName\":\"dmoizpostmg\",\"limit\":4576666657495905639,\"shareableQuota\":686472769519617927,\"name\":{\"value\":\"qjhhkxbpv\",\"localizedValue\":\"mjh\"}}")
             .toObject(SubscriptionQuotaAllocationsProperties.class);
-        Assertions.assertEquals("mv", model.resourceName());
-        Assertions.assertEquals(6390574886473750480L, model.limit());
+        Assertions.assertEquals("dmoizpostmg", model.resourceName());
+        Assertions.assertEquals(4576666657495905639L, model.limit());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         SubscriptionQuotaAllocationsProperties model
-            = new SubscriptionQuotaAllocationsProperties().withResourceName("mv").withLimit(6390574886473750480L);
+            = new SubscriptionQuotaAllocationsProperties().withResourceName("dmoizpostmg")
+                .withLimit(4576666657495905639L);
         model = BinaryData.fromObject(model).toObject(SubscriptionQuotaAllocationsProperties.class);
-        Assertions.assertEquals("mv", model.resourceName());
-        Assertions.assertEquals(6390574886473750480L, model.limit());
+        Assertions.assertEquals("dmoizpostmg", model.resourceName());
+        Assertions.assertEquals(4576666657495905639L, model.limit());
     }
 }

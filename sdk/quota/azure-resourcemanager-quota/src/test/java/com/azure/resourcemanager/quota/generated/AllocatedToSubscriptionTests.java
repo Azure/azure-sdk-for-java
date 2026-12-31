@@ -12,9 +12,9 @@ public final class AllocatedToSubscriptionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AllocatedToSubscription model
-            = BinaryData.fromString("{\"subscriptionId\":\"ovplw\",\"quotaAllocated\":3734794049628665607}")
+            = BinaryData.fromString("{\"subscriptionId\":\"fssxqukkfplg\",\"quotaAllocated\":7460763687758835204}")
                 .toObject(AllocatedToSubscription.class);
-        Assertions.assertEquals("ovplw", model.subscriptionId());
-        Assertions.assertEquals(3734794049628665607L, model.quotaAllocated());
+        Assertions.assertEquals("fssxqukkfplg", model.subscriptionId());
+        Assertions.assertEquals(7460763687758835204L, model.quotaAllocated());
     }
 }

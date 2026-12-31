@@ -13,11 +13,11 @@ public final class CurrentUsagesBaseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CurrentUsagesBaseInner model = BinaryData.fromString(
-            "{\"properties\":{\"usages\":{\"value\":1495438524,\"usagesType\":\"Combined\"},\"unit\":\"cgjbirxbp\",\"name\":{\"value\":\"rfbjf\",\"localizedValue\":\"w\"},\"resourceType\":\"otftpvjzbexilz\",\"quotaPeriod\":\"fqqnvwpmqtaruo\",\"isQuotaApplicable\":true,\"properties\":\"\\\"datacjhwq\\\"\"},\"id\":\"jrybnwjewgdrjer\",\"name\":\"naenqpehindo\",\"type\":\"gmifthnzd\"}")
+            "{\"properties\":{\"usages\":{\"value\":1596251098,\"usagesType\":\"Combined\"},\"unit\":\"scdntnevf\",\"name\":{\"value\":\"mygtdssls\",\"localizedValue\":\"mweriofzpy\"},\"resourceType\":\"emwabnet\",\"quotaPeriod\":\"hszhedplvwiwu\",\"isQuotaApplicable\":true,\"properties\":\"\\\"databesldnkwwtppjflc\\\"\"},\"id\":\"gaokonzmnsikv\",\"name\":\"kqze\",\"type\":\"qkdltfz\"}")
             .toObject(CurrentUsagesBaseInner.class);
-        Assertions.assertEquals(1495438524, model.properties().usages().value());
+        Assertions.assertEquals(1596251098, model.properties().usages().value());
         Assertions.assertEquals(UsagesTypes.COMBINED, model.properties().usages().usagesType());
-        Assertions.assertEquals("rfbjf", model.properties().name().value());
-        Assertions.assertEquals("otftpvjzbexilz", model.properties().resourceType());
+        Assertions.assertEquals("mygtdssls", model.properties().name().value());
+        Assertions.assertEquals("emwabnet", model.properties().resourceType());
     }
 }

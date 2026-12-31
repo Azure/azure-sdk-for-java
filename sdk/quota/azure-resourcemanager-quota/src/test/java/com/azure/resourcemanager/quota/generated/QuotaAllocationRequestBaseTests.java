@@ -12,9 +12,9 @@ public final class QuotaAllocationRequestBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaAllocationRequestBase model = BinaryData.fromString(
-            "{\"properties\":{\"limit\":8379162131726675267,\"name\":{\"value\":\"tfdygpfqb\",\"localizedValue\":\"ceopzfqrhhuaopp\"},\"region\":\"qeqxo\"}}")
+            "{\"properties\":{\"limit\":781592580513390645,\"name\":{\"value\":\"thnzd\",\"localizedValue\":\"sl\"},\"region\":\"ayqigynduhav\"}}")
             .toObject(QuotaAllocationRequestBase.class);
-        Assertions.assertEquals(8379162131726675267L, model.limit());
-        Assertions.assertEquals("qeqxo", model.region());
+        Assertions.assertEquals(781592580513390645L, model.limit());
+        Assertions.assertEquals("ayqigynduhav", model.region());
     }
 }

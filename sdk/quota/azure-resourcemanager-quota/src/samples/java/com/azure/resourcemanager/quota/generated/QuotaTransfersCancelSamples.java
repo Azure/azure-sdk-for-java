@@ -11,7 +11,7 @@ import com.azure.resourcemanager.quota.models.QuotaTransferCancelRequest;
  */
 public final class QuotaTransfersCancelSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_Cancel.json
+     * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_Cancel.json
      */
     /**
      * Sample code: QuotaTransfers_Cancel.

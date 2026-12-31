@@ -15,31 +15,22 @@ public final class GroupQuotaLimitListPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GroupQuotaLimitListProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Accepted\",\"value\":[{\"properties\":{\"resourceName\":\"uxwgipwho\",\"limit\":7876874832960466197,\"comment\":\"shwankixzbinje\",\"unit\":\"ttmrywnuzoqf\",\"name\":{\"value\":\"qzrnkcqvyxlwhz\",\"localizedValue\":\"icohoqqnwvl\"},\"availableLimit\":590207966929645697,\"allocatedToSubscriptions\":{\"value\":[{}]}}},{\"properties\":{\"resourceName\":\"nmmqhgyxzkon\",\"limit\":3015695311101090772,\"comment\":\"klyaxuconu\",\"unit\":\"zf\",\"name\":{\"value\":\"ypewrmjmwvvjekt\",\"localizedValue\":\"senhwlrs\"},\"availableLimit\":4986041102570951835,\"allocatedToSubscriptions\":{\"value\":[{}]}}},{\"properties\":{\"resourceName\":\"dqgbiqylihkaetc\",\"limit\":4997259722046744559,\"comment\":\"ivfsnk\",\"unit\":\"uctqhjfbe\",\"name\":{\"value\":\"cxerf\",\"localizedValue\":\"utttxfvjrbirp\"},\"availableLimit\":2939004368611114777,\"allocatedToSubscriptions\":{\"value\":[{},{}]}}},{\"properties\":{\"resourceName\":\"fnljky\",\"limit\":847982444192189114,\"comment\":\"ujqgidok\",\"unit\":\"ljyoxgvcltb\",\"name\":{\"value\":\"c\",\"localizedValue\":\"kjeszz\"},\"availableLimit\":6601972381237852485,\"allocatedToSubscriptions\":{\"value\":[{},{},{}]}}}],\"nextLink\":\"vgxbfs\"}")
+            "{\"provisioningState\":\"InProgress\",\"value\":[{\"properties\":{\"resourceName\":\"nkymuctqhjfbebrj\",\"limit\":673767528755359604,\"comment\":\"uwutttxfvjrbi\",\"unit\":\"hxepcyvahfnlj\",\"name\":{\"value\":\"xjvuujqgidokg\",\"localizedValue\":\"jyoxgvclt\"},\"availableLimit\":3413878173132846205,\"allocatedToSubscriptions\":{\"value\":[{},{},{}]}}}],\"nextLink\":\"jeszzhbijhtxfv\"}")
             .toObject(GroupQuotaLimitListProperties.class);
-        Assertions.assertEquals("uxwgipwho", model.value().get(0).properties().resourceName());
-        Assertions.assertEquals(7876874832960466197L, model.value().get(0).properties().limit());
-        Assertions.assertEquals("shwankixzbinje", model.value().get(0).properties().comment());
+        Assertions.assertEquals("nkymuctqhjfbebrj", model.value().get(0).properties().resourceName());
+        Assertions.assertEquals(673767528755359604L, model.value().get(0).properties().limit());
+        Assertions.assertEquals("uwutttxfvjrbi", model.value().get(0).properties().comment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         GroupQuotaLimitListProperties model = new GroupQuotaLimitListProperties().withValue(Arrays.asList(
-            new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("uxwgipwho")
-                .withLimit(7876874832960466197L)
-                .withComment("shwankixzbinje")),
-            new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("nmmqhgyxzkon")
-                .withLimit(3015695311101090772L)
-                .withComment("klyaxuconu")),
-            new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("dqgbiqylihkaetc")
-                .withLimit(4997259722046744559L)
-                .withComment("ivfsnk")),
-            new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("fnljky")
-                .withLimit(847982444192189114L)
-                .withComment("ujqgidok"))));
+            new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("nkymuctqhjfbebrj")
+                .withLimit(673767528755359604L)
+                .withComment("uwutttxfvjrbi"))));
         model = BinaryData.fromObject(model).toObject(GroupQuotaLimitListProperties.class);
-        Assertions.assertEquals("uxwgipwho", model.value().get(0).properties().resourceName());
-        Assertions.assertEquals(7876874832960466197L, model.value().get(0).properties().limit());
-        Assertions.assertEquals("shwankixzbinje", model.value().get(0).properties().comment());
+        Assertions.assertEquals("nkymuctqhjfbebrj", model.value().get(0).properties().resourceName());
+        Assertions.assertEquals(673767528755359604L, model.value().get(0).properties().limit());
+        Assertions.assertEquals("uwutttxfvjrbi", model.value().get(0).properties().comment());
     }
 }

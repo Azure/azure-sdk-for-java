@@ -22,7 +22,7 @@ public final class QuotaTransfersCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"transferStatus\":\"Accepted\",\"transferId\":\"xbuy\",\"displayName\":\"a\",\"comment\":\"feqztppriol\",\"destinationSubscriptionId\":\"or\",\"destinationTenantId\":\"lt\",\"billingAccountId\":\"mncwsobqwcsdb\",\"resourceName\":\"wdcfhucqdpfuv\",\"amount\":4151473900020159199,\"autoApprove\":true,\"createdAt\":\"2021-05-13T14:00:03Z\",\"expiresAt\":\"2021-04-26T22:23:10Z\",\"createdBy\":\"xbvtvudu\",\"approval\":{\"comment\":\"ormrlxqtvcofudfl\",\"actor\":\"kgjubgdknnqvsazn\",\"occurredAt\":\"2020-12-25T00:58:06Z\"},\"cancellation\":{\"reason\":\"rudsg\",\"actor\":\"a\",\"occurredAt\":\"2021-01-11T17:32:03Z\"}},\"etag\":\"yc\",\"id\":\"auwjuetaebu\",\"name\":\"u\",\"type\":\"dmovsm\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"transferStatus\":\"Cancelled\",\"transferId\":\"twaenuuzko\",\"displayName\":\"bminrfdwoyuhhzi\",\"comment\":\"efozbhdms\",\"destinationSubscriptionId\":\"l\",\"destinationTenantId\":\"qhoftrmaequiah\",\"billingAccountId\":\"cslfaoqzpiyylha\",\"resourceName\":\"nswhcc\",\"amount\":1681296684322901971,\"autoApprove\":true,\"createdAt\":\"2021-11-16T11:43:34Z\",\"expiresAt\":\"2021-07-22T21:06:28Z\",\"createdBy\":\"qscywu\",\"approval\":{\"comment\":\"oluhczbwemh\",\"actor\":\"i\",\"occurredAt\":\"2021-04-14T21:32:09Z\"},\"cancellation\":{\"reason\":\"gzd\",\"actor\":\"msweypqwdxggicc\",\"occurredAt\":\"2021-10-03T20:31:22Z\"}},\"etag\":\"qhuexm\",\"id\":\"tlstvlzywem\",\"name\":\"zrncsdt\",\"type\":\"lusiy\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,21 +32,21 @@ public final class QuotaTransfersCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         QuotaTransfer response = manager.quotaTransfers()
-            .define("l")
-            .withExistingLocation("tdqoaxoruzfgsq", "yfxrx")
-            .withProperties(new QuotaTransferProperties().withDisplayName("uqlcvydy")
-                .withComment("tdooaoj")
-                .withDestinationSubscriptionId("niodkooeb")
-                .withResourceName("lfoakg")
-                .withAmount(7330216529333408125L)
+            .define("qouicybxarzgsz")
+            .withExistingLocation("ed", "twwaezkojvdcpzf")
+            .withProperties(new QuotaTransferProperties().withDisplayName("haz")
+                .withComment("hnzbonl")
+                .withDestinationSubscriptionId("ntoe")
+                .withResourceName("qgsfraoyzkoow")
+                .withAmount(8866554549839269739L)
                 .withAutoApprove(true))
             .create();
 
-        Assertions.assertEquals("a", response.properties().displayName());
-        Assertions.assertEquals("feqztppriol", response.properties().comment());
-        Assertions.assertEquals("or", response.properties().destinationSubscriptionId());
-        Assertions.assertEquals("wdcfhucqdpfuv", response.properties().resourceName());
-        Assertions.assertEquals(4151473900020159199L, response.properties().amount());
+        Assertions.assertEquals("bminrfdwoyuhhzi", response.properties().displayName());
+        Assertions.assertEquals("efozbhdms", response.properties().comment());
+        Assertions.assertEquals("l", response.properties().destinationSubscriptionId());
+        Assertions.assertEquals("nswhcc", response.properties().resourceName());
+        Assertions.assertEquals(1681296684322901971L, response.properties().amount());
         Assertions.assertTrue(response.properties().autoApprove());
     }
 }

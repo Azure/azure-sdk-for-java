@@ -16,26 +16,32 @@ public final class GroupQuotaLimitListInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GroupQuotaLimitListInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Failed\",\"value\":[{\"properties\":{\"resourceName\":\"ffeii\",\"limit\":8222423909788566095,\"comment\":\"ez\",\"unit\":\"shxmzsbbzoggigrx\",\"name\":{\"value\":\"rvjx\",\"localizedValue\":\"nspydptkoenkoukn\"},\"availableLimit\":5351704758336650999,\"allocatedToSubscriptions\":{\"value\":[{},{},{}]}}},{\"properties\":{\"resourceName\":\"ldngkpoci\",\"limit\":852588596327636327,\"comment\":\"o\",\"unit\":\"ukgjnpiucgygevq\",\"name\":{\"value\":\"yp\",\"localizedValue\":\"bpizcdrqjsdpydn\"},\"availableLimit\":8076898929803633830,\"allocatedToSubscriptions\":{\"value\":[{},{}]}}}],\"nextLink\":\"jzicwifsjt\"},\"id\":\"zfbishcbkhaj\",\"name\":\"eyeam\",\"type\":\"p\"}")
+            "{\"properties\":{\"provisioningState\":\"Accepted\",\"value\":[{\"properties\":{\"resourceName\":\"zsbbzoggigrxwb\",\"limit\":8593552720128453851,\"comment\":\"xjnspy\",\"unit\":\"tko\",\"name\":{\"value\":\"ou\",\"localizedValue\":\"vudwtiukbldng\"},\"availableLimit\":2691769915516552060,\"allocatedToSubscriptions\":{\"value\":[{},{},{}]}}},{\"properties\":{\"resourceName\":\"xoegukgjnpiucgy\",\"limit\":8592051668980788166,\"comment\":\"ntypmrbpizcdrqj\",\"unit\":\"pyd\",\"name\":{\"value\":\"hxdeoejz\",\"localizedValue\":\"w\"},\"availableLimit\":3282125769058716149,\"allocatedToSubscriptions\":{\"value\":[{},{},{}]}}},{\"properties\":{\"resourceName\":\"bishcbkhajdeyea\",\"limit\":552118878593491518,\"comment\":\"g\",\"unit\":\"pbuxwgipwhon\",\"name\":{\"value\":\"gshwankixz\",\"localizedValue\":\"njeputtmrywn\"},\"availableLimit\":4868014576917618697,\"allocatedToSubscriptions\":{\"value\":[{},{}]}}},{\"properties\":{\"resourceName\":\"zrnkcqvyxlwh\",\"limit\":5878187875852963260,\"comment\":\"ohoqqnwvlryav\",\"unit\":\"heun\",\"name\":{\"value\":\"hgyxzkonoc\",\"localizedValue\":\"oklyaxuconuq\"},\"availableLimit\":5755576934787523343,\"allocatedToSubscriptions\":{\"value\":[{},{},{},{}]}}}],\"nextLink\":\"ewrmjmwvvjektc\"},\"id\":\"enhwlrs\",\"name\":\"frzpwvlqdqgb\",\"type\":\"qylihkaetckt\"}")
             .toObject(GroupQuotaLimitListInner.class);
-        Assertions.assertEquals("ffeii", model.properties().value().get(0).properties().resourceName());
-        Assertions.assertEquals(8222423909788566095L, model.properties().value().get(0).properties().limit());
-        Assertions.assertEquals("ez", model.properties().value().get(0).properties().comment());
+        Assertions.assertEquals("zsbbzoggigrxwb", model.properties().value().get(0).properties().resourceName());
+        Assertions.assertEquals(8593552720128453851L, model.properties().value().get(0).properties().limit());
+        Assertions.assertEquals("xjnspy", model.properties().value().get(0).properties().comment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         GroupQuotaLimitListInner model
             = new GroupQuotaLimitListInner().withProperties(new GroupQuotaLimitListProperties().withValue(Arrays.asList(
-                new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("ffeii")
-                    .withLimit(8222423909788566095L)
-                    .withComment("ez")),
-                new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("ldngkpoci")
-                    .withLimit(852588596327636327L)
-                    .withComment("o")))));
+                new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("zsbbzoggigrxwb")
+                    .withLimit(8593552720128453851L)
+                    .withComment("xjnspy")),
+                new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("xoegukgjnpiucgy")
+                    .withLimit(8592051668980788166L)
+                    .withComment("ntypmrbpizcdrqj")),
+                new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("bishcbkhajdeyea")
+                    .withLimit(552118878593491518L)
+                    .withComment("g")),
+                new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("zrnkcqvyxlwh")
+                    .withLimit(5878187875852963260L)
+                    .withComment("ohoqqnwvlryav")))));
         model = BinaryData.fromObject(model).toObject(GroupQuotaLimitListInner.class);
-        Assertions.assertEquals("ffeii", model.properties().value().get(0).properties().resourceName());
-        Assertions.assertEquals(8222423909788566095L, model.properties().value().get(0).properties().limit());
-        Assertions.assertEquals("ez", model.properties().value().get(0).properties().comment());
+        Assertions.assertEquals("zsbbzoggigrxwb", model.properties().value().get(0).properties().resourceName());
+        Assertions.assertEquals(8593552720128453851L, model.properties().value().get(0).properties().limit());
+        Assertions.assertEquals("xjnspy", model.properties().value().get(0).properties().comment());
     }
 }

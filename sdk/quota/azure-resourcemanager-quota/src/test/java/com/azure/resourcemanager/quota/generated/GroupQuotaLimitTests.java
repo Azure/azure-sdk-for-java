@@ -13,22 +13,22 @@ public final class GroupQuotaLimitTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GroupQuotaLimit model = BinaryData.fromString(
-            "{\"properties\":{\"resourceName\":\"eh\",\"limit\":5279138530813051963,\"comment\":\"xgodebfqkkrbmp\",\"unit\":\"gr\",\"name\":{\"value\":\"lzlfbxzpuz\",\"localizedValue\":\"ispnqzahmgkbrp\"},\"availableLimit\":7247932824726952770,\"allocatedToSubscriptions\":{\"value\":[{\"subscriptionId\":\"qqkpikadrg\",\"quotaAllocated\":8796583998002244169},{\"subscriptionId\":\"n\",\"quotaAllocated\":526154284404867493},{\"subscriptionId\":\"ijggmebfsiar\",\"quotaAllocated\":3371222467349281870},{\"subscriptionId\":\"vpnazzm\",\"quotaAllocated\":4980695192319165499}]}}}")
+            "{\"properties\":{\"resourceName\":\"fsm\",\"limit\":1954301131740124292,\"comment\":\"pvecxgodeb\",\"unit\":\"kk\",\"name\":{\"value\":\"pukgriwflzlfb\",\"localizedValue\":\"puz\"},\"availableLimit\":6917039868068294269,\"allocatedToSubscriptions\":{\"value\":[{\"subscriptionId\":\"ahmgkbrp\",\"quotaAllocated\":7247932824726952770},{\"subscriptionId\":\"bnuqqkpik\",\"quotaAllocated\":7232852614701248459},{\"subscriptionId\":\"tqagnbuynh\",\"quotaAllocated\":2182211353058323076}]}}}")
             .toObject(GroupQuotaLimit.class);
-        Assertions.assertEquals("eh", model.properties().resourceName());
-        Assertions.assertEquals(5279138530813051963L, model.properties().limit());
-        Assertions.assertEquals("xgodebfqkkrbmp", model.properties().comment());
+        Assertions.assertEquals("fsm", model.properties().resourceName());
+        Assertions.assertEquals(1954301131740124292L, model.properties().limit());
+        Assertions.assertEquals("pvecxgodeb", model.properties().comment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         GroupQuotaLimit model
-            = new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("eh")
-                .withLimit(5279138530813051963L)
-                .withComment("xgodebfqkkrbmp"));
+            = new GroupQuotaLimit().withProperties(new GroupQuotaLimitProperties().withResourceName("fsm")
+                .withLimit(1954301131740124292L)
+                .withComment("pvecxgodeb"));
         model = BinaryData.fromObject(model).toObject(GroupQuotaLimit.class);
-        Assertions.assertEquals("eh", model.properties().resourceName());
-        Assertions.assertEquals(5279138530813051963L, model.properties().limit());
-        Assertions.assertEquals("xgodebfqkkrbmp", model.properties().comment());
+        Assertions.assertEquals("fsm", model.properties().resourceName());
+        Assertions.assertEquals(1954301131740124292L, model.properties().limit());
+        Assertions.assertEquals("pvecxgodeb", model.properties().comment());
     }
 }

@@ -15,24 +15,22 @@ public final class SubscriptionQuotaAllocationsListPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SubscriptionQuotaAllocationsListProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Accepted\",\"value\":[{\"properties\":{\"resourceName\":\"cbpwxqpsrknft\",\"limit\":5398442768208830839,\"shareableQuota\":4239243194073786564,\"name\":{\"value\":\"wmdyvxqtay\",\"localizedValue\":\"ww\"}}},{\"properties\":{\"resourceName\":\"qbex\",\"limit\":1710835917034620021,\"shareableQuota\":324833014444228198,\"name\":{\"value\":\"ojvknmefqsgzvaha\",\"localizedValue\":\"y\"}}}],\"nextLink\":\"pvgqzcjrvxdjzlm\"}")
+            "{\"provisioningState\":\"Created\",\"value\":[{\"properties\":{\"resourceName\":\"nr\",\"limit\":2768688107104472391,\"shareableQuota\":1865985112447305959,\"name\":{\"value\":\"knalaulppg\",\"localizedValue\":\"tpnapnyiropuhpig\"}}},{\"properties\":{\"resourceName\":\"ylgqgitxmedjvcsl\",\"limit\":5849348987172300465,\"shareableQuota\":3200172025781612030,\"name\":{\"value\":\"zhxgktrmgucn\",\"localizedValue\":\"kteo\"}}}],\"nextLink\":\"lwptfdy\"}")
             .toObject(SubscriptionQuotaAllocationsListProperties.class);
-        Assertions.assertEquals("cbpwxqpsrknft", model.value().get(0).properties().resourceName());
-        Assertions.assertEquals(5398442768208830839L, model.value().get(0).properties().limit());
+        Assertions.assertEquals("nr", model.value().get(0).properties().resourceName());
+        Assertions.assertEquals(2768688107104472391L, model.value().get(0).properties().limit());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SubscriptionQuotaAllocationsListProperties model
-            = new SubscriptionQuotaAllocationsListProperties().withValue(Arrays.asList(
+        SubscriptionQuotaAllocationsListProperties model = new SubscriptionQuotaAllocationsListProperties()
+            .withValue(Arrays.asList(new SubscriptionQuotaAllocations().withProperties(
+                new SubscriptionQuotaAllocationsProperties().withResourceName("nr").withLimit(2768688107104472391L)),
                 new SubscriptionQuotaAllocations()
-                    .withProperties(new SubscriptionQuotaAllocationsProperties().withResourceName("cbpwxqpsrknft")
-                        .withLimit(5398442768208830839L)),
-                new SubscriptionQuotaAllocations()
-                    .withProperties(new SubscriptionQuotaAllocationsProperties().withResourceName("qbex")
-                        .withLimit(1710835917034620021L))));
+                    .withProperties(new SubscriptionQuotaAllocationsProperties().withResourceName("ylgqgitxmedjvcsl")
+                        .withLimit(5849348987172300465L))));
         model = BinaryData.fromObject(model).toObject(SubscriptionQuotaAllocationsListProperties.class);
-        Assertions.assertEquals("cbpwxqpsrknft", model.value().get(0).properties().resourceName());
-        Assertions.assertEquals(5398442768208830839L, model.value().get(0).properties().limit());
+        Assertions.assertEquals("nr", model.value().get(0).properties().resourceName());
+        Assertions.assertEquals(2768688107104472391L, model.value().get(0).properties().limit());
     }
 }

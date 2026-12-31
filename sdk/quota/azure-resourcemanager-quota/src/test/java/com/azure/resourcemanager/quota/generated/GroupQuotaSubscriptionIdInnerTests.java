@@ -12,8 +12,8 @@ public final class GroupQuotaSubscriptionIdInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GroupQuotaSubscriptionIdInner model = BinaryData.fromString(
-            "{\"properties\":{\"subscriptionId\":\"abgy\",\"provisioningState\":\"Created\"},\"id\":\"jta\",\"name\":\"qugxywpmueefjzwf\",\"type\":\"kqujidsuyono\"}")
+            "{\"properties\":{\"subscriptionId\":\"dawkzbali\",\"provisioningState\":\"Escalated\"},\"id\":\"hakauhashsf\",\"name\":\"xosow\",\"type\":\"xcug\"}")
             .toObject(GroupQuotaSubscriptionIdInner.class);
-        Assertions.assertEquals("abgy", model.properties().subscriptionId());
+        Assertions.assertEquals("dawkzbali", model.properties().subscriptionId());
     }
 }

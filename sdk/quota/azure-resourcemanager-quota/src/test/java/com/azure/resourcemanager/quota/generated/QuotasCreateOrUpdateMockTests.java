@@ -24,7 +24,7 @@ public final class QuotasCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"limit\":{\"limitObjectType\":\"LimitJsonObject\"},\"unit\":\"rvqeevtoepryutn\",\"name\":{\"value\":\"pzdm\",\"localizedValue\":\"zvfvaawz\"},\"resourceType\":\"dflgzuri\",\"quotaPeriod\":\"aecxndtic\",\"isQuotaApplicable\":false,\"properties\":\"\\\"datazmlqtmldgxo\\\"\"},\"id\":\"irclnpk\",\"name\":\"iayz\",\"type\":\"iykhy\"}";
+            = "{\"properties\":{\"limit\":{\"limitObjectType\":\"LimitJsonObject\"},\"unit\":\"ojyqdhcuplcplcw\",\"name\":{\"value\":\"hihlhzdsqtzbs\",\"localizedValue\":\"nowc\"},\"resourceType\":\"fgmvecactxmwo\",\"quotaPeriod\":\"yowc\",\"isQuotaApplicable\":true,\"properties\":\"\\\"datavekqvgqo\\\"\",\"comment\":\"ifzmpjwyivqi\"},\"id\":\"xcvhrfs\",\"name\":\"huagrttikteusqc\",\"type\":\"kvyklxubyjaffmm\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,15 +34,17 @@ public final class QuotasCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CurrentQuotaLimitBase response = manager.quotas()
-            .define("xfzwi")
-            .withExistingScope("vwzjbhyz")
+            .define("qxtjjfzqlqhyca")
+            .withExistingScope("odggx")
             .withProperties(new QuotaProperties().withLimit(new LimitJsonObject())
-                .withName(new ResourceName().withValue("dspastjbkkdmfl"))
-                .withResourceType("zapeewchpx")
-                .withProperties("\"dataf\""))
+                .withName(new ResourceName().withValue("awiuagyd"))
+                .withResourceType("gtcojocqwo")
+                .withProperties("\"dataylfsbtk\"")
+                .withComment("pysownbt"))
             .create();
 
-        Assertions.assertEquals("pzdm", response.properties().name().value());
-        Assertions.assertEquals("dflgzuri", response.properties().resourceType());
+        Assertions.assertEquals("hihlhzdsqtzbs", response.properties().name().value());
+        Assertions.assertEquals("fgmvecactxmwo", response.properties().resourceType());
+        Assertions.assertEquals("ifzmpjwyivqi", response.properties().comment());
     }
 }

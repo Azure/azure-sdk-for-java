@@ -11,7 +11,7 @@ import com.azure.resourcemanager.quota.models.QuotaTransferProperties;
  */
 public final class QuotaTransfersCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_CreateOrUpdate_AutoApprove.json
+     * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_CreateOrUpdate_AutoApprove.json
      */
     /**
      * Sample code: QuotaTransfers_CreateOrUpdate - autoApprove same-tenant.
@@ -32,7 +32,7 @@ public final class QuotaTransfersCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_CreateOrUpdate.json
+     * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_CreateOrUpdate.json
      */
     /**
      * Sample code: QuotaTransfers_CreateOrUpdate - donor submit.

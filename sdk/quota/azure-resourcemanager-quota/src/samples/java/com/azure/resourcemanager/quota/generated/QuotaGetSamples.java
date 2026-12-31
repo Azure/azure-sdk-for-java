@@ -9,7 +9,7 @@ package com.azure.resourcemanager.quota.generated;
  */
 public final class QuotaGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/getNetworkOneSkuQuotaLimit.json
+     * x-ms-original-file: 2026-12-01-preview/getNetworkOneSkuQuotaLimit.json
      */
     /**
      * Sample code: Quotas_UsagesRequest_ForNetwork.
@@ -24,7 +24,7 @@ public final class QuotaGetSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-09-01-preview/getComputeOneSkuQuotaLimit.json
+     * x-ms-original-file: 2026-12-01-preview/getComputeOneSkuQuotaLimit.json
      */
     /**
      * Sample code: Quotas_Get_Request_ForCompute.

@@ -13,8 +13,8 @@ public final class UsagesObjectTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsagesObject model
-            = BinaryData.fromString("{\"value\":722282959,\"usagesType\":\"Combined\"}").toObject(UsagesObject.class);
-        Assertions.assertEquals(722282959, model.value());
+            = BinaryData.fromString("{\"value\":1915904679,\"usagesType\":\"Combined\"}").toObject(UsagesObject.class);
+        Assertions.assertEquals(1915904679, model.value());
         Assertions.assertEquals(UsagesTypes.COMBINED, model.usagesType());
     }
 }

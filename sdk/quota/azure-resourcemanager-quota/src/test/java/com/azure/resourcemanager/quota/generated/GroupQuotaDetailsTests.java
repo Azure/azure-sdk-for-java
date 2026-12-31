@@ -12,20 +12,21 @@ public final class GroupQuotaDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GroupQuotaDetails model = BinaryData.fromString(
-            "{\"resourceName\":\"kzywbiex\",\"limit\":5180032300799662241,\"comment\":\"eaxib\",\"unit\":\"jwbhqwalmuz\",\"name\":{\"value\":\"aepdkzjanc\",\"localizedValue\":\"rhdwbavxbniw\"},\"availableLimit\":4617074532054766612,\"allocatedToSubscriptions\":{\"value\":[{\"subscriptionId\":\"bpg\",\"quotaAllocated\":4841147507527178453}]}}")
+            "{\"resourceName\":\"wrqpue\",\"limit\":8892373876931979408,\"comment\":\"wbiexzfey\",\"unit\":\"axibxujw\",\"name\":{\"value\":\"walm\",\"localizedValue\":\"yoxa\"},\"availableLimit\":2391050036193912635,\"allocatedToSubscriptions\":{\"value\":[{\"subscriptionId\":\"cuxrhdwbavx\",\"quotaAllocated\":6669094246951991149},{\"subscriptionId\":\"jswztsdbpg\",\"quotaAllocated\":4841147507527178453}]}}")
             .toObject(GroupQuotaDetails.class);
-        Assertions.assertEquals("kzywbiex", model.resourceName());
-        Assertions.assertEquals(5180032300799662241L, model.limit());
-        Assertions.assertEquals("eaxib", model.comment());
+        Assertions.assertEquals("wrqpue", model.resourceName());
+        Assertions.assertEquals(8892373876931979408L, model.limit());
+        Assertions.assertEquals("wbiexzfey", model.comment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        GroupQuotaDetails model
-            = new GroupQuotaDetails().withResourceName("kzywbiex").withLimit(5180032300799662241L).withComment("eaxib");
+        GroupQuotaDetails model = new GroupQuotaDetails().withResourceName("wrqpue")
+            .withLimit(8892373876931979408L)
+            .withComment("wbiexzfey");
         model = BinaryData.fromObject(model).toObject(GroupQuotaDetails.class);
-        Assertions.assertEquals("kzywbiex", model.resourceName());
-        Assertions.assertEquals(5180032300799662241L, model.limit());
-        Assertions.assertEquals("eaxib", model.comment());
+        Assertions.assertEquals("wrqpue", model.resourceName());
+        Assertions.assertEquals(8892373876931979408L, model.limit());
+        Assertions.assertEquals("wbiexzfey", model.comment());
     }
 }

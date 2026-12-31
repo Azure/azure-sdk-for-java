@@ -13,11 +13,11 @@ public final class QuotaTransferInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaTransferInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Failed\",\"transferStatus\":\"Failed\",\"transferId\":\"jspodmailzyde\",\"displayName\":\"o\",\"comment\":\"yahux\",\"destinationSubscriptionId\":\"npmqnjaqwixjspro\",\"destinationTenantId\":\"cputegjvwmfdats\",\"billingAccountId\":\"dvpjhulsuuvmk\",\"resourceName\":\"ozkrwfndiodjpslw\",\"amount\":8711878802176602351,\"autoApprove\":true,\"createdAt\":\"2021-11-17T16:07:24Z\",\"expiresAt\":\"2021-07-13T16:59:20Z\",\"createdBy\":\"psoacctazakljl\",\"approval\":{\"comment\":\"cr\",\"actor\":\"ffdfdosygexpa\",\"occurredAt\":\"2020-12-22T07:38:44Z\"},\"cancellation\":{\"reason\":\"hmsbzjhcrzevdp\",\"actor\":\"lxaolthqtrgqjbp\",\"occurredAt\":\"2021-06-10T06:37:05Z\"}},\"etag\":\"s\",\"id\":\"zgvfcjrwz\",\"name\":\"xxjtfe\",\"type\":\"luwfzitonpeqfpjk\"}")
+            "{\"properties\":{\"provisioningState\":\"Failed\",\"transferStatus\":\"Completed\",\"transferId\":\"spodmail\",\"displayName\":\"ydehoj\",\"comment\":\"ahuxinpm\",\"destinationSubscriptionId\":\"njaqwixjspro\",\"destinationTenantId\":\"cputegjvwmfdats\",\"billingAccountId\":\"dvpjhulsuuvmk\",\"resourceName\":\"ozkrwfndiodjpslw\",\"amount\":8711878802176602351,\"autoApprove\":true,\"createdAt\":\"2021-11-17T16:07:24Z\",\"expiresAt\":\"2021-07-13T16:59:20Z\",\"createdBy\":\"psoacctazakljl\",\"approval\":{\"comment\":\"cr\",\"actor\":\"ffdfdosygexpa\",\"occurredAt\":\"2020-12-22T07:38:44Z\"},\"cancellation\":{\"reason\":\"hmsbzjhcrzevdp\",\"actor\":\"lxaolthqtrgqjbp\",\"occurredAt\":\"2021-06-10T06:37:05Z\"}},\"etag\":\"s\",\"id\":\"zgvfcjrwz\",\"name\":\"xxjtfe\",\"type\":\"luwfzitonpeqfpjk\"}")
             .toObject(QuotaTransferInner.class);
-        Assertions.assertEquals("o", model.properties().displayName());
-        Assertions.assertEquals("yahux", model.properties().comment());
-        Assertions.assertEquals("npmqnjaqwixjspro", model.properties().destinationSubscriptionId());
+        Assertions.assertEquals("ydehoj", model.properties().displayName());
+        Assertions.assertEquals("ahuxinpm", model.properties().comment());
+        Assertions.assertEquals("njaqwixjspro", model.properties().destinationSubscriptionId());
         Assertions.assertEquals("ozkrwfndiodjpslw", model.properties().resourceName());
         Assertions.assertEquals(8711878802176602351L, model.properties().amount());
         Assertions.assertTrue(model.properties().autoApprove());
@@ -26,16 +26,16 @@ public final class QuotaTransferInnerTests {
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         QuotaTransferInner model
-            = new QuotaTransferInner().withProperties(new QuotaTransferProperties().withDisplayName("o")
-                .withComment("yahux")
-                .withDestinationSubscriptionId("npmqnjaqwixjspro")
+            = new QuotaTransferInner().withProperties(new QuotaTransferProperties().withDisplayName("ydehoj")
+                .withComment("ahuxinpm")
+                .withDestinationSubscriptionId("njaqwixjspro")
                 .withResourceName("ozkrwfndiodjpslw")
                 .withAmount(8711878802176602351L)
                 .withAutoApprove(true));
         model = BinaryData.fromObject(model).toObject(QuotaTransferInner.class);
-        Assertions.assertEquals("o", model.properties().displayName());
-        Assertions.assertEquals("yahux", model.properties().comment());
-        Assertions.assertEquals("npmqnjaqwixjspro", model.properties().destinationSubscriptionId());
+        Assertions.assertEquals("ydehoj", model.properties().displayName());
+        Assertions.assertEquals("ahuxinpm", model.properties().comment());
+        Assertions.assertEquals("njaqwixjspro", model.properties().destinationSubscriptionId());
         Assertions.assertEquals("ozkrwfndiodjpslw", model.properties().resourceName());
         Assertions.assertEquals(8711878802176602351L, model.properties().amount());
         Assertions.assertTrue(model.properties().autoApprove());

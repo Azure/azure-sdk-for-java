@@ -12,10 +12,11 @@ public final class QuotaLimitsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaLimits model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"limit\":{\"limitObjectType\":\"LimitJsonObject\"},\"unit\":\"vhelxprglyatdd\",\"name\":{\"value\":\"bcuejrjxgci\",\"localizedValue\":\"brh\"},\"resourceType\":\"xsdqrhzoymibmrqy\",\"quotaPeriod\":\"ahwfluszdtmhrk\",\"isQuotaApplicable\":false,\"properties\":\"\\\"datayvoqa\\\"\"},\"id\":\"iexpbtgiwbwo\",\"name\":\"nwashrtd\",\"type\":\"kcnqxwbpo\"}],\"nextLink\":\"lpiujwaa\"}")
+            "{\"value\":[{\"properties\":{\"limit\":{\"limitObjectType\":\"LimitJsonObject\"},\"unit\":\"ovvqfovljxywsu\",\"name\":{\"value\":\"rsndsytgadgvra\",\"localizedValue\":\"en\"},\"resourceType\":\"nzar\",\"quotaPeriod\":\"lquuijfqkacewii\",\"isQuotaApplicable\":false,\"properties\":\"\\\"databjibwwiftohq\\\"\",\"comment\":\"puvks\"},\"id\":\"lsa\",\"name\":\"nynfsynljphuo\",\"type\":\"xodlqiyntorzih\"},{\"properties\":{\"limit\":{\"limitObjectType\":\"LimitJsonObject\"},\"unit\":\"jswsrmslyz\",\"name\":{\"value\":\"bchckqqzqio\",\"localizedValue\":\"ysuiizynkedya\"},\"resourceType\":\"wyhqmibzyhwits\",\"quotaPeriod\":\"pyy\",\"isQuotaApplicable\":false,\"properties\":\"\\\"datapumnz\\\"\",\"comment\":\"wznm\"},\"id\":\"iknsorgjh\",\"name\":\"bldtlww\",\"type\":\"lkdmtncvokotllxd\"},{\"properties\":{\"limit\":{\"limitObjectType\":\"LimitJsonObject\"},\"unit\":\"y\",\"name\":{\"value\":\"gjltdtbnnhado\",\"localizedValue\":\"rkvcikhnvpa\"},\"resourceType\":\"gxqquezik\",\"quotaPeriod\":\"ggxkallatmelwuip\",\"isQuotaApplicable\":true,\"properties\":\"\\\"datazkzivgvvcnay\\\"\",\"comment\":\"yrnxxmueedn\"},\"id\":\"dvstkw\",\"name\":\"qtc\",\"type\":\"ealmfmtdaaygdvwv\"}],\"nextLink\":\"iohgwxrtfud\"}")
             .toObject(QuotaLimits.class);
-        Assertions.assertEquals("bcuejrjxgci", model.value().get(0).properties().name().value());
-        Assertions.assertEquals("xsdqrhzoymibmrqy", model.value().get(0).properties().resourceType());
-        Assertions.assertEquals("lpiujwaa", model.nextLink());
+        Assertions.assertEquals("rsndsytgadgvra", model.value().get(0).properties().name().value());
+        Assertions.assertEquals("nzar", model.value().get(0).properties().resourceType());
+        Assertions.assertEquals("puvks", model.value().get(0).properties().comment());
+        Assertions.assertEquals("iohgwxrtfud", model.nextLink());
     }
 }

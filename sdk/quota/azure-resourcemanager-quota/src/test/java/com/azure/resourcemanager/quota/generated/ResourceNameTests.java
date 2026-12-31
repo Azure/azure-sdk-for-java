@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class ResourceNameTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ResourceName model
-            = BinaryData.fromString("{\"value\":\"cs\",\"localizedValue\":\"s\"}").toObject(ResourceName.class);
-        Assertions.assertEquals("cs", model.value());
+        ResourceName model = BinaryData.fromString("{\"value\":\"s\",\"localizedValue\":\"nyejhkryhtnap\"}")
+            .toObject(ResourceName.class);
+        Assertions.assertEquals("s", model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceName model = new ResourceName().withValue("cs");
+        ResourceName model = new ResourceName().withValue("s");
         model = BinaryData.fromObject(model).toObject(ResourceName.class);
-        Assertions.assertEquals("cs", model.value());
+        Assertions.assertEquals("s", model.value());
     }
 }

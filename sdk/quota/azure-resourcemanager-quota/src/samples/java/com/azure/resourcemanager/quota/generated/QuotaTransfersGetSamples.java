@@ -9,7 +9,7 @@ package com.azure.resourcemanager.quota.generated;
  */
 public final class QuotaTransfersGetSamples {
     /*
-     * x-ms-original-file: 2026-09-01-preview/QuotaTransfers/QuotaTransfers_Get.json
+     * x-ms-original-file: 2026-12-01-preview/QuotaTransfers/QuotaTransfers_Get.json
      */
     /**
      * Sample code: QuotaTransfers_Get.

@@ -15,21 +15,24 @@ public final class CurrentQuotaLimitBaseInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CurrentQuotaLimitBaseInner model = BinaryData.fromString(
-            "{\"properties\":{\"limit\":{\"limitObjectType\":\"LimitJsonObject\"},\"unit\":\"vdrhvoo\",\"name\":{\"value\":\"tbobz\",\"localizedValue\":\"pcjwv\"},\"resourceType\":\"dldwmgxc\",\"quotaPeriod\":\"slpmutwuo\",\"isQuotaApplicable\":false,\"properties\":\"\\\"datakhjwn\\\"\"},\"id\":\"qsluicp\",\"name\":\"ggkzzlvmbmpa\",\"type\":\"modfvuefywsbpfvm\"}")
+            "{\"properties\":{\"limit\":{\"limitObjectType\":\"LimitJsonObject\"},\"unit\":\"lxprglyatddckcbc\",\"name\":{\"value\":\"rjxgciqib\",\"localizedValue\":\"osx\"},\"resourceType\":\"qrhzoymibmrqyib\",\"quotaPeriod\":\"wfluszdt\",\"isQuotaApplicable\":true,\"properties\":\"\\\"datawofyyvoqacpiexp\\\"\",\"comment\":\"giwbwoenwa\"},\"id\":\"rtdtkcnqxw\",\"name\":\"p\",\"type\":\"kulpiujwaasi\"}")
             .toObject(CurrentQuotaLimitBaseInner.class);
-        Assertions.assertEquals("tbobz", model.properties().name().value());
-        Assertions.assertEquals("dldwmgxc", model.properties().resourceType());
+        Assertions.assertEquals("rjxgciqib", model.properties().name().value());
+        Assertions.assertEquals("qrhzoymibmrqyib", model.properties().resourceType());
+        Assertions.assertEquals("giwbwoenwa", model.properties().comment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CurrentQuotaLimitBaseInner model
             = new CurrentQuotaLimitBaseInner().withProperties(new QuotaProperties().withLimit(new LimitJsonObject())
-                .withName(new ResourceName().withValue("tbobz"))
-                .withResourceType("dldwmgxc")
-                .withProperties("\"datakhjwn\""));
+                .withName(new ResourceName().withValue("rjxgciqib"))
+                .withResourceType("qrhzoymibmrqyib")
+                .withProperties("\"datawofyyvoqacpiexp\"")
+                .withComment("giwbwoenwa"));
         model = BinaryData.fromObject(model).toObject(CurrentQuotaLimitBaseInner.class);
-        Assertions.assertEquals("tbobz", model.properties().name().value());
-        Assertions.assertEquals("dldwmgxc", model.properties().resourceType());
+        Assertions.assertEquals("rjxgciqib", model.properties().name().value());
+        Assertions.assertEquals("qrhzoymibmrqyib", model.properties().resourceType());
+        Assertions.assertEquals("giwbwoenwa", model.properties().comment());
     }
 }
