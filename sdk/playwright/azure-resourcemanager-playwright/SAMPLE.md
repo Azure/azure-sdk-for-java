@@ -32,7 +32,7 @@
  */
 public final class OperationsListSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/Operations_List.json
+     * x-ms-original-file: 2026-12-01-preview/Operations_List.json
      */
     /**
      * Sample code: Operations_List.
@@ -55,7 +55,7 @@ import com.azure.resourcemanager.playwright.models.QuotaName;
  */
 public final class PlaywrightQuotasGetSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightQuotas_Get.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightQuotas_Get.json
      */
     /**
      * Sample code: PlaywrightQuotas_Get.
@@ -77,7 +77,7 @@ public final class PlaywrightQuotasGetSamples {
  */
 public final class PlaywrightQuotasListBySubscriptionSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightQuotas_ListBySubscription.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightQuotas_ListBySubscription.json
      */
     /**
      * Sample code: PlaywrightQuotas_ListBySubscription.
@@ -101,7 +101,7 @@ import com.azure.resourcemanager.playwright.models.QuotaName;
  */
 public final class PlaywrightWorkspaceQuotasGetSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaceQuotas_Get.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaceQuotas_Get.json
      */
     /**
      * Sample code: PlaywrightWorkspaceQuotas_Get.
@@ -110,7 +110,8 @@ public final class PlaywrightWorkspaceQuotasGetSamples {
      */
     public static void playwrightWorkspaceQuotasGet(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
         manager.playwrightWorkspaceQuotas()
-            .getWithResponse("dummyrg", "myWorkspace", QuotaName.EXECUTION_MINUTES, com.azure.core.util.Context.NONE);
+            .getWithResponse("rgplaywright", "myWorkspace", QuotaName.EXECUTION_MINUTES,
+                com.azure.core.util.Context.NONE);
     }
 }
 ```
@@ -123,7 +124,7 @@ public final class PlaywrightWorkspaceQuotasGetSamples {
  */
 public final class PlaywrightWorkspaceQuotasListByPlaywrightWorkspaceSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaceQuotas_ListByPlaywrightWorkspace.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaceQuotas_ListByPlaywrightWorkspace.json
      */
     /**
      * Sample code: PlaywrightWorkspaceQuotas_ListByPlaywrightWorkspace.
@@ -133,7 +134,7 @@ public final class PlaywrightWorkspaceQuotasListByPlaywrightWorkspaceSamples {
     public static void playwrightWorkspaceQuotasListByPlaywrightWorkspace(
         com.azure.resourcemanager.playwright.PlaywrightManager manager) {
         manager.playwrightWorkspaceQuotas()
-            .listByPlaywrightWorkspace("dummyrg", "myWorkspace", com.azure.core.util.Context.NONE);
+            .listByPlaywrightWorkspace("rgplaywright", "myWorkspace", com.azure.core.util.Context.NONE);
     }
 }
 ```
@@ -148,7 +149,7 @@ import com.azure.resourcemanager.playwright.models.CheckNameAvailabilityRequest;
  */
 public final class PlaywrightWorkspacesCheckNameAvailabilitySamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_CheckNameAvailability.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_CheckNameAvailability.json
      */
     /**
      * Sample code: PlaywrightWorkspaces_CheckNameAvailability.
@@ -158,7 +159,7 @@ public final class PlaywrightWorkspacesCheckNameAvailabilitySamples {
     public static void
         playwrightWorkspacesCheckNameAvailability(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
         manager.playwrightWorkspaces()
-            .checkNameAvailabilityWithResponse(new CheckNameAvailabilityRequest().withName("dummyName")
+            .checkNameAvailabilityWithResponse(new CheckNameAvailabilityRequest().withName("myWorkspace")
                 .withType("Microsoft.LoadTestService/PlaywrightWorkspaces"), com.azure.core.util.Context.NONE);
     }
 }
@@ -168,7 +169,11 @@ public final class PlaywrightWorkspacesCheckNameAvailabilitySamples {
 
 ```java
 import com.azure.resourcemanager.playwright.models.EnablementStatus;
+import com.azure.resourcemanager.playwright.models.ManagedServiceIdentity;
+import com.azure.resourcemanager.playwright.models.ManagedServiceIdentityType;
 import com.azure.resourcemanager.playwright.models.PlaywrightWorkspaceProperties;
+import com.azure.resourcemanager.playwright.models.UserAssignedIdentity;
+import com.azure.resourcemanager.playwright.models.WebBotAuthSettings;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -177,7 +182,7 @@ import java.util.Map;
  */
 public final class PlaywrightWorkspacesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_CreateOrUpdate.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_CreateOrUpdate.json
      */
     /**
      * Sample code: PlaywrightWorkspaces_CreateOrUpdate.
@@ -189,12 +194,38 @@ public final class PlaywrightWorkspacesCreateOrUpdateSamples {
         manager.playwrightWorkspaces()
             .define("myWorkspace")
             .withRegion("westus3")
-            .withExistingResourceGroup("dummyrg")
-            .withTags(mapOf("Team", "Dev Exp"))
-            .withProperties(new PlaywrightWorkspaceProperties().withRegionalAffinity(EnablementStatus.ENABLED)
+            .withExistingResourceGroup("rgplaywright")
+            .withTags(mapOf())
+            .withProperties(new PlaywrightWorkspaceProperties().withRegionalAffinity(EnablementStatus.DISABLED)
                 .withLocalAuth(EnablementStatus.ENABLED)
                 .withReporting(EnablementStatus.ENABLED)
-                .withStorageUri("https://examplestorageaccount.blob.core.windows.net"))
+                .withStorageUri("https://examplestorageaccount.blob.core.windows.net")
+                .withSubnetId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgplaywright/providers/Microsoft.Network/virtualNetworks/myVnet/subnets/mySubnet")
+                .withBrowserProxy(EnablementStatus.ENABLED)
+                .withBrowserProfile(EnablementStatus.ENABLED)
+                .withWebBotAuth(new WebBotAuthSettings().withStatus(EnablementStatus.ENABLED)))
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgplaywright/providers/Microsoft.ManagedIdentity/userAssignedIdentities/myIdentity",
+                    new UserAssignedIdentity())))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_CreateOrUpdate_MinimumSet.json
+     */
+    /**
+     * Sample code: PlaywrightWorkspaces_CreateOrUpdate_MinimumSet.
+     * 
+     * @param manager Entry point to PlaywrightManager.
+     */
+    public static void
+        playwrightWorkspacesCreateOrUpdateMinimumSet(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
+        manager.playwrightWorkspaces()
+            .define("myWorkspace")
+            .withRegion("westus3")
+            .withExistingResourceGroup("rgplaywright")
             .create();
     }
 
@@ -220,7 +251,7 @@ public final class PlaywrightWorkspacesCreateOrUpdateSamples {
  */
 public final class PlaywrightWorkspacesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_Delete.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_Delete.json
      */
     /**
      * Sample code: PlaywrightWorkspaces_Delete.
@@ -228,7 +259,7 @@ public final class PlaywrightWorkspacesDeleteSamples {
      * @param manager Entry point to PlaywrightManager.
      */
     public static void playwrightWorkspacesDelete(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
-        manager.playwrightWorkspaces().delete("dummyrg", "myWorkspace", com.azure.core.util.Context.NONE);
+        manager.playwrightWorkspaces().delete("rgplaywright", "myWorkspace", com.azure.core.util.Context.NONE);
     }
 }
 ```
@@ -241,7 +272,7 @@ public final class PlaywrightWorkspacesDeleteSamples {
  */
 public final class PlaywrightWorkspacesGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_Get.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_Get.json
      */
     /**
      * Sample code: PlaywrightWorkspaces_Get.
@@ -250,7 +281,7 @@ public final class PlaywrightWorkspacesGetByResourceGroupSamples {
      */
     public static void playwrightWorkspacesGet(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
         manager.playwrightWorkspaces()
-            .getByResourceGroupWithResponse("dummyrg", "myWorkspace", com.azure.core.util.Context.NONE);
+            .getByResourceGroupWithResponse("rgplaywright", "myWorkspace", com.azure.core.util.Context.NONE);
     }
 }
 ```
@@ -263,7 +294,7 @@ public final class PlaywrightWorkspacesGetByResourceGroupSamples {
  */
 public final class PlaywrightWorkspacesListSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_ListBySubscription.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_ListBySubscription.json
      */
     /**
      * Sample code: PlaywrightWorkspaces_ListBySubscription.
@@ -285,7 +316,7 @@ public final class PlaywrightWorkspacesListSamples {
  */
 public final class PlaywrightWorkspacesListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_ListByResourceGroup.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_ListByResourceGroup.json
      */
     /**
      * Sample code: PlaywrightWorkspaces_ListByResourceGroup.
@@ -294,7 +325,7 @@ public final class PlaywrightWorkspacesListByResourceGroupSamples {
      */
     public static void
         playwrightWorkspacesListByResourceGroup(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
-        manager.playwrightWorkspaces().listByResourceGroup("dummyrg", com.azure.core.util.Context.NONE);
+        manager.playwrightWorkspaces().listByResourceGroup("rgplaywright", com.azure.core.util.Context.NONE);
     }
 }
 ```
@@ -303,8 +334,13 @@ public final class PlaywrightWorkspacesListByResourceGroupSamples {
 
 ```java
 import com.azure.resourcemanager.playwright.models.EnablementStatus;
+import com.azure.resourcemanager.playwright.models.ManagedServiceIdentity;
+import com.azure.resourcemanager.playwright.models.ManagedServiceIdentityType;
 import com.azure.resourcemanager.playwright.models.PlaywrightWorkspace;
 import com.azure.resourcemanager.playwright.models.PlaywrightWorkspaceUpdateProperties;
+import com.azure.resourcemanager.playwright.models.UserAssignedIdentity;
+import com.azure.resourcemanager.playwright.models.WebBotAuthSettingsUpdate;
+import com.azure.resourcemanager.playwright.models.WebBotAuthSigningKey;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -313,7 +349,39 @@ import java.util.Map;
  */
 public final class PlaywrightWorkspacesUpdateSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_Update.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_Update_MinimumSet.json
+     */
+    /**
+     * Sample code: PlaywrightWorkspaces_Update_MinimumSet.
+     * 
+     * @param manager Entry point to PlaywrightManager.
+     */
+    public static void
+        playwrightWorkspacesUpdateMinimumSet(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
+        PlaywrightWorkspace resource = manager.playwrightWorkspaces()
+            .getByResourceGroupWithResponse("rgplaywright", "myWorkspace", com.azure.core.util.Context.NONE)
+            .getValue();
+        resource.update().withTags(mapOf("environment", "test")).apply();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_Update_ClearSubnet.json
+     */
+    /**
+     * Sample code: PlaywrightWorkspaces_Update_ClearSubnet.
+     * 
+     * @param manager Entry point to PlaywrightManager.
+     */
+    public static void
+        playwrightWorkspacesUpdateClearSubnet(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
+        PlaywrightWorkspace resource = manager.playwrightWorkspaces()
+            .getByResourceGroupWithResponse("rgplaywright", "myWorkspace", com.azure.core.util.Context.NONE)
+            .getValue();
+        resource.update().withProperties(new PlaywrightWorkspaceUpdateProperties()).apply();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_Update.json
      */
     /**
      * Sample code: PlaywrightWorkspaces_Update.
@@ -322,12 +390,24 @@ public final class PlaywrightWorkspacesUpdateSamples {
      */
     public static void playwrightWorkspacesUpdate(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
         PlaywrightWorkspace resource = manager.playwrightWorkspaces()
-            .getByResourceGroupWithResponse("dummyrg", "myWorkspace", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("rgplaywright", "myWorkspace", com.azure.core.util.Context.NONE)
             .getValue();
         resource.update()
-            .withTags(mapOf("Team", "Dev Exp", "Division", "LT"))
+            .withTags(mapOf())
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgplaywright/providers/Microsoft.ManagedIdentity/userAssignedIdentities/myIdentity",
+                    new UserAssignedIdentity())))
             .withProperties(new PlaywrightWorkspaceUpdateProperties().withRegionalAffinity(EnablementStatus.DISABLED)
-                .withReporting(EnablementStatus.DISABLED))
+                .withLocalAuth(EnablementStatus.ENABLED)
+                .withReporting(EnablementStatus.DISABLED)
+                .withStorageUri("https://examplestorageaccount.blob.core.windows.net")
+                .withBrowserProxy(EnablementStatus.ENABLED)
+                .withBrowserProfile(EnablementStatus.ENABLED)
+                .withSubnetId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgplaywright/providers/Microsoft.Network/virtualNetworks/myVnet/subnets/mySubnet")
+                .withWebBotAuth(new WebBotAuthSettingsUpdate().withStatus(EnablementStatus.DISABLED)
+                    .withSigningKey(WebBotAuthSigningKey.WORKSPACE)))
             .apply();
     }
 

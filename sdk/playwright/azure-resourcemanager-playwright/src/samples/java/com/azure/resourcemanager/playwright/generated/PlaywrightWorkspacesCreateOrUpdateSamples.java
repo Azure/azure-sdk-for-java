@@ -5,7 +5,11 @@
 package com.azure.resourcemanager.playwright.generated;
 
 import com.azure.resourcemanager.playwright.models.EnablementStatus;
+import com.azure.resourcemanager.playwright.models.ManagedServiceIdentity;
+import com.azure.resourcemanager.playwright.models.ManagedServiceIdentityType;
 import com.azure.resourcemanager.playwright.models.PlaywrightWorkspaceProperties;
+import com.azure.resourcemanager.playwright.models.UserAssignedIdentity;
+import com.azure.resourcemanager.playwright.models.WebBotAuthSettings;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -14,7 +18,7 @@ import java.util.Map;
  */
 public final class PlaywrightWorkspacesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_CreateOrUpdate.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_CreateOrUpdate.json
      */
     /**
      * Sample code: PlaywrightWorkspaces_CreateOrUpdate.
@@ -26,12 +30,38 @@ public final class PlaywrightWorkspacesCreateOrUpdateSamples {
         manager.playwrightWorkspaces()
             .define("myWorkspace")
             .withRegion("westus3")
-            .withExistingResourceGroup("dummyrg")
-            .withTags(mapOf("Team", "Dev Exp"))
-            .withProperties(new PlaywrightWorkspaceProperties().withRegionalAffinity(EnablementStatus.ENABLED)
+            .withExistingResourceGroup("rgplaywright")
+            .withTags(mapOf())
+            .withProperties(new PlaywrightWorkspaceProperties().withRegionalAffinity(EnablementStatus.DISABLED)
                 .withLocalAuth(EnablementStatus.ENABLED)
                 .withReporting(EnablementStatus.ENABLED)
-                .withStorageUri("https://examplestorageaccount.blob.core.windows.net"))
+                .withStorageUri("https://examplestorageaccount.blob.core.windows.net")
+                .withSubnetId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgplaywright/providers/Microsoft.Network/virtualNetworks/myVnet/subnets/mySubnet")
+                .withBrowserProxy(EnablementStatus.ENABLED)
+                .withBrowserProfile(EnablementStatus.ENABLED)
+                .withWebBotAuth(new WebBotAuthSettings().withStatus(EnablementStatus.ENABLED)))
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgplaywright/providers/Microsoft.ManagedIdentity/userAssignedIdentities/myIdentity",
+                    new UserAssignedIdentity())))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_CreateOrUpdate_MinimumSet.json
+     */
+    /**
+     * Sample code: PlaywrightWorkspaces_CreateOrUpdate_MinimumSet.
+     * 
+     * @param manager Entry point to PlaywrightManager.
+     */
+    public static void
+        playwrightWorkspacesCreateOrUpdateMinimumSet(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
+        manager.playwrightWorkspaces()
+            .define("myWorkspace")
+            .withRegion("westus3")
+            .withExistingResourceGroup("rgplaywright")
             .create();
     }
 

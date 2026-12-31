@@ -9,7 +9,7 @@ package com.azure.resourcemanager.playwright.generated;
  */
 public final class PlaywrightWorkspacesListByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_ListByResourceGroup.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_ListByResourceGroup.json
      */
     /**
      * Sample code: PlaywrightWorkspaces_ListByResourceGroup.
@@ -18,6 +18,6 @@ public final class PlaywrightWorkspacesListByResourceGroupSamples {
      */
     public static void
         playwrightWorkspacesListByResourceGroup(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
-        manager.playwrightWorkspaces().listByResourceGroup("dummyrg", com.azure.core.util.Context.NONE);
+        manager.playwrightWorkspaces().listByResourceGroup("rgplaywright", com.azure.core.util.Context.NONE);
     }
 }

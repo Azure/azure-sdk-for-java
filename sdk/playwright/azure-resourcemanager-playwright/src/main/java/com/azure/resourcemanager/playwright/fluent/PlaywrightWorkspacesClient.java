@@ -111,7 +111,22 @@ public interface PlaywrightWorkspacesClient {
         PlaywrightWorkspaceInner resource, Context context);
 
     /**
-     * Updates a Playwright workspace resource synchronously.
+     * Updates a Playwright workspace resource asynchronously.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
+     * @param properties The resource properties to be updated.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return the {@link SyncPoller} for polling of playwright workspace resource.
+     */
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    SyncPoller<PollResult<PlaywrightWorkspaceInner>, PlaywrightWorkspaceInner> beginUpdate(String resourceGroupName,
+        String playwrightWorkspaceName, PlaywrightWorkspaceUpdate properties);
+
+    /**
+     * Updates a Playwright workspace resource asynchronously.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
@@ -120,14 +135,14 @@ public interface PlaywrightWorkspacesClient {
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return playwright workspace resource along with {@link Response}.
+     * @return the {@link SyncPoller} for polling of playwright workspace resource.
      */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    Response<PlaywrightWorkspaceInner> updateWithResponse(String resourceGroupName, String playwrightWorkspaceName,
-        PlaywrightWorkspaceUpdate properties, Context context);
+    @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
+    SyncPoller<PollResult<PlaywrightWorkspaceInner>, PlaywrightWorkspaceInner> beginUpdate(String resourceGroupName,
+        String playwrightWorkspaceName, PlaywrightWorkspaceUpdate properties, Context context);
 
     /**
-     * Updates a Playwright workspace resource synchronously.
+     * Updates a Playwright workspace resource asynchronously.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
@@ -140,6 +155,22 @@ public interface PlaywrightWorkspacesClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     PlaywrightWorkspaceInner update(String resourceGroupName, String playwrightWorkspaceName,
         PlaywrightWorkspaceUpdate properties);
+
+    /**
+     * Updates a Playwright workspace resource asynchronously.
+     * 
+     * @param resourceGroupName The name of the resource group. The name is case insensitive.
+     * @param playwrightWorkspaceName The name of the PlaywrightWorkspace.
+     * @param properties The resource properties to be updated.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws com.azure.core.management.exception.ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return playwright workspace resource.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    PlaywrightWorkspaceInner update(String resourceGroupName, String playwrightWorkspaceName,
+        PlaywrightWorkspaceUpdate properties, Context context);
 
     /**
      * Deletes a Playwright workspace resource asynchronously.

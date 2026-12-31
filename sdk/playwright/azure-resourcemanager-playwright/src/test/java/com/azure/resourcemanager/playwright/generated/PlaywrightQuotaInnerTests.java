@@ -11,7 +11,7 @@ public final class PlaywrightQuotaInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PlaywrightQuotaInner model = BinaryData.fromString(
-            "{\"properties\":{\"freeTrial\":{\"workspaceId\":\"tutqxlngxlefgug\",\"state\":\"Expired\"},\"provisioningState\":\"Succeeded\"},\"id\":\"dqmidtt\",\"name\":\"zrvqdr\",\"type\":\"bhj\"}")
+            "{\"properties\":{\"freeTrial\":{\"workspaceId\":\"okftyxolniwpwcuk\",\"state\":\"Active\"},\"provisioningState\":\"Deleting\"},\"id\":\"awxklr\",\"name\":\"plwckbas\",\"type\":\"ypnddhsgcb\"}")
             .toObject(PlaywrightQuotaInner.class);
     }
 }

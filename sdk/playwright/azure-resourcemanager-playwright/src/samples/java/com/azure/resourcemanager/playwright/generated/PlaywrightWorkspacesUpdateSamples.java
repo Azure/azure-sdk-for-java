@@ -5,8 +5,13 @@
 package com.azure.resourcemanager.playwright.generated;
 
 import com.azure.resourcemanager.playwright.models.EnablementStatus;
+import com.azure.resourcemanager.playwright.models.ManagedServiceIdentity;
+import com.azure.resourcemanager.playwright.models.ManagedServiceIdentityType;
 import com.azure.resourcemanager.playwright.models.PlaywrightWorkspace;
 import com.azure.resourcemanager.playwright.models.PlaywrightWorkspaceUpdateProperties;
+import com.azure.resourcemanager.playwright.models.UserAssignedIdentity;
+import com.azure.resourcemanager.playwright.models.WebBotAuthSettingsUpdate;
+import com.azure.resourcemanager.playwright.models.WebBotAuthSigningKey;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -15,7 +20,39 @@ import java.util.Map;
  */
 public final class PlaywrightWorkspacesUpdateSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_Update.json
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_Update_MinimumSet.json
+     */
+    /**
+     * Sample code: PlaywrightWorkspaces_Update_MinimumSet.
+     * 
+     * @param manager Entry point to PlaywrightManager.
+     */
+    public static void
+        playwrightWorkspacesUpdateMinimumSet(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
+        PlaywrightWorkspace resource = manager.playwrightWorkspaces()
+            .getByResourceGroupWithResponse("rgplaywright", "myWorkspace", com.azure.core.util.Context.NONE)
+            .getValue();
+        resource.update().withTags(mapOf("environment", "test")).apply();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_Update_ClearSubnet.json
+     */
+    /**
+     * Sample code: PlaywrightWorkspaces_Update_ClearSubnet.
+     * 
+     * @param manager Entry point to PlaywrightManager.
+     */
+    public static void
+        playwrightWorkspacesUpdateClearSubnet(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
+        PlaywrightWorkspace resource = manager.playwrightWorkspaces()
+            .getByResourceGroupWithResponse("rgplaywright", "myWorkspace", com.azure.core.util.Context.NONE)
+            .getValue();
+        resource.update().withProperties(new PlaywrightWorkspaceUpdateProperties()).apply();
+    }
+
+    /*
+     * x-ms-original-file: 2026-12-01-preview/PlaywrightWorkspaces_Update.json
      */
     /**
      * Sample code: PlaywrightWorkspaces_Update.
@@ -24,12 +61,24 @@ public final class PlaywrightWorkspacesUpdateSamples {
      */
     public static void playwrightWorkspacesUpdate(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
         PlaywrightWorkspace resource = manager.playwrightWorkspaces()
-            .getByResourceGroupWithResponse("dummyrg", "myWorkspace", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("rgplaywright", "myWorkspace", com.azure.core.util.Context.NONE)
             .getValue();
         resource.update()
-            .withTags(mapOf("Team", "Dev Exp", "Division", "LT"))
+            .withTags(mapOf())
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgplaywright/providers/Microsoft.ManagedIdentity/userAssignedIdentities/myIdentity",
+                    new UserAssignedIdentity())))
             .withProperties(new PlaywrightWorkspaceUpdateProperties().withRegionalAffinity(EnablementStatus.DISABLED)
-                .withReporting(EnablementStatus.DISABLED))
+                .withLocalAuth(EnablementStatus.ENABLED)
+                .withReporting(EnablementStatus.DISABLED)
+                .withStorageUri("https://examplestorageaccount.blob.core.windows.net")
+                .withBrowserProxy(EnablementStatus.ENABLED)
+                .withBrowserProfile(EnablementStatus.ENABLED)
+                .withSubnetId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rgplaywright/providers/Microsoft.Network/virtualNetworks/myVnet/subnets/mySubnet")
+                .withWebBotAuth(new WebBotAuthSettingsUpdate().withStatus(EnablementStatus.DISABLED)
+                    .withSigningKey(WebBotAuthSigningKey.WORKSPACE)))
             .apply();
     }
 
