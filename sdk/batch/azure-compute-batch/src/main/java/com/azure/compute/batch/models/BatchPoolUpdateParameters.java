@@ -101,15 +101,7 @@ public final class BatchPoolUpdateParameters implements JsonSerializable<BatchPo
      * pool is empty.
      */
     @Generated
-    private List<UserAccount> userAccounts;
-
-    /*
-     * Mount storage using specified file system for the entire lifetime of the pool. Mount the storage using Azure
-     * fileshare, NFS, CIFS or Blobfuse based file system.<br /><br />This field can be updated only when the pool is
-     * empty.
-     */
-    @Generated
-    private List<MountConfiguration> mountConfiguration;
+    private List<TaskUserAccount> userAccounts;
 
     /*
      * The upgrade policy for the Pool. Describes an upgrade policy - automatic, manual, or rolling.<br /><br />This
@@ -394,7 +386,7 @@ public final class BatchPoolUpdateParameters implements JsonSerializable<BatchPo
      * @return the userAccounts value.
      */
     @Generated
-    public List<UserAccount> getUserAccounts() {
+    public List<TaskUserAccount> getUserAccounts() {
         return this.userAccounts;
     }
 
@@ -406,34 +398,34 @@ public final class BatchPoolUpdateParameters implements JsonSerializable<BatchPo
      * @return the BatchPoolUpdateParameters object itself.
      */
     @Generated
-    public BatchPoolUpdateParameters setUserAccounts(List<UserAccount> userAccounts) {
+    public BatchPoolUpdateParameters setUserAccounts(List<TaskUserAccount> userAccounts) {
         this.userAccounts = userAccounts;
         return this;
     }
 
     /**
-     * Get the mountConfiguration property: Mount storage using specified file system for the entire lifetime of the
+     * Get the mountConfigurations property: Mount storage using specified file system for the entire lifetime of the
      * pool. Mount the storage using Azure fileshare, NFS, CIFS or Blobfuse based file system.&lt;br /&gt;&lt;br
      * /&gt;This field can be updated only when the pool is empty.
      *
-     * @return the mountConfiguration value.
+     * @return the mountConfigurations value.
      */
     @Generated
-    public List<MountConfiguration> getMountConfiguration() {
-        return this.mountConfiguration;
+    public List<MountConfiguration> getMountConfigurations() {
+        return this.mountConfigurations;
     }
 
     /**
-     * Set the mountConfiguration property: Mount storage using specified file system for the entire lifetime of the
+     * Set the mountConfigurations property: Mount storage using specified file system for the entire lifetime of the
      * pool. Mount the storage using Azure fileshare, NFS, CIFS or Blobfuse based file system.&lt;br /&gt;&lt;br
      * /&gt;This field can be updated only when the pool is empty.
      *
-     * @param mountConfiguration the mountConfiguration value to set.
+     * @param mountConfigurations the mountConfigurations value to set.
      * @return the BatchPoolUpdateParameters object itself.
      */
     @Generated
-    public BatchPoolUpdateParameters setMountConfiguration(List<MountConfiguration> mountConfiguration) {
-        this.mountConfiguration = mountConfiguration;
+    public BatchPoolUpdateParameters setMountConfigurations(List<MountConfiguration> mountConfigurations) {
+        this.mountConfigurations = mountConfigurations;
         return this;
     }
 
@@ -481,7 +473,7 @@ public final class BatchPoolUpdateParameters implements JsonSerializable<BatchPo
         jsonWriter.writeJsonField("taskSchedulingPolicy", this.taskSchedulingPolicy);
         jsonWriter.writeJsonField("networkConfiguration", this.networkConfiguration);
         jsonWriter.writeArrayField("userAccounts", this.userAccounts, (writer, element) -> writer.writeJson(element));
-        jsonWriter.writeArrayField("mountConfiguration", this.mountConfiguration,
+        jsonWriter.writeArrayField("mountConfiguration", this.mountConfigurations,
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeJsonField("upgradePolicy", this.upgradePolicy);
         return jsonWriter.writeEndObject();
@@ -528,12 +520,12 @@ public final class BatchPoolUpdateParameters implements JsonSerializable<BatchPo
                 } else if ("networkConfiguration".equals(fieldName)) {
                     deserializedBatchPoolUpdateParameters.networkConfiguration = NetworkConfiguration.fromJson(reader);
                 } else if ("userAccounts".equals(fieldName)) {
-                    List<UserAccount> userAccounts = reader.readArray(reader1 -> UserAccount.fromJson(reader1));
+                    List<TaskUserAccount> userAccounts = reader.readArray(reader1 -> TaskUserAccount.fromJson(reader1));
                     deserializedBatchPoolUpdateParameters.userAccounts = userAccounts;
                 } else if ("mountConfiguration".equals(fieldName)) {
-                    List<MountConfiguration> mountConfiguration
+                    List<MountConfiguration> mountConfigurations
                         = reader.readArray(reader1 -> MountConfiguration.fromJson(reader1));
-                    deserializedBatchPoolUpdateParameters.mountConfiguration = mountConfiguration;
+                    deserializedBatchPoolUpdateParameters.mountConfigurations = mountConfigurations;
                 } else if ("upgradePolicy".equals(fieldName)) {
                     deserializedBatchPoolUpdateParameters.upgradePolicy = UpgradePolicy.fromJson(reader);
                 } else {
@@ -574,4 +566,12 @@ public final class BatchPoolUpdateParameters implements JsonSerializable<BatchPo
         this.vmSkuProfile = vmSkuProfile;
         return this;
     }
+
+    /*
+     * Mount storage using specified file system for the entire lifetime of the pool. Mount the storage using Azure
+     * fileshare, NFS, CIFS or Blobfuse based file system.<br /><br />This field can be updated only when the pool is
+     * empty.
+     */
+    @Generated
+    private List<MountConfiguration> mountConfigurations;
 }

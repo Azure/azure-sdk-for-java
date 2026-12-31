@@ -48,30 +48,10 @@ public final class BatchJobSchedule implements JsonSerializable<BatchJobSchedule
     private String eTag;
 
     /*
-     * The last modified time of the Job Schedule. This is the last time at which the schedule level data, such as the
-     * Job specification or recurrence information, changed. It does not factor in job-level changes such as new Jobs
-     * being created or Jobs changing state.
-     */
-    @Generated
-    private OffsetDateTime lastModified;
-
-    /*
-     * The creation time of the Job Schedule.
-     */
-    @Generated
-    private OffsetDateTime creationTime;
-
-    /*
      * The current state of the Job Schedule.
      */
     @Generated
     private BatchJobScheduleState state;
-
-    /*
-     * The time at which the Job Schedule entered the current state.
-     */
-    @Generated
-    private OffsetDateTime stateTransitionTime;
 
     /*
      * The previous state of the Job Schedule. This property is not present if the Job Schedule is in its initial active
@@ -79,13 +59,6 @@ public final class BatchJobSchedule implements JsonSerializable<BatchJobSchedule
      */
     @Generated
     private BatchJobScheduleState previousState;
-
-    /*
-     * The time at which the Job Schedule entered its previous state. This property is not present if the Job Schedule
-     * is in its initial active state.
-     */
-    @Generated
-    private OffsetDateTime previousStateTransitionTime;
 
     /*
      * The schedule according to which Jobs will be created. All times are fixed respective to UTC and are not impacted
@@ -161,25 +134,25 @@ public final class BatchJobSchedule implements JsonSerializable<BatchJobSchedule
     }
 
     /**
-     * Get the lastModified property: The last modified time of the Job Schedule. This is the last time at which the
+     * Get the lastModifiedAt property: The last modified time of the Job Schedule. This is the last time at which the
      * schedule level data, such as the Job specification or recurrence information, changed. It does not factor in
      * job-level changes such as new Jobs being created or Jobs changing state.
      *
-     * @return the lastModified value.
+     * @return the lastModifiedAt value.
      */
     @Generated
-    public OffsetDateTime getLastModified() {
-        return this.lastModified;
+    public OffsetDateTime getLastModifiedAt() {
+        return this.lastModifiedAt;
     }
 
     /**
-     * Get the creationTime property: The creation time of the Job Schedule.
+     * Get the createdAt property: The creation time of the Job Schedule.
      *
-     * @return the creationTime value.
+     * @return the createdAt value.
      */
     @Generated
-    public OffsetDateTime getCreationTime() {
-        return this.creationTime;
+    public OffsetDateTime getCreatedAt() {
+        return this.createdAt;
     }
 
     /**
@@ -193,13 +166,13 @@ public final class BatchJobSchedule implements JsonSerializable<BatchJobSchedule
     }
 
     /**
-     * Get the stateTransitionTime property: The time at which the Job Schedule entered the current state.
+     * Get the stateTransitionedAt property: The time at which the Job Schedule entered the current state.
      *
-     * @return the stateTransitionTime value.
+     * @return the stateTransitionedAt value.
      */
     @Generated
-    public OffsetDateTime getStateTransitionTime() {
-        return this.stateTransitionTime;
+    public OffsetDateTime getStateTransitionedAt() {
+        return this.stateTransitionedAt;
     }
 
     /**
@@ -214,14 +187,14 @@ public final class BatchJobSchedule implements JsonSerializable<BatchJobSchedule
     }
 
     /**
-     * Get the previousStateTransitionTime property: The time at which the Job Schedule entered its previous state. This
+     * Get the previousStateTransitionedAt property: The time at which the Job Schedule entered its previous state. This
      * property is not present if the Job Schedule is in its initial active state.
      *
-     * @return the previousStateTransitionTime value.
+     * @return the previousStateTransitionedAt value.
      */
     @Generated
-    public OffsetDateTime getPreviousStateTransitionTime() {
-        return this.previousStateTransitionTime;
+    public OffsetDateTime getPreviousStateTransitionedAt() {
+        return this.previousStateTransitionedAt;
     }
 
     /**
@@ -310,15 +283,15 @@ public final class BatchJobSchedule implements JsonSerializable<BatchJobSchedule
             String id = null;
             String url = null;
             String eTag = null;
-            OffsetDateTime lastModified = null;
-            OffsetDateTime creationTime = null;
+            OffsetDateTime lastModifiedAt = null;
+            OffsetDateTime createdAt = null;
             BatchJobScheduleState state = null;
-            OffsetDateTime stateTransitionTime = null;
+            OffsetDateTime stateTransitionedAt = null;
             BatchJobSpecification jobSpecification = null;
             BatchJobScheduleExecutionDetails executionDetails = null;
             String displayName = null;
             BatchJobScheduleState previousState = null;
-            OffsetDateTime previousStateTransitionTime = null;
+            OffsetDateTime previousStateTransitionedAt = null;
             BatchJobScheduleConfiguration schedule = null;
             List<BatchMetadataItem> metadata = null;
             BatchJobScheduleStatistics jobScheduleStatistics = null;
@@ -332,15 +305,15 @@ public final class BatchJobSchedule implements JsonSerializable<BatchJobSchedule
                 } else if ("eTag".equals(fieldName)) {
                     eTag = reader.getString();
                 } else if ("lastModified".equals(fieldName)) {
-                    lastModified = reader
+                    lastModifiedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("creationTime".equals(fieldName)) {
-                    creationTime = reader
+                    createdAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("state".equals(fieldName)) {
                     state = BatchJobScheduleState.fromString(reader.getString());
                 } else if ("stateTransitionTime".equals(fieldName)) {
-                    stateTransitionTime = reader
+                    stateTransitionedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("jobSpecification".equals(fieldName)) {
                     jobSpecification = BatchJobSpecification.fromJson(reader);
@@ -351,7 +324,7 @@ public final class BatchJobSchedule implements JsonSerializable<BatchJobSchedule
                 } else if ("previousState".equals(fieldName)) {
                     previousState = BatchJobScheduleState.fromString(reader.getString());
                 } else if ("previousStateTransitionTime".equals(fieldName)) {
-                    previousStateTransitionTime = reader
+                    previousStateTransitionedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("schedule".equals(fieldName)) {
                     schedule = BatchJobScheduleConfiguration.fromJson(reader);
@@ -367,14 +340,14 @@ public final class BatchJobSchedule implements JsonSerializable<BatchJobSchedule
             deserializedBatchJobSchedule.id = id;
             deserializedBatchJobSchedule.url = url;
             deserializedBatchJobSchedule.eTag = eTag;
-            deserializedBatchJobSchedule.lastModified = lastModified;
-            deserializedBatchJobSchedule.creationTime = creationTime;
+            deserializedBatchJobSchedule.lastModifiedAt = lastModifiedAt;
+            deserializedBatchJobSchedule.createdAt = createdAt;
             deserializedBatchJobSchedule.state = state;
-            deserializedBatchJobSchedule.stateTransitionTime = stateTransitionTime;
+            deserializedBatchJobSchedule.stateTransitionedAt = stateTransitionedAt;
             deserializedBatchJobSchedule.executionDetails = executionDetails;
             deserializedBatchJobSchedule.displayName = displayName;
             deserializedBatchJobSchedule.previousState = previousState;
-            deserializedBatchJobSchedule.previousStateTransitionTime = previousStateTransitionTime;
+            deserializedBatchJobSchedule.previousStateTransitionedAt = previousStateTransitionedAt;
             deserializedBatchJobSchedule.schedule = schedule;
             deserializedBatchJobSchedule.metadata = metadata;
             deserializedBatchJobSchedule.jobScheduleStatistics = jobScheduleStatistics;
@@ -416,4 +389,31 @@ public final class BatchJobSchedule implements JsonSerializable<BatchJobSchedule
     public BatchJobScheduleExecutionDetails getExecutionDetails() {
         return this.executionDetails;
     }
+
+    /*
+     * The last modified time of the Job Schedule. This is the last time at which the schedule level data, such as the
+     * Job specification or recurrence information, changed. It does not factor in job-level changes such as new Jobs
+     * being created or Jobs changing state.
+     */
+    @Generated
+    private OffsetDateTime lastModifiedAt;
+
+    /*
+     * The creation time of the Job Schedule.
+     */
+    @Generated
+    private OffsetDateTime createdAt;
+
+    /*
+     * The time at which the Job Schedule entered the current state.
+     */
+    @Generated
+    private OffsetDateTime stateTransitionedAt;
+
+    /*
+     * The time at which the Job Schedule entered its previous state. This property is not present if the Job Schedule
+     * is in its initial active state.
+     */
+    @Generated
+    private OffsetDateTime previousStateTransitionedAt;
 }

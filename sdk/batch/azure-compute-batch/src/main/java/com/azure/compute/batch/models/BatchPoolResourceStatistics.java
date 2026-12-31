@@ -21,19 +21,6 @@ import java.time.format.DateTimeFormatter;
 public final class BatchPoolResourceStatistics implements JsonSerializable<BatchPoolResourceStatistics> {
 
     /*
-     * The start time of the time range covered by the statistics.
-     */
-    @Generated
-    private final OffsetDateTime startTime;
-
-    /*
-     * The time at which the statistics were last updated. All statistics are limited to the range between startTime and
-     * lastUpdateTime.
-     */
-    @Generated
-    private final OffsetDateTime lastUpdateTime;
-
-    /*
      * The average CPU usage across all Compute Nodes in the Pool (percentage per node).
      */
     @Generated
@@ -90,8 +77,8 @@ public final class BatchPoolResourceStatistics implements JsonSerializable<Batch
     /**
      * Creates an instance of BatchPoolResourceStatistics class.
      *
-     * @param startTime the startTime value to set.
-     * @param lastUpdateTime the lastUpdateTime value to set.
+     * @param startedAt the startedAt value to set.
+     * @param lastUpdatedAt the lastUpdatedAt value to set.
      * @param avgCpuPercentage the avgCpuPercentage value to set.
      * @param avgMemoryGiB the avgMemoryGiB value to set.
      * @param peakMemoryGiB the peakMemoryGiB value to set.
@@ -105,12 +92,11 @@ public final class BatchPoolResourceStatistics implements JsonSerializable<Batch
      * @param networkWriteGiB the networkWriteGiB value to set.
      */
     @Generated
-    private BatchPoolResourceStatistics(OffsetDateTime startTime, OffsetDateTime lastUpdateTime,
-        double avgCpuPercentage, double avgMemoryGiB, double peakMemoryGiB, double avgDiskGiB, double peakDiskGiB,
-        long diskReadIops, long diskWriteIops, double diskReadGiB, double diskWriteGiB, double networkReadGiB,
-        double networkWriteGiB) {
-        this.startTime = startTime;
-        this.lastUpdateTime = lastUpdateTime;
+    private BatchPoolResourceStatistics(OffsetDateTime startedAt, OffsetDateTime lastUpdatedAt, double avgCpuPercentage,
+        double avgMemoryGiB, double peakMemoryGiB, double avgDiskGiB, double peakDiskGiB, long diskReadIops,
+        long diskWriteIops, double diskReadGiB, double diskWriteGiB, double networkReadGiB, double networkWriteGiB) {
+        this.startedAt = startedAt;
+        this.lastUpdatedAt = lastUpdatedAt;
         this.avgCpuPercentage = avgCpuPercentage;
         this.avgMemoryGiB = avgMemoryGiB;
         this.peakMemoryGiB = peakMemoryGiB;
@@ -125,24 +111,24 @@ public final class BatchPoolResourceStatistics implements JsonSerializable<Batch
     }
 
     /**
-     * Get the startTime property: The start time of the time range covered by the statistics.
+     * Get the startedAt property: The start time of the time range covered by the statistics.
      *
-     * @return the startTime value.
+     * @return the startedAt value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
-        return this.startTime;
+    public OffsetDateTime getStartedAt() {
+        return this.startedAt;
     }
 
     /**
-     * Get the lastUpdateTime property: The time at which the statistics were last updated. All statistics are limited
-     * to the range between startTime and lastUpdateTime.
+     * Get the lastUpdatedAt property: The time at which the statistics were last updated. All statistics are limited to
+     * the range between startTime and lastUpdateTime.
      *
-     * @return the lastUpdateTime value.
+     * @return the lastUpdatedAt value.
      */
     @Generated
-    public OffsetDateTime getLastUpdateTime() {
-        return this.lastUpdateTime;
+    public OffsetDateTime getLastUpdatedAt() {
+        return this.lastUpdatedAt;
     }
 
     /**
@@ -247,9 +233,9 @@ public final class BatchPoolResourceStatistics implements JsonSerializable<Batch
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("startTime",
-            this.startTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startTime));
+            this.startedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startedAt));
         jsonWriter.writeStringField("lastUpdateTime",
-            this.lastUpdateTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastUpdateTime));
+            this.lastUpdatedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastUpdatedAt));
         jsonWriter.writeDoubleField("avgCPUPercentage", this.avgCpuPercentage);
         jsonWriter.writeDoubleField("avgMemoryGiB", this.avgMemoryGiB);
         jsonWriter.writeDoubleField("peakMemoryGiB", this.peakMemoryGiB);
@@ -276,8 +262,8 @@ public final class BatchPoolResourceStatistics implements JsonSerializable<Batch
     @Generated
     public static BatchPoolResourceStatistics fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            OffsetDateTime startTime = null;
-            OffsetDateTime lastUpdateTime = null;
+            OffsetDateTime startedAt = null;
+            OffsetDateTime lastUpdatedAt = null;
             double avgCpuPercentage = 0.0;
             double avgMemoryGiB = 0.0;
             double peakMemoryGiB = 0.0;
@@ -293,10 +279,10 @@ public final class BatchPoolResourceStatistics implements JsonSerializable<Batch
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
                 if ("startTime".equals(fieldName)) {
-                    startTime = reader
+                    startedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("lastUpdateTime".equals(fieldName)) {
-                    lastUpdateTime = reader
+                    lastUpdatedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("avgCPUPercentage".equals(fieldName)) {
                     avgCpuPercentage = reader.getDouble();
@@ -324,7 +310,7 @@ public final class BatchPoolResourceStatistics implements JsonSerializable<Batch
                     reader.skipChildren();
                 }
             }
-            return new BatchPoolResourceStatistics(startTime, lastUpdateTime, avgCpuPercentage, avgMemoryGiB,
+            return new BatchPoolResourceStatistics(startedAt, lastUpdatedAt, avgCpuPercentage, avgMemoryGiB,
                 peakMemoryGiB, avgDiskGiB, peakDiskGiB, diskReadIops, diskWriteIops, diskReadGiB, diskWriteGiB,
                 networkReadGiB, networkWriteGiB);
         });
@@ -361,4 +347,17 @@ public final class BatchPoolResourceStatistics implements JsonSerializable<Batch
     public long getDiskWriteIops() {
         return this.diskWriteIops;
     }
+
+    /*
+     * The start time of the time range covered by the statistics.
+     */
+    @Generated
+    private final OffsetDateTime startedAt;
+
+    /*
+     * The time at which the statistics were last updated. All statistics are limited to the range between startTime and
+     * lastUpdateTime.
+     */
+    @Generated
+    private final OffsetDateTime lastUpdatedAt;
 }

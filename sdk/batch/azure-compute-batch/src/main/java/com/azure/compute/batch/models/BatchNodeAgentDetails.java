@@ -29,23 +29,16 @@ public final class BatchNodeAgentDetails implements JsonSerializable<BatchNodeAg
     @Generated
     private final String version;
 
-    /*
-     * The time when the Compute Node agent was updated on the Compute Node. This is the most recent time that the
-     * Compute Node agent was updated to a new version.
-     */
-    @Generated
-    private final OffsetDateTime lastUpdateTime;
-
     /**
      * Creates an instance of BatchNodeAgentDetails class.
      *
      * @param version the version value to set.
-     * @param lastUpdateTime the lastUpdateTime value to set.
+     * @param lastUpdatedAt the lastUpdatedAt value to set.
      */
     @Generated
-    private BatchNodeAgentDetails(String version, OffsetDateTime lastUpdateTime) {
+    private BatchNodeAgentDetails(String version, OffsetDateTime lastUpdatedAt) {
         this.version = version;
-        this.lastUpdateTime = lastUpdateTime;
+        this.lastUpdatedAt = lastUpdatedAt;
     }
 
     /**
@@ -61,14 +54,14 @@ public final class BatchNodeAgentDetails implements JsonSerializable<BatchNodeAg
     }
 
     /**
-     * Get the lastUpdateTime property: The time when the Compute Node agent was updated on the Compute Node. This is
-     * the most recent time that the Compute Node agent was updated to a new version.
+     * Get the lastUpdatedAt property: The time when the Compute Node agent was updated on the Compute Node. This is the
+     * most recent time that the Compute Node agent was updated to a new version.
      *
-     * @return the lastUpdateTime value.
+     * @return the lastUpdatedAt value.
      */
     @Generated
-    public OffsetDateTime getLastUpdateTime() {
-        return this.lastUpdateTime;
+    public OffsetDateTime getLastUpdatedAt() {
+        return this.lastUpdatedAt;
     }
 
     /**
@@ -80,7 +73,7 @@ public final class BatchNodeAgentDetails implements JsonSerializable<BatchNodeAg
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("version", this.version);
         jsonWriter.writeStringField("lastUpdateTime",
-            this.lastUpdateTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastUpdateTime));
+            this.lastUpdatedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastUpdatedAt));
         return jsonWriter.writeEndObject();
     }
 
@@ -97,20 +90,27 @@ public final class BatchNodeAgentDetails implements JsonSerializable<BatchNodeAg
     public static BatchNodeAgentDetails fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
             String version = null;
-            OffsetDateTime lastUpdateTime = null;
+            OffsetDateTime lastUpdatedAt = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
                 if ("version".equals(fieldName)) {
                     version = reader.getString();
                 } else if ("lastUpdateTime".equals(fieldName)) {
-                    lastUpdateTime = reader
+                    lastUpdatedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else {
                     reader.skipChildren();
                 }
             }
-            return new BatchNodeAgentDetails(version, lastUpdateTime);
+            return new BatchNodeAgentDetails(version, lastUpdatedAt);
         });
     }
+
+    /*
+     * The time when the Compute Node agent was updated on the Compute Node. This is the most recent time that the
+     * Compute Node agent was updated to a new version.
+     */
+    @Generated
+    private final OffsetDateTime lastUpdatedAt;
 }

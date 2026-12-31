@@ -472,7 +472,7 @@ batchClient.updateJob("jobId",
     new BatchJobUpdateParameters().setPriority(100)
         .setConstraints(
             new BatchJobConstraints().setMaxWallClockTime(Duration.parse("PT1H")).setMaxTaskRetryCount(-1))
-        .setPoolInfo(new BatchPoolDetails().setPoolId("poolId")),
+        .setPoolDetails(new BatchPoolDetails().setPoolId("poolId")),
     null, null);
 ```
 
@@ -714,7 +714,7 @@ Or create a more complex task, one with exit conditions:
 batchClient.createTask("jobId", new BatchTaskCreateParameters("taskId", "cmd /c exit 3")
     .setExitConditions(new ExitConditions().setExitCodeRanges(Arrays
         .asList(new ExitCodeRangeMapping(2, 4, new ExitOptions().setJobAction(BatchJobActionKind.TERMINATE)))))
-    .setUserIdentity(new UserIdentity().setAutoUser(
+    .setUserIdentity(new TaskUserIdentity().setAutoUser(
         new AutoUserSpecification().setScope(AutoUserScope.TASK).setElevationLevel(ElevationLevel.NON_ADMIN))),
     null);
 ```
@@ -926,7 +926,7 @@ The `createNodeUser` method with a `BatchNodeUserCreateParameters` parameter can
 ```java com.azure.compute.batch.create-node-user.node-create-user
 batchClient.createNodeUser("poolId", "tvm-1695681911_1-20161121t182739z",
     new BatchNodeUserCreateParameters("userName").setIsAdmin(false)
-        .setExpiryTime(OffsetDateTime.parse("2017-08-01T00:00:00Z"))
+        .setExpiresAt(OffsetDateTime.parse("2017-08-01T00:00:00Z"))
         .setPassword("fakeTokenPlaceholder"),
     null);
 ```

@@ -21,25 +21,11 @@ import java.time.format.DateTimeFormatter;
 public final class BatchJobScheduleExecutionDetails implements JsonSerializable<BatchJobScheduleExecutionDetails> {
 
     /*
-     * The next time at which a Job will be created under this schedule. This property is meaningful only if the
-     * schedule is in the active state when the time comes around. For example, if the schedule is disabled, no Job will
-     * be created at nextRunTime unless the Job is enabled before then.
-     */
-    @Generated
-    private OffsetDateTime nextRunTime;
-
-    /*
      * Information about the most recent Job under the Job Schedule. This property is present only if the at least one
      * Job has run under the schedule.
      */
     @Generated
     private RecentBatchJob recentJob;
-
-    /*
-     * The time at which the schedule ended. This property is set only if the Job Schedule is in the completed state.
-     */
-    @Generated
-    private OffsetDateTime endTime;
 
     /**
      * Creates an instance of BatchJobScheduleExecutionDetails class.
@@ -49,15 +35,15 @@ public final class BatchJobScheduleExecutionDetails implements JsonSerializable<
     }
 
     /**
-     * Get the nextRunTime property: The next time at which a Job will be created under this schedule. This property is
+     * Get the nextRunAt property: The next time at which a Job will be created under this schedule. This property is
      * meaningful only if the schedule is in the active state when the time comes around. For example, if the schedule
      * is disabled, no Job will be created at nextRunTime unless the Job is enabled before then.
      *
-     * @return the nextRunTime value.
+     * @return the nextRunAt value.
      */
     @Generated
-    public OffsetDateTime getNextRunTime() {
-        return this.nextRunTime;
+    public OffsetDateTime getNextRunAt() {
+        return this.nextRunAt;
     }
 
     /**
@@ -72,14 +58,14 @@ public final class BatchJobScheduleExecutionDetails implements JsonSerializable<
     }
 
     /**
-     * Get the endTime property: The time at which the schedule ended. This property is set only if the Job Schedule is
+     * Get the endedAt property: The time at which the schedule ended. This property is set only if the Job Schedule is
      * in the completed state.
      *
-     * @return the endTime value.
+     * @return the endedAt value.
      */
     @Generated
-    public OffsetDateTime getEndTime() {
-        return this.endTime;
+    public OffsetDateTime getEndedAt() {
+        return this.endedAt;
     }
 
     /**
@@ -90,10 +76,10 @@ public final class BatchJobScheduleExecutionDetails implements JsonSerializable<
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("nextRunTime",
-            this.nextRunTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.nextRunTime));
+            this.nextRunAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.nextRunAt));
         jsonWriter.writeJsonField("recentJob", this.recentJob);
         jsonWriter.writeStringField("endTime",
-            this.endTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.endTime));
+            this.endedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.endedAt));
         return jsonWriter.writeEndObject();
     }
 
@@ -111,16 +97,30 @@ public final class BatchJobScheduleExecutionDetails implements JsonSerializable<
             BatchJobScheduleExecutionDetails::new,
             (deserializedBatchJobScheduleExecutionDetails, fieldName, reader) -> {
                 if ("nextRunTime".equals(fieldName)) {
-                    deserializedBatchJobScheduleExecutionDetails.nextRunTime = reader
+                    deserializedBatchJobScheduleExecutionDetails.nextRunAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("recentJob".equals(fieldName)) {
                     deserializedBatchJobScheduleExecutionDetails.recentJob = RecentBatchJob.fromJson(reader);
                 } else if ("endTime".equals(fieldName)) {
-                    deserializedBatchJobScheduleExecutionDetails.endTime = reader
+                    deserializedBatchJobScheduleExecutionDetails.endedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else {
                     reader.skipChildren();
                 }
             });
     }
+
+    /*
+     * The next time at which a Job will be created under this schedule. This property is meaningful only if the
+     * schedule is in the active state when the time comes around. For example, if the schedule is disabled, no Job will
+     * be created at nextRunTime unless the Job is enabled before then.
+     */
+    @Generated
+    private OffsetDateTime nextRunAt;
+
+    /*
+     * The time at which the schedule ended. This property is set only if the Job Schedule is in the completed state.
+     */
+    @Generated
+    private OffsetDateTime endedAt;
 }

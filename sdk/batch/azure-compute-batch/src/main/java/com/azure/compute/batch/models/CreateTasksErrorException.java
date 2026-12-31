@@ -19,7 +19,7 @@ public class CreateTasksErrorException extends AzureException {
      *
      * @param message The exception message.
      * @param failureTaskList The list of {@link BatchTaskCreateResult} instances containing failure details for tasks that were not successfully created.
-     * @param pendingTaskList The list of {@link BatchTask} instances containing the tasks that were not added, but for which the operation can be retried.
+     * @param pendingTaskList The list of {@link BatchTaskCreateParameters} instances containing the tasks that were not added, but for which the operation can be retried.
      */
     public CreateTasksErrorException(final String message, List<BatchTaskCreateResult> failureTaskList,
         List<BatchTaskCreateParameters> pendingTaskList) {
@@ -34,7 +34,7 @@ public class CreateTasksErrorException extends AzureException {
     private final List<BatchTaskCreateResult> failureTaskList;
 
     /**
-     * The list of {@link BatchTask} instances containing the tasks that were not added, but for which the operation can be retried.
+     * The list of {@link BatchTaskCreateParameters} instances containing the tasks that were not added, but for which the operation can be retried.
      */
     private final List<BatchTaskCreateParameters> pendingTaskList;
 
@@ -43,16 +43,16 @@ public class CreateTasksErrorException extends AzureException {
      *
      * @return The list of {@link BatchTaskCreateResult} instances containing failure details for tasks that were not successfully created.
      */
-    public List<BatchTaskCreateResult> getFailureTaskList() {
+    public List<BatchTaskCreateResult> getFailureTasks() {
         return failureTaskList;
     }
 
     /**
-     * Gets the list of {@link BatchTask} instances containing the tasks that were not added, but for which the operation can be retried.
+     * Gets the list of {@link BatchTaskCreateParameters} instances containing the tasks that were not added, but for which the operation can be retried.
      *
-     * @return The list of {@link BatchTask} instances containing the tasks that were not added, but for which the operation can be retried.
+     * @return The list of {@link BatchTaskCreateParameters} instances containing the tasks that were not added, but for which the operation can be retried.
      */
-    public List<BatchTaskCreateParameters> getPendingTaskList() {
+    public List<BatchTaskCreateParameters> getPendingTasks() {
         return pendingTaskList;
     }
 }

@@ -154,7 +154,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
      * The list of user Accounts to be created on each Compute Node in the Pool.
      */
     @Generated
-    private List<UserAccount> userAccounts;
+    private List<TaskUserAccount> userAccounts;
 
     /*
      * A list of name-value pairs associated with the Pool as metadata. The Batch service does not assign any meaning to
@@ -162,13 +162,6 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
      */
     @Generated
     private List<BatchMetadataItem> metadata;
-
-    /*
-     * Mount storage using specified file system for the entire lifetime of the pool. Mount the storage using Azure
-     * fileshare, NFS, CIFS or Blobfuse based file system.
-     */
-    @Generated
-    private List<MountConfiguration> mountConfiguration;
 
     /*
      * The upgrade policy for the Pool. Describes an upgrade policy - automatic, manual, or rolling.
@@ -597,7 +590,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
      * @return the userAccounts value.
      */
     @Generated
-    public List<UserAccount> getUserAccounts() {
+    public List<TaskUserAccount> getUserAccounts() {
         return this.userAccounts;
     }
 
@@ -608,7 +601,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
      * @return the BatchPoolCreateParameters object itself.
      */
     @Generated
-    public BatchPoolCreateParameters setUserAccounts(List<UserAccount> userAccounts) {
+    public BatchPoolCreateParameters setUserAccounts(List<TaskUserAccount> userAccounts) {
         this.userAccounts = userAccounts;
         return this;
     }
@@ -638,26 +631,26 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
     }
 
     /**
-     * Get the mountConfiguration property: Mount storage using specified file system for the entire lifetime of the
+     * Get the mountConfigurations property: Mount storage using specified file system for the entire lifetime of the
      * pool. Mount the storage using Azure fileshare, NFS, CIFS or Blobfuse based file system.
      *
-     * @return the mountConfiguration value.
+     * @return the mountConfigurations value.
      */
     @Generated
-    public List<MountConfiguration> getMountConfiguration() {
-        return this.mountConfiguration;
+    public List<MountConfiguration> getMountConfigurations() {
+        return this.mountConfigurations;
     }
 
     /**
-     * Set the mountConfiguration property: Mount storage using specified file system for the entire lifetime of the
+     * Set the mountConfigurations property: Mount storage using specified file system for the entire lifetime of the
      * pool. Mount the storage using Azure fileshare, NFS, CIFS or Blobfuse based file system.
      *
-     * @param mountConfiguration the mountConfiguration value to set.
+     * @param mountConfigurations the mountConfigurations value to set.
      * @return the BatchPoolCreateParameters object itself.
      */
     @Generated
-    public BatchPoolCreateParameters setMountConfiguration(List<MountConfiguration> mountConfiguration) {
-        this.mountConfiguration = mountConfiguration;
+    public BatchPoolCreateParameters setMountConfigurations(List<MountConfiguration> mountConfigurations) {
+        this.mountConfigurations = mountConfigurations;
         return this;
     }
 
@@ -713,7 +706,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
         jsonWriter.writeJsonField("taskSchedulingPolicy", this.taskSchedulingPolicy);
         jsonWriter.writeArrayField("userAccounts", this.userAccounts, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("metadata", this.metadata, (writer, element) -> writer.writeJson(element));
-        jsonWriter.writeArrayField("mountConfiguration", this.mountConfiguration,
+        jsonWriter.writeArrayField("mountConfiguration", this.mountConfigurations,
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeJsonField("upgradePolicy", this.upgradePolicy);
         return jsonWriter.writeEndObject();
@@ -748,9 +741,9 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
             List<BatchApplicationPackageReference> applicationPackageReferences = null;
             Integer taskSlotsPerNode = null;
             BatchTaskSchedulingPolicy taskSchedulingPolicy = null;
-            List<UserAccount> userAccounts = null;
+            List<TaskUserAccount> userAccounts = null;
             List<BatchMetadataItem> metadata = null;
-            List<MountConfiguration> mountConfiguration = null;
+            List<MountConfiguration> mountConfigurations = null;
             UpgradePolicy upgradePolicy = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
@@ -792,11 +785,11 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
                 } else if ("taskSchedulingPolicy".equals(fieldName)) {
                     taskSchedulingPolicy = BatchTaskSchedulingPolicy.fromJson(reader);
                 } else if ("userAccounts".equals(fieldName)) {
-                    userAccounts = reader.readArray(reader1 -> UserAccount.fromJson(reader1));
+                    userAccounts = reader.readArray(reader1 -> TaskUserAccount.fromJson(reader1));
                 } else if ("metadata".equals(fieldName)) {
                     metadata = reader.readArray(reader1 -> BatchMetadataItem.fromJson(reader1));
                 } else if ("mountConfiguration".equals(fieldName)) {
-                    mountConfiguration = reader.readArray(reader1 -> MountConfiguration.fromJson(reader1));
+                    mountConfigurations = reader.readArray(reader1 -> MountConfiguration.fromJson(reader1));
                 } else if ("upgradePolicy".equals(fieldName)) {
                     upgradePolicy = UpgradePolicy.fromJson(reader);
                 } else {
@@ -821,7 +814,7 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
             deserializedBatchPoolCreateParameters.taskSchedulingPolicy = taskSchedulingPolicy;
             deserializedBatchPoolCreateParameters.userAccounts = userAccounts;
             deserializedBatchPoolCreateParameters.metadata = metadata;
-            deserializedBatchPoolCreateParameters.mountConfiguration = mountConfiguration;
+            deserializedBatchPoolCreateParameters.mountConfigurations = mountConfigurations;
             deserializedBatchPoolCreateParameters.upgradePolicy = upgradePolicy;
             return deserializedBatchPoolCreateParameters;
         });
@@ -860,4 +853,11 @@ public final class BatchPoolCreateParameters implements JsonSerializable<BatchPo
         this.vmSkuProfile = vmSkuProfile;
         return this;
     }
+
+    /*
+     * Mount storage using specified file system for the entire lifetime of the pool. Mount the storage using Azure
+     * fileshare, NFS, CIFS or Blobfuse based file system.
+     */
+    @Generated
+    private List<MountConfiguration> mountConfigurations;
 }

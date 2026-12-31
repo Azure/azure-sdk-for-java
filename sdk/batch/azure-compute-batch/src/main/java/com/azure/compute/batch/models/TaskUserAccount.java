@@ -16,7 +16,7 @@ import java.io.IOException;
  * Compute Node.
  */
 @Fluent
-public final class UserAccount implements JsonSerializable<UserAccount> {
+public final class TaskUserAccount implements JsonSerializable<TaskUserAccount> {
 
     /*
      * The name of the user Account. Names can contain any Unicode characters up to a maximum length of 20.
@@ -51,13 +51,13 @@ public final class UserAccount implements JsonSerializable<UserAccount> {
     private WindowsUserConfiguration windowsUserConfiguration;
 
     /**
-     * Creates an instance of UserAccount class.
+     * Creates an instance of TaskUserAccount class.
      *
      * @param name the name value to set.
      * @param password the password value to set.
      */
     @Generated
-    public UserAccount(String name, String password) {
+    public TaskUserAccount(String name, String password) {
         this.name = name;
         this.password = password;
     }
@@ -97,10 +97,10 @@ public final class UserAccount implements JsonSerializable<UserAccount> {
      * Set the elevationLevel property: The elevation level of the user Account. The default value is nonAdmin.
      *
      * @param elevationLevel the elevationLevel value to set.
-     * @return the UserAccount object itself.
+     * @return the TaskUserAccount object itself.
      */
     @Generated
-    public UserAccount setElevationLevel(ElevationLevel elevationLevel) {
+    public TaskUserAccount setElevationLevel(ElevationLevel elevationLevel) {
         this.elevationLevel = elevationLevel;
         return this;
     }
@@ -123,10 +123,10 @@ public final class UserAccount implements JsonSerializable<UserAccount> {
      * options.
      *
      * @param linuxUserConfiguration the linuxUserConfiguration value to set.
-     * @return the UserAccount object itself.
+     * @return the TaskUserAccount object itself.
      */
     @Generated
-    public UserAccount setLinuxUserConfiguration(LinuxUserConfiguration linuxUserConfiguration) {
+    public TaskUserAccount setLinuxUserConfiguration(LinuxUserConfiguration linuxUserConfiguration) {
         this.linuxUserConfiguration = linuxUserConfiguration;
         return this;
     }
@@ -149,10 +149,10 @@ public final class UserAccount implements JsonSerializable<UserAccount> {
      * is created with the default options.
      *
      * @param windowsUserConfiguration the windowsUserConfiguration value to set.
-     * @return the UserAccount object itself.
+     * @return the TaskUserAccount object itself.
      */
     @Generated
-    public UserAccount setWindowsUserConfiguration(WindowsUserConfiguration windowsUserConfiguration) {
+    public TaskUserAccount setWindowsUserConfiguration(WindowsUserConfiguration windowsUserConfiguration) {
         this.windowsUserConfiguration = windowsUserConfiguration;
         return this;
     }
@@ -174,16 +174,16 @@ public final class UserAccount implements JsonSerializable<UserAccount> {
     }
 
     /**
-     * Reads an instance of UserAccount from the JsonReader.
+     * Reads an instance of TaskUserAccount from the JsonReader.
      *
      * @param jsonReader The JsonReader being read.
-     * @return An instance of UserAccount if the JsonReader was pointing to an instance of it, or null if it was
+     * @return An instance of TaskUserAccount if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
      * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
-     * @throws IOException If an error occurs while reading the UserAccount.
+     * @throws IOException If an error occurs while reading the TaskUserAccount.
      */
     @Generated
-    public static UserAccount fromJson(JsonReader jsonReader) throws IOException {
+    public static TaskUserAccount fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
             String name = null;
             String password = null;
@@ -207,11 +207,11 @@ public final class UserAccount implements JsonSerializable<UserAccount> {
                     reader.skipChildren();
                 }
             }
-            UserAccount deserializedUserAccount = new UserAccount(name, password);
-            deserializedUserAccount.elevationLevel = elevationLevel;
-            deserializedUserAccount.linuxUserConfiguration = linuxUserConfiguration;
-            deserializedUserAccount.windowsUserConfiguration = windowsUserConfiguration;
-            return deserializedUserAccount;
+            TaskUserAccount deserializedTaskUserAccount = new TaskUserAccount(name, password);
+            deserializedTaskUserAccount.elevationLevel = elevationLevel;
+            deserializedTaskUserAccount.linuxUserConfiguration = linuxUserConfiguration;
+            deserializedTaskUserAccount.windowsUserConfiguration = windowsUserConfiguration;
+            return deserializedTaskUserAccount;
         });
     }
 }

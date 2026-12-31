@@ -117,7 +117,7 @@ public final class BatchJobPreparationTask implements JsonSerializable<BatchJobP
      * Compute Nodes.
      */
     @Generated
-    private UserIdentity userIdentity;
+    private TaskUserIdentity userIdentity;
 
     /*
      * Whether the Batch service should rerun the Job Preparation Task after a Compute Node reboots. The Job Preparation
@@ -337,22 +337,8 @@ public final class BatchJobPreparationTask implements JsonSerializable<BatchJobP
      * @return the userIdentity value.
      */
     @Generated
-    public UserIdentity getUserIdentity() {
+    public TaskUserIdentity getUserIdentity() {
         return this.userIdentity;
-    }
-
-    /**
-     * Set the userIdentity property: The user identity under which the Job Preparation Task runs. If omitted, the Task
-     * runs as a non-administrative user unique to the Task on Windows Compute Nodes, or a non-administrative user
-     * unique to the Pool on Linux Compute Nodes.
-     *
-     * @param userIdentity the userIdentity value to set.
-     * @return the BatchJobPreparationTask object itself.
-     */
-    @Generated
-    public BatchJobPreparationTask setUserIdentity(UserIdentity userIdentity) {
-        this.userIdentity = userIdentity;
-        return this;
     }
 
     /**
@@ -424,7 +410,7 @@ public final class BatchJobPreparationTask implements JsonSerializable<BatchJobP
             List<EnvironmentSetting> environmentSettings = null;
             BatchTaskConstraints constraints = null;
             Boolean waitForSuccess = null;
-            UserIdentity userIdentity = null;
+            TaskUserIdentity userIdentity = null;
             Boolean rerunOnNodeRebootAfterSuccess = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
@@ -444,7 +430,7 @@ public final class BatchJobPreparationTask implements JsonSerializable<BatchJobP
                 } else if ("waitForSuccess".equals(fieldName)) {
                     waitForSuccess = reader.getNullable(JsonReader::getBoolean);
                 } else if ("userIdentity".equals(fieldName)) {
-                    userIdentity = UserIdentity.fromJson(reader);
+                    userIdentity = TaskUserIdentity.fromJson(reader);
                 } else if ("rerunOnNodeRebootAfterSuccess".equals(fieldName)) {
                     rerunOnNodeRebootAfterSuccess = reader.getNullable(JsonReader::getBoolean);
                 } else {
@@ -462,5 +448,19 @@ public final class BatchJobPreparationTask implements JsonSerializable<BatchJobP
             deserializedBatchJobPreparationTask.rerunOnNodeRebootAfterSuccess = rerunOnNodeRebootAfterSuccess;
             return deserializedBatchJobPreparationTask;
         });
+    }
+
+    /**
+     * Set the userIdentity property: The user identity under which the Job Preparation Task runs. If omitted, the Task
+     * runs as a non-administrative user unique to the Task on Windows Compute Nodes, or a non-administrative user
+     * unique to the Pool on Linux Compute Nodes.
+     *
+     * @param userIdentity the userIdentity value to set.
+     * @return the BatchJobPreparationTask object itself.
+     */
+    @Generated
+    public BatchJobPreparationTask setUserIdentity(TaskUserIdentity userIdentity) {
+        this.userIdentity = userIdentity;
+        return this;
     }
 }

@@ -26,31 +26,18 @@ public final class BatchPoolStatistics implements JsonSerializable<BatchPoolStat
     @Generated
     private final String url;
 
-    /*
-     * The start time of the time range covered by the statistics.
-     */
-    @Generated
-    private final OffsetDateTime startTime;
-
-    /*
-     * The time at which the statistics were last updated. All statistics are limited to the range between startTime and
-     * lastUpdateTime.
-     */
-    @Generated
-    private final OffsetDateTime lastUpdateTime;
-
     /**
      * Creates an instance of BatchPoolStatistics class.
      *
      * @param url the url value to set.
-     * @param startTime the startTime value to set.
-     * @param lastUpdateTime the lastUpdateTime value to set.
+     * @param startedAt the startedAt value to set.
+     * @param lastUpdatedAt the lastUpdatedAt value to set.
      */
     @Generated
-    private BatchPoolStatistics(String url, OffsetDateTime startTime, OffsetDateTime lastUpdateTime) {
+    private BatchPoolStatistics(String url, OffsetDateTime startedAt, OffsetDateTime lastUpdatedAt) {
         this.url = url;
-        this.startTime = startTime;
-        this.lastUpdateTime = lastUpdateTime;
+        this.startedAt = startedAt;
+        this.lastUpdatedAt = lastUpdatedAt;
     }
 
     /**
@@ -64,24 +51,24 @@ public final class BatchPoolStatistics implements JsonSerializable<BatchPoolStat
     }
 
     /**
-     * Get the startTime property: The start time of the time range covered by the statistics.
+     * Get the startedAt property: The start time of the time range covered by the statistics.
      *
-     * @return the startTime value.
+     * @return the startedAt value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
-        return this.startTime;
+    public OffsetDateTime getStartedAt() {
+        return this.startedAt;
     }
 
     /**
-     * Get the lastUpdateTime property: The time at which the statistics were last updated. All statistics are limited
-     * to the range between startTime and lastUpdateTime.
+     * Get the lastUpdatedAt property: The time at which the statistics were last updated. All statistics are limited to
+     * the range between startTime and lastUpdateTime.
      *
-     * @return the lastUpdateTime value.
+     * @return the lastUpdatedAt value.
      */
     @Generated
-    public OffsetDateTime getLastUpdateTime() {
-        return this.lastUpdateTime;
+    public OffsetDateTime getLastUpdatedAt() {
+        return this.lastUpdatedAt;
     }
 
     /**
@@ -93,9 +80,9 @@ public final class BatchPoolStatistics implements JsonSerializable<BatchPoolStat
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("url", this.url);
         jsonWriter.writeStringField("startTime",
-            this.startTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startTime));
+            this.startedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startedAt));
         jsonWriter.writeStringField("lastUpdateTime",
-            this.lastUpdateTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastUpdateTime));
+            this.lastUpdatedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastUpdatedAt));
         jsonWriter.writeJsonField("resourceStats", this.resourceStatistics);
         return jsonWriter.writeEndObject();
     }
@@ -113,8 +100,8 @@ public final class BatchPoolStatistics implements JsonSerializable<BatchPoolStat
     public static BatchPoolStatistics fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
             String url = null;
-            OffsetDateTime startTime = null;
-            OffsetDateTime lastUpdateTime = null;
+            OffsetDateTime startedAt = null;
+            OffsetDateTime lastUpdatedAt = null;
             BatchPoolResourceStatistics resourceStatistics = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
@@ -122,10 +109,10 @@ public final class BatchPoolStatistics implements JsonSerializable<BatchPoolStat
                 if ("url".equals(fieldName)) {
                     url = reader.getString();
                 } else if ("startTime".equals(fieldName)) {
-                    startTime = reader
+                    startedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("lastUpdateTime".equals(fieldName)) {
-                    lastUpdateTime = reader
+                    lastUpdatedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("resourceStats".equals(fieldName)) {
                     resourceStatistics = BatchPoolResourceStatistics.fromJson(reader);
@@ -134,7 +121,7 @@ public final class BatchPoolStatistics implements JsonSerializable<BatchPoolStat
                 }
             }
             BatchPoolStatistics deserializedBatchPoolStatistics
-                = new BatchPoolStatistics(url, startTime, lastUpdateTime);
+                = new BatchPoolStatistics(url, startedAt, lastUpdatedAt);
             deserializedBatchPoolStatistics.resourceStatistics = resourceStatistics;
             return deserializedBatchPoolStatistics;
         });
@@ -155,4 +142,17 @@ public final class BatchPoolStatistics implements JsonSerializable<BatchPoolStat
     public BatchPoolResourceStatistics getResourceStatistics() {
         return this.resourceStatistics;
     }
+
+    /*
+     * The start time of the time range covered by the statistics.
+     */
+    @Generated
+    private final OffsetDateTime startedAt;
+
+    /*
+     * The time at which the statistics were last updated. All statistics are limited to the range between startTime and
+     * lastUpdateTime.
+     */
+    @Generated
+    private final OffsetDateTime lastUpdatedAt;
 }

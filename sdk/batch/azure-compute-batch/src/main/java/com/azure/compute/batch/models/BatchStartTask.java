@@ -72,7 +72,7 @@ public final class BatchStartTask implements JsonSerializable<BatchStartTask> {
      * to the Task.
      */
     @Generated
-    private UserIdentity userIdentity;
+    private TaskUserIdentity userIdentity;
 
     /*
      * The maximum number of times the Task may be retried. The Batch service retries a Task if its exit code is
@@ -212,21 +212,8 @@ public final class BatchStartTask implements JsonSerializable<BatchStartTask> {
      * @return the userIdentity value.
      */
     @Generated
-    public UserIdentity getUserIdentity() {
+    public TaskUserIdentity getUserIdentity() {
         return this.userIdentity;
-    }
-
-    /**
-     * Set the userIdentity property: The user identity under which the StartTask runs. If omitted, the Task runs as a
-     * non-administrative user unique to the Task.
-     *
-     * @param userIdentity the userIdentity value to set.
-     * @return the BatchStartTask object itself.
-     */
-    @Generated
-    public BatchStartTask setUserIdentity(UserIdentity userIdentity) {
-        this.userIdentity = userIdentity;
-        return this;
     }
 
     /**
@@ -331,7 +318,7 @@ public final class BatchStartTask implements JsonSerializable<BatchStartTask> {
             BatchTaskContainerSettings containerSettings = null;
             List<ResourceFile> resourceFiles = null;
             List<EnvironmentSetting> environmentSettings = null;
-            UserIdentity userIdentity = null;
+            TaskUserIdentity userIdentity = null;
             Integer maxTaskRetryCount = null;
             Boolean waitForSuccess = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
@@ -346,7 +333,7 @@ public final class BatchStartTask implements JsonSerializable<BatchStartTask> {
                 } else if ("environmentSettings".equals(fieldName)) {
                     environmentSettings = reader.readArray(reader1 -> EnvironmentSetting.fromJson(reader1));
                 } else if ("userIdentity".equals(fieldName)) {
-                    userIdentity = UserIdentity.fromJson(reader);
+                    userIdentity = TaskUserIdentity.fromJson(reader);
                 } else if ("maxTaskRetryCount".equals(fieldName)) {
                     maxTaskRetryCount = reader.getNullable(JsonReader::getInt);
                 } else if ("waitForSuccess".equals(fieldName)) {
@@ -364,5 +351,18 @@ public final class BatchStartTask implements JsonSerializable<BatchStartTask> {
             deserializedBatchStartTask.waitForSuccess = waitForSuccess;
             return deserializedBatchStartTask;
         });
+    }
+
+    /**
+     * Set the userIdentity property: The user identity under which the StartTask runs. If omitted, the Task runs as a
+     * non-administrative user unique to the Task.
+     *
+     * @param userIdentity the userIdentity value to set.
+     * @return the BatchStartTask object itself.
+     */
+    @Generated
+    public BatchStartTask setUserIdentity(TaskUserIdentity userIdentity) {
+        this.userIdentity = userIdentity;
+        return this;
     }
 }

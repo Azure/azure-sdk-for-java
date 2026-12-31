@@ -144,7 +144,7 @@ public final class BatchPoolSpecification implements JsonSerializable<BatchPoolS
      * The list of user Accounts to be created on each Compute Node in the Pool.
      */
     @Generated
-    private List<UserAccount> userAccounts;
+    private List<TaskUserAccount> userAccounts;
 
     /*
      * A list of name-value pairs associated with the Pool as metadata. The Batch service does not assign any meaning to
@@ -152,12 +152,6 @@ public final class BatchPoolSpecification implements JsonSerializable<BatchPoolS
      */
     @Generated
     private List<BatchMetadataItem> metadata;
-
-    /*
-     * A list of file systems to mount on each node in the pool. This supports Azure Files, NFS, CIFS/SMB, and Blobfuse.
-     */
-    @Generated
-    private List<MountConfiguration> mountConfiguration;
 
     /*
      * The upgrade policy for the Pool. Describes an upgrade policy - automatic, manual, or rolling.
@@ -565,7 +559,7 @@ public final class BatchPoolSpecification implements JsonSerializable<BatchPoolS
      * @return the userAccounts value.
      */
     @Generated
-    public List<UserAccount> getUserAccounts() {
+    public List<TaskUserAccount> getUserAccounts() {
         return this.userAccounts;
     }
 
@@ -576,7 +570,7 @@ public final class BatchPoolSpecification implements JsonSerializable<BatchPoolS
      * @return the BatchPoolSpecification object itself.
      */
     @Generated
-    public BatchPoolSpecification setUserAccounts(List<UserAccount> userAccounts) {
+    public BatchPoolSpecification setUserAccounts(List<TaskUserAccount> userAccounts) {
         this.userAccounts = userAccounts;
         return this;
     }
@@ -606,26 +600,26 @@ public final class BatchPoolSpecification implements JsonSerializable<BatchPoolS
     }
 
     /**
-     * Get the mountConfiguration property: A list of file systems to mount on each node in the pool. This supports
+     * Get the mountConfigurations property: A list of file systems to mount on each node in the pool. This supports
      * Azure Files, NFS, CIFS/SMB, and Blobfuse.
      *
-     * @return the mountConfiguration value.
+     * @return the mountConfigurations value.
      */
     @Generated
-    public List<MountConfiguration> getMountConfiguration() {
-        return this.mountConfiguration;
+    public List<MountConfiguration> getMountConfigurations() {
+        return this.mountConfigurations;
     }
 
     /**
-     * Set the mountConfiguration property: A list of file systems to mount on each node in the pool. This supports
+     * Set the mountConfigurations property: A list of file systems to mount on each node in the pool. This supports
      * Azure Files, NFS, CIFS/SMB, and Blobfuse.
      *
-     * @param mountConfiguration the mountConfiguration value to set.
+     * @param mountConfigurations the mountConfigurations value to set.
      * @return the BatchPoolSpecification object itself.
      */
     @Generated
-    public BatchPoolSpecification setMountConfiguration(List<MountConfiguration> mountConfiguration) {
-        this.mountConfiguration = mountConfiguration;
+    public BatchPoolSpecification setMountConfigurations(List<MountConfiguration> mountConfigurations) {
+        this.mountConfigurations = mountConfigurations;
         return this;
     }
 
@@ -679,7 +673,7 @@ public final class BatchPoolSpecification implements JsonSerializable<BatchPoolS
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("userAccounts", this.userAccounts, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("metadata", this.metadata, (writer, element) -> writer.writeJson(element));
-        jsonWriter.writeArrayField("mountConfiguration", this.mountConfiguration,
+        jsonWriter.writeArrayField("mountConfiguration", this.mountConfigurations,
             (writer, element) -> writer.writeJson(element));
         jsonWriter.writeJsonField("upgradePolicy", this.upgradePolicy);
         return jsonWriter.writeEndObject();
@@ -712,9 +706,9 @@ public final class BatchPoolSpecification implements JsonSerializable<BatchPoolS
             NetworkConfiguration networkConfiguration = null;
             BatchStartTask startTask = null;
             List<BatchApplicationPackageReference> applicationPackageReferences = null;
-            List<UserAccount> userAccounts = null;
+            List<TaskUserAccount> userAccounts = null;
             List<BatchMetadataItem> metadata = null;
-            List<MountConfiguration> mountConfiguration = null;
+            List<MountConfiguration> mountConfigurations = null;
             UpgradePolicy upgradePolicy = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
@@ -752,11 +746,11 @@ public final class BatchPoolSpecification implements JsonSerializable<BatchPoolS
                     applicationPackageReferences
                         = reader.readArray(reader1 -> BatchApplicationPackageReference.fromJson(reader1));
                 } else if ("userAccounts".equals(fieldName)) {
-                    userAccounts = reader.readArray(reader1 -> UserAccount.fromJson(reader1));
+                    userAccounts = reader.readArray(reader1 -> TaskUserAccount.fromJson(reader1));
                 } else if ("metadata".equals(fieldName)) {
                     metadata = reader.readArray(reader1 -> BatchMetadataItem.fromJson(reader1));
                 } else if ("mountConfiguration".equals(fieldName)) {
-                    mountConfiguration = reader.readArray(reader1 -> MountConfiguration.fromJson(reader1));
+                    mountConfigurations = reader.readArray(reader1 -> MountConfiguration.fromJson(reader1));
                 } else if ("upgradePolicy".equals(fieldName)) {
                     upgradePolicy = UpgradePolicy.fromJson(reader);
                 } else {
@@ -780,9 +774,15 @@ public final class BatchPoolSpecification implements JsonSerializable<BatchPoolS
             deserializedBatchPoolSpecification.applicationPackageReferences = applicationPackageReferences;
             deserializedBatchPoolSpecification.userAccounts = userAccounts;
             deserializedBatchPoolSpecification.metadata = metadata;
-            deserializedBatchPoolSpecification.mountConfiguration = mountConfiguration;
+            deserializedBatchPoolSpecification.mountConfigurations = mountConfigurations;
             deserializedBatchPoolSpecification.upgradePolicy = upgradePolicy;
             return deserializedBatchPoolSpecification;
         });
     }
+
+    /*
+     * A list of file systems to mount on each node in the pool. This supports Azure Files, NFS, CIFS/SMB, and Blobfuse.
+     */
+    @Generated
+    private List<MountConfiguration> mountConfigurations;
 }

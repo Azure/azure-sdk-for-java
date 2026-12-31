@@ -88,12 +88,6 @@ public final class BatchTaskCreateParameters implements JsonSerializable<BatchTa
     private List<EnvironmentSetting> environmentSettings;
 
     /*
-     * A locality hint that can be used by the Batch service to select a Compute Node on which to start the new Task.
-     */
-    @Generated
-    private BatchAffinityDetails affinityInfo;
-
-    /*
      * The execution constraints that apply to this Task. If you do not specify constraints, the maxTaskRetryCount is
      * the maxTaskRetryCount specified for the Job, the maxWallClockTime is infinite, and the retentionTime is 7 days.
      */
@@ -113,7 +107,7 @@ public final class BatchTaskCreateParameters implements JsonSerializable<BatchTa
      * Task.
      */
     @Generated
-    private UserIdentity userIdentity;
+    private TaskUserIdentity userIdentity;
 
     /*
      * An object that indicates that the Task is a multi-instance Task, and contains information about how to run the
@@ -344,14 +338,14 @@ public final class BatchTaskCreateParameters implements JsonSerializable<BatchTa
     }
 
     /**
-     * Get the affinityInfo property: A locality hint that can be used by the Batch service to select a Compute Node on
-     * which to start the new Task.
+     * Get the affinityDetails property: A locality hint that can be used by the Batch service to select a Compute Node
+     * on which to start the new Task.
      *
-     * @return the affinityInfo value.
+     * @return the affinityDetails value.
      */
     @Generated
-    public BatchAffinityDetails getAffinityInfo() {
-        return this.affinityInfo;
+    public BatchAffinityDetails getAffinityDetails() {
+        return this.affinityDetails;
     }
 
     /**
@@ -413,21 +407,8 @@ public final class BatchTaskCreateParameters implements JsonSerializable<BatchTa
      * @return the userIdentity value.
      */
     @Generated
-    public UserIdentity getUserIdentity() {
+    public TaskUserIdentity getUserIdentity() {
         return this.userIdentity;
-    }
-
-    /**
-     * Set the userIdentity property: The user identity under which the Task runs. If omitted, the Task runs as a
-     * non-administrative user unique to the Task.
-     *
-     * @param userIdentity the userIdentity value to set.
-     * @return the BatchTaskCreateParameters object itself.
-     */
-    @Generated
-    public BatchTaskCreateParameters setUserIdentity(UserIdentity userIdentity) {
-        this.userIdentity = userIdentity;
-        return this;
     }
 
     /**
@@ -529,7 +510,7 @@ public final class BatchTaskCreateParameters implements JsonSerializable<BatchTa
         jsonWriter.writeArrayField("outputFiles", this.outputFiles, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeArrayField("environmentSettings", this.environmentSettings,
             (writer, element) -> writer.writeJson(element));
-        jsonWriter.writeJsonField("affinityInfo", this.affinityInfo);
+        jsonWriter.writeJsonField("affinityInfo", this.affinityDetails);
         jsonWriter.writeJsonField("constraints", this.constraints);
         jsonWriter.writeNumberField("requiredSlots", this.requiredSlots);
         jsonWriter.writeJsonField("userIdentity", this.userIdentity);
@@ -560,10 +541,10 @@ public final class BatchTaskCreateParameters implements JsonSerializable<BatchTa
             List<ResourceFile> resourceFiles = null;
             List<OutputFile> outputFiles = null;
             List<EnvironmentSetting> environmentSettings = null;
-            BatchAffinityDetails affinityInfo = null;
+            BatchAffinityDetails affinityDetails = null;
             BatchTaskConstraints constraints = null;
             Integer requiredSlots = null;
-            UserIdentity userIdentity = null;
+            TaskUserIdentity userIdentity = null;
             MultiInstanceSettings multiInstanceSettings = null;
             BatchTaskDependencies dependsOn = null;
             List<BatchApplicationPackageReference> applicationPackageReferences = null;
@@ -587,13 +568,13 @@ public final class BatchTaskCreateParameters implements JsonSerializable<BatchTa
                 } else if ("environmentSettings".equals(fieldName)) {
                     environmentSettings = reader.readArray(reader1 -> EnvironmentSetting.fromJson(reader1));
                 } else if ("affinityInfo".equals(fieldName)) {
-                    affinityInfo = BatchAffinityDetails.fromJson(reader);
+                    affinityDetails = BatchAffinityDetails.fromJson(reader);
                 } else if ("constraints".equals(fieldName)) {
                     constraints = BatchTaskConstraints.fromJson(reader);
                 } else if ("requiredSlots".equals(fieldName)) {
                     requiredSlots = reader.getNullable(JsonReader::getInt);
                 } else if ("userIdentity".equals(fieldName)) {
-                    userIdentity = UserIdentity.fromJson(reader);
+                    userIdentity = TaskUserIdentity.fromJson(reader);
                 } else if ("multiInstanceSettings".equals(fieldName)) {
                     multiInstanceSettings = MultiInstanceSettings.fromJson(reader);
                 } else if ("dependsOn".equals(fieldName)) {
@@ -613,7 +594,7 @@ public final class BatchTaskCreateParameters implements JsonSerializable<BatchTa
             deserializedBatchTaskCreateParameters.resourceFiles = resourceFiles;
             deserializedBatchTaskCreateParameters.outputFiles = outputFiles;
             deserializedBatchTaskCreateParameters.environmentSettings = environmentSettings;
-            deserializedBatchTaskCreateParameters.affinityInfo = affinityInfo;
+            deserializedBatchTaskCreateParameters.affinityDetails = affinityDetails;
             deserializedBatchTaskCreateParameters.constraints = constraints;
             deserializedBatchTaskCreateParameters.requiredSlots = requiredSlots;
             deserializedBatchTaskCreateParameters.userIdentity = userIdentity;
@@ -625,15 +606,34 @@ public final class BatchTaskCreateParameters implements JsonSerializable<BatchTa
     }
 
     /**
-     * Set the affinityInfo property: A locality hint that can be used by the Batch service to select a Compute Node on
-     * which to start the new Task.
+     * Set the affinityDetails property: A locality hint that can be used by the Batch service to select a Compute Node
+     * on which to start the new Task.
      *
-     * @param affinityInfo the affinityInfo value to set.
+     * @param affinityDetails the affinityDetails value to set.
      * @return the BatchTaskCreateParameters object itself.
      */
     @Generated
-    public BatchTaskCreateParameters setAffinityInfo(BatchAffinityDetails affinityInfo) {
-        this.affinityInfo = affinityInfo;
+    public BatchTaskCreateParameters setAffinityDetails(BatchAffinityDetails affinityDetails) {
+        this.affinityDetails = affinityDetails;
+        return this;
+    }
+
+    /*
+     * A locality hint that can be used by the Batch service to select a Compute Node on which to start the new Task.
+     */
+    @Generated
+    private BatchAffinityDetails affinityDetails;
+
+    /**
+     * Set the userIdentity property: The user identity under which the Task runs. If omitted, the Task runs as a
+     * non-administrative user unique to the Task.
+     *
+     * @param userIdentity the userIdentity value to set.
+     * @return the BatchTaskCreateParameters object itself.
+     */
+    @Generated
+    public BatchTaskCreateParameters setUserIdentity(TaskUserIdentity userIdentity) {
+        this.userIdentity = userIdentity;
         return this;
     }
 }

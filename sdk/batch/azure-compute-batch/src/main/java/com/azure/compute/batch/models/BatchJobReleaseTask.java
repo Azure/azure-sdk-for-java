@@ -107,7 +107,7 @@ public final class BatchJobReleaseTask implements JsonSerializable<BatchJobRelea
      * unique to the Task.
      */
     @Generated
-    private UserIdentity userIdentity;
+    private TaskUserIdentity userIdentity;
 
     /**
      * Creates an instance of BatchJobReleaseTask class.
@@ -315,21 +315,8 @@ public final class BatchJobReleaseTask implements JsonSerializable<BatchJobRelea
      * @return the userIdentity value.
      */
     @Generated
-    public UserIdentity getUserIdentity() {
+    public TaskUserIdentity getUserIdentity() {
         return this.userIdentity;
-    }
-
-    /**
-     * Set the userIdentity property: The user identity under which the Job Release Task runs. If omitted, the Task runs
-     * as a non-administrative user unique to the Task.
-     *
-     * @param userIdentity the userIdentity value to set.
-     * @return the BatchJobReleaseTask object itself.
-     */
-    @Generated
-    public BatchJobReleaseTask setUserIdentity(UserIdentity userIdentity) {
-        this.userIdentity = userIdentity;
-        return this;
     }
 
     /**
@@ -370,7 +357,7 @@ public final class BatchJobReleaseTask implements JsonSerializable<BatchJobRelea
             List<EnvironmentSetting> environmentSettings = null;
             Duration maxWallClockTime = null;
             Duration retentionTime = null;
-            UserIdentity userIdentity = null;
+            TaskUserIdentity userIdentity = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
@@ -389,7 +376,7 @@ public final class BatchJobReleaseTask implements JsonSerializable<BatchJobRelea
                 } else if ("retentionTime".equals(fieldName)) {
                     retentionTime = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
                 } else if ("userIdentity".equals(fieldName)) {
-                    userIdentity = UserIdentity.fromJson(reader);
+                    userIdentity = TaskUserIdentity.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
@@ -404,5 +391,18 @@ public final class BatchJobReleaseTask implements JsonSerializable<BatchJobRelea
             deserializedBatchJobReleaseTask.userIdentity = userIdentity;
             return deserializedBatchJobReleaseTask;
         });
+    }
+
+    /**
+     * Set the userIdentity property: The user identity under which the Job Release Task runs. If omitted, the Task runs
+     * as a non-administrative user unique to the Task.
+     *
+     * @param userIdentity the userIdentity value to set.
+     * @return the BatchJobReleaseTask object itself.
+     */
+    @Generated
+    public BatchJobReleaseTask setUserIdentity(TaskUserIdentity userIdentity) {
+        this.userIdentity = userIdentity;
+        return this;
     }
 }

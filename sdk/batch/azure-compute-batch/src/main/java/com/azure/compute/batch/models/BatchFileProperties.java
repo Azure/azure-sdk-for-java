@@ -35,7 +35,7 @@ public final class BatchFileProperties {
      *
      * @return The creation time of the file as an OffsetDateTime object, or null if the header is not present.
      */
-    public OffsetDateTime getOcpCreationTime() {
+    public OffsetDateTime getOcpCreatedAt() {
         String headerValue = headers.getValue(HttpHeaderName.fromString("ocp-creation-time"));
         return headerValue != null ? OffsetDateTime.parse(headerValue, DateTimeFormatter.RFC_1123_DATE_TIME) : null;
     }
@@ -69,11 +69,11 @@ public final class BatchFileProperties {
     }
 
     /**
-     * Retrieves the length of the file.
+     * Retrieves the length of the file in bytes.
      *
-     * @return The length of the file as a long. If the header is not present or not parseable, returns 0.
+     * @return The length of the file in bytes. If the header is not present or not parseable, returns 0.
      */
-    public long getContentLength() {
+    public long getContentLengthInBytes() {
         String value = headers.getValue(HttpHeaderName.CONTENT_LENGTH);
         try {
             return Long.parseLong(value);

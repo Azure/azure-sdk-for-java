@@ -35,19 +35,6 @@ public final class BatchJobPreparationAndReleaseTaskStatus
     @Generated
     private String nodeUrl;
 
-    /*
-     * Information about the execution status of the Job Preparation Task on this Compute Node.
-     */
-    @Generated
-    private BatchJobPreparationTaskExecutionDetails jobPreparationTaskExecutionInfo;
-
-    /*
-     * Information about the execution status of the Job Release Task on this Compute Node. This property is set only if
-     * the Job Release Task has run on the Compute Node.
-     */
-    @Generated
-    private BatchJobReleaseTaskExecutionDetails jobReleaseTaskExecutionInfo;
-
     /**
      * Creates an instance of BatchJobPreparationAndReleaseTaskStatus class.
      */
@@ -86,28 +73,6 @@ public final class BatchJobPreparationAndReleaseTaskStatus
     }
 
     /**
-     * Get the jobPreparationTaskExecutionInfo property: Information about the execution status of the Job Preparation
-     * Task on this Compute Node.
-     *
-     * @return the jobPreparationTaskExecutionInfo value.
-     */
-    @Generated
-    public BatchJobPreparationTaskExecutionDetails getJobPreparationTaskExecutionInfo() {
-        return this.jobPreparationTaskExecutionInfo;
-    }
-
-    /**
-     * Get the jobReleaseTaskExecutionInfo property: Information about the execution status of the Job Release Task on
-     * this Compute Node. This property is set only if the Job Release Task has run on the Compute Node.
-     *
-     * @return the jobReleaseTaskExecutionInfo value.
-     */
-    @Generated
-    public BatchJobReleaseTaskExecutionDetails getJobReleaseTaskExecutionInfo() {
-        return this.jobReleaseTaskExecutionInfo;
-    }
-
-    /**
      * {@inheritDoc}
      */
     @Generated
@@ -117,8 +82,8 @@ public final class BatchJobPreparationAndReleaseTaskStatus
         jsonWriter.writeStringField("poolId", this.poolId);
         jsonWriter.writeStringField("nodeId", this.nodeId);
         jsonWriter.writeStringField("nodeUrl", this.nodeUrl);
-        jsonWriter.writeJsonField("jobPreparationTaskExecutionInfo", this.jobPreparationTaskExecutionInfo);
-        jsonWriter.writeJsonField("jobReleaseTaskExecutionInfo", this.jobReleaseTaskExecutionInfo);
+        jsonWriter.writeJsonField("jobPreparationTaskExecutionInfo", this.jobPreparationTaskExecutionDetails);
+        jsonWriter.writeJsonField("jobReleaseTaskExecutionInfo", this.jobReleaseTaskExecutionDetails);
         return jsonWriter.writeEndObject();
     }
 
@@ -142,14 +107,49 @@ public final class BatchJobPreparationAndReleaseTaskStatus
                 } else if ("nodeUrl".equals(fieldName)) {
                     deserializedBatchJobPreparationAndReleaseTaskStatus.nodeUrl = reader.getString();
                 } else if ("jobPreparationTaskExecutionInfo".equals(fieldName)) {
-                    deserializedBatchJobPreparationAndReleaseTaskStatus.jobPreparationTaskExecutionInfo
+                    deserializedBatchJobPreparationAndReleaseTaskStatus.jobPreparationTaskExecutionDetails
                         = BatchJobPreparationTaskExecutionDetails.fromJson(reader);
                 } else if ("jobReleaseTaskExecutionInfo".equals(fieldName)) {
-                    deserializedBatchJobPreparationAndReleaseTaskStatus.jobReleaseTaskExecutionInfo
+                    deserializedBatchJobPreparationAndReleaseTaskStatus.jobReleaseTaskExecutionDetails
                         = BatchJobReleaseTaskExecutionDetails.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
             });
+    }
+
+    /*
+     * Information about the execution status of the Job Preparation Task on this Compute Node.
+     */
+    @Generated
+    private BatchJobPreparationTaskExecutionDetails jobPreparationTaskExecutionDetails;
+
+    /*
+     * Information about the execution status of the Job Release Task on this Compute Node. This property is set only if
+     * the Job Release Task has run on the Compute Node.
+     */
+    @Generated
+    private BatchJobReleaseTaskExecutionDetails jobReleaseTaskExecutionDetails;
+
+    /**
+     * Get the jobPreparationTaskExecutionDetails property: Information about the execution status of the Job
+     * Preparation Task on this Compute Node.
+     *
+     * @return the jobPreparationTaskExecutionDetails value.
+     */
+    @Generated
+    public BatchJobPreparationTaskExecutionDetails getJobPreparationTaskExecutionDetails() {
+        return this.jobPreparationTaskExecutionDetails;
+    }
+
+    /**
+     * Get the jobReleaseTaskExecutionDetails property: Information about the execution status of the Job Release Task
+     * on this Compute Node. This property is set only if the Job Release Task has run on the Compute Node.
+     *
+     * @return the jobReleaseTaskExecutionDetails value.
+     */
+    @Generated
+    public BatchJobReleaseTaskExecutionDetails getJobReleaseTaskExecutionDetails() {
+        return this.jobReleaseTaskExecutionDetails;
     }
 }

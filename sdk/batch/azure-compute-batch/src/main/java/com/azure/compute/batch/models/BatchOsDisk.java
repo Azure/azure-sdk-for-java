@@ -17,12 +17,6 @@ import java.io.IOException;
 public final class BatchOsDisk implements JsonSerializable<BatchOsDisk> {
 
     /*
-     * Specifies the ephemeral Disk Settings for the operating system disk used by the compute node (VM).
-     */
-    @Generated
-    private BatchDiffDiskSettings ephemeralOSDiskSettings;
-
-    /*
      * Specifies the caching requirements. Possible values are: None, ReadOnly, ReadWrite. The default values are: None
      * for Standard storage. ReadOnly for Premium storage.
      */
@@ -55,26 +49,26 @@ public final class BatchOsDisk implements JsonSerializable<BatchOsDisk> {
     }
 
     /**
-     * Get the ephemeralOSDiskSettings property: Specifies the ephemeral Disk Settings for the operating system disk
+     * Get the ephemeralOsDiskSettings property: Specifies the ephemeral Disk Settings for the operating system disk
      * used by the compute node (VM).
      *
-     * @return the ephemeralOSDiskSettings value.
+     * @return the ephemeralOsDiskSettings value.
      */
     @Generated
-    public BatchDiffDiskSettings getEphemeralOSDiskSettings() {
-        return this.ephemeralOSDiskSettings;
+    public BatchDiffDiskSettings getEphemeralOsDiskSettings() {
+        return this.ephemeralOsDiskSettings;
     }
 
     /**
-     * Set the ephemeralOSDiskSettings property: Specifies the ephemeral Disk Settings for the operating system disk
+     * Set the ephemeralOsDiskSettings property: Specifies the ephemeral Disk Settings for the operating system disk
      * used by the compute node (VM).
      *
-     * @param ephemeralOSDiskSettings the ephemeralOSDiskSettings value to set.
+     * @param ephemeralOsDiskSettings the ephemeralOsDiskSettings value to set.
      * @return the BatchOsDisk object itself.
      */
     @Generated
-    public BatchOsDisk setEphemeralOSDiskSettings(BatchDiffDiskSettings ephemeralOSDiskSettings) {
-        this.ephemeralOSDiskSettings = ephemeralOSDiskSettings;
+    public BatchOsDisk setEphemeralOsDiskSettings(BatchDiffDiskSettings ephemeralOsDiskSettings) {
+        this.ephemeralOsDiskSettings = ephemeralOsDiskSettings;
         return this;
     }
 
@@ -164,7 +158,7 @@ public final class BatchOsDisk implements JsonSerializable<BatchOsDisk> {
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeJsonField("ephemeralOSDiskSettings", this.ephemeralOSDiskSettings);
+        jsonWriter.writeJsonField("ephemeralOSDiskSettings", this.ephemeralOsDiskSettings);
         jsonWriter.writeStringField("caching", this.caching == null ? null : this.caching.toString());
         jsonWriter.writeNumberField("diskSizeGB", this.diskSizeGB);
         jsonWriter.writeJsonField("managedDisk", this.managedDisk);
@@ -185,7 +179,7 @@ public final class BatchOsDisk implements JsonSerializable<BatchOsDisk> {
         return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, BatchOsDisk::new,
             (deserializedBatchOsDisk, fieldName, reader) -> {
                 if ("ephemeralOSDiskSettings".equals(fieldName)) {
-                    deserializedBatchOsDisk.ephemeralOSDiskSettings = BatchDiffDiskSettings.fromJson(reader);
+                    deserializedBatchOsDisk.ephemeralOsDiskSettings = BatchDiffDiskSettings.fromJson(reader);
                 } else if ("caching".equals(fieldName)) {
                     deserializedBatchOsDisk.caching = BatchCachingType.fromString(reader.getString());
                 } else if ("diskSizeGB".equals(fieldName)) {
@@ -212,4 +206,10 @@ public final class BatchOsDisk implements JsonSerializable<BatchOsDisk> {
         this.caching = caching;
         return this;
     }
+
+    /*
+     * Specifies the ephemeral Disk Settings for the operating system disk used by the compute node (VM).
+     */
+    @Generated
+    private BatchDiffDiskSettings ephemeralOsDiskSettings;
 }

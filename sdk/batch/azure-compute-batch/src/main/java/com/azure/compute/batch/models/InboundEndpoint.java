@@ -36,12 +36,6 @@ public final class InboundEndpoint implements JsonSerializable<InboundEndpoint> 
     private final String publicIpAddress;
 
     /*
-     * The public fully qualified domain name for the Compute Node.
-     */
-    @Generated
-    private final String publicFQDN;
-
-    /*
      * The public port number of the endpoint.
      */
     @Generated
@@ -59,17 +53,17 @@ public final class InboundEndpoint implements JsonSerializable<InboundEndpoint> 
      * @param name the name value to set.
      * @param protocol the protocol value to set.
      * @param publicIpAddress the publicIpAddress value to set.
-     * @param publicFQDN the publicFQDN value to set.
+     * @param publicFqdn the publicFqdn value to set.
      * @param frontendPort the frontendPort value to set.
      * @param backendPort the backendPort value to set.
      */
     @Generated
-    private InboundEndpoint(String name, InboundEndpointProtocol protocol, String publicIpAddress, String publicFQDN,
+    private InboundEndpoint(String name, InboundEndpointProtocol protocol, String publicIpAddress, String publicFqdn,
         int frontendPort, int backendPort) {
         this.name = name;
         this.protocol = protocol;
         this.publicIpAddress = publicIpAddress;
-        this.publicFQDN = publicFQDN;
+        this.publicFqdn = publicFqdn;
         this.frontendPort = frontendPort;
         this.backendPort = backendPort;
     }
@@ -105,13 +99,13 @@ public final class InboundEndpoint implements JsonSerializable<InboundEndpoint> 
     }
 
     /**
-     * Get the publicFQDN property: The public fully qualified domain name for the Compute Node.
+     * Get the publicFqdn property: The public fully qualified domain name for the Compute Node.
      *
-     * @return the publicFQDN value.
+     * @return the publicFqdn value.
      */
     @Generated
-    public String getPublicFQDN() {
-        return this.publicFQDN;
+    public String getPublicFqdn() {
+        return this.publicFqdn;
     }
 
     /**
@@ -144,7 +138,7 @@ public final class InboundEndpoint implements JsonSerializable<InboundEndpoint> 
         jsonWriter.writeStringField("name", this.name);
         jsonWriter.writeStringField("protocol", this.protocol == null ? null : this.protocol.toString());
         jsonWriter.writeStringField("publicIPAddress", this.publicIpAddress);
-        jsonWriter.writeStringField("publicFQDN", this.publicFQDN);
+        jsonWriter.writeStringField("publicFQDN", this.publicFqdn);
         jsonWriter.writeIntField("frontendPort", this.frontendPort);
         jsonWriter.writeIntField("backendPort", this.backendPort);
         return jsonWriter.writeEndObject();
@@ -165,7 +159,7 @@ public final class InboundEndpoint implements JsonSerializable<InboundEndpoint> 
             String name = null;
             InboundEndpointProtocol protocol = null;
             String publicIpAddress = null;
-            String publicFQDN = null;
+            String publicFqdn = null;
             int frontendPort = 0;
             int backendPort = 0;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
@@ -178,7 +172,7 @@ public final class InboundEndpoint implements JsonSerializable<InboundEndpoint> 
                 } else if ("publicIPAddress".equals(fieldName)) {
                     publicIpAddress = reader.getString();
                 } else if ("publicFQDN".equals(fieldName)) {
-                    publicFQDN = reader.getString();
+                    publicFqdn = reader.getString();
                 } else if ("frontendPort".equals(fieldName)) {
                     frontendPort = reader.getInt();
                 } else if ("backendPort".equals(fieldName)) {
@@ -187,7 +181,13 @@ public final class InboundEndpoint implements JsonSerializable<InboundEndpoint> 
                     reader.skipChildren();
                 }
             }
-            return new InboundEndpoint(name, protocol, publicIpAddress, publicFQDN, frontendPort, backendPort);
+            return new InboundEndpoint(name, protocol, publicIpAddress, publicFqdn, frontendPort, backendPort);
         });
     }
+
+    /*
+     * The public fully qualified domain name for the Compute Node.
+     */
+    @Generated
+    private final String publicFqdn;
 }

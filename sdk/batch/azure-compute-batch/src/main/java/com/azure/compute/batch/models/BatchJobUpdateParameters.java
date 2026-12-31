@@ -49,16 +49,6 @@ public final class BatchJobUpdateParameters implements JsonSerializable<BatchJob
     private BatchJobConstraints constraints;
 
     /*
-     * The Pool on which the Batch service runs the Job's Tasks. You may change the Pool for a Job only when the Job is
-     * disabled. The Patch Job call will fail if you include the poolInfo element and the Job is not disabled. If you
-     * specify an autoPoolSpecification in the poolInfo, only the keepAlive property of the autoPoolSpecification can be
-     * updated, and then only if the autoPoolSpecification has a poolLifetimeOption of Job (other job properties can be
-     * updated as normal). If omitted, the Job continues to run on its current Pool.
-     */
-    @Generated
-    private BatchPoolDetails poolInfo;
-
-    /*
      * The action the Batch service should take when all Tasks in the Job are in the completed state. If omitted, the
      * completion behavior is left unchanged. You may not change the value from terminatejob to noaction - that is, once
      * you have engaged automatic Job termination, you cannot turn it off again. If you try to do this, the request
@@ -198,17 +188,17 @@ public final class BatchJobUpdateParameters implements JsonSerializable<BatchJob
     }
 
     /**
-     * Get the poolInfo property: The Pool on which the Batch service runs the Job's Tasks. You may change the Pool for
-     * a Job only when the Job is disabled. The Patch Job call will fail if you include the poolInfo element and the Job
-     * is not disabled. If you specify an autoPoolSpecification in the poolInfo, only the keepAlive property of the
+     * Get the poolDetails property: The Pool on which the Batch service runs the Job's Tasks. You may change the Pool
+     * for a Job only when the Job is disabled. The Patch Job call will fail if you include the poolInfo element and the
+     * Job is not disabled. If you specify an autoPoolSpecification in the poolInfo, only the keepAlive property of the
      * autoPoolSpecification can be updated, and then only if the autoPoolSpecification has a poolLifetimeOption of Job
      * (other job properties can be updated as normal). If omitted, the Job continues to run on its current Pool.
      *
-     * @return the poolInfo value.
+     * @return the poolDetails value.
      */
     @Generated
-    public BatchPoolDetails getPoolInfo() {
-        return this.poolInfo;
+    public BatchPoolDetails getPoolDetails() {
+        return this.poolDetails;
     }
 
     /**
@@ -300,7 +290,7 @@ public final class BatchJobUpdateParameters implements JsonSerializable<BatchJob
         jsonWriter.writeBooleanField("allowTaskPreemption", this.allowTaskPreemption);
         jsonWriter.writeNumberField("maxParallelTasks", this.maxParallelTasks);
         jsonWriter.writeJsonField("constraints", this.constraints);
-        jsonWriter.writeJsonField("poolInfo", this.poolInfo);
+        jsonWriter.writeJsonField("poolInfo", this.poolDetails);
         jsonWriter.writeStringField("onAllTasksComplete",
             this.allTasksCompleteMode == null ? null : this.allTasksCompleteMode.toString());
         jsonWriter.writeArrayField("metadata", this.metadata, (writer, element) -> writer.writeJson(element));
@@ -330,7 +320,7 @@ public final class BatchJobUpdateParameters implements JsonSerializable<BatchJob
                 } else if ("constraints".equals(fieldName)) {
                     deserializedBatchJobUpdateParameters.constraints = BatchJobConstraints.fromJson(reader);
                 } else if ("poolInfo".equals(fieldName)) {
-                    deserializedBatchJobUpdateParameters.poolInfo = BatchPoolDetails.fromJson(reader);
+                    deserializedBatchJobUpdateParameters.poolDetails = BatchPoolDetails.fromJson(reader);
                 } else if ("onAllTasksComplete".equals(fieldName)) {
                     deserializedBatchJobUpdateParameters.allTasksCompleteMode
                         = BatchAllTasksCompleteMode.fromString(reader.getString());
@@ -347,18 +337,28 @@ public final class BatchJobUpdateParameters implements JsonSerializable<BatchJob
     }
 
     /**
-     * Set the poolInfo property: The Pool on which the Batch service runs the Job's Tasks. You may change the Pool for
-     * a Job only when the Job is disabled. The Patch Job call will fail if you include the poolInfo element and the Job
-     * is not disabled. If you specify an autoPoolSpecification in the poolInfo, only the keepAlive property of the
+     * Set the poolDetails property: The Pool on which the Batch service runs the Job's Tasks. You may change the Pool
+     * for a Job only when the Job is disabled. The Patch Job call will fail if you include the poolInfo element and the
+     * Job is not disabled. If you specify an autoPoolSpecification in the poolInfo, only the keepAlive property of the
      * autoPoolSpecification can be updated, and then only if the autoPoolSpecification has a poolLifetimeOption of Job
      * (other job properties can be updated as normal). If omitted, the Job continues to run on its current Pool.
      *
-     * @param poolInfo the poolInfo value to set.
+     * @param poolDetails the poolDetails value to set.
      * @return the BatchJobUpdateParameters object itself.
      */
     @Generated
-    public BatchJobUpdateParameters setPoolInfo(BatchPoolDetails poolInfo) {
-        this.poolInfo = poolInfo;
+    public BatchJobUpdateParameters setPoolDetails(BatchPoolDetails poolDetails) {
+        this.poolDetails = poolDetails;
         return this;
     }
+
+    /*
+     * The Pool on which the Batch service runs the Job's Tasks. You may change the Pool for a Job only when the Job is
+     * disabled. The Patch Job call will fail if you include the poolInfo element and the Job is not disabled. If you
+     * specify an autoPoolSpecification in the poolInfo, only the keepAlive property of the autoPoolSpecification can be
+     * updated, and then only if the autoPoolSpecification has a poolLifetimeOption of Job (other job properties can be
+     * updated as normal). If omitted, the Job continues to run on its current Pool.
+     */
+    @Generated
+    private BatchPoolDetails poolDetails;
 }

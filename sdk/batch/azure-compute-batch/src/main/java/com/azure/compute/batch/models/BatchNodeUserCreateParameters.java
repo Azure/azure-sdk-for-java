@@ -27,13 +27,6 @@ public final class BatchNodeUserCreateParameters implements JsonSerializable<Bat
     private final String name;
 
     /*
-     * The time at which the Account should expire. If omitted, the default is 1 day from the current time. For Linux
-     * Compute Nodes, the expiryTime has a precision up to a day.
-     */
-    @Generated
-    private OffsetDateTime expiryTime;
-
-    /*
      * The password of the Account. The password is required for Windows Compute Nodes. For Linux Compute Nodes, the
      * password can optionally be specified along with the sshPublicKey property.
      */
@@ -81,26 +74,26 @@ public final class BatchNodeUserCreateParameters implements JsonSerializable<Bat
     }
 
     /**
-     * Get the expiryTime property: The time at which the Account should expire. If omitted, the default is 1 day from
+     * Get the expiresAt property: The time at which the Account should expire. If omitted, the default is 1 day from
      * the current time. For Linux Compute Nodes, the expiryTime has a precision up to a day.
      *
-     * @return the expiryTime value.
+     * @return the expiresAt value.
      */
     @Generated
-    public OffsetDateTime getExpiryTime() {
-        return this.expiryTime;
+    public OffsetDateTime getExpiresAt() {
+        return this.expiresAt;
     }
 
     /**
-     * Set the expiryTime property: The time at which the Account should expire. If omitted, the default is 1 day from
+     * Set the expiresAt property: The time at which the Account should expire. If omitted, the default is 1 day from
      * the current time. For Linux Compute Nodes, the expiryTime has a precision up to a day.
      *
-     * @param expiryTime the expiryTime value to set.
+     * @param expiresAt the expiresAt value to set.
      * @return the BatchNodeUserCreateParameters object itself.
      */
     @Generated
-    public BatchNodeUserCreateParameters setExpiryTime(OffsetDateTime expiryTime) {
-        this.expiryTime = expiryTime;
+    public BatchNodeUserCreateParameters setExpiresAt(OffsetDateTime expiresAt) {
+        this.expiresAt = expiresAt;
         return this;
     }
 
@@ -166,7 +159,7 @@ public final class BatchNodeUserCreateParameters implements JsonSerializable<Bat
         jsonWriter.writeStringField("name", this.name);
         jsonWriter.writeBooleanField("isAdmin", this.isAdmin);
         jsonWriter.writeStringField("expiryTime",
-            this.expiryTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.expiryTime));
+            this.expiresAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.expiresAt));
         jsonWriter.writeStringField("password", this.password);
         jsonWriter.writeStringField("sshPublicKey", this.sshPublicKey);
         return jsonWriter.writeEndObject();
@@ -186,7 +179,7 @@ public final class BatchNodeUserCreateParameters implements JsonSerializable<Bat
         return jsonReader.readObject(reader -> {
             String name = null;
             Boolean isAdmin = null;
-            OffsetDateTime expiryTime = null;
+            OffsetDateTime expiresAt = null;
             String password = null;
             String sshPublicKey = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
@@ -197,7 +190,7 @@ public final class BatchNodeUserCreateParameters implements JsonSerializable<Bat
                 } else if ("isAdmin".equals(fieldName)) {
                     isAdmin = reader.getNullable(JsonReader::getBoolean);
                 } else if ("expiryTime".equals(fieldName)) {
-                    expiryTime = reader
+                    expiresAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("password".equals(fieldName)) {
                     password = reader.getString();
@@ -210,7 +203,7 @@ public final class BatchNodeUserCreateParameters implements JsonSerializable<Bat
             BatchNodeUserCreateParameters deserializedBatchNodeUserCreateParameters
                 = new BatchNodeUserCreateParameters(name);
             deserializedBatchNodeUserCreateParameters.isAdmin = isAdmin;
-            deserializedBatchNodeUserCreateParameters.expiryTime = expiryTime;
+            deserializedBatchNodeUserCreateParameters.expiresAt = expiresAt;
             deserializedBatchNodeUserCreateParameters.password = password;
             deserializedBatchNodeUserCreateParameters.sshPublicKey = sshPublicKey;
             return deserializedBatchNodeUserCreateParameters;
@@ -235,4 +228,11 @@ public final class BatchNodeUserCreateParameters implements JsonSerializable<Bat
         this.isAdmin = isAdmin;
         return this;
     }
+
+    /*
+     * The time at which the Account should expire. If omitted, the default is 1 day from the current time. For Linux
+     * Compute Nodes, the expiryTime has a precision up to a day.
+     */
+    @Generated
+    private OffsetDateTime expiresAt;
 }

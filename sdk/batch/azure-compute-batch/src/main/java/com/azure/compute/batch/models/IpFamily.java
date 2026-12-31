@@ -10,48 +10,48 @@ import java.util.Collection;
 /**
  * The IP families used to specify IP versions available to the pool.
  */
-public final class IPFamily extends ExpandableStringEnum<IPFamily> {
+public final class IpFamily extends ExpandableStringEnum<IpFamily> {
 
     /**
      * IPv4 is available to the pool.
      */
     @Generated
-    public static final IPFamily IPV4 = fromString("IPv4");
+    public static final IpFamily IPV4 = fromString("IPv4");
 
     /**
      * IPv6 is available to the pool.
      */
     @Generated
-    public static final IPFamily IPV6 = fromString("IPv6");
+    public static final IpFamily IPV6 = fromString("IPv6");
 
     /**
-     * Creates a new instance of IPFamily value.
+     * Creates a new instance of IpFamily value.
      *
      * @deprecated Use the {@link #fromString(String)} factory method.
      */
     @Generated
     @Deprecated
-    public IPFamily() {
+    public IpFamily() {
     }
 
     /**
-     * Creates or finds a IPFamily from its string representation.
+     * Creates or finds a IpFamily from its string representation.
      *
      * @param name a name to look for.
-     * @return the corresponding IPFamily.
+     * @return the corresponding IpFamily.
      */
     @Generated
-    public static IPFamily fromString(String name) {
-        return fromString(name, IPFamily.class);
+    public static IpFamily fromString(String name) {
+        return fromString(name, IpFamily.class);
     }
 
     /**
-     * Gets known IPFamily values.
+     * Gets known IpFamily values.
      *
-     * @return known IPFamily values.
+     * @return known IpFamily values.
      */
     @Generated
-    public static Collection<IPFamily> values() {
-        return values(IPFamily.class);
+    public static Collection<IpFamily> values() {
+        return values(IpFamily.class);
     }
 }

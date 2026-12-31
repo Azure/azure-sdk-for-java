@@ -47,12 +47,6 @@ public final class BatchTaskDetails implements JsonSerializable<BatchTaskDetails
     @Generated
     private final BatchTaskState taskState;
 
-    /*
-     * Information about the execution of the Task.
-     */
-    @Generated
-    private BatchTaskExecutionDetails executionInfo;
-
     /**
      * Creates an instance of BatchTaskDetails class.
      *
@@ -114,13 +108,13 @@ public final class BatchTaskDetails implements JsonSerializable<BatchTaskDetails
     }
 
     /**
-     * Get the executionInfo property: Information about the execution of the Task.
+     * Get the executionDetails property: Information about the execution of the Task.
      *
-     * @return the executionInfo value.
+     * @return the executionDetails value.
      */
     @Generated
-    public BatchTaskExecutionDetails getExecutionInfo() {
-        return this.executionInfo;
+    public BatchTaskExecutionDetails getExecutionDetails() {
+        return this.executionDetails;
     }
 
     /**
@@ -135,7 +129,7 @@ public final class BatchTaskDetails implements JsonSerializable<BatchTaskDetails
         jsonWriter.writeStringField("jobId", this.jobId);
         jsonWriter.writeStringField("taskId", this.taskId);
         jsonWriter.writeNumberField("subtaskId", this.subtaskId);
-        jsonWriter.writeJsonField("executionInfo", this.executionInfo);
+        jsonWriter.writeJsonField("executionInfo", this.executionDetails);
         return jsonWriter.writeEndObject();
     }
 
@@ -156,7 +150,7 @@ public final class BatchTaskDetails implements JsonSerializable<BatchTaskDetails
             String jobId = null;
             String taskId = null;
             Integer subtaskId = null;
-            BatchTaskExecutionDetails executionInfo = null;
+            BatchTaskExecutionDetails executionDetails = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
@@ -171,7 +165,7 @@ public final class BatchTaskDetails implements JsonSerializable<BatchTaskDetails
                 } else if ("subtaskId".equals(fieldName)) {
                     subtaskId = reader.getNullable(JsonReader::getInt);
                 } else if ("executionInfo".equals(fieldName)) {
-                    executionInfo = BatchTaskExecutionDetails.fromJson(reader);
+                    executionDetails = BatchTaskExecutionDetails.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
@@ -181,8 +175,14 @@ public final class BatchTaskDetails implements JsonSerializable<BatchTaskDetails
             deserializedBatchTaskDetails.jobId = jobId;
             deserializedBatchTaskDetails.taskId = taskId;
             deserializedBatchTaskDetails.subtaskId = subtaskId;
-            deserializedBatchTaskDetails.executionInfo = executionInfo;
+            deserializedBatchTaskDetails.executionDetails = executionDetails;
             return deserializedBatchTaskDetails;
         });
     }
+
+    /*
+     * Information about the execution of the Task.
+     */
+    @Generated
+    private BatchTaskExecutionDetails executionDetails;
 }

@@ -21,18 +21,6 @@ import java.time.format.DateTimeFormatter;
 public final class BatchJobExecutionDetails implements JsonSerializable<BatchJobExecutionDetails> {
 
     /*
-     * The start time of the Job. This is the time at which the Job was created.
-     */
-    @Generated
-    private final OffsetDateTime startTime;
-
-    /*
-     * The completion time of the Job. This property is set only if the Job is in the completed state.
-     */
-    @Generated
-    private OffsetDateTime endTime;
-
-    /*
      * The ID of the Pool to which this Job is assigned. This element contains the actual Pool where the Job is
      * assigned. When you get Job details from the service, they also contain a poolInfo element, which contains the
      * Pool configuration data from when the Job was added or updated. That poolInfo element may also contain a poolId
@@ -65,32 +53,32 @@ public final class BatchJobExecutionDetails implements JsonSerializable<BatchJob
     /**
      * Creates an instance of BatchJobExecutionDetails class.
      *
-     * @param startTime the startTime value to set.
+     * @param startedAt the startedAt value to set.
      */
     @Generated
-    private BatchJobExecutionDetails(OffsetDateTime startTime) {
-        this.startTime = startTime;
+    private BatchJobExecutionDetails(OffsetDateTime startedAt) {
+        this.startedAt = startedAt;
     }
 
     /**
-     * Get the startTime property: The start time of the Job. This is the time at which the Job was created.
+     * Get the startedAt property: The start time of the Job. This is the time at which the Job was created.
      *
-     * @return the startTime value.
+     * @return the startedAt value.
      */
     @Generated
-    public OffsetDateTime getStartTime() {
-        return this.startTime;
+    public OffsetDateTime getStartedAt() {
+        return this.startedAt;
     }
 
     /**
-     * Get the endTime property: The completion time of the Job. This property is set only if the Job is in the
+     * Get the endedAt property: The completion time of the Job. This property is set only if the Job is in the
      * completed state.
      *
-     * @return the endTime value.
+     * @return the endedAt value.
      */
     @Generated
-    public OffsetDateTime getEndTime() {
-        return this.endTime;
+    public OffsetDateTime getEndedAt() {
+        return this.endedAt;
     }
 
     /**
@@ -143,9 +131,9 @@ public final class BatchJobExecutionDetails implements JsonSerializable<BatchJob
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("startTime",
-            this.startTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startTime));
+            this.startedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startedAt));
         jsonWriter.writeStringField("endTime",
-            this.endTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.endTime));
+            this.endedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.endedAt));
         jsonWriter.writeStringField("poolId", this.poolId);
         jsonWriter.writeJsonField("schedulingError", this.schedulingError);
         jsonWriter.writeStringField("terminateReason", this.terminationReason);
@@ -164,8 +152,8 @@ public final class BatchJobExecutionDetails implements JsonSerializable<BatchJob
     @Generated
     public static BatchJobExecutionDetails fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            OffsetDateTime startTime = null;
-            OffsetDateTime endTime = null;
+            OffsetDateTime startedAt = null;
+            OffsetDateTime endedAt = null;
             String poolId = null;
             BatchJobSchedulingError schedulingError = null;
             String terminationReason = null;
@@ -173,10 +161,10 @@ public final class BatchJobExecutionDetails implements JsonSerializable<BatchJob
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
                 if ("startTime".equals(fieldName)) {
-                    startTime = reader
+                    startedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("endTime".equals(fieldName)) {
-                    endTime = reader
+                    endedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("poolId".equals(fieldName)) {
                     poolId = reader.getString();
@@ -188,12 +176,24 @@ public final class BatchJobExecutionDetails implements JsonSerializable<BatchJob
                     reader.skipChildren();
                 }
             }
-            BatchJobExecutionDetails deserializedBatchJobExecutionDetails = new BatchJobExecutionDetails(startTime);
-            deserializedBatchJobExecutionDetails.endTime = endTime;
+            BatchJobExecutionDetails deserializedBatchJobExecutionDetails = new BatchJobExecutionDetails(startedAt);
+            deserializedBatchJobExecutionDetails.endedAt = endedAt;
             deserializedBatchJobExecutionDetails.poolId = poolId;
             deserializedBatchJobExecutionDetails.schedulingError = schedulingError;
             deserializedBatchJobExecutionDetails.terminationReason = terminationReason;
             return deserializedBatchJobExecutionDetails;
         });
     }
+
+    /*
+     * The start time of the Job. This is the time at which the Job was created.
+     */
+    @Generated
+    private final OffsetDateTime startedAt;
+
+    /*
+     * The completion time of the Job. This property is set only if the Job is in the completed state.
+     */
+    @Generated
+    private OffsetDateTime endedAt;
 }

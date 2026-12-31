@@ -133,7 +133,7 @@ public final class BatchJobManagerTask implements JsonSerializable<BatchJobManag
      * unique to the Task.
      */
     @Generated
-    private UserIdentity userIdentity;
+    private TaskUserIdentity userIdentity;
 
     /*
      * Whether the Job Manager Task requires exclusive use of the Compute Node where it runs. If true, no other Tasks
@@ -432,21 +432,8 @@ public final class BatchJobManagerTask implements JsonSerializable<BatchJobManag
      * @return the userIdentity value.
      */
     @Generated
-    public UserIdentity getUserIdentity() {
+    public TaskUserIdentity getUserIdentity() {
         return this.userIdentity;
-    }
-
-    /**
-     * Set the userIdentity property: The user identity under which the Job Manager Task runs. If omitted, the Task runs
-     * as a non-administrative user unique to the Task.
-     *
-     * @param userIdentity the userIdentity value to set.
-     * @return the BatchJobManagerTask object itself.
-     */
-    @Generated
-    public BatchJobManagerTask setUserIdentity(UserIdentity userIdentity) {
-        this.userIdentity = userIdentity;
-        return this;
     }
 
     /**
@@ -590,7 +577,7 @@ public final class BatchJobManagerTask implements JsonSerializable<BatchJobManag
             BatchTaskConstraints constraints = null;
             Integer requiredSlots = null;
             Boolean killJobOnCompletion = null;
-            UserIdentity userIdentity = null;
+            TaskUserIdentity userIdentity = null;
             Boolean runExclusive = null;
             List<BatchApplicationPackageReference> applicationPackageReferences = null;
             Boolean allowLowPriorityNode = null;
@@ -618,7 +605,7 @@ public final class BatchJobManagerTask implements JsonSerializable<BatchJobManag
                 } else if ("killJobOnCompletion".equals(fieldName)) {
                     killJobOnCompletion = reader.getNullable(JsonReader::getBoolean);
                 } else if ("userIdentity".equals(fieldName)) {
-                    userIdentity = UserIdentity.fromJson(reader);
+                    userIdentity = TaskUserIdentity.fromJson(reader);
                 } else if ("runExclusive".equals(fieldName)) {
                     runExclusive = reader.getNullable(JsonReader::getBoolean);
                 } else if ("applicationPackageReferences".equals(fieldName)) {
@@ -645,5 +632,18 @@ public final class BatchJobManagerTask implements JsonSerializable<BatchJobManag
             deserializedBatchJobManagerTask.allowLowPriorityNode = allowLowPriorityNode;
             return deserializedBatchJobManagerTask;
         });
+    }
+
+    /**
+     * Set the userIdentity property: The user identity under which the Job Manager Task runs. If omitted, the Task runs
+     * as a non-administrative user unique to the Task.
+     *
+     * @param userIdentity the userIdentity value to set.
+     * @return the BatchJobManagerTask object itself.
+     */
+    @Generated
+    public BatchJobManagerTask setUserIdentity(TaskUserIdentity userIdentity) {
+        this.userIdentity = userIdentity;
+        return this;
     }
 }

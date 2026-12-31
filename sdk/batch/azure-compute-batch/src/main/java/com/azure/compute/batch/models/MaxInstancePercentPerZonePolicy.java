@@ -23,20 +23,14 @@ public final class MaxInstancePercentPerZonePolicy implements JsonSerializable<M
     @Generated
     private Boolean enabled;
 
-    /*
-     * The maximum percentage of Pool instances that may be allocated in a single availability zone.
-     */
-    @Generated
-    private final int value;
-
     /**
      * Creates an instance of MaxInstancePercentPerZonePolicy class.
      *
-     * @param value the value value to set.
+     * @param maxInstancePercent the maxInstancePercent value to set.
      */
     @Generated
-    public MaxInstancePercentPerZonePolicy(int value) {
-        this.value = value;
+    public MaxInstancePercentPerZonePolicy(int maxInstancePercent) {
+        this.maxInstancePercent = maxInstancePercent;
     }
 
     /**
@@ -62,24 +56,13 @@ public final class MaxInstancePercentPerZonePolicy implements JsonSerializable<M
     }
 
     /**
-     * Get the value property: The maximum percentage of Pool instances that may be allocated in a single availability
-     * zone.
-     *
-     * @return the value value.
-     */
-    @Generated
-    public int getValue() {
-        return this.value;
-    }
-
-    /**
      * {@inheritDoc}
      */
     @Generated
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
-        jsonWriter.writeIntField("value", this.value);
+        jsonWriter.writeIntField("value", this.maxInstancePercent);
         jsonWriter.writeBooleanField("enabled", this.enabled);
         return jsonWriter.writeEndObject();
     }
@@ -96,13 +79,13 @@ public final class MaxInstancePercentPerZonePolicy implements JsonSerializable<M
     @Generated
     public static MaxInstancePercentPerZonePolicy fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            int value = 0;
+            int maxInstancePercent = 0;
             Boolean enabled = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
                 if ("value".equals(fieldName)) {
-                    value = reader.getInt();
+                    maxInstancePercent = reader.getInt();
                 } else if ("enabled".equals(fieldName)) {
                     enabled = reader.getNullable(JsonReader::getBoolean);
                 } else {
@@ -110,9 +93,26 @@ public final class MaxInstancePercentPerZonePolicy implements JsonSerializable<M
                 }
             }
             MaxInstancePercentPerZonePolicy deserializedMaxInstancePercentPerZonePolicy
-                = new MaxInstancePercentPerZonePolicy(value);
+                = new MaxInstancePercentPerZonePolicy(maxInstancePercent);
             deserializedMaxInstancePercentPerZonePolicy.enabled = enabled;
             return deserializedMaxInstancePercentPerZonePolicy;
         });
+    }
+
+    /*
+     * The maximum percentage of Pool instances that may be allocated in a single availability zone.
+     */
+    @Generated
+    private final int maxInstancePercent;
+
+    /**
+     * Get the maxInstancePercent property: The maximum percentage of Pool instances that may be allocated in a single
+     * availability zone.
+     *
+     * @return the maxInstancePercent value.
+     */
+    @Generated
+    public int getMaxInstancePercent() {
+        return this.maxInstancePercent;
     }
 }

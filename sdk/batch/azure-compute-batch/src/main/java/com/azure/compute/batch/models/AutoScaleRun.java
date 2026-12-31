@@ -21,12 +21,6 @@ import java.time.format.DateTimeFormatter;
 public final class AutoScaleRun implements JsonSerializable<AutoScaleRun> {
 
     /*
-     * The time at which the autoscale formula was last evaluated.
-     */
-    @Generated
-    private final OffsetDateTime timestamp;
-
-    /*
      * The final values of all variables used in the evaluation of the autoscale formula. Each variable value is
      * returned in the form $variable=value, and variables are separated by semicolons.
      */
@@ -43,21 +37,11 @@ public final class AutoScaleRun implements JsonSerializable<AutoScaleRun> {
     /**
      * Creates an instance of AutoScaleRun class.
      *
-     * @param timestamp the timestamp value to set.
+     * @param lastEvaluatedAt the lastEvaluatedAt value to set.
      */
     @Generated
-    private AutoScaleRun(OffsetDateTime timestamp) {
-        this.timestamp = timestamp;
-    }
-
-    /**
-     * Get the timestamp property: The time at which the autoscale formula was last evaluated.
-     *
-     * @return the timestamp value.
-     */
-    @Generated
-    public OffsetDateTime getTimestamp() {
-        return this.timestamp;
+    private AutoScaleRun(OffsetDateTime lastEvaluatedAt) {
+        this.lastEvaluatedAt = lastEvaluatedAt;
     }
 
     /**
@@ -90,7 +74,7 @@ public final class AutoScaleRun implements JsonSerializable<AutoScaleRun> {
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("timestamp",
-            this.timestamp == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.timestamp));
+            this.lastEvaluatedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastEvaluatedAt));
         jsonWriter.writeStringField("results", this.results);
         jsonWriter.writeJsonField("error", this.error);
         return jsonWriter.writeEndObject();
@@ -108,14 +92,14 @@ public final class AutoScaleRun implements JsonSerializable<AutoScaleRun> {
     @Generated
     public static AutoScaleRun fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            OffsetDateTime timestamp = null;
+            OffsetDateTime lastEvaluatedAt = null;
             String results = null;
             AutoScaleRunError error = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
                 if ("timestamp".equals(fieldName)) {
-                    timestamp = reader
+                    lastEvaluatedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("results".equals(fieldName)) {
                     results = reader.getString();
@@ -125,10 +109,26 @@ public final class AutoScaleRun implements JsonSerializable<AutoScaleRun> {
                     reader.skipChildren();
                 }
             }
-            AutoScaleRun deserializedAutoScaleRun = new AutoScaleRun(timestamp);
+            AutoScaleRun deserializedAutoScaleRun = new AutoScaleRun(lastEvaluatedAt);
             deserializedAutoScaleRun.results = results;
             deserializedAutoScaleRun.error = error;
             return deserializedAutoScaleRun;
         });
     }
+
+    /**
+     * Get the lastEvaluatedAt property: The time at which the autoscale formula was last evaluated.
+     *
+     * @return the lastEvaluatedAt value.
+     */
+    @Generated
+    public OffsetDateTime getLastEvaluatedAt() {
+        return this.lastEvaluatedAt;
+    }
+
+    /*
+     * The time at which the autoscale formula was last evaluated.
+     */
+    @Generated
+    private final OffsetDateTime lastEvaluatedAt;
 }

@@ -57,18 +57,6 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
     private String eTag;
 
     /*
-     * The last modified time of the Task.
-     */
-    @Generated
-    private OffsetDateTime lastModified;
-
-    /*
-     * The creation time of the Task.
-     */
-    @Generated
-    private OffsetDateTime creationTime;
-
-    /*
      * How the Batch service should respond when the Task completes.
      */
     @Generated
@@ -81,23 +69,10 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
     private BatchTaskState state;
 
     /*
-     * The time at which the Task entered its current state.
-     */
-    @Generated
-    private OffsetDateTime stateTransitionTime;
-
-    /*
      * The previous state of the Task. This property is not set if the Task is in its initial Active state.
      */
     @Generated
     private BatchTaskState previousState;
-
-    /*
-     * The time at which the Task entered its previous state. This property is not set if the Task is in its initial
-     * Active state.
-     */
-    @Generated
-    private OffsetDateTime previousStateTransitionTime;
 
     /*
      * The command line of the Task. For multi-instance Tasks, the command line is executed as the primary Task, after
@@ -148,12 +123,6 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
     private List<EnvironmentSetting> environmentSettings;
 
     /*
-     * A locality hint that can be used by the Batch service to select a Compute Node on which to start the new Task.
-     */
-    @Generated
-    private BatchAffinityDetails affinityInfo;
-
-    /*
      * The execution constraints that apply to this Task.
      */
     @Generated
@@ -172,19 +141,7 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
      * Task.
      */
     @Generated
-    private UserIdentity userIdentity;
-
-    /*
-     * Information about the execution of the Task.
-     */
-    @Generated
-    private BatchTaskExecutionDetails executionInfo;
-
-    /*
-     * Information about the Compute Node on which the Task ran.
-     */
-    @Generated
-    private BatchNodeDetails nodeInfo;
+    private TaskUserIdentity userIdentity;
 
     /*
      * An object that indicates that the Task is a multi-instance Task, and contains information about how to run the
@@ -264,23 +221,23 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
     }
 
     /**
-     * Get the lastModified property: The last modified time of the Task.
+     * Get the lastModifiedAt property: The last modified time of the Task.
      *
-     * @return the lastModified value.
+     * @return the lastModifiedAt value.
      */
     @Generated
-    public OffsetDateTime getLastModified() {
-        return this.lastModified;
+    public OffsetDateTime getLastModifiedAt() {
+        return this.lastModifiedAt;
     }
 
     /**
-     * Get the creationTime property: The creation time of the Task.
+     * Get the createdAt property: The creation time of the Task.
      *
-     * @return the creationTime value.
+     * @return the createdAt value.
      */
     @Generated
-    public OffsetDateTime getCreationTime() {
-        return this.creationTime;
+    public OffsetDateTime getCreatedAt() {
+        return this.createdAt;
     }
 
     /**
@@ -304,13 +261,13 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
     }
 
     /**
-     * Get the stateTransitionTime property: The time at which the Task entered its current state.
+     * Get the stateTransitionedAt property: The time at which the Task entered its current state.
      *
-     * @return the stateTransitionTime value.
+     * @return the stateTransitionedAt value.
      */
     @Generated
-    public OffsetDateTime getStateTransitionTime() {
-        return this.stateTransitionTime;
+    public OffsetDateTime getStateTransitionedAt() {
+        return this.stateTransitionedAt;
     }
 
     /**
@@ -325,14 +282,14 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
     }
 
     /**
-     * Get the previousStateTransitionTime property: The time at which the Task entered its previous state. This
+     * Get the previousStateTransitionedAt property: The time at which the Task entered its previous state. This
      * property is not set if the Task is in its initial Active state.
      *
-     * @return the previousStateTransitionTime value.
+     * @return the previousStateTransitionedAt value.
      */
     @Generated
-    public OffsetDateTime getPreviousStateTransitionTime() {
-        return this.previousStateTransitionTime;
+    public OffsetDateTime getPreviousStateTransitionedAt() {
+        return this.previousStateTransitionedAt;
     }
 
     /**
@@ -406,14 +363,14 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
     }
 
     /**
-     * Get the affinityInfo property: A locality hint that can be used by the Batch service to select a Compute Node on
-     * which to start the new Task.
+     * Get the affinityDetails property: A locality hint that can be used by the Batch service to select a Compute Node
+     * on which to start the new Task.
      *
-     * @return the affinityInfo value.
+     * @return the affinityDetails value.
      */
     @Generated
-    public BatchAffinityDetails getAffinityInfo() {
-        return this.affinityInfo;
+    public BatchAffinityDetails getAffinityDetails() {
+        return this.affinityDetails;
     }
 
     /**
@@ -457,28 +414,28 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
      * @return the userIdentity value.
      */
     @Generated
-    public UserIdentity getUserIdentity() {
+    public TaskUserIdentity getUserIdentity() {
         return this.userIdentity;
     }
 
     /**
-     * Get the executionInfo property: Information about the execution of the Task.
+     * Get the executionDetails property: Information about the execution of the Task.
      *
-     * @return the executionInfo value.
+     * @return the executionDetails value.
      */
     @Generated
-    public BatchTaskExecutionDetails getExecutionInfo() {
-        return this.executionInfo;
+    public BatchTaskExecutionDetails getExecutionDetails() {
+        return this.executionDetails;
     }
 
     /**
-     * Get the nodeInfo property: Information about the Compute Node on which the Task ran.
+     * Get the nodeDetails property: Information about the Compute Node on which the Task ran.
      *
-     * @return the nodeInfo value.
+     * @return the nodeDetails value.
      */
     @Generated
-    public BatchNodeDetails getNodeInfo() {
-        return this.nodeInfo;
+    public BatchNodeDetails getNodeDetails() {
+        return this.nodeDetails;
     }
 
     /**
@@ -552,15 +509,15 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
                 } else if ("eTag".equals(fieldName)) {
                     deserializedBatchTask.eTag = reader.getString();
                 } else if ("lastModified".equals(fieldName)) {
-                    deserializedBatchTask.lastModified = reader
+                    deserializedBatchTask.lastModifiedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("creationTime".equals(fieldName)) {
-                    deserializedBatchTask.creationTime = reader
+                    deserializedBatchTask.createdAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("state".equals(fieldName)) {
                     deserializedBatchTask.state = BatchTaskState.fromString(reader.getString());
                 } else if ("stateTransitionTime".equals(fieldName)) {
-                    deserializedBatchTask.stateTransitionTime = reader
+                    deserializedBatchTask.stateTransitionedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("commandLine".equals(fieldName)) {
                     deserializedBatchTask.commandLine = reader.getString();
@@ -571,7 +528,7 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
                 } else if ("previousState".equals(fieldName)) {
                     deserializedBatchTask.previousState = BatchTaskState.fromString(reader.getString());
                 } else if ("previousStateTransitionTime".equals(fieldName)) {
-                    deserializedBatchTask.previousStateTransitionTime = reader
+                    deserializedBatchTask.previousStateTransitionedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("containerSettings".equals(fieldName)) {
                     deserializedBatchTask.containerSettings = BatchTaskContainerSettings.fromJson(reader);
@@ -586,17 +543,17 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
                         = reader.readArray(reader1 -> EnvironmentSetting.fromJson(reader1));
                     deserializedBatchTask.environmentSettings = environmentSettings;
                 } else if ("affinityInfo".equals(fieldName)) {
-                    deserializedBatchTask.affinityInfo = BatchAffinityDetails.fromJson(reader);
+                    deserializedBatchTask.affinityDetails = BatchAffinityDetails.fromJson(reader);
                 } else if ("constraints".equals(fieldName)) {
                     deserializedBatchTask.constraints = BatchTaskConstraints.fromJson(reader);
                 } else if ("requiredSlots".equals(fieldName)) {
                     deserializedBatchTask.requiredSlots = reader.getNullable(JsonReader::getInt);
                 } else if ("userIdentity".equals(fieldName)) {
-                    deserializedBatchTask.userIdentity = UserIdentity.fromJson(reader);
+                    deserializedBatchTask.userIdentity = TaskUserIdentity.fromJson(reader);
                 } else if ("executionInfo".equals(fieldName)) {
-                    deserializedBatchTask.executionInfo = BatchTaskExecutionDetails.fromJson(reader);
+                    deserializedBatchTask.executionDetails = BatchTaskExecutionDetails.fromJson(reader);
                 } else if ("nodeInfo".equals(fieldName)) {
-                    deserializedBatchTask.nodeInfo = BatchNodeDetails.fromJson(reader);
+                    deserializedBatchTask.nodeDetails = BatchNodeDetails.fromJson(reader);
                 } else if ("multiInstanceSettings".equals(fieldName)) {
                     deserializedBatchTask.multiInstanceSettings = MultiInstanceSettings.fromJson(reader);
                 } else if ("stats".equals(fieldName)) {
@@ -630,4 +587,47 @@ public final class BatchTask implements JsonSerializable<BatchTask> {
     public BatchTaskStatistics getTaskStatistics() {
         return this.taskStatistics;
     }
+
+    /*
+     * The last modified time of the Task.
+     */
+    @Generated
+    private OffsetDateTime lastModifiedAt;
+
+    /*
+     * The creation time of the Task.
+     */
+    @Generated
+    private OffsetDateTime createdAt;
+
+    /*
+     * The time at which the Task entered its current state.
+     */
+    @Generated
+    private OffsetDateTime stateTransitionedAt;
+
+    /*
+     * The time at which the Task entered its previous state. This property is not set if the Task is in its initial
+     * Active state.
+     */
+    @Generated
+    private OffsetDateTime previousStateTransitionedAt;
+
+    /*
+     * A locality hint that can be used by the Batch service to select a Compute Node on which to start the new Task.
+     */
+    @Generated
+    private BatchAffinityDetails affinityDetails;
+
+    /*
+     * Information about the execution of the Task.
+     */
+    @Generated
+    private BatchTaskExecutionDetails executionDetails;
+
+    /*
+     * Information about the Compute Node on which the Task ran.
+     */
+    @Generated
+    private BatchNodeDetails nodeDetails;
 }

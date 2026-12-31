@@ -18,7 +18,7 @@ import com.azure.compute.batch.models.BatchVmImageReference;
 import com.azure.compute.batch.models.ElevationLevel;
 import com.azure.compute.batch.models.NetworkConfiguration;
 import com.azure.compute.batch.models.SchedulingState;
-import com.azure.compute.batch.models.UserAccount;
+import com.azure.compute.batch.models.TaskUserAccount;
 import com.azure.compute.batch.models.VirtualMachineConfiguration;
 import com.azure.core.credential.AzureNamedKeyCredential;
 import com.azure.core.credential.TokenCredential;
@@ -189,8 +189,8 @@ class BatchClientTestBase extends TestProxyTestBase {
             VirtualMachineConfiguration configuration
                 = new VirtualMachineConfiguration(imgRef, "batch.node.windows amd64");
 
-            List<UserAccount> userList = new ArrayList<>();
-            userList.add(new UserAccount("test-user", "kt#_gahr!@aGERDXA").setElevationLevel(ElevationLevel.ADMIN));
+            List<TaskUserAccount> userList = new ArrayList<>();
+            userList.add(new TaskUserAccount("test-user", "kt#_gahr!@aGERDXA").setElevationLevel(ElevationLevel.ADMIN));
 
             // Need VNet to allow security to inject NSGs
             NetworkConfiguration networkConfiguration = createNetworkConfiguration();

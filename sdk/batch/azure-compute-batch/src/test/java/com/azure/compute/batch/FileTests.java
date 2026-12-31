@@ -153,7 +153,7 @@ public class FileTests extends BatchClientTestBase {
             BatchTask task = SyncAsyncExtension.execute(() -> batchClient.getTask(jobId, taskId),
                 () -> batchAsyncClient.getTask(jobId, taskId));
 
-            String nodeId = task.getNodeInfo().getNodeId();
+            String nodeId = task.getNodeDetails().getNodeId();
 
             // List node files
             BatchNodeFilesListOptions options = new BatchNodeFilesListOptions();
@@ -190,7 +190,7 @@ public class FileTests extends BatchClientTestBase {
                 = SyncAsyncExtension.execute(() -> batchClient.getNodeFileProperties(poolId, nodeId, finalFileName),
                     () -> batchAsyncClient.getNodeFileProperties(poolId, nodeId, finalFileName));
 
-            Assertions.assertEquals(7, fileProperties.getContentLength());
+            Assertions.assertEquals(7, fileProperties.getContentLengthInBytes());
 
         } else {
             throw new TimeoutException("Task did not complete within the specified timeout");
@@ -219,9 +219,9 @@ public class FileTests extends BatchClientTestBase {
             FileProperties fileProperties = FileProperties.fromJson(jsonReader);
 
             Assertions.assertNotNull(fileProperties);
-            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T00:00:00Z"), fileProperties.getLastModified());
-            Assertions.assertEquals(1024, fileProperties.getContentLength());
-            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T01:00:00Z"), fileProperties.getCreationTime());
+            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T00:00:00Z"), fileProperties.getLastModifiedAt());
+            Assertions.assertEquals(1024, fileProperties.getContentLengthInBytes());
+            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T01:00:00Z"), fileProperties.getCreatedAt());
             Assertions.assertEquals("application/json", fileProperties.getContentType());
             Assertions.assertEquals("rw-r--r--", fileProperties.getFileMode());
         } catch (IOException e) {

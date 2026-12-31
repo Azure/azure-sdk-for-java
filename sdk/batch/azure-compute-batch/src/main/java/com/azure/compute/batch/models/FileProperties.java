@@ -22,24 +22,6 @@ import java.util.Objects;
 public final class FileProperties implements JsonSerializable<FileProperties> {
 
     /*
-     * The file creation time. The creation time is not returned for files on Linux Compute Nodes.
-     */
-    @Generated
-    private OffsetDateTime creationTime;
-
-    /*
-     * The time at which the file was last modified.
-     */
-    @Generated
-    private final OffsetDateTime lastModified;
-
-    /*
-     * The length of the file.
-     */
-    @Generated
-    private final long contentLength;
-
-    /*
      * The content type of the file.
      */
     @Generated
@@ -54,44 +36,44 @@ public final class FileProperties implements JsonSerializable<FileProperties> {
     /**
      * Creates an instance of FileProperties class.
      *
-     * @param lastModified the lastModified value to set.
-     * @param contentLength the contentLength value to set.
+     * @param lastModifiedAt the lastModifiedAt value to set.
+     * @param contentLengthInBytes the contentLengthInBytes value to set.
      */
     @Generated
-    private FileProperties(OffsetDateTime lastModified, long contentLength) {
-        this.lastModified = lastModified;
-        this.contentLength = contentLength;
+    private FileProperties(OffsetDateTime lastModifiedAt, long contentLengthInBytes) {
+        this.lastModifiedAt = lastModifiedAt;
+        this.contentLengthInBytes = contentLengthInBytes;
     }
 
     /**
-     * Get the creationTime property: The file creation time. The creation time is not returned for files on Linux
-     * Compute Nodes.
+     * Get the createdAt property: The file creation time. The creation time is not returned for files on Linux Compute
+     * Nodes.
      *
-     * @return the creationTime value.
+     * @return the createdAt value.
      */
     @Generated
-    public OffsetDateTime getCreationTime() {
-        return this.creationTime;
+    public OffsetDateTime getCreatedAt() {
+        return this.createdAt;
     }
 
     /**
-     * Get the lastModified property: The time at which the file was last modified.
+     * Get the lastModifiedAt property: The time at which the file was last modified.
      *
-     * @return the lastModified value.
+     * @return the lastModifiedAt value.
      */
     @Generated
-    public OffsetDateTime getLastModified() {
-        return this.lastModified;
+    public OffsetDateTime getLastModifiedAt() {
+        return this.lastModifiedAt;
     }
 
     /**
-     * Get the contentLength property: The length of the file.
+     * Get the contentLengthInBytes property: The length of the file in bytes.
      *
-     * @return the contentLength value.
+     * @return the contentLengthInBytes value.
      */
     @Generated
-    public long getContentLength() {
-        return this.contentLength;
+    public long getContentLengthInBytes() {
+        return this.contentLengthInBytes;
     }
 
     /**
@@ -123,10 +105,10 @@ public final class FileProperties implements JsonSerializable<FileProperties> {
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("lastModified",
-            this.lastModified == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastModified));
-        jsonWriter.writeStringField("contentLength", Objects.toString(this.contentLength, null));
+            this.lastModifiedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastModifiedAt));
+        jsonWriter.writeStringField("contentLength", Objects.toString(this.contentLengthInBytes, null));
         jsonWriter.writeStringField("creationTime",
-            this.creationTime == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.creationTime));
+            this.createdAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.createdAt));
         jsonWriter.writeStringField("contentType", this.contentType);
         jsonWriter.writeStringField("fileMode", this.fileMode);
         return jsonWriter.writeEndObject();
@@ -144,22 +126,22 @@ public final class FileProperties implements JsonSerializable<FileProperties> {
     @Generated
     public static FileProperties fromJson(JsonReader jsonReader) throws IOException {
         return jsonReader.readObject(reader -> {
-            OffsetDateTime lastModified = null;
-            long contentLength = Long.parseLong("0");
-            OffsetDateTime creationTime = null;
+            OffsetDateTime lastModifiedAt = null;
+            long contentLengthInBytes = Long.parseLong("0");
+            OffsetDateTime createdAt = null;
             String contentType = null;
             String fileMode = null;
             while (reader.nextToken() != JsonToken.END_OBJECT) {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
                 if ("lastModified".equals(fieldName)) {
-                    lastModified = reader
+                    lastModifiedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("contentLength".equals(fieldName)) {
-                    contentLength
+                    contentLengthInBytes
                         = Long.parseLong(com.azure.compute.batch.implementation.ClientUtils.readEncodedInteger(reader));
                 } else if ("creationTime".equals(fieldName)) {
-                    creationTime = reader
+                    createdAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("contentType".equals(fieldName)) {
                     contentType = reader.getString();
@@ -169,11 +151,29 @@ public final class FileProperties implements JsonSerializable<FileProperties> {
                     reader.skipChildren();
                 }
             }
-            FileProperties deserializedFileProperties = new FileProperties(lastModified, contentLength);
-            deserializedFileProperties.creationTime = creationTime;
+            FileProperties deserializedFileProperties = new FileProperties(lastModifiedAt, contentLengthInBytes);
+            deserializedFileProperties.createdAt = createdAt;
             deserializedFileProperties.contentType = contentType;
             deserializedFileProperties.fileMode = fileMode;
             return deserializedFileProperties;
         });
     }
+
+    /*
+     * The file creation time. The creation time is not returned for files on Linux Compute Nodes.
+     */
+    @Generated
+    private OffsetDateTime createdAt;
+
+    /*
+     * The time at which the file was last modified.
+     */
+    @Generated
+    private final OffsetDateTime lastModifiedAt;
+
+    /*
+     * The length of the file in bytes.
+     */
+    @Generated
+    private final long contentLengthInBytes;
 }
