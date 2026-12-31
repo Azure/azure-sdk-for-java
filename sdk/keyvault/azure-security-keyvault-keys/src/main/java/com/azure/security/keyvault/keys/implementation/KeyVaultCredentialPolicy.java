@@ -568,10 +568,6 @@ public class KeyVaultCredentialPolicy extends BearerTokenAuthenticationPolicy {
                 new RuntimeException(String.format("The challenge resource '%s' is not a valid URI.", scope), e));
         }
 
-        String host = request.getUrl().getHost();
-        String toEndWith = "." + scopeUri.getHost();
-
-        // Returns false if the host specified in the scope does not match the requested domain.
-        return host.regionMatches(true, host.length() - toEndWith.length(), toEndWith, 0, toEndWith.length());
+        return KeyVaultEndpointValidation.matchesChallengeResource(request.getUrl().getHost(), scopeUri.getHost());
     }
 }

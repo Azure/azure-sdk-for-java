@@ -6,10 +6,59 @@ package com.azure.security.keyvault.secrets.implementation;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class KeyVaultEndpointValidationTest {
+    @Test
+    public void challengeComparisonRequiresAsciiLabelsIndependentlyOfOriginValidation() {
+        String unicodeHost = "b\u00fccher.example";
+        String asciiHost = "xn--bcher-kva.example";
+        assertFalse(KeyVaultEndpointValidation.matchesChallengeResource("unit." + unicodeHost, asciiHost));
+        assertFalse(KeyVaultEndpointValidation.matchesChallengeResource("unit." + asciiHost, unicodeHost));
+        assertFalse(KeyVaultEndpointValidation.matchesChallengeResource("unit." + unicodeHost, unicodeHost));
+        assertFalse(KeyVaultEndpointValidation.matchesChallengeResource(unicodeHost, "example"));
+        assertFalse(KeyVaultEndpointValidation.matchesChallengeResource("unit.\u212Aey.example", "key.example"));
+        assertFalse(KeyVaultEndpointValidation.matchesChallengeResource("unit.key.example", "\u212Aey.example"));
+        for (String invalid : new String[] {
+            null,
+            "",
+            ".",
+            ".service.example",
+            "unit..service.example",
+            "unit-.service.example",
+            "unit.-label.service.example",
+            "unit!dev.service.example",
+            "unit+dev.service.example",
+            "unit dev.service.example",
+            "unit@dev.service.example",
+            "unit:dev.service.example" }) {
+            assertFalse(KeyVaultEndpointValidation.matchesChallengeResource(invalid, "service.example"));
+            assertFalse(KeyVaultEndpointValidation.matchesChallengeResource("unit.service.example", invalid));
+        }
+        assertFalse(KeyVaultEndpointValidation.matchesChallengeResource("service.example", "service.example"));
+        assertFalse(KeyVaultEndpointValidation.matchesChallengeResource("unitservice.example", "service.example"));
+        assertFalse(KeyVaultEndpointValidation.matchesChallengeResource(".vault.azure.net", "vault.azure.net"));
+        assertFalse(KeyVaultEndpointValidation.matchesChallengeResource("unit.vault.azure.net", ".vault.azure.net"));
+        assertTrue(KeyVaultEndpointValidation.matchesChallengeResource("unit_dev.SERVICE.example", "service.EXAMPLE."));
+        assertTrue(KeyVaultEndpointValidation.matchesChallengeResource("unit.xn--bcher-kva.example.",
+            "XN--BCHER-KVA.example"));
+        for (String suffix : new String[] {
+            "vault.azure.net",
+            "vault.azure.cn",
+            "vault.usgovcloudapi.net",
+            "vault.microsoftazure.de",
+            "managedhsm.azure.net",
+            "managedhsm.azure.cn",
+            "managedhsm.usgovcloudapi.net",
+            "managedhsm.microsoftazure.de" }) {
+            assertTrue(KeyVaultEndpointValidation.matchesChallengeResource("unit." + suffix, suffix), suffix);
+            assertTrue(KeyVaultEndpointValidation.matchesChallengeResource("unit.region." + suffix, suffix), suffix);
+        }
+    }
+
     @Test
     public void acceptsSameOriginAbsoluteHttpUrlsWithoutChangingContinuation() {
         // URI-level coverage only, not a guarantee of transport support for every host syntax.

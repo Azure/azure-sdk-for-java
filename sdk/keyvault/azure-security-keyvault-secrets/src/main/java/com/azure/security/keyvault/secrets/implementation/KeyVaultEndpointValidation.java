@@ -10,12 +10,43 @@ import java.net.URISyntaxException;
 import java.util.Locale;
 
 /**
- * Validates Key Vault continuation destinations independently of the HTTP pipeline.
+ * Validates Key Vault request origins, continuation destinations and challenge resources.
  */
 final class KeyVaultEndpointValidation {
     private static final ClientLogger LOGGER = new ClientLogger(KeyVaultEndpointValidation.class);
 
     private KeyVaultEndpointValidation() {
+    }
+
+    static boolean matchesChallengeResource(String requestHost, String scopeHost) {
+        String host = normalizeChallengeHost(requestHost);
+        String resource = normalizeChallengeHost(scopeHost);
+        return host != null && resource != null && host.endsWith("." + resource);
+    }
+
+    private static String normalizeChallengeHost(String host) {
+        if (host == null || host.isEmpty() || host.startsWith(".") || host.contains("..")) {
+            return null;
+        }
+        // Like origin validation, require internationalized names in ASCII (punycode) form.
+        // Unicode case folding can equate distinct DNS labels.
+        for (int i = 0; i < host.length(); i++) {
+            char c = host.charAt(i);
+            if ((c < 'a' || c > 'z')
+                && (c < 'A' || c > 'Z')
+                && (c < '0' || c > '9')
+                && c != '-'
+                && c != '_'
+                && c != '.') {
+                return null;
+            }
+            if (c == '-'
+                && (i == 0 || i == host.length() - 1 || host.charAt(i - 1) == '.' || host.charAt(i + 1) == '.')) {
+                return null;
+            }
+        }
+        String name = host.endsWith(".") ? host.substring(0, host.length() - 1) : host;
+        return name.toLowerCase(Locale.ROOT);
     }
 
     static String validateNextLink(String nextLink, String endpoint) {
