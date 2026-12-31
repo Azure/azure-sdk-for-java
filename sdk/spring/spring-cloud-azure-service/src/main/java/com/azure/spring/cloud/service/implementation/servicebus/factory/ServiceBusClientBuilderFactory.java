@@ -10,6 +10,7 @@ import com.azure.core.credential.TokenCredential;
 import com.azure.core.util.ClientOptions;
 import com.azure.core.util.Configuration;
 import com.azure.messaging.servicebus.ServiceBusClientBuilder;
+import com.azure.spring.cloud.core.implementation.authentication.AuthenticationScope;
 import com.azure.spring.cloud.core.implementation.credential.descriptor.AuthenticationDescriptor;
 import com.azure.spring.cloud.core.implementation.credential.descriptor.NamedKeyAuthenticationDescriptor;
 import com.azure.spring.cloud.core.implementation.credential.descriptor.SasAuthenticationDescriptor;
@@ -22,6 +23,7 @@ import com.azure.spring.cloud.service.implementation.servicebus.properties.Servi
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.BiConsumer;
 
 /**
@@ -30,6 +32,7 @@ import java.util.function.BiConsumer;
 public class ServiceBusClientBuilderFactory extends AbstractAzureAmqpClientBuilderFactory<ServiceBusClientBuilder> {
 
     private final ServiceBusClientCommonProperties clientCommonProperties;
+    private final AuthenticationScope authenticationScope;
 
     /**
      * Create a {@link ServiceBusClientBuilderFactory} instance from the {@link ServiceBusClientCommonProperties}.
@@ -37,6 +40,9 @@ public class ServiceBusClientBuilderFactory extends AbstractAzureAmqpClientBuild
      */
     public ServiceBusClientBuilderFactory(ServiceBusClientCommonProperties serviceBusProperties) {
         this.clientCommonProperties = serviceBusProperties;
+        this.authenticationScope = serviceBusProperties instanceof ServiceBusNamespaceProperties namespaceProperties
+            ? Objects.requireNonNull(namespaceProperties.authenticationScope(), "authenticationScope")
+            : AuthenticationScope.INHERITED;
     }
 
     @Override
@@ -97,13 +103,43 @@ public class ServiceBusClientBuilderFactory extends AbstractAzureAmqpClientBuild
     }
 
     @Override
+    protected void configureCredential(ServiceBusClientBuilder builder) {
+        if (authenticationScope != AuthenticationScope.CONNECTION_STRING) {
+            super.configureCredential(builder);
+        }
+    }
+
+    @Override
+    protected void configureConnectionString(ServiceBusClientBuilder builder) {
+        if (authenticationScope == AuthenticationScope.CONNECTION_STRING) {
+            builder.connectionString(clientCommonProperties.getConnectionString());
+        } else {
+            super.configureConnectionString(builder);
+        }
+    }
+
+    @Override
+    protected void configureDefaultCredential(ServiceBusClientBuilder builder) {
+        if (authenticationScope != AuthenticationScope.CONNECTION_STRING) {
+            super.configureDefaultCredential(builder);
+        }
+    }
+
+    @Override
     protected BiConsumer<ServiceBusClientBuilder, TokenCredential> consumeDefaultTokenCredential() {
-        return (builder, tokenCredential) -> builder.credential(clientCommonProperties.getFullyQualifiedNamespace(),
-            tokenCredential);
+        return authenticationScope == AuthenticationScope.INHERITED
+            ? (builder, tokenCredential) -> builder.credential(clientCommonProperties.getFullyQualifiedNamespace(),
+                tokenCredential)
+            : (builder, tokenCredential) -> rejectFallback();
     }
 
     @Override
     protected BiConsumer<ServiceBusClientBuilder, String> consumeConnectionString() {
-        return ServiceBusClientBuilder::connectionString;
+        return authenticationScope == AuthenticationScope.SERVICE_CREDENTIAL
+            ? (builder, connectionString) -> rejectFallback() : ServiceBusClientBuilder::connectionString;
+    }
+
+    private static void rejectFallback() {
+        throw new IllegalStateException("The configured spring.cloud.azure.servicebus authentication could not be resolved.");
     }
 }

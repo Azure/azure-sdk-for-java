@@ -85,16 +85,16 @@ class AzureServiceBusAutoConfigurationTests extends AbstractAzureServiceConfigur
         azureProperties.getCredential().setClientSecret("azure-client-secret");
         azureProperties.getRetry().getExponential().setBaseDelay(Duration.ofSeconds(2));
 
-        this.getMinimalContextRunner()
+        this.contextRunner
             .withBean("azureProperties", AzureGlobalProperties.class, () -> azureProperties)
             .withPropertyValues(
-                "spring.cloud.azure.servicebus.credential.client-id=servicebus-client-id",
+                "spring.cloud.azure.servicebus.namespace=test-namespace",
                 "spring.cloud.azure.servicebus.retry.exponential.base-delay=2m")
             .run(context -> {
                 assertThat(context).hasSingleBean(AzureServiceBusProperties.class);
                 final AzureServiceBusProperties properties = context.getBean(AzureServiceBusProperties.class);
 
-                assertThat(properties.getCredential().getClientId()).isEqualTo("servicebus-client-id");
+                assertThat(properties.getCredential().getClientId()).isEqualTo("azure-client-id");
                 assertThat(properties.getCredential().getClientSecret()).isEqualTo("azure-client-secret");
                 assertThat(properties.getRetry().getExponential().getBaseDelay()).isEqualTo(Duration.ofMinutes(2));
                 assertThat(properties.getProfile().getCloudType()).isEqualTo(AzureProfileOptionsProvider.CloudType.AZURE);

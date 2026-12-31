@@ -5,6 +5,7 @@ package com.azure.spring.cloud.autoconfigure.implementation.servicebus.propertie
 
 import com.azure.messaging.servicebus.models.ServiceBusReceiveMode;
 import com.azure.messaging.servicebus.models.SubQueue;
+import com.azure.spring.cloud.core.implementation.authentication.AuthenticationScope;
 import com.azure.spring.cloud.core.implementation.util.AzurePropertiesUtils;
 import com.azure.spring.cloud.service.implementation.core.PropertiesValidator;
 import com.azure.spring.cloud.service.implementation.servicebus.properties.ServiceBusNamespaceProperties;
@@ -28,13 +29,24 @@ public class AzureServiceBusProperties extends AzureServiceBusCommonProperties
 
     public static final String PREFIX = "spring.cloud.azure.servicebus";
     private static final Logger LOGGER = LoggerFactory.getLogger(AzureServiceBusProperties.class);
+
     /**
      * Whether to enable cross entity transaction on the connection to Service bus.
      */
     private Boolean crossEntityTransactions;
+    private AuthenticationScope authenticationScope = AuthenticationScope.INHERITED;
     private final Producer producer = new Producer();
     private final Consumer consumer = new Consumer();
     private final Processor processor = new Processor();
+
+    @Override
+    public AuthenticationScope authenticationScope() {
+        return authenticationScope;
+    }
+
+    void setAuthenticationScope(AuthenticationScope authenticationScope) {
+        this.authenticationScope = authenticationScope;
+    }
 
     public Boolean getCrossEntityTransactions() {
         return crossEntityTransactions;
