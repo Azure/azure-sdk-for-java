@@ -55,6 +55,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 
 import static com.azure.core.http.vertx.implementation.VertxUtils.resetRequest;
@@ -97,6 +98,7 @@ class VertxHttpClient implements HttpClient {
     private final Duration writeTimeout;
     private final ScheduledExecutorService writeTimeoutExecutor;
     private final Duration expectContinueTimeout;
+    private final LongSupplier nanoTime;
 
     /**
      * Constructs a {@link VertxHttpClient}.
@@ -115,7 +117,7 @@ class VertxHttpClient implements HttpClient {
         io.vertx.core.net.ProxyOptions proxyOptions, Pattern nonProxyHosts, Duration responseTimeout,
         Duration writeTimeout) {
         this(client, buildOptions, proxyOptions, nonProxyHosts, responseTimeout, writeTimeout,
-            SharedExecutorService.getInstance(), EXPECT_CONTINUE_TIMEOUT);
+            SharedExecutorService.getInstance(), EXPECT_CONTINUE_TIMEOUT, System::nanoTime);
     }
 
     VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions, Duration responseTimeout,
@@ -127,12 +129,19 @@ class VertxHttpClient implements HttpClient {
     VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions, Duration responseTimeout,
         Duration writeTimeout, ScheduledExecutorService writeTimeoutExecutor, Duration expectContinueTimeout) {
         this(client, buildOptions, null, null, responseTimeout, writeTimeout, writeTimeoutExecutor,
-            expectContinueTimeout);
+            expectContinueTimeout, System::nanoTime);
+    }
+
+    VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions, Duration responseTimeout,
+        Duration writeTimeout, ScheduledExecutorService writeTimeoutExecutor, LongSupplier nanoTime) {
+        this(client, buildOptions, null, null, responseTimeout, writeTimeout, writeTimeoutExecutor,
+            EXPECT_CONTINUE_TIMEOUT, nanoTime);
     }
 
     private VertxHttpClient(io.vertx.core.http.HttpClient client, HttpClientOptions buildOptions,
         io.vertx.core.net.ProxyOptions proxyOptions, Pattern nonProxyHosts, Duration responseTimeout,
-        Duration writeTimeout, ScheduledExecutorService writeTimeoutExecutor, Duration expectContinueTimeout) {
+        Duration writeTimeout, ScheduledExecutorService writeTimeoutExecutor, Duration expectContinueTimeout,
+        LongSupplier nanoTime) {
         this.client = Objects.requireNonNull(client, "client cannot be null");
         this.buildOptions = buildOptions;
         this.proxyOptions = proxyOptions;
@@ -142,6 +151,7 @@ class VertxHttpClient implements HttpClient {
         this.writeTimeoutExecutor = Objects.requireNonNull(writeTimeoutExecutor, "writeTimeoutExecutor cannot be null");
         this.expectContinueTimeout
             = Objects.requireNonNull(expectContinueTimeout, "expectContinueTimeout cannot be null");
+        this.nanoTime = Objects.requireNonNull(nanoTime, "nanoTime cannot be null");
     }
 
     @Override
@@ -228,7 +238,7 @@ class VertxHttpClient implements HttpClient {
             if (promise.future().failed()) {
                 return;
             }
-            WriteTimeout writeWatcher = new WriteTimeout(writeTimeout, promise, writeTimeoutExecutor);
+            WriteTimeout writeWatcher = new WriteTimeout(writeTimeout, promise, writeTimeoutExecutor, nanoTime);
             promise.future().onComplete(ignored -> writeWatcher.close());
 
             for (HttpHeader header : request.getHeaders()) {
@@ -427,6 +437,7 @@ class VertxHttpClient implements HttpClient {
         private final Duration timeout;
         private final Promise<HttpResponse> promise;
         private final ScheduledExecutorService executor;
+        private final LongSupplier nanoTime;
         private final long timeoutNanos;
         private ScheduledFuture<?> task;
         private long generation;
@@ -434,10 +445,12 @@ class VertxHttpClient implements HttpClient {
         private long lastProgressNanos;
         private boolean closed;
 
-        private WriteTimeout(Duration timeout, Promise<HttpResponse> promise, ScheduledExecutorService executor) {
+        private WriteTimeout(Duration timeout, Promise<HttpResponse> promise, ScheduledExecutorService executor,
+            LongSupplier nanoTime) {
             this.timeout = timeout;
             this.promise = promise;
             this.executor = executor;
+            this.nanoTime = nanoTime;
             this.timeoutNanos = timeout == null || timeout.isZero() || timeout.isNegative()
                 ? 0
                 : TimeUnit.MILLISECONDS.toNanos(Math.max(1, timeout.toMillis()));
@@ -453,7 +466,7 @@ class VertxHttpClient implements HttpClient {
             if (!closed && !promise.future().isComplete() && timeoutNanos > 0) {
                 // Buffers update a timestamp, not the scheduled task. The shared executor retains canceled tasks
                 // until their deadlines, so replacing a task per buffer would retain the entire upload's history.
-                lastProgressNanos = System.nanoTime();
+                lastProgressNanos = nanoTime.getAsLong();
                 if (task == null) {
                     long watchdog = ++watchdogGeneration;
                     task = executor.schedule(() -> timedOut(watchdog), timeoutNanos, TimeUnit.NANOSECONDS);
@@ -474,7 +487,7 @@ class VertxHttpClient implements HttpClient {
                 if (closed || current != watchdogGeneration) {
                     return;
                 }
-                long remaining = timeoutNanos - (System.nanoTime() - lastProgressNanos);
+                long remaining = timeoutNanos - (nanoTime.getAsLong() - lastProgressNanos);
                 if (remaining > 0) {
                     // Progress updates only the timestamp. Schedule again after this watchdog has left the queue,
                     // rather than retaining a canceled timer for every streamed buffer.

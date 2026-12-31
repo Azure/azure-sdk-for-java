@@ -23,18 +23,23 @@ import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Scheduler;
-import reactor.core.scheduler.Schedulers;
 import reactor.test.StepVerifier;
+import reactor.test.publisher.TestPublisher;
 import reactor.test.scheduler.VirtualTimeScheduler;
 
 import java.nio.ByteBuffer;
 import java.time.Duration;
+import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -42,6 +47,11 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 public class VertxHttpClientTimeoutTests {
     private static final Duration TEST_TIMEOUT = Duration.ofMinutes(1);
@@ -230,18 +240,79 @@ public class VertxHttpClientTimeoutTests {
         }
     }
 
-    @Test
-    public void uploadProgressRestartsWriteTimeout() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    public void uploadProgressRestartsWriteTimeout(boolean completeUpload) throws Exception {
+        AtomicLong now = new AtomicLong();
+        BlockingQueue<Long> clockReads = new LinkedBlockingQueue<>();
+        BlockingQueue<Runnable> watchdogs = new LinkedBlockingQueue<>();
+        BlockingQueue<Long> delays = new LinkedBlockingQueue<>();
+        ScheduledExecutorService scheduler = mock(ScheduledExecutorService.class);
+        ScheduledFuture<?> scheduledTask = mock(ScheduledFuture.class);
+        when(scheduler.schedule(any(Runnable.class), anyLong(), eq(TimeUnit.NANOSECONDS))).thenAnswer(invocation -> {
+            delays.add(invocation.getArgument(1));
+            watchdogs.add(invocation.getArgument(0));
+            return scheduledTask;
+        });
+        CompletableFuture<HttpResponse> pending = null;
         try (TimeoutTestServer server = new TimeoutTestServer()) {
+            VertxHttpClient base = (VertxHttpClient) server.writeTimeoutClient();
+            HttpClient client
+                = new VertxHttpClient(base.client, base.buildOptions, SUCCESS_TIMEOUT, WRITE_TIMEOUT, scheduler, () -> {
+                    long current = now.get();
+                    clockReads.add(current);
+                    return current;
+                });
+            TestPublisher<ByteBuffer> body = TestPublisher.createCold();
+            CompletableFuture<Void> cancelled = new CompletableFuture<>();
             HttpRequest request = server.request("/upload")
                 .setHttpMethod(HttpMethod.POST)
-                .setBody(uploadBodyWithProgress(Schedulers.parallel()));
-            StepVerifier.create(server.writeTimeoutClient()
-                .send(request)
-                .flatMap(response -> Mono.using(() -> response, HttpResponse::getBodyAsString, HttpResponse::close)))
-                .expectNext("ok")
-                .expectComplete()
-                .verify(TEST_TIMEOUT);
+                .setBody(body.flux().doOnCancel(() -> cancelled.complete(null)));
+            pending = client.send(request).toFuture();
+            assertEquals(Long.valueOf(0), clockReads.poll(TEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS));
+            Runnable watchdog = watchdogs.poll(TEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+            assertNotNull(watchdog);
+            assertEquals(Long.valueOf(WRITE_TIMEOUT.toNanos()), delays.poll());
+
+            // Advance timeout time only after the previous buffer was actually written to the real HTTP connection.
+            for (int i = 1; i <= UPLOAD_BUFFER_COUNT; i++) {
+                now.addAndGet(UPLOAD_BUFFER_DELAY.toNanos());
+                body.next(ByteBuffer.wrap(new byte[] { 1 }));
+                assertEquals(Long.valueOf(now.get()), clockReads.poll(TEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS));
+                if (now.get() == WRITE_TIMEOUT.toNanos()) {
+                    watchdog.run();
+                    assertEquals(Long.valueOf(now.get()), clockReads.poll());
+                    assertFalse(pending.isDone(), "progress must keep the upload alive beyond its original deadline");
+                    watchdog = watchdogs.poll();
+                    assertNotNull(watchdog);
+                    assertEquals(Long.valueOf(WRITE_TIMEOUT.toNanos()), delays.poll());
+                }
+            }
+
+            if (completeUpload) {
+                body.complete();
+                try (HttpResponse response = pending.get(TEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)) {
+                    assertEquals("ok", response.getBodyAsString().block(TEST_TIMEOUT));
+                }
+            } else {
+                now.addAndGet(WRITE_TIMEOUT.toNanos() - 1);
+                watchdog.run();
+                assertFalse(pending.isDone(), "the timeout must restart from the last successful write");
+                watchdog = watchdogs.poll();
+                assertNotNull(watchdog);
+                assertEquals(Long.valueOf(1), delays.poll());
+                now.incrementAndGet();
+                watchdog.run();
+                CompletableFuture<HttpResponse> responseFuture = pending;
+                ExecutionException exception = assertThrows(ExecutionException.class,
+                    () -> responseFuture.get(TEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS));
+                assertInstanceOf(TimeoutException.class, exception.getCause());
+                cancelled.get(TEST_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS);
+            }
+        } finally {
+            if (pending != null) {
+                pending.cancel(true);
+            }
         }
     }
 
