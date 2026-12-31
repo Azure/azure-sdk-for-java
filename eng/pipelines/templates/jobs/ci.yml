@@ -522,6 +522,23 @@ jobs:
               # without requiring a code change.
               env:
                 FORCE_FULL_VALIDATION: $(ForceFullValidation)
+
+            # Use the producer's attempt so retried test legs still download the matching artifact.
+            - pwsh: |
+                $packageInfoPath = '$(Build.ArtifactStagingDirectory)/PackageInfo'
+                if ((Test-Path -LiteralPath $packageInfoPath -PathType Container) -and
+                    (Get-ChildItem -LiteralPath $packageInfoPath -Filter '*.json' -File -Recurse | Select-Object -First 1)) {
+                  Write-Host '##vso[task.setvariable variable=ArtifactSuffix;isOutput=true]$(System.StageName)-$(System.StageAttempt)-$(System.JobAttempt)'
+                }
+              displayName: Identify PR PackageInfo artifact
+              name: package_info
+
+            - template: /eng/common/pipelines/templates/steps/publish-1es-artifact.yml
+              parameters:
+                ArtifactName: java-pr-package-info-$(package_info.ArtifactSuffix)
+                ArtifactPath: $(Build.ArtifactStagingDirectory)/PackageInfo
+                SbomEnabled: false
+                CustomCondition: and(succeeded(), ne(variables['package_info.ArtifactSuffix'], ''))
       MatrixFilters: ${{ parameters.MatrixFilters }}
       MatrixReplace: ${{ parameters.MatrixReplace }}
       CloudConfig:

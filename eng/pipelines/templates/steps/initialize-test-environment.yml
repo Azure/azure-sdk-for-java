@@ -11,6 +11,9 @@ parameters:
   - name: ExcludePaths
     type: object
     default: []
+  - name: PackageInfoArtifact
+    type: string
+    default: ''
 
 steps:
   # Skip sparse checkout for the `azure-sdk-for-<lang>-pr` private mirrored repositories
@@ -56,6 +59,7 @@ steps:
       JobType: 'test'
       ServiceDirectory: ${{parameters.ServiceDirectory}}
       ExcludePaths: ${{parameters.ExcludePaths}}
+      PackageInfoArtifact: ${{ parameters.PackageInfoArtifact }}
 
   # This call is used generate the sparse checkout variables for non-FromSource runs.
   - task: PowerShell@2

@@ -22,7 +22,7 @@ BeforeAll {
 Describe 'CI test variable scope' -Tag 'UnitTest' {
     It 'inherits static globals instead of copying them into each matrix job' {
         $variables = @($script:TestJob.variables)
-        $variables.Count | Should -Be 2
+        @($variables | Where-Object { $_.Contains('name') }).Count | Should -Be 2
         $variables.name | Should -Contain 'IsDebug'
         $variables.name | Should -Contain 'MavenLogLevel'
         @($variables | Where-Object { $_.Contains('template') }) | Should -BeNullOrEmpty
@@ -72,6 +72,117 @@ Describe 'Project-list initialization YAML' -Tag 'UnitTest' {
         $environment = $script:ProjectListTasks[0].env
         $environment.Count | Should -Be 1
         $environment.PACKAGEINFODIR | Should -BeExactly '$(Build.ArtifactStagingDirectory)/PackageInfo'
+    }
+}
+
+Describe 'PR test matrix PackageInfo handoff' -Tag 'UnitTest' {
+    BeforeAll {
+        $ci = Get-Content (Join-Path $script:EngineeringRoot 'pipelines/templates/jobs/ci.yml') -Raw |
+            ConvertFrom-Yaml -Ordered
+        $generator = $ci.jobs | Where-Object {
+            $_.template -eq '/eng/common/pipelines/templates/jobs/generate-job-matrix.yml'
+        }
+        $auto = $generator.parameters['${{ if eq(parameters.ServiceDirectory, ''auto'') }}']
+        $pullRequest = '${{ if eq(variables[''Build.Reason''], ''PullRequest'') }}'
+        $script:ProducerSteps = @(
+            $auto.PreGenerationSteps | Where-Object { $_.Contains($pullRequest) } |
+                ForEach-Object { $_[$pullRequest] }
+        )
+        $script:PrGuard = '${{ if and(eq(variables[''Build.Reason''], ''PullRequest''), eq(parameters.ServiceDirectory, ''auto'')) }}'
+        $script:InitializeCall = $script:TestJob.steps | Where-Object {
+            $_.template -eq '/eng/pipelines/templates/steps/initialize-test-environment.yml'
+        }
+        $script:Initialize = Get-Content (
+            Join-Path $script:EngineeringRoot 'pipelines/templates/steps/initialize-test-environment.yml'
+        ) -Raw | ConvertFrom-Yaml -Ordered
+        $script:ProjectList = Get-Content (
+            Join-Path $script:EngineeringRoot 'pipelines/templates/steps/generate-project-list-and-cache-maven-repository.yml'
+        ) -Raw | ConvertFrom-Yaml -Ordered
+    }
+
+    It 'publishes the classified metadata only when there is PackageInfo to reuse' {
+        $script:ProducerSteps[0].name | Should -BeExactly 'classify_changes'
+        $script:ProducerSteps[1].name | Should -BeExactly 'package_info'
+        $publish = $script:ProducerSteps[2].parameters
+        $publish.ArtifactPath | Should -BeExactly '$(Build.ArtifactStagingDirectory)/PackageInfo'
+        $publish.CustomCondition | Should -BeExactly "and(succeeded(), ne(variables['package_info.ArtifactSuffix'], ''))"
+
+        $directory = Join-Path $TestDrive 'PackageInfo'
+        $scriptText = $script:ProducerSteps[1].pwsh.Replace('$(Build.ArtifactStagingDirectory)/PackageInfo', $directory).
+            Replace('$(System.StageName)-$(System.StageAttempt)-$(System.JobAttempt)', 'Build-1-2')
+        $identifyArtifact = [scriptblock]::Create($scriptText)
+        & $identifyArtifact 6>&1 | Should -BeNullOrEmpty
+        New-Item -ItemType Directory -Path $directory | Out-Null
+        & $identifyArtifact 6>&1 | Should -BeNullOrEmpty
+        '{}' | Set-Content -LiteralPath (Join-Path $directory 'azure-fixture.json')
+        [string](& $identifyArtifact 6>&1) |
+            Should -BeExactly '##vso[task.setvariable variable=ArtifactSuffix;isOutput=true]Build-1-2'
+    }
+
+    It 'downloads one artifact from the generator before project selection only for auto PR tests' {
+        $variable = $script:TestJob.variables | Where-Object { $_.Contains($script:PrGuard) } |
+            ForEach-Object { $_[$script:PrGuard] }
+        $variable.value | Should -BeExactly '$[ dependencies.${{ parameters.DependsOn }}.outputs[''package_info.ArtifactSuffix''] ]'
+        $script:InitializeCall.parameters[$script:PrGuard].PackageInfoArtifact |
+            Should -BeExactly ($script:ProducerSteps[2].parameters.ArtifactName.Replace(
+                '$(package_info.ArtifactSuffix)', '$(' + $variable.name + ')'))
+        $script:InitializeCall.parameters.Contains('PackageInfoArtifact') | Should -BeFalse
+
+        $forward = $script:Initialize.steps | Where-Object {
+            $_.template -eq '/eng/pipelines/templates/steps/generate-project-list-and-cache-maven-repository.yml'
+        }
+        $forward.parameters.PackageInfoArtifact | Should -BeExactly '${{ parameters.PackageInfoArtifact }}'
+        foreach ($template in @($script:Initialize, $script:ProjectList)) {
+            ($template.parameters | Where-Object name -eq 'PackageInfoArtifact').default | Should -BeExactly ''
+        }
+        $steps = $script:ProjectList.steps
+        $download = $steps[0]['${{ if ne(parameters.PackageInfoArtifact, '''') }}']
+        $download.task | Should -BeExactly 'DownloadPipelineArtifact@2'
+        $download.inputs.buildType | Should -BeExactly 'current'
+        $download.inputs.artifactName | Should -BeExactly '${{ parameters.PackageInfoArtifact }}'
+        $download.inputs.targetPath | Should -BeExactly $steps[2].env.PACKAGEINFODIR
+        $steps[1][$script:PrGuard.Replace('if ', 'elseif ')].template |
+            Should -BeExactly '/eng/common/pipelines/templates/steps/save-package-properties.yml'
+    }
+
+    It 'selects only the batch packages and additional modules (TestFromSource=<FromSource>)' -TestCases @(
+        @{ FromSource = 'false'; ProjectListOverride = '' }
+        @{ FromSource = 'true'; ProjectListOverride = 'com.azure:should-not-override-source-tests' }
+    ) {
+        param($FromSource, $ProjectListOverride)
+
+        $directory = New-Item -ItemType Directory -Path (Join-Path $TestDrive "DownloadedPackageInfo-$FromSource")
+        '{"Group":"com.azure","ArtifactName":"azure-alpha","AdditionalValidationPackages":["com.azure:alpha-tests"]}' |
+            Set-Content -LiteralPath (Join-Path $directory.FullName 'azure-alpha.json')
+        '{"Group":"com.azure","ArtifactName":"azure-beta","AdditionalValidationPackages":["com.azure:beta-tests"]}' |
+            Set-Content -LiteralPath (Join-Path $directory.FullName 'azure-beta.json')
+        '{"Group":"io.clientcore","ArtifactName":"core","AdditionalValidationPackages":[]}' |
+            Set-Content -LiteralPath (Join-Path $directory.FullName 'clientcore-core.json')
+        $environment = @{
+            PACKAGEINFODIR = $directory.FullName
+            ARTIFACTPACKAGENAMES = 'azure-alpha,clientcore-core'
+            PROJECTLISTOVERRIDE = $ProjectListOverride
+            TESTFROMSOURCE = $FromSource
+            ARTIFACTSJSON = ''
+            ADDITIONALMODULESJSON = ''
+        }
+        $previous = @{}
+        try {
+            foreach ($name in $environment.Keys) {
+                $previous[$name] = [Environment]::GetEnvironmentVariable($name)
+                [Environment]::SetEnvironmentVariable($name, $environment[$name])
+            }
+            $output = & (Join-Path $script:EngineeringRoot 'pipelines/scripts/generate-project-list.ps1') 6>&1 |
+                ForEach-Object { [string]$_ }
+        }
+        finally {
+            foreach ($name in $previous.Keys) {
+                [Environment]::SetEnvironmentVariable($name, $previous[$name])
+            }
+        }
+        $output | Should -Contain '##vso[task.setvariable variable=ProjectList;]com.azure:azure-alpha,com.azure:alpha-tests,io.clientcore:core'
+        $output | Should -Contain '##vso[task.setvariable variable=ArtifactsList;]com.azure:azure-alpha,io.clientcore:core'
+        $output | Should -Contain '##vso[task.setvariable variable=AdditionalModulesList;]com.azure:alpha-tests'
     }
 }
 
