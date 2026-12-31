@@ -12,16 +12,16 @@ public final class CyberResiliencyResourcePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CyberResiliencyResourceProperties model = BinaryData.fromString(
-            "{\"resiliencyType\":\"CyberResiliency\",\"workloadType\":\"SapAseInAzureVm\",\"protectedItemDetails\":[{\"vaultResourceId\":\"ggkfpagaowpul\",\"containerResourceId\":\"blylsyxkqjnsj\",\"protectedItemId\":\"vti\",\"protectionState\":\"Protected\",\"location\":\"dszue\",\"recoveryLocations\":[\"bzkfzbeyvpn\",\"icvi\"]},{\"vaultResourceId\":\"kjj\",\"containerResourceId\":\"xrbuukzclew\",\"protectedItemId\":\"mlwpazt\",\"protectionState\":\"NotProtected\",\"location\":\"ncckw\",\"recoveryLocations\":[\"qwhxxbuyqaxzfeqz\",\"ppriol\",\"or\",\"altol\"]},{\"vaultResourceId\":\"cwsobqwcs\",\"containerResourceId\":\"nwdcfhu\",\"protectedItemId\":\"dpfuvg\",\"protectionState\":\"Unknown\",\"location\":\"jcanvxbvtvudut\",\"recoveryLocations\":[\"rmrlxqtvcof\",\"dflvkg\",\"u\",\"gdknnqv\"]}],\"membershipThroughServiceGroupMembers\":[\"nqntorudsgsahm\",\"yc\"],\"recoveryConfigProfileId\":\"auwjuetaebu\",\"inclusionEligibility\":\"CannotBeIncluded\"}")
+            "{\"resiliencyType\":\"CyberResiliency\",\"workloadType\":\"SqlDatabaseInAzureVm\",\"protectedItemDetails\":[{\"vaultResourceId\":\"mqoefkifrvtpuqu\",\"containerResourceId\":\"qlgkfbtn\",\"protectedItemId\":\"aongbj\",\"protectionState\":\"Protected\",\"location\":\"jitcjedftwwaez\",\"recoveryLocations\":[\"v\",\"c\",\"zfoqouicybxar\",\"gszufoxciqopid\"]}],\"membershipThroughServiceGroupMembers\":[\"ciodhkhaz\",\"khnzbonlw\",\"toego\",\"dwbwhkszzcmrvexz\"],\"recoveryConfigProfileId\":\"bt\",\"inclusionEligibility\":\"Unsupported\"}")
             .toObject(CyberResiliencyResourceProperties.class);
-        Assertions.assertEquals("auwjuetaebu", model.recoveryConfigProfileId());
+        Assertions.assertEquals("bt", model.recoveryConfigProfileId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CyberResiliencyResourceProperties model
-            = new CyberResiliencyResourceProperties().withRecoveryConfigProfileId("auwjuetaebu");
+            = new CyberResiliencyResourceProperties().withRecoveryConfigProfileId("bt");
         model = BinaryData.fromObject(model).toObject(CyberResiliencyResourceProperties.class);
-        Assertions.assertEquals("auwjuetaebu", model.recoveryConfigProfileId());
+        Assertions.assertEquals("bt", model.recoveryConfigProfileId());
     }
 }

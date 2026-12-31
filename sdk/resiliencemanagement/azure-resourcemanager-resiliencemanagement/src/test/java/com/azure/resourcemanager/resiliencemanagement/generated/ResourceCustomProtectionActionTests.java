@@ -12,14 +12,14 @@ public final class ResourceCustomProtectionActionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceCustomProtectionAction model
-            = BinaryData.fromString("{\"resourceId\":\"rmnjijpx\"}").toObject(ResourceCustomProtectionAction.class);
-        Assertions.assertEquals("rmnjijpx", model.resourceId());
+            = BinaryData.fromString("{\"resourceId\":\"xqtvcofu\"}").toObject(ResourceCustomProtectionAction.class);
+        Assertions.assertEquals("xqtvcofu", model.resourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceCustomProtectionAction model = new ResourceCustomProtectionAction().withResourceId("rmnjijpx");
+        ResourceCustomProtectionAction model = new ResourceCustomProtectionAction().withResourceId("xqtvcofu");
         model = BinaryData.fromObject(model).toObject(ResourceCustomProtectionAction.class);
-        Assertions.assertEquals("rmnjijpx", model.resourceId());
+        Assertions.assertEquals("xqtvcofu", model.resourceId());
     }
 }

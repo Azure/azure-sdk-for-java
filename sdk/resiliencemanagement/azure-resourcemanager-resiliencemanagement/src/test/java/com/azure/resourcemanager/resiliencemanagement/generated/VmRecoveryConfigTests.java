@@ -21,89 +21,87 @@ public final class VmRecoveryConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VmRecoveryConfig model = BinaryData.fromString(
-            "{\"workloadType\":\"AzureVm\",\"recoveryType\":\"RestoreAsDisks\",\"targetNamePrefix\":\"kfplgmgsxnk\",\"resourceGroup\":{\"armResourceType\":\"zkd\",\"provisioningMode\":\"Existing\",\"resourceId\":\"vlopwiyighx\",\"dependsOn\":[\"wzbaiue\",\"baumnyqupedeoj\"]},\"virtualNetwork\":{\"armResourceType\":\"a\",\"provisioningMode\":\"Existing\",\"resourceId\":\"smtxpsieb\",\"dependsOn\":[\"vpesapskrdqmhjjd\",\"tldwkyzxuutk\",\"cwscwsvlx\",\"togt\"]},\"subnet\":{\"armResourceType\":\"rupqsxvnmicy\",\"provisioningMode\":\"Existing\",\"resourceId\":\"o\",\"dependsOn\":[\"lo\",\"notyfjfcnjbkcn\"]},\"storageAccount\":{\"armResourceType\":\"dhbt\",\"provisioningMode\":\"Existing\",\"resourceId\":\"ywpnvjt\",\"dependsOn\":[\"ermclfplphoxuscr\",\"abgy\"]},\"diskEncryptionSet\":{\"armResourceType\":\"sbj\",\"provisioningMode\":\"Existing\",\"resourceId\":\"ugxywpmueef\",\"dependsOn\":[\"fqkquj\",\"dsuyonobgla\"]},\"identity\":{\"principalId\":\"xtccmg\",\"tenantId\":\"dxyt\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"wpzntxhdzh\":{\"principalId\":\"xv\",\"clientId\":\"u\"},\"rlhrxs\":{\"principalId\":\"qj\",\"clientId\":\"ck\"},\"ehhseyvjusrts\":{\"principalId\":\"yvpycanuzbpzk\",\"clientId\":\"kuwbcrnwb\"},\"ahvljuaha\":{\"principalId\":\"spkdee\",\"clientId\":\"ofmxagkvtmelmqkr\"}}},\"zones\":[\"c\",\"hmdua\",\"aex\"]}")
+            "{\"workloadType\":\"AzureVm\",\"recoveryType\":\"RestoreAsDisks\",\"targetNamePrefix\":\"nermcl\",\"resourceGroup\":{\"armResourceType\":\"lphox\",\"provisioningMode\":\"Existing\",\"resourceId\":\"pabgyeps\",\"dependsOn\":[\"azqugxywpmueefj\",\"wfqkquj\",\"dsuyonobgla\",\"cq\"]},\"virtualNetwork\":{\"armResourceType\":\"ccm\",\"provisioningMode\":\"Existing\",\"resourceId\":\"xy\",\"dependsOn\":[\"oyrxvwfudwpzntxh\",\"zhlrqjb\",\"ck\",\"rlhrxs\"]},\"subnet\":{\"armResourceType\":\"yvpycanuzbpzk\",\"provisioningMode\":\"Existing\",\"resourceId\":\"wbcrnwbmehhseyv\",\"dependsOn\":[\"rts\",\"hspkdeemao\",\"mx\",\"gkvtmelmqkrhah\"]},\"storageAccount\":{\"armResourceType\":\"juahaquhcdhmdual\",\"provisioningMode\":\"Existing\",\"resourceId\":\"pvfadmwsrcr\",\"dependsOn\":[\"pv\",\"omzlfmi\"]},\"diskEncryptionSet\":{\"armResourceType\":\"wbnb\",\"provisioningMode\":\"Existing\",\"resourceId\":\"awkz\",\"dependsOn\":[\"io\",\"rqhakauha\",\"hsfwxosowzxcug\"]},\"identity\":{\"principalId\":\"ooxdjebwpuc\",\"tenantId\":\"fvovbvmeuecivy\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"it\":{\"principalId\":\"ojgjrwjueiotwmc\",\"clientId\":\"tdx\"},\"skxfbk\":{\"principalId\":\"rjaw\",\"clientId\":\"wgxhn\"},\"auwhvylwzbtdhx\":{\"principalId\":\"cg\",\"clientId\":\"wndnhj\"}}},\"zones\":[\"nbmpowuwprzq\",\"veual\",\"pjmkhfxobbc\",\"wsrtjriplrbpbe\"]}")
             .toObject(VmRecoveryConfig.class);
         Assertions.assertEquals(RecoveryType.RESTORE_AS_DISKS, model.recoveryType());
-        Assertions.assertEquals("kfplgmgsxnk", model.targetNamePrefix());
-        Assertions.assertEquals("zkd", model.resourceGroup().armResourceType());
+        Assertions.assertEquals("nermcl", model.targetNamePrefix());
+        Assertions.assertEquals("lphox", model.resourceGroup().armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.resourceGroup().provisioningMode());
-        Assertions.assertEquals("vlopwiyighx", model.resourceGroup().resourceId());
-        Assertions.assertEquals("wzbaiue", model.resourceGroup().dependsOn().get(0));
-        Assertions.assertEquals("a", model.virtualNetwork().armResourceType());
+        Assertions.assertEquals("pabgyeps", model.resourceGroup().resourceId());
+        Assertions.assertEquals("azqugxywpmueefj", model.resourceGroup().dependsOn().get(0));
+        Assertions.assertEquals("ccm", model.virtualNetwork().armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.virtualNetwork().provisioningMode());
-        Assertions.assertEquals("smtxpsieb", model.virtualNetwork().resourceId());
-        Assertions.assertEquals("vpesapskrdqmhjjd", model.virtualNetwork().dependsOn().get(0));
-        Assertions.assertEquals("rupqsxvnmicy", model.subnet().armResourceType());
+        Assertions.assertEquals("xy", model.virtualNetwork().resourceId());
+        Assertions.assertEquals("oyrxvwfudwpzntxh", model.virtualNetwork().dependsOn().get(0));
+        Assertions.assertEquals("yvpycanuzbpzk", model.subnet().armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.subnet().provisioningMode());
-        Assertions.assertEquals("o", model.subnet().resourceId());
-        Assertions.assertEquals("lo", model.subnet().dependsOn().get(0));
-        Assertions.assertEquals("dhbt", model.storageAccount().armResourceType());
+        Assertions.assertEquals("wbcrnwbmehhseyv", model.subnet().resourceId());
+        Assertions.assertEquals("rts", model.subnet().dependsOn().get(0));
+        Assertions.assertEquals("juahaquhcdhmdual", model.storageAccount().armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.storageAccount().provisioningMode());
-        Assertions.assertEquals("ywpnvjt", model.storageAccount().resourceId());
-        Assertions.assertEquals("ermclfplphoxuscr", model.storageAccount().dependsOn().get(0));
-        Assertions.assertEquals("sbj", model.diskEncryptionSet().armResourceType());
+        Assertions.assertEquals("pvfadmwsrcr", model.storageAccount().resourceId());
+        Assertions.assertEquals("pv", model.storageAccount().dependsOn().get(0));
+        Assertions.assertEquals("wbnb", model.diskEncryptionSet().armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.diskEncryptionSet().provisioningMode());
-        Assertions.assertEquals("ugxywpmueef", model.diskEncryptionSet().resourceId());
-        Assertions.assertEquals("fqkquj", model.diskEncryptionSet().dependsOn().get(0));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("c", model.zones().get(0));
+        Assertions.assertEquals("awkz", model.diskEncryptionSet().resourceId());
+        Assertions.assertEquals("io", model.diskEncryptionSet().dependsOn().get(0));
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("nbmpowuwprzq", model.zones().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VmRecoveryConfig model = new VmRecoveryConfig().withRecoveryType(RecoveryType.RESTORE_AS_DISKS)
-            .withTargetNamePrefix("kfplgmgsxnk")
-            .withResourceGroup(new TargetResourceSpec().withArmResourceType("zkd")
+            .withTargetNamePrefix("nermcl")
+            .withResourceGroup(new TargetResourceSpec().withArmResourceType("lphox")
                 .withProvisioningMode(TargetProvisioningMode.EXISTING)
-                .withResourceId("vlopwiyighx")
-                .withDependsOn(Arrays.asList("wzbaiue", "baumnyqupedeoj")))
-            .withVirtualNetwork(new TargetResourceSpec().withArmResourceType("a")
+                .withResourceId("pabgyeps")
+                .withDependsOn(Arrays.asList("azqugxywpmueefj", "wfqkquj", "dsuyonobgla", "cq")))
+            .withVirtualNetwork(new TargetResourceSpec().withArmResourceType("ccm")
                 .withProvisioningMode(TargetProvisioningMode.EXISTING)
-                .withResourceId("smtxpsieb")
-                .withDependsOn(Arrays.asList("vpesapskrdqmhjjd", "tldwkyzxuutk", "cwscwsvlx", "togt")))
-            .withSubnet(new TargetResourceSpec().withArmResourceType("rupqsxvnmicy")
+                .withResourceId("xy")
+                .withDependsOn(Arrays.asList("oyrxvwfudwpzntxh", "zhlrqjb", "ck", "rlhrxs")))
+            .withSubnet(new TargetResourceSpec().withArmResourceType("yvpycanuzbpzk")
                 .withProvisioningMode(TargetProvisioningMode.EXISTING)
-                .withResourceId("o")
-                .withDependsOn(Arrays.asList("lo", "notyfjfcnjbkcn")))
-            .withStorageAccount(new TargetResourceSpec().withArmResourceType("dhbt")
+                .withResourceId("wbcrnwbmehhseyv")
+                .withDependsOn(Arrays.asList("rts", "hspkdeemao", "mx", "gkvtmelmqkrhah")))
+            .withStorageAccount(new TargetResourceSpec().withArmResourceType("juahaquhcdhmdual")
                 .withProvisioningMode(TargetProvisioningMode.EXISTING)
-                .withResourceId("ywpnvjt")
-                .withDependsOn(Arrays.asList("ermclfplphoxuscr", "abgy")))
-            .withDiskEncryptionSet(new TargetResourceSpec().withArmResourceType("sbj")
+                .withResourceId("pvfadmwsrcr")
+                .withDependsOn(Arrays.asList("pv", "omzlfmi")))
+            .withDiskEncryptionSet(new TargetResourceSpec().withArmResourceType("wbnb")
                 .withProvisioningMode(TargetProvisioningMode.EXISTING)
-                .withResourceId("ugxywpmueef")
-                .withDependsOn(Arrays.asList("fqkquj", "dsuyonobgla")))
-            .withIdentity(
-                new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                    .withUserAssignedIdentities(
-                        mapOf("wpzntxhdzh", new UserAssignedIdentity(), "rlhrxs", new UserAssignedIdentity(),
-                            "ehhseyvjusrts", new UserAssignedIdentity(), "ahvljuaha", new UserAssignedIdentity())))
-            .withZones(Arrays.asList("c", "hmdua", "aex"));
+                .withResourceId("awkz")
+                .withDependsOn(Arrays.asList("io", "rqhakauha", "hsfwxosowzxcug")))
+            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf("it", new UserAssignedIdentity(), "skxfbk",
+                    new UserAssignedIdentity(), "auwhvylwzbtdhx", new UserAssignedIdentity())))
+            .withZones(Arrays.asList("nbmpowuwprzq", "veual", "pjmkhfxobbc", "wsrtjriplrbpbe"));
         model = BinaryData.fromObject(model).toObject(VmRecoveryConfig.class);
         Assertions.assertEquals(RecoveryType.RESTORE_AS_DISKS, model.recoveryType());
-        Assertions.assertEquals("kfplgmgsxnk", model.targetNamePrefix());
-        Assertions.assertEquals("zkd", model.resourceGroup().armResourceType());
+        Assertions.assertEquals("nermcl", model.targetNamePrefix());
+        Assertions.assertEquals("lphox", model.resourceGroup().armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.resourceGroup().provisioningMode());
-        Assertions.assertEquals("vlopwiyighx", model.resourceGroup().resourceId());
-        Assertions.assertEquals("wzbaiue", model.resourceGroup().dependsOn().get(0));
-        Assertions.assertEquals("a", model.virtualNetwork().armResourceType());
+        Assertions.assertEquals("pabgyeps", model.resourceGroup().resourceId());
+        Assertions.assertEquals("azqugxywpmueefj", model.resourceGroup().dependsOn().get(0));
+        Assertions.assertEquals("ccm", model.virtualNetwork().armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.virtualNetwork().provisioningMode());
-        Assertions.assertEquals("smtxpsieb", model.virtualNetwork().resourceId());
-        Assertions.assertEquals("vpesapskrdqmhjjd", model.virtualNetwork().dependsOn().get(0));
-        Assertions.assertEquals("rupqsxvnmicy", model.subnet().armResourceType());
+        Assertions.assertEquals("xy", model.virtualNetwork().resourceId());
+        Assertions.assertEquals("oyrxvwfudwpzntxh", model.virtualNetwork().dependsOn().get(0));
+        Assertions.assertEquals("yvpycanuzbpzk", model.subnet().armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.subnet().provisioningMode());
-        Assertions.assertEquals("o", model.subnet().resourceId());
-        Assertions.assertEquals("lo", model.subnet().dependsOn().get(0));
-        Assertions.assertEquals("dhbt", model.storageAccount().armResourceType());
+        Assertions.assertEquals("wbcrnwbmehhseyv", model.subnet().resourceId());
+        Assertions.assertEquals("rts", model.subnet().dependsOn().get(0));
+        Assertions.assertEquals("juahaquhcdhmdual", model.storageAccount().armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.storageAccount().provisioningMode());
-        Assertions.assertEquals("ywpnvjt", model.storageAccount().resourceId());
-        Assertions.assertEquals("ermclfplphoxuscr", model.storageAccount().dependsOn().get(0));
-        Assertions.assertEquals("sbj", model.diskEncryptionSet().armResourceType());
+        Assertions.assertEquals("pvfadmwsrcr", model.storageAccount().resourceId());
+        Assertions.assertEquals("pv", model.storageAccount().dependsOn().get(0));
+        Assertions.assertEquals("wbnb", model.diskEncryptionSet().armResourceType());
         Assertions.assertEquals(TargetProvisioningMode.EXISTING, model.diskEncryptionSet().provisioningMode());
-        Assertions.assertEquals("ugxywpmueef", model.diskEncryptionSet().resourceId());
-        Assertions.assertEquals("fqkquj", model.diskEncryptionSet().dependsOn().get(0));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("c", model.zones().get(0));
+        Assertions.assertEquals("awkz", model.diskEncryptionSet().resourceId());
+        Assertions.assertEquals("io", model.diskEncryptionSet().dependsOn().get(0));
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("nbmpowuwprzq", model.zones().get(0));
     }
 
     // Use "Map.of" if available

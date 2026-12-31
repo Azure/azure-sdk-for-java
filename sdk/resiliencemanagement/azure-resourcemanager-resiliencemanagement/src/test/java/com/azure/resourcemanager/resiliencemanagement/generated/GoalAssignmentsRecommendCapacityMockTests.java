@@ -30,8 +30,7 @@ public final class GoalAssignmentsRecommendCapacityMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.goalAssignments()
-            .recommendCapacity("mlikytw", "czcswka",
-                new RecommendCapacityRequest().withResourceIds(Arrays.asList("ejyfdvlvhbwrnfx")),
+            .recommendCapacity("rkmdyom", "xfbvfb", new RecommendCapacityRequest().withResourceIds(Arrays.asList("y")),
                 com.azure.core.util.Context.NONE);
 
     }

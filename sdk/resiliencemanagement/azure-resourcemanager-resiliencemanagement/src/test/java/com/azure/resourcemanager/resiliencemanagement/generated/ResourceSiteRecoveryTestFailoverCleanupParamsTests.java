@@ -11,16 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class ResourceSiteRecoveryTestFailoverCleanupParamsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ResourceSiteRecoveryTestFailoverCleanupParams model = BinaryData.fromString("{\"comments\":\"axoruzfgsquy\"}")
+        ResourceSiteRecoveryTestFailoverCleanupParams model = BinaryData.fromString("{\"comments\":\"dknnqvsazn\"}")
             .toObject(ResourceSiteRecoveryTestFailoverCleanupParams.class);
-        Assertions.assertEquals("axoruzfgsquy", model.comments());
+        Assertions.assertEquals("dknnqvsazn", model.comments());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ResourceSiteRecoveryTestFailoverCleanupParams model
-            = new ResourceSiteRecoveryTestFailoverCleanupParams().withComments("axoruzfgsquy");
+            = new ResourceSiteRecoveryTestFailoverCleanupParams().withComments("dknnqvsazn");
         model = BinaryData.fromObject(model).toObject(ResourceSiteRecoveryTestFailoverCleanupParams.class);
-        Assertions.assertEquals("axoruzfgsquy", model.comments());
+        Assertions.assertEquals("dknnqvsazn", model.comments());
     }
 }

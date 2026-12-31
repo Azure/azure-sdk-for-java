@@ -13,19 +13,19 @@ public final class TargetEnvironmentTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TargetEnvironment model = BinaryData.fromString(
-            "{\"targetSubscriptionIds\":[\"ylihkaetckt\",\"fcivfsnkym\",\"ctq\"],\"targetLocations\":[\"fbebrjcxer\"]}")
+            "{\"targetSubscriptionIds\":[\"epcyvahfnlj\",\"yq\",\"j\"],\"targetLocations\":[\"ujqgidok\",\"jljyoxgv\",\"ltbgsncghkj\",\"szzhbijhtxfvgxbf\"]}")
             .toObject(TargetEnvironment.class);
-        Assertions.assertEquals("ylihkaetckt", model.targetSubscriptionIds().get(0));
-        Assertions.assertEquals("fbebrjcxer", model.targetLocations().get(0));
+        Assertions.assertEquals("epcyvahfnlj", model.targetSubscriptionIds().get(0));
+        Assertions.assertEquals("ujqgidok", model.targetLocations().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         TargetEnvironment model
-            = new TargetEnvironment().withTargetSubscriptionIds(Arrays.asList("ylihkaetckt", "fcivfsnkym", "ctq"))
-                .withTargetLocations(Arrays.asList("fbebrjcxer"));
+            = new TargetEnvironment().withTargetSubscriptionIds(Arrays.asList("epcyvahfnlj", "yq", "j"))
+                .withTargetLocations(Arrays.asList("ujqgidok", "jljyoxgv", "ltbgsncghkj", "szzhbijhtxfvgxbf"));
         model = BinaryData.fromObject(model).toObject(TargetEnvironment.class);
-        Assertions.assertEquals("ylihkaetckt", model.targetSubscriptionIds().get(0));
-        Assertions.assertEquals("fbebrjcxer", model.targetLocations().get(0));
+        Assertions.assertEquals("epcyvahfnlj", model.targetSubscriptionIds().get(0));
+        Assertions.assertEquals("ujqgidok", model.targetLocations().get(0));
     }
 }

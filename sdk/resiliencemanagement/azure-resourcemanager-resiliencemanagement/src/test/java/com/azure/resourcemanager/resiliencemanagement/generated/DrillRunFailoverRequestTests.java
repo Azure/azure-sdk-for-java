@@ -19,14 +19,13 @@ public final class DrillRunFailoverRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DrillRunFailoverRequest model = BinaryData.fromString(
-            "{\"autoFailover\":\"Disable\",\"failoverProperties\":{\"failoverDirection\":\"FromSpecificLocations\",\"failoverRequestProperties\":{\"sourceLocations\":[\"yuel\",\"etndnbfqyggagf\",\"nlgmtrwahzjmu\"],\"selectedResourceIds\":[\"byrplrohkpig\"],\"executionConfigurations\":{\"userConsent\":\"Allowed\"}}}}")
+            "{\"autoFailover\":\"Enable\",\"failoverProperties\":{\"failoverDirection\":\"FromSpecificLocations\",\"failoverRequestProperties\":{\"sourceLocations\":[\"ta\",\"arfdlpukhpyrnei\",\"jcpeogkhnmg\"],\"selectedResourceIds\":[\"uxddbhfh\",\"fpazjzoywjxhpd\",\"lontacnpq\",\"tehtuevrhrljyoog\"],\"executionConfigurations\":{\"userConsent\":\"Allowed\"}}}}")
             .toObject(DrillRunFailoverRequest.class);
-        Assertions.assertEquals(AutoFailover.DISABLE, model.autoFailover());
+        Assertions.assertEquals(AutoFailover.ENABLE, model.autoFailover());
         Assertions.assertEquals(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS,
             model.failoverProperties().failoverDirection());
-        Assertions.assertEquals("yuel",
-            model.failoverProperties().failoverRequestProperties().sourceLocations().get(0));
-        Assertions.assertEquals("byrplrohkpig",
+        Assertions.assertEquals("ta", model.failoverProperties().failoverRequestProperties().sourceLocations().get(0));
+        Assertions.assertEquals("uxddbhfh",
             model.failoverProperties().failoverRequestProperties().selectedResourceIds().get(0));
         Assertions.assertEquals(UserConsent.ALLOWED,
             model.failoverProperties().failoverRequestProperties().executionConfigurations().userConsent());
@@ -34,20 +33,20 @@ public final class DrillRunFailoverRequestTests {
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DrillRunFailoverRequest model = new DrillRunFailoverRequest().withAutoFailover(AutoFailover.DISABLE)
+        DrillRunFailoverRequest model = new DrillRunFailoverRequest().withAutoFailover(AutoFailover.ENABLE)
             .withFailoverProperties(new FailoverRequest()
                 .withFailoverDirection(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS)
                 .withFailoverRequestProperties(new FailoverRequestProperties()
-                    .withSourceLocations(Arrays.asList("yuel", "etndnbfqyggagf", "nlgmtrwahzjmu"))
-                    .withSelectedResourceIds(Arrays.asList("byrplrohkpig"))
+                    .withSourceLocations(Arrays.asList("ta", "arfdlpukhpyrnei", "jcpeogkhnmg"))
+                    .withSelectedResourceIds(
+                        Arrays.asList("uxddbhfh", "fpazjzoywjxhpd", "lontacnpq", "tehtuevrhrljyoog"))
                     .withExecutionConfigurations(new ExecutionConfigurations().withUserConsent(UserConsent.ALLOWED))));
         model = BinaryData.fromObject(model).toObject(DrillRunFailoverRequest.class);
-        Assertions.assertEquals(AutoFailover.DISABLE, model.autoFailover());
+        Assertions.assertEquals(AutoFailover.ENABLE, model.autoFailover());
         Assertions.assertEquals(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS,
             model.failoverProperties().failoverDirection());
-        Assertions.assertEquals("yuel",
-            model.failoverProperties().failoverRequestProperties().sourceLocations().get(0));
-        Assertions.assertEquals("byrplrohkpig",
+        Assertions.assertEquals("ta", model.failoverProperties().failoverRequestProperties().sourceLocations().get(0));
+        Assertions.assertEquals("uxddbhfh",
             model.failoverProperties().failoverRequestProperties().selectedResourceIds().get(0));
         Assertions.assertEquals(UserConsent.ALLOWED,
             model.failoverProperties().failoverRequestProperties().executionConfigurations().userConsent());

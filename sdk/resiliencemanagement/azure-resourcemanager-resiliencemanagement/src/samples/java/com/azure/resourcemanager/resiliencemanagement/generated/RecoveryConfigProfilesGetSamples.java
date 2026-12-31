@@ -9,7 +9,7 @@ package com.azure.resourcemanager.resiliencemanagement.generated;
  */
 public final class RecoveryConfigProfilesGetSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryConfigProfiles_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryConfigProfiles_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryConfigProfiles_Get_MaximumSet.

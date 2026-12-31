@@ -13,7 +13,7 @@ public final class ResourceProtectionSolutionSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceProtectionSolutionSettings model = BinaryData.fromString(
-            "{\"protectionSolutionType\":\"None\",\"replicationMode\":\"ActiveActive\",\"protectionStatus\":\"Protected\",\"resourceId\":\"xw\",\"activeLocation\":\"zk\",\"activeLocations\":[\"qreyfkzi\",\"fjawneaivxwczel\",\"c\",\"r\"],\"activePhysicalZones\":[\"feaenwab\",\"atklddxbjhwuaa\",\"oz\"],\"recoveryLocations\":[\"ph\",\"oulpjrv\",\"ag\",\"rvimjwosytxitcsk\"],\"replicationRole\":\"Replica\",\"primaryResource\":\"qumiek\",\"replicaResources\":[\"zikhl\",\"fjhdg\",\"gge\"],\"isAutoFailover\":false,\"failoverState\":\"None\",\"testFailoverState\":\"None\"}")
+            "{\"protectionSolutionType\":\"None\",\"replicationMode\":\"ActiveActive\",\"protectionStatus\":\"HighlyAvailable\",\"resourceId\":\"yceuzsoib\",\"activeLocation\":\"dpfrxtrthzvaytdw\",\"activeLocations\":[\"rqubpaxhexiil\",\"vpdtiirqtdqoa\"],\"activePhysicalZones\":[\"uzf\"],\"recoveryLocations\":[\"uyfxrxxleptramxj\",\"zwl\"],\"replicationRole\":\"Unknown\",\"primaryResource\":\"uqlcvydy\",\"replicaResources\":[\"dooaojkniodko\",\"ebwnujhe\"],\"isAutoFailover\":true,\"failoverState\":\"FailedOverCommitPending\",\"testFailoverState\":\"None\"}")
             .toObject(ResourceProtectionSolutionSettings.class);
         Assertions.assertEquals(ReplicationMode.ACTIVE_ACTIVE, model.replicationMode());
     }

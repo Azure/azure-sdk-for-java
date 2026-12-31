@@ -12,19 +12,24 @@ import java.util.Collection;
  */
 public final class BackupType extends ExpandableStringEnum<BackupType> {
     /**
-     * Streaming backups, including full, differential, incremental, and other supported backup categories.
+     * Full and differential backups.
      */
-    public static final BackupType STREAMING = fromString("Streaming");
+    public static final BackupType FULL_DIFFERENTIAL = fromString("FullDifferential");
 
     /**
-     * Log backups that provide point-in-time recovery candidates.
+     * Full and differential backups, plus log backups that provide point-in-time recovery candidates.
      */
-    public static final BackupType LOG = fromString("Log");
+    public static final BackupType FULL_DIFFERENTIAL_AND_LOG = fromString("FullDifferentialAndLog");
 
     /**
      * Snapshot backups.
      */
     public static final BackupType SNAPSHOT = fromString("Snapshot");
+
+    /**
+     * Snapshot backups, plus log backups that provide point-in-time recovery candidates.
+     */
+    public static final BackupType SNAPSHOT_AND_LOG = fromString("SnapshotAndLog");
 
     /**
      * Creates a new instance of BackupType value.

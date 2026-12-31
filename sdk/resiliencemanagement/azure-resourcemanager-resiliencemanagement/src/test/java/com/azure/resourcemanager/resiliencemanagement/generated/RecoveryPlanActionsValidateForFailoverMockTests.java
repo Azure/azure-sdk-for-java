@@ -33,7 +33,7 @@ public final class RecoveryPlanActionsValidateForFailoverMockTests {
     @Test
     public void testValidateForFailover() throws Exception {
         String responseStr
-            = "{\"recoveryResourceQualifications\":[{\"recoveryResource\":{\"properties\":{\"recoveryResourceUniqueId\":\"jjstliuhqawmo\",\"provisioningState\":\"Failed\",\"resourceId\":\"cz\",\"resourceLocation\":\"odrrslblxyd\",\"resourcePhysicalZones\":[\"xvv\",\"xiwkgfbql\"],\"inclusionState\":\"Excluded\",\"inclusionDisabledReasons\":[\"ResourceActiveActiveProtection\",\"ResourceActiveActiveProtection\",\"ResourceHighlyAvailable\"],\"needsAttention\":false,\"attentionReasons\":[\"ulehurqlr\",\"ffaweyur\",\"phyjdxravj\"],\"protectionStatus\":\"Protected\",\"resourceProtectionSolutions\":[{\"isAutoFailover\":true},{\"isAutoFailover\":false},{\"isAutoFailover\":false}],\"selectedProtectionSolutionType\":\"AzureStorageAccount\",\"selectedProtectionSolutionSetting\":{\"protectionSolutionType\":\"ResourceBaseProtectionSolutionSetting\"},\"recoveryGroupId\":\"apx\",\"associatedIdentity\":{\"type\":\"None\"},\"errorDetails\":{},\"resiliencyResourceProperties\":{\"resiliencyType\":\"RecoveryResourceResiliencyProperties\"}},\"id\":\"kbajbu\",\"name\":\"cgduusio\",\"type\":\"cblevpmc\"},\"operationQualificationDetails\":{\"qualificationState\":\"NotQualified\",\"notQualifiedReasons\":[\"xkyxlzgs\",\"gkzz\"],\"resourceFeasibilityReviews\":[{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"hbzffovwmbjlzqs\",\"status\":\"Flagged\"},{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"gvdwnapf\",\"status\":\"Flagged\"}]}}]}";
+            = "{\"recoveryResourceQualifications\":[{\"recoveryResource\":{\"properties\":{\"recoveryResourceUniqueId\":\"o\",\"provisioningState\":\"Canceled\",\"resourceId\":\"nkyhf\",\"resourceLocation\":\"vsqxfxjelgcmpzqj\",\"resourcePhysicalZones\":[\"qxuwyvca\"],\"inclusionState\":\"Included\",\"inclusionDisabledReasons\":[\"ResourceHighlyAvailable\"],\"needsAttention\":false,\"attentionReasons\":[\"usjszlbscm\",\"lzijiufehgmvflnw\"],\"protectionStatus\":\"Protected\",\"resourceProtectionSolutions\":[{\"isAutoFailover\":false},{\"isAutoFailover\":true},{\"isAutoFailover\":false},{\"isAutoFailover\":true}],\"selectedProtectionSolutionType\":\"AzureServiceBus\",\"selectedProtectionSolutionSetting\":{\"protectionSolutionType\":\"ResourceBaseProtectionSolutionSetting\"},\"recoveryGroupId\":\"yl\",\"associatedIdentity\":{\"type\":\"SystemAssigned\"},\"errorDetails\":{},\"resiliencyResourceProperties\":{\"resiliencyType\":\"RecoveryResourceResiliencyProperties\"}},\"id\":\"tgqztwhghmup\",\"name\":\"xyjtcdxabbujf\",\"type\":\"abe\"},\"operationQualificationDetails\":{\"qualificationState\":\"NotQualified\",\"notQualifiedReasons\":[\"lqpx\",\"ucafedd\"],\"resourceFeasibilityReviews\":[{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"z\",\"status\":\"Flagged\"},{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"xud\",\"status\":\"NotApplicable\"},{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"gookrtalvnb\",\"status\":\"NotApplicable\"}]}},{\"recoveryResource\":{\"properties\":{\"recoveryResourceUniqueId\":\"bemeluclvd\",\"provisioningState\":\"Accepted\",\"resourceId\":\"yrdnqod\",\"resourceLocation\":\"hhxhq\",\"resourcePhysicalZones\":[\"nvzoqgyipemch\",\"avsczuejdtxp\",\"lghwzhome\",\"jjstliuhqawmo\"],\"inclusionState\":\"Included\",\"inclusionDisabledReasons\":[\"NotRecoverableInTargetLocations\"],\"needsAttention\":true,\"attentionReasons\":[\"rrslblxydkx\",\"xvv\",\"xiwkgfbql\"],\"protectionStatus\":\"NotProtected\",\"resourceProtectionSolutions\":[{\"isAutoFailover\":true},{\"isAutoFailover\":true},{\"isAutoFailover\":false}],\"selectedProtectionSolutionType\":\"AzureBackupRecoveryServices\",\"selectedProtectionSolutionSetting\":{\"protectionSolutionType\":\"ResourceBaseProtectionSolutionSetting\"},\"recoveryGroupId\":\"ulehurqlr\",\"associatedIdentity\":{\"type\":\"SystemAssigned\"},\"errorDetails\":{},\"resiliencyResourceProperties\":{\"resiliencyType\":\"RecoveryResourceResiliencyProperties\"}},\"id\":\"yur\",\"name\":\"phyjdxravj\",\"type\":\"qdbrxmrgc\"},\"operationQualificationDetails\":{\"qualificationState\":\"NotQualified\",\"notQualifiedReasons\":[\"xk\",\"y\"],\"resourceFeasibilityReviews\":[{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"bajbuscgduusi\",\"status\":\"Flagged\"}]}},{\"recoveryResource\":{\"properties\":{\"recoveryResourceUniqueId\":\"blevpmcluj\",\"provisioningState\":\"Failed\",\"resourceId\":\"xlzgsjgkzzl\",\"resourceLocation\":\"fhbzffovwmbjlzq\",\"resourcePhysicalZones\":[\"pgvdwnapfdqw\",\"wf\",\"ptnuwjtkschgc\"],\"inclusionState\":\"Included\",\"inclusionDisabledReasons\":[\"ResourceHighlyAvailable\",\"ResourceHighlyAvailable\",\"NotRecoverableInTargetLocations\",\"NotRecoverableInTargetLocations\"],\"needsAttention\":false,\"attentionReasons\":[\"y\",\"ldotjvdkwisws\"],\"protectionStatus\":\"Protected\",\"resourceProtectionSolutions\":[{\"isAutoFailover\":false},{\"isAutoFailover\":false}],\"selectedProtectionSolutionType\":\"AzureServiceBus\",\"selectedProtectionSolutionSetting\":{\"protectionSolutionType\":\"ResourceBaseProtectionSolutionSetting\"},\"recoveryGroupId\":\"spkxkdt\",\"associatedIdentity\":{\"type\":\"UserAssigned\"},\"errorDetails\":{},\"resiliencyResourceProperties\":{\"resiliencyType\":\"RecoveryResourceResiliencyProperties\"}},\"id\":\"qvtwknvgmmbugt\",\"name\":\"watmqa\",\"type\":\"kueatgroeshoy\"},\"operationQualificationDetails\":{\"qualificationState\":\"Qualified\",\"notQualifiedReasons\":[\"yf\",\"x\",\"faoytehqpuv\"],\"resourceFeasibilityReviews\":[{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"mtdwcky\",\"status\":\"Passed\"},{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"ejnndljdju\",\"status\":\"Unavailable\"},{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"rreqynkceysfaqe\",\"status\":\"Unavailable\"},{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"wryshwd\",\"status\":\"Unavailable\"}]}},{\"recoveryResource\":{\"properties\":{\"recoveryResourceUniqueId\":\"bxgkqusy\",\"provisioningState\":\"Updating\",\"resourceId\":\"dacarvvlfnty\",\"resourceLocation\":\"poi\",\"resourcePhysicalZones\":[\"azerohzrsq\"],\"inclusionState\":\"Excluded\",\"inclusionDisabledReasons\":[\"NotRecoverableInTargetLocations\",\"NotRecoverableInTargetLocations\",\"ResourceHighlyAvailable\",\"ResourceHighlyAvailable\"],\"needsAttention\":true,\"attentionReasons\":[\"sdpcvess\",\"zhhkuuipldqqc\",\"ekvalblhtjq\",\"qyv\"],\"protectionStatus\":\"Unknown\",\"resourceProtectionSolutions\":[{\"isAutoFailover\":false}],\"selectedProtectionSolutionType\":\"AzureNetAppFiles\",\"selectedProtectionSolutionSetting\":{\"protectionSolutionType\":\"ResourceBaseProtectionSolutionSetting\"},\"recoveryGroupId\":\"zysevusxi\",\"associatedIdentity\":{\"type\":\"UserAssigned\"},\"errorDetails\":{},\"resiliencyResourceProperties\":{\"resiliencyType\":\"RecoveryResourceResiliencyProperties\"}},\"id\":\"veimipskdyzatv\",\"name\":\"uzkaftjvvruxwi\",\"type\":\"syeipqd\"},\"operationQualificationDetails\":{\"qualificationState\":\"Qualified\",\"notQualifiedReasons\":[\"grq\",\"dgkkile\",\"lkcsmknhwtbbae\"],\"resourceFeasibilityReviews\":[{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"vmq\",\"status\":\"Unavailable\"},{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"ygbdgwumgxdgdhpa\",\"status\":\"Passed\"},{\"feasibilityType\":\"SkuCapacity\",\"resourceType\":\"exjddvjsaqwot\",\"status\":\"NotApplicable\"}]}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -43,31 +43,31 @@ public final class RecoveryPlanActionsValidateForFailoverMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ValidateForRecoveryOperationBaseResponse response = manager.recoveryPlanActions()
-            .validateForFailover("lzafwxu", "gnhgook", "talvnbwgp", new FailoverRequest()
+            .validateForFailover("z", "coe", "cnhz", new FailoverRequest()
                 .withFailoverDirection(FailoverDirectionTypes.FROM_SPECIFIC_LOCATIONS)
                 .withFailoverRequestProperties(new FailoverRequestProperties()
-                    .withSourceLocations(Arrays.asList("luclvdjjuk", "rdnqodxahhxhqf", "qnvzoqgyipemch"))
-                    .withSelectedResourceIds(Arrays.asList("sczuejdtxptlghwz"))
+                    .withSourceLocations(Arrays.asList("tjzcfyjzpt", "rl", "h"))
+                    .withSelectedResourceIds(Arrays.asList("infsz", "yglqdhmrjzral", "xpjb"))
                     .withExecutionConfigurations(new ExecutionConfigurations().withUserConsent(UserConsent.ALLOWED))),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("jjstliuhqawmo",
+        Assertions.assertEquals("o",
             response.recoveryResourceQualifications()
                 .get(0)
                 .recoveryResource()
                 .properties()
                 .recoveryResourceUniqueId());
-        Assertions.assertEquals(ResourceInclusionState.EXCLUDED,
+        Assertions.assertEquals(ResourceInclusionState.INCLUDED,
             response.recoveryResourceQualifications().get(0).recoveryResource().properties().inclusionState());
-        Assertions.assertEquals(ResourceProtectionSolutionType.AZURE_STORAGE_ACCOUNT,
+        Assertions.assertEquals(ResourceProtectionSolutionType.AZURE_SERVICE_BUS,
             response.recoveryResourceQualifications()
                 .get(0)
                 .recoveryResource()
                 .properties()
                 .selectedProtectionSolutionType());
-        Assertions.assertEquals("apx",
+        Assertions.assertEquals("yl",
             response.recoveryResourceQualifications().get(0).recoveryResource().properties().recoveryGroupId());
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE,
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED,
             response.recoveryResourceQualifications()
                 .get(0)
                 .recoveryResource()
@@ -76,7 +76,7 @@ public final class RecoveryPlanActionsValidateForFailoverMockTests {
                 .type());
         Assertions.assertEquals(QualificationState.NOT_QUALIFIED,
             response.recoveryResourceQualifications().get(0).operationQualificationDetails().qualificationState());
-        Assertions.assertEquals("xkyxlzgs",
+        Assertions.assertEquals("lqpx",
             response.recoveryResourceQualifications()
                 .get(0)
                 .operationQualificationDetails()
@@ -89,7 +89,7 @@ public final class RecoveryPlanActionsValidateForFailoverMockTests {
                 .resourceFeasibilityReviews()
                 .get(0)
                 .feasibilityType());
-        Assertions.assertEquals("hbzffovwmbjlzqs",
+        Assertions.assertEquals("z",
             response.recoveryResourceQualifications()
                 .get(0)
                 .operationQualificationDetails()

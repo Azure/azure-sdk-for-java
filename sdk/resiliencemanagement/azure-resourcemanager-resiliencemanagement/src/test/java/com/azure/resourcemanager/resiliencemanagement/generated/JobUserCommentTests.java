@@ -12,7 +12,7 @@ public final class JobUserCommentTests {
     public void testDeserialize() throws Exception {
         JobUserComment model = BinaryData
             .fromString(
-                "{\"commentType\":\"Description\",\"commentTime\":\"2021-05-23T00:28:24Z\",\"comments\":\"minsgowzf\"}")
+                "{\"commentType\":\"Description\",\"commentTime\":\"2021-08-11T19:05:11Z\",\"comments\":\"lbywdxsm\"}")
             .toObject(JobUserComment.class);
     }
 }

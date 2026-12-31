@@ -31,6 +31,11 @@ public final class JobErrorInfo implements JsonSerializable<JobErrorInfo> {
      */
     private List<String> recommendations;
 
+    /*
+     * Structured child errors that provide additional details about this error. Each child can contain further errors.
+     */
+    private List<JobErrorInfo> additionalErrorDetails;
+
     /**
      * Creates an instance of JobErrorInfo class.
      */
@@ -65,6 +70,16 @@ public final class JobErrorInfo implements JsonSerializable<JobErrorInfo> {
     }
 
     /**
+     * Get the additionalErrorDetails property: Structured child errors that provide additional details about this
+     * error. Each child can contain further errors.
+     * 
+     * @return the additionalErrorDetails value.
+     */
+    public List<JobErrorInfo> additionalErrorDetails() {
+        return this.additionalErrorDetails;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -91,6 +106,10 @@ public final class JobErrorInfo implements JsonSerializable<JobErrorInfo> {
                 } else if ("recommendations".equals(fieldName)) {
                     List<String> recommendations = reader.readArray(reader1 -> reader1.getString());
                     deserializedJobErrorInfo.recommendations = recommendations;
+                } else if ("additionalErrorDetails".equals(fieldName)) {
+                    List<JobErrorInfo> additionalErrorDetails
+                        = reader.readArray(reader1 -> JobErrorInfo.fromJson(reader1));
+                    deserializedJobErrorInfo.additionalErrorDetails = additionalErrorDetails;
                 } else {
                     reader.skipChildren();
                 }

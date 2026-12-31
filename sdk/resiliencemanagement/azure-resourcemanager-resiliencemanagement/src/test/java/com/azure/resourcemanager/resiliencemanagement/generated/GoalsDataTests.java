@@ -12,10 +12,10 @@ public final class GoalsDataTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GoalsData model = BinaryData.fromString(
-            "{\"assignmentId\":\"lmv\",\"zonalResiliency\":{\"required\":false},\"regionalResiliency\":{\"required\":true}}")
+            "{\"assignmentId\":\"muvapc\",\"zonalResiliency\":{\"required\":false},\"regionalResiliency\":{\"required\":false}}")
             .toObject(GoalsData.class);
-        Assertions.assertEquals("lmv", model.assignmentId());
+        Assertions.assertEquals("muvapc", model.assignmentId());
         Assertions.assertFalse(model.zonalResiliency().required());
-        Assertions.assertTrue(model.regionalResiliency().required());
+        Assertions.assertFalse(model.regionalResiliency().required());
     }
 }

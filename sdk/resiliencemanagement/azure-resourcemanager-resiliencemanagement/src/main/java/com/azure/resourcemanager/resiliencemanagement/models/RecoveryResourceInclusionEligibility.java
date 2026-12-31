@@ -23,6 +23,11 @@ public final class RecoveryResourceInclusionEligibility
     public static final RecoveryResourceInclusionEligibility CANNOT_BE_INCLUDED = fromString("CannotBeIncluded");
 
     /**
+     * The recovery resource is not supported for inclusion.
+     */
+    public static final RecoveryResourceInclusionEligibility UNSUPPORTED = fromString("Unsupported");
+
+    /**
      * Creates a new instance of RecoveryResourceInclusionEligibility value.
      * 
      * @deprecated Use the {@link #fromString(String)} factory method.

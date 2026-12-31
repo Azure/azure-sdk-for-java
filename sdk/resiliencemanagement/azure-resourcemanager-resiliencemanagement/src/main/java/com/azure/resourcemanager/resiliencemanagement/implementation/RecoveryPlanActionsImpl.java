@@ -12,8 +12,10 @@ import com.azure.resourcemanager.resiliencemanagement.fluent.models.UpdateRecove
 import com.azure.resourcemanager.resiliencemanagement.fluent.models.ValidateForRecoveryOperationBaseResponseInner;
 import com.azure.resourcemanager.resiliencemanagement.models.ArmResponseErrorResponse;
 import com.azure.resourcemanager.resiliencemanagement.models.FailoverRequest;
+import com.azure.resourcemanager.resiliencemanagement.models.FetchRecoveryPointsRequest;
 import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPlanActionBaseResponse;
 import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPlanActions;
+import com.azure.resourcemanager.resiliencemanagement.models.RecoveryPlanRestoreContent;
 import com.azure.resourcemanager.resiliencemanagement.models.ReprotectRequest;
 import com.azure.resourcemanager.resiliencemanagement.models.TestFailoverCleanupRequest;
 import com.azure.resourcemanager.resiliencemanagement.models.UpdateRecoveryResourcesRequest;
@@ -162,6 +164,33 @@ public final class RecoveryPlanActionsImpl implements RecoveryPlanActions {
 
     public void checkReadiness(String serviceGroupName, String operationId, String recoveryPlanName, Context context) {
         this.serviceClient().checkReadiness(serviceGroupName, operationId, recoveryPlanName, context);
+    }
+
+    public void validateForRestore(String serviceGroupName, String operationId, String recoveryPlanName) {
+        this.serviceClient().validateForRestore(serviceGroupName, operationId, recoveryPlanName);
+    }
+
+    public void validateForRestore(String serviceGroupName, String operationId, String recoveryPlanName,
+        RecoveryPlanRestoreContent body, Context context) {
+        this.serviceClient().validateForRestore(serviceGroupName, operationId, recoveryPlanName, body, context);
+    }
+
+    public void restore(String serviceGroupName, String operationId, String recoveryPlanName) {
+        this.serviceClient().restore(serviceGroupName, operationId, recoveryPlanName);
+    }
+
+    public void restore(String serviceGroupName, String operationId, String recoveryPlanName,
+        RecoveryPlanRestoreContent body, Context context) {
+        this.serviceClient().restore(serviceGroupName, operationId, recoveryPlanName, body, context);
+    }
+
+    public void fetchRecoveryPoints(String serviceGroupName, String operationId, String recoveryPlanName) {
+        this.serviceClient().fetchRecoveryPoints(serviceGroupName, operationId, recoveryPlanName);
+    }
+
+    public void fetchRecoveryPoints(String serviceGroupName, String operationId, String recoveryPlanName,
+        FetchRecoveryPointsRequest body, Context context) {
+        this.serviceClient().fetchRecoveryPoints(serviceGroupName, operationId, recoveryPlanName, body, context);
     }
 
     public RecoveryPlanActionBaseResponse failover(String serviceGroupName, String operationId, String recoveryPlanName,

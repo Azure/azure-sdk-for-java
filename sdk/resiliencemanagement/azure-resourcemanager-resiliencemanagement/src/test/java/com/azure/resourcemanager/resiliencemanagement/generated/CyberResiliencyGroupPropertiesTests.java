@@ -15,11 +15,11 @@ public final class CyberResiliencyGroupPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CyberResiliencyGroupProperties model = BinaryData.fromString(
-            "{\"resiliencyType\":\"CyberResiliency\",\"recoveryConfigProfileAssociations\":[{\"workloadType\":\"OracleInAzureVm\",\"recoveryConfigProfileId\":\"qzrnkcqvyxlwhz\"},{\"workloadType\":\"SqlDatabaseInAzureVm\",\"recoveryConfigProfileId\":\"icohoqqnwvl\"}]}")
+            "{\"resiliencyType\":\"CyberResiliency\",\"recoveryConfigProfileAssociations\":[{\"workloadType\":\"OracleInAzureVm\",\"recoveryConfigProfileId\":\"ocukoklyax\"},{\"workloadType\":\"SapHanaInAzureVm\",\"recoveryConfigProfileId\":\"onuq\"}]}")
             .toObject(CyberResiliencyGroupProperties.class);
         Assertions.assertEquals(WorkloadType.ORACLE_IN_AZURE_VM,
             model.recoveryConfigProfileAssociations().get(0).workloadType());
-        Assertions.assertEquals("qzrnkcqvyxlwhz",
+        Assertions.assertEquals("ocukoklyax",
             model.recoveryConfigProfileAssociations().get(0).recoveryConfigProfileId());
     }
 
@@ -28,13 +28,13 @@ public final class CyberResiliencyGroupPropertiesTests {
         CyberResiliencyGroupProperties model
             = new CyberResiliencyGroupProperties().withRecoveryConfigProfileAssociations(Arrays.asList(
                 new RecoveryConfigProfileAssociation().withWorkloadType(WorkloadType.ORACLE_IN_AZURE_VM)
-                    .withRecoveryConfigProfileId("qzrnkcqvyxlwhz"),
-                new RecoveryConfigProfileAssociation().withWorkloadType(WorkloadType.SQL_DATABASE_IN_AZURE_VM)
-                    .withRecoveryConfigProfileId("icohoqqnwvl")));
+                    .withRecoveryConfigProfileId("ocukoklyax"),
+                new RecoveryConfigProfileAssociation().withWorkloadType(WorkloadType.SAP_HANA_IN_AZURE_VM)
+                    .withRecoveryConfigProfileId("onuq")));
         model = BinaryData.fromObject(model).toObject(CyberResiliencyGroupProperties.class);
         Assertions.assertEquals(WorkloadType.ORACLE_IN_AZURE_VM,
             model.recoveryConfigProfileAssociations().get(0).workloadType());
-        Assertions.assertEquals("qzrnkcqvyxlwhz",
+        Assertions.assertEquals("ocukoklyax",
             model.recoveryConfigProfileAssociations().get(0).recoveryConfigProfileId());
     }
 }

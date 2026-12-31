@@ -15,22 +15,22 @@ public final class FailoverRequestPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FailoverRequestProperties model = BinaryData.fromString(
-            "{\"sourceLocations\":[\"zpfrla\",\"szrnwo\"],\"selectedResourceIds\":[\"dfpwpjylwbtlhfls\",\"cdhszf\"],\"executionConfigurations\":{\"userConsent\":\"Allowed\"}}")
+            "{\"sourceLocations\":[\"rqmq\",\"ldvriiiojnalghfk\",\"tvsexsowuel\"],\"selectedResourceIds\":[\"hahhxvrhmzkwpj\",\"wws\",\"ughftqsx\",\"qxujxukndxd\"],\"executionConfigurations\":{\"userConsent\":\"Allowed\"}}")
             .toObject(FailoverRequestProperties.class);
-        Assertions.assertEquals("zpfrla", model.sourceLocations().get(0));
-        Assertions.assertEquals("dfpwpjylwbtlhfls", model.selectedResourceIds().get(0));
+        Assertions.assertEquals("rqmq", model.sourceLocations().get(0));
+        Assertions.assertEquals("hahhxvrhmzkwpj", model.selectedResourceIds().get(0));
         Assertions.assertEquals(UserConsent.ALLOWED, model.executionConfigurations().userConsent());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        FailoverRequestProperties model
-            = new FailoverRequestProperties().withSourceLocations(Arrays.asList("zpfrla", "szrnwo"))
-                .withSelectedResourceIds(Arrays.asList("dfpwpjylwbtlhfls", "cdhszf"))
-                .withExecutionConfigurations(new ExecutionConfigurations().withUserConsent(UserConsent.ALLOWED));
+        FailoverRequestProperties model = new FailoverRequestProperties()
+            .withSourceLocations(Arrays.asList("rqmq", "ldvriiiojnalghfk", "tvsexsowuel"))
+            .withSelectedResourceIds(Arrays.asList("hahhxvrhmzkwpj", "wws", "ughftqsx", "qxujxukndxd"))
+            .withExecutionConfigurations(new ExecutionConfigurations().withUserConsent(UserConsent.ALLOWED));
         model = BinaryData.fromObject(model).toObject(FailoverRequestProperties.class);
-        Assertions.assertEquals("zpfrla", model.sourceLocations().get(0));
-        Assertions.assertEquals("dfpwpjylwbtlhfls", model.selectedResourceIds().get(0));
+        Assertions.assertEquals("rqmq", model.sourceLocations().get(0));
+        Assertions.assertEquals("hahhxvrhmzkwpj", model.selectedResourceIds().get(0));
         Assertions.assertEquals(UserConsent.ALLOWED, model.executionConfigurations().userConsent());
     }
 }

@@ -31,7 +31,7 @@ public final class RecoveryConfigProfilesUpdateMockTests {
     @Test
     public void testUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"workloadType\":\"AzureVm\",\"targetScope\":{\"subscriptionId\":\"mr\",\"location\":\"ad\"},\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"},\"recoveryPointPolicy\":{\"type\":\"Random\",\"startTime\":\"2021-04-15T01:00:54Z\",\"endTime\":\"2021-04-13T14:03:17Z\",\"lookbackDuration\":\"PT189H56M32S\",\"backupType\":[\"Snapshot\",\"Streaming\",\"Log\",\"Log\"],\"recoveryPointHealthStatus\":\"HealthyAndUnknown\"},\"provisioningState\":\"Succeeded\",\"needsAttention\":true,\"attentionReasons\":[\"qxnhmb\",\"eznjaujv\",\"annggiy\"],\"effectiveConfiguration\":{\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"}}},\"id\":\"dtaawxwf\",\"name\":\"ka\",\"type\":\"mrrqmbzmqkratb\"}";
+            = "{\"properties\":{\"workloadType\":\"AzureVm\",\"targetScope\":{\"subscriptionId\":\"xbulpzealbmqkyo\",\"location\":\"wyvf\"},\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"},\"recoveryPointPolicy\":{\"type\":\"Latest\",\"startTime\":\"2021-01-10T18:57:55Z\",\"endTime\":\"2021-03-27T20:33:56Z\",\"lookbackDuration\":\"PT38H16M1S\",\"backupType\":[\"FullDifferential\",\"Snapshot\"],\"recoveryPointHealthStatus\":\"All\"},\"provisioningState\":\"Succeeded\",\"needsAttention\":true,\"attentionReasons\":[\"cubiwsdr\",\"pxqwo\",\"iffjxcjrm\",\"uabwibvjogjo\"],\"effectiveConfiguration\":{\"workloadConfig\":{\"workloadType\":\"WorkloadConfig\"}}},\"id\":\"yefoyzbamwineo\",\"name\":\"vfkakpold\",\"type\":\"vevboclzh\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -41,29 +41,32 @@ public final class RecoveryConfigProfilesUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RecoveryConfigProfile response = manager.recoveryConfigProfiles()
-            .update("mrdixtreki", "swyskbruffg", "lukkutvlxhrpqhvm",
+            .update("jp", "vssehaepw", "mcxtczhu",
                 new RecoveryConfigProfileInner().withProperties(new RecoveryConfigProfileProperties()
-                    .withTargetScope(new TargetScope().withSubscriptionId("ouq").withLocation("hbh"))
+                    .withTargetScope(
+                        new TargetScope().withSubscriptionId("nijduyyespydjf").withLocation("ocyvhhulrtywikdm"))
                     .withWorkloadConfig(new WorkloadConfig())
-                    .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.LATEST)
-                        .withStartTime(OffsetDateTime.parse("2021-08-26T19:29:12Z"))
-                        .withEndTime(OffsetDateTime.parse("2021-08-10T10:48:26Z"))
-                        .withLookbackDuration(Duration.parse("PT89H51M"))
-                        .withBackupType(Arrays.asList(BackupType.STREAMING))
-                        .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.HEALTHY_ONLY))),
+                    .withRecoveryPointPolicy(new RecoveryPointPolicy().withType(RecoveryPointPolicyType.RANDOM)
+                        .withStartTime(OffsetDateTime.parse("2021-03-07T11:32:08Z"))
+                        .withEndTime(OffsetDateTime.parse("2021-10-15T18:14:23Z"))
+                        .withLookbackDuration(Duration.parse("PT25H11M30S"))
+                        .withBackupType(Arrays.asList(BackupType.SNAPSHOT, BackupType.SNAPSHOT_AND_LOG,
+                            BackupType.SNAPSHOT, BackupType.FULL_DIFFERENTIAL_AND_LOG))
+                        .withRecoveryPointHealthStatus(RecoveryPointHealthStatus.ALL))),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("mr", response.properties().targetScope().subscriptionId());
-        Assertions.assertEquals("ad", response.properties().targetScope().location());
-        Assertions.assertEquals(RecoveryPointPolicyType.RANDOM, response.properties().recoveryPointPolicy().type());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-15T01:00:54Z"),
+        Assertions.assertEquals("xbulpzealbmqkyo", response.properties().targetScope().subscriptionId());
+        Assertions.assertEquals("wyvf", response.properties().targetScope().location());
+        Assertions.assertEquals(RecoveryPointPolicyType.LATEST, response.properties().recoveryPointPolicy().type());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-10T18:57:55Z"),
             response.properties().recoveryPointPolicy().startTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-13T14:03:17Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-03-27T20:33:56Z"),
             response.properties().recoveryPointPolicy().endTime());
-        Assertions.assertEquals(Duration.parse("PT189H56M32S"),
+        Assertions.assertEquals(Duration.parse("PT38H16M1S"),
             response.properties().recoveryPointPolicy().lookbackDuration());
-        Assertions.assertEquals(BackupType.SNAPSHOT, response.properties().recoveryPointPolicy().backupType().get(0));
-        Assertions.assertEquals(RecoveryPointHealthStatus.HEALTHY_AND_UNKNOWN,
+        Assertions.assertEquals(BackupType.FULL_DIFFERENTIAL,
+            response.properties().recoveryPointPolicy().backupType().get(0));
+        Assertions.assertEquals(RecoveryPointHealthStatus.ALL,
             response.properties().recoveryPointPolicy().recoveryPointHealthStatus());
     }
 }

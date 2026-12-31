@@ -268,13 +268,13 @@ public final class VmRecoveryConfig extends WorkloadConfig {
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
+        jsonWriter.writeStringField("workloadType", this.workloadType == null ? null : this.workloadType.toString());
+        jsonWriter.writeStringField("recoveryType", this.recoveryType == null ? null : this.recoveryType.toString());
+        jsonWriter.writeStringField("targetNamePrefix", this.targetNamePrefix);
         jsonWriter.writeJsonField("resourceGroup", this.resourceGroup);
         jsonWriter.writeJsonField("virtualNetwork", this.virtualNetwork);
         jsonWriter.writeJsonField("subnet", this.subnet);
         jsonWriter.writeJsonField("storageAccount", this.storageAccount);
-        jsonWriter.writeStringField("workloadType", this.workloadType == null ? null : this.workloadType.toString());
-        jsonWriter.writeStringField("recoveryType", this.recoveryType == null ? null : this.recoveryType.toString());
-        jsonWriter.writeStringField("targetNamePrefix", this.targetNamePrefix);
         jsonWriter.writeJsonField("diskEncryptionSet", this.diskEncryptionSet);
         jsonWriter.writeJsonField("identity", this.identity);
         jsonWriter.writeArrayField("zones", this.zones, (writer, element) -> writer.writeString(element));
@@ -287,7 +287,6 @@ public final class VmRecoveryConfig extends WorkloadConfig {
      * @param jsonReader The JsonReader being read.
      * @return An instance of VmRecoveryConfig if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
-     * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
      * @throws IOException If an error occurs while reading the VmRecoveryConfig.
      */
     public static VmRecoveryConfig fromJson(JsonReader jsonReader) throws IOException {
@@ -297,7 +296,13 @@ public final class VmRecoveryConfig extends WorkloadConfig {
                 String fieldName = reader.getFieldName();
                 reader.nextToken();
 
-                if ("resourceGroup".equals(fieldName)) {
+                if ("workloadType".equals(fieldName)) {
+                    deserializedVmRecoveryConfig.workloadType = WorkloadType.fromString(reader.getString());
+                } else if ("recoveryType".equals(fieldName)) {
+                    deserializedVmRecoveryConfig.recoveryType = RecoveryType.fromString(reader.getString());
+                } else if ("targetNamePrefix".equals(fieldName)) {
+                    deserializedVmRecoveryConfig.targetNamePrefix = reader.getString();
+                } else if ("resourceGroup".equals(fieldName)) {
                     deserializedVmRecoveryConfig.resourceGroup = TargetResourceSpec.fromJson(reader);
                 } else if ("virtualNetwork".equals(fieldName)) {
                     deserializedVmRecoveryConfig.virtualNetwork = TargetResourceSpec.fromJson(reader);
@@ -305,12 +310,6 @@ public final class VmRecoveryConfig extends WorkloadConfig {
                     deserializedVmRecoveryConfig.subnet = TargetResourceSpec.fromJson(reader);
                 } else if ("storageAccount".equals(fieldName)) {
                     deserializedVmRecoveryConfig.storageAccount = TargetResourceSpec.fromJson(reader);
-                } else if ("workloadType".equals(fieldName)) {
-                    deserializedVmRecoveryConfig.workloadType = WorkloadType.fromString(reader.getString());
-                } else if ("recoveryType".equals(fieldName)) {
-                    deserializedVmRecoveryConfig.recoveryType = RecoveryType.fromString(reader.getString());
-                } else if ("targetNamePrefix".equals(fieldName)) {
-                    deserializedVmRecoveryConfig.targetNamePrefix = reader.getString();
                 } else if ("diskEncryptionSet".equals(fieldName)) {
                     deserializedVmRecoveryConfig.diskEncryptionSet = TargetResourceSpec.fromJson(reader);
                 } else if ("identity".equals(fieldName)) {

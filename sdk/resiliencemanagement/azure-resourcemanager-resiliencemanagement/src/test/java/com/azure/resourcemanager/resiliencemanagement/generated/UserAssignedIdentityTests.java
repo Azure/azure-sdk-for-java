@@ -11,7 +11,7 @@ public final class UserAssignedIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UserAssignedIdentity model
-            = BinaryData.fromString("{\"principalId\":\"bxzpuzycisp\",\"clientId\":\"zahmgkbrpyydhibn\"}")
+            = BinaryData.fromString("{\"principalId\":\"aaxdbabphlwrq\",\"clientId\":\"ktsthsucocmny\"}")
                 .toObject(UserAssignedIdentity.class);
     }
 

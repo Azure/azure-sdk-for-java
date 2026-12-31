@@ -14,11 +14,12 @@ public final class DrillResourceAttentionReasonTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DrillResourceAttentionReason model = BinaryData.fromString(
-            "{\"faultRbacOnTargetResource\":\"Set\",\"runbookFaultRbacOnTargets\":\"Set\",\"monitoringRbacOnTargets\":\"NotSet\",\"resourceState\":[\"InDrillNotInServiceGroup\"]}")
+            "{\"faultRbacOnTargetResource\":\"NotSet\",\"runbookFaultRbacOnTargets\":\"NotSet\",\"monitoringRbacOnTargets\":\"Set\",\"resourceState\":[\"ResourceStateIncompatibleWithFault\",\"ResourceStateIncompatibleWithFault\",\"ResourceStateIncompatibleWithFault\"]}")
             .toObject(DrillResourceAttentionReason.class);
-        Assertions.assertEquals(RBACState.SET, model.faultRbacOnTargetResource());
-        Assertions.assertEquals(RBACState.SET, model.runbookFaultRbacOnTargets());
-        Assertions.assertEquals(RBACState.NOT_SET, model.monitoringRbacOnTargets());
-        Assertions.assertEquals(DrillResourceState.IN_DRILL_NOT_IN_SERVICE_GROUP, model.resourceState().get(0));
+        Assertions.assertEquals(RBACState.NOT_SET, model.faultRbacOnTargetResource());
+        Assertions.assertEquals(RBACState.NOT_SET, model.runbookFaultRbacOnTargets());
+        Assertions.assertEquals(RBACState.SET, model.monitoringRbacOnTargets());
+        Assertions.assertEquals(DrillResourceState.RESOURCE_STATE_INCOMPATIBLE_WITH_FAULT,
+            model.resourceState().get(0));
     }
 }

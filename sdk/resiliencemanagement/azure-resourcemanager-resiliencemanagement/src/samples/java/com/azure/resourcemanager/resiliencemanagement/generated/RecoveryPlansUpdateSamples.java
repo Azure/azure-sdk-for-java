@@ -25,7 +25,7 @@ import java.util.Map;
  */
 public final class RecoveryPlansUpdateSamples {
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: RecoveryPlans_Update_MaximumSet.
@@ -1258,7 +1258,7 @@ public final class RecoveryPlansUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-11-30-preview/RecoveryPlans_Update_CyberRecovery.json
+     * x-ms-original-file: 2026-12-31-preview/RecoveryPlans_Update_CyberRecovery.json
      */
     /**
      * Sample code: RecoveryPlans_Update_CyberRecovery.

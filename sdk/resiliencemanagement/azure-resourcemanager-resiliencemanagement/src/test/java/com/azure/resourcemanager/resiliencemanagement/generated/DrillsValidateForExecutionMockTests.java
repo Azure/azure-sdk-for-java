@@ -32,10 +32,11 @@ public final class DrillsValidateForExecutionMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.drills()
-            .validateForExecution("bcbcpz", "rpzeqac", "ldtzmpypefcp", new ValidateForExecutionRequest()
-                .withValidateForExecutionProperties(new ValidateForExecutionProperties()
-                    .withOperationName(DrillRunTasks.FAILOVER_REVERSE)
-                    .withSourceLocations(Arrays.asList("qndaizupfkhuytus", "xhmt", "tvegwqiukvzwy", "wtthaokgksk"))),
+            .validateForExecution("gvkvebaqszll", "zlsmmdqgmihzpim", "qrhnxtminkl",
+                new ValidateForExecutionRequest().withValidateForExecutionProperties(
+                    new ValidateForExecutionProperties().withOperationName(DrillRunTasks.FAILOVER_REVERSE)
+                        .withSourceLocations(
+                            Arrays.asList("zarhzvqnsqktcmbj", "zzoslpkyb", "glwkzpgajsqj", "emqbmfuvqarwzxuq"))),
                 com.azure.core.util.Context.NONE);
 
     }

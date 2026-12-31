@@ -13,18 +13,18 @@ import org.junit.jupiter.api.Assertions;
 public final class UsagePlanTagsUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UsagePlanTagsUpdate model
-            = BinaryData.fromString("{\"tags\":{\"aabeolhbhlvbmxuq\":\"dpuviyf\",\"owlkjxnqpv\":\"bsxtkcudfbsfarfs\"}}")
-                .toObject(UsagePlanTagsUpdate.class);
-        Assertions.assertEquals("dpuviyf", model.tags().get("aabeolhbhlvbmxuq"));
+        UsagePlanTagsUpdate model = BinaryData
+            .fromString("{\"tags\":{\"pbmz\":\"xmycjimryvwgcw\",\"sydsxwefohe\":\"w\",\"llklmtk\":\"bvopwndyqle\"}}")
+            .toObject(UsagePlanTagsUpdate.class);
+        Assertions.assertEquals("xmycjimryvwgcw", model.tags().get("pbmz"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         UsagePlanTagsUpdate model = new UsagePlanTagsUpdate()
-            .withTags(mapOf("aabeolhbhlvbmxuq", "dpuviyf", "owlkjxnqpv", "bsxtkcudfbsfarfs"));
+            .withTags(mapOf("pbmz", "xmycjimryvwgcw", "sydsxwefohe", "w", "llklmtk", "bvopwndyqle"));
         model = BinaryData.fromObject(model).toObject(UsagePlanTagsUpdate.class);
-        Assertions.assertEquals("dpuviyf", model.tags().get("aabeolhbhlvbmxuq"));
+        Assertions.assertEquals("xmycjimryvwgcw", model.tags().get("pbmz"));
     }
 
     // Use "Map.of" if available

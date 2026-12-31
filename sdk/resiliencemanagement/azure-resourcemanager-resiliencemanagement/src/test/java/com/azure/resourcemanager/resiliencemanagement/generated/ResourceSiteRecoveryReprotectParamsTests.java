@@ -14,22 +14,19 @@ public final class ResourceSiteRecoveryReprotectParamsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceSiteRecoveryReprotectParams model = BinaryData.fromString(
-            "{\"diskReprotectInputDetails\":[{\"diskResourceId\":\"xleptramx\",\"stagingStorageAccountResourceId\":\"zwl\"},{\"diskResourceId\":\"wxuqlcvydypatdoo\",\"stagingStorageAccountResourceId\":\"jkniodko\"}]}")
+            "{\"diskReprotectInputDetails\":[{\"diskResourceId\":\"rudsg\",\"stagingStorageAccountResourceId\":\"hmk\"}]}")
             .toObject(ResourceSiteRecoveryReprotectParams.class);
-        Assertions.assertEquals("xleptramx", model.diskReprotectInputDetails().get(0).diskResourceId());
-        Assertions.assertEquals("zwl", model.diskReprotectInputDetails().get(0).stagingStorageAccountResourceId());
+        Assertions.assertEquals("rudsg", model.diskReprotectInputDetails().get(0).diskResourceId());
+        Assertions.assertEquals("hmk", model.diskReprotectInputDetails().get(0).stagingStorageAccountResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ResourceSiteRecoveryReprotectParams model
-            = new ResourceSiteRecoveryReprotectParams().withDiskReprotectInputDetails(Arrays.asList(
-                new DiskReprotectInputDetails().withDiskResourceId("xleptramx")
-                    .withStagingStorageAccountResourceId("zwl"),
-                new DiskReprotectInputDetails().withDiskResourceId("wxuqlcvydypatdoo")
-                    .withStagingStorageAccountResourceId("jkniodko")));
+        ResourceSiteRecoveryReprotectParams model = new ResourceSiteRecoveryReprotectParams()
+            .withDiskReprotectInputDetails(Arrays.asList(new DiskReprotectInputDetails().withDiskResourceId("rudsg")
+                .withStagingStorageAccountResourceId("hmk")));
         model = BinaryData.fromObject(model).toObject(ResourceSiteRecoveryReprotectParams.class);
-        Assertions.assertEquals("xleptramx", model.diskReprotectInputDetails().get(0).diskResourceId());
-        Assertions.assertEquals("zwl", model.diskReprotectInputDetails().get(0).stagingStorageAccountResourceId());
+        Assertions.assertEquals("rudsg", model.diskReprotectInputDetails().get(0).diskResourceId());
+        Assertions.assertEquals("hmk", model.diskReprotectInputDetails().get(0).stagingStorageAccountResourceId());
     }
 }

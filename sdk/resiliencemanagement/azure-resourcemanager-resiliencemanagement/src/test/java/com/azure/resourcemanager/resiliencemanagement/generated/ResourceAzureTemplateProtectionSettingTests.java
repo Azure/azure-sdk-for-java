@@ -12,22 +12,22 @@ public final class ResourceAzureTemplateProtectionSettingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceAzureTemplateProtectionSetting model = BinaryData.fromString(
-            "{\"protectionSolutionType\":\"AzureTemplate\",\"templateSpecVersionId\":\"aeqidbqfatpxll\",\"deploymentScope\":\"xcyjmoadsuvarmy\",\"deploymentLocation\":\"mjsjqb\"}")
+            "{\"protectionSolutionType\":\"AzureTemplate\",\"templateSpecVersionId\":\"kcrodtjinfw\",\"deploymentScope\":\"lfltka\",\"deploymentLocation\":\"vefkdlfoakggk\"}")
             .toObject(ResourceAzureTemplateProtectionSetting.class);
-        Assertions.assertEquals("aeqidbqfatpxll", model.templateSpecVersionId());
-        Assertions.assertEquals("xcyjmoadsuvarmy", model.deploymentScope());
-        Assertions.assertEquals("mjsjqb", model.deploymentLocation());
+        Assertions.assertEquals("kcrodtjinfw", model.templateSpecVersionId());
+        Assertions.assertEquals("lfltka", model.deploymentScope());
+        Assertions.assertEquals("vefkdlfoakggk", model.deploymentLocation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ResourceAzureTemplateProtectionSetting model
-            = new ResourceAzureTemplateProtectionSetting().withTemplateSpecVersionId("aeqidbqfatpxll")
-                .withDeploymentScope("xcyjmoadsuvarmy")
-                .withDeploymentLocation("mjsjqb");
+            = new ResourceAzureTemplateProtectionSetting().withTemplateSpecVersionId("kcrodtjinfw")
+                .withDeploymentScope("lfltka")
+                .withDeploymentLocation("vefkdlfoakggk");
         model = BinaryData.fromObject(model).toObject(ResourceAzureTemplateProtectionSetting.class);
-        Assertions.assertEquals("aeqidbqfatpxll", model.templateSpecVersionId());
-        Assertions.assertEquals("xcyjmoadsuvarmy", model.deploymentScope());
-        Assertions.assertEquals("mjsjqb", model.deploymentLocation());
+        Assertions.assertEquals("kcrodtjinfw", model.templateSpecVersionId());
+        Assertions.assertEquals("lfltka", model.deploymentScope());
+        Assertions.assertEquals("vefkdlfoakggk", model.deploymentLocation());
     }
 }
