@@ -11,16 +11,16 @@ import org.junit.jupiter.api.Assertions;
 public final class AttachedAksClusterExtensionConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AttachedAksClusterExtensionConfiguration model = BinaryData.fromString("{\"rayVersion\":\"zkzivgvvcnay\"}")
+        AttachedAksClusterExtensionConfiguration model = BinaryData.fromString("{\"rayVersion\":\"whhmhykojo\"}")
             .toObject(AttachedAksClusterExtensionConfiguration.class);
-        Assertions.assertEquals("zkzivgvvcnay", model.rayVersion());
+        Assertions.assertEquals("whhmhykojo", model.rayVersion());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AttachedAksClusterExtensionConfiguration model
-            = new AttachedAksClusterExtensionConfiguration().withRayVersion("zkzivgvvcnay");
+            = new AttachedAksClusterExtensionConfiguration().withRayVersion("whhmhykojo");
         model = BinaryData.fromObject(model).toObject(AttachedAksClusterExtensionConfiguration.class);
-        Assertions.assertEquals("zkzivgvvcnay", model.rayVersion());
+        Assertions.assertEquals("whhmhykojo", model.rayVersion());
     }
 }

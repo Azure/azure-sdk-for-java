@@ -12,10 +12,10 @@ public final class AttachedAksClusterCapabilityStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AttachedAksClusterCapabilityStatus model
-            = BinaryData.fromString("{\"name\":\"dgssofwqmzqal\",\"ready\":true,\"message\":\"jijpxac\"}")
+            = BinaryData.fromString("{\"name\":\"v\",\"ready\":false,\"message\":\"nayrhyrnxxmueedn\"}")
                 .toObject(AttachedAksClusterCapabilityStatus.class);
-        Assertions.assertEquals("dgssofwqmzqal", model.name());
-        Assertions.assertTrue(model.ready());
-        Assertions.assertEquals("jijpxac", model.message());
+        Assertions.assertEquals("v", model.name());
+        Assertions.assertFalse(model.ready());
+        Assertions.assertEquals("nayrhyrnxxmueedn", model.message());
     }
 }

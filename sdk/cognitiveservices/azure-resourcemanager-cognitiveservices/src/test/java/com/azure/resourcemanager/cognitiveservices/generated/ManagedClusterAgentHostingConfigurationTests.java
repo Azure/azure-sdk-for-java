@@ -12,27 +12,27 @@ public final class ManagedClusterAgentHostingConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedClusterAgentHostingConfiguration model = BinaryData.fromString(
-            "{\"hostingType\":\"ManagedCluster\",\"hostingManagementIdentityResourceId\":\"qeojnxqbzvddntw\",\"workloadIdentityResourceId\":\"deicbtwnpzao\",\"clusterResourceId\":\"vuhrhcffcyddgl\",\"storageAccountResourceId\":\"jthjqkwpyei\",\"name\":\"xmqci\"}")
+            "{\"hostingType\":\"ManagedCluster\",\"hostingManagementIdentityResourceId\":\"t\",\"workloadIdentityResourceId\":\"gvdfgiotkftutq\",\"clusterResourceId\":\"ln\",\"storageAccountResourceId\":\"xlefgugnxkrx\",\"name\":\"qmi\"}")
             .toObject(ManagedClusterAgentHostingConfiguration.class);
-        Assertions.assertEquals("xmqci", model.name());
-        Assertions.assertEquals("qeojnxqbzvddntw", model.hostingManagementIdentityResourceId());
-        Assertions.assertEquals("deicbtwnpzao", model.workloadIdentityResourceId());
-        Assertions.assertEquals("vuhrhcffcyddgl", model.clusterResourceId());
-        Assertions.assertEquals("jthjqkwpyei", model.storageAccountResourceId());
+        Assertions.assertEquals("qmi", model.name());
+        Assertions.assertEquals("t", model.hostingManagementIdentityResourceId());
+        Assertions.assertEquals("gvdfgiotkftutq", model.workloadIdentityResourceId());
+        Assertions.assertEquals("ln", model.clusterResourceId());
+        Assertions.assertEquals("xlefgugnxkrx", model.storageAccountResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ManagedClusterAgentHostingConfiguration model = new ManagedClusterAgentHostingConfiguration().withName("xmqci")
-            .withHostingManagementIdentityResourceId("qeojnxqbzvddntw")
-            .withWorkloadIdentityResourceId("deicbtwnpzao")
-            .withClusterResourceId("vuhrhcffcyddgl")
-            .withStorageAccountResourceId("jthjqkwpyei");
+        ManagedClusterAgentHostingConfiguration model = new ManagedClusterAgentHostingConfiguration().withName("qmi")
+            .withHostingManagementIdentityResourceId("t")
+            .withWorkloadIdentityResourceId("gvdfgiotkftutq")
+            .withClusterResourceId("ln")
+            .withStorageAccountResourceId("xlefgugnxkrx");
         model = BinaryData.fromObject(model).toObject(ManagedClusterAgentHostingConfiguration.class);
-        Assertions.assertEquals("xmqci", model.name());
-        Assertions.assertEquals("qeojnxqbzvddntw", model.hostingManagementIdentityResourceId());
-        Assertions.assertEquals("deicbtwnpzao", model.workloadIdentityResourceId());
-        Assertions.assertEquals("vuhrhcffcyddgl", model.clusterResourceId());
-        Assertions.assertEquals("jthjqkwpyei", model.storageAccountResourceId());
+        Assertions.assertEquals("qmi", model.name());
+        Assertions.assertEquals("t", model.hostingManagementIdentityResourceId());
+        Assertions.assertEquals("gvdfgiotkftutq", model.workloadIdentityResourceId());
+        Assertions.assertEquals("ln", model.clusterResourceId());
+        Assertions.assertEquals("xlefgugnxkrx", model.storageAccountResourceId());
     }
 }

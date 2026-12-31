@@ -13,22 +13,22 @@ public final class PrivateLinkServiceConnectionStateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateLinkServiceConnectionState model = BinaryData
-            .fromString("{\"status\":\"Approved\",\"description\":\"fblj\",\"actionsRequired\":\"pbtoqcjmkl\"}")
+            .fromString("{\"status\":\"Rejected\",\"description\":\"xzlocxscp\",\"actionsRequired\":\"erhhbcsglumm\"}")
             .toObject(PrivateLinkServiceConnectionState.class);
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED, model.status());
-        Assertions.assertEquals("fblj", model.description());
-        Assertions.assertEquals("pbtoqcjmkl", model.actionsRequired());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED, model.status());
+        Assertions.assertEquals("xzlocxscp", model.description());
+        Assertions.assertEquals("erhhbcsglumm", model.actionsRequired());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PrivateLinkServiceConnectionState model
-            = new PrivateLinkServiceConnectionState().withStatus(PrivateEndpointServiceConnectionStatus.APPROVED)
-                .withDescription("fblj")
-                .withActionsRequired("pbtoqcjmkl");
+            = new PrivateLinkServiceConnectionState().withStatus(PrivateEndpointServiceConnectionStatus.REJECTED)
+                .withDescription("xzlocxscp")
+                .withActionsRequired("erhhbcsglumm");
         model = BinaryData.fromObject(model).toObject(PrivateLinkServiceConnectionState.class);
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED, model.status());
-        Assertions.assertEquals("fblj", model.description());
-        Assertions.assertEquals("pbtoqcjmkl", model.actionsRequired());
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED, model.status());
+        Assertions.assertEquals("xzlocxscp", model.description());
+        Assertions.assertEquals("erhhbcsglumm", model.actionsRequired());
     }
 }

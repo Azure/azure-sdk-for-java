@@ -12,10 +12,10 @@ public final class RaiBlockListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiBlockListResult model = BinaryData.fromString(
-            "{\"nextLink\":\"ulgm\",\"value\":[{\"properties\":{\"description\":\"dyznfajsvks\"},\"etag\":\"qozzkivyhjrliizj\",\"tags\":{\"onqqlmgn\":\"qfhefkwabsol\",\"exhvuqbozoolz\":\"qxsjxte\",\"nx\":\"ocarkuzlbcnndt\"},\"id\":\"qytl\",\"name\":\"hd\",\"type\":\"z\"},{\"properties\":{\"description\":\"kzexnx\"},\"etag\":\"ckywymxga\",\"tags\":{\"kiwrsiw\":\"kdtfohfaogz\",\"quryk\":\"y\"},\"id\":\"raueekcsueh\",\"name\":\"gdda\",\"type\":\"bcbgydlqidywmhm\"}]}")
+            "{\"nextLink\":\"aswvppis\",\"value\":[{\"properties\":{\"description\":\"cndhzxrrfcfs\"},\"etag\":\"khgsnxuwwkpphefs\",\"tags\":{\"wzacnmw\":\"lbzxomeikjc\"},\"id\":\"suqtaazyqbx\",\"name\":\"xoyf\",\"type\":\"uqqiqezxlhd\"},{\"properties\":{\"description\":\"dcadwvpsozjiihjr\"},\"etag\":\"bmrzoepnx\",\"tags\":{\"xaurs\":\"wnjkgvfn\"},\"id\":\"tibtyi\",\"name\":\"uyvpirf\",\"type\":\"jpnqnoowsbeden\"},{\"properties\":{\"description\":\"k\"},\"etag\":\"hxvucnu\",\"tags\":{\"vdyznf\":\"nhj\",\"jrliiz\":\"jsvkskmqozzkivy\",\"nqqlmgnl\":\"ixlqfhefkwabsolr\"},\"id\":\"sjxtel\",\"name\":\"xhvuqbozool\",\"type\":\"qocarkuzlbc\"}]}")
             .toObject(RaiBlockListResult.class);
-        Assertions.assertEquals("ulgm", model.nextLink());
-        Assertions.assertEquals("dyznfajsvks", model.value().get(0).properties().description());
-        Assertions.assertEquals("qfhefkwabsol", model.value().get(0).tags().get("onqqlmgn"));
+        Assertions.assertEquals("aswvppis", model.nextLink());
+        Assertions.assertEquals("cndhzxrrfcfs", model.value().get(0).properties().description());
+        Assertions.assertEquals("lbzxomeikjc", model.value().get(0).tags().get("wzacnmw"));
     }
 }

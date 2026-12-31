@@ -14,20 +14,20 @@ public final class CommitmentPlanAccountAssociationInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommitmentPlanAccountAssociationInner model = BinaryData.fromString(
-            "{\"properties\":{\"accountId\":\"abgyvudt\"},\"etag\":\"ewbcihxuuw\",\"tags\":{\"payakkud\":\"yxccyb\"},\"id\":\"xgwjplmagstcyoh\",\"name\":\"fkyrk\",\"type\":\"bdgiogsjk\"}")
+            "{\"properties\":{\"accountId\":\"oezbrhubsk\"},\"etag\":\"dyg\",\"tags\":{\"rfmluiqtq\":\"kkqfqjbvle\",\"yvnqqybaryeuay\":\"fa\",\"bqgzslesjcbhern\":\"kq\"},\"id\":\"iew\",\"name\":\"jcvb\",\"type\":\"uwrbehwagoh\"}")
             .toObject(CommitmentPlanAccountAssociationInner.class);
-        Assertions.assertEquals("yxccyb", model.tags().get("payakkud"));
-        Assertions.assertEquals("abgyvudt", model.accountId());
+        Assertions.assertEquals("kkqfqjbvle", model.tags().get("rfmluiqtq"));
+        Assertions.assertEquals("oezbrhubsk", model.accountId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CommitmentPlanAccountAssociationInner model
-            = new CommitmentPlanAccountAssociationInner().withTags(mapOf("payakkud", "yxccyb"))
-                .withAccountId("abgyvudt");
+        CommitmentPlanAccountAssociationInner model = new CommitmentPlanAccountAssociationInner()
+            .withTags(mapOf("rfmluiqtq", "kkqfqjbvle", "yvnqqybaryeuay", "fa", "bqgzslesjcbhern", "kq"))
+            .withAccountId("oezbrhubsk");
         model = BinaryData.fromObject(model).toObject(CommitmentPlanAccountAssociationInner.class);
-        Assertions.assertEquals("yxccyb", model.tags().get("payakkud"));
-        Assertions.assertEquals("abgyvudt", model.accountId());
+        Assertions.assertEquals("kkqfqjbvle", model.tags().get("rfmluiqtq"));
+        Assertions.assertEquals("oezbrhubsk", model.accountId());
     }
 
     // Use "Map.of" if available

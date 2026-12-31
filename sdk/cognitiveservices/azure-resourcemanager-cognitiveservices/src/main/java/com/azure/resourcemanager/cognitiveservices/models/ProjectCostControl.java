@@ -200,12 +200,12 @@ public interface ProjectCostControl {
          */
         interface WithProperties {
             /**
-             * Specifies the properties property: The budget properties to update. Omission preserves existing
-             * properties.
-             * Null or an empty object ({}) clears all existing properties..
+             * Specifies the properties property: The budget properties to update. This member is required; omitting it
+             * returns HTTP 400.
+             * Null or an empty object ({}) resets optional settings while preserving required budget properties..
              * 
-             * @param properties The budget properties to update. Omission preserves existing properties.
-             * Null or an empty object ({}) clears all existing properties.
+             * @param properties The budget properties to update. This member is required; omitting it returns HTTP 400.
+             * Null or an empty object ({}) resets optional settings while preserving required budget properties.
              * @return the next definition stage.
              */
             Update withProperties(CostControlPatchProperties properties);

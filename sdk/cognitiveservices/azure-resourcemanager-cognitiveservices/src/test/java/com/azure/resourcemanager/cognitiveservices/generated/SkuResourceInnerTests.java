@@ -13,18 +13,18 @@ public final class SkuResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SkuResourceInner model = BinaryData.fromString(
-            "{\"resourceType\":\"d\",\"sku\":{\"name\":\"mmji\",\"tier\":\"Free\",\"size\":\"zphv\",\"family\":\"uyqncygupkvipmd\",\"capacity\":497556076},\"capacity\":{\"minimum\":970917564,\"maximum\":1998915703,\"step\":1662118527,\"default\":230856251,\"allowedValues\":[292167631,2019400372,1410276594]}}")
+            "{\"resourceType\":\"lpqekf\",\"sku\":{\"name\":\"khtj\",\"tier\":\"Premium\",\"size\":\"gwfqatmt\",\"family\":\"tmdvypgikdgs\",\"capacity\":35154388},\"capacity\":{\"minimum\":257648591,\"maximum\":1291517950,\"step\":574847492,\"default\":1689730147,\"allowedValues\":[524454595,632633713]}}")
             .toObject(SkuResourceInner.class);
-        Assertions.assertEquals("d", model.resourceType());
-        Assertions.assertEquals("mmji", model.sku().name());
-        Assertions.assertEquals(SkuTier.FREE, model.sku().tier());
-        Assertions.assertEquals("zphv", model.sku().size());
-        Assertions.assertEquals("uyqncygupkvipmd", model.sku().family());
-        Assertions.assertEquals(497556076, model.sku().capacity());
-        Assertions.assertEquals(970917564, model.capacity().minimum());
-        Assertions.assertEquals(1998915703, model.capacity().maximum());
-        Assertions.assertEquals(1662118527, model.capacity().step());
-        Assertions.assertEquals(230856251, model.capacity().defaultProperty());
-        Assertions.assertEquals(292167631, model.capacity().allowedValues().get(0));
+        Assertions.assertEquals("lpqekf", model.resourceType());
+        Assertions.assertEquals("khtj", model.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
+        Assertions.assertEquals("gwfqatmt", model.sku().size());
+        Assertions.assertEquals("tmdvypgikdgs", model.sku().family());
+        Assertions.assertEquals(35154388, model.sku().capacity());
+        Assertions.assertEquals(257648591, model.capacity().minimum());
+        Assertions.assertEquals(1291517950, model.capacity().maximum());
+        Assertions.assertEquals(574847492, model.capacity().step());
+        Assertions.assertEquals(1689730147, model.capacity().defaultProperty());
+        Assertions.assertEquals(524454595, model.capacity().allowedValues().get(0));
     }
 }

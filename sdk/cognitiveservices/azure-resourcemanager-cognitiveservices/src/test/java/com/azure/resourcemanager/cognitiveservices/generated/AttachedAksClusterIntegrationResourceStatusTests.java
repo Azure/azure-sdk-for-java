@@ -11,12 +11,11 @@ import org.junit.jupiter.api.Assertions;
 public final class AttachedAksClusterIntegrationResourceStatusTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AttachedAksClusterIntegrationResourceStatus model = BinaryData
-            .fromString(
-                "{\"resourceId\":\"ervtiagxs\",\"provisioningState\":\"zuempsbzkf\",\"message\":\"eyvpnqicvinvkj\"}")
+        AttachedAksClusterIntegrationResourceStatus model = BinaryData.fromString(
+            "{\"resourceId\":\"zzikhlyfjhdg\",\"provisioningState\":\"gebdunygaeq\",\"message\":\"bqfatpxllrxcyjmo\"}")
             .toObject(AttachedAksClusterIntegrationResourceStatus.class);
-        Assertions.assertEquals("ervtiagxs", model.resourceId());
-        Assertions.assertEquals("zuempsbzkf", model.provisioningState());
-        Assertions.assertEquals("eyvpnqicvinvkj", model.message());
+        Assertions.assertEquals("zzikhlyfjhdg", model.resourceId());
+        Assertions.assertEquals("gebdunygaeq", model.provisioningState());
+        Assertions.assertEquals("bqfatpxllrxcyjmo", model.message());
     }
 }

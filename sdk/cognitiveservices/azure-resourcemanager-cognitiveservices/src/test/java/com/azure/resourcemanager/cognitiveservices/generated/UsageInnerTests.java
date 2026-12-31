@@ -15,17 +15,17 @@ public final class UsageInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsageInner model = BinaryData.fromString(
-            "{\"id\":\"xbczwtruwiqz\",\"type\":\"j\",\"unit\":\"Bytes\",\"name\":{\"value\":\"yokacspkw\",\"localizedValue\":\"zdobpxjmflbvvnch\"},\"quotaPeriod\":\"cciw\",\"limit\":22.377782651576815,\"currentValue\":22.407160322024012,\"nextResetTime\":\"sa\",\"status\":\"Unknown\",\"scopeType\":\"Regional\",\"scopeId\":\"foskghsauuimj\"}")
+            "{\"id\":\"ocfs\",\"type\":\"s\",\"unit\":\"CountPerSecond\",\"name\":{\"value\":\"stkiiuxhqyud\",\"localizedValue\":\"rrqnbpoczvyifqrv\"},\"quotaPeriod\":\"vjsllrmvvdfw\",\"limit\":92.5944818928741,\"currentValue\":61.65198185673704,\"nextResetTime\":\"exxbczwtr\",\"status\":\"Blocked\",\"scopeType\":\"Regional\",\"scopeId\":\"qjvsovmyokacs\"}")
             .toObject(UsageInner.class);
-        Assertions.assertEquals(UnitType.BYTES, model.unit());
-        Assertions.assertEquals("yokacspkw", model.name().value());
-        Assertions.assertEquals("zdobpxjmflbvvnch", model.name().localizedValue());
-        Assertions.assertEquals("cciw", model.quotaPeriod());
-        Assertions.assertEquals(22.377782651576815D, model.limit());
-        Assertions.assertEquals(22.407160322024012D, model.currentValue());
-        Assertions.assertEquals("sa", model.nextResetTime());
-        Assertions.assertEquals(QuotaUsageStatus.UNKNOWN, model.status());
+        Assertions.assertEquals(UnitType.COUNT_PER_SECOND, model.unit());
+        Assertions.assertEquals("stkiiuxhqyud", model.name().value());
+        Assertions.assertEquals("rrqnbpoczvyifqrv", model.name().localizedValue());
+        Assertions.assertEquals("vjsllrmvvdfw", model.quotaPeriod());
+        Assertions.assertEquals(92.5944818928741D, model.limit());
+        Assertions.assertEquals(61.65198185673704D, model.currentValue());
+        Assertions.assertEquals("exxbczwtr", model.nextResetTime());
+        Assertions.assertEquals(QuotaUsageStatus.BLOCKED, model.status());
         Assertions.assertEquals(QuotaScopeType.REGIONAL, model.scopeType());
-        Assertions.assertEquals("foskghsauuimj", model.scopeId());
+        Assertions.assertEquals("qjvsovmyokacs", model.scopeId());
     }
 }

@@ -12,24 +12,24 @@ public final class TrafficRoutingRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TrafficRoutingRule model = BinaryData.fromString(
-            "{\"ruleId\":\"izwxvs\",\"description\":\"sgfy\",\"deploymentId\":\"ky\",\"trafficPercentage\":1929213488}")
+            "{\"ruleId\":\"fqzkvemyzdpc\",\"description\":\"qpqifdbmptrwtxz\",\"deploymentId\":\"samonat\",\"trafficPercentage\":608877613}")
             .toObject(TrafficRoutingRule.class);
-        Assertions.assertEquals("izwxvs", model.ruleId());
-        Assertions.assertEquals("sgfy", model.description());
-        Assertions.assertEquals("ky", model.deploymentId());
-        Assertions.assertEquals(1929213488, model.trafficPercentage());
+        Assertions.assertEquals("fqzkvemyzdpc", model.ruleId());
+        Assertions.assertEquals("qpqifdbmptrwtxz", model.description());
+        Assertions.assertEquals("samonat", model.deploymentId());
+        Assertions.assertEquals(608877613, model.trafficPercentage());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TrafficRoutingRule model = new TrafficRoutingRule().withRuleId("izwxvs")
-            .withDescription("sgfy")
-            .withDeploymentId("ky")
-            .withTrafficPercentage(1929213488);
+        TrafficRoutingRule model = new TrafficRoutingRule().withRuleId("fqzkvemyzdpc")
+            .withDescription("qpqifdbmptrwtxz")
+            .withDeploymentId("samonat")
+            .withTrafficPercentage(608877613);
         model = BinaryData.fromObject(model).toObject(TrafficRoutingRule.class);
-        Assertions.assertEquals("izwxvs", model.ruleId());
-        Assertions.assertEquals("sgfy", model.description());
-        Assertions.assertEquals("ky", model.deploymentId());
-        Assertions.assertEquals(1929213488, model.trafficPercentage());
+        Assertions.assertEquals("fqzkvemyzdpc", model.ruleId());
+        Assertions.assertEquals("qpqifdbmptrwtxz", model.description());
+        Assertions.assertEquals("samonat", model.deploymentId());
+        Assertions.assertEquals(608877613, model.trafficPercentage());
     }
 }

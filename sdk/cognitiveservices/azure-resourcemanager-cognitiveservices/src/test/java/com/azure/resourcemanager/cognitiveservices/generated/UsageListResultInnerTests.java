@@ -15,18 +15,18 @@ public final class UsageListResultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsageListResultInner model = BinaryData.fromString(
-            "{\"nextLink\":\"npwlbjnpg\",\"value\":[{\"id\":\"adehxnltyfsopp\",\"type\":\"uesnzwdejbavo\",\"unit\":\"Milliseconds\",\"name\":{\"value\":\"ohctbqvudwx\",\"localizedValue\":\"dnvowg\"},\"quotaPeriod\":\"jugwdkcglhsl\",\"limit\":50.07328511352214,\"currentValue\":18.423533390882408,\"nextResetTime\":\"tjixhbkuofqweyk\",\"status\":\"Unknown\",\"scopeType\":\"Classic\",\"scopeId\":\"fyexfwhy\"},{\"id\":\"i\",\"type\":\"yvdcsitynnaa\",\"unit\":\"Bytes\",\"name\":{\"value\":\"eh\",\"localizedValue\":\"qsc\"},\"quotaPeriod\":\"ypvhezrkg\",\"limit\":1.4245834952011815,\"currentValue\":43.63741417101916,\"nextResetTime\":\"vgmkqsleyyvxyqjp\",\"status\":\"Unknown\",\"scopeType\":\"Classic\",\"scopeId\":\"ngj\"},{\"id\":\"cczsq\",\"type\":\"hvmdajvnysounq\",\"unit\":\"CountPerSecond\",\"name\":{\"value\":\"ae\",\"localizedValue\":\"fhyhltrpmopjmcma\"},\"quotaPeriod\":\"okth\",\"limit\":26.569815760637205,\"currentValue\":95.60014134141919,\"nextResetTime\":\"fcp\",\"status\":\"Unknown\",\"scopeType\":\"Global\",\"scopeId\":\"uozmyzydagfua\"},{\"id\":\"ezyiuokktwhrdxw\",\"type\":\"wqsmbsur\",\"unit\":\"Milliseconds\",\"name\":{\"value\":\"ryocfsfksymdd\",\"localizedValue\":\"tki\"},\"quotaPeriod\":\"xhqyudxorrqnb\",\"limit\":40.67764391393379,\"currentValue\":98.5580280746176,\"nextResetTime\":\"qrvkdv\",\"status\":\"Included\",\"scopeType\":\"Regional\",\"scopeId\":\"vvdfwatkpnpul\"}]}")
+            "{\"nextLink\":\"f\",\"value\":[{\"id\":\"jeyp\",\"type\":\"ezrkgqhcjrefo\",\"unit\":\"CountPerSecond\",\"name\":{\"value\":\"sle\",\"localizedValue\":\"vxyqjpkcattpngjc\"},\"quotaPeriod\":\"czsqpjhvm\",\"limit\":57.69802489385999,\"currentValue\":23.812542535217762,\"nextResetTime\":\"unqecanoae\",\"status\":\"Unknown\",\"scopeType\":\"Classic\",\"scopeId\":\"ltrpmopj\"},{\"id\":\"matuok\",\"type\":\"fu\",\"unit\":\"Count\",\"name\":{\"value\":\"sfcpkvxodpuozm\",\"localizedValue\":\"ydagfuaxbe\"},\"quotaPeriod\":\"iu\",\"limit\":22.413429318671486,\"currentValue\":75.16582098477036,\"nextResetTime\":\"xw\",\"status\":\"Blocked\",\"scopeType\":\"Regional\",\"scopeId\":\"bsureximo\"}]}")
             .toObject(UsageListResultInner.class);
-        Assertions.assertEquals("npwlbjnpg", model.nextLink());
-        Assertions.assertEquals(UnitType.MILLISECONDS, model.value().get(0).unit());
-        Assertions.assertEquals("ohctbqvudwx", model.value().get(0).name().value());
-        Assertions.assertEquals("dnvowg", model.value().get(0).name().localizedValue());
-        Assertions.assertEquals("jugwdkcglhsl", model.value().get(0).quotaPeriod());
-        Assertions.assertEquals(50.07328511352214D, model.value().get(0).limit());
-        Assertions.assertEquals(18.423533390882408D, model.value().get(0).currentValue());
-        Assertions.assertEquals("tjixhbkuofqweyk", model.value().get(0).nextResetTime());
+        Assertions.assertEquals("f", model.nextLink());
+        Assertions.assertEquals(UnitType.COUNT_PER_SECOND, model.value().get(0).unit());
+        Assertions.assertEquals("sle", model.value().get(0).name().value());
+        Assertions.assertEquals("vxyqjpkcattpngjc", model.value().get(0).name().localizedValue());
+        Assertions.assertEquals("czsqpjhvm", model.value().get(0).quotaPeriod());
+        Assertions.assertEquals(57.69802489385999D, model.value().get(0).limit());
+        Assertions.assertEquals(23.812542535217762D, model.value().get(0).currentValue());
+        Assertions.assertEquals("unqecanoae", model.value().get(0).nextResetTime());
         Assertions.assertEquals(QuotaUsageStatus.UNKNOWN, model.value().get(0).status());
         Assertions.assertEquals(QuotaScopeType.CLASSIC, model.value().get(0).scopeType());
-        Assertions.assertEquals("fyexfwhy", model.value().get(0).scopeId());
+        Assertions.assertEquals("ltrpmopj", model.value().get(0).scopeId());
     }
 }

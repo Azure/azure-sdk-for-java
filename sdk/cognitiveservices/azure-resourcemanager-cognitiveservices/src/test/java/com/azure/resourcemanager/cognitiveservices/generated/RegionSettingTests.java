@@ -12,20 +12,20 @@ public final class RegionSettingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RegionSetting model
-            = BinaryData.fromString("{\"name\":\"glu\",\"value\":4.375696,\"customsubdomain\":\"tjaodxobnb\"}")
+            = BinaryData.fromString("{\"name\":\"axcfjpgddtocjjx\",\"value\":55.97171,\"customsubdomain\":\"o\"}")
                 .toObject(RegionSetting.class);
-        Assertions.assertEquals("glu", model.name());
-        Assertions.assertEquals(4.375696F, model.value());
-        Assertions.assertEquals("tjaodxobnb", model.customsubdomain());
+        Assertions.assertEquals("axcfjpgddtocjjx", model.name());
+        Assertions.assertEquals(55.97171F, model.value());
+        Assertions.assertEquals("o", model.customsubdomain());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RegionSetting model
-            = new RegionSetting().withName("glu").withValue(4.375696F).withCustomsubdomain("tjaodxobnb");
+            = new RegionSetting().withName("axcfjpgddtocjjx").withValue(55.97171F).withCustomsubdomain("o");
         model = BinaryData.fromObject(model).toObject(RegionSetting.class);
-        Assertions.assertEquals("glu", model.name());
-        Assertions.assertEquals(4.375696F, model.value());
-        Assertions.assertEquals("tjaodxobnb", model.customsubdomain());
+        Assertions.assertEquals("axcfjpgddtocjjx", model.name());
+        Assertions.assertEquals(55.97171F, model.value());
+        Assertions.assertEquals("o", model.customsubdomain());
     }
 }

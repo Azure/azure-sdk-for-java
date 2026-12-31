@@ -16,24 +16,28 @@ public final class ToolControlsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ToolControls model = BinaryData.fromString(
-            "{\"defaultAction\":\"Deny\",\"allowedTools\":[{\"type\":\"azure_ai_search\",\"serverUrl\":\"htitsffofwan\",\"connectorId\":\"k\"}]}")
+            "{\"defaultAction\":\"Deny\",\"allowedTools\":[{\"type\":\"browser_automation\",\"serverUrl\":\"lwe\",\"connectorId\":\"dcifrhjulrsulwz\"},{\"type\":\"function\",\"serverUrl\":\"usnaw\",\"connectorId\":\"hgz\"}]}")
             .toObject(ToolControls.class);
         Assertions.assertEquals(ToolControlsDefaultAction.DENY, model.defaultAction());
-        Assertions.assertEquals(ToolControlType.AZURE_AI_SEARCH, model.allowedTools().get(0).type());
-        Assertions.assertEquals("htitsffofwan", model.allowedTools().get(0).serverUrl());
-        Assertions.assertEquals("k", model.allowedTools().get(0).connectorId());
+        Assertions.assertEquals(ToolControlType.BROWSER_AUTOMATION, model.allowedTools().get(0).type());
+        Assertions.assertEquals("lwe", model.allowedTools().get(0).serverUrl());
+        Assertions.assertEquals("dcifrhjulrsulwz", model.allowedTools().get(0).connectorId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ToolControls model = new ToolControls().withDefaultAction(ToolControlsDefaultAction.DENY)
-            .withAllowedTools(Arrays.asList(new ToolControlEntry().withType(ToolControlType.AZURE_AI_SEARCH)
-                .withServerUrl("htitsffofwan")
-                .withConnectorId("k")));
+            .withAllowedTools(Arrays.asList(
+                new ToolControlEntry().withType(ToolControlType.BROWSER_AUTOMATION)
+                    .withServerUrl("lwe")
+                    .withConnectorId("dcifrhjulrsulwz"),
+                new ToolControlEntry().withType(ToolControlType.FUNCTION)
+                    .withServerUrl("usnaw")
+                    .withConnectorId("hgz")));
         model = BinaryData.fromObject(model).toObject(ToolControls.class);
         Assertions.assertEquals(ToolControlsDefaultAction.DENY, model.defaultAction());
-        Assertions.assertEquals(ToolControlType.AZURE_AI_SEARCH, model.allowedTools().get(0).type());
-        Assertions.assertEquals("htitsffofwan", model.allowedTools().get(0).serverUrl());
-        Assertions.assertEquals("k", model.allowedTools().get(0).connectorId());
+        Assertions.assertEquals(ToolControlType.BROWSER_AUTOMATION, model.allowedTools().get(0).type());
+        Assertions.assertEquals("lwe", model.allowedTools().get(0).serverUrl());
+        Assertions.assertEquals("dcifrhjulrsulwz", model.allowedTools().get(0).connectorId());
     }
 }

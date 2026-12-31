@@ -16,22 +16,22 @@ public final class RaiRegoInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiRegoInner model = BinaryData.fromString(
-            "{\"properties\":{\"encoding\":\"Base64\",\"rego\":\"ngqladywrx\"},\"etag\":\"yd\",\"tags\":{\"uyem\":\"vvadswzs\",\"xlnwyrmouvblgmo\":\"owuowh\",\"ih\":\"zkltrfowtdvrfmv\"},\"id\":\"jdrqcrjidhftu\",\"name\":\"vhdxlwyo\",\"type\":\"bfqz\"}")
+            "{\"properties\":{\"encoding\":\"None\",\"rego\":\"coiisbamnppcce\"},\"etag\":\"ztdsbeza\",\"tags\":{\"hnepkpeti\":\"ukzxuizh\"},\"id\":\"xqiubxdukecpx\",\"name\":\"azvdhctmmkosz\",\"type\":\"dblnsntrp\"}")
             .toObject(RaiRegoInner.class);
-        Assertions.assertEquals(RaiRegoEncoding.BASE64, model.properties().encoding());
-        Assertions.assertEquals("ngqladywrx", model.properties().rego());
-        Assertions.assertEquals("vvadswzs", model.tags().get("uyem"));
+        Assertions.assertEquals(RaiRegoEncoding.NONE, model.properties().encoding());
+        Assertions.assertEquals("coiisbamnppcce", model.properties().rego());
+        Assertions.assertEquals("ukzxuizh", model.tags().get("hnepkpeti"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiRegoInner model = new RaiRegoInner()
-            .withProperties(new RaiRegoProperties().withEncoding(RaiRegoEncoding.BASE64).withRego("ngqladywrx"))
-            .withTags(mapOf("uyem", "vvadswzs", "xlnwyrmouvblgmo", "owuowh", "ih", "zkltrfowtdvrfmv"));
+            .withProperties(new RaiRegoProperties().withEncoding(RaiRegoEncoding.NONE).withRego("coiisbamnppcce"))
+            .withTags(mapOf("hnepkpeti", "ukzxuizh"));
         model = BinaryData.fromObject(model).toObject(RaiRegoInner.class);
-        Assertions.assertEquals(RaiRegoEncoding.BASE64, model.properties().encoding());
-        Assertions.assertEquals("ngqladywrx", model.properties().rego());
-        Assertions.assertEquals("vvadswzs", model.tags().get("uyem"));
+        Assertions.assertEquals(RaiRegoEncoding.NONE, model.properties().encoding());
+        Assertions.assertEquals("coiisbamnppcce", model.properties().rego());
+        Assertions.assertEquals("ukzxuizh", model.tags().get("hnepkpeti"));
     }
 
     // Use "Map.of" if available

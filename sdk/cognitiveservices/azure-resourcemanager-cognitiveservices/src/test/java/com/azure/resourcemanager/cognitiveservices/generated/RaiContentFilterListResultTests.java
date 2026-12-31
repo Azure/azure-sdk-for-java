@@ -13,11 +13,11 @@ public final class RaiContentFilterListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiContentFilterListResult model = BinaryData.fromString(
-            "{\"nextLink\":\"falkzazm\",\"value\":[{\"properties\":{\"name\":\"gjqafkmkrokzr\",\"isMultiLevelFilter\":true,\"source\":\"PreToolCall\"},\"id\":\"pqrtvaoznqni\",\"name\":\"iezeagm\",\"type\":\"eituugedhfpjs\"},{\"properties\":{\"name\":\"mbl\",\"isMultiLevelFilter\":true,\"source\":\"PostToolCall\"},\"id\":\"lctaeb\",\"name\":\"syrled\",\"type\":\"cust\"}]}")
+            "{\"nextLink\":\"rudjizcbfz\",\"value\":[{\"properties\":{\"name\":\"fhi\",\"isMultiLevelFilter\":false,\"source\":\"PreRun\"},\"id\":\"cpaqkt\",\"name\":\"rumzuedk\",\"type\":\"zbfvxovqkxiu\"},{\"properties\":{\"name\":\"gvqrnhyhlwcj\",\"isMultiLevelFilter\":false,\"source\":\"PreToolCall\"},\"id\":\"ffbxrqrkij\",\"name\":\"euqlsdxeqztv\",\"type\":\"wmwwmjswen\"},{\"properties\":{\"name\":\"amecle\",\"isMultiLevelFilter\":true,\"source\":\"AgentStartup\"},\"id\":\"dhzyoe\",\"name\":\"jhtollh\",\"type\":\"vidmytzl\"}]}")
             .toObject(RaiContentFilterListResult.class);
-        Assertions.assertEquals("falkzazm", model.nextLink());
-        Assertions.assertEquals("gjqafkmkrokzr", model.value().get(0).properties().name());
-        Assertions.assertTrue(model.value().get(0).properties().isMultiLevelFilter());
-        Assertions.assertEquals(RaiPolicyContentSource.PRE_TOOL_CALL, model.value().get(0).properties().source());
+        Assertions.assertEquals("rudjizcbfz", model.nextLink());
+        Assertions.assertEquals("fhi", model.value().get(0).properties().name());
+        Assertions.assertFalse(model.value().get(0).properties().isMultiLevelFilter());
+        Assertions.assertEquals(RaiPolicyContentSource.PRE_RUN, model.value().get(0).properties().source());
     }
 }

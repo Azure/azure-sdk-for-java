@@ -18,36 +18,35 @@ public final class ArcDeploymentUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArcDeploymentUpdate model = BinaryData.fromString(
-            "{\"properties\":{\"replicas\":1243480794,\"resources\":{\"requests\":{\"cpu\":\"urbti\",\"memory\":\"pdyarikeejdpd\"},\"limits\":{\"cpu\":\"wmmkfq\",\"memory\":\"iqulwwtrjmeq\",\"gpu\":1078722102}},\"nodeSelector\":{\"ensnaa\":\"okpoyuoh\",\"jsumxpezcoio\":\"phmpoejnglpwsada\"}}}")
+            "{\"properties\":{\"replicas\":457522278,\"resources\":{\"requests\":{\"cpu\":\"xwet\",\"memory\":\"fddrvlkpzwbhnrec\"},\"limits\":{\"cpu\":\"id\",\"memory\":\"uhkahm\",\"gpu\":1898018132}},\"nodeSelector\":{\"unxcqrrihufoih\":\"ucvkhhwmjpjbw\"}}}")
             .toObject(ArcDeploymentUpdate.class);
-        Assertions.assertEquals(1243480794, model.properties().replicas());
-        Assertions.assertEquals("urbti", model.properties().resources().requests().cpu());
-        Assertions.assertEquals("pdyarikeejdpd", model.properties().resources().requests().memory());
-        Assertions.assertEquals("wmmkfq", model.properties().resources().limits().cpu());
-        Assertions.assertEquals("iqulwwtrjmeq", model.properties().resources().limits().memory());
-        Assertions.assertEquals(1078722102, model.properties().resources().limits().gpu());
-        Assertions.assertEquals("okpoyuoh", model.properties().nodeSelector().get("ensnaa"));
+        Assertions.assertEquals(457522278, model.properties().replicas());
+        Assertions.assertEquals("xwet", model.properties().resources().requests().cpu());
+        Assertions.assertEquals("fddrvlkpzwbhnrec", model.properties().resources().requests().memory());
+        Assertions.assertEquals("id", model.properties().resources().limits().cpu());
+        Assertions.assertEquals("uhkahm", model.properties().resources().limits().memory());
+        Assertions.assertEquals(1898018132, model.properties().resources().limits().gpu());
+        Assertions.assertEquals("ucvkhhwmjpjbw", model.properties().nodeSelector().get("unxcqrrihufoih"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ArcDeploymentUpdate model = new ArcDeploymentUpdate().withProperties(new ArcDeploymentUpdateProperties()
-            .withReplicas(1243480794)
-            .withResources(new ArcDeploymentPatchKubernetesResources()
-                .withRequests(
-                    new ArcDeploymentPatchCpuMemoryResourceRequirements().withCpu("urbti").withMemory("pdyarikeejdpd"))
-                .withLimits(new ArcDeploymentResourceRequirements().withCpu("wmmkfq")
-                    .withMemory("iqulwwtrjmeq")
-                    .withGpu(1078722102)))
-            .withNodeSelector(mapOf("ensnaa", "okpoyuoh", "jsumxpezcoio", "phmpoejnglpwsada")));
+        ArcDeploymentUpdate model
+            = new ArcDeploymentUpdate().withProperties(new ArcDeploymentUpdateProperties().withReplicas(457522278)
+                .withResources(new ArcDeploymentPatchKubernetesResources()
+                    .withRequests(new ArcDeploymentPatchCpuMemoryResourceRequirements().withCpu("xwet")
+                        .withMemory("fddrvlkpzwbhnrec"))
+                    .withLimits(
+                        new ArcDeploymentResourceRequirements().withCpu("id").withMemory("uhkahm").withGpu(1898018132)))
+                .withNodeSelector(mapOf("unxcqrrihufoih", "ucvkhhwmjpjbw")));
         model = BinaryData.fromObject(model).toObject(ArcDeploymentUpdate.class);
-        Assertions.assertEquals(1243480794, model.properties().replicas());
-        Assertions.assertEquals("urbti", model.properties().resources().requests().cpu());
-        Assertions.assertEquals("pdyarikeejdpd", model.properties().resources().requests().memory());
-        Assertions.assertEquals("wmmkfq", model.properties().resources().limits().cpu());
-        Assertions.assertEquals("iqulwwtrjmeq", model.properties().resources().limits().memory());
-        Assertions.assertEquals(1078722102, model.properties().resources().limits().gpu());
-        Assertions.assertEquals("okpoyuoh", model.properties().nodeSelector().get("ensnaa"));
+        Assertions.assertEquals(457522278, model.properties().replicas());
+        Assertions.assertEquals("xwet", model.properties().resources().requests().cpu());
+        Assertions.assertEquals("fddrvlkpzwbhnrec", model.properties().resources().requests().memory());
+        Assertions.assertEquals("id", model.properties().resources().limits().cpu());
+        Assertions.assertEquals("uhkahm", model.properties().resources().limits().memory());
+        Assertions.assertEquals(1898018132, model.properties().resources().limits().gpu());
+        Assertions.assertEquals("ucvkhhwmjpjbw", model.properties().nodeSelector().get("unxcqrrihufoih"));
     }
 
     // Use "Map.of" if available

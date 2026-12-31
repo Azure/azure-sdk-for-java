@@ -12,22 +12,21 @@ public final class VersionedAgentReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VersionedAgentReference model = BinaryData
-            .fromString(
-                "{\"agentVersion\":\"hjaozvbwfcn\",\"agentId\":\"bpoelhscmyhrhjv\",\"agentName\":\"fqbokndwp\"}")
+            .fromString("{\"agentVersion\":\"ptqmawzjdrpiz\",\"agentId\":\"l\",\"agentName\":\"ctsdbtqgkujds\"}")
             .toObject(VersionedAgentReference.class);
-        Assertions.assertEquals("bpoelhscmyhrhjv", model.agentId());
-        Assertions.assertEquals("fqbokndwp", model.agentName());
-        Assertions.assertEquals("hjaozvbwfcn", model.agentVersion());
+        Assertions.assertEquals("l", model.agentId());
+        Assertions.assertEquals("ctsdbtqgkujds", model.agentName());
+        Assertions.assertEquals("ptqmawzjdrpiz", model.agentVersion());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VersionedAgentReference model = new VersionedAgentReference().withAgentId("bpoelhscmyhrhjv")
-            .withAgentName("fqbokndwp")
-            .withAgentVersion("hjaozvbwfcn");
+        VersionedAgentReference model = new VersionedAgentReference().withAgentId("l")
+            .withAgentName("ctsdbtqgkujds")
+            .withAgentVersion("ptqmawzjdrpiz");
         model = BinaryData.fromObject(model).toObject(VersionedAgentReference.class);
-        Assertions.assertEquals("bpoelhscmyhrhjv", model.agentId());
-        Assertions.assertEquals("fqbokndwp", model.agentName());
-        Assertions.assertEquals("hjaozvbwfcn", model.agentVersion());
+        Assertions.assertEquals("l", model.agentId());
+        Assertions.assertEquals("ctsdbtqgkujds", model.agentName());
+        Assertions.assertEquals("ptqmawzjdrpiz", model.agentVersion());
     }
 }

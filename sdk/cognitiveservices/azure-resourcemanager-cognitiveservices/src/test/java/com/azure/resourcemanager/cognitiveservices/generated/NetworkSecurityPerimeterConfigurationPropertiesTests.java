@@ -13,30 +13,30 @@ public final class NetworkSecurityPerimeterConfigurationPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkSecurityPerimeterConfigurationProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"tpq\",\"provisioningIssues\":[{\"name\":\"k\",\"properties\":{\"issueType\":\"gybm\",\"severity\":\"nxocuul\",\"description\":\"j\",\"suggestedResourceIds\":[\"yhgww\"],\"suggestedAccessRules\":[{\"name\":\"dbdljz\",\"properties\":{}},{\"name\":\"rcvuqbsgzlrqhb\",\"properties\":{}},{\"name\":\"ogdxwbsfpyxxtjlf\",\"properties\":{}},{\"name\":\"ominxojjlu\",\"properties\":{}}]}},{\"name\":\"hilzzdzzq\",\"properties\":{\"issueType\":\"ezay\",\"severity\":\"ribqlotokh\",\"description\":\"wtaznkcqw\",\"suggestedResourceIds\":[\"jyofgwhnk\",\"tlwljssmcts\",\"ldkpwolgisu\",\"xbteogfgfiijryk\"],\"suggestedAccessRules\":[{\"name\":\"k\",\"properties\":{}},{\"name\":\"ceazfpxgnmqvz\",\"properties\":{}},{\"name\":\"yqqaioss\",\"properties\":{}}]}}],\"networkSecurityPerimeter\":{\"id\":\"aifppuacvfyeowp\",\"perimeterGuid\":\"x\",\"location\":\"dhsoymhpv\"},\"resourceAssociation\":{\"name\":\"ftteh\",\"accessMode\":\"boujstkfvv\"},\"profile\":{\"name\":\"xcdedsu\",\"accessRulesVersion\":7675549978552870848,\"accessRules\":[{\"name\":\"g\",\"properties\":{\"direction\":\"Inbound\",\"addressPrefixes\":[\"uktrfnslnlrx\",\"myltrwntfmtbg\",\"jdxwnazkurrdre\"],\"subscriptions\":[{}],\"networkSecurityPerimeters\":[{},{}],\"fullyQualifiedDomainNames\":[\"twwjwzzq\"]}},{\"name\":\"uzu\",\"properties\":{\"direction\":\"Outbound\",\"addressPrefixes\":[\"qhyqqzzdcykey\",\"tewfopazdazgbsq\",\"pew\",\"c\"],\"subscriptions\":[{},{},{},{}],\"networkSecurityPerimeters\":[{},{},{}],\"fullyQualifiedDomainNames\":[\"ozglq\",\"bknlzcl\",\"tzeyowmndcovd\"]}}],\"diagnosticSettingsVersion\":7666256633543838656,\"enabledLogCategories\":[\"zanhmkvfru\",\"kudrbcpftx\"]}}")
+            "{\"provisioningState\":\"nsxzajlns\",\"provisioningIssues\":[{\"name\":\"uyx\",\"properties\":{\"issueType\":\"qvmvuaytuadxkxe\",\"severity\":\"wp\",\"description\":\"ghyksarcdrnxs\",\"suggestedResourceIds\":[\"lzladltxkpbqh\",\"fdqqjwkrhwz\"],\"suggestedAccessRules\":[{\"name\":\"jisgglmvokatuztj\",\"properties\":{}},{\"name\":\"bpvbkaehxsmzygd\",\"properties\":{}},{\"name\":\"kwseivmakxhyso\",\"properties\":{}}]}},{\"name\":\"ux\",\"properties\":{\"issueType\":\"ect\",\"severity\":\"fjmskdchmaiu\",\"description\":\"vlzw\",\"suggestedResourceIds\":[\"mfalkzazmgok\",\"dgjqafkmkro\",\"zrthqet\",\"pqrtvaoznqni\"],\"suggestedAccessRules\":[{\"name\":\"eagmceituug\",\"properties\":{}},{\"name\":\"fpjstlzmb\",\"properties\":{}},{\"name\":\"jdeolctae\",\"properties\":{}},{\"name\":\"yrle\",\"properties\":{}}]}}],\"networkSecurityPerimeter\":{\"id\":\"stbvtqig\",\"perimeterGuid\":\"zvsgeafgfosehxlz\",\"location\":\"ezppkkwaaesk\"},\"resourceAssociation\":{\"name\":\"lp\",\"accessMode\":\"qtoyrpl\"},\"profile\":{\"name\":\"aj\",\"accessRulesVersion\":4428163745684291159,\"accessRules\":[{\"name\":\"vh\",\"properties\":{\"direction\":\"Inbound\",\"addressPrefixes\":[\"w\"],\"subscriptions\":[{},{},{},{}],\"networkSecurityPerimeters\":[{},{},{},{}],\"fullyQualifiedDomainNames\":[\"pkzwa\"]}},{\"name\":\"ofqovchiqbplv\",\"properties\":{\"direction\":\"Inbound\",\"addressPrefixes\":[\"tekxbyjgms\",\"e\",\"x\",\"ihpq\"],\"subscriptions\":[{}],\"networkSecurityPerimeters\":[{},{}],\"fullyQualifiedDomainNames\":[\"dicxdw\"]}}],\"diagnosticSettingsVersion\":7534983945222576842,\"enabledLogCategories\":[\"wyov\",\"xjsgbi\",\"cu\",\"dveksbuhoduch\"]}}")
             .toObject(NetworkSecurityPerimeterConfigurationProperties.class);
-        Assertions.assertEquals("k", model.provisioningIssues().get(0).name());
-        Assertions.assertEquals("gybm", model.provisioningIssues().get(0).properties().issueType());
-        Assertions.assertEquals("nxocuul", model.provisioningIssues().get(0).properties().severity());
-        Assertions.assertEquals("j", model.provisioningIssues().get(0).properties().description());
-        Assertions.assertEquals("yhgww", model.provisioningIssues().get(0).properties().suggestedResourceIds().get(0));
-        Assertions.assertEquals("dbdljz",
+        Assertions.assertEquals("uyx", model.provisioningIssues().get(0).name());
+        Assertions.assertEquals("qvmvuaytuadxkxe", model.provisioningIssues().get(0).properties().issueType());
+        Assertions.assertEquals("wp", model.provisioningIssues().get(0).properties().severity());
+        Assertions.assertEquals("ghyksarcdrnxs", model.provisioningIssues().get(0).properties().description());
+        Assertions.assertEquals("lzladltxkpbqh",
+            model.provisioningIssues().get(0).properties().suggestedResourceIds().get(0));
+        Assertions.assertEquals("jisgglmvokatuztj",
             model.provisioningIssues().get(0).properties().suggestedAccessRules().get(0).name());
-        Assertions.assertEquals("aifppuacvfyeowp", model.networkSecurityPerimeter().id());
-        Assertions.assertEquals("x", model.networkSecurityPerimeter().perimeterGuid());
-        Assertions.assertEquals("dhsoymhpv", model.networkSecurityPerimeter().location());
-        Assertions.assertEquals("ftteh", model.resourceAssociation().name());
-        Assertions.assertEquals("boujstkfvv", model.resourceAssociation().accessMode());
-        Assertions.assertEquals("xcdedsu", model.profile().name());
-        Assertions.assertEquals(7675549978552870848L, model.profile().accessRulesVersion());
-        Assertions.assertEquals("g", model.profile().accessRules().get(0).name());
+        Assertions.assertEquals("stbvtqig", model.networkSecurityPerimeter().id());
+        Assertions.assertEquals("zvsgeafgfosehxlz", model.networkSecurityPerimeter().perimeterGuid());
+        Assertions.assertEquals("ezppkkwaaesk", model.networkSecurityPerimeter().location());
+        Assertions.assertEquals("lp", model.resourceAssociation().name());
+        Assertions.assertEquals("qtoyrpl", model.resourceAssociation().accessMode());
+        Assertions.assertEquals("aj", model.profile().name());
+        Assertions.assertEquals(4428163745684291159L, model.profile().accessRulesVersion());
+        Assertions.assertEquals("vh", model.profile().accessRules().get(0).name());
         Assertions.assertEquals(NspAccessRuleDirection.INBOUND,
             model.profile().accessRules().get(0).properties().direction());
-        Assertions.assertEquals("uktrfnslnlrx",
-            model.profile().accessRules().get(0).properties().addressPrefixes().get(0));
-        Assertions.assertEquals("twwjwzzq",
+        Assertions.assertEquals("w", model.profile().accessRules().get(0).properties().addressPrefixes().get(0));
+        Assertions.assertEquals("pkzwa",
             model.profile().accessRules().get(0).properties().fullyQualifiedDomainNames().get(0));
-        Assertions.assertEquals(7666256633543838656L, model.profile().diagnosticSettingsVersion());
-        Assertions.assertEquals("zanhmkvfru", model.profile().enabledLogCategories().get(0));
+        Assertions.assertEquals(7534983945222576842L, model.profile().diagnosticSettingsVersion());
+        Assertions.assertEquals("wyov", model.profile().enabledLogCategories().get(0));
     }
 }

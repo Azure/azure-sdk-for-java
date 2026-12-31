@@ -12,8 +12,8 @@ public final class PrivateLinkResourceListResultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateLinkResourceListResultInner model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"groupId\":\"tnicpp\",\"requiredMembers\":[\"clefyrletndq\"],\"requiredZoneNames\":[\"dggnbbuypwovvvs\",\"leev\",\"oqayrehjuqwv\"],\"displayName\":\"xrlzhpziha\"},\"id\":\"nqqz\",\"name\":\"xnq\",\"type\":\"ubfonfdbgmkf\"},{\"properties\":{\"groupId\":\"cwtewfhxwyrkb\",\"requiredMembers\":[\"zl\",\"ynjpchamkaepl\",\"ajubo\",\"uywevtjrieikmwl\"],\"requiredZoneNames\":[\"lfnisyxg\",\"cbmtredscnnst\",\"cyyuvtzrxzhclec\",\"wtzqzcloyhy\"],\"displayName\":\"gi\"},\"id\":\"zgyresgzsdt\",\"name\":\"wbyorjplbchych\",\"type\":\"kvy\"}]}")
+            "{\"value\":[{\"properties\":{\"groupId\":\"mfxlkdlgwgnamkuu\",\"requiredMembers\":[\"yuafixlxic\",\"g\",\"th\"],\"requiredZoneNames\":[\"mfzcfasfodropalv\",\"gt\",\"yuskwgqrntaumdr\",\"jlvkrkegtyczupp\"],\"displayName\":\"xlzmiyddee\"},\"id\":\"qvabmhvsexduet\",\"name\":\"apfcz\",\"type\":\"wxtrlqbp\"},{\"properties\":{\"groupId\":\"zkjp\",\"requiredMembers\":[\"zxvbczwhyegbthms\",\"i\"],\"requiredZoneNames\":[\"uiggruno\",\"fvua\",\"jthoivsdwsngkr\"],\"displayName\":\"hscj\"},\"id\":\"kmhzbh\",\"name\":\"a\",\"type\":\"fbwih\"}]}")
             .toObject(PrivateLinkResourceListResultInner.class);
-        Assertions.assertEquals("dggnbbuypwovvvs", model.value().get(0).properties().requiredZoneNames().get(0));
+        Assertions.assertEquals("mfzcfasfodropalv", model.value().get(0).properties().requiredZoneNames().get(0));
     }
 }

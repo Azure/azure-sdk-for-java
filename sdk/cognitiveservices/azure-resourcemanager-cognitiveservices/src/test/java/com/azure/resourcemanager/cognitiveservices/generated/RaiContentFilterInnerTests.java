@@ -13,10 +13,10 @@ public final class RaiContentFilterInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiContentFilterInner model = BinaryData.fromString(
-            "{\"properties\":{\"name\":\"wseivmakxh\",\"isMultiLevelFilter\":true,\"source\":\"PreRun\"},\"id\":\"ux\",\"name\":\"kb\",\"type\":\"ctvtf\"}")
+            "{\"properties\":{\"name\":\"iymqr\",\"isMultiLevelFilter\":false,\"source\":\"PreToolCall\"},\"id\":\"upet\",\"name\":\"svvoqsbpkflanfk\",\"type\":\"xsyaowuzowpuoh\"}")
             .toObject(RaiContentFilterInner.class);
-        Assertions.assertEquals("wseivmakxh", model.properties().name());
-        Assertions.assertTrue(model.properties().isMultiLevelFilter());
-        Assertions.assertEquals(RaiPolicyContentSource.PRE_RUN, model.properties().source());
+        Assertions.assertEquals("iymqr", model.properties().name());
+        Assertions.assertFalse(model.properties().isMultiLevelFilter());
+        Assertions.assertEquals(RaiPolicyContentSource.PRE_TOOL_CALL, model.properties().source());
     }
 }

@@ -12,8 +12,8 @@ public final class OperationListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OperationListResult model = BinaryData.fromString(
-            "{\"value\":[{\"name\":\"hmsbzjhcrzevdp\",\"isDataAction\":false,\"display\":{\"provider\":\"lthqtrgqjbp\",\"resource\":\"fsinzgvfcjrwzoxx\",\"operation\":\"felluwfzitonpe\",\"description\":\"pjkjlxofpdv\"},\"origin\":\"user,system\",\"actionType\":\"Internal\"},{\"name\":\"pini\",\"isDataAction\":false,\"display\":{\"provider\":\"uybbkpodep\",\"resource\":\"ginuvamih\",\"operation\":\"gnarxzxtheo\",\"description\":\"si\"},\"origin\":\"user\",\"actionType\":\"Internal\"},{\"name\":\"iqihn\",\"isDataAction\":false,\"display\":{\"provider\":\"wjzrnfygxgisp\",\"resource\":\"vtz\",\"operation\":\"ufubl\",\"description\":\"fxqeof\"},\"origin\":\"system\",\"actionType\":\"Internal\"}],\"nextLink\":\"qjbasvms\"}")
+            "{\"value\":[{\"name\":\"luwfzitonpeqfpjk\",\"isDataAction\":true,\"display\":{\"provider\":\"pdvhpfxxypin\",\"resource\":\"mayhuybbkpodepoo\",\"operation\":\"nuvamiheogna\",\"description\":\"zxtheotusivyevcc\"},\"origin\":\"user\",\"actionType\":\"Internal\"},{\"name\":\"un\",\"isDataAction\":true,\"display\":{\"provider\":\"rnfygxgispem\",\"resource\":\"zfkufubljofx\",\"operation\":\"ofjaeqjhqjb\",\"description\":\"v\"},\"origin\":\"user\",\"actionType\":\"Internal\"},{\"name\":\"lngsntnbybkzgcwr\",\"isDataAction\":true,\"display\":{\"provider\":\"wrljdouskc\",\"resource\":\"kocrcjdkwtnhx\",\"operation\":\"jbiksqrglssai\",\"description\":\"p\"},\"origin\":\"user\",\"actionType\":\"Internal\"}],\"nextLink\":\"jfm\"}")
             .toObject(OperationListResult.class);
-        Assertions.assertEquals("qjbasvms", model.nextLink());
+        Assertions.assertEquals("jfm", model.nextLink());
     }
 }

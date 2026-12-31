@@ -13,21 +13,20 @@ public final class RaiEgressRewriteTargetTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiEgressRewriteTarget model
-            = BinaryData.fromString("{\"scheme\":\"http\",\"host\":\"uffatsgftipwc\",\"path\":\"yubhiqdx\"}")
+            = BinaryData.fromString("{\"scheme\":\"https\",\"host\":\"mmkyu\",\"path\":\"jubyqjfkakfq\"}")
                 .toObject(RaiEgressRewriteTarget.class);
-        Assertions.assertEquals(RaiEgressScheme.HTTP, model.scheme());
-        Assertions.assertEquals("uffatsgftipwc", model.host());
-        Assertions.assertEquals("yubhiqdx", model.path());
+        Assertions.assertEquals(RaiEgressScheme.HTTPS, model.scheme());
+        Assertions.assertEquals("mmkyu", model.host());
+        Assertions.assertEquals("jubyqjfkakfq", model.path());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiEgressRewriteTarget model = new RaiEgressRewriteTarget().withScheme(RaiEgressScheme.HTTP)
-            .withHost("uffatsgftipwc")
-            .withPath("yubhiqdx");
+        RaiEgressRewriteTarget model
+            = new RaiEgressRewriteTarget().withScheme(RaiEgressScheme.HTTPS).withHost("mmkyu").withPath("jubyqjfkakfq");
         model = BinaryData.fromObject(model).toObject(RaiEgressRewriteTarget.class);
-        Assertions.assertEquals(RaiEgressScheme.HTTP, model.scheme());
-        Assertions.assertEquals("uffatsgftipwc", model.host());
-        Assertions.assertEquals("yubhiqdx", model.path());
+        Assertions.assertEquals(RaiEgressScheme.HTTPS, model.scheme());
+        Assertions.assertEquals("mmkyu", model.host());
+        Assertions.assertEquals("jubyqjfkakfq", model.path());
     }
 }

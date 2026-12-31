@@ -25,87 +25,86 @@ public final class RaiPolicyListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiPolicyListResult model = BinaryData.fromString(
-            "{\"nextLink\":\"rnpnuhzafccnuh\",\"value\":[{\"properties\":{\"format\":\"ContentFilters\",\"acs\":{\"agent_control_specification_version\":\"ui\",\"metadata\":{\"b\":\"\\\"datavatvcrkd\\\"\",\"ov\":\"\\\"databqxvhcsyhzlwxae\\\"\"},\"policies\":{\"ntopa\":{\"type\":\"rego\",\"query\":\"xdndsbdweaderzm\"},\"jiuazjc\":{\"type\":\"rego\",\"query\":\"tmvmmagoaqylkjz\"},\"inzcpdltkrlgj\":{\"type\":\"rego\",\"query\":\"xitp\"}},\"intervention_points\":{\"agent_startup\":{\"policy\":{\"id\":\"bd\"}},\"input\":{\"policy_target\":\"$snap.messages\",\"policy_target_kind\":\"user_input\",\"policy\":{\"id\":\"guefz\"}},\"pre_model_call\":{\"policy\":{\"id\":\"mpheqdur\"}},\"post_model_call\":{\"policy\":{\"id\":\"yujlfyoumpckyecl\"}},\"pre_tool_call\":{\"policy_target\":\"$snap.summary\",\"policy_target_kind\":\"messages\",\"policy\":{\"id\":\"ptajbrzmq\"}},\"post_tool_call\":{\"policy_target\":\"$snap.tool_call.args\",\"policy_target_kind\":\"tool_result\",\"policy\":{\"id\":\"ci\"}},\"output\":{\"policy_target\":\"$snap.response\",\"policy_target_kind\":\"agent_summary\",\"policy\":{\"id\":\"xiutgjcyzyzj\"}},\"agent_shutdown\":{\"policy\":{\"id\":\"r\"}}},\"tools\":{\"txjeaoqaqbzgy\":{},\"fwwvuatbwbqam\":{},\"e\":{},\"liys\":{}},\"annotators\":{\"vmwfauxxep\":{\"type\":\"endpoint\"},\"wbormcqmi\":{\"type\":\"llm\"},\"ijqpkzfbojxjmcs\":{\"type\":\"classifier\"},\"qwixvcpwnk\":{\"type\":\"classifier\"}}},\"acsRegos\":[{\"regoName\":\"zwofalick\"},{\"regoName\":\"uoiqt\"},{\"regoName\":\"mt\"},{\"regoName\":\"vsknxrwzawnv\"}],\"type\":\"SystemManaged\",\"mode\":\"Asynchronous_filter\",\"basePolicyName\":\"agxnvhycvdimw\",\"contentFilters\":[{\"name\":\"gzgy\",\"enabled\":true,\"severityThreshold\":\"Low\",\"blocking\":true,\"source\":\"Prompt\",\"action\":\"BLOCKING\"},{\"name\":\"kzkdhmeott\",\"enabled\":false,\"severityThreshold\":\"Low\",\"blocking\":false,\"source\":\"PostModelCall\",\"action\":\"HITL\"},{\"name\":\"jtfvpndpmiljpn\",\"enabled\":false,\"severityThreshold\":\"High\",\"blocking\":false,\"source\":\"AgentShutdown\",\"action\":\"None\"},{\"name\":\"zp\",\"enabled\":false,\"severityThreshold\":\"Medium\",\"blocking\":true,\"source\":\"PreModelCall\",\"action\":\"None\"}],\"customBlocklists\":[{\"source\":\"PostRun\",\"blocklistName\":\"mezx\",\"blocking\":true},{\"source\":\"AgentStartup\",\"blocklistName\":\"xrfdsajre\",\"blocking\":true},{\"source\":\"PostModelCall\",\"blocklistName\":\"htuwgmev\",\"blocking\":true},{\"source\":\"Completion\",\"blocklistName\":\"yifrkgwltxeqipx\",\"blocking\":false}],\"safetyProviders\":[{\"source\":\"PreRun\",\"safetyProviderName\":\"ayorprav\",\"blocking\":false},{\"source\":\"AgentStartup\",\"safetyProviderName\":\"labnsmjkwynq\",\"blocking\":true},{\"source\":\"PostModelCall\",\"safetyProviderName\":\"ykvwjtqpkevmyltj\",\"blocking\":false}],\"customExternalSafetyProviders\":[{\"externalSafetyProviderName\":\"klurccl\",\"managedIdentityResourceId\":\"xa\",\"source\":\"PostToolCall\",\"blocking\":false},{\"externalSafetyProviderName\":\"ytzpo\",\"managedIdentityResourceId\":\"wxigpxv\",\"source\":\"PreToolCall\",\"blocking\":false},{\"externalSafetyProviderName\":\"upxvpifd\",\"managedIdentityResourceId\":\"ify\",\"source\":\"Completion\",\"blocking\":false},{\"externalSafetyProviderName\":\"yuubeidszlfyto\",\"managedIdentityResourceId\":\"hgygvfltgvd\",\"source\":\"PostModelCall\",\"blocking\":true}],\"egressPolicy\":{\"mode\":\"Enforced\",\"defaultAction\":\"Allow\",\"description\":\"twk\",\"rules\":[{\"name\":\"yrucpcunnuzdq\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Transform\"}}]}},\"etag\":\"nod\",\"tags\":{\"aadl\":\"enhqhskndnelq\",\"anniyopetxivcnr\":\"nwf\",\"aephblkw\":\"yxnu\",\"bqsdtcjbctvi\":\"pat\"},\"id\":\"zqymtuowogtgits\",\"name\":\"hzvb\",\"type\":\"zcdba\"},{\"properties\":{\"format\":\"ACS\",\"acs\":{\"agent_control_specification_version\":\"scxmxeat\",\"metadata\":{\"ibqbnaomhjrm\":\"\\\"datamwnrdj\\\"\",\"maxljalfihcj\":\"\\\"datau\\\"\",\"a\":\"\\\"dataobcancdexxqcw\\\"\"},\"policies\":{\"r\":{\"type\":\"rego\",\"query\":\"vaknokzwjj\"},\"pqsixymmp\":{\"type\":\"rego\",\"query\":\"ixldzyyfy\"},\"oyovwz\":{\"type\":\"rego\",\"query\":\"ivyqlkjuvsmbmsl\"}},\"intervention_points\":{\"agent_startup\":{\"policy\":{\"id\":\"pqvyb\"}},\"input\":{\"policy_target\":\"$snap.response\",\"policy_target_kind\":\"user_input\",\"policy\":{\"id\":\"mx\"}},\"pre_model_call\":{\"policy\":{\"id\":\"kcvtl\"}},\"post_model_call\":{\"policy\":{\"id\":\"seskvcuar\"}},\"pre_tool_call\":{\"policy_target\":\"$snap.tool_result.value\",\"policy_target_kind\":\"tool_result\",\"policy\":{\"id\":\"nlp\"}},\"post_tool_call\":{\"policy_target\":\"$snap.output\",\"policy_target_kind\":\"agent_summary\",\"policy\":{\"id\":\"ycndzf\"}},\"output\":{\"policy_target\":\"$snap.tool_call.args\",\"policy_target_kind\":\"assistant_output\",\"policy\":{\"id\":\"reuykbbmnwagl\"}},\"agent_shutdown\":{\"policy\":{\"id\":\"xoe\"}}},\"tools\":{\"qlnfw\":{},\"y\":{},\"mvqdbpbhfckdvez\":{},\"rcssbzhddubbnq\":{}},\"annotators\":{\"kalehp\":{\"type\":\"classifier\"},\"awugiqjti\":{\"type\":\"classifier\"},\"qgdm\":{\"type\":\"llm\"},\"i\":{\"type\":\"llm\"}}},\"acsRegos\":[{\"regoName\":\"eajohiyg\"},{\"regoName\":\"pnbonhpcz\"},{\"regoName\":\"kmktpvwxqcseh\"}],\"type\":\"SystemManaged\",\"mode\":\"Blocking\",\"basePolicyName\":\"mpqu\",\"contentFilters\":[{\"name\":\"gy\",\"enabled\":true,\"severityThreshold\":\"Medium\",\"blocking\":true,\"source\":\"PreToolCall\",\"action\":\"BLOCKING\"},{\"name\":\"n\",\"enabled\":true,\"severityThreshold\":\"Low\",\"blocking\":true,\"source\":\"PreModelCall\",\"action\":\"HITL\"}],\"customBlocklists\":[{\"source\":\"PostToolCall\",\"blocklistName\":\"qjcli\",\"blocking\":false}],\"safetyProviders\":[{\"source\":\"PreRun\",\"safetyProviderName\":\"ufwbeqrku\",\"blocking\":true}],\"customExternalSafetyProviders\":[{\"externalSafetyProviderName\":\"sruqnmdvha\",\"managedIdentityResourceId\":\"vjytiqswbq\",\"source\":\"Prompt\",\"blocking\":false},{\"externalSafetyProviderName\":\"xiytxtdgukvl\",\"managedIdentityResourceId\":\"ktg\",\"source\":\"Completion\",\"blocking\":true},{\"externalSafetyProviderName\":\"ouambewre\",\"managedIdentityResourceId\":\"moweg\",\"source\":\"PreToolCall\",\"blocking\":true},{\"externalSafetyProviderName\":\"eyxeyguqigi\",\"managedIdentityResourceId\":\"itnspxlzde\",\"source\":\"PostModelCall\",\"blocking\":false}],\"egressPolicy\":{\"mode\":\"Audit\",\"defaultAction\":\"Allow\",\"description\":\"fanraybfu\",\"rules\":[{\"name\":\"rojsydg\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Rewrite\"}},{\"name\":\"dkygywezski\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Rewrite\"}},{\"name\":\"f\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Rewrite\"}}]}},\"etag\":\"xieqv\",\"tags\":{\"lixqcah\":\"a\",\"jpodtbl\":\"hxalybxawo\"},\"id\":\"kkwjdjodq\",\"name\":\"ykincnremehl\",\"type\":\"izhceumoqodkadp\"}]}")
+            "{\"nextLink\":\"kemyil\",\"value\":[{\"properties\":{\"format\":\"ContentFilters\",\"acs\":{\"agent_control_specification_version\":\"cowvfdjkp\",\"metadata\":{\"mgzvyfi\":\"\\\"datahlkks\\\"\",\"qnwsithuqolyah\":\"\\\"datadkz\\\"\"},\"policies\":{\"y\":{\"type\":\"rego\",\"query\":\"wqulsutrjbhxykf\"},\"uquowtljvfwhr\":{\"type\":\"rego\",\"query\":\"zvqqugdrftbcvexr\"},\"mdgglmepjpfs\":{\"type\":\"rego\",\"query\":\"gkhyxvrqtvbczsu\"},\"fpgylkve\":{\"type\":\"rego\",\"query\":\"kgsangpszng\"}},\"intervention_points\":{\"agent_startup\":{\"policy\":{\"id\":\"ujcngo\"}},\"input\":{\"policy_target\":\"$snap.response\",\"policy_target_kind\":\"tool_result\",\"policy\":{\"id\":\"dm\"}},\"pre_model_call\":{\"policy\":{\"id\":\"gjfoknubnoitpkpz\"}},\"post_model_call\":{\"policy\":{\"id\":\"gdgxvcoqraswug\"}},\"pre_tool_call\":{\"policy_target\":\"$snap.messages\",\"policy_target_kind\":\"agent_init\",\"policy\":{\"id\":\"itweialwvskbuh\"}},\"post_tool_call\":{\"policy_target\":\"$snap.input\",\"policy_target_kind\":\"agent_init\",\"policy\":{\"id\":\"qtyltcoqcujp\"}},\"output\":{\"policy_target\":\"$snap.input\",\"policy_target_kind\":\"model_response\",\"policy\":{\"id\":\"akuejk\"}},\"agent_shutdown\":{\"policy\":{\"id\":\"bizt\"}}},\"tools\":{\"qcvov\":{},\"uf\":{}},\"annotators\":{\"mlbemy\":{\"type\":\"endpoint\"}}},\"acsRegos\":[{\"regoName\":\"riuxegthortuda\"},{\"regoName\":\"lpjfelqerpptcbgq\"},{\"regoName\":\"zmnhiilialwc\"},{\"regoName\":\"gckbb\"}],\"type\":\"SystemManaged\",\"mode\":\"Deferred\",\"basePolicyName\":\"raoxnyuff\",\"contentFilters\":[{\"name\":\"ftipwcxbyubhiq\",\"enabled\":true,\"severityThreshold\":\"High\",\"blocking\":true,\"source\":\"PostToolCall\",\"action\":\"BLOCKING\"},{\"name\":\"fccnuhiigb\",\"enabled\":false,\"severityThreshold\":\"Low\",\"blocking\":false,\"source\":\"PostRun\",\"action\":\"HITL\"}],\"customBlocklists\":[{\"source\":\"Completion\",\"blocklistName\":\"lbnb\",\"blocking\":false},{\"source\":\"PostToolCall\",\"blocklistName\":\"yhzlwxaeaovurexd\",\"blocking\":true}],\"safetyProviders\":[{\"source\":\"PreToolCall\",\"safetyProviderName\":\"derzmwnto\",\"blocking\":true},{\"source\":\"PreModelCall\",\"safetyProviderName\":\"v\",\"blocking\":true}],\"customExternalSafetyProviders\":[{\"externalSafetyProviderName\":\"aqylkjztji\",\"managedIdentityResourceId\":\"zjcg\",\"source\":\"PreRun\",\"blocking\":true}],\"egressPolicy\":{\"mode\":\"Audit\",\"defaultAction\":\"Allow\",\"description\":\"pdltkrlg\",\"rules\":[{\"name\":\"bd\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Deny\"}},{\"name\":\"qgu\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Deny\"}},{\"name\":\"hompheqdurelyu\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Deny\"}}]}},\"etag\":\"oumpcky\",\"tags\":{\"jbrzmqxucyc\":\"cdigpt\"},\"id\":\"oclxiut\",\"name\":\"jc\",\"type\":\"z\"},{\"properties\":{\"format\":\"ACS\",\"acs\":{\"agent_control_specification_version\":\"r\",\"metadata\":{\"fwwvuatbwbqam\":\"\\\"datatxjeaoqaqbzgy\\\"\",\"liys\":\"\\\"datae\\\"\",\"uxx\":\"\\\"datapkcvmwf\\\"\",\"iciijqpkzfbojx\":\"\\\"datapmywbormcq\\\"\"},\"policies\":{\"wofali\":{\"type\":\"rego\",\"query\":\"smyqwixvcpwnkwyw\"},\"mt\":{\"type\":\"rego\",\"query\":\"duoiqt\"},\"zagxnvhycvdi\":{\"type\":\"rego\",\"query\":\"sknxrwzawnvsbcf\"}},\"intervention_points\":{\"agent_startup\":{\"policy\":{\"id\":\"rzr\"}},\"input\":{\"policy_target\":\"$snap.output\",\"policy_target_kind\":\"agent_init\",\"policy\":{\"id\":\"yufutrwp\"}},\"pre_model_call\":{\"policy\":{\"id\":\"ryekzkd\"}},\"post_model_call\":{\"policy\":{\"id\":\"eotta\"}},\"pre_tool_call\":{\"policy_target\":\"$snap.input\",\"policy_target_kind\":\"user_input\",\"policy\":{\"id\":\"sxwwhnhjtf\"}},\"post_tool_call\":{\"policy_target\":\"$snap.agent_init\",\"policy_target_kind\":\"model_response\",\"policy\":{\"id\":\"pmil\"}},\"output\":{\"policy_target\":\"$snap.response\",\"policy_target_kind\":\"user_input\",\"policy\":{\"id\":\"ynudqllzsa\"}},\"agent_shutdown\":{\"policy\":{\"id\":\"pjlxeehuxiqhzl\"}}},\"tools\":{\"mezx\":{}},\"annotators\":{\"hmx\":{\"type\":\"endpoint\"},\"dsajrednwyysh\":{\"type\":\"classifier\"},\"w\":{\"type\":\"classifier\"},\"evuafpwzyifrk\":{\"type\":\"llm\"}}},\"acsRegos\":[{\"regoName\":\"txeqi\"},{\"regoName\":\"xgzdyimsfayorp\"}],\"type\":\"UserManaged\",\"mode\":\"Asynchronous_filter\",\"basePolicyName\":\"geslabnsmj\",\"contentFilters\":[{\"name\":\"qxaekqsykv\",\"enabled\":false,\"severityThreshold\":\"High\",\"blocking\":false,\"source\":\"AgentShutdown\",\"action\":\"ANNOTATING\"}],\"customBlocklists\":[{\"source\":\"PreToolCall\",\"blocklistName\":\"pxklurccl\",\"blocking\":false},{\"source\":\"PreRun\",\"blocklistName\":\"noytzposewxigp\",\"blocking\":false},{\"source\":\"PostModelCall\",\"blocklistName\":\"upxvpifd\",\"blocking\":false},{\"source\":\"AgentShutdown\",\"blocklistName\":\"yzeyuubeid\",\"blocking\":false}],\"safetyProviders\":[{\"source\":\"PreModelCall\",\"safetyProviderName\":\"thgygvfltgvdi\",\"blocking\":true},{\"source\":\"PostRun\",\"safetyProviderName\":\"xwetwkdrcyrucpc\",\"blocking\":false},{\"source\":\"PreToolCall\",\"safetyProviderName\":\"qumoeno\",\"blocking\":true}],\"customExternalSafetyProviders\":[{\"externalSafetyProviderName\":\"nhq\",\"managedIdentityResourceId\":\"knd\",\"source\":\"PostToolCall\",\"blocking\":true},{\"externalSafetyProviderName\":\"kaa\",\"managedIdentityResourceId\":\"knwfoanniyo\",\"source\":\"PreModelCall\",\"blocking\":true},{\"externalSafetyProviderName\":\"i\",\"managedIdentityResourceId\":\"nrlyxnuc\",\"source\":\"AgentStartup\",\"blocking\":true},{\"externalSafetyProviderName\":\"blkwqpatvbqs\",\"managedIdentityResourceId\":\"cjbctviv\",\"source\":\"PreToolCall\",\"blocking\":false}],\"egressPolicy\":{\"mode\":\"Enforced\",\"defaultAction\":\"Deny\",\"description\":\"gtgitsqhzvbrzcdb\",\"rules\":[{\"name\":\"zndscxmxeatkdbmw\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Rewrite\"}},{\"name\":\"jyibqbna\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Transform\"}},{\"name\":\"jrmkuhmaxljalf\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Transform\"}},{\"name\":\"jmobca\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Allow\"}}]}},\"etag\":\"xxqcwgaxf\",\"tags\":{\"jzrltixldzy\":\"knokzw\",\"yqlkju\":\"fytpqsixymmpuji\",\"vwzdbpqvyb\":\"smbmslzoy\"},\"id\":\"gvmxnok\",\"name\":\"vtlubsesk\",\"type\":\"cua\"},{\"properties\":{\"format\":\"ACS\",\"acs\":{\"agent_control_specification_version\":\"nlp\",\"metadata\":{\"bbmnwagltb\":\"\\\"datakycndzfqivjreuy\\\"\",\"ymvqdbpbhfckdvez\":\"\\\"dataoeeonqlnfwm\\\"\",\"b\":\"\\\"datarcssbzhddubbnq\\\"\"},\"policies\":{\"wugiqjti\":{\"type\":\"rego\",\"query\":\"alehpav\"}},\"intervention_points\":{\"agent_startup\":{\"policy\":{\"id\":\"qgdm\"}},\"input\":{\"policy_target\":\"$snap.agent_init\",\"policy_target_kind\":\"assistant_output\",\"policy\":{\"id\":\"tteajohiygs\"}},\"pre_model_call\":{\"policy\":{\"id\":\"bonhpczykmktp\"}},\"post_model_call\":{\"policy\":{\"id\":\"xqcsehch\"}},\"pre_tool_call\":{\"policy_target\":\"$snap.tool_call.args\",\"policy_target_kind\":\"assistant_output\",\"policy\":{\"id\":\"mpqu\"}},\"post_tool_call\":{\"policy_target\":\"$snap.messages\",\"policy_target_kind\":\"model_response\",\"policy\":{\"id\":\"gy\"}},\"output\":{\"policy_target\":\"$snap.summary\",\"policy_target_kind\":\"user_input\",\"policy\":{\"id\":\"odsaeuzan\"}},\"agent_shutdown\":{\"policy\":{\"id\":\"fnhsenwphp\"}}},\"tools\":{\"gqjclidftujwj\":{},\"ufwbeqrku\":{},\"rhtssr\":{}},\"annotators\":{\"dvhazcvjy\":{\"type\":\"llm\"},\"qswbqerzwx\":{\"type\":\"llm\"}}},\"acsRegos\":[{\"regoName\":\"x\"}],\"type\":\"SystemManaged\",\"mode\":\"Asynchronous_filter\",\"basePolicyName\":\"lbpktg\",\"contentFilters\":[{\"name\":\"ouambewre\",\"enabled\":false,\"severityThreshold\":\"Low\",\"blocking\":true,\"source\":\"PreToolCall\",\"action\":\"ANNOTATING\"},{\"name\":\"yxey\",\"enabled\":true,\"severityThreshold\":\"Medium\",\"blocking\":true,\"source\":\"Prompt\",\"action\":\"BLOCKING\"},{\"name\":\"pxlzdesygrijwa\",\"enabled\":true,\"severityThreshold\":\"Medium\",\"blocking\":false,\"source\":\"PreRun\",\"action\":\"HITL\"},{\"name\":\"qfrojsydgrhyd\",\"enabled\":true,\"severityThreshold\":\"Low\",\"blocking\":false,\"source\":\"PostModelCall\",\"action\":\"HITL\"}],\"customBlocklists\":[{\"source\":\"PostToolCall\",\"blocklistName\":\"zmxieqvdsmaklix\",\"blocking\":false},{\"source\":\"Completion\",\"blocklistName\":\"xalybxawoijpo\",\"blocking\":true},{\"source\":\"Completion\",\"blocklistName\":\"kkwjdjodq\",\"blocking\":true},{\"source\":\"PostModelCall\",\"blocklistName\":\"n\",\"blocking\":true}],\"safetyProviders\":[{\"source\":\"PostToolCall\",\"safetyProviderName\":\"zhceumoqodk\",\"blocking\":false},{\"source\":\"PostToolCall\",\"safetyProviderName\":\"bngqladywrx\",\"blocking\":false},{\"source\":\"AgentShutdown\",\"safetyProviderName\":\"uvvadswzsnu\",\"blocking\":true}],\"customExternalSafetyProviders\":[{\"externalSafetyProviderName\":\"wuowhlxlnwy\",\"managedIdentityResourceId\":\"ouvblgmo\",\"source\":\"PreToolCall\",\"blocking\":true},{\"externalSafetyProviderName\":\"trfowtdvr\",\"managedIdentityResourceId\":\"vlihcvjd\",\"source\":\"PostToolCall\",\"blocking\":true}],\"egressPolicy\":{\"mode\":\"Audit\",\"defaultAction\":\"Allow\",\"description\":\"ukvhd\",\"rules\":[{\"name\":\"yojbfqzdkf\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Rewrite\"}},{\"name\":\"ixh\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Transform\"}},{\"name\":\"atqxmbjroumzzn\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Allow\"}},{\"name\":\"qjrhuzgfxonj\",\"ruleType\":\"Fqdn\",\"action\":{\"actionType\":\"Rewrite\"}}]}},\"etag\":\"llywpvtiotzbp\",\"tags\":{\"wsocnequygdjbo\":\"llgryfqiuasigr\",\"evadrmmwiu\":\"grmtqjk\"},\"id\":\"vcmjzkxiidisczsk\",\"name\":\"s\",\"type\":\"oqiqazugamx\"}]}")
             .toObject(RaiPolicyListResult.class);
-        Assertions.assertEquals("rnpnuhzafccnuh", model.nextLink());
+        Assertions.assertEquals("kemyil", model.nextLink());
         Assertions.assertEquals(RaiPolicyFormat.CONTENT_FILTERS, model.value().get(0).properties().format());
-        Assertions.assertEquals("ui", model.value().get(0).properties().acs().agentControlSpecificationVersion());
+        Assertions.assertEquals("cowvfdjkp",
+            model.value().get(0).properties().acs().agentControlSpecificationVersion());
         Assertions.assertEquals(RaiAcsPolicyDefinitionType.REGO,
-            model.value().get(0).properties().acs().policies().get("ntopa").type());
-        Assertions.assertEquals("xdndsbdweaderzm",
-            model.value().get(0).properties().acs().policies().get("ntopa").query());
-        Assertions.assertEquals("bd",
+            model.value().get(0).properties().acs().policies().get("y").type());
+        Assertions.assertEquals("wqulsutrjbhxykf", model.value().get(0).properties().acs().policies().get("y").query());
+        Assertions.assertEquals("ujcngo",
             model.value().get(0).properties().acs().interventionPoints().agentStartup().policy().id());
-        Assertions.assertEquals(RaiAcsPolicyTarget.MODEL_MESSAGES,
-            model.value().get(0).properties().acs().interventionPoints().input().policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.USER_INPUT,
-            model.value().get(0).properties().acs().interventionPoints().input().policyTargetKind());
-        Assertions.assertEquals("guefz",
-            model.value().get(0).properties().acs().interventionPoints().input().policy().id());
-        Assertions.assertEquals("mpheqdur",
-            model.value().get(0).properties().acs().interventionPoints().preModelCall().policy().id());
-        Assertions.assertEquals("yujlfyoumpckyecl",
-            model.value().get(0).properties().acs().interventionPoints().postModelCall().policy().id());
-        Assertions.assertEquals(RaiAcsPolicyTarget.AGENT_SUMMARY,
-            model.value().get(0).properties().acs().interventionPoints().preToolCall().policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.MODEL_MESSAGES,
-            model.value().get(0).properties().acs().interventionPoints().preToolCall().policyTargetKind());
-        Assertions.assertEquals("ptajbrzmq",
-            model.value().get(0).properties().acs().interventionPoints().preToolCall().policy().id());
-        Assertions.assertEquals(RaiAcsPolicyTarget.TOOL_ARGUMENTS,
-            model.value().get(0).properties().acs().interventionPoints().postToolCall().policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.TOOL_RESULT,
-            model.value().get(0).properties().acs().interventionPoints().postToolCall().policyTargetKind());
-        Assertions.assertEquals("ci",
-            model.value().get(0).properties().acs().interventionPoints().postToolCall().policy().id());
         Assertions.assertEquals(RaiAcsPolicyTarget.MODEL_RESPONSE,
+            model.value().get(0).properties().acs().interventionPoints().input().policyTarget());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.TOOL_RESULT,
+            model.value().get(0).properties().acs().interventionPoints().input().policyTargetKind());
+        Assertions.assertEquals("dm",
+            model.value().get(0).properties().acs().interventionPoints().input().policy().id());
+        Assertions.assertEquals("gjfoknubnoitpkpz",
+            model.value().get(0).properties().acs().interventionPoints().preModelCall().policy().id());
+        Assertions.assertEquals("gdgxvcoqraswug",
+            model.value().get(0).properties().acs().interventionPoints().postModelCall().policy().id());
+        Assertions.assertEquals(RaiAcsPolicyTarget.MODEL_MESSAGES,
+            model.value().get(0).properties().acs().interventionPoints().preToolCall().policyTarget());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.AGENT_INITIALIZATION,
+            model.value().get(0).properties().acs().interventionPoints().preToolCall().policyTargetKind());
+        Assertions.assertEquals("itweialwvskbuh",
+            model.value().get(0).properties().acs().interventionPoints().preToolCall().policy().id());
+        Assertions.assertEquals(RaiAcsPolicyTarget.INPUT,
+            model.value().get(0).properties().acs().interventionPoints().postToolCall().policyTarget());
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.AGENT_INITIALIZATION,
+            model.value().get(0).properties().acs().interventionPoints().postToolCall().policyTargetKind());
+        Assertions.assertEquals("qtyltcoqcujp",
+            model.value().get(0).properties().acs().interventionPoints().postToolCall().policy().id());
+        Assertions.assertEquals(RaiAcsPolicyTarget.INPUT,
             model.value().get(0).properties().acs().interventionPoints().output().policyTarget());
-        Assertions.assertEquals(RaiAcsPolicyTargetKind.AGENT_SUMMARY,
+        Assertions.assertEquals(RaiAcsPolicyTargetKind.MODEL_RESPONSE,
             model.value().get(0).properties().acs().interventionPoints().output().policyTargetKind());
-        Assertions.assertEquals("xiutgjcyzyzj",
+        Assertions.assertEquals("akuejk",
             model.value().get(0).properties().acs().interventionPoints().output().policy().id());
-        Assertions.assertEquals("r",
+        Assertions.assertEquals("bizt",
             model.value().get(0).properties().acs().interventionPoints().agentShutdown().policy().id());
         Assertions.assertEquals(RaiAcsAnnotatorType.ENDPOINT,
-            model.value().get(0).properties().acs().annotators().get("vmwfauxxep").type());
-        Assertions.assertEquals("zwofalick", model.value().get(0).properties().acsRegos().get(0).regoName());
-        Assertions.assertEquals(RaiPolicyMode.ASYNCHRONOUS_FILTER, model.value().get(0).properties().mode());
-        Assertions.assertEquals("agxnvhycvdimw", model.value().get(0).properties().basePolicyName());
-        Assertions.assertEquals("gzgy", model.value().get(0).properties().contentFilters().get(0).name());
+            model.value().get(0).properties().acs().annotators().get("mlbemy").type());
+        Assertions.assertEquals("riuxegthortuda", model.value().get(0).properties().acsRegos().get(0).regoName());
+        Assertions.assertEquals(RaiPolicyMode.DEFERRED, model.value().get(0).properties().mode());
+        Assertions.assertEquals("raoxnyuff", model.value().get(0).properties().basePolicyName());
+        Assertions.assertEquals("ftipwcxbyubhiq", model.value().get(0).properties().contentFilters().get(0).name());
         Assertions.assertTrue(model.value().get(0).properties().contentFilters().get(0).enabled());
-        Assertions.assertEquals(ContentLevel.LOW,
+        Assertions.assertEquals(ContentLevel.HIGH,
             model.value().get(0).properties().contentFilters().get(0).severityThreshold());
         Assertions.assertTrue(model.value().get(0).properties().contentFilters().get(0).blocking());
-        Assertions.assertEquals(RaiPolicyContentSource.PROMPT,
+        Assertions.assertEquals(RaiPolicyContentSource.POST_TOOL_CALL,
             model.value().get(0).properties().contentFilters().get(0).source());
         Assertions.assertEquals(RaiActionType.BLOCKING,
             model.value().get(0).properties().contentFilters().get(0).action());
-        Assertions.assertEquals("mezx", model.value().get(0).properties().customBlocklists().get(0).blocklistName());
-        Assertions.assertTrue(model.value().get(0).properties().customBlocklists().get(0).blocking());
-        Assertions.assertEquals(RaiPolicyContentSource.POST_RUN,
+        Assertions.assertEquals("lbnb", model.value().get(0).properties().customBlocklists().get(0).blocklistName());
+        Assertions.assertFalse(model.value().get(0).properties().customBlocklists().get(0).blocking());
+        Assertions.assertEquals(RaiPolicyContentSource.COMPLETION,
             model.value().get(0).properties().customBlocklists().get(0).source());
-        Assertions.assertEquals("ayorprav",
+        Assertions.assertEquals("derzmwnto",
             model.value().get(0).properties().safetyProviders().get(0).safetyProviderName());
-        Assertions.assertFalse(model.value().get(0).properties().safetyProviders().get(0).blocking());
-        Assertions.assertEquals(RaiPolicyContentSource.PRE_RUN,
+        Assertions.assertTrue(model.value().get(0).properties().safetyProviders().get(0).blocking());
+        Assertions.assertEquals(RaiPolicyContentSource.PRE_TOOL_CALL,
             model.value().get(0).properties().safetyProviders().get(0).source());
-        Assertions.assertEquals("klurccl",
+        Assertions.assertEquals("aqylkjztji",
             model.value().get(0).properties().customExternalSafetyProviders().get(0).externalSafetyProviderName());
-        Assertions.assertEquals("xa",
+        Assertions.assertEquals("zjcg",
             model.value().get(0).properties().customExternalSafetyProviders().get(0).managedIdentityResourceId());
-        Assertions.assertEquals(RaiPolicyContentSource.POST_TOOL_CALL,
+        Assertions.assertEquals(RaiPolicyContentSource.PRE_RUN,
             model.value().get(0).properties().customExternalSafetyProviders().get(0).source());
-        Assertions.assertFalse(model.value().get(0).properties().customExternalSafetyProviders().get(0).blocking());
-        Assertions.assertEquals(RaiEgressMode.ENFORCED, model.value().get(0).properties().egressPolicy().mode());
+        Assertions.assertTrue(model.value().get(0).properties().customExternalSafetyProviders().get(0).blocking());
+        Assertions.assertEquals(RaiEgressMode.AUDIT, model.value().get(0).properties().egressPolicy().mode());
         Assertions.assertEquals(RaiEgressDefaultAction.ALLOW,
             model.value().get(0).properties().egressPolicy().defaultAction());
-        Assertions.assertEquals("twk", model.value().get(0).properties().egressPolicy().description());
-        Assertions.assertEquals("yrucpcunnuzdq",
-            model.value().get(0).properties().egressPolicy().rules().get(0).name());
+        Assertions.assertEquals("pdltkrlg", model.value().get(0).properties().egressPolicy().description());
+        Assertions.assertEquals("bd", model.value().get(0).properties().egressPolicy().rules().get(0).name());
         Assertions.assertEquals(RaiEgressRuleType.FQDN,
             model.value().get(0).properties().egressPolicy().rules().get(0).ruleType());
-        Assertions.assertEquals(RaiEgressRuleActionType.TRANSFORM,
+        Assertions.assertEquals(RaiEgressRuleActionType.DENY,
             model.value().get(0).properties().egressPolicy().rules().get(0).action().actionType());
-        Assertions.assertEquals("enhqhskndnelq", model.value().get(0).tags().get("aadl"));
+        Assertions.assertEquals("cdigpt", model.value().get(0).tags().get("jbrzmqxucyc"));
     }
 }

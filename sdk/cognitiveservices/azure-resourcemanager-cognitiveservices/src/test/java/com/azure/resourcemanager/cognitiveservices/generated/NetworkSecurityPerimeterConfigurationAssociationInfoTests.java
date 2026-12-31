@@ -12,9 +12,9 @@ public final class NetworkSecurityPerimeterConfigurationAssociationInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkSecurityPerimeterConfigurationAssociationInfo model
-            = BinaryData.fromString("{\"name\":\"dqigmg\",\"accessMode\":\"inztxl\"}")
+            = BinaryData.fromString("{\"name\":\"rtneemmja\",\"accessMode\":\"cgxefnohaitraniz\"}")
                 .toObject(NetworkSecurityPerimeterConfigurationAssociationInfo.class);
-        Assertions.assertEquals("dqigmg", model.name());
-        Assertions.assertEquals("inztxl", model.accessMode());
+        Assertions.assertEquals("rtneemmja", model.name());
+        Assertions.assertEquals("cgxefnohaitraniz", model.accessMode());
     }
 }

@@ -16,41 +16,41 @@ public final class RaiTopicInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiTopicInner model = BinaryData.fromString(
-            "{\"properties\":{\"topicId\":\"ril\",\"topicName\":\"bnrqq\",\"description\":\"ztpb\",\"sampleBlobUrl\":\"nqtxjtomalswbnf\",\"status\":\"epl\",\"failedReason\":\"qjn\",\"createdAt\":\"2021-09-30T19:59:55Z\",\"lastModifiedAt\":\"2021-07-22T22:20:06Z\"},\"etag\":\"eexahvmywhsbrc\",\"tags\":{\"zptdmkrrbh\":\"csjjzyvoaqajuve\"},\"id\":\"fulubef\",\"name\":\"ybpmf\",\"type\":\"fununmpzk\"}")
+            "{\"properties\":{\"topicId\":\"t\",\"topicName\":\"xawqy\",\"description\":\"lhdyzmyckzex\",\"sampleBlobUrl\":\"akckywym\",\"status\":\"aabjkdtfohfao\",\"failedReason\":\"vkiwrsiwdyjqu\",\"createdAt\":\"2021-11-19T06:08:58Z\",\"lastModifiedAt\":\"2021-06-25T09:59:40Z\"},\"etag\":\"aueekcsueh\",\"tags\":{\"cbgydlqi\":\"dac\",\"qxvztpbnfnqtxjt\":\"ywmhmptyrilkfbnr\",\"lswbnf\":\"m\",\"qjn\":\"depld\"},\"id\":\"zygleexahvm\",\"name\":\"whsbrcary\",\"type\":\"sjjzyvoaqajuveh\"}")
             .toObject(RaiTopicInner.class);
-        Assertions.assertEquals("ril", model.properties().topicId());
-        Assertions.assertEquals("bnrqq", model.properties().topicName());
-        Assertions.assertEquals("ztpb", model.properties().description());
-        Assertions.assertEquals("nqtxjtomalswbnf", model.properties().sampleBlobUrl());
-        Assertions.assertEquals("epl", model.properties().status());
-        Assertions.assertEquals("qjn", model.properties().failedReason());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-30T19:59:55Z"), model.properties().createdAt());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-22T22:20:06Z"), model.properties().lastModifiedAt());
-        Assertions.assertEquals("csjjzyvoaqajuve", model.tags().get("zptdmkrrbh"));
+        Assertions.assertEquals("t", model.properties().topicId());
+        Assertions.assertEquals("xawqy", model.properties().topicName());
+        Assertions.assertEquals("lhdyzmyckzex", model.properties().description());
+        Assertions.assertEquals("akckywym", model.properties().sampleBlobUrl());
+        Assertions.assertEquals("aabjkdtfohfao", model.properties().status());
+        Assertions.assertEquals("vkiwrsiwdyjqu", model.properties().failedReason());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-19T06:08:58Z"), model.properties().createdAt());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-25T09:59:40Z"), model.properties().lastModifiedAt());
+        Assertions.assertEquals("dac", model.tags().get("cbgydlqi"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiTopicInner model = new RaiTopicInner()
-            .withProperties(new RaiTopicProperties().withTopicId("ril")
-                .withTopicName("bnrqq")
-                .withDescription("ztpb")
-                .withSampleBlobUrl("nqtxjtomalswbnf")
-                .withStatus("epl")
-                .withFailedReason("qjn")
-                .withCreatedAt(OffsetDateTime.parse("2021-09-30T19:59:55Z"))
-                .withLastModifiedAt(OffsetDateTime.parse("2021-07-22T22:20:06Z")))
-            .withTags(mapOf("zptdmkrrbh", "csjjzyvoaqajuve"));
+            .withProperties(new RaiTopicProperties().withTopicId("t")
+                .withTopicName("xawqy")
+                .withDescription("lhdyzmyckzex")
+                .withSampleBlobUrl("akckywym")
+                .withStatus("aabjkdtfohfao")
+                .withFailedReason("vkiwrsiwdyjqu")
+                .withCreatedAt(OffsetDateTime.parse("2021-11-19T06:08:58Z"))
+                .withLastModifiedAt(OffsetDateTime.parse("2021-06-25T09:59:40Z")))
+            .withTags(mapOf("cbgydlqi", "dac", "qxvztpbnfnqtxjt", "ywmhmptyrilkfbnr", "lswbnf", "m", "qjn", "depld"));
         model = BinaryData.fromObject(model).toObject(RaiTopicInner.class);
-        Assertions.assertEquals("ril", model.properties().topicId());
-        Assertions.assertEquals("bnrqq", model.properties().topicName());
-        Assertions.assertEquals("ztpb", model.properties().description());
-        Assertions.assertEquals("nqtxjtomalswbnf", model.properties().sampleBlobUrl());
-        Assertions.assertEquals("epl", model.properties().status());
-        Assertions.assertEquals("qjn", model.properties().failedReason());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-30T19:59:55Z"), model.properties().createdAt());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-07-22T22:20:06Z"), model.properties().lastModifiedAt());
-        Assertions.assertEquals("csjjzyvoaqajuve", model.tags().get("zptdmkrrbh"));
+        Assertions.assertEquals("t", model.properties().topicId());
+        Assertions.assertEquals("xawqy", model.properties().topicName());
+        Assertions.assertEquals("lhdyzmyckzex", model.properties().description());
+        Assertions.assertEquals("akckywym", model.properties().sampleBlobUrl());
+        Assertions.assertEquals("aabjkdtfohfao", model.properties().status());
+        Assertions.assertEquals("vkiwrsiwdyjqu", model.properties().failedReason());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-19T06:08:58Z"), model.properties().createdAt());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-25T09:59:40Z"), model.properties().lastModifiedAt());
+        Assertions.assertEquals("dac", model.tags().get("cbgydlqi"));
     }
 
     // Use "Map.of" if available

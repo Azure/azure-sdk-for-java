@@ -13,21 +13,21 @@ public final class ToolControlEntryTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ToolControlEntry model = BinaryData
-            .fromString("{\"type\":\"web_search\",\"serverUrl\":\"uwazcgwdfriwg\",\"connectorId\":\"jpozoksc\"}")
+            .fromString("{\"type\":\"apply_patch\",\"serverUrl\":\"riyrgkoekvz\",\"connectorId\":\"xyxhighctxbxmo\"}")
             .toObject(ToolControlEntry.class);
-        Assertions.assertEquals(ToolControlType.WEB_SEARCH, model.type());
-        Assertions.assertEquals("uwazcgwdfriwg", model.serverUrl());
-        Assertions.assertEquals("jpozoksc", model.connectorId());
+        Assertions.assertEquals(ToolControlType.APPLY_PATCH, model.type());
+        Assertions.assertEquals("riyrgkoekvz", model.serverUrl());
+        Assertions.assertEquals("xyxhighctxbxmo", model.connectorId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ToolControlEntry model = new ToolControlEntry().withType(ToolControlType.WEB_SEARCH)
-            .withServerUrl("uwazcgwdfriwg")
-            .withConnectorId("jpozoksc");
+        ToolControlEntry model = new ToolControlEntry().withType(ToolControlType.APPLY_PATCH)
+            .withServerUrl("riyrgkoekvz")
+            .withConnectorId("xyxhighctxbxmo");
         model = BinaryData.fromObject(model).toObject(ToolControlEntry.class);
-        Assertions.assertEquals(ToolControlType.WEB_SEARCH, model.type());
-        Assertions.assertEquals("uwazcgwdfriwg", model.serverUrl());
-        Assertions.assertEquals("jpozoksc", model.connectorId());
+        Assertions.assertEquals(ToolControlType.APPLY_PATCH, model.type());
+        Assertions.assertEquals("riyrgkoekvz", model.serverUrl());
+        Assertions.assertEquals("xyxhighctxbxmo", model.connectorId());
     }
 }

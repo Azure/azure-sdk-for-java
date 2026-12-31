@@ -22,7 +22,7 @@ public final class CommitmentPlansListAssociationsMockTests {
     @Test
     public void testListAssociations() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"accountId\":\"mjfgoxedrmra\"},\"etag\":\"vchvvoy\",\"tags\":{\"mxtlcappnvce\":\"bntnwzruzsoowxc\",\"pbkmzkwhjjs\":\"spciryomhkdwuwed\",\"n\":\"whaefefvvkxd\",\"yvfxnzpfdfupk\":\"cvaqycdzdobues\"},\"id\":\"pdpsegiv\",\"name\":\"tabvbbkflewgsl\",\"type\":\"utbuvedwu\"}]}";
+            = "{\"value\":[{\"properties\":{\"accountId\":\"dmmvoneeyr\"},\"etag\":\"a\",\"tags\":{\"qwddigebls\":\"za\",\"wveeozbjkj\":\"lzdssi\"},\"id\":\"izdnuehx\",\"name\":\"ltssjdywbnklge\",\"type\":\"xa\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,10 +31,10 @@ public final class CommitmentPlansListAssociationsMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<CommitmentPlanAccountAssociation> response = manager.commitmentPlans()
-            .listAssociations("qfzwanduhduw", "volxtqmricdsflzb", com.azure.core.util.Context.NONE);
+        PagedIterable<CommitmentPlanAccountAssociation> response
+            = manager.commitmentPlans().listAssociations("ccynbuv", "si", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("bntnwzruzsoowxc", response.iterator().next().tags().get("mxtlcappnvce"));
-        Assertions.assertEquals("mjfgoxedrmra", response.iterator().next().accountId());
+        Assertions.assertEquals("za", response.iterator().next().tags().get("qwddigebls"));
+        Assertions.assertEquals("dmmvoneeyr", response.iterator().next().accountId());
     }
 }

@@ -13,25 +13,25 @@ public final class ProjectCapabilityHostPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ProjectCapabilityHostProperties model = BinaryData.fromString(
-            "{\"aiServicesConnections\":[\"vagovjy\",\"d\"],\"vectorStoreConnections\":[\"rdvcehqwhit\",\"nmxgnm\"],\"storageConnections\":[\"buwvorba\",\"kjnbkbdhlltqstq\",\"qsygxiynec\",\"vagzkheuba\"],\"threadStorageConnections\":[\"u\",\"pqcckqiawzlz\",\"laslgacizux\",\"r\"],\"provisioningState\":\"Creating\"}")
+            "{\"aiServicesConnections\":[\"cyizy\",\"dcvxodkrvfsxxby\",\"e\"],\"vectorStoreConnections\":[\"vgecpwgoljtzx\",\"mxsdobygoog\",\"qa\",\"j\"],\"storageConnections\":[\"zyjfuc\"],\"threadStorageConnections\":[\"djnosdkvibf\",\"sgm\"],\"provisioningState\":\"Creating\"}")
             .toObject(ProjectCapabilityHostProperties.class);
-        Assertions.assertEquals("vagovjy", model.aiServicesConnections().get(0));
-        Assertions.assertEquals("rdvcehqwhit", model.vectorStoreConnections().get(0));
-        Assertions.assertEquals("buwvorba", model.storageConnections().get(0));
-        Assertions.assertEquals("u", model.threadStorageConnections().get(0));
+        Assertions.assertEquals("cyizy", model.aiServicesConnections().get(0));
+        Assertions.assertEquals("vgecpwgoljtzx", model.vectorStoreConnections().get(0));
+        Assertions.assertEquals("zyjfuc", model.storageConnections().get(0));
+        Assertions.assertEquals("djnosdkvibf", model.threadStorageConnections().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ProjectCapabilityHostProperties model
-            = new ProjectCapabilityHostProperties().withAiServicesConnections(Arrays.asList("vagovjy", "d"))
-                .withVectorStoreConnections(Arrays.asList("rdvcehqwhit", "nmxgnm"))
-                .withStorageConnections(Arrays.asList("buwvorba", "kjnbkbdhlltqstq", "qsygxiynec", "vagzkheuba"))
-                .withThreadStorageConnections(Arrays.asList("u", "pqcckqiawzlz", "laslgacizux", "r"));
+        ProjectCapabilityHostProperties model = new ProjectCapabilityHostProperties()
+            .withAiServicesConnections(Arrays.asList("cyizy", "dcvxodkrvfsxxby", "e"))
+            .withVectorStoreConnections(Arrays.asList("vgecpwgoljtzx", "mxsdobygoog", "qa", "j"))
+            .withStorageConnections(Arrays.asList("zyjfuc"))
+            .withThreadStorageConnections(Arrays.asList("djnosdkvibf", "sgm"));
         model = BinaryData.fromObject(model).toObject(ProjectCapabilityHostProperties.class);
-        Assertions.assertEquals("vagovjy", model.aiServicesConnections().get(0));
-        Assertions.assertEquals("rdvcehqwhit", model.vectorStoreConnections().get(0));
-        Assertions.assertEquals("buwvorba", model.storageConnections().get(0));
-        Assertions.assertEquals("u", model.threadStorageConnections().get(0));
+        Assertions.assertEquals("cyizy", model.aiServicesConnections().get(0));
+        Assertions.assertEquals("vgecpwgoljtzx", model.vectorStoreConnections().get(0));
+        Assertions.assertEquals("zyjfuc", model.storageConnections().get(0));
+        Assertions.assertEquals("djnosdkvibf", model.threadStorageConnections().get(0));
     }
 }

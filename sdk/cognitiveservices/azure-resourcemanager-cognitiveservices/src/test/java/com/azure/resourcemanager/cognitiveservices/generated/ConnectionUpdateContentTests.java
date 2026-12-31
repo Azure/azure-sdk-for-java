@@ -20,43 +20,43 @@ public final class ConnectionUpdateContentTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConnectionUpdateContent model = BinaryData.fromString(
-            "{\"properties\":{\"authType\":\"ConnectionPropertiesV2\",\"category\":\"SapTable\",\"createdByWorkspaceArmId\":\"eiwdhdmncgbfzu\",\"error\":\"stunmlh\",\"expiryTime\":\"2021-03-10T18:00:39Z\",\"group\":\"ServicesAndApps\",\"isSharedToAll\":false,\"metadata\":{\"sysmvxodgw\":\"chg\"},\"peRequirement\":\"NotRequired\",\"peStatus\":\"Inactive\",\"sharedUserList\":[\"cuvbdujgcwxvec\",\"bwjtrdx\",\"izagbbgiar\"],\"target\":\"ykpgd\",\"useWorkspaceManagedIdentity\":false}}")
+            "{\"properties\":{\"authType\":\"ConnectionPropertiesV2\",\"category\":\"Db2\",\"createdByWorkspaceArmId\":\"yksyimyccgrvkcx\",\"error\":\"nnuifersej\",\"expiryTime\":\"2021-05-25T03:28:24Z\",\"group\":\"File\",\"isSharedToAll\":false,\"metadata\":{\"wgxql\":\"rjmwvvbtuqkxxi\",\"qfkyfhiwvjaqu\":\"ekotjgxi\"},\"peRequirement\":\"NotRequired\",\"peStatus\":\"Inactive\",\"sharedUserList\":[\"kpajbmgeume\",\"mj\"],\"target\":\"cbccwkqmt\",\"useWorkspaceManagedIdentity\":false}}")
             .toObject(ConnectionUpdateContent.class);
-        Assertions.assertEquals(ConnectionCategory.SAP_TABLE, model.properties().category());
-        Assertions.assertEquals("stunmlh", model.properties().error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-10T18:00:39Z"), model.properties().expiryTime());
+        Assertions.assertEquals(ConnectionCategory.DB2, model.properties().category());
+        Assertions.assertEquals("nnuifersej", model.properties().error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-25T03:28:24Z"), model.properties().expiryTime());
         Assertions.assertFalse(model.properties().isSharedToAll());
-        Assertions.assertEquals("chg", model.properties().metadata().get("sysmvxodgw"));
+        Assertions.assertEquals("rjmwvvbtuqkxxi", model.properties().metadata().get("wgxql"));
         Assertions.assertEquals(ManagedPERequirement.NOT_REQUIRED, model.properties().peRequirement());
         Assertions.assertEquals(ManagedPEStatus.INACTIVE, model.properties().peStatus());
-        Assertions.assertEquals("cuvbdujgcwxvec", model.properties().sharedUserList().get(0));
-        Assertions.assertEquals("ykpgd", model.properties().target());
+        Assertions.assertEquals("kpajbmgeume", model.properties().sharedUserList().get(0));
+        Assertions.assertEquals("cbccwkqmt", model.properties().target());
         Assertions.assertFalse(model.properties().useWorkspaceManagedIdentity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ConnectionUpdateContent model = new ConnectionUpdateContent()
-            .withProperties(new ConnectionPropertiesV2().withCategory(ConnectionCategory.SAP_TABLE)
-                .withError("stunmlh")
-                .withExpiryTime(OffsetDateTime.parse("2021-03-10T18:00:39Z"))
+            .withProperties(new ConnectionPropertiesV2().withCategory(ConnectionCategory.DB2)
+                .withError("nnuifersej")
+                .withExpiryTime(OffsetDateTime.parse("2021-05-25T03:28:24Z"))
                 .withIsSharedToAll(false)
-                .withMetadata(mapOf("sysmvxodgw", "chg"))
+                .withMetadata(mapOf("wgxql", "rjmwvvbtuqkxxi", "qfkyfhiwvjaqu", "ekotjgxi"))
                 .withPeRequirement(ManagedPERequirement.NOT_REQUIRED)
                 .withPeStatus(ManagedPEStatus.INACTIVE)
-                .withSharedUserList(Arrays.asList("cuvbdujgcwxvec", "bwjtrdx", "izagbbgiar"))
-                .withTarget("ykpgd")
+                .withSharedUserList(Arrays.asList("kpajbmgeume", "mj"))
+                .withTarget("cbccwkqmt")
                 .withUseWorkspaceManagedIdentity(false));
         model = BinaryData.fromObject(model).toObject(ConnectionUpdateContent.class);
-        Assertions.assertEquals(ConnectionCategory.SAP_TABLE, model.properties().category());
-        Assertions.assertEquals("stunmlh", model.properties().error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-10T18:00:39Z"), model.properties().expiryTime());
+        Assertions.assertEquals(ConnectionCategory.DB2, model.properties().category());
+        Assertions.assertEquals("nnuifersej", model.properties().error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-25T03:28:24Z"), model.properties().expiryTime());
         Assertions.assertFalse(model.properties().isSharedToAll());
-        Assertions.assertEquals("chg", model.properties().metadata().get("sysmvxodgw"));
+        Assertions.assertEquals("rjmwvvbtuqkxxi", model.properties().metadata().get("wgxql"));
         Assertions.assertEquals(ManagedPERequirement.NOT_REQUIRED, model.properties().peRequirement());
         Assertions.assertEquals(ManagedPEStatus.INACTIVE, model.properties().peStatus());
-        Assertions.assertEquals("cuvbdujgcwxvec", model.properties().sharedUserList().get(0));
-        Assertions.assertEquals("ykpgd", model.properties().target());
+        Assertions.assertEquals("kpajbmgeume", model.properties().sharedUserList().get(0));
+        Assertions.assertEquals("cbccwkqmt", model.properties().target());
         Assertions.assertFalse(model.properties().useWorkspaceManagedIdentity());
     }
 

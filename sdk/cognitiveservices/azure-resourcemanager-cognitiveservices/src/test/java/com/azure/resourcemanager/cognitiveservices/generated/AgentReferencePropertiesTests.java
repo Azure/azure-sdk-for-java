@@ -11,19 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class AgentReferencePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AgentReferenceProperties model
-            = BinaryData.fromString("{\"agentId\":\"oorssatfy\",\"agentName\":\"pufdmxuqbdqn\"}")
-                .toObject(AgentReferenceProperties.class);
-        Assertions.assertEquals("oorssatfy", model.agentId());
-        Assertions.assertEquals("pufdmxuqbdqn", model.agentName());
+        AgentReferenceProperties model = BinaryData.fromString("{\"agentId\":\"xrqwo\",\"agentName\":\"rbtigap\"}")
+            .toObject(AgentReferenceProperties.class);
+        Assertions.assertEquals("xrqwo", model.agentId());
+        Assertions.assertEquals("rbtigap", model.agentName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AgentReferenceProperties model
-            = new AgentReferenceProperties().withAgentId("oorssatfy").withAgentName("pufdmxuqbdqn");
+        AgentReferenceProperties model = new AgentReferenceProperties().withAgentId("xrqwo").withAgentName("rbtigap");
         model = BinaryData.fromObject(model).toObject(AgentReferenceProperties.class);
-        Assertions.assertEquals("oorssatfy", model.agentId());
-        Assertions.assertEquals("pufdmxuqbdqn", model.agentName());
+        Assertions.assertEquals("xrqwo", model.agentId());
+        Assertions.assertEquals("rbtigap", model.agentName());
     }
 }

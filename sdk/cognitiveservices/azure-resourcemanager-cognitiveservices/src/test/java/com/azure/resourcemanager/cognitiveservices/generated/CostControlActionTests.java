@@ -13,18 +13,18 @@ public final class CostControlActionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CostControlAction model
-            = BinaryData.fromString("{\"thresholdType\":\"Percentage\",\"threshold\":63.210061962844236}")
+            = BinaryData.fromString("{\"thresholdType\":\"Absolute\",\"threshold\":21.88287494406912}")
                 .toObject(CostControlAction.class);
-        Assertions.assertEquals(CostControlThresholdType.PERCENTAGE, model.thresholdType());
-        Assertions.assertEquals(63.210061962844236, model.threshold());
+        Assertions.assertEquals(CostControlThresholdType.ABSOLUTE, model.thresholdType());
+        Assertions.assertEquals(21.88287494406912, model.threshold());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CostControlAction model = new CostControlAction().withThresholdType(CostControlThresholdType.PERCENTAGE)
-            .withThreshold(63.210061962844236);
+        CostControlAction model = new CostControlAction().withThresholdType(CostControlThresholdType.ABSOLUTE)
+            .withThreshold(21.88287494406912);
         model = BinaryData.fromObject(model).toObject(CostControlAction.class);
-        Assertions.assertEquals(CostControlThresholdType.PERCENTAGE, model.thresholdType());
-        Assertions.assertEquals(63.210061962844236, model.threshold());
+        Assertions.assertEquals(CostControlThresholdType.ABSOLUTE, model.thresholdType());
+        Assertions.assertEquals(21.88287494406912, model.threshold());
     }
 }

@@ -11,7 +11,7 @@ public final class OperationDisplayTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OperationDisplay model = BinaryData.fromString(
-            "{\"provider\":\"lljfmppeeb\",\"resource\":\"gxsabkyq\",\"operation\":\"ujitcjcz\",\"description\":\"evndh\"}")
+            "{\"provider\":\"ugjzzdatqxhocdge\",\"resource\":\"lgphu\",\"operation\":\"cndvkaozwyiftyhx\",\"description\":\"rokft\"}")
             .toObject(OperationDisplay.class);
     }
 }

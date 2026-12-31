@@ -12,10 +12,10 @@ public final class SkuChangeInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SkuChangeInfo model = BinaryData.fromString(
-            "{\"countOfDowngrades\":38.05988,\"countOfUpgradesAfterDowngrades\":2.3766458,\"lastChangeDate\":\"vqwhbmdgbbjfd\"}")
+            "{\"countOfDowngrades\":84.361916,\"countOfUpgradesAfterDowngrades\":9.28132,\"lastChangeDate\":\"hbmdgbbjfdd\"}")
             .toObject(SkuChangeInfo.class);
-        Assertions.assertEquals(38.05988F, model.countOfDowngrades());
-        Assertions.assertEquals(2.3766458F, model.countOfUpgradesAfterDowngrades());
-        Assertions.assertEquals("vqwhbmdgbbjfd", model.lastChangeDate());
+        Assertions.assertEquals(84.361916F, model.countOfDowngrades());
+        Assertions.assertEquals(9.28132F, model.countOfUpgradesAfterDowngrades());
+        Assertions.assertEquals("hbmdgbbjfdd", model.lastChangeDate());
     }
 }

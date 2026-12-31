@@ -12,10 +12,10 @@ public final class ManagedComputeDeploymentRoutesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedComputeDeploymentRoutes model = BinaryData.fromString(
-            "{\"chatCompletionsScoringPath\":\"ai\",\"swagger\":\"muymvec\",\"messagesApiScoringPath\":\"tscbgmusai\"}")
+            "{\"chatCompletionsScoringPath\":\"bd\",\"swagger\":\"fvcgnrglaqr\",\"messagesApiScoringPath\":\"ambhbafebzxf\"}")
             .toObject(ManagedComputeDeploymentRoutes.class);
-        Assertions.assertEquals("ai", model.chatCompletionsScoringPath());
-        Assertions.assertEquals("muymvec", model.swagger());
-        Assertions.assertEquals("tscbgmusai", model.messagesApiScoringPath());
+        Assertions.assertEquals("bd", model.chatCompletionsScoringPath());
+        Assertions.assertEquals("fvcgnrglaqr", model.swagger());
+        Assertions.assertEquals("ambhbafebzxf", model.messagesApiScoringPath());
     }
 }

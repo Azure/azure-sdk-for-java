@@ -13,24 +13,24 @@ public final class CostControlNotificationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CostControlNotification model = BinaryData.fromString(
-            "{\"eventGridConnectionId\":\"bun\",\"thresholdType\":\"Percentage\",\"threshold\":52.01571489299286,\"enabled\":true}")
+            "{\"eventGridConnectionId\":\"z\",\"thresholdType\":\"Percentage\",\"threshold\":87.47965671759512,\"enabled\":true}")
             .toObject(CostControlNotification.class);
-        Assertions.assertEquals("bun", model.eventGridConnectionId());
+        Assertions.assertEquals("z", model.eventGridConnectionId());
         Assertions.assertEquals(CostControlThresholdType.PERCENTAGE, model.thresholdType());
-        Assertions.assertEquals(52.01571489299286, model.threshold());
+        Assertions.assertEquals(87.47965671759512, model.threshold());
         Assertions.assertTrue(model.enabled());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CostControlNotification model = new CostControlNotification().withEventGridConnectionId("bun")
+        CostControlNotification model = new CostControlNotification().withEventGridConnectionId("z")
             .withThresholdType(CostControlThresholdType.PERCENTAGE)
-            .withThreshold(52.01571489299286)
+            .withThreshold(87.47965671759512)
             .withEnabled(true);
         model = BinaryData.fromObject(model).toObject(CostControlNotification.class);
-        Assertions.assertEquals("bun", model.eventGridConnectionId());
+        Assertions.assertEquals("z", model.eventGridConnectionId());
         Assertions.assertEquals(CostControlThresholdType.PERCENTAGE, model.thresholdType());
-        Assertions.assertEquals(52.01571489299286, model.threshold());
+        Assertions.assertEquals(87.47965671759512, model.threshold());
         Assertions.assertTrue(model.enabled());
     }
 }

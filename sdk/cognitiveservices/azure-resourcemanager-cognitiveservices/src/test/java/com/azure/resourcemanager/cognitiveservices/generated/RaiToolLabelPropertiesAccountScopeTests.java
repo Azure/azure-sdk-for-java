@@ -13,18 +13,18 @@ import org.junit.jupiter.api.Assertions;
 public final class RaiToolLabelPropertiesAccountScopeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RaiToolLabelPropertiesAccountScope model = BinaryData.fromString(
-            "{\"labelValues\":{\"ood\":\"yzwvbhlimbyqec\",\"obsmf\":\"ikcdrdaasax\",\"r\":\"wiyjvzuko\",\"zm\":\"awn\"}}")
-            .toObject(RaiToolLabelPropertiesAccountScope.class);
-        Assertions.assertEquals("yzwvbhlimbyqec", model.labelValues().get("ood"));
+        RaiToolLabelPropertiesAccountScope model
+            = BinaryData.fromString("{\"labelValues\":{\"xqlehmc\":\"ucyrt\",\"n\":\"cje\"}}")
+                .toObject(RaiToolLabelPropertiesAccountScope.class);
+        Assertions.assertEquals("ucyrt", model.labelValues().get("xqlehmc"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiToolLabelPropertiesAccountScope model = new RaiToolLabelPropertiesAccountScope()
-            .withLabelValues(mapOf("ood", "yzwvbhlimbyqec", "obsmf", "ikcdrdaasax", "r", "wiyjvzuko", "zm", "awn"));
+        RaiToolLabelPropertiesAccountScope model
+            = new RaiToolLabelPropertiesAccountScope().withLabelValues(mapOf("xqlehmc", "ucyrt", "n", "cje"));
         model = BinaryData.fromObject(model).toObject(RaiToolLabelPropertiesAccountScope.class);
-        Assertions.assertEquals("yzwvbhlimbyqec", model.labelValues().get("ood"));
+        Assertions.assertEquals("ucyrt", model.labelValues().get("xqlehmc"));
     }
 
     // Use "Map.of" if available

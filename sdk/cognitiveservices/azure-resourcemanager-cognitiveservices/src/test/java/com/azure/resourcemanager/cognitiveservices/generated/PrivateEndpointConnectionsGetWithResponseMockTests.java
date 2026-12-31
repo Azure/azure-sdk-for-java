@@ -22,7 +22,7 @@ public final class PrivateEndpointConnectionsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"privateEndpoint\":{\"id\":\"nccoteli\"},\"privateLinkServiceConnectionState\":{\"status\":\"Rejected\",\"description\":\"tehhxtzxqdwbym\",\"actionsRequired\":\"lngncrdorc\"},\"provisioningState\":\"Succeeded\",\"groupIds\":[\"pek\"]},\"etag\":\"dbyhqtzcvim\",\"location\":\"ckozvlf\",\"id\":\"trtsvx\",\"name\":\"pqtz\",\"type\":\"k\"}";
+            = "{\"properties\":{\"privateEndpoint\":{\"id\":\"jv\"},\"privateLinkServiceConnectionState\":{\"status\":\"Pending\",\"description\":\"kiocxoerjwbuo\",\"actionsRequired\":\"flmn\"},\"provisioningState\":\"Deleting\",\"groupIds\":[\"bctatezyoz\"]},\"etag\":\"cqqnlsjxcsc\",\"location\":\"todmrahjjidodnv\",\"id\":\"c\",\"name\":\"mahpuwku\",\"type\":\"bbnhi\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,16 +32,15 @@ public final class PrivateEndpointConnectionsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PrivateEndpointConnection response = manager.privateEndpointConnections()
-            .getWithResponse("xie", "wlnm", "kffcnuestbsl", com.azure.core.util.Context.NONE)
+            .getWithResponse("crmvjfmr", "uydldp", "elsxfkzr", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED,
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.PENDING,
             response.properties().privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("tehhxtzxqdwbym",
+        Assertions.assertEquals("kiocxoerjwbuo",
             response.properties().privateLinkServiceConnectionState().description());
-        Assertions.assertEquals("lngncrdorc",
-            response.properties().privateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("pek", response.properties().groupIds().get(0));
-        Assertions.assertEquals("ckozvlf", response.location());
+        Assertions.assertEquals("flmn", response.properties().privateLinkServiceConnectionState().actionsRequired());
+        Assertions.assertEquals("bctatezyoz", response.properties().groupIds().get(0));
+        Assertions.assertEquals("todmrahjjidodnv", response.location());
     }
 }

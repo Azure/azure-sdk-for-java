@@ -16,27 +16,27 @@ public final class PrivateEndpointOutboundRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateEndpointOutboundRule model = BinaryData.fromString(
-            "{\"type\":\"PrivateEndpoint\",\"destination\":{\"serviceResourceId\":\"dror\",\"subresourceTarget\":\"ogzmsimehtcuuwdh\"},\"fqdns\":[\"hyhnimxtns\",\"gi\"],\"category\":\"Required\",\"status\":\"Inactive\",\"errorInformation\":\"wnghojo\",\"parentRuleNames\":[\"y\"]}")
+            "{\"type\":\"PrivateEndpoint\",\"destination\":{\"serviceResourceId\":\"ayiawohfm\",\"subresourceTarget\":\"nzmec\"},\"fqdns\":[\"m\",\"en\"],\"category\":\"Required\",\"status\":\"Inactive\",\"errorInformation\":\"pvsgloiovslv\",\"parentRuleNames\":[\"suvw\"]}")
             .toObject(PrivateEndpointOutboundRule.class);
         Assertions.assertEquals(RuleCategory.REQUIRED, model.category());
         Assertions.assertEquals(RuleStatus.INACTIVE, model.status());
-        Assertions.assertEquals("dror", model.destination().serviceResourceId());
-        Assertions.assertEquals("ogzmsimehtcuuwdh", model.destination().subresourceTarget());
-        Assertions.assertEquals("hyhnimxtns", model.fqdns().get(0));
+        Assertions.assertEquals("ayiawohfm", model.destination().serviceResourceId());
+        Assertions.assertEquals("nzmec", model.destination().subresourceTarget());
+        Assertions.assertEquals("m", model.fqdns().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PrivateEndpointOutboundRule model = new PrivateEndpointOutboundRule().withCategory(RuleCategory.REQUIRED)
             .withStatus(RuleStatus.INACTIVE)
-            .withDestination(new PrivateEndpointOutboundRuleDestination().withServiceResourceId("dror")
-                .withSubresourceTarget("ogzmsimehtcuuwdh"))
-            .withFqdns(Arrays.asList("hyhnimxtns", "gi"));
+            .withDestination(new PrivateEndpointOutboundRuleDestination().withServiceResourceId("ayiawohfm")
+                .withSubresourceTarget("nzmec"))
+            .withFqdns(Arrays.asList("m", "en"));
         model = BinaryData.fromObject(model).toObject(PrivateEndpointOutboundRule.class);
         Assertions.assertEquals(RuleCategory.REQUIRED, model.category());
         Assertions.assertEquals(RuleStatus.INACTIVE, model.status());
-        Assertions.assertEquals("dror", model.destination().serviceResourceId());
-        Assertions.assertEquals("ogzmsimehtcuuwdh", model.destination().subresourceTarget());
-        Assertions.assertEquals("hyhnimxtns", model.fqdns().get(0));
+        Assertions.assertEquals("ayiawohfm", model.destination().serviceResourceId());
+        Assertions.assertEquals("nzmec", model.destination().subresourceTarget());
+        Assertions.assertEquals("m", model.fqdns().get(0));
     }
 }

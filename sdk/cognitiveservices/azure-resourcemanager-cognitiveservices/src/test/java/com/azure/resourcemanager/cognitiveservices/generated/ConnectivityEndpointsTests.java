@@ -10,7 +10,7 @@ import com.azure.resourcemanager.cognitiveservices.models.ConnectivityEndpoints;
 public final class ConnectivityEndpointsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ConnectivityEndpoints model = BinaryData.fromString("{\"publicIpAddress\":\"meh\",\"sshPort\":1836849923}")
+        ConnectivityEndpoints model = BinaryData.fromString("{\"publicIpAddress\":\"eoq\",\"sshPort\":744050696}")
             .toObject(ConnectivityEndpoints.class);
     }
 }

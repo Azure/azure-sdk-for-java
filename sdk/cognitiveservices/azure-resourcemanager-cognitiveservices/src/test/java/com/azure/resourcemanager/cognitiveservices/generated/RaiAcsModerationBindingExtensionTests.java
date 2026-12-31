@@ -16,26 +16,29 @@ public final class RaiAcsModerationBindingExtensionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiAcsModerationBindingExtension model = BinaryData.fromString(
-            "{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"Hate\",\"harm_config_id\":\"bsjuscvsfx\"},{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"tmgxuupbezqcc\"},{\"category\":\"ProtectedMaterialCode\",\"harm_config_id\":\"tce\"}]}")
+            "{\"subject_format\":\"canonical_json\",\"harm_configs\":[{\"category\":\"Violence\",\"harm_config_id\":\"tbstvjeaqnrmv\"},{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"oxmlghktuidv\"},{\"category\":\"ProtectedMaterialCode\",\"harm_config_id\":\"zlpdwwex\"},{\"category\":\"Hate\",\"harm_config_id\":\"vlazipbhpwvqsgny\"}]}")
             .toObject(RaiAcsModerationBindingExtension.class);
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT, model.subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.HATE, model.harmConfigs().get(0).category());
-        Assertions.assertEquals("bsjuscvsfx", model.harmConfigs().get(0).harmConfigId());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON, model.subjectFormat());
+        Assertions.assertEquals(RaiAcsHarmCategory.VIOLENCE, model.harmConfigs().get(0).category());
+        Assertions.assertEquals("tbstvjeaqnrmv", model.harmConfigs().get(0).harmConfigId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiAcsModerationBindingExtension model
-            = new RaiAcsModerationBindingExtension().withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
+            = new RaiAcsModerationBindingExtension().withSubjectFormat(RaiAcsModerationSubjectFormat.CANONICAL_JSON)
                 .withHarmConfigs(Arrays.asList(
-                    new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.HATE).withHarmConfigId("bsjuscvsfx"),
+                    new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.VIOLENCE)
+                        .withHarmConfigId("tbstvjeaqnrmv"),
                     new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
-                        .withHarmConfigId("tmgxuupbezqcc"),
+                        .withHarmConfigId("oxmlghktuidv"),
                     new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_CODE)
-                        .withHarmConfigId("tce")));
+                        .withHarmConfigId("zlpdwwex"),
+                    new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.HATE)
+                        .withHarmConfigId("vlazipbhpwvqsgny")));
         model = BinaryData.fromObject(model).toObject(RaiAcsModerationBindingExtension.class);
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT, model.subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.HATE, model.harmConfigs().get(0).category());
-        Assertions.assertEquals("bsjuscvsfx", model.harmConfigs().get(0).harmConfigId());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON, model.subjectFormat());
+        Assertions.assertEquals(RaiAcsHarmCategory.VIOLENCE, model.harmConfigs().get(0).category());
+        Assertions.assertEquals("tbstvjeaqnrmv", model.harmConfigs().get(0).harmConfigId());
     }
 }

@@ -33,126 +33,143 @@ public final class CostControlPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CostControlPatch model = BinaryData.fromString(
-            "{\"properties\":{\"provider\":\"Microsoft.CognitiveServices\",\"grouping\":[{\"name\":\"sessionId\"},{\"name\":\"agent\"}],\"category\":\"Tokens\",\"amount\":98.59503653875635,\"timeGrain\":\"Weekly\",\"timePeriod\":{\"startDate\":\"2021-02-10T01:48:49Z\",\"endDate\":\"2021-11-01T17:18:57Z\"},\"filter\":{\"additionalInfo\":{\"name\":\"tokenType\",\"values\":[\"bmvrdjomlnwsbv\",\"dls\",\"lxkqesdfeds\"]},\"and\":[{\"additionalInfo\":{\"name\":\"project\",\"values\":[\"oinmphymcqidklt\",\"dhqnufbxweiib\",\"toj\"]},\"and\":[{},{},{},{}]},{\"additionalInfo\":{\"name\":\"deployment\",\"values\":[\"y\",\"hu\"]},\"and\":[{},{}]},{\"additionalInfo\":{\"name\":\"sessionId\",\"values\":[\"udhuaorhjk\"]},\"and\":[{},{},{},{}]}]},\"notifications\":{\"jcvjkjy\":{\"eventGridConnectionId\":\"osqircam\",\"thresholdType\":\"Percentage\",\"threshold\":61.36707344783247,\"enabled\":true,\"operator\":\"GreaterThanOrEqualTo\"}},\"providerProperties\":{\"actions\":{\"oljeqyxqfmzsiz\":{\"type\":\"Block\",\"thresholdType\":\"Percentage\",\"threshold\":88.13510730627692,\"operator\":\"GreaterThanOrEqualTo\"},\"ymgqbgcx\":{\"type\":\"Block\",\"thresholdType\":\"Percentage\",\"threshold\":6.228835392523502,\"operator\":\"GreaterThanOrEqualTo\"},\"mkmergh\":{\"type\":\"Block\",\"thresholdType\":\"Absolute\",\"threshold\":15.354540203216072,\"operator\":\"GreaterThanOrEqualTo\"}}}}}")
+            "{\"properties\":{\"provider\":\"Microsoft.CognitiveServices\",\"grouping\":[{\"name\":\"agent\"}],\"category\":\"Tokens\",\"amount\":65.10963604718053,\"timeGrain\":\"Daily\",\"timePeriod\":{\"startDate\":\"2021-04-29T18:42:42Z\",\"endDate\":\"2021-10-12T05:46:59Z\"},\"filter\":{\"additionalInfo\":{\"name\":\"project\",\"values\":[\"sqeb\",\"uxjxhfxf\",\"wpdkktpmbmxbmb\",\"wgzzxljb\"]},\"and\":[{\"additionalInfo\":{\"name\":\"tokenType\",\"values\":[\"laumydmhweqjf\",\"xydgtokvqbvwg\",\"gwzpvxak\",\"lhpses\"]},\"and\":[{},{},{},{}]},{\"additionalInfo\":{\"name\":\"project\",\"values\":[\"iydvxc\"]},\"and\":[{},{}]}]},\"notifications\":{\"ispgl\":{\"eventGridConnectionId\":\"oqgsoyq\",\"thresholdType\":\"Percentage\",\"threshold\":5.197163298539264,\"enabled\":false,\"operator\":\"GreaterThanOrEqualTo\"},\"v\":{\"eventGridConnectionId\":\"jztivfwjlofzek\",\"thresholdType\":\"Percentage\",\"threshold\":24.31373237280893,\"enabled\":false,\"operator\":\"GreaterThanOrEqualTo\"},\"rzaaoee\":{\"eventGridConnectionId\":\"oczhapejovtk\",\"thresholdType\":\"Absolute\",\"threshold\":58.58563589544272,\"enabled\":true,\"operator\":\"GreaterThanOrEqualTo\"}},\"providerProperties\":{\"actions\":{\"xxcrxoxdjxld\":{\"type\":\"Block\",\"thresholdType\":\"Percentage\",\"threshold\":9.843827351555824,\"operator\":\"GreaterThanOrEqualTo\"},\"olrndwdb\":{\"type\":\"Block\",\"thresholdType\":\"Percentage\",\"threshold\":96.25931820540453,\"operator\":\"GreaterThanOrEqualTo\"},\"qxlun\":{\"type\":\"Block\",\"thresholdType\":\"Absolute\",\"threshold\":73.20181169291277,\"operator\":\"GreaterThanOrEqualTo\"}}}}}")
             .toObject(CostControlPatch.class);
         Assertions.assertEquals(ListParameterProviderNamespace1.MICROSOFT_COGNITIVE_SERVICES,
             model.properties().provider());
-        Assertions.assertEquals(CostControlGroupingName.SESSION_ID, model.properties().grouping().get(0).name());
+        Assertions.assertEquals(CostControlGroupingName.AGENT, model.properties().grouping().get(0).name());
         Assertions.assertEquals(CostControlCategory.TOKENS, model.properties().category());
-        Assertions.assertEquals(98.59503653875635D, model.properties().amount());
-        Assertions.assertEquals(CostControlTimeGrain.WEEKLY, model.properties().timeGrain());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-10T01:48:49Z"),
+        Assertions.assertEquals(65.10963604718053D, model.properties().amount());
+        Assertions.assertEquals(CostControlTimeGrain.DAILY, model.properties().timeGrain());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-29T18:42:42Z"),
             model.properties().timePeriod().startDate());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-01T17:18:57Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-12T05:46:59Z"),
             model.properties().timePeriod().endDate());
-        Assertions.assertEquals(CostControlFilterName.TOKEN_TYPE, model.properties().filter().additionalInfo().name());
-        Assertions.assertEquals("bmvrdjomlnwsbv", model.properties().filter().additionalInfo().values().get(0));
-        Assertions.assertEquals(CostControlFilterName.PROJECT,
+        Assertions.assertEquals(CostControlFilterName.PROJECT, model.properties().filter().additionalInfo().name());
+        Assertions.assertEquals("sqeb", model.properties().filter().additionalInfo().values().get(0));
+        Assertions.assertEquals(CostControlFilterName.TOKEN_TYPE,
             model.properties().filter().and().get(0).additionalInfo().name());
-        Assertions.assertEquals("oinmphymcqidklt",
+        Assertions.assertEquals("laumydmhweqjf",
             model.properties().filter().and().get(0).additionalInfo().values().get(0));
-        Assertions.assertEquals("osqircam", model.properties().notifications().get("jcvjkjy").eventGridConnectionId());
+        Assertions.assertEquals("oqgsoyq", model.properties().notifications().get("ispgl").eventGridConnectionId());
         Assertions.assertEquals(CostControlThresholdType.PERCENTAGE,
-            model.properties().notifications().get("jcvjkjy").thresholdType());
-        Assertions.assertEquals(61.36707344783247D, model.properties().notifications().get("jcvjkjy").threshold());
-        Assertions.assertTrue(model.properties().notifications().get("jcvjkjy").enabled());
+            model.properties().notifications().get("ispgl").thresholdType());
+        Assertions.assertEquals(5.197163298539264D, model.properties().notifications().get("ispgl").threshold());
+        Assertions.assertFalse(model.properties().notifications().get("ispgl").enabled());
         Assertions.assertEquals(CostControlNotificationOperator2.GREATER_THAN_OR_EQUAL_TO,
-            model.properties().notifications().get("jcvjkjy").operator());
+            model.properties().notifications().get("ispgl").operator());
         Assertions.assertEquals(CostControlActionType1.BLOCK,
-            model.properties().providerProperties().actions().get("oljeqyxqfmzsiz").type());
+            model.properties().providerProperties().actions().get("xxcrxoxdjxld").type());
         Assertions.assertEquals(CostControlThresholdType.PERCENTAGE,
-            model.properties().providerProperties().actions().get("oljeqyxqfmzsiz").thresholdType());
-        Assertions.assertEquals(88.13510730627692D,
-            model.properties().providerProperties().actions().get("oljeqyxqfmzsiz").threshold());
+            model.properties().providerProperties().actions().get("xxcrxoxdjxld").thresholdType());
+        Assertions.assertEquals(9.843827351555824D,
+            model.properties().providerProperties().actions().get("xxcrxoxdjxld").threshold());
         Assertions.assertEquals(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO,
-            model.properties().providerProperties().actions().get("oljeqyxqfmzsiz").operator());
+            model.properties().providerProperties().actions().get("xxcrxoxdjxld").operator());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CostControlPatch model = new CostControlPatch().withProperties(new CostControlPatchProperties()
-            .withProvider(ListParameterProviderNamespace1.MICROSOFT_COGNITIVE_SERVICES)
-            .withGrouping(Arrays.asList(new CostControlGrouping().withName(CostControlGroupingName.SESSION_ID),
-                new CostControlGrouping().withName(CostControlGroupingName.AGENT)))
-            .withCategory(CostControlCategory.TOKENS)
-            .withAmount(98.59503653875635D)
-            .withTimeGrain(CostControlTimeGrain.WEEKLY)
-            .withTimePeriod(new CostControlTimePeriodPatch().withStartDate(OffsetDateTime.parse("2021-02-10T01:48:49Z"))
-                .withEndDate(OffsetDateTime.parse("2021-11-01T17:18:57Z")))
-            .withFilter(new CostControlFilter()
-                .withAdditionalInfo(new CostControlAdditionalInfoFilter().withName(CostControlFilterName.TOKEN_TYPE)
-                    .withValues(Arrays.asList("bmvrdjomlnwsbv", "dls", "lxkqesdfeds")))
-                .withAnd(Arrays.asList(
-                    new CostControlFilter()
-                        .withAdditionalInfo(
-                            new CostControlAdditionalInfoFilter().withName(CostControlFilterName.PROJECT)
-                                .withValues(Arrays.asList("oinmphymcqidklt", "dhqnufbxweiib", "toj")))
-                        .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter(),
-                            new CostControlFilter(), new CostControlFilter())),
-                    new CostControlFilter()
-                        .withAdditionalInfo(
-                            new CostControlAdditionalInfoFilter().withName(CostControlFilterName.DEPLOYMENT)
-                                .withValues(Arrays.asList("y", "hu")))
-                        .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter())),
-                    new CostControlFilter()
-                        .withAdditionalInfo(
-                            new CostControlAdditionalInfoFilter().withName(CostControlFilterName.SESSION_ID)
-                                .withValues(Arrays.asList("udhuaorhjk")))
-                        .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter(),
-                            new CostControlFilter(), new CostControlFilter())))))
-            .withNotifications(mapOf("jcvjkjy",
-                new CostControlNotificationPatch().withEventGridConnectionId("osqircam")
-                    .withThresholdType(CostControlThresholdType.PERCENTAGE)
-                    .withThreshold(61.36707344783247D)
-                    .withEnabled(true)
-                    .withOperator(CostControlNotificationOperator2.GREATER_THAN_OR_EQUAL_TO)))
-            .withProviderProperties(new CostControlProviderPropertiesPatch().withActions(mapOf("oljeqyxqfmzsiz",
-                new CostControlActionPatch().withType(CostControlActionType1.BLOCK)
-                    .withThresholdType(CostControlThresholdType.PERCENTAGE)
-                    .withThreshold(88.13510730627692D)
-                    .withOperator(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO),
-                "ymgqbgcx",
-                new CostControlActionPatch().withType(CostControlActionType1.BLOCK)
-                    .withThresholdType(CostControlThresholdType.PERCENTAGE)
-                    .withThreshold(6.228835392523502D)
-                    .withOperator(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO),
-                "mkmergh",
-                new CostControlActionPatch().withType(CostControlActionType1.BLOCK)
-                    .withThresholdType(CostControlThresholdType.ABSOLUTE)
-                    .withThreshold(15.354540203216072D)
-                    .withOperator(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO)))));
+        CostControlPatch model
+            = new CostControlPatch()
+                .withProperties(
+                    new CostControlPatchProperties()
+                        .withProvider(ListParameterProviderNamespace1.MICROSOFT_COGNITIVE_SERVICES)
+                        .withGrouping(Arrays.asList(new CostControlGrouping().withName(CostControlGroupingName.AGENT)))
+                        .withCategory(CostControlCategory.TOKENS)
+                        .withAmount(65.10963604718053D)
+                        .withTimeGrain(CostControlTimeGrain.DAILY)
+                        .withTimePeriod(
+                            new CostControlTimePeriodPatch().withStartDate(OffsetDateTime.parse("2021-04-29T18:42:42Z"))
+                                .withEndDate(OffsetDateTime.parse("2021-10-12T05:46:59Z")))
+                        .withFilter(
+                            new CostControlFilter()
+                                .withAdditionalInfo(
+                                    new CostControlAdditionalInfoFilter().withName(CostControlFilterName.PROJECT)
+                                        .withValues(Arrays.asList("sqeb", "uxjxhfxf", "wpdkktpmbmxbmb", "wgzzxljb")))
+                                .withAnd(
+                                    Arrays
+                                        .asList(
+                                            new CostControlFilter()
+                                                .withAdditionalInfo(new CostControlAdditionalInfoFilter()
+                                                    .withName(CostControlFilterName.TOKEN_TYPE)
+                                                    .withValues(Arrays.asList("laumydmhweqjf", "xydgtokvqbvwg",
+                                                        "gwzpvxak", "lhpses")))
+                                                .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter(),
+                                                    new CostControlFilter(), new CostControlFilter())),
+                                            new CostControlFilter()
+                                                .withAdditionalInfo(new CostControlAdditionalInfoFilter()
+                                                    .withName(CostControlFilterName.PROJECT)
+                                                    .withValues(Arrays.asList("iydvxc")))
+                                                .withAnd(
+                                                    Arrays.asList(new CostControlFilter(), new CostControlFilter())))))
+                        .withNotifications(mapOf("ispgl",
+                            new CostControlNotificationPatch().withEventGridConnectionId("oqgsoyq")
+                                .withThresholdType(CostControlThresholdType.PERCENTAGE)
+                                .withThreshold(5.197163298539264D)
+                                .withEnabled(false)
+                                .withOperator(CostControlNotificationOperator2.GREATER_THAN_OR_EQUAL_TO),
+                            "v",
+                            new CostControlNotificationPatch().withEventGridConnectionId("jztivfwjlofzek")
+                                .withThresholdType(CostControlThresholdType.PERCENTAGE)
+                                .withThreshold(24.31373237280893D)
+                                .withEnabled(false)
+                                .withOperator(CostControlNotificationOperator2.GREATER_THAN_OR_EQUAL_TO),
+                            "rzaaoee",
+                            new CostControlNotificationPatch().withEventGridConnectionId("oczhapejovtk")
+                                .withThresholdType(CostControlThresholdType.ABSOLUTE)
+                                .withThreshold(58.58563589544272D)
+                                .withEnabled(true)
+                                .withOperator(CostControlNotificationOperator2.GREATER_THAN_OR_EQUAL_TO)))
+                        .withProviderProperties(
+                            new CostControlProviderPropertiesPatch()
+                                .withActions(mapOf("xxcrxoxdjxld",
+                                    new CostControlActionPatch().withType(CostControlActionType1.BLOCK)
+                                        .withThresholdType(CostControlThresholdType.PERCENTAGE)
+                                        .withThreshold(9.843827351555824D)
+                                        .withOperator(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO),
+                                    "olrndwdb",
+                                    new CostControlActionPatch().withType(CostControlActionType1.BLOCK)
+                                        .withThresholdType(CostControlThresholdType.PERCENTAGE)
+                                        .withThreshold(96.25931820540453D)
+                                        .withOperator(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO),
+                                    "qxlun",
+                                    new CostControlActionPatch().withType(CostControlActionType1.BLOCK)
+                                        .withThresholdType(CostControlThresholdType.ABSOLUTE)
+                                        .withThreshold(73.20181169291277D)
+                                        .withOperator(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO)))));
         model = BinaryData.fromObject(model).toObject(CostControlPatch.class);
         Assertions.assertEquals(ListParameterProviderNamespace1.MICROSOFT_COGNITIVE_SERVICES,
             model.properties().provider());
-        Assertions.assertEquals(CostControlGroupingName.SESSION_ID, model.properties().grouping().get(0).name());
+        Assertions.assertEquals(CostControlGroupingName.AGENT, model.properties().grouping().get(0).name());
         Assertions.assertEquals(CostControlCategory.TOKENS, model.properties().category());
-        Assertions.assertEquals(98.59503653875635D, model.properties().amount());
-        Assertions.assertEquals(CostControlTimeGrain.WEEKLY, model.properties().timeGrain());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-10T01:48:49Z"),
+        Assertions.assertEquals(65.10963604718053D, model.properties().amount());
+        Assertions.assertEquals(CostControlTimeGrain.DAILY, model.properties().timeGrain());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-04-29T18:42:42Z"),
             model.properties().timePeriod().startDate());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-01T17:18:57Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-12T05:46:59Z"),
             model.properties().timePeriod().endDate());
-        Assertions.assertEquals(CostControlFilterName.TOKEN_TYPE, model.properties().filter().additionalInfo().name());
-        Assertions.assertEquals("bmvrdjomlnwsbv", model.properties().filter().additionalInfo().values().get(0));
-        Assertions.assertEquals(CostControlFilterName.PROJECT,
+        Assertions.assertEquals(CostControlFilterName.PROJECT, model.properties().filter().additionalInfo().name());
+        Assertions.assertEquals("sqeb", model.properties().filter().additionalInfo().values().get(0));
+        Assertions.assertEquals(CostControlFilterName.TOKEN_TYPE,
             model.properties().filter().and().get(0).additionalInfo().name());
-        Assertions.assertEquals("oinmphymcqidklt",
+        Assertions.assertEquals("laumydmhweqjf",
             model.properties().filter().and().get(0).additionalInfo().values().get(0));
-        Assertions.assertEquals("osqircam", model.properties().notifications().get("jcvjkjy").eventGridConnectionId());
+        Assertions.assertEquals("oqgsoyq", model.properties().notifications().get("ispgl").eventGridConnectionId());
         Assertions.assertEquals(CostControlThresholdType.PERCENTAGE,
-            model.properties().notifications().get("jcvjkjy").thresholdType());
-        Assertions.assertEquals(61.36707344783247D, model.properties().notifications().get("jcvjkjy").threshold());
-        Assertions.assertTrue(model.properties().notifications().get("jcvjkjy").enabled());
+            model.properties().notifications().get("ispgl").thresholdType());
+        Assertions.assertEquals(5.197163298539264D, model.properties().notifications().get("ispgl").threshold());
+        Assertions.assertFalse(model.properties().notifications().get("ispgl").enabled());
         Assertions.assertEquals(CostControlNotificationOperator2.GREATER_THAN_OR_EQUAL_TO,
-            model.properties().notifications().get("jcvjkjy").operator());
+            model.properties().notifications().get("ispgl").operator());
         Assertions.assertEquals(CostControlActionType1.BLOCK,
-            model.properties().providerProperties().actions().get("oljeqyxqfmzsiz").type());
+            model.properties().providerProperties().actions().get("xxcrxoxdjxld").type());
         Assertions.assertEquals(CostControlThresholdType.PERCENTAGE,
-            model.properties().providerProperties().actions().get("oljeqyxqfmzsiz").thresholdType());
-        Assertions.assertEquals(88.13510730627692D,
-            model.properties().providerProperties().actions().get("oljeqyxqfmzsiz").threshold());
+            model.properties().providerProperties().actions().get("xxcrxoxdjxld").thresholdType());
+        Assertions.assertEquals(9.843827351555824D,
+            model.properties().providerProperties().actions().get("xxcrxoxdjxld").threshold());
         Assertions.assertEquals(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO,
-            model.properties().providerProperties().actions().get("oljeqyxqfmzsiz").operator());
+            model.properties().providerProperties().actions().get("xxcrxoxdjxld").operator());
     }
 
     // Use "Map.of" if available

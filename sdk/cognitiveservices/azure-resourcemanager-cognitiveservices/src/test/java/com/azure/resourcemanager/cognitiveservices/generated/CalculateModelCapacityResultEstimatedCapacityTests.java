@@ -12,9 +12,9 @@ public final class CalculateModelCapacityResultEstimatedCapacityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CalculateModelCapacityResultEstimatedCapacity model
-            = BinaryData.fromString("{\"value\":1743197151,\"deployableValue\":375105800}")
+            = BinaryData.fromString("{\"value\":112378599,\"deployableValue\":1440397986}")
                 .toObject(CalculateModelCapacityResultEstimatedCapacity.class);
-        Assertions.assertEquals(1743197151, model.value());
-        Assertions.assertEquals(375105800, model.deployableValue());
+        Assertions.assertEquals(112378599, model.value());
+        Assertions.assertEquals(1440397986, model.deployableValue());
     }
 }

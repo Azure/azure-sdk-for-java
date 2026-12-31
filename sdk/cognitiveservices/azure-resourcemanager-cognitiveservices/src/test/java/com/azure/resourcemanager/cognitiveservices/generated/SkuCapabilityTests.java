@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class SkuCapabilityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        SkuCapability model
-            = BinaryData.fromString("{\"name\":\"tmut\",\"value\":\"qktapspwgcuert\"}").toObject(SkuCapability.class);
-        Assertions.assertEquals("tmut", model.name());
-        Assertions.assertEquals("qktapspwgcuert", model.value());
+        SkuCapability model = BinaryData.fromString("{\"name\":\"kwtmutduqktapspw\",\"value\":\"uertumk\"}")
+            .toObject(SkuCapability.class);
+        Assertions.assertEquals("kwtmutduqktapspw", model.name());
+        Assertions.assertEquals("uertumk", model.value());
     }
 }

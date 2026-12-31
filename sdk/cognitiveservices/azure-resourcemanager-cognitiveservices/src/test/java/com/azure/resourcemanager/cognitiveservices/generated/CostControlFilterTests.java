@@ -15,48 +15,133 @@ public final class CostControlFilterTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CostControlFilter model = BinaryData.fromString(
-            "{\"additionalInfo\":{\"name\":\"agent\",\"values\":[\"gxqgqwlxrhgtvhv\",\"qqy\",\"bkkteo\"]},\"and\":[{\"additionalInfo\":{\"name\":\"deployment\",\"values\":[\"korvvm\",\"mcofn\"]},\"and\":[{\"additionalInfo\":{\"name\":\"agent\",\"values\":[\"osnqliwkmzojfe\"]},\"and\":[{},{},{}]},{\"additionalInfo\":{\"name\":\"sessionId\",\"values\":[\"gmknazgbjbh\"]},\"and\":[{},{},{}]},{\"additionalInfo\":{\"name\":\"tokenType\",\"values\":[\"ttcucrcm\",\"aixpqj\",\"wifhbksldttohq\"]},\"and\":[{},{},{},{}]}]}]}")
+            "{\"additionalInfo\":{\"name\":\"tokenType\",\"values\":[\"pbvzopaxmfmvsmcw\",\"xfaxdtnq\",\"fbsatroi\"]},\"and\":[{\"additionalInfo\":{\"name\":\"agent\",\"values\":[\"mo\",\"pcjycb\",\"elrgttwfldsiuo\",\"ini\"]},\"and\":[{\"additionalInfo\":{\"name\":\"project\",\"values\":[\"sriwmmtmqrxrz\",\"vvyczy\"]},\"and\":[{}]},{\"additionalInfo\":{\"name\":\"project\",\"values\":[\"mbxiqahra\"]},\"and\":[{},{}]},{\"additionalInfo\":{\"name\":\"deployment\",\"values\":[\"plnupoyryef\"]},\"and\":[{}]},{\"additionalInfo\":{\"name\":\"sessionId\",\"values\":[\"ztxlnomfpbjceeg\",\"yieztkutnjil\"]},\"and\":[{},{}]}]},{\"additionalInfo\":{\"name\":\"agent\",\"values\":[\"hyhtmjodui\"]},\"and\":[{\"additionalInfo\":{\"name\":\"agent\",\"values\":[\"aryrvj\",\"gdezvjqwahoy\",\"yaxqvjweiwtczkd\"]},\"and\":[{},{},{},{}]},{\"additionalInfo\":{\"name\":\"project\",\"values\":[\"ooq\"]},\"and\":[{},{}]},{\"additionalInfo\":{\"name\":\"deployment\",\"values\":[\"yglae\",\"scflwtjdtlri\",\"fooy\"]},\"and\":[{},{}]}]},{\"additionalInfo\":{\"name\":\"project\",\"values\":[\"zcqipsdudgcozzo\",\"ehxlantolamlb\"]},\"and\":[{\"additionalInfo\":{\"name\":\"sessionId\",\"values\":[\"llczipvwdt\",\"ckzdqiqdlra\",\"rkwxo\",\"uwxsuykznhrfgsl\"]},\"and\":[{},{},{},{}]},{\"additionalInfo\":{\"name\":\"tokenType\",\"values\":[\"jfzihuioaeocp\",\"jtfeyvkbdgddkr\"]},\"and\":[{},{},{}]},{\"additionalInfo\":{\"name\":\"agent\",\"values\":[\"euuqutkzwtjw\",\"guzytijc\",\"fn\",\"ndegjdydhqkkkbj\"]},\"and\":[{}]},{\"additionalInfo\":{\"name\":\"agent\",\"values\":[\"uqbhpowcnxtpzdly\",\"eidtoakatp\"]},\"and\":[{},{}]}]},{\"additionalInfo\":{\"name\":\"project\",\"values\":[\"zbqfdpfawrptvcsh\",\"kutzct\",\"bqgdird\",\"mmtzjgc\"]},\"and\":[{\"additionalInfo\":{\"name\":\"sessionId\",\"values\":[\"wjjirmu\",\"dgfttmd\",\"fgeoagfuoftnx\"]},\"and\":[{},{}]},{\"additionalInfo\":{\"name\":\"tokenType\",\"values\":[\"aj\",\"iygmgs\"]},\"and\":[{},{}]},{\"additionalInfo\":{\"name\":\"sessionId\",\"values\":[\"enlrstgf\",\"zljdnci\",\"tjva\"]},\"and\":[{}]},{\"additionalInfo\":{\"name\":\"tokenType\",\"values\":[\"rg\",\"dogcvu\",\"gytoxuwhtt\",\"zqsa\"]},\"and\":[{}]}]}]}")
             .toObject(CostControlFilter.class);
-        Assertions.assertEquals(CostControlFilterName.AGENT, model.additionalInfo().name());
-        Assertions.assertEquals("gxqgqwlxrhgtvhv", model.additionalInfo().values().get(0));
-        Assertions.assertEquals(CostControlFilterName.DEPLOYMENT, model.and().get(0).additionalInfo().name());
-        Assertions.assertEquals("korvvm", model.and().get(0).additionalInfo().values().get(0));
-        Assertions.assertEquals(CostControlFilterName.AGENT, model.and().get(0).and().get(0).additionalInfo().name());
-        Assertions.assertEquals("osnqliwkmzojfe", model.and().get(0).and().get(0).additionalInfo().values().get(0));
+        Assertions.assertEquals(CostControlFilterName.TOKEN_TYPE, model.additionalInfo().name());
+        Assertions.assertEquals("pbvzopaxmfmvsmcw", model.additionalInfo().values().get(0));
+        Assertions.assertEquals(CostControlFilterName.AGENT, model.and().get(0).additionalInfo().name());
+        Assertions.assertEquals("mo", model.and().get(0).additionalInfo().values().get(0));
+        Assertions.assertEquals(CostControlFilterName.PROJECT, model.and().get(0).and().get(0).additionalInfo().name());
+        Assertions.assertEquals("sriwmmtmqrxrz", model.and().get(0).and().get(0).additionalInfo().values().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CostControlFilter model = new CostControlFilter()
-            .withAdditionalInfo(new CostControlAdditionalInfoFilter().withName(CostControlFilterName.AGENT)
-                .withValues(Arrays.asList("gxqgqwlxrhgtvhv", "qqy", "bkkteo")))
-            .withAnd(Arrays.asList(new CostControlFilter()
-                .withAdditionalInfo(new CostControlAdditionalInfoFilter().withName(CostControlFilterName.DEPLOYMENT)
-                    .withValues(Arrays.asList("korvvm", "mcofn")))
+        CostControlFilter model
+            = new CostControlFilter()
+                .withAdditionalInfo(new CostControlAdditionalInfoFilter().withName(CostControlFilterName.TOKEN_TYPE)
+                    .withValues(Arrays.asList("pbvzopaxmfmvsmcw", "xfaxdtnq", "fbsatroi")))
                 .withAnd(Arrays.asList(
                     new CostControlFilter()
                         .withAdditionalInfo(new CostControlAdditionalInfoFilter().withName(CostControlFilterName.AGENT)
-                            .withValues(Arrays.asList("osnqliwkmzojfe")))
+                            .withValues(Arrays.asList("mo", "pcjycb", "elrgttwfldsiuo", "ini")))
+                        .withAnd(Arrays.asList(
+                            new CostControlFilter()
+                                .withAdditionalInfo(
+                                    new CostControlAdditionalInfoFilter().withName(CostControlFilterName.PROJECT)
+                                        .withValues(Arrays.asList("sriwmmtmqrxrz", "vvyczy")))
+                                .withAnd(Arrays.asList(new CostControlFilter())),
+                            new CostControlFilter()
+                                .withAdditionalInfo(
+                                    new CostControlAdditionalInfoFilter().withName(CostControlFilterName.PROJECT)
+                                        .withValues(Arrays.asList("mbxiqahra")))
+                                .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter())),
+                            new CostControlFilter()
+                                .withAdditionalInfo(
+                                    new CostControlAdditionalInfoFilter().withName(CostControlFilterName.DEPLOYMENT)
+                                        .withValues(Arrays.asList("plnupoyryef")))
+                                .withAnd(Arrays.asList(new CostControlFilter())),
+                            new CostControlFilter()
+                                .withAdditionalInfo(
+                                    new CostControlAdditionalInfoFilter().withName(CostControlFilterName.SESSION_ID)
+                                        .withValues(Arrays.asList("ztxlnomfpbjceeg", "yieztkutnjil")))
+                                .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter())))),
+                    new CostControlFilter().withAdditionalInfo(
+                        new CostControlAdditionalInfoFilter().withName(CostControlFilterName.AGENT)
+                            .withValues(Arrays.asList("hyhtmjodui")))
+                        .withAnd(Arrays
+                            .asList(
+                                new CostControlFilter()
+                                    .withAdditionalInfo(
+                                        new CostControlAdditionalInfoFilter().withName(CostControlFilterName.AGENT)
+                                            .withValues(Arrays.asList("aryrvj", "gdezvjqwahoy", "yaxqvjweiwtczkd")))
+                                    .withAnd(Arrays.asList(
+                                        new CostControlFilter(), new CostControlFilter(), new CostControlFilter(),
+                                        new CostControlFilter())),
+                                new CostControlFilter()
+                                    .withAdditionalInfo(
+                                        new CostControlAdditionalInfoFilter().withName(CostControlFilterName.PROJECT)
+                                            .withValues(Arrays.asList("ooq")))
+                                    .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter())),
+                                new CostControlFilter()
+                                    .withAdditionalInfo(
+                                        new CostControlAdditionalInfoFilter().withName(CostControlFilterName.DEPLOYMENT)
+                                            .withValues(Arrays.asList("yglae", "scflwtjdtlri", "fooy")))
+                                    .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter())))),
+                    new CostControlFilter()
+                        .withAdditionalInfo(new CostControlAdditionalInfoFilter().withName(
+                            CostControlFilterName.PROJECT)
+                            .withValues(Arrays.asList("zcqipsdudgcozzo", "ehxlantolamlb")))
                         .withAnd(
-                            Arrays.asList(new CostControlFilter(), new CostControlFilter(), new CostControlFilter())),
+                            Arrays
+                                .asList(
+                                    new CostControlFilter()
+                                        .withAdditionalInfo(
+                                            new CostControlAdditionalInfoFilter()
+                                                .withName(CostControlFilterName.SESSION_ID)
+                                                .withValues(Arrays.asList("llczipvwdt", "ckzdqiqdlra", "rkwxo",
+                                                    "uwxsuykznhrfgsl")))
+                                        .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter(),
+                                            new CostControlFilter(), new CostControlFilter())),
+                                    new CostControlFilter()
+                                        .withAdditionalInfo(new CostControlAdditionalInfoFilter()
+                                            .withName(CostControlFilterName.TOKEN_TYPE)
+                                            .withValues(Arrays.asList("jfzihuioaeocp", "jtfeyvkbdgddkr")))
+                                        .withAnd(
+                                            Arrays.asList(new CostControlFilter(), new CostControlFilter(),
+                                                new CostControlFilter())),
+                                    new CostControlFilter()
+                                        .withAdditionalInfo(
+                                            new CostControlAdditionalInfoFilter().withName(CostControlFilterName.AGENT)
+                                                .withValues(
+                                                    Arrays.asList("euuqutkzwtjw", "guzytijc", "fn", "ndegjdydhqkkkbj")))
+                                        .withAnd(Arrays.asList(new CostControlFilter())),
+                                    new CostControlFilter()
+                                        .withAdditionalInfo(
+                                            new CostControlAdditionalInfoFilter().withName(CostControlFilterName.AGENT)
+                                                .withValues(Arrays.asList("uqbhpowcnxtpzdly", "eidtoakatp")))
+                                        .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter())))),
                     new CostControlFilter()
                         .withAdditionalInfo(
-                            new CostControlAdditionalInfoFilter().withName(CostControlFilterName.SESSION_ID)
-                                .withValues(Arrays.asList("gmknazgbjbh")))
-                        .withAnd(
-                            Arrays.asList(new CostControlFilter(), new CostControlFilter(), new CostControlFilter())),
-                    new CostControlFilter()
-                        .withAdditionalInfo(
-                            new CostControlAdditionalInfoFilter().withName(CostControlFilterName.TOKEN_TYPE)
-                                .withValues(Arrays.asList("ttcucrcm", "aixpqj", "wifhbksldttohq")))
-                        .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter(),
-                            new CostControlFilter(), new CostControlFilter()))))));
+                            new CostControlAdditionalInfoFilter().withName(CostControlFilterName.PROJECT)
+                                .withValues(Arrays.asList("zbqfdpfawrptvcsh", "kutzct", "bqgdird", "mmtzjgc")))
+                        .withAnd(Arrays.asList(
+                            new CostControlFilter()
+                                .withAdditionalInfo(
+                                    new CostControlAdditionalInfoFilter().withName(CostControlFilterName.SESSION_ID)
+                                        .withValues(Arrays.asList("wjjirmu", "dgfttmd", "fgeoagfuoftnx")))
+                                .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter())),
+                            new CostControlFilter()
+                                .withAdditionalInfo(
+                                    new CostControlAdditionalInfoFilter().withName(CostControlFilterName.TOKEN_TYPE)
+                                        .withValues(Arrays.asList("aj", "iygmgs")))
+                                .withAnd(Arrays.asList(new CostControlFilter(), new CostControlFilter())),
+                            new CostControlFilter()
+                                .withAdditionalInfo(
+                                    new CostControlAdditionalInfoFilter().withName(CostControlFilterName.SESSION_ID)
+                                        .withValues(Arrays.asList("enlrstgf", "zljdnci", "tjva")))
+                                .withAnd(Arrays.asList(new CostControlFilter())),
+                            new CostControlFilter()
+                                .withAdditionalInfo(
+                                    new CostControlAdditionalInfoFilter().withName(CostControlFilterName.TOKEN_TYPE)
+                                        .withValues(Arrays.asList("rg", "dogcvu", "gytoxuwhtt", "zqsa")))
+                                .withAnd(Arrays.asList(new CostControlFilter()))))));
         model = BinaryData.fromObject(model).toObject(CostControlFilter.class);
-        Assertions.assertEquals(CostControlFilterName.AGENT, model.additionalInfo().name());
-        Assertions.assertEquals("gxqgqwlxrhgtvhv", model.additionalInfo().values().get(0));
-        Assertions.assertEquals(CostControlFilterName.DEPLOYMENT, model.and().get(0).additionalInfo().name());
-        Assertions.assertEquals("korvvm", model.and().get(0).additionalInfo().values().get(0));
-        Assertions.assertEquals(CostControlFilterName.AGENT, model.and().get(0).and().get(0).additionalInfo().name());
-        Assertions.assertEquals("osnqliwkmzojfe", model.and().get(0).and().get(0).additionalInfo().values().get(0));
+        Assertions.assertEquals(CostControlFilterName.TOKEN_TYPE, model.additionalInfo().name());
+        Assertions.assertEquals("pbvzopaxmfmvsmcw", model.additionalInfo().values().get(0));
+        Assertions.assertEquals(CostControlFilterName.AGENT, model.and().get(0).additionalInfo().name());
+        Assertions.assertEquals("mo", model.and().get(0).additionalInfo().values().get(0));
+        Assertions.assertEquals(CostControlFilterName.PROJECT, model.and().get(0).and().get(0).additionalInfo().name());
+        Assertions.assertEquals("sriwmmtmqrxrz", model.and().get(0).and().get(0).additionalInfo().values().get(0));
     }
 }

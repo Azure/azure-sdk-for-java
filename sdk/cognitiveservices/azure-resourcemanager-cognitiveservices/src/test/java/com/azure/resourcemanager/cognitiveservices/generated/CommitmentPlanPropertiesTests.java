@@ -14,34 +14,34 @@ public final class CommitmentPlanPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommitmentPlanProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Accepted\",\"commitmentPlanGuid\":\"hyaomtbghhavgr\",\"hostingModel\":\"DisconnectedContainer\",\"planType\":\"ovjzhpjbibgjmfx\",\"current\":{\"tier\":\"fcluyov\",\"count\":592416055,\"quota\":{\"quantity\":5112488142877936938,\"unit\":\"zxscyhwzdgirujb\"},\"startDate\":\"omvzzbtd\",\"endDate\":\"vp\"},\"autoRenew\":true,\"next\":{\"tier\":\"viylwdshfssnrbgy\",\"count\":692564067,\"quota\":{\"quantity\":3627330904700196596,\"unit\":\"ojfmwnco\"},\"startDate\":\"rfh\",\"endDate\":\"ctymoxoftp\"},\"last\":{\"tier\":\"wycz\",\"count\":1967043899,\"quota\":{\"quantity\":3651626673554341307,\"unit\":\"lihhyuspskasdvlm\"},\"startDate\":\"dgzxulucvpamrsr\",\"endDate\":\"zvxurisjnhny\"},\"provisioningIssues\":[\"fq\",\"zgxmr\"]}")
+            "{\"provisioningState\":\"Canceled\",\"commitmentPlanGuid\":\"y\",\"hostingModel\":\"Web\",\"planType\":\"gupkvipmdscwxq\",\"current\":{\"tier\":\"vzhfstotxhoj\",\"count\":1229940730,\"quota\":{\"quantity\":7435736702729410852,\"unit\":\"c\"},\"startDate\":\"hixbjxyfwnyl\",\"endDate\":\"ool\"},\"autoRenew\":true,\"next\":{\"tier\":\"iwkkbn\",\"count\":647346434,\"quota\":{\"quantity\":1845502074278166219,\"unit\":\"lbfpncurd\"},\"startDate\":\"wiithtywub\",\"endDate\":\"bihwqknfdnt\"},\"last\":{\"tier\":\"hrdgoihxumwcto\",\"count\":342419071,\"quota\":{\"quantity\":2225843863841311793,\"unit\":\"fdlwg\"},\"startDate\":\"tsbwtovvtgse\",\"endDate\":\"qfi\"},\"provisioningIssues\":[\"qknp\"]}")
             .toObject(CommitmentPlanProperties.class);
-        Assertions.assertEquals("hyaomtbghhavgr", model.commitmentPlanGuid());
-        Assertions.assertEquals(HostingModel.DISCONNECTED_CONTAINER, model.hostingModel());
-        Assertions.assertEquals("ovjzhpjbibgjmfx", model.planType());
-        Assertions.assertEquals("fcluyov", model.current().tier());
-        Assertions.assertEquals(592416055, model.current().count());
+        Assertions.assertEquals("y", model.commitmentPlanGuid());
+        Assertions.assertEquals(HostingModel.WEB, model.hostingModel());
+        Assertions.assertEquals("gupkvipmdscwxq", model.planType());
+        Assertions.assertEquals("vzhfstotxhoj", model.current().tier());
+        Assertions.assertEquals(1229940730, model.current().count());
         Assertions.assertTrue(model.autoRenew());
-        Assertions.assertEquals("viylwdshfssnrbgy", model.next().tier());
-        Assertions.assertEquals(692564067, model.next().count());
+        Assertions.assertEquals("iwkkbn", model.next().tier());
+        Assertions.assertEquals(647346434, model.next().count());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CommitmentPlanProperties model = new CommitmentPlanProperties().withCommitmentPlanGuid("hyaomtbghhavgr")
-            .withHostingModel(HostingModel.DISCONNECTED_CONTAINER)
-            .withPlanType("ovjzhpjbibgjmfx")
-            .withCurrent(new CommitmentPeriod().withTier("fcluyov").withCount(592416055))
+        CommitmentPlanProperties model = new CommitmentPlanProperties().withCommitmentPlanGuid("y")
+            .withHostingModel(HostingModel.WEB)
+            .withPlanType("gupkvipmdscwxq")
+            .withCurrent(new CommitmentPeriod().withTier("vzhfstotxhoj").withCount(1229940730))
             .withAutoRenew(true)
-            .withNext(new CommitmentPeriod().withTier("viylwdshfssnrbgy").withCount(692564067));
+            .withNext(new CommitmentPeriod().withTier("iwkkbn").withCount(647346434));
         model = BinaryData.fromObject(model).toObject(CommitmentPlanProperties.class);
-        Assertions.assertEquals("hyaomtbghhavgr", model.commitmentPlanGuid());
-        Assertions.assertEquals(HostingModel.DISCONNECTED_CONTAINER, model.hostingModel());
-        Assertions.assertEquals("ovjzhpjbibgjmfx", model.planType());
-        Assertions.assertEquals("fcluyov", model.current().tier());
-        Assertions.assertEquals(592416055, model.current().count());
+        Assertions.assertEquals("y", model.commitmentPlanGuid());
+        Assertions.assertEquals(HostingModel.WEB, model.hostingModel());
+        Assertions.assertEquals("gupkvipmdscwxq", model.planType());
+        Assertions.assertEquals("vzhfstotxhoj", model.current().tier());
+        Assertions.assertEquals(1229940730, model.current().count());
         Assertions.assertTrue(model.autoRenew());
-        Assertions.assertEquals("viylwdshfssnrbgy", model.next().tier());
-        Assertions.assertEquals(692564067, model.next().count());
+        Assertions.assertEquals("iwkkbn", model.next().tier());
+        Assertions.assertEquals(647346434, model.next().count());
     }
 }

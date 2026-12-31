@@ -14,19 +14,19 @@ public final class ResourceBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ResourceBase model = BinaryData
-            .fromString("{\"description\":\"fdfp\",\"tags\":{\"zdcqhyftcvb\":\"cwmhjobzrfpr\",\"o\":\"wgwhgkg\"}}")
+            .fromString("{\"description\":\"svlrdsmovpimynd\",\"tags\":{\"nrqa\":\"a\",\"xolousdv\":\"otnn\"}}")
             .toObject(ResourceBase.class);
-        Assertions.assertEquals("fdfp", model.description());
-        Assertions.assertEquals("cwmhjobzrfpr", model.tags().get("zdcqhyftcvb"));
+        Assertions.assertEquals("svlrdsmovpimynd", model.description());
+        Assertions.assertEquals("a", model.tags().get("nrqa"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ResourceBase model
-            = new ResourceBase().withDescription("fdfp").withTags(mapOf("zdcqhyftcvb", "cwmhjobzrfpr", "o", "wgwhgkg"));
+            = new ResourceBase().withDescription("svlrdsmovpimynd").withTags(mapOf("nrqa", "a", "xolousdv", "otnn"));
         model = BinaryData.fromObject(model).toObject(ResourceBase.class);
-        Assertions.assertEquals("fdfp", model.description());
-        Assertions.assertEquals("cwmhjobzrfpr", model.tags().get("zdcqhyftcvb"));
+        Assertions.assertEquals("svlrdsmovpimynd", model.description());
+        Assertions.assertEquals("a", model.tags().get("nrqa"));
     }
 
     // Use "Map.of" if available

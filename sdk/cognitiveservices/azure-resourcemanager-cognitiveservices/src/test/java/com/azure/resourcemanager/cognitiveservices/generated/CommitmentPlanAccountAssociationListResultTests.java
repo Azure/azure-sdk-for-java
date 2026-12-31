@@ -12,8 +12,8 @@ public final class CommitmentPlanAccountAssociationListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommitmentPlanAccountAssociationListResult model = BinaryData.fromString(
-            "{\"nextLink\":\"yhddvia\",\"value\":[{\"properties\":{\"accountId\":\"m\"},\"etag\":\"fpmvmemfnczd\",\"tags\":{\"lxlllchpo\":\"b\",\"hfuk\":\"bzevwrd\",\"fcvlerch\":\"vsjcswsmystuluqy\"},\"id\":\"bm\",\"name\":\"pjbabwidfc\",\"type\":\"sspuunnoxyhkx\"},{\"properties\":{\"accountId\":\"drihpfhoqcaaewda\"},\"etag\":\"djvlpj\",\"tags\":{\"msgeivsiykzk\":\"zb\",\"xonbzoggculapz\":\"ncj\",\"pgogtqxepny\":\"y\",\"uajlyj\":\"b\"},\"id\":\"vofqzhvfc\",\"name\":\"byfmowuxr\",\"type\":\"jpvd\"},{\"properties\":{\"accountId\":\"zwiivwzjbhyzs\"},\"etag\":\"rkambt\",\"tags\":{\"lds\":\"gvmnvuqeq\"},\"id\":\"stjbkkdmfl\",\"name\":\"est\",\"type\":\"jlxr\"},{\"properties\":{\"accountId\":\"ozapeew\"},\"etag\":\"pxlktwkuziycsl\",\"tags\":{\"ztcktyh\":\"f\",\"rqzz\":\"tqedcgzulwm\",\"toepryu\":\"rjvpglydzgkrvqee\",\"pzdm\":\"nwy\"},\"id\":\"zvfvaawz\",\"name\":\"adflgzu\",\"type\":\"iglaecx\"}]}")
+            "{\"nextLink\":\"f\",\"value\":[{\"properties\":{\"accountId\":\"emvvhm\"},\"etag\":\"drjf\",\"tags\":{\"nmwcpmgu\":\"coebjvewzcj\",\"ajjziuxxpshne\":\"adraufactkahzo\"},\"id\":\"ulfgslqu\",\"name\":\"kwdlenrdsutujba\",\"type\":\"pjuohminyfl\"},{\"properties\":{\"accountId\":\"wmd\"},\"etag\":\"wpklvxw\",\"tags\":{\"crxgibb\":\"dxpgpqchiszepnnb\",\"sukokwbqplhl\":\"axconfozauo\"},\"id\":\"uuepzlrphwzsoldw\",\"name\":\"yuqdu\",\"type\":\"vmnnrw\"},{\"properties\":{\"accountId\":\"ork\"},\"etag\":\"lywjhh\",\"tags\":{\"iloxggdufiq\":\"hxmsivfo\",\"hvcyyysfg\":\"dieuzaofj\"},\"id\":\"tcubiipuipwoqonm\",\"name\":\"cje\",\"type\":\"nizshqvcim\"}]}")
             .toObject(CommitmentPlanAccountAssociationListResult.class);
-        Assertions.assertEquals("yhddvia", model.nextLink());
+        Assertions.assertEquals("f", model.nextLink());
     }
 }

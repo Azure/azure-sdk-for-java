@@ -15,22 +15,23 @@ public final class RaiBlocklistItemInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiBlocklistItemInner model = BinaryData.fromString(
-            "{\"properties\":{\"pattern\":\"ywzash\",\"isRegex\":false},\"etag\":\"oyjfqipu\",\"tags\":{\"vop\":\"nclkfkeeb\",\"uoqujlyeg\":\"m\",\"gflqqbtnyjp\":\"avn\"},\"id\":\"xdb\",\"name\":\"vabm\",\"type\":\"msxbaevwjcnkott\"}")
+            "{\"properties\":{\"pattern\":\"vabbx\",\"isRegex\":false},\"etag\":\"dei\",\"tags\":{\"zzihvwy\":\"ywfcfxzi\",\"slczwciidjsllf\":\"usuv\",\"dqacfrgnawbabgf\":\"yvdmvx\",\"zlfsyqkfrbzgowo\":\"ktyjmf\"},\"id\":\"mj\",\"name\":\"ajcxnyqgxhl\",\"type\":\"srv\"}")
             .toObject(RaiBlocklistItemInner.class);
-        Assertions.assertEquals("ywzash", model.properties().pattern());
+        Assertions.assertEquals("vabbx", model.properties().pattern());
         Assertions.assertFalse(model.properties().isRegex());
-        Assertions.assertEquals("nclkfkeeb", model.tags().get("vop"));
+        Assertions.assertEquals("ywfcfxzi", model.tags().get("zzihvwy"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiBlocklistItemInner model = new RaiBlocklistItemInner()
-            .withProperties(new RaiBlocklistItemProperties().withPattern("ywzash").withIsRegex(false))
-            .withTags(mapOf("vop", "nclkfkeeb", "uoqujlyeg", "m", "gflqqbtnyjp", "avn"));
+            .withProperties(new RaiBlocklistItemProperties().withPattern("vabbx").withIsRegex(false))
+            .withTags(mapOf("zzihvwy", "ywfcfxzi", "slczwciidjsllf", "usuv", "dqacfrgnawbabgf", "yvdmvx",
+                "zlfsyqkfrbzgowo", "ktyjmf"));
         model = BinaryData.fromObject(model).toObject(RaiBlocklistItemInner.class);
-        Assertions.assertEquals("ywzash", model.properties().pattern());
+        Assertions.assertEquals("vabbx", model.properties().pattern());
         Assertions.assertFalse(model.properties().isRegex());
-        Assertions.assertEquals("nclkfkeeb", model.tags().get("vop"));
+        Assertions.assertEquals("ywfcfxzi", model.tags().get("zzihvwy"));
     }
 
     // Use "Map.of" if available

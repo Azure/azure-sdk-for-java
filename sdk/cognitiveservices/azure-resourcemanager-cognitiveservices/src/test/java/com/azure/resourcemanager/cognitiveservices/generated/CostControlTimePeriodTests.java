@@ -13,19 +13,19 @@ public final class CostControlTimePeriodTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CostControlTimePeriod model
-            = BinaryData.fromString("{\"startDate\":\"2021-11-05T16:40:47Z\",\"endDate\":\"2021-10-19T11:30:22Z\"}")
+            = BinaryData.fromString("{\"startDate\":\"2021-09-26T22:15:32Z\",\"endDate\":\"2021-10-05T06:17Z\"}")
                 .toObject(CostControlTimePeriod.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-05T16:40:47Z"), model.startDate());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-10-19T11:30:22Z"), model.endDate());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-26T22:15:32Z"), model.startDate());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-05T06:17Z"), model.endDate());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CostControlTimePeriod model
-            = new CostControlTimePeriod().withStartDate(OffsetDateTime.parse("2021-11-05T16:40:47Z"))
-                .withEndDate(OffsetDateTime.parse("2021-10-19T11:30:22Z"));
+            = new CostControlTimePeriod().withStartDate(OffsetDateTime.parse("2021-09-26T22:15:32Z"))
+                .withEndDate(OffsetDateTime.parse("2021-10-05T06:17Z"));
         model = BinaryData.fromObject(model).toObject(CostControlTimePeriod.class);
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-05T16:40:47Z"), model.startDate());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-10-19T11:30:22Z"), model.endDate());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-26T22:15:32Z"), model.startDate());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-05T06:17Z"), model.endDate());
     }
 }

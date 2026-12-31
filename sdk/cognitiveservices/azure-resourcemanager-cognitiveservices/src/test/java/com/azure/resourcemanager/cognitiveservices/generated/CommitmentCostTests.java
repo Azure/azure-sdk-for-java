@@ -12,9 +12,9 @@ public final class CommitmentCostTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommitmentCost model
-            = BinaryData.fromString("{\"commitmentMeterId\":\"cuufkrfn\",\"overageMeterId\":\"nihkswxmfurqmw\"}")
+            = BinaryData.fromString("{\"commitmentMeterId\":\"lgzubak\",\"overageMeterId\":\"kvggcmfns\"}")
                 .toObject(CommitmentCost.class);
-        Assertions.assertEquals("cuufkrfn", model.commitmentMeterId());
-        Assertions.assertEquals("nihkswxmfurqmw", model.overageMeterId());
+        Assertions.assertEquals("lgzubak", model.commitmentMeterId());
+        Assertions.assertEquals("kvggcmfns", model.overageMeterId());
     }
 }

@@ -13,25 +13,25 @@ public final class RaiPolicyCustomExternalSafetyProviderReferenceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiPolicyCustomExternalSafetyProviderReference model = BinaryData.fromString(
-            "{\"externalSafetyProviderName\":\"eoiojfizfavkjzw\",\"managedIdentityResourceId\":\"cyayk\",\"source\":\"PreToolCall\",\"blocking\":false}")
+            "{\"externalSafetyProviderName\":\"dyzatvfuzka\",\"managedIdentityResourceId\":\"jvvruxwigsyei\",\"source\":\"PreModelCall\",\"blocking\":true}")
             .toObject(RaiPolicyCustomExternalSafetyProviderReference.class);
-        Assertions.assertEquals("eoiojfizfavkjzw", model.externalSafetyProviderName());
-        Assertions.assertEquals("cyayk", model.managedIdentityResourceId());
-        Assertions.assertEquals(RaiPolicyContentSource.PRE_TOOL_CALL, model.source());
-        Assertions.assertFalse(model.blocking());
+        Assertions.assertEquals("dyzatvfuzka", model.externalSafetyProviderName());
+        Assertions.assertEquals("jvvruxwigsyei", model.managedIdentityResourceId());
+        Assertions.assertEquals(RaiPolicyContentSource.PRE_MODEL_CALL, model.source());
+        Assertions.assertTrue(model.blocking());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiPolicyCustomExternalSafetyProviderReference model
-            = new RaiPolicyCustomExternalSafetyProviderReference().withExternalSafetyProviderName("eoiojfizfavkjzw")
-                .withManagedIdentityResourceId("cyayk")
-                .withSource(RaiPolicyContentSource.PRE_TOOL_CALL)
-                .withBlocking(false);
+            = new RaiPolicyCustomExternalSafetyProviderReference().withExternalSafetyProviderName("dyzatvfuzka")
+                .withManagedIdentityResourceId("jvvruxwigsyei")
+                .withSource(RaiPolicyContentSource.PRE_MODEL_CALL)
+                .withBlocking(true);
         model = BinaryData.fromObject(model).toObject(RaiPolicyCustomExternalSafetyProviderReference.class);
-        Assertions.assertEquals("eoiojfizfavkjzw", model.externalSafetyProviderName());
-        Assertions.assertEquals("cyayk", model.managedIdentityResourceId());
-        Assertions.assertEquals(RaiPolicyContentSource.PRE_TOOL_CALL, model.source());
-        Assertions.assertFalse(model.blocking());
+        Assertions.assertEquals("dyzatvfuzka", model.externalSafetyProviderName());
+        Assertions.assertEquals("jvvruxwigsyei", model.managedIdentityResourceId());
+        Assertions.assertEquals(RaiPolicyContentSource.PRE_MODEL_CALL, model.source());
+        Assertions.assertTrue(model.blocking());
     }
 }

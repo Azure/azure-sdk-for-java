@@ -11,7 +11,7 @@ public final class OperationInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OperationInner model = BinaryData.fromString(
-            "{\"name\":\"qulngsntnbybkzgc\",\"isDataAction\":false,\"display\":{\"provider\":\"xxwr\",\"resource\":\"douskcqvkocrcjdk\",\"operation\":\"nh\",\"description\":\"njbiksqrglssain\"},\"origin\":\"user\",\"actionType\":\"Internal\"}")
+            "{\"name\":\"eebvmgxsab\",\"isDataAction\":true,\"display\":{\"provider\":\"ujitcjcz\",\"resource\":\"evndh\",\"operation\":\"wpdappdsbdkv\",\"description\":\"wjfeusnhutjel\"},\"origin\":\"system\",\"actionType\":\"Internal\"}")
             .toObject(OperationInner.class);
     }
 }

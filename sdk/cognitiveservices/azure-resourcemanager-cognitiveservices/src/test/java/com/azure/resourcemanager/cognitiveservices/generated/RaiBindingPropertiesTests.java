@@ -12,18 +12,18 @@ public final class RaiBindingPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiBindingProperties model
-            = BinaryData.fromString("{\"boundResourceId\":\"nosbz\",\"targetPolicyName\":\"ehgcvkbcknjo\"}")
+            = BinaryData.fromString("{\"boundResourceId\":\"aodetv\",\"targetPolicyName\":\"hkxdxuwsaifmc\"}")
                 .toObject(RaiBindingProperties.class);
-        Assertions.assertEquals("nosbz", model.boundResourceId());
-        Assertions.assertEquals("ehgcvkbcknjo", model.targetPolicyName());
+        Assertions.assertEquals("aodetv", model.boundResourceId());
+        Assertions.assertEquals("hkxdxuwsaifmc", model.targetPolicyName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiBindingProperties model
-            = new RaiBindingProperties().withBoundResourceId("nosbz").withTargetPolicyName("ehgcvkbcknjo");
+            = new RaiBindingProperties().withBoundResourceId("aodetv").withTargetPolicyName("hkxdxuwsaifmc");
         model = BinaryData.fromObject(model).toObject(RaiBindingProperties.class);
-        Assertions.assertEquals("nosbz", model.boundResourceId());
-        Assertions.assertEquals("ehgcvkbcknjo", model.targetPolicyName());
+        Assertions.assertEquals("aodetv", model.boundResourceId());
+        Assertions.assertEquals("hkxdxuwsaifmc", model.targetPolicyName());
     }
 }

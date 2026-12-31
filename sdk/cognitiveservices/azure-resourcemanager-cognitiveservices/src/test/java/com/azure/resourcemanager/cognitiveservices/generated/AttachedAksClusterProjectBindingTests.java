@@ -14,16 +14,16 @@ public final class AttachedAksClusterProjectBindingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AttachedAksClusterProjectBinding model = BinaryData.fromString(
-            "{\"projectId\":\"yrnxxmueedn\",\"projectName\":\"dvstkw\",\"namespace\":\"tchealmf\",\"serviceAccountName\":\"d\",\"workloadIdentityClientId\":\"ygdvwv\",\"allowedCapabilities\":[\"kuberay\",\"foundryNative\",\"aiManager\"],\"stage\":\"Degraded\",\"message\":\"tfudxepx\",\"kubeRayReady\":false,\"foundryNativeReady\":false}")
+            "{\"projectId\":\"fnndl\",\"projectName\":\"chkoymkcdyh\",\"namespace\":\"kkpwdreqnovvq\",\"serviceAccountName\":\"vljxywsu\",\"workloadIdentityClientId\":\"yrs\",\"allowedCapabilities\":[\"kuberay\",\"kuberay\",\"foundryNative\"],\"stage\":\"Degraded\",\"message\":\"vraeaeneq\",\"kubeRayReady\":false,\"foundryNativeReady\":false}")
             .toObject(AttachedAksClusterProjectBinding.class);
-        Assertions.assertEquals("yrnxxmueedn", model.projectId());
-        Assertions.assertEquals("dvstkw", model.projectName());
-        Assertions.assertEquals("tchealmf", model.namespace());
-        Assertions.assertEquals("d", model.serviceAccountName());
-        Assertions.assertEquals("ygdvwv", model.workloadIdentityClientId());
+        Assertions.assertEquals("fnndl", model.projectId());
+        Assertions.assertEquals("chkoymkcdyh", model.projectName());
+        Assertions.assertEquals("kkpwdreqnovvq", model.namespace());
+        Assertions.assertEquals("vljxywsu", model.serviceAccountName());
+        Assertions.assertEquals("yrs", model.workloadIdentityClientId());
         Assertions.assertEquals(AttachedAksClusterCapability.KUBERAY, model.allowedCapabilities().get(0));
         Assertions.assertEquals(AttachedAksClusterProjectBindingStage.DEGRADED, model.stage());
-        Assertions.assertEquals("tfudxepx", model.message());
+        Assertions.assertEquals("vraeaeneq", model.message());
         Assertions.assertFalse(model.kubeRayReady());
         Assertions.assertFalse(model.foundryNativeReady());
     }

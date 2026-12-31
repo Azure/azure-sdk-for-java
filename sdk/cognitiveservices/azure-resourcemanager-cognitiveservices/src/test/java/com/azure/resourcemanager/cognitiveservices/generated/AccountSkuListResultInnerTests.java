@@ -13,13 +13,13 @@ public final class AccountSkuListResultInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AccountSkuListResultInner model = BinaryData.fromString(
-            "{\"value\":[{\"resourceType\":\"f\",\"sku\":{\"name\":\"keyyi\",\"tier\":\"Basic\",\"size\":\"dlwtgrhpdj\",\"family\":\"umasxazjpq\",\"capacity\":973371108}}]}")
+            "{\"value\":[{\"resourceType\":\"pwlbjnpg\",\"sku\":{\"name\":\"ftadehxnltyfs\",\"tier\":\"Premium\",\"size\":\"suesnzw\",\"family\":\"jbavorxzdm\",\"capacity\":226877862}},{\"resourceType\":\"bqvudwxdndn\",\"sku\":{\"name\":\"w\",\"tier\":\"Enterprise\",\"size\":\"ugw\",\"family\":\"cglhslazjdyggdt\",\"capacity\":1916189356}}]}")
             .toObject(AccountSkuListResultInner.class);
-        Assertions.assertEquals("f", model.value().get(0).resourceType());
-        Assertions.assertEquals("keyyi", model.value().get(0).sku().name());
-        Assertions.assertEquals(SkuTier.BASIC, model.value().get(0).sku().tier());
-        Assertions.assertEquals("dlwtgrhpdj", model.value().get(0).sku().size());
-        Assertions.assertEquals("umasxazjpq", model.value().get(0).sku().family());
-        Assertions.assertEquals(973371108, model.value().get(0).sku().capacity());
+        Assertions.assertEquals("pwlbjnpg", model.value().get(0).resourceType());
+        Assertions.assertEquals("ftadehxnltyfs", model.value().get(0).sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.value().get(0).sku().tier());
+        Assertions.assertEquals("suesnzw", model.value().get(0).sku().size());
+        Assertions.assertEquals("jbavorxzdm", model.value().get(0).sku().family());
+        Assertions.assertEquals(226877862, model.value().get(0).sku().capacity());
     }
 }

@@ -12,8 +12,8 @@ public final class QuotaTierListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         QuotaTierListResult model = BinaryData.fromString(
-            "{\"nextLink\":\"ocxm\",\"value\":[{\"properties\":{\"currentTierName\":\"snyzmspam\",\"tierUpgradePolicy\":\"OnceUpgradeIsAvailable\",\"assignmentDate\":\"2021-12-10T05:04:56Z\",\"tierUpgradeEligibilityInfo\":{\"nextTierName\":\"slce\",\"upgradeAvailabilityStatus\":\"NotAvailable\",\"upgradeApplicableDate\":\"2021-11-03T08:47:47Z\",\"upgradeUnavailabilityReason\":\"wtkvi\"}},\"id\":\"pfliwo\",\"name\":\"nguuzhwvla\",\"type\":\"p\"},{\"properties\":{\"currentTierName\":\"jha\",\"tierUpgradePolicy\":\"OnceUpgradeIsAvailable\",\"assignmentDate\":\"2021-10-29T19:02:59Z\",\"tierUpgradeEligibilityInfo\":{\"nextTierName\":\"ym\",\"upgradeAvailabilityStatus\":\"NotAvailable\",\"upgradeApplicableDate\":\"2021-11-02T00:46:57Z\",\"upgradeUnavailabilityReason\":\"lscvqsyeiihf\"}},\"id\":\"kouihyeseuugcig\",\"name\":\"hogsmgbvmtd\",\"type\":\"rqbebjnfveglab\"}]}")
+            "{\"nextLink\":\"tujmoil\",\"value\":[{\"properties\":{\"currentTierName\":\"hdeeljslkyozdsfz\",\"tierUpgradePolicy\":\"OnceUpgradeIsAvailable\",\"assignmentDate\":\"2021-08-08T21:03:38Z\",\"tierUpgradeEligibilityInfo\":{\"nextTierName\":\"htslejtvxj\",\"upgradeAvailabilityStatus\":\"Available\",\"upgradeApplicableDate\":\"2021-05-22T18:52:26Z\",\"upgradeUnavailabilityReason\":\"fiobpnjodfc\"}},\"id\":\"qqw\",\"name\":\"tqsmoxsa\",\"type\":\"uxejgwecywnfyszz\"},{\"properties\":{\"currentTierName\":\"sinqbdnddbbozsyv\",\"tierUpgradePolicy\":\"NoAutoUpgrade\",\"assignmentDate\":\"2021-10-25T07:57:03Z\",\"tierUpgradeEligibilityInfo\":{\"nextTierName\":\"trchwudlxe\",\"upgradeAvailabilityStatus\":\"NotAvailable\",\"upgradeApplicableDate\":\"2021-01-08T01:59:39Z\",\"upgradeUnavailabilityReason\":\"noejhqlfmsibz\"}},\"id\":\"rfgxkyd\",\"name\":\"mypgfqvmty\",\"type\":\"hl\"}]}")
             .toObject(QuotaTierListResult.class);
-        Assertions.assertEquals("ocxm", model.nextLink());
+        Assertions.assertEquals("tujmoil", model.nextLink());
     }
 }

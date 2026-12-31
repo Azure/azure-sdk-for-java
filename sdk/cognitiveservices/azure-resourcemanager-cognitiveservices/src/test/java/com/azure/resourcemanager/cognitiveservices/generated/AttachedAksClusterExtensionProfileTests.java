@@ -14,28 +14,28 @@ public final class AttachedAksClusterExtensionProfileTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AttachedAksClusterExtensionProfile model = BinaryData.fromString(
-            "{\"installationMode\":\"Managed\",\"version\":\"mqg\",\"releaseTrain\":\"queziky\",\"useExistingKubeRayOperator\":false,\"configuration\":{\"rayVersion\":\"allatmelwuipic\"}}")
+            "{\"installationMode\":\"Managed\",\"version\":\"obyu\",\"releaseTrain\":\"rpqlp\",\"useExistingKubeRayOperator\":true,\"configuration\":{\"rayVersion\":\"uqgbdbutauvfbt\"}}")
             .toObject(AttachedAksClusterExtensionProfile.class);
         Assertions.assertEquals(AttachedAksClusterExtensionInstallationMode.MANAGED, model.installationMode());
-        Assertions.assertEquals("mqg", model.version());
-        Assertions.assertEquals("queziky", model.releaseTrain());
-        Assertions.assertFalse(model.useExistingKubeRayOperator());
-        Assertions.assertEquals("allatmelwuipic", model.configuration().rayVersion());
+        Assertions.assertEquals("obyu", model.version());
+        Assertions.assertEquals("rpqlp", model.releaseTrain());
+        Assertions.assertTrue(model.useExistingKubeRayOperator());
+        Assertions.assertEquals("uqgbdbutauvfbt", model.configuration().rayVersion());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AttachedAksClusterExtensionProfile model = new AttachedAksClusterExtensionProfile()
             .withInstallationMode(AttachedAksClusterExtensionInstallationMode.MANAGED)
-            .withVersion("mqg")
-            .withReleaseTrain("queziky")
-            .withUseExistingKubeRayOperator(false)
-            .withConfiguration(new AttachedAksClusterExtensionConfiguration().withRayVersion("allatmelwuipic"));
+            .withVersion("obyu")
+            .withReleaseTrain("rpqlp")
+            .withUseExistingKubeRayOperator(true)
+            .withConfiguration(new AttachedAksClusterExtensionConfiguration().withRayVersion("uqgbdbutauvfbt"));
         model = BinaryData.fromObject(model).toObject(AttachedAksClusterExtensionProfile.class);
         Assertions.assertEquals(AttachedAksClusterExtensionInstallationMode.MANAGED, model.installationMode());
-        Assertions.assertEquals("mqg", model.version());
-        Assertions.assertEquals("queziky", model.releaseTrain());
-        Assertions.assertFalse(model.useExistingKubeRayOperator());
-        Assertions.assertEquals("allatmelwuipic", model.configuration().rayVersion());
+        Assertions.assertEquals("obyu", model.version());
+        Assertions.assertEquals("rpqlp", model.releaseTrain());
+        Assertions.assertTrue(model.useExistingKubeRayOperator());
+        Assertions.assertEquals("uqgbdbutauvfbt", model.configuration().rayVersion());
     }
 }

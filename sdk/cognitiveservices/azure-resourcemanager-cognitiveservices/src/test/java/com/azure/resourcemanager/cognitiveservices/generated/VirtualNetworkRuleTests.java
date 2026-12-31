@@ -12,22 +12,20 @@ public final class VirtualNetworkRuleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VirtualNetworkRule model = BinaryData
-            .fromString(
-                "{\"id\":\"vlejuvfqa\",\"state\":\"lyxwjkcprbnwbx\",\"ignoreMissingVnetServiceEndpoint\":false}")
+            .fromString("{\"id\":\"uouq\",\"state\":\"rwzwbng\",\"ignoreMissingVnetServiceEndpoint\":false}")
             .toObject(VirtualNetworkRule.class);
-        Assertions.assertEquals("vlejuvfqa", model.id());
-        Assertions.assertEquals("lyxwjkcprbnwbx", model.state());
+        Assertions.assertEquals("uouq", model.id());
+        Assertions.assertEquals("rwzwbng", model.state());
         Assertions.assertFalse(model.ignoreMissingVnetServiceEndpoint());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VirtualNetworkRule model = new VirtualNetworkRule().withId("vlejuvfqa")
-            .withState("lyxwjkcprbnwbx")
-            .withIgnoreMissingVnetServiceEndpoint(false);
+        VirtualNetworkRule model
+            = new VirtualNetworkRule().withId("uouq").withState("rwzwbng").withIgnoreMissingVnetServiceEndpoint(false);
         model = BinaryData.fromObject(model).toObject(VirtualNetworkRule.class);
-        Assertions.assertEquals("vlejuvfqa", model.id());
-        Assertions.assertEquals("lyxwjkcprbnwbx", model.state());
+        Assertions.assertEquals("uouq", model.id());
+        Assertions.assertEquals("rwzwbng", model.state());
         Assertions.assertFalse(model.ignoreMissingVnetServiceEndpoint());
     }
 }

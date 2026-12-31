@@ -22,7 +22,7 @@ public final class AccountsListSkusWithResponseMockTests {
     @Test
     public void testListSkusWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":[{\"resourceType\":\"idullnjgcpskg\",\"sku\":{\"name\":\"nytslgsazuqznghx\",\"tier\":\"Free\",\"size\":\"zj\",\"family\":\"k\",\"capacity\":1119199866}},{\"resourceType\":\"vzwpffxsfyb\",\"sku\":{\"name\":\"mveh\",\"tier\":\"Free\",\"size\":\"yuvbgtzqzqweu\",\"family\":\"ybnai\",\"capacity\":547737103}}]}";
+            = "{\"value\":[{\"resourceType\":\"unqhcza\",\"sku\":{\"name\":\"jmslhi\",\"tier\":\"Enterprise\",\"size\":\"vbljpxprrvc\",\"family\":\"luqalpc\",\"capacity\":1431893746}},{\"resourceType\":\"f\",\"sku\":{\"name\":\"izt\",\"tier\":\"Free\",\"size\":\"ahhhsaaxxsritr\",\"family\":\"baaesyy\",\"capacity\":600298099}}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,15 +31,14 @@ public final class AccountsListSkusWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        AccountSkuListResult response = manager.accounts()
-            .listSkusWithResponse("pgve", "robujnjgybuxm", com.azure.core.util.Context.NONE)
-            .getValue();
+        AccountSkuListResult response
+            = manager.accounts().listSkusWithResponse("s", "jgzunkfny", com.azure.core.util.Context.NONE).getValue();
 
-        Assertions.assertEquals("idullnjgcpskg", response.value().get(0).resourceType());
-        Assertions.assertEquals("nytslgsazuqznghx", response.value().get(0).sku().name());
-        Assertions.assertEquals(SkuTier.FREE, response.value().get(0).sku().tier());
-        Assertions.assertEquals("zj", response.value().get(0).sku().size());
-        Assertions.assertEquals("k", response.value().get(0).sku().family());
-        Assertions.assertEquals(1119199866, response.value().get(0).sku().capacity());
+        Assertions.assertEquals("unqhcza", response.value().get(0).resourceType());
+        Assertions.assertEquals("jmslhi", response.value().get(0).sku().name());
+        Assertions.assertEquals(SkuTier.ENTERPRISE, response.value().get(0).sku().tier());
+        Assertions.assertEquals("vbljpxprrvc", response.value().get(0).sku().size());
+        Assertions.assertEquals("luqalpc", response.value().get(0).sku().family());
+        Assertions.assertEquals(1431893746, response.value().get(0).sku().capacity());
     }
 }

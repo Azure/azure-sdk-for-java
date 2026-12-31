@@ -14,24 +14,24 @@ public final class FoundryAutoUpgradeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FoundryAutoUpgrade model = BinaryData.fromString(
-            "{\"mode\":\"Disabled\",\"plannedByMicrosoft\":false,\"statusReason\":\"sycbkbfk\",\"scheduledAt\":\"2021-04-13T09:52:22Z\"}")
+            "{\"mode\":\"Disabled\",\"plannedByMicrosoft\":true,\"statusReason\":\"uigdtopbobjog\",\"scheduledAt\":\"2021-03-07T19:37:36Z\"}")
             .toObject(FoundryAutoUpgrade.class);
         Assertions.assertEquals(FoundryAutoUpgradeMode.DISABLED, model.mode());
-        Assertions.assertFalse(model.plannedByMicrosoft());
-        Assertions.assertEquals("sycbkbfk", model.statusReason());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-13T09:52:22Z"), model.scheduledAt());
+        Assertions.assertTrue(model.plannedByMicrosoft());
+        Assertions.assertEquals("uigdtopbobjog", model.statusReason());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-03-07T19:37:36Z"), model.scheduledAt());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FoundryAutoUpgrade model = new FoundryAutoUpgrade().withMode(FoundryAutoUpgradeMode.DISABLED)
-            .withPlannedByMicrosoft(false)
-            .withStatusReason("sycbkbfk")
-            .withScheduledAt(OffsetDateTime.parse("2021-04-13T09:52:22Z"));
+            .withPlannedByMicrosoft(true)
+            .withStatusReason("uigdtopbobjog")
+            .withScheduledAt(OffsetDateTime.parse("2021-03-07T19:37:36Z"));
         model = BinaryData.fromObject(model).toObject(FoundryAutoUpgrade.class);
         Assertions.assertEquals(FoundryAutoUpgradeMode.DISABLED, model.mode());
-        Assertions.assertFalse(model.plannedByMicrosoft());
-        Assertions.assertEquals("sycbkbfk", model.statusReason());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-04-13T09:52:22Z"), model.scheduledAt());
+        Assertions.assertTrue(model.plannedByMicrosoft());
+        Assertions.assertEquals("uigdtopbobjog", model.statusReason());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-03-07T19:37:36Z"), model.scheduledAt());
     }
 }

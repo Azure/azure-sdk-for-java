@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class CostControlConnectionsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CostControlConnections model
-            = BinaryData.fromString("{\"appInsightsConnectionId\":\"e\"}").toObject(CostControlConnections.class);
-        Assertions.assertEquals("e", model.appInsightsConnectionId());
+        CostControlConnections model = BinaryData.fromString("{\"appInsightsConnectionId\":\"lcuiywgqywgndr\"}")
+            .toObject(CostControlConnections.class);
+        Assertions.assertEquals("lcuiywgqywgndr", model.appInsightsConnectionId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CostControlConnections model = new CostControlConnections().withAppInsightsConnectionId("e");
+        CostControlConnections model = new CostControlConnections().withAppInsightsConnectionId("lcuiywgqywgndr");
         model = BinaryData.fromObject(model).toObject(CostControlConnections.class);
-        Assertions.assertEquals("e", model.appInsightsConnectionId());
+        Assertions.assertEquals("lcuiywgqywgndr", model.appInsightsConnectionId());
     }
 }

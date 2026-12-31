@@ -13,10 +13,10 @@ public final class DefenderForAISettingResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DefenderForAISettingResult model = BinaryData.fromString(
-            "{\"nextLink\":\"jyg\",\"value\":[{\"properties\":{\"state\":\"Disabled\"},\"etag\":\"hammgmqfmefgv\",\"tags\":{\"quxweyslandkd\":\"dwj\"},\"id\":\"jhunhghcg\",\"name\":\"wnrrnquoxso\",\"type\":\"ireimseobf\"}]}")
+            "{\"nextLink\":\"n\",\"value\":[{\"properties\":{\"state\":\"Enabled\"},\"etag\":\"hyibdrqrswh\",\"tags\":{\"wfqchvcz\":\"bpyrowtjoxzt\",\"tagfyvrtpqp\":\"vjnn\"},\"id\":\"hzcgkrepdqhqyhwq\",\"name\":\"e\",\"type\":\"vx\"},{\"properties\":{\"state\":\"Enabled\"},\"etag\":\"mzeoxinhgre\",\"tags\":{\"angp\":\"whlpuzjpceezn\",\"phmsexroq\":\"bfaxyxzlbc\",\"nfee\":\"ndktxfv\"},\"id\":\"pkrietbgni\",\"name\":\"xo\",\"type\":\"wzkyf\"},{\"properties\":{\"state\":\"Disabled\"},\"etag\":\"wxeiicrmpepk\",\"tags\":{\"cwrase\":\"axxijvskwsdgkjgy\",\"qartwy\":\"wefcvoinw\",\"tdavuqmcbymsfobj\":\"qicladv\",\"j\":\"quvjez\"},\"id\":\"v\",\"name\":\"simi\",\"type\":\"yoi\"},{\"properties\":{\"state\":\"Enabled\"},\"etag\":\"q\",\"tags\":{\"ydgnha\":\"raclibbfqpspkla\",\"gpmnmabe\":\"twukex\"},\"id\":\"qilwgdfpfqfpcvs\",\"name\":\"clg\",\"type\":\"rvwerfwxbsmtb\"}]}")
             .toObject(DefenderForAISettingResult.class);
-        Assertions.assertEquals("jyg", model.nextLink());
-        Assertions.assertEquals("dwj", model.value().get(0).tags().get("quxweyslandkd"));
-        Assertions.assertEquals(DefenderForAISettingState.DISABLED, model.value().get(0).state());
+        Assertions.assertEquals("n", model.nextLink());
+        Assertions.assertEquals("bpyrowtjoxzt", model.value().get(0).tags().get("wfqchvcz"));
+        Assertions.assertEquals(DefenderForAISettingState.ENABLED, model.value().get(0).state());
     }
 }

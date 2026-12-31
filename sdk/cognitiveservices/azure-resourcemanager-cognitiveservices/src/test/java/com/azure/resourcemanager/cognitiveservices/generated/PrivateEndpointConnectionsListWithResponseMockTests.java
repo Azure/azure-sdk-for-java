@@ -22,7 +22,7 @@ public final class PrivateEndpointConnectionsListWithResponseMockTests {
     @Test
     public void testListWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"privateEndpoint\":{\"id\":\"qs\"},\"privateLinkServiceConnectionState\":{\"status\":\"Approved\",\"description\":\"s\",\"actionsRequired\":\"sqosecxlngou\"},\"provisioningState\":\"Succeeded\",\"groupIds\":[\"b\"]},\"etag\":\"xzspfy\",\"location\":\"la\",\"id\":\"pplxgtdumjtyc\",\"name\":\"ldrznlaxo\",\"type\":\"qthkwxfugfz\"},{\"properties\":{\"privateEndpoint\":{\"id\":\"duyjnqzbr\"},\"privateLinkServiceConnectionState\":{\"status\":\"Rejected\",\"description\":\"mfckviyju\",\"actionsRequired\":\"mnsbq\"},\"provisioningState\":\"Failed\",\"groupIds\":[\"mucjiuh\",\"xy\"]},\"etag\":\"hyklelyqdvpqf\",\"location\":\"gycudusdmt\",\"id\":\"lefnoheywvfo\",\"name\":\"kyllreye\",\"type\":\"jpwdmsfwtwrsvev\"},{\"properties\":{\"privateEndpoint\":{\"id\":\"swxhqhgkhtbzv\"},\"privateLinkServiceConnectionState\":{\"status\":\"Approved\",\"description\":\"vvjncpmyhtxgdmv\",\"actionsRequired\":\"cmixmlwkfefbcyjr\"},\"provisioningState\":\"Deleting\",\"groupIds\":[\"ebudfyim\"]},\"etag\":\"aezktomsgoihlqw\",\"location\":\"waazbaeeek\",\"id\":\"t\",\"name\":\"n\",\"type\":\"bfb\"},{\"properties\":{\"privateEndpoint\":{\"id\":\"noljdkxhmewy\"},\"privateLinkServiceConnectionState\":{\"status\":\"Approved\",\"description\":\"lzxkrdpuyyt\",\"actionsRequired\":\"krpkhqetpoene\"},\"provisioningState\":\"Succeeded\",\"groupIds\":[\"pcnrx\"]},\"etag\":\"rxowvhufcmuajwb\",\"location\":\"p\",\"id\":\"ozfrfawtnnsv\",\"name\":\"fajynihtibufg\",\"type\":\"qzhluctblfehbg\"}]}";
+            = "{\"value\":[{\"properties\":{\"privateEndpoint\":{\"id\":\"ler\"},\"privateLinkServiceConnectionState\":{\"status\":\"Rejected\",\"description\":\"ui\",\"actionsRequired\":\"z\"},\"provisioningState\":\"Creating\",\"groupIds\":[\"swtdapsmirmnrije\",\"mrtwxcevdspt\",\"gffmwtblgmkokq\"]},\"etag\":\"kxie\",\"location\":\"lnml\",\"id\":\"fcnuestbsli\",\"name\":\"jdnccote\",\"type\":\"ikjiytehhxt\"},{\"properties\":{\"privateEndpoint\":{\"id\":\"wby\"},\"privateLinkServiceConnectionState\":{\"status\":\"Pending\",\"description\":\"n\",\"actionsRequired\":\"crdorctysecpekh\"},\"provisioningState\":\"Succeeded\",\"groupIds\":[\"qtzcvimm\"]},\"etag\":\"kozvlfym\",\"location\":\"tsvxupqtzckj\",\"id\":\"bkgnr\",\"name\":\"rjschjxncqzah\",\"type\":\"tvbgdobi\"},{\"properties\":{\"privateEndpoint\":{\"id\":\"olxosgihtrxueqb\"},\"privateLinkServiceConnectionState\":{\"status\":\"Pending\",\"description\":\"gvznjq\",\"actionsRequired\":\"shesgcsqose\"},\"provisioningState\":\"Creating\",\"groupIds\":[\"oufpizpb\",\"fxzspfyvslazippl\",\"gtdumjty\"]},\"etag\":\"ldrznlaxo\",\"location\":\"th\",\"id\":\"xfugfzizyxd\",\"name\":\"yjnqzbrqcakmfckv\",\"type\":\"yjucamnsb\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,16 +32,16 @@ public final class PrivateEndpointConnectionsListWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PrivateEndpointConnectionListResult response = manager.privateEndpointConnections()
-            .listWithResponse("orzolxosgih", "rxueqbmxq", com.azure.core.util.Context.NONE)
+            .listWithResponse("ynb", "pelpfijtezgxmpe", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.APPROVED,
+        Assertions.assertEquals(PrivateEndpointServiceConnectionStatus.REJECTED,
             response.value().get(0).properties().privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("s",
+        Assertions.assertEquals("ui",
             response.value().get(0).properties().privateLinkServiceConnectionState().description());
-        Assertions.assertEquals("sqosecxlngou",
+        Assertions.assertEquals("z",
             response.value().get(0).properties().privateLinkServiceConnectionState().actionsRequired());
-        Assertions.assertEquals("b", response.value().get(0).properties().groupIds().get(0));
-        Assertions.assertEquals("la", response.value().get(0).location());
+        Assertions.assertEquals("swtdapsmirmnrije", response.value().get(0).properties().groupIds().get(0));
+        Assertions.assertEquals("lnml", response.value().get(0).location());
     }
 }

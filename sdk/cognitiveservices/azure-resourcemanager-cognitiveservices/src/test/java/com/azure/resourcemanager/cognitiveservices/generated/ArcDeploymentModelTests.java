@@ -11,16 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class ArcDeploymentModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ArcDeploymentModel model = BinaryData.fromString(
-            "{\"format\":\"oancdrco\",\"name\":\"nvxuldxonckb\",\"version\":\"lblfxlupibaqzizx\",\"assetId\":\"pzweghlwwbo\"}")
+        ArcDeploymentModel model = BinaryData
+            .fromString(
+                "{\"format\":\"lnfyzav\",\"name\":\"rbypi\",\"version\":\"dbkp\",\"assetId\":\"jtaqhsmqazpdg\"}")
             .toObject(ArcDeploymentModel.class);
-        Assertions.assertEquals("pzweghlwwbo", model.assetId());
+        Assertions.assertEquals("jtaqhsmqazpdg", model.assetId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ArcDeploymentModel model = new ArcDeploymentModel().withAssetId("pzweghlwwbo");
+        ArcDeploymentModel model = new ArcDeploymentModel().withAssetId("jtaqhsmqazpdg");
         model = BinaryData.fromObject(model).toObject(ArcDeploymentModel.class);
-        Assertions.assertEquals("pzweghlwwbo", model.assetId());
+        Assertions.assertEquals("jtaqhsmqazpdg", model.assetId());
     }
 }

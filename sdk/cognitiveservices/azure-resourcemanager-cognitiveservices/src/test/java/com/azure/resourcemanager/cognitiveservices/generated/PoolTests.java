@@ -13,24 +13,24 @@ public final class PoolTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Pool model = BinaryData.fromString(
-            "{\"name\":\"nvovbooqbmdqrxy\",\"vmPriority\":\"Regular\",\"instanceType\":\"et\",\"nodeCount\":474730373}")
+            "{\"name\":\"nkwmnfeub\",\"vmPriority\":\"Regular\",\"instanceType\":\"yrkwfugiph\",\"nodeCount\":1414232283}")
             .toObject(Pool.class);
-        Assertions.assertEquals("nvovbooqbmdqrxy", model.name());
+        Assertions.assertEquals("nkwmnfeub", model.name());
         Assertions.assertEquals(VmPriority.REGULAR, model.vmPriority());
-        Assertions.assertEquals("et", model.instanceType());
-        Assertions.assertEquals(474730373, model.nodeCount());
+        Assertions.assertEquals("yrkwfugiph", model.instanceType());
+        Assertions.assertEquals(1414232283, model.nodeCount());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Pool model = new Pool().withName("nvovbooqbmdqrxy")
+        Pool model = new Pool().withName("nkwmnfeub")
             .withVmPriority(VmPriority.REGULAR)
-            .withInstanceType("et")
-            .withNodeCount(474730373);
+            .withInstanceType("yrkwfugiph")
+            .withNodeCount(1414232283);
         model = BinaryData.fromObject(model).toObject(Pool.class);
-        Assertions.assertEquals("nvovbooqbmdqrxy", model.name());
+        Assertions.assertEquals("nkwmnfeub", model.name());
         Assertions.assertEquals(VmPriority.REGULAR, model.vmPriority());
-        Assertions.assertEquals("et", model.instanceType());
-        Assertions.assertEquals(474730373, model.nodeCount());
+        Assertions.assertEquals("yrkwfugiph", model.instanceType());
+        Assertions.assertEquals(1414232283, model.nodeCount());
     }
 }

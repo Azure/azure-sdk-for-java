@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class RaiAcsRegoPolicyDefinitionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RaiAcsRegoPolicyDefinition model = BinaryData.fromString("{\"type\":\"rego\",\"query\":\"awjmjsmw\"}")
+        RaiAcsRegoPolicyDefinition model = BinaryData.fromString("{\"type\":\"rego\",\"query\":\"jewlpxuzzjg\"}")
             .toObject(RaiAcsRegoPolicyDefinition.class);
         Assertions.assertEquals(RaiAcsPolicyDefinitionType.REGO, model.type());
-        Assertions.assertEquals("awjmjsmw", model.query());
+        Assertions.assertEquals("jewlpxuzzjg", model.query());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiAcsRegoPolicyDefinition model
-            = new RaiAcsRegoPolicyDefinition().withType(RaiAcsPolicyDefinitionType.REGO).withQuery("awjmjsmw");
+            = new RaiAcsRegoPolicyDefinition().withType(RaiAcsPolicyDefinitionType.REGO).withQuery("jewlpxuzzjg");
         model = BinaryData.fromObject(model).toObject(RaiAcsRegoPolicyDefinition.class);
         Assertions.assertEquals(RaiAcsPolicyDefinitionType.REGO, model.type());
-        Assertions.assertEquals("awjmjsmw", model.query());
+        Assertions.assertEquals("jewlpxuzzjg", model.query());
     }
 }

@@ -14,33 +14,35 @@ public final class ManagedComputeDeploymentPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedComputeDeploymentProperties model = BinaryData.fromString(
-            "{\"model\":\"yelsyasvfnk\",\"deploymentTemplate\":\"ygjje\",\"acceleratorType\":\"knfdr\",\"versionUpgradeOption\":\"NoAutoUpgrade\",\"gatedModelAccess\":{\"connectionId\":\"yckgtxkrdtulcrcj\"},\"capabilities\":{\"mzoonsvobchkxfpw\":\"otcsu\",\"kwayqshwy\":\"dyslbklglmnn\",\"tb\":\"xrid\",\"uylztpziizevjyk\":\"aqjmkgxqwque\"},\"computeId\":\"vezefkhkqtwqle\",\"priority\":\"jzkcasfwzcntog\",\"acceleratorsPerInstance\":1897764347,\"totalAccelerators\":369615449,\"provisioningState\":\"ExtensionUnreachable\",\"provisioningDetails\":{\"message\":\"wzvaqkifmxaw\",\"lastOperationTimestamp\":\"2021-03-02T00:58:34Z\"},\"routes\":{\"chatCompletionsScoringPath\":\"knhrkmjqncf\",\"swagger\":\"sc\",\"messagesApiScoringPath\":\"emvwf\"}}")
+            "{\"model\":\"yyjshcybwfuppo\",\"deploymentTemplate\":\"rcmvouujx\",\"acceleratorType\":\"i\",\"versionUpgradeOption\":\"OnceNewDefaultVersionAvailable\",\"gatedModelAccess\":{\"connectionId\":\"rezsvav\"},\"capabilities\":{\"oywlunpipcwyb\":\"ikj\",\"npatpftsae\":\"zfn\"},\"computeId\":\"f\",\"priority\":\"xorpwal\",\"acceleratorsPerInstance\":809458754,\"totalAccelerators\":1877042144,\"provisioningState\":\"Moving\",\"provisioningDetails\":{\"message\":\"fccylhtrh\",\"lastOperationTimestamp\":\"2021-10-13T00:03:45Z\"},\"routes\":{\"chatCompletionsScoringPath\":\"jpwexcdrz\",\"swagger\":\"o\",\"messagesApiScoringPath\":\"zxezmnr\"}}")
             .toObject(ManagedComputeDeploymentProperties.class);
-        Assertions.assertEquals("yelsyasvfnk", model.model());
-        Assertions.assertEquals("ygjje", model.deploymentTemplate());
-        Assertions.assertEquals("knfdr", model.acceleratorType());
-        Assertions.assertEquals(DeploymentModelVersionUpgradeOption.NO_AUTO_UPGRADE, model.versionUpgradeOption());
-        Assertions.assertEquals("yckgtxkrdtulcrcj", model.gatedModelAccess().connectionId());
-        Assertions.assertEquals("vezefkhkqtwqle", model.computeId());
-        Assertions.assertEquals("jzkcasfwzcntog", model.priority());
+        Assertions.assertEquals("yyjshcybwfuppo", model.model());
+        Assertions.assertEquals("rcmvouujx", model.deploymentTemplate());
+        Assertions.assertEquals("i", model.acceleratorType());
+        Assertions.assertEquals(DeploymentModelVersionUpgradeOption.ONCE_NEW_DEFAULT_VERSION_AVAILABLE,
+            model.versionUpgradeOption());
+        Assertions.assertEquals("rezsvav", model.gatedModelAccess().connectionId());
+        Assertions.assertEquals("f", model.computeId());
+        Assertions.assertEquals("xorpwal", model.priority());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ManagedComputeDeploymentProperties model = new ManagedComputeDeploymentProperties().withModel("yelsyasvfnk")
-            .withDeploymentTemplate("ygjje")
-            .withAcceleratorType("knfdr")
-            .withVersionUpgradeOption(DeploymentModelVersionUpgradeOption.NO_AUTO_UPGRADE)
-            .withGatedModelAccess(new GatedModelAccessProperties().withConnectionId("yckgtxkrdtulcrcj"))
-            .withComputeId("vezefkhkqtwqle")
-            .withPriority("jzkcasfwzcntog");
+        ManagedComputeDeploymentProperties model = new ManagedComputeDeploymentProperties().withModel("yyjshcybwfuppo")
+            .withDeploymentTemplate("rcmvouujx")
+            .withAcceleratorType("i")
+            .withVersionUpgradeOption(DeploymentModelVersionUpgradeOption.ONCE_NEW_DEFAULT_VERSION_AVAILABLE)
+            .withGatedModelAccess(new GatedModelAccessProperties().withConnectionId("rezsvav"))
+            .withComputeId("f")
+            .withPriority("xorpwal");
         model = BinaryData.fromObject(model).toObject(ManagedComputeDeploymentProperties.class);
-        Assertions.assertEquals("yelsyasvfnk", model.model());
-        Assertions.assertEquals("ygjje", model.deploymentTemplate());
-        Assertions.assertEquals("knfdr", model.acceleratorType());
-        Assertions.assertEquals(DeploymentModelVersionUpgradeOption.NO_AUTO_UPGRADE, model.versionUpgradeOption());
-        Assertions.assertEquals("yckgtxkrdtulcrcj", model.gatedModelAccess().connectionId());
-        Assertions.assertEquals("vezefkhkqtwqle", model.computeId());
-        Assertions.assertEquals("jzkcasfwzcntog", model.priority());
+        Assertions.assertEquals("yyjshcybwfuppo", model.model());
+        Assertions.assertEquals("rcmvouujx", model.deploymentTemplate());
+        Assertions.assertEquals("i", model.acceleratorType());
+        Assertions.assertEquals(DeploymentModelVersionUpgradeOption.ONCE_NEW_DEFAULT_VERSION_AVAILABLE,
+            model.versionUpgradeOption());
+        Assertions.assertEquals("rezsvav", model.gatedModelAccess().connectionId());
+        Assertions.assertEquals("f", model.computeId());
+        Assertions.assertEquals("xorpwal", model.priority());
     }
 }

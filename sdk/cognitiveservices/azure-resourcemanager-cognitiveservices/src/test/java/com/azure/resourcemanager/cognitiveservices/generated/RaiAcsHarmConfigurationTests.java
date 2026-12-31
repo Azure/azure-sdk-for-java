@@ -12,20 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class RaiAcsHarmConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RaiAcsHarmConfiguration model
-            = BinaryData.fromString("{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"qkkyihztgeqmg\"}")
-                .toObject(RaiAcsHarmConfiguration.class);
-        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT, model.category());
-        Assertions.assertEquals("qkkyihztgeqmg", model.harmConfigId());
+        RaiAcsHarmConfiguration model = BinaryData.fromString("{\"category\":\"Sexual\",\"harm_config_id\":\"ziven\"}")
+            .toObject(RaiAcsHarmConfiguration.class);
+        Assertions.assertEquals(RaiAcsHarmCategory.SEXUAL, model.category());
+        Assertions.assertEquals("ziven", model.harmConfigId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiAcsHarmConfiguration model
-            = new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
-                .withHarmConfigId("qkkyihztgeqmg");
+            = new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.SEXUAL).withHarmConfigId("ziven");
         model = BinaryData.fromObject(model).toObject(RaiAcsHarmConfiguration.class);
-        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT, model.category());
-        Assertions.assertEquals("qkkyihztgeqmg", model.harmConfigId());
+        Assertions.assertEquals(RaiAcsHarmCategory.SEXUAL, model.category());
+        Assertions.assertEquals("ziven", model.harmConfigId());
     }
 }

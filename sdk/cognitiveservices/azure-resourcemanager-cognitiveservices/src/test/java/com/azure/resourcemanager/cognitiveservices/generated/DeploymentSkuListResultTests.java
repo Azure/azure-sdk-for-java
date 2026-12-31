@@ -12,8 +12,8 @@ public final class DeploymentSkuListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentSkuListResult model = BinaryData.fromString(
-            "{\"nextLink\":\"ostronz\",\"value\":[{\"resourceType\":\"fipns\",\"sku\":{\"name\":\"mcwaekrrjr\",\"tier\":\"Basic\",\"size\":\"tsgumhj\",\"family\":\"ikkx\",\"capacity\":271512941},\"capacity\":{\"minimum\":528411335,\"maximum\":1671943968,\"step\":878184103,\"default\":613388775,\"allowedValues\":[1828575207,1023850423,1530472980,1613313334]}},{\"resourceType\":\"tgp\",\"sku\":{\"name\":\"rpw\",\"tier\":\"Standard\",\"size\":\"noigbrnjwmwk\",\"family\":\"bsazejjoqka\",\"capacity\":959686247},\"capacity\":{\"minimum\":1220550835,\"maximum\":1620323863,\"step\":1430478832,\"default\":950099982,\"allowedValues\":[288495023,1764275997,1224578213,478124790]}},{\"resourceType\":\"dtnkdmkq\",\"sku\":{\"name\":\"lwuenvrkp\",\"tier\":\"Enterprise\",\"size\":\"ibreb\",\"family\":\"aysjkixqtnqttez\",\"capacity\":1433927240},\"capacity\":{\"minimum\":848458323,\"maximum\":718732665,\"step\":1973754099,\"default\":882438810,\"allowedValues\":[1896813749]}}]}")
+            "{\"nextLink\":\"svuo\",\"value\":[{\"resourceType\":\"celve\",\"sku\":{\"name\":\"ypql\",\"tier\":\"Premium\",\"size\":\"kerqwkyh\",\"family\":\"bopgxedkowepbqp\",\"capacity\":1062083446},\"capacity\":{\"minimum\":2091376747,\"maximum\":2104767633,\"step\":561719480,\"default\":1094493551,\"allowedValues\":[922836414]}}]}")
             .toObject(DeploymentSkuListResult.class);
-        Assertions.assertEquals("ostronz", model.nextLink());
+        Assertions.assertEquals("svuo", model.nextLink());
     }
 }

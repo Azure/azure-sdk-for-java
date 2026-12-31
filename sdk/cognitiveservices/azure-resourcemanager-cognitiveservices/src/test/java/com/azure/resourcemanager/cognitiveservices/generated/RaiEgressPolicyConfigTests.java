@@ -25,39 +25,39 @@ public final class RaiEgressPolicyConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiEgressPolicyConfig model = BinaryData.fromString(
-            "{\"mode\":\"Enforced\",\"defaultAction\":\"Deny\",\"description\":\"rzx\",\"rules\":[{\"name\":\"wsrsxkrplbja\",\"description\":\"jwwviy\",\"ruleType\":\"Fqdn\",\"match\":{\"host\":\"uhbrnnhjxsq\",\"path\":\"hqkb\"},\"action\":{\"actionType\":\"Allow\",\"headers\":[{\"operation\":\"Insert\",\"name\":\"ozycy\",\"value\":\"qyhgf\",\"valueRef\":{}}],\"rewrite\":{\"scheme\":\"http\",\"host\":\"xbsfledynoj\",\"path\":\"iuwfbzkkdtnhqsy\"}}},{\"name\":\"ljselp\",\"description\":\"bafvafhlbylcc\",\"ruleType\":\"Fqdn\",\"match\":{\"host\":\"rhyzdf\",\"path\":\"sofpltd\"},\"action\":{\"actionType\":\"Deny\",\"headers\":[{\"operation\":\"Insert\",\"name\":\"rhvhfnracwnpqigt\",\"value\":\"jwouhda\",\"valueRef\":{}},{\"operation\":\"Set\",\"name\":\"grbjbxsjybvitvqk\",\"value\":\"az\",\"valueRef\":{}}],\"rewrite\":{\"scheme\":\"https\",\"host\":\"m\",\"path\":\"dchozfnkfexl\"}}},{\"name\":\"xn\",\"description\":\"kizvoa\",\"ruleType\":\"Fqdn\",\"match\":{\"host\":\"q\",\"path\":\"uwiguyxlyk\"},\"action\":{\"actionType\":\"Deny\",\"headers\":[{\"operation\":\"Insert\",\"name\":\"zc\",\"value\":\"hmpejtlkexaonw\",\"valueRef\":{}}],\"rewrite\":{\"scheme\":\"http\",\"host\":\"rxhxkn\",\"path\":\"crmmkyupijuby\"}}},{\"name\":\"jfkakfqfrke\",\"description\":\"il\",\"ruleType\":\"Fqdn\",\"match\":{\"host\":\"jascowvfdjkpd\",\"path\":\"hlkks\"},\"action\":{\"actionType\":\"Deny\",\"headers\":[{\"operation\":\"Set\",\"name\":\"yfijdkzuqnws\",\"value\":\"huqol\",\"valueRef\":{}},{\"operation\":\"Set\",\"name\":\"luqw\",\"value\":\"lsutrjbh\",\"valueRef\":{}},{\"operation\":\"Insert\",\"name\":\"fhyqezvqqugdrft\",\"value\":\"ve\",\"valueRef\":{}},{\"operation\":\"Remove\",\"name\":\"uquowtljvfwhr\",\"value\":\"gkhyxvrqtvbczsu\",\"valueRef\":{}}],\"rewrite\":{\"scheme\":\"http\",\"host\":\"mepjpf\",\"path\":\"ykgsangpszng\"}}}]}")
+            "{\"mode\":\"Audit\",\"defaultAction\":\"Allow\",\"description\":\"qgdgkkile\",\"rules\":[{\"name\":\"csmknhwt\",\"description\":\"aedorvvmqf\",\"ruleType\":\"Fqdn\",\"match\":{\"host\":\"bdgwumgxdgd\",\"path\":\"abgdexj\"},\"action\":{\"actionType\":\"Allow\",\"headers\":[{\"operation\":\"Insert\",\"name\":\"aqwotmmwl\",\"value\":\"olsrsxapt\",\"valueRef\":{}},{\"operation\":\"Set\",\"name\":\"excgjokjljnhvl\",\"value\":\"bekpeeksnbksdqhj\",\"valueRef\":{}},{\"operation\":\"Set\",\"name\":\"lxeslkhh\",\"value\":\"tcpoqma\",\"valueRef\":{}},{\"operation\":\"Remove\",\"name\":\"qjwgoknlej\",\"value\":\"kxybwfdbkj\",\"valueRef\":{}}],\"rewrite\":{\"scheme\":\"http\",\"host\":\"vkzykjtjknsxf\",\"path\":\"shcdpkupnqrmg\"}}},{\"name\":\"fbpkuw\",\"description\":\"oiojfizfavkjzwfb\",\"ruleType\":\"Fqdn\",\"match\":{\"host\":\"kmmfzsbf\",\"path\":\"rzx\"},\"action\":{\"actionType\":\"Allow\",\"headers\":[{\"operation\":\"Remove\",\"name\":\"rsxkr\",\"value\":\"bjazejwwviy\",\"valueRef\":{}},{\"operation\":\"Set\",\"name\":\"suhbrnn\",\"value\":\"xs\",\"valueRef\":{}},{\"operation\":\"Remove\",\"name\":\"hqkb\",\"value\":\"etpozycyqiq\",\"valueRef\":{}}],\"rewrite\":{\"scheme\":\"http\",\"host\":\"tzlexbs\",\"path\":\"e\"}}}]}")
             .toObject(RaiEgressPolicyConfig.class);
-        Assertions.assertEquals(RaiEgressMode.ENFORCED, model.mode());
-        Assertions.assertEquals(RaiEgressDefaultAction.DENY, model.defaultAction());
-        Assertions.assertEquals("rzx", model.description());
-        Assertions.assertEquals("wsrsxkrplbja", model.rules().get(0).name());
-        Assertions.assertEquals("jwwviy", model.rules().get(0).description());
+        Assertions.assertEquals(RaiEgressMode.AUDIT, model.mode());
+        Assertions.assertEquals(RaiEgressDefaultAction.ALLOW, model.defaultAction());
+        Assertions.assertEquals("qgdgkkile", model.description());
+        Assertions.assertEquals("csmknhwt", model.rules().get(0).name());
+        Assertions.assertEquals("aedorvvmqf", model.rules().get(0).description());
         Assertions.assertEquals(RaiEgressRuleType.FQDN, model.rules().get(0).ruleType());
-        Assertions.assertEquals("uhbrnnhjxsq", model.rules().get(0).match().host());
-        Assertions.assertEquals("hqkb", model.rules().get(0).match().path());
+        Assertions.assertEquals("bdgwumgxdgd", model.rules().get(0).match().host());
+        Assertions.assertEquals("abgdexj", model.rules().get(0).match().path());
         Assertions.assertEquals(RaiEgressRuleActionType.ALLOW, model.rules().get(0).action().actionType());
         Assertions.assertEquals(RaiEgressHeaderOperation.INSERT,
             model.rules().get(0).action().headers().get(0).operation());
-        Assertions.assertEquals("ozycy", model.rules().get(0).action().headers().get(0).name());
-        Assertions.assertEquals("qyhgf", model.rules().get(0).action().headers().get(0).value());
+        Assertions.assertEquals("aqwotmmwl", model.rules().get(0).action().headers().get(0).name());
+        Assertions.assertEquals("olsrsxapt", model.rules().get(0).action().headers().get(0).value());
         Assertions.assertEquals(RaiEgressScheme.HTTP, model.rules().get(0).action().rewrite().scheme());
-        Assertions.assertEquals("xbsfledynoj", model.rules().get(0).action().rewrite().host());
-        Assertions.assertEquals("iuwfbzkkdtnhqsy", model.rules().get(0).action().rewrite().path());
+        Assertions.assertEquals("vkzykjtjknsxf", model.rules().get(0).action().rewrite().host());
+        Assertions.assertEquals("shcdpkupnqrmg", model.rules().get(0).action().rewrite().path());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiEgressPolicyConfig model
-            = new RaiEgressPolicyConfig().withMode(RaiEgressMode.ENFORCED)
-                .withDefaultAction(RaiEgressDefaultAction.DENY)
-                .withDescription("rzx")
+            = new RaiEgressPolicyConfig().withMode(RaiEgressMode.AUDIT)
+                .withDefaultAction(RaiEgressDefaultAction.ALLOW)
+                .withDescription("qgdgkkile")
                 .withRules(
                     Arrays
                         .asList(
-                            new RaiEgressRule().withName("wsrsxkrplbja")
-                                .withDescription("jwwviy")
+                            new RaiEgressRule().withName("csmknhwt")
+                                .withDescription("aedorvvmqf")
                                 .withRuleType(RaiEgressRuleType.FQDN)
-                                .withMatch(new RaiEgressRuleMatch().withHost("uhbrnnhjxsq").withPath("hqkb"))
+                                .withMatch(new RaiEgressRuleMatch().withHost("bdgwumgxdgd").withPath("abgdexj"))
                                 .withAction(
                                     new RaiEgressRuleAction().withActionType(RaiEgressRuleActionType.ALLOW)
                                         .withHeaders(
@@ -65,85 +65,65 @@ public final class RaiEgressPolicyConfigTests {
                                                 .asList(
                                                     new RaiEgressHeaderTransform()
                                                         .withOperation(RaiEgressHeaderOperation.INSERT)
-                                                        .withName("ozycy")
-                                                        .withValue("qyhgf")
+                                                        .withName("aqwotmmwl")
+                                                        .withValue("olsrsxapt")
+                                                        .withValueRef(new RaiEgressHeaderValueRef()),
+                                                    new RaiEgressHeaderTransform()
+                                                        .withOperation(RaiEgressHeaderOperation.SET)
+                                                        .withName("excgjokjljnhvl")
+                                                        .withValue("bekpeeksnbksdqhj")
+                                                        .withValueRef(new RaiEgressHeaderValueRef()),
+                                                    new RaiEgressHeaderTransform()
+                                                        .withOperation(RaiEgressHeaderOperation.SET)
+                                                        .withName("lxeslkhh")
+                                                        .withValue("tcpoqma")
+                                                        .withValueRef(new RaiEgressHeaderValueRef()),
+                                                    new RaiEgressHeaderTransform()
+                                                        .withOperation(RaiEgressHeaderOperation.REMOVE)
+                                                        .withName("qjwgoknlej")
+                                                        .withValue("kxybwfdbkj")
                                                         .withValueRef(new RaiEgressHeaderValueRef())))
                                         .withRewrite(
                                             new RaiEgressRewriteTarget().withScheme(RaiEgressScheme.HTTP)
-                                                .withHost("xbsfledynoj")
-                                                .withPath("iuwfbzkkdtnhqsy"))),
-                            new RaiEgressRule().withName("ljselp")
-                                .withDescription("bafvafhlbylcc")
+                                                .withHost("vkzykjtjknsxf")
+                                                .withPath("shcdpkupnqrmg"))),
+                            new RaiEgressRule().withName("fbpkuw")
+                                .withDescription("oiojfizfavkjzwfb")
                                 .withRuleType(RaiEgressRuleType.FQDN)
-                                .withMatch(new RaiEgressRuleMatch().withHost("rhyzdf").withPath("sofpltd"))
-                                .withAction(new RaiEgressRuleAction().withActionType(RaiEgressRuleActionType.DENY)
+                                .withMatch(new RaiEgressRuleMatch().withHost("kmmfzsbf").withPath("rzx"))
+                                .withAction(new RaiEgressRuleAction().withActionType(RaiEgressRuleActionType.ALLOW)
                                     .withHeaders(Arrays.asList(
-                                        new RaiEgressHeaderTransform().withOperation(RaiEgressHeaderOperation.INSERT)
-                                            .withName("rhvhfnracwnpqigt")
-                                            .withValue("jwouhda")
+                                        new RaiEgressHeaderTransform().withOperation(RaiEgressHeaderOperation.REMOVE)
+                                            .withName("rsxkr")
+                                            .withValue("bjazejwwviy")
                                             .withValueRef(new RaiEgressHeaderValueRef()),
                                         new RaiEgressHeaderTransform().withOperation(RaiEgressHeaderOperation.SET)
-                                            .withName("grbjbxsjybvitvqk")
-                                            .withValue("az")
-                                            .withValueRef(new RaiEgressHeaderValueRef())))
-                                    .withRewrite(new RaiEgressRewriteTarget().withScheme(RaiEgressScheme.HTTPS)
-                                        .withHost("m")
-                                        .withPath("dchozfnkfexl"))),
-                            new RaiEgressRule().withName("xn")
-                                .withDescription("kizvoa")
-                                .withRuleType(RaiEgressRuleType.FQDN)
-                                .withMatch(new RaiEgressRuleMatch().withHost("q").withPath("uwiguyxlyk"))
-                                .withAction(
-                                    new RaiEgressRuleAction().withActionType(RaiEgressRuleActionType.DENY)
-                                        .withHeaders(Arrays.asList(new RaiEgressHeaderTransform()
-                                            .withOperation(RaiEgressHeaderOperation.INSERT)
-                                            .withName("zc")
-                                            .withValue("hmpejtlkexaonw")
-                                            .withValueRef(new RaiEgressHeaderValueRef())))
-                                        .withRewrite(new RaiEgressRewriteTarget().withScheme(RaiEgressScheme.HTTP)
-                                            .withHost("rxhxkn")
-                                            .withPath("crmmkyupijuby"))),
-                            new RaiEgressRule().withName("jfkakfqfrke")
-                                .withDescription("il")
-                                .withRuleType(RaiEgressRuleType.FQDN)
-                                .withMatch(new RaiEgressRuleMatch().withHost("jascowvfdjkpd").withPath("hlkks"))
-                                .withAction(new RaiEgressRuleAction().withActionType(RaiEgressRuleActionType.DENY)
-                                    .withHeaders(Arrays.asList(
-                                        new RaiEgressHeaderTransform().withOperation(RaiEgressHeaderOperation.SET)
-                                            .withName("yfijdkzuqnws")
-                                            .withValue("huqol")
-                                            .withValueRef(new RaiEgressHeaderValueRef()),
-                                        new RaiEgressHeaderTransform().withOperation(RaiEgressHeaderOperation.SET)
-                                            .withName("luqw")
-                                            .withValue("lsutrjbh")
-                                            .withValueRef(new RaiEgressHeaderValueRef()),
-                                        new RaiEgressHeaderTransform().withOperation(RaiEgressHeaderOperation.INSERT)
-                                            .withName("fhyqezvqqugdrft")
-                                            .withValue("ve")
+                                            .withName("suhbrnn")
+                                            .withValue("xs")
                                             .withValueRef(new RaiEgressHeaderValueRef()),
                                         new RaiEgressHeaderTransform().withOperation(RaiEgressHeaderOperation.REMOVE)
-                                            .withName("uquowtljvfwhr")
-                                            .withValue("gkhyxvrqtvbczsu")
+                                            .withName("hqkb")
+                                            .withValue("etpozycyqiq")
                                             .withValueRef(new RaiEgressHeaderValueRef())))
                                     .withRewrite(new RaiEgressRewriteTarget().withScheme(RaiEgressScheme.HTTP)
-                                        .withHost("mepjpf")
-                                        .withPath("ykgsangpszng")))));
+                                        .withHost("tzlexbs")
+                                        .withPath("e")))));
         model = BinaryData.fromObject(model).toObject(RaiEgressPolicyConfig.class);
-        Assertions.assertEquals(RaiEgressMode.ENFORCED, model.mode());
-        Assertions.assertEquals(RaiEgressDefaultAction.DENY, model.defaultAction());
-        Assertions.assertEquals("rzx", model.description());
-        Assertions.assertEquals("wsrsxkrplbja", model.rules().get(0).name());
-        Assertions.assertEquals("jwwviy", model.rules().get(0).description());
+        Assertions.assertEquals(RaiEgressMode.AUDIT, model.mode());
+        Assertions.assertEquals(RaiEgressDefaultAction.ALLOW, model.defaultAction());
+        Assertions.assertEquals("qgdgkkile", model.description());
+        Assertions.assertEquals("csmknhwt", model.rules().get(0).name());
+        Assertions.assertEquals("aedorvvmqf", model.rules().get(0).description());
         Assertions.assertEquals(RaiEgressRuleType.FQDN, model.rules().get(0).ruleType());
-        Assertions.assertEquals("uhbrnnhjxsq", model.rules().get(0).match().host());
-        Assertions.assertEquals("hqkb", model.rules().get(0).match().path());
+        Assertions.assertEquals("bdgwumgxdgd", model.rules().get(0).match().host());
+        Assertions.assertEquals("abgdexj", model.rules().get(0).match().path());
         Assertions.assertEquals(RaiEgressRuleActionType.ALLOW, model.rules().get(0).action().actionType());
         Assertions.assertEquals(RaiEgressHeaderOperation.INSERT,
             model.rules().get(0).action().headers().get(0).operation());
-        Assertions.assertEquals("ozycy", model.rules().get(0).action().headers().get(0).name());
-        Assertions.assertEquals("qyhgf", model.rules().get(0).action().headers().get(0).value());
+        Assertions.assertEquals("aqwotmmwl", model.rules().get(0).action().headers().get(0).name());
+        Assertions.assertEquals("olsrsxapt", model.rules().get(0).action().headers().get(0).value());
         Assertions.assertEquals(RaiEgressScheme.HTTP, model.rules().get(0).action().rewrite().scheme());
-        Assertions.assertEquals("xbsfledynoj", model.rules().get(0).action().rewrite().host());
-        Assertions.assertEquals("iuwfbzkkdtnhqsy", model.rules().get(0).action().rewrite().path());
+        Assertions.assertEquals("vkzykjtjknsxf", model.rules().get(0).action().rewrite().host());
+        Assertions.assertEquals("shcdpkupnqrmg", model.rules().get(0).action().rewrite().path());
     }
 }

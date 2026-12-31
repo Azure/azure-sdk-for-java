@@ -12,18 +12,18 @@ public final class RaiEgressManagedIdentityRefTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiEgressManagedIdentityRef model
-            = BinaryData.fromString("{\"resource\":\"ilialwcjgc\",\"format\":\"bcccgzpra\"}")
+            = BinaryData.fromString("{\"resource\":\"ke\",\"format\":\"onwivkcqhrxhxkn\"}")
                 .toObject(RaiEgressManagedIdentityRef.class);
-        Assertions.assertEquals("ilialwcjgc", model.resource());
-        Assertions.assertEquals("bcccgzpra", model.format());
+        Assertions.assertEquals("ke", model.resource());
+        Assertions.assertEquals("onwivkcqhrxhxkn", model.format());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiEgressManagedIdentityRef model
-            = new RaiEgressManagedIdentityRef().withResource("ilialwcjgc").withFormat("bcccgzpra");
+            = new RaiEgressManagedIdentityRef().withResource("ke").withFormat("onwivkcqhrxhxkn");
         model = BinaryData.fromObject(model).toObject(RaiEgressManagedIdentityRef.class);
-        Assertions.assertEquals("ilialwcjgc", model.resource());
-        Assertions.assertEquals("bcccgzpra", model.format());
+        Assertions.assertEquals("ke", model.resource());
+        Assertions.assertEquals("onwivkcqhrxhxkn", model.format());
     }
 }

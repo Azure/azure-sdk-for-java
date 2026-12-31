@@ -15,18 +15,18 @@ public final class OutboundRuleBasicResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OutboundRuleBasicResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"Dependency\",\"status\":\"Deleting\",\"errorInformation\":\"xzubfjzabbwzgv\",\"parentRuleNames\":[\"ixcdckixs\"]},\"id\":\"aigavkmvyxzerejr\",\"name\":\"pzjbyetjxryo\",\"type\":\"taeitwhlbecgihz\"}")
+            "{\"properties\":{\"type\":\"OutboundRule\",\"category\":\"Required\",\"status\":\"Provisioning\",\"errorInformation\":\"zpujzflmcdsg\",\"parentRuleNames\":[\"lujiswlluunxhfw\",\"fxzf\"]},\"id\":\"geupcknece\",\"name\":\"kgrvfpsjd\",\"type\":\"ngsy\"}")
             .toObject(OutboundRuleBasicResourceInner.class);
-        Assertions.assertEquals(RuleCategory.DEPENDENCY, model.properties().category());
-        Assertions.assertEquals(RuleStatus.DELETING, model.properties().status());
+        Assertions.assertEquals(RuleCategory.REQUIRED, model.properties().category());
+        Assertions.assertEquals(RuleStatus.PROVISIONING, model.properties().status());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         OutboundRuleBasicResourceInner model = new OutboundRuleBasicResourceInner()
-            .withProperties(new OutboundRule().withCategory(RuleCategory.DEPENDENCY).withStatus(RuleStatus.DELETING));
+            .withProperties(new OutboundRule().withCategory(RuleCategory.REQUIRED).withStatus(RuleStatus.PROVISIONING));
         model = BinaryData.fromObject(model).toObject(OutboundRuleBasicResourceInner.class);
-        Assertions.assertEquals(RuleCategory.DEPENDENCY, model.properties().category());
-        Assertions.assertEquals(RuleStatus.DELETING, model.properties().status());
+        Assertions.assertEquals(RuleCategory.REQUIRED, model.properties().category());
+        Assertions.assertEquals(RuleStatus.PROVISIONING, model.properties().status());
     }
 }

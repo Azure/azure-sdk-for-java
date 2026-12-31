@@ -15,10 +15,10 @@ public final class AbusePenaltyTests {
     public void testDeserialize() throws Exception {
         AbusePenalty model = BinaryData
             .fromString(
-                "{\"action\":\"Block\",\"rateLimitPercentage\":71.42319,\"expiration\":\"2021-03-17T23:59:37Z\"}")
+                "{\"action\":\"Throttle\",\"rateLimitPercentage\":99.41018,\"expiration\":\"2021-06-27T05:29:39Z\"}")
             .toObject(AbusePenalty.class);
-        Assertions.assertEquals(AbusePenaltyAction.BLOCK, model.action());
-        Assertions.assertEquals(71.42319F, model.rateLimitPercentage());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-17T23:59:37Z"), model.expiration());
+        Assertions.assertEquals(AbusePenaltyAction.THROTTLE, model.action());
+        Assertions.assertEquals(99.41018F, model.rateLimitPercentage());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-27T05:29:39Z"), model.expiration());
     }
 }

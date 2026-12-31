@@ -12,18 +12,18 @@ public final class DeploymentCapacitySettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DeploymentCapacitySettings model
-            = BinaryData.fromString("{\"designatedCapacity\":84977587,\"priority\":440993445}")
+            = BinaryData.fromString("{\"designatedCapacity\":348550148,\"priority\":1644492935}")
                 .toObject(DeploymentCapacitySettings.class);
-        Assertions.assertEquals(84977587, model.designatedCapacity());
-        Assertions.assertEquals(440993445, model.priority());
+        Assertions.assertEquals(348550148, model.designatedCapacity());
+        Assertions.assertEquals(1644492935, model.priority());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DeploymentCapacitySettings model
-            = new DeploymentCapacitySettings().withDesignatedCapacity(84977587).withPriority(440993445);
+            = new DeploymentCapacitySettings().withDesignatedCapacity(348550148).withPriority(1644492935);
         model = BinaryData.fromObject(model).toObject(DeploymentCapacitySettings.class);
-        Assertions.assertEquals(84977587, model.designatedCapacity());
-        Assertions.assertEquals(440993445, model.priority());
+        Assertions.assertEquals(348550148, model.designatedCapacity());
+        Assertions.assertEquals(1644492935, model.priority());
     }
 }

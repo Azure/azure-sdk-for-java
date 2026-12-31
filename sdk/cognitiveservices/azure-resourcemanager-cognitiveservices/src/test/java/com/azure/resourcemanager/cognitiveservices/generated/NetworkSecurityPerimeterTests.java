@@ -11,11 +11,11 @@ import org.junit.jupiter.api.Assertions;
 public final class NetworkSecurityPerimeterTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        NetworkSecurityPerimeter model
-            = BinaryData.fromString("{\"id\":\"brekqhsqhtf\",\"perimeterGuid\":\"pqbye\",\"location\":\"wy\"}")
-                .toObject(NetworkSecurityPerimeter.class);
-        Assertions.assertEquals("brekqhsqhtf", model.id());
-        Assertions.assertEquals("pqbye", model.perimeterGuid());
-        Assertions.assertEquals("wy", model.location());
+        NetworkSecurityPerimeter model = BinaryData
+            .fromString("{\"id\":\"zanhmkvfru\",\"perimeterGuid\":\"udrbcpftxudqyem\",\"location\":\"unaucm\"}")
+            .toObject(NetworkSecurityPerimeter.class);
+        Assertions.assertEquals("zanhmkvfru", model.id());
+        Assertions.assertEquals("udrbcpftxudqyem", model.perimeterGuid());
+        Assertions.assertEquals("unaucm", model.location());
     }
 }

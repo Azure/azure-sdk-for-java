@@ -22,13 +22,13 @@ public final class ManagedNetworkSettingsInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedNetworkSettingsInner model = BinaryData.fromString(
-            "{\"isolationMode\":\"AllowOnlyApprovedOutbound\",\"networkId\":\"pinmg\",\"outboundRules\":{\"nskbggicnqwl\":{\"type\":\"OutboundRule\",\"category\":\"Dependency\",\"status\":\"Provisioning\",\"errorInformation\":\"zgfragjh\",\"parentRuleNames\":[\"xlobkdbtqhv\",\"mniiqyholh\"]},\"edyybruholaemwcg\":{\"type\":\"OutboundRule\",\"category\":\"Required\",\"status\":\"Failed\",\"errorInformation\":\"lxkrk\",\"parentRuleNames\":[\"xrktjcjigcw\",\"sp\",\"nbqx\",\"sevchefpg\"]},\"ygnbknhjgclxaxwc\":{\"type\":\"OutboundRule\",\"category\":\"UserDefined\",\"status\":\"Failed\",\"errorInformation\":\"aabsq\",\"parentRuleNames\":[\"nbzaowcahdkmb\",\"smihrijezbfsjwfc\",\"glkvbgukbsv\",\"wyo\"]}},\"status\":{\"status\":\"Inactive\"},\"firewallSku\":\"Basic\",\"managedNetworkKind\":\"V2\",\"firewallPublicIpAddress\":\"ucszgh\",\"provisioningState\":\"Deleting\"}")
+            "{\"isolationMode\":\"AllowOnlyApprovedOutbound\",\"networkId\":\"bhaah\",\"outboundRules\":{\"ikesmkwtzgfr\":{\"type\":\"OutboundRule\",\"category\":\"Recommended\",\"status\":\"Failed\",\"errorInformation\":\"pfixoskkzd\",\"parentRuleNames\":[\"sujybsrwzz\",\"rgt\",\"dhmfppinm\"]}},\"status\":{\"status\":\"Active\"},\"firewallSku\":\"Standard\",\"managedNetworkKind\":\"V2\",\"firewallPublicIpAddress\":\"obkdbtqhvmmnii\",\"provisioningState\":\"Deleting\"}")
             .toObject(ManagedNetworkSettingsInner.class);
         Assertions.assertEquals(IsolationMode.ALLOW_ONLY_APPROVED_OUTBOUND, model.isolationMode());
-        Assertions.assertEquals(RuleCategory.DEPENDENCY, model.outboundRules().get("nskbggicnqwl").category());
-        Assertions.assertEquals(RuleStatus.PROVISIONING, model.outboundRules().get("nskbggicnqwl").status());
-        Assertions.assertEquals(ManagedNetworkStatus.INACTIVE, model.status().status());
-        Assertions.assertEquals(FirewallSku.BASIC, model.firewallSku());
+        Assertions.assertEquals(RuleCategory.RECOMMENDED, model.outboundRules().get("ikesmkwtzgfr").category());
+        Assertions.assertEquals(RuleStatus.FAILED, model.outboundRules().get("ikesmkwtzgfr").status());
+        Assertions.assertEquals(ManagedNetworkStatus.ACTIVE, model.status().status());
+        Assertions.assertEquals(FirewallSku.STANDARD, model.firewallSku());
         Assertions.assertEquals(ManagedNetworkKind.V2, model.managedNetworkKind());
     }
 
@@ -36,21 +36,17 @@ public final class ManagedNetworkSettingsInnerTests {
     public void testSerialize() throws Exception {
         ManagedNetworkSettingsInner model
             = new ManagedNetworkSettingsInner().withIsolationMode(IsolationMode.ALLOW_ONLY_APPROVED_OUTBOUND)
-                .withOutboundRules(mapOf("nskbggicnqwl",
-                    new OutboundRule().withCategory(RuleCategory.DEPENDENCY).withStatus(RuleStatus.PROVISIONING),
-                    "edyybruholaemwcg",
-                    new OutboundRule().withCategory(RuleCategory.REQUIRED).withStatus(RuleStatus.FAILED),
-                    "ygnbknhjgclxaxwc",
-                    new OutboundRule().withCategory(RuleCategory.USER_DEFINED).withStatus(RuleStatus.FAILED)))
-                .withStatus(new ManagedNetworkProvisionStatusInner().withStatus(ManagedNetworkStatus.INACTIVE))
-                .withFirewallSku(FirewallSku.BASIC)
+                .withOutboundRules(mapOf("ikesmkwtzgfr",
+                    new OutboundRule().withCategory(RuleCategory.RECOMMENDED).withStatus(RuleStatus.FAILED)))
+                .withStatus(new ManagedNetworkProvisionStatusInner().withStatus(ManagedNetworkStatus.ACTIVE))
+                .withFirewallSku(FirewallSku.STANDARD)
                 .withManagedNetworkKind(ManagedNetworkKind.V2);
         model = BinaryData.fromObject(model).toObject(ManagedNetworkSettingsInner.class);
         Assertions.assertEquals(IsolationMode.ALLOW_ONLY_APPROVED_OUTBOUND, model.isolationMode());
-        Assertions.assertEquals(RuleCategory.DEPENDENCY, model.outboundRules().get("nskbggicnqwl").category());
-        Assertions.assertEquals(RuleStatus.PROVISIONING, model.outboundRules().get("nskbggicnqwl").status());
-        Assertions.assertEquals(ManagedNetworkStatus.INACTIVE, model.status().status());
-        Assertions.assertEquals(FirewallSku.BASIC, model.firewallSku());
+        Assertions.assertEquals(RuleCategory.RECOMMENDED, model.outboundRules().get("ikesmkwtzgfr").category());
+        Assertions.assertEquals(RuleStatus.FAILED, model.outboundRules().get("ikesmkwtzgfr").status());
+        Assertions.assertEquals(ManagedNetworkStatus.ACTIVE, model.status().status());
+        Assertions.assertEquals(FirewallSku.STANDARD, model.firewallSku());
         Assertions.assertEquals(ManagedNetworkKind.V2, model.managedNetworkKind());
     }
 

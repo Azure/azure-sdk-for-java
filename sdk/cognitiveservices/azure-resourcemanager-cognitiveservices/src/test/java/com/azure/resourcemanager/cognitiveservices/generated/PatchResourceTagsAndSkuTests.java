@@ -16,32 +16,32 @@ public final class PatchResourceTagsAndSkuTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PatchResourceTagsAndSku model = BinaryData.fromString(
-            "{\"sku\":{\"name\":\"erqwkyhkobopg\",\"tier\":\"Standard\",\"size\":\"owepbqpcrfkb\",\"family\":\"csnjvcdwxlpqekft\",\"capacity\":2013442569},\"tags\":{\"dvypgikdgsz\":\"syingwfqatmtdht\",\"birryuzhl\":\"w\",\"qrvqq\":\"kj\"}}")
+            "{\"sku\":{\"name\":\"ejzanlfz\",\"tier\":\"Premium\",\"size\":\"rmbzo\",\"family\":\"kixrj\",\"capacity\":1122267125},\"tags\":{\"szrnwo\":\"zpfrla\",\"bt\":\"indfpwpjyl\"}}")
             .toObject(PatchResourceTagsAndSku.class);
-        Assertions.assertEquals("syingwfqatmtdht", model.tags().get("dvypgikdgsz"));
-        Assertions.assertEquals("erqwkyhkobopg", model.sku().name());
-        Assertions.assertEquals(SkuTier.STANDARD, model.sku().tier());
-        Assertions.assertEquals("owepbqpcrfkb", model.sku().size());
-        Assertions.assertEquals("csnjvcdwxlpqekft", model.sku().family());
-        Assertions.assertEquals(2013442569, model.sku().capacity());
+        Assertions.assertEquals("zpfrla", model.tags().get("szrnwo"));
+        Assertions.assertEquals("ejzanlfz", model.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
+        Assertions.assertEquals("rmbzo", model.sku().size());
+        Assertions.assertEquals("kixrj", model.sku().family());
+        Assertions.assertEquals(1122267125, model.sku().capacity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PatchResourceTagsAndSku model = new PatchResourceTagsAndSku()
-            .withTags(mapOf("dvypgikdgsz", "syingwfqatmtdht", "birryuzhl", "w", "qrvqq", "kj"))
-            .withSku(new Sku().withName("erqwkyhkobopg")
-                .withTier(SkuTier.STANDARD)
-                .withSize("owepbqpcrfkb")
-                .withFamily("csnjvcdwxlpqekft")
-                .withCapacity(2013442569));
+        PatchResourceTagsAndSku model
+            = new PatchResourceTagsAndSku().withTags(mapOf("szrnwo", "zpfrla", "bt", "indfpwpjyl"))
+                .withSku(new Sku().withName("ejzanlfz")
+                    .withTier(SkuTier.PREMIUM)
+                    .withSize("rmbzo")
+                    .withFamily("kixrj")
+                    .withCapacity(1122267125));
         model = BinaryData.fromObject(model).toObject(PatchResourceTagsAndSku.class);
-        Assertions.assertEquals("syingwfqatmtdht", model.tags().get("dvypgikdgsz"));
-        Assertions.assertEquals("erqwkyhkobopg", model.sku().name());
-        Assertions.assertEquals(SkuTier.STANDARD, model.sku().tier());
-        Assertions.assertEquals("owepbqpcrfkb", model.sku().size());
-        Assertions.assertEquals("csnjvcdwxlpqekft", model.sku().family());
-        Assertions.assertEquals(2013442569, model.sku().capacity());
+        Assertions.assertEquals("zpfrla", model.tags().get("szrnwo"));
+        Assertions.assertEquals("ejzanlfz", model.sku().name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.sku().tier());
+        Assertions.assertEquals("rmbzo", model.sku().size());
+        Assertions.assertEquals("kixrj", model.sku().family());
+        Assertions.assertEquals(1122267125, model.sku().capacity());
     }
 
     // Use "Map.of" if available

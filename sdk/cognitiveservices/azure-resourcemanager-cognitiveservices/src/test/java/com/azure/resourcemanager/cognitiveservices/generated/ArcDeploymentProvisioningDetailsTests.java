@@ -13,9 +13,9 @@ public final class ArcDeploymentProvisioningDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ArcDeploymentProvisioningDetails model = BinaryData
-            .fromString("{\"message\":\"yctsdbtqgkuj\",\"lastOperationTimestamp\":\"2021-10-20T16:36:50Z\"}")
+            .fromString("{\"message\":\"ddorgmynltwmpft\",\"lastOperationTimestamp\":\"2021-11-24T11:01:37Z\"}")
             .toObject(ArcDeploymentProvisioningDetails.class);
-        Assertions.assertEquals("yctsdbtqgkuj", model.message());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-10-20T16:36:50Z"), model.lastOperationTimestamp());
+        Assertions.assertEquals("ddorgmynltwmpft", model.message());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-24T11:01:37Z"), model.lastOperationTimestamp());
     }
 }

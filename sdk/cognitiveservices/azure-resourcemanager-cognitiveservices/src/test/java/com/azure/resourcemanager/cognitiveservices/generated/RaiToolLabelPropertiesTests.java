@@ -17,33 +17,26 @@ public final class RaiToolLabelPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiToolLabelProperties model = BinaryData.fromString(
-            "{\"toolConnectionName\":\"lsmmdqgmi\",\"accountScope\":{\"labelValues\":{\"inklogxs\":\"mcqrhnxt\",\"bjwzzos\":\"tzarhzvqnsqktc\"}},\"projectScopes\":[{\"project\":\"ybtglwk\",\"labelValues\":{\"mqbmfuvqarwz\":\"gajsqjc\",\"fgtdmbvx\":\"uqrebluimmbwx\",\"budbt\":\"kraokq\"}},{\"project\":\"aokbavlyttaaknwf\",\"labelValues\":{\"ekscbctnanqimwbz\":\"ebsmhpdujdigato\"}},{\"project\":\"pdcldpka\",\"labelValues\":{\"ksqmudmfcoibi\":\"snlaimoux\"}},{\"project\":\"ziuswsw\",\"labelValues\":{\"fwbivqvo\":\"kbqsjhbtqqvyfscy\"}}]}")
+            "{\"toolConnectionName\":\"iahxmfqryarvs\",\"accountScope\":{\"labelValues\":{\"btl\":\"glcjkayspthzod\",\"kfmkmfdjxyxgbk\":\"jtgblios\",\"l\":\"qvjcteoe\",\"xv\":\"slskkz\"}},\"projectScopes\":[{\"project\":\"dpvocojhpcn\",\"labelValues\":{\"iv\":\"xzfsnggytexvzilm\",\"zdajlskzptjxu\":\"kwwwnckn\"}}]}")
             .toObject(RaiToolLabelProperties.class);
-        Assertions.assertEquals("lsmmdqgmi", model.toolConnectionName());
-        Assertions.assertEquals("mcqrhnxt", model.accountScope().labelValues().get("inklogxs"));
-        Assertions.assertEquals("ybtglwk", model.projectScopes().get(0).project());
-        Assertions.assertEquals("gajsqjc", model.projectScopes().get(0).labelValues().get("mqbmfuvqarwz"));
+        Assertions.assertEquals("iahxmfqryarvs", model.toolConnectionName());
+        Assertions.assertEquals("glcjkayspthzod", model.accountScope().labelValues().get("btl"));
+        Assertions.assertEquals("dpvocojhpcn", model.projectScopes().get(0).project());
+        Assertions.assertEquals("xzfsnggytexvzilm", model.projectScopes().get(0).labelValues().get("iv"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiToolLabelProperties model = new RaiToolLabelProperties().withToolConnectionName("lsmmdqgmi")
-            .withAccountScope(new RaiToolLabelPropertiesAccountScope()
-                .withLabelValues(mapOf("inklogxs", "mcqrhnxt", "bjwzzos", "tzarhzvqnsqktc")))
-            .withProjectScopes(Arrays.asList(
-                new RaiToolLabelPropertiesProjectScopesItem().withProject("ybtglwk")
-                    .withLabelValues(mapOf("mqbmfuvqarwz", "gajsqjc", "fgtdmbvx", "uqrebluimmbwx", "budbt", "kraokq")),
-                new RaiToolLabelPropertiesProjectScopesItem().withProject("aokbavlyttaaknwf")
-                    .withLabelValues(mapOf("ekscbctnanqimwbz", "ebsmhpdujdigato")),
-                new RaiToolLabelPropertiesProjectScopesItem().withProject("pdcldpka")
-                    .withLabelValues(mapOf("ksqmudmfcoibi", "snlaimoux")),
-                new RaiToolLabelPropertiesProjectScopesItem().withProject("ziuswsw")
-                    .withLabelValues(mapOf("fwbivqvo", "kbqsjhbtqqvyfscy"))));
+        RaiToolLabelProperties model = new RaiToolLabelProperties().withToolConnectionName("iahxmfqryarvs")
+            .withAccountScope(new RaiToolLabelPropertiesAccountScope().withLabelValues(
+                mapOf("btl", "glcjkayspthzod", "kfmkmfdjxyxgbk", "jtgblios", "l", "qvjcteoe", "xv", "slskkz")))
+            .withProjectScopes(Arrays.asList(new RaiToolLabelPropertiesProjectScopesItem().withProject("dpvocojhpcn")
+                .withLabelValues(mapOf("iv", "xzfsnggytexvzilm", "zdajlskzptjxu", "kwwwnckn"))));
         model = BinaryData.fromObject(model).toObject(RaiToolLabelProperties.class);
-        Assertions.assertEquals("lsmmdqgmi", model.toolConnectionName());
-        Assertions.assertEquals("mcqrhnxt", model.accountScope().labelValues().get("inklogxs"));
-        Assertions.assertEquals("ybtglwk", model.projectScopes().get(0).project());
-        Assertions.assertEquals("gajsqjc", model.projectScopes().get(0).labelValues().get("mqbmfuvqarwz"));
+        Assertions.assertEquals("iahxmfqryarvs", model.toolConnectionName());
+        Assertions.assertEquals("glcjkayspthzod", model.accountScope().labelValues().get("btl"));
+        Assertions.assertEquals("dpvocojhpcn", model.projectScopes().get(0).project());
+        Assertions.assertEquals("xzfsnggytexvzilm", model.projectScopes().get(0).labelValues().get("iv"));
     }
 
     // Use "Map.of" if available

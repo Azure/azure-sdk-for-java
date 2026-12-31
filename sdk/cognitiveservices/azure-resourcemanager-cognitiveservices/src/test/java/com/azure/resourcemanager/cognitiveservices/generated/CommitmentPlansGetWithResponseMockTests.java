@@ -23,7 +23,7 @@ public final class CommitmentPlansGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Moving\",\"commitmentPlanGuid\":\"eseayuflms\",\"hostingModel\":\"ProvisionedWeb\",\"planType\":\"crolrzesbomp\",\"current\":{\"tier\":\"ymunwjivt\",\"count\":1049882408,\"quota\":{\"quantity\":7867036783827730070,\"unit\":\"dfeujyw\"},\"startDate\":\"lisd\",\"endDate\":\"n\"},\"autoRenew\":true,\"next\":{\"tier\":\"zinlooulpozmd\",\"count\":1578224870,\"quota\":{\"quantity\":3562213362948269182,\"unit\":\"ido\"},\"startDate\":\"ldpoi\",\"endDate\":\"fj\"},\"last\":{\"tier\":\"nhrevimxm\",\"count\":444352711,\"quota\":{\"quantity\":6056273282629210590,\"unit\":\"y\"},\"startDate\":\"dwdsoqtbfkvuozbz\",\"endDate\":\"nqekwankl\"},\"provisioningIssues\":[\"lcydjhtkjse\",\"wiynd\"]},\"tags\":{\"swknpdrgn\":\"onkgobxblrdolen\",\"fqckie\":\"zaofro\"},\"location\":\"rejyoyb\",\"etag\":\"ftusdwmnrt\",\"kind\":\"bucnnrov\",\"sku\":{\"name\":\"epxwsicvwqzocsfs\",\"tier\":\"Enterprise\",\"size\":\"msgpywdibu\",\"family\":\"nr\",\"capacity\":1002037221},\"id\":\"wrhry\",\"name\":\"brbknuubxcwoj\",\"type\":\"upqdv\"}";
+            = "{\"properties\":{\"provisioningState\":\"Moving\",\"commitmentPlanGuid\":\"gnybffqcwwyne\",\"hostingModel\":\"DisconnectedContainer\",\"planType\":\"mwg\",\"current\":{\"tier\":\"ny\",\"count\":1928175296,\"quota\":{\"quantity\":3453373779785698862,\"unit\":\"pxnikouoxf\"},\"startDate\":\"okbskkyporsy\",\"endDate\":\"eunbydlg\"},\"autoRenew\":true,\"next\":{\"tier\":\"uubwts\",\"count\":611745728,\"quota\":{\"quantity\":7155823942423502567,\"unit\":\"qreeo\"},\"startDate\":\"q\",\"endDate\":\"rnbli\"},\"last\":{\"tier\":\"bfb\",\"count\":251345935,\"quota\":{\"quantity\":9166073124707079851,\"unit\":\"pjgqzmiaoaweacf\"},\"startDate\":\"ubuhruetcnxriqz\",\"endDate\":\"ckh\"},\"provisioningIssues\":[\"rrjsurnowobw\",\"rxmyokohlsf\"]},\"tags\":{\"ahuvkqxqkvadmjh\":\"uqjpzh\",\"maajzd\":\"mud\"},\"location\":\"hs\",\"etag\":\"mclyqwwuhyqkaap\",\"kind\":\"ssvkbcbp\",\"sku\":{\"name\":\"ybloccu\",\"tier\":\"Basic\",\"size\":\"zbns\",\"family\":\"vqnpszbeuybut\",\"capacity\":62874951},\"id\":\"fjtvpeyxdyuxur\",\"name\":\"rltqmmij\",\"type\":\"pqfkwnaei\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,24 +33,24 @@ public final class CommitmentPlansGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CommitmentPlan response = manager.commitmentPlans()
-            .getWithResponse("zbflbqmhbiyxx", "wed", "a", com.azure.core.util.Context.NONE)
+            .getWithResponse("rtzea", "gvfvkhbjhmv", "jxs", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("eseayuflms", response.properties().commitmentPlanGuid());
-        Assertions.assertEquals(HostingModel.PROVISIONED_WEB, response.properties().hostingModel());
-        Assertions.assertEquals("crolrzesbomp", response.properties().planType());
-        Assertions.assertEquals("ymunwjivt", response.properties().current().tier());
-        Assertions.assertEquals(1049882408, response.properties().current().count());
+        Assertions.assertEquals("gnybffqcwwyne", response.properties().commitmentPlanGuid());
+        Assertions.assertEquals(HostingModel.DISCONNECTED_CONTAINER, response.properties().hostingModel());
+        Assertions.assertEquals("mwg", response.properties().planType());
+        Assertions.assertEquals("ny", response.properties().current().tier());
+        Assertions.assertEquals(1928175296, response.properties().current().count());
         Assertions.assertTrue(response.properties().autoRenew());
-        Assertions.assertEquals("zinlooulpozmd", response.properties().next().tier());
-        Assertions.assertEquals(1578224870, response.properties().next().count());
-        Assertions.assertEquals("onkgobxblrdolen", response.tags().get("swknpdrgn"));
-        Assertions.assertEquals("rejyoyb", response.location());
-        Assertions.assertEquals("bucnnrov", response.kind());
-        Assertions.assertEquals("epxwsicvwqzocsfs", response.sku().name());
-        Assertions.assertEquals(SkuTier.ENTERPRISE, response.sku().tier());
-        Assertions.assertEquals("msgpywdibu", response.sku().size());
-        Assertions.assertEquals("nr", response.sku().family());
-        Assertions.assertEquals(1002037221, response.sku().capacity());
+        Assertions.assertEquals("uubwts", response.properties().next().tier());
+        Assertions.assertEquals(611745728, response.properties().next().count());
+        Assertions.assertEquals("uqjpzh", response.tags().get("ahuvkqxqkvadmjh"));
+        Assertions.assertEquals("hs", response.location());
+        Assertions.assertEquals("ssvkbcbp", response.kind());
+        Assertions.assertEquals("ybloccu", response.sku().name());
+        Assertions.assertEquals(SkuTier.BASIC, response.sku().tier());
+        Assertions.assertEquals("zbns", response.sku().size());
+        Assertions.assertEquals("vqnpszbeuybut", response.sku().family());
+        Assertions.assertEquals(62874951, response.sku().capacity());
     }
 }

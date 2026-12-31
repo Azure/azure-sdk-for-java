@@ -15,18 +15,18 @@ public final class RaiAcsAnnotatorDefinitionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiAcsAnnotatorDefinition model = BinaryData.fromString(
-            "{\"type\":\"endpoint\",\"d\":\"\\\"dataabgdexj\\\"\",\"sxap\":\"\\\"datajsaqwotmmwllcols\\\"\",\"xcgjokjljnhvlq\":\"\\\"dataefh\\\"\",\"yklxe\":\"\\\"databekpeeksnbksdqhj\\\"\"}")
+            "{\"type\":\"llm\",\"tdacarvvlfn\":\"\\\"dataw\\\"\",\"wenaz\":\"\\\"dataymtpo\\\"\",\"hzr\":\"\\\"datar\\\"\",\"wqapfgsdp\":\"\\\"dataqalsxkd\\\"\"}")
             .toObject(RaiAcsAnnotatorDefinition.class);
-        Assertions.assertEquals(RaiAcsAnnotatorType.ENDPOINT, model.type());
+        Assertions.assertEquals(RaiAcsAnnotatorType.LLM, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiAcsAnnotatorDefinition model = new RaiAcsAnnotatorDefinition().withType(RaiAcsAnnotatorType.ENDPOINT)
-            .withAdditionalProperties(mapOf("sxap", "\"datajsaqwotmmwllcols\"", "d", "\"dataabgdexj\"", "yklxe",
-                "\"databekpeeksnbksdqhj\"", "xcgjokjljnhvlq", "\"dataefh\""));
+        RaiAcsAnnotatorDefinition model = new RaiAcsAnnotatorDefinition().withType(RaiAcsAnnotatorType.LLM)
+            .withAdditionalProperties(mapOf("hzr", "\"datar\"", "wenaz", "\"dataymtpo\"", "wqapfgsdp",
+                "\"dataqalsxkd\"", "tdacarvvlfn", "\"dataw\""));
         model = BinaryData.fromObject(model).toObject(RaiAcsAnnotatorDefinition.class);
-        Assertions.assertEquals(RaiAcsAnnotatorType.ENDPOINT, model.type());
+        Assertions.assertEquals(RaiAcsAnnotatorType.LLM, model.type());
     }
 
     // Use "Map.of" if available

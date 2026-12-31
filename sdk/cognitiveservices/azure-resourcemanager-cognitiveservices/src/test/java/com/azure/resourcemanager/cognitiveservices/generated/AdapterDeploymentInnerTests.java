@@ -13,18 +13,18 @@ public final class AdapterDeploymentInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdapterDeploymentInner model = BinaryData.fromString(
-            "{\"properties\":{\"sourceModelId\":\"jxhzghgo\",\"targetDeploymentName\":\"kynrceqavf\",\"activeTargetDeploymentName\":\"dfmmxjdnajuopjy\",\"provisioningState\":\"ResolvingDNS\",\"lastOperation\":{\"type\":\"Delete\",\"status\":\"Running\",\"requestedTargetDeploymentName\":\"vcwloqd\",\"startedAt\":\"2021-01-10T04:01:34Z\",\"completedAt\":\"2021-11-06T20:58:32Z\"}},\"etag\":\"xxr\",\"id\":\"obuzmsxga\",\"name\":\"tdtkwppthuz\",\"type\":\"pr\"}")
+            "{\"properties\":{\"sourceModelId\":\"ejp\",\"targetDeploymentName\":\"ilhvtozyagjj\",\"activeTargetDeploymentName\":\"k\",\"provisioningState\":\"Failed\",\"lastOperation\":{\"type\":\"Update\",\"status\":\"Accepted\",\"requestedTargetDeploymentName\":\"gffklvqzr\",\"startedAt\":\"2021-01-28T15:41:46Z\",\"completedAt\":\"2021-09-06T15:27:25Z\"}},\"etag\":\"s\",\"id\":\"vq\",\"name\":\"on\",\"type\":\"gnwxl\"}")
             .toObject(AdapterDeploymentInner.class);
-        Assertions.assertEquals("jxhzghgo", model.properties().sourceModelId());
-        Assertions.assertEquals("kynrceqavf", model.properties().targetDeploymentName());
+        Assertions.assertEquals("ejp", model.properties().sourceModelId());
+        Assertions.assertEquals("ilhvtozyagjj", model.properties().targetDeploymentName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AdapterDeploymentInner model = new AdapterDeploymentInner().withProperties(
-            new AdapterDeploymentProperties().withSourceModelId("jxhzghgo").withTargetDeploymentName("kynrceqavf"));
+            new AdapterDeploymentProperties().withSourceModelId("ejp").withTargetDeploymentName("ilhvtozyagjj"));
         model = BinaryData.fromObject(model).toObject(AdapterDeploymentInner.class);
-        Assertions.assertEquals("jxhzghgo", model.properties().sourceModelId());
-        Assertions.assertEquals("kynrceqavf", model.properties().targetDeploymentName());
+        Assertions.assertEquals("ejp", model.properties().sourceModelId());
+        Assertions.assertEquals("ilhvtozyagjj", model.properties().targetDeploymentName());
     }
 }

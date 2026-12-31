@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class RaiBlocklistConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RaiBlocklistConfig model = BinaryData.fromString("{\"blocklistName\":\"ensvkzykjtj\",\"blocking\":true}")
+        RaiBlocklistConfig model = BinaryData.fromString("{\"blocklistName\":\"hta\",\"blocking\":false}")
             .toObject(RaiBlocklistConfig.class);
-        Assertions.assertEquals("ensvkzykjtj", model.blocklistName());
-        Assertions.assertTrue(model.blocking());
+        Assertions.assertEquals("hta", model.blocklistName());
+        Assertions.assertFalse(model.blocking());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiBlocklistConfig model = new RaiBlocklistConfig().withBlocklistName("ensvkzykjtj").withBlocking(true);
+        RaiBlocklistConfig model = new RaiBlocklistConfig().withBlocklistName("hta").withBlocking(false);
         model = BinaryData.fromObject(model).toObject(RaiBlocklistConfig.class);
-        Assertions.assertEquals("ensvkzykjtj", model.blocklistName());
-        Assertions.assertTrue(model.blocking());
+        Assertions.assertEquals("hta", model.blocklistName());
+        Assertions.assertFalse(model.blocking());
     }
 }

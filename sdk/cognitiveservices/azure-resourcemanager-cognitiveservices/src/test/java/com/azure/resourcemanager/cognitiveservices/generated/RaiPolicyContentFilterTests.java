@@ -15,30 +15,30 @@ public final class RaiPolicyContentFilterTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiPolicyContentFilter model = BinaryData.fromString(
-            "{\"name\":\"cpoq\",\"enabled\":false,\"severityThreshold\":\"High\",\"blocking\":false,\"source\":\"PreToolCall\",\"action\":\"RETRY\"}")
+            "{\"name\":\"h\",\"enabled\":false,\"severityThreshold\":\"Medium\",\"blocking\":false,\"source\":\"PreToolCall\",\"action\":\"BLOCKING\"}")
             .toObject(RaiPolicyContentFilter.class);
-        Assertions.assertEquals("cpoq", model.name());
+        Assertions.assertEquals("h", model.name());
         Assertions.assertFalse(model.enabled());
-        Assertions.assertEquals(ContentLevel.HIGH, model.severityThreshold());
+        Assertions.assertEquals(ContentLevel.MEDIUM, model.severityThreshold());
         Assertions.assertFalse(model.blocking());
         Assertions.assertEquals(RaiPolicyContentSource.PRE_TOOL_CALL, model.source());
-        Assertions.assertEquals(RaiActionType.RETRY, model.action());
+        Assertions.assertEquals(RaiActionType.BLOCKING, model.action());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiPolicyContentFilter model = new RaiPolicyContentFilter().withName("cpoq")
+        RaiPolicyContentFilter model = new RaiPolicyContentFilter().withName("h")
             .withEnabled(false)
-            .withSeverityThreshold(ContentLevel.HIGH)
+            .withSeverityThreshold(ContentLevel.MEDIUM)
             .withBlocking(false)
             .withSource(RaiPolicyContentSource.PRE_TOOL_CALL)
-            .withAction(RaiActionType.RETRY);
+            .withAction(RaiActionType.BLOCKING);
         model = BinaryData.fromObject(model).toObject(RaiPolicyContentFilter.class);
-        Assertions.assertEquals("cpoq", model.name());
+        Assertions.assertEquals("h", model.name());
         Assertions.assertFalse(model.enabled());
-        Assertions.assertEquals(ContentLevel.HIGH, model.severityThreshold());
+        Assertions.assertEquals(ContentLevel.MEDIUM, model.severityThreshold());
         Assertions.assertFalse(model.blocking());
         Assertions.assertEquals(RaiPolicyContentSource.PRE_TOOL_CALL, model.source());
-        Assertions.assertEquals(RaiActionType.RETRY, model.action());
+        Assertions.assertEquals(RaiActionType.BLOCKING, model.action());
     }
 }

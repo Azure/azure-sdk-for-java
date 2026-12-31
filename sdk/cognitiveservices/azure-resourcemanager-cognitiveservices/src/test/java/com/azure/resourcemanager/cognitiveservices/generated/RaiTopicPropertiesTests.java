@@ -13,36 +13,36 @@ public final class RaiTopicPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiTopicProperties model = BinaryData.fromString(
-            "{\"topicId\":\"fyif\",\"topicName\":\"schlzvfictnkj\",\"description\":\"gcwn\",\"sampleBlobUrl\":\"bkgfyrtogmhmjpjs\",\"status\":\"fp\",\"failedReason\":\"wtyg\",\"createdAt\":\"2020-12-29T02:29:21Z\",\"lastModifiedAt\":\"2021-05-16T09:34:56Z\"}")
+            "{\"topicId\":\"tdmkrrbhmpful\",\"topicName\":\"efgybpmfbfununmp\",\"description\":\"rvfyifkdsch\",\"sampleBlobUrl\":\"vfictnkjjwgcwn\",\"status\":\"bkgfyrtogmhmjpjs\",\"failedReason\":\"fp\",\"createdAt\":\"2021-09-25T01:25:06Z\",\"lastModifiedAt\":\"2021-10-23T16:23:17Z\"}")
             .toObject(RaiTopicProperties.class);
-        Assertions.assertEquals("fyif", model.topicId());
-        Assertions.assertEquals("schlzvfictnkj", model.topicName());
-        Assertions.assertEquals("gcwn", model.description());
-        Assertions.assertEquals("bkgfyrtogmhmjpjs", model.sampleBlobUrl());
-        Assertions.assertEquals("fp", model.status());
-        Assertions.assertEquals("wtyg", model.failedReason());
-        Assertions.assertEquals(OffsetDateTime.parse("2020-12-29T02:29:21Z"), model.createdAt());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-16T09:34:56Z"), model.lastModifiedAt());
+        Assertions.assertEquals("tdmkrrbhmpful", model.topicId());
+        Assertions.assertEquals("efgybpmfbfununmp", model.topicName());
+        Assertions.assertEquals("rvfyifkdsch", model.description());
+        Assertions.assertEquals("vfictnkjjwgcwn", model.sampleBlobUrl());
+        Assertions.assertEquals("bkgfyrtogmhmjpjs", model.status());
+        Assertions.assertEquals("fp", model.failedReason());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-25T01:25:06Z"), model.createdAt());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-23T16:23:17Z"), model.lastModifiedAt());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiTopicProperties model = new RaiTopicProperties().withTopicId("fyif")
-            .withTopicName("schlzvfictnkj")
-            .withDescription("gcwn")
-            .withSampleBlobUrl("bkgfyrtogmhmjpjs")
-            .withStatus("fp")
-            .withFailedReason("wtyg")
-            .withCreatedAt(OffsetDateTime.parse("2020-12-29T02:29:21Z"))
-            .withLastModifiedAt(OffsetDateTime.parse("2021-05-16T09:34:56Z"));
+        RaiTopicProperties model = new RaiTopicProperties().withTopicId("tdmkrrbhmpful")
+            .withTopicName("efgybpmfbfununmp")
+            .withDescription("rvfyifkdsch")
+            .withSampleBlobUrl("vfictnkjjwgcwn")
+            .withStatus("bkgfyrtogmhmjpjs")
+            .withFailedReason("fp")
+            .withCreatedAt(OffsetDateTime.parse("2021-09-25T01:25:06Z"))
+            .withLastModifiedAt(OffsetDateTime.parse("2021-10-23T16:23:17Z"));
         model = BinaryData.fromObject(model).toObject(RaiTopicProperties.class);
-        Assertions.assertEquals("fyif", model.topicId());
-        Assertions.assertEquals("schlzvfictnkj", model.topicName());
-        Assertions.assertEquals("gcwn", model.description());
-        Assertions.assertEquals("bkgfyrtogmhmjpjs", model.sampleBlobUrl());
-        Assertions.assertEquals("fp", model.status());
-        Assertions.assertEquals("wtyg", model.failedReason());
-        Assertions.assertEquals(OffsetDateTime.parse("2020-12-29T02:29:21Z"), model.createdAt());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-16T09:34:56Z"), model.lastModifiedAt());
+        Assertions.assertEquals("tdmkrrbhmpful", model.topicId());
+        Assertions.assertEquals("efgybpmfbfununmp", model.topicName());
+        Assertions.assertEquals("rvfyifkdsch", model.description());
+        Assertions.assertEquals("vfictnkjjwgcwn", model.sampleBlobUrl());
+        Assertions.assertEquals("bkgfyrtogmhmjpjs", model.status());
+        Assertions.assertEquals("fp", model.failedReason());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-25T01:25:06Z"), model.createdAt());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-10-23T16:23:17Z"), model.lastModifiedAt());
     }
 }

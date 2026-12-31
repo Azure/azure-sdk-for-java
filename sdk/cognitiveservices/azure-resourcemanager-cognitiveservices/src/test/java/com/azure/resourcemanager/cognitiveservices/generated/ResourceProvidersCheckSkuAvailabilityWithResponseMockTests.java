@@ -23,7 +23,7 @@ public final class ResourceProvidersCheckSkuAvailabilityWithResponseMockTests {
     @Test
     public void testCheckSkuAvailabilityWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":[{\"kind\":\"ikjhorlxkpypkenn\",\"type\":\"ntrqxxwtdmb\",\"skuName\":\"tsuhqhtoxtd\",\"skuAvailable\":true,\"reason\":\"fxbqmzxsyak\",\"message\":\"npaami\"},{\"kind\":\"bgh\",\"type\":\"tgpbgch\",\"skuName\":\"sfzhbjkiys\",\"skuAvailable\":false,\"reason\":\"djpgxeysgwkcffe\",\"message\":\"nzcbivove\"},{\"kind\":\"khfeqcooplfpo\",\"type\":\"mgck\",\"skuName\":\"jpeebz\",\"skuAvailable\":true,\"reason\":\"xsuloutnpb\",\"message\":\"ooqohgp\"}]}";
+            = "{\"value\":[{\"kind\":\"whpcekggvmfnn\",\"type\":\"xn\",\"skuName\":\"fkk\",\"skuAvailable\":true,\"reason\":\"txtpwcvgifws\",\"message\":\"jzijaciwmmpdt\"},{\"kind\":\"onbz\",\"type\":\"nfzyviiwsuanz\",\"skuName\":\"syuifkzqqhbtflo\",\"skuAvailable\":true,\"reason\":\"f\",\"message\":\"oiipjpn\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,18 +33,19 @@ public final class ResourceProvidersCheckSkuAvailabilityWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SkuAvailabilityListResult response = manager.resourceProviders()
-            .checkSkuAvailabilityWithResponse("uqalpcufjjfxt",
-                new CheckSkuAvailabilityParameter().withSkus(Arrays.asList("tqdstahhhsa", "xxsri", "rcwbaae"))
-                    .withKind("yyefmxwoqotiiqb")
-                    .withType("pasrvrmt"),
+            .checkSkuAvailabilityWithResponse("sdq",
+                new CheckSkuAvailabilityParameter()
+                    .withSkus(Arrays.asList("sb", "sbbmitaftazgcx", "vqlcqufylamxo", "bgcjoyutehlkar"))
+                    .withKind("tipquks")
+                    .withType("iknsgo"),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("ikjhorlxkpypkenn", response.value().get(0).kind());
-        Assertions.assertEquals("ntrqxxwtdmb", response.value().get(0).type());
-        Assertions.assertEquals("tsuhqhtoxtd", response.value().get(0).skuName());
+        Assertions.assertEquals("whpcekggvmfnn", response.value().get(0).kind());
+        Assertions.assertEquals("xn", response.value().get(0).type());
+        Assertions.assertEquals("fkk", response.value().get(0).skuName());
         Assertions.assertTrue(response.value().get(0).skuAvailable());
-        Assertions.assertEquals("fxbqmzxsyak", response.value().get(0).reason());
-        Assertions.assertEquals("npaami", response.value().get(0).message());
+        Assertions.assertEquals("txtpwcvgifws", response.value().get(0).reason());
+        Assertions.assertEquals("jzijaciwmmpdt", response.value().get(0).message());
     }
 }

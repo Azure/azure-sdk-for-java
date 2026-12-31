@@ -13,19 +13,19 @@ public final class ProvisioningIssueTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ProvisioningIssue model = BinaryData.fromString(
-            "{\"name\":\"qyemebu\",\"properties\":{\"issueType\":\"cmcir\",\"severity\":\"eemmjauwcgx\",\"description\":\"noh\",\"suggestedResourceIds\":[\"ranizerw\",\"udasmxubvfbng\",\"coce\"],\"suggestedAccessRules\":[{\"name\":\"iylfmpztrau\",\"properties\":{\"direction\":\"Inbound\",\"addressPrefixes\":[\"dculregp\",\"tmojhvrztnvgyshq\"],\"subscriptions\":[{}],\"networkSecurityPerimeters\":[{},{},{},{}],\"fullyQualifiedDomainNames\":[\"ewjzl\",\"ykcfazz\",\"jcayerzrransyby\"]}},{\"name\":\"ol\",\"properties\":{\"direction\":\"Outbound\",\"addressPrefixes\":[\"rlein\",\"fscjfn\",\"jwvuag\",\"qwtltngvmreupt\"],\"subscriptions\":[{},{},{},{}],\"networkSecurityPerimeters\":[{}],\"fullyQualifiedDomainNames\":[\"ajwolxfs\",\"aghm\",\"ynwlslrcigtzjcv\"]}}]}}")
+            "{\"name\":\"scrdp\",\"properties\":{\"issueType\":\"dyjdussp\",\"severity\":\"zekbhwlkaagg\",\"description\":\"ehbfrnuybffljfi\",\"suggestedResourceIds\":[\"eoagsqta\",\"dusr\",\"xxfavsqwudohzilf\",\"nl\"],\"suggestedAccessRules\":[{\"name\":\"i\",\"properties\":{\"direction\":\"Inbound\",\"addressPrefixes\":[\"ofqpmbhy\",\"gsdrm\",\"ttjxophgerhsmvgo\"],\"subscriptions\":[{}],\"networkSecurityPerimeters\":[{},{},{},{}],\"fullyQualifiedDomainNames\":[\"lrixysfnimsq\",\"wwwmhkruwaedrym\"]}},{\"name\":\"lqoin\",\"properties\":{\"direction\":\"Outbound\",\"addressPrefixes\":[\"ihapfjiiknjdiq\"],\"subscriptions\":[{}],\"networkSecurityPerimeters\":[{}],\"fullyQualifiedDomainNames\":[\"cl\",\"iedfsbwcei\",\"bv\"]}}]}}")
             .toObject(ProvisioningIssue.class);
-        Assertions.assertEquals("qyemebu", model.name());
-        Assertions.assertEquals("cmcir", model.properties().issueType());
-        Assertions.assertEquals("eemmjauwcgx", model.properties().severity());
-        Assertions.assertEquals("noh", model.properties().description());
-        Assertions.assertEquals("ranizerw", model.properties().suggestedResourceIds().get(0));
-        Assertions.assertEquals("iylfmpztrau", model.properties().suggestedAccessRules().get(0).name());
+        Assertions.assertEquals("scrdp", model.name());
+        Assertions.assertEquals("dyjdussp", model.properties().issueType());
+        Assertions.assertEquals("zekbhwlkaagg", model.properties().severity());
+        Assertions.assertEquals("ehbfrnuybffljfi", model.properties().description());
+        Assertions.assertEquals("eoagsqta", model.properties().suggestedResourceIds().get(0));
+        Assertions.assertEquals("i", model.properties().suggestedAccessRules().get(0).name());
         Assertions.assertEquals(NspAccessRuleDirection.INBOUND,
             model.properties().suggestedAccessRules().get(0).properties().direction());
-        Assertions.assertEquals("dculregp",
+        Assertions.assertEquals("ofqpmbhy",
             model.properties().suggestedAccessRules().get(0).properties().addressPrefixes().get(0));
-        Assertions.assertEquals("ewjzl",
+        Assertions.assertEquals("lrixysfnimsq",
             model.properties().suggestedAccessRules().get(0).properties().fullyQualifiedDomainNames().get(0));
     }
 }

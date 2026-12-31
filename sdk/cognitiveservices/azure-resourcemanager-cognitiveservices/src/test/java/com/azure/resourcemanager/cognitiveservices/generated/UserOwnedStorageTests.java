@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class UserOwnedStorageTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UserOwnedStorage model = BinaryData.fromString("{\"resourceId\":\"zw\",\"identityClientId\":\"g\"}")
+        UserOwnedStorage model = BinaryData.fromString("{\"resourceId\":\"tymw\",\"identityClientId\":\"dkfthwxmnt\"}")
             .toObject(UserOwnedStorage.class);
-        Assertions.assertEquals("zw", model.resourceId());
-        Assertions.assertEquals("g", model.identityClientId());
+        Assertions.assertEquals("tymw", model.resourceId());
+        Assertions.assertEquals("dkfthwxmnt", model.identityClientId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        UserOwnedStorage model = new UserOwnedStorage().withResourceId("zw").withIdentityClientId("g");
+        UserOwnedStorage model = new UserOwnedStorage().withResourceId("tymw").withIdentityClientId("dkfthwxmnt");
         model = BinaryData.fromObject(model).toObject(UserOwnedStorage.class);
-        Assertions.assertEquals("zw", model.resourceId());
-        Assertions.assertEquals("g", model.identityClientId());
+        Assertions.assertEquals("tymw", model.resourceId());
+        Assertions.assertEquals("dkfthwxmnt", model.identityClientId());
     }
 }

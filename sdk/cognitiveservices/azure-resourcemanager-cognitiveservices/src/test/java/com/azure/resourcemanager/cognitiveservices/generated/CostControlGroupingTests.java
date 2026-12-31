@@ -12,15 +12,14 @@ import org.junit.jupiter.api.Assertions;
 public final class CostControlGroupingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CostControlGrouping model
-            = BinaryData.fromString("{\"name\":\"sessionId\"}").toObject(CostControlGrouping.class);
-        Assertions.assertEquals(CostControlGroupingName.SESSION_ID, model.name());
+        CostControlGrouping model = BinaryData.fromString("{\"name\":\"project\"}").toObject(CostControlGrouping.class);
+        Assertions.assertEquals(CostControlGroupingName.PROJECT, model.name());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CostControlGrouping model = new CostControlGrouping().withName(CostControlGroupingName.SESSION_ID);
+        CostControlGrouping model = new CostControlGrouping().withName(CostControlGroupingName.PROJECT);
         model = BinaryData.fromObject(model).toObject(CostControlGrouping.class);
-        Assertions.assertEquals(CostControlGroupingName.SESSION_ID, model.name());
+        Assertions.assertEquals(CostControlGroupingName.PROJECT, model.name());
     }
 }

@@ -15,43 +15,43 @@ public final class ModelListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ModelListResult model = BinaryData.fromString(
-            "{\"nextLink\":\"wpntumotah\",\"value\":[{\"model\":{\"baseModel\":{\"publisher\":\"xmytzua\",\"format\":\"rlhxgcqmyrhkv\",\"name\":\"zmiemqyftgp\",\"version\":\"sw\",\"source\":\"qv\",\"sourceAccount\":\"ghpakbqyhlsorn\",\"callRateLimit\":{\"count\":9.233838,\"renewalPeriod\":85.87935,\"rules\":[{},{}]}},\"isDefaultVersion\":false,\"skus\":[{\"name\":\"bnyevztnjawrhule\",\"usageName\":\"qmbwppxi\",\"deprecationDate\":\"2021-11-09T23:11:25Z\",\"capacity\":{},\"rateLimits\":[{}],\"cost\":[{}]},{\"name\":\"hitaxj\",\"usageName\":\"l\",\"deprecationDate\":\"2020-12-26T07:11:09Z\",\"capacity\":{},\"rateLimits\":[{}],\"cost\":[{},{},{}]},{\"name\":\"egdzdvylju\",\"usageName\":\"f\",\"deprecationDate\":\"2021-01-27T00:15:54Z\",\"capacity\":{},\"rateLimits\":[{},{},{}],\"cost\":[{},{}]}],\"maxCapacity\":1147521166,\"capabilities\":{\"zxhkl\":\"lutggmaacxauhvc\",\"xwfzbkvecnxfxph\":\"qxtoiyygktsrjyxx\",\"vuwmsumustihtgr\":\"owbebsnbwut\",\"czvogtd\":\"fjajvkyxmm\"},\"finetuneCapabilities\":{\"xhhlbmyphf\":\"ennmkvaeuwqd\"},\"deprecation\":{\"fineTune\":\"pdhewokyqs\",\"inference\":\"xfsyw\",\"deprecationStatus\":\"Tentative\"},\"replacementConfig\":{\"targetModelName\":\"todjf\",\"targetModelVersion\":\"bvkvwzdmvdd\",\"autoUpgradeStartDate\":\"2021-09-20T15:26:34Z\",\"upgradeOnExpiryLeadTimeDays\":155787926},\"modelCatalogAssetId\":\"yoz\",\"lifecycleStatus\":\"Deprecating\",\"publisher\":\"jdvvlrhocr\",\"format\":\"vxundqzbvbps\",\"name\":\"qhxtozfgdkwbkur\",\"version\":\"piigf\",\"source\":\"keutuipjclzjwaq\",\"sourceAccount\":\"qydewuwxyllz\",\"callRateLimit\":{\"count\":25.512308,\"renewalPeriod\":7.460153,\"rules\":[{},{}]}},\"kind\":\"zochwbekmuyn\",\"skuName\":\"kyvnhiysdhork\",\"description\":\"hr\"},{\"model\":{\"baseModel\":{\"publisher\":\"wlwkfflaqwmwqog\",\"format\":\"lteatn\",\"name\":\"ef\",\"version\":\"xnjtqbgysib\",\"source\":\"nvxwtdqtcbjdbtqy\",\"sourceAccount\":\"xu\",\"callRateLimit\":{\"count\":52.34316,\"renewalPeriod\":64.1348,\"rules\":[{},{},{}]}},\"isDefaultVersion\":true,\"skus\":[{\"name\":\"oawh\",\"usageName\":\"smbcsloygsab\",\"deprecationDate\":\"2021-11-17T12:02:40Z\",\"capacity\":{},\"rateLimits\":[{},{}],\"cost\":[{},{},{}]},{\"name\":\"dun\",\"usageName\":\"zvzuat\",\"deprecationDate\":\"2021-07-13T15:05:25Z\",\"capacity\":{},\"rateLimits\":[{},{},{}],\"cost\":[{},{}]},{\"name\":\"vfdbqskgqjbvitpt\",\"usageName\":\"sffavdhpiwrmuwk\",\"deprecationDate\":\"2021-02-02T07:05:31Z\",\"capacity\":{},\"rateLimits\":[{},{}],\"cost\":[{},{}]}],\"maxCapacity\":1365188694,\"capabilities\":{\"megaj\":\"yldqtmggcpd\",\"qkkge\":\"zctwymzsk\"},\"finetuneCapabilities\":{\"lcaxsqcomjiqi\":\"phgliupqscoobk\",\"ziizmeqmdu\":\"ncevxxkdevpxi\"},\"deprecation\":{\"fineTune\":\"odqxxpqhm\",\"inference\":\"ibtblmcvrjazno\",\"deprecationStatus\":\"Tentative\"},\"replacementConfig\":{\"targetModelName\":\"vpbqsdqkpsbqs\",\"targetModelVersion\":\"m\",\"autoUpgradeStartDate\":\"2021-05-07T02:06:11Z\",\"upgradeOnExpiryLeadTimeDays\":1985481067},\"modelCatalogAssetId\":\"zgcxsvqlcquf\",\"lifecycleStatus\":\"Legacy\",\"publisher\":\"ow\",\"format\":\"cjoyutehlkarvt\",\"name\":\"quksx\",\"version\":\"nsgofunsw\",\"source\":\"cekggvmfnnb\",\"sourceAccount\":\"ng\",\"callRateLimit\":{\"count\":64.301834,\"renewalPeriod\":87.631,\"rules\":[{},{}]}},\"kind\":\"xtpwcvgi\",\"skuName\":\"sunjzijaciwmm\",\"description\":\"tqdonbzzs\"}]}")
+            "{\"nextLink\":\"e\",\"value\":[{\"model\":{\"baseModel\":{\"publisher\":\"wewzlscgsme\",\"format\":\"qvxgvohdb\",\"name\":\"hxmoevvude\",\"version\":\"fhgannvwxqhpjhub\",\"source\":\"xvzg\",\"sourceAccount\":\"bvrhh\",\"callRateLimit\":{\"count\":86.87302,\"renewalPeriod\":54.05088,\"rules\":[{},{},{}]}},\"isDefaultVersion\":true,\"skus\":[{\"name\":\"tauebpamqxfc\",\"usageName\":\"anybzzghv\",\"deprecationDate\":\"2021-05-16T12:38:31Z\",\"capacity\":{},\"rateLimits\":[{}],\"cost\":[{},{},{}]}],\"maxCapacity\":240660282,\"capabilities\":{\"nzxezriwgo\":\"lywkhookj\"},\"finetuneCapabilities\":{\"aaapxjhcitibenw\":\"pcqk\",\"qklpmvzp\":\"dfpvdaahlfr\",\"bmfggeokfekcjjlw\":\"reszyaqgom\",\"fmcihpinowr\":\"yeahhhutpulnrfcq\"},\"deprecation\":{\"fineTune\":\"pxptchdwyq\",\"inference\":\"dqimlgbbfjm\",\"deprecationStatus\":\"Tentative\"},\"replacementConfig\":{\"targetModelName\":\"lhmpm\",\"targetModelVersion\":\"ftyaphq\",\"autoUpgradeStartDate\":\"2021-11-11T07:24:54Z\",\"upgradeOnExpiryLeadTimeDays\":541271352},\"modelCatalogAssetId\":\"snlow\",\"lifecycleStatus\":\"Deprecated\",\"publisher\":\"ixuanccqvjfdgfq\",\"format\":\"quxpjhcfaara\",\"name\":\"iovmufzgugrblwal\",\"version\":\"ssnqe\",\"source\":\"otbptg\",\"sourceAccount\":\"manxx\",\"callRateLimit\":{\"count\":18.689627,\"renewalPeriod\":17.780096,\"rules\":[{},{},{}]}},\"kind\":\"vtamqwzmnobfew\",\"skuName\":\"sibxovuqo\",\"description\":\"rkblndyclw\"},{\"model\":{\"baseModel\":{\"publisher\":\"tqnzjcyqqzhem\",\"format\":\"bwna\",\"name\":\"adpi\",\"version\":\"dleajvmvv\",\"source\":\"oubsfxipjeopsk\",\"sourceAccount\":\"cjomlupf\",\"callRateLimit\":{\"count\":7.8472733,\"renewalPeriod\":27.792418,\"rules\":[{},{}]}},\"isDefaultVersion\":false,\"skus\":[{\"name\":\"wzrgdqy\",\"usageName\":\"j\",\"deprecationDate\":\"2021-02-20T21:42:49Z\",\"capacity\":{},\"rateLimits\":[{},{}],\"cost\":[{}]}],\"maxCapacity\":1671721565,\"capabilities\":{\"xepbntqq\":\"oqzkmqcwwsjnki\"},\"finetuneCapabilities\":{\"ejse\":\"fgsqxile\",\"knhajksbsyogjm\":\"rznequqyntt\"},\"deprecation\":{\"fineTune\":\"gcydijnmcv\",\"inference\":\"ssfcriqxzixtd\",\"deprecationStatus\":\"Tentative\"},\"replacementConfig\":{\"targetModelName\":\"cdkucpxpyafrwrg\",\"targetModelVersion\":\"ogeuvmk\",\"autoUpgradeStartDate\":\"2021-01-10T03:32:32Z\",\"upgradeOnExpiryLeadTimeDays\":1403074611},\"modelCatalogAssetId\":\"jseml\",\"lifecycleStatus\":\"Stable\",\"publisher\":\"nqpljpet\",\"format\":\"utikelpmwgrpu\",\"name\":\"udhvos\",\"version\":\"zscueza\",\"source\":\"vdfwgqjhewcffrx\",\"sourceAccount\":\"ezkhzp\",\"callRateLimit\":{\"count\":54.20472,\"renewalPeriod\":32.48082,\"rules\":[{},{}]}},\"kind\":\"rrusyzaivnps\",\"skuName\":\"pckplujyduonb\",\"description\":\"wsaoplvvmn\"},{\"model\":{\"baseModel\":{\"publisher\":\"arsbbdddwokqxail\",\"format\":\"kdyqjvz\",\"name\":\"grdspzesfkqq\",\"version\":\"hvzf\",\"source\":\"rouszxacdwukokgo\",\"sourceAccount\":\"j\",\"callRateLimit\":{\"count\":32.471336,\"renewalPeriod\":11.402154,\"rules\":[{}]}},\"isDefaultVersion\":true,\"skus\":[{\"name\":\"tzvxxvsb\",\"usageName\":\"ufkr\",\"deprecationDate\":\"2021-07-06T14:49:55Z\",\"capacity\":{},\"rateLimits\":[{}],\"cost\":[{},{}]},{\"name\":\"wxmfur\",\"usageName\":\"wmwwpntumota\",\"deprecationDate\":\"2021-03-25T16:40:27Z\",\"capacity\":{},\"rateLimits\":[{},{},{},{}],\"cost\":[{},{}]},{\"name\":\"ytzuaedrl\",\"usageName\":\"gc\",\"deprecationDate\":\"2021-05-31T02:29:08Z\",\"capacity\":{},\"rateLimits\":[{},{},{}],\"cost\":[{},{},{},{}]}],\"maxCapacity\":681269395,\"capabilities\":{\"jmghpakbqyhlsor\":\"emqyftgpqoswgfq\"},\"finetuneCapabilities\":{\"yevztnjaw\":\"meqagkncjmyb\"},\"deprecation\":{\"fineTune\":\"lemmqmbwppxirxb\",\"inference\":\"tzm\",\"deprecationStatus\":\"Planned\"},\"replacementConfig\":{\"targetModelName\":\"xjucl\",\"targetModelVersion\":\"lxsgcemegdz\",\"autoUpgradeStartDate\":\"2021-07-20T08:23:45Z\",\"upgradeOnExpiryLeadTimeDays\":478045983},\"modelCatalogAssetId\":\"bvf\",\"lifecycleStatus\":\"Stable\",\"publisher\":\"ldifnivlu\",\"format\":\"g\",\"name\":\"acxauh\",\"version\":\"gzxhklsqxtoi\",\"source\":\"gkts\",\"sourceAccount\":\"yxxo\",\"callRateLimit\":{\"count\":25.465012,\"renewalPeriod\":47.48446,\"rules\":[{},{}]}},\"kind\":\"nxfx\",\"skuName\":\"sowbeb\",\"description\":\"bw\"}]}")
             .toObject(ModelListResult.class);
-        Assertions.assertEquals("wpntumotah", model.nextLink());
-        Assertions.assertEquals("jdvvlrhocr", model.value().get(0).model().publisher());
-        Assertions.assertEquals("vxundqzbvbps", model.value().get(0).model().format());
-        Assertions.assertEquals("qhxtozfgdkwbkur", model.value().get(0).model().name());
-        Assertions.assertEquals("piigf", model.value().get(0).model().version());
-        Assertions.assertEquals("keutuipjclzjwaq", model.value().get(0).model().source());
-        Assertions.assertEquals("qydewuwxyllz", model.value().get(0).model().sourceAccount());
-        Assertions.assertEquals("xmytzua", model.value().get(0).model().baseModel().publisher());
-        Assertions.assertEquals("rlhxgcqmyrhkv", model.value().get(0).model().baseModel().format());
-        Assertions.assertEquals("zmiemqyftgp", model.value().get(0).model().baseModel().name());
-        Assertions.assertEquals("sw", model.value().get(0).model().baseModel().version());
-        Assertions.assertEquals("qv", model.value().get(0).model().baseModel().source());
-        Assertions.assertEquals("ghpakbqyhlsorn", model.value().get(0).model().baseModel().sourceAccount());
-        Assertions.assertFalse(model.value().get(0).model().isDefaultVersion());
-        Assertions.assertEquals("bnyevztnjawrhule", model.value().get(0).model().skus().get(0).name());
-        Assertions.assertEquals("qmbwppxi", model.value().get(0).model().skus().get(0).usageName());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-11-09T23:11:25Z"),
+        Assertions.assertEquals("e", model.nextLink());
+        Assertions.assertEquals("ixuanccqvjfdgfq", model.value().get(0).model().publisher());
+        Assertions.assertEquals("quxpjhcfaara", model.value().get(0).model().format());
+        Assertions.assertEquals("iovmufzgugrblwal", model.value().get(0).model().name());
+        Assertions.assertEquals("ssnqe", model.value().get(0).model().version());
+        Assertions.assertEquals("otbptg", model.value().get(0).model().source());
+        Assertions.assertEquals("manxx", model.value().get(0).model().sourceAccount());
+        Assertions.assertEquals("wewzlscgsme", model.value().get(0).model().baseModel().publisher());
+        Assertions.assertEquals("qvxgvohdb", model.value().get(0).model().baseModel().format());
+        Assertions.assertEquals("hxmoevvude", model.value().get(0).model().baseModel().name());
+        Assertions.assertEquals("fhgannvwxqhpjhub", model.value().get(0).model().baseModel().version());
+        Assertions.assertEquals("xvzg", model.value().get(0).model().baseModel().source());
+        Assertions.assertEquals("bvrhh", model.value().get(0).model().baseModel().sourceAccount());
+        Assertions.assertTrue(model.value().get(0).model().isDefaultVersion());
+        Assertions.assertEquals("tauebpamqxfc", model.value().get(0).model().skus().get(0).name());
+        Assertions.assertEquals("anybzzghv", model.value().get(0).model().skus().get(0).usageName());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-05-16T12:38:31Z"),
             model.value().get(0).model().skus().get(0).deprecationDate());
-        Assertions.assertEquals(1147521166, model.value().get(0).model().maxCapacity());
-        Assertions.assertEquals("lutggmaacxauhvc", model.value().get(0).model().capabilities().get("zxhkl"));
-        Assertions.assertEquals("ennmkvaeuwqd", model.value().get(0).model().finetuneCapabilities().get("xhhlbmyphf"));
-        Assertions.assertEquals("pdhewokyqs", model.value().get(0).model().deprecation().fineTune());
-        Assertions.assertEquals("xfsyw", model.value().get(0).model().deprecation().inference());
+        Assertions.assertEquals(240660282, model.value().get(0).model().maxCapacity());
+        Assertions.assertEquals("lywkhookj", model.value().get(0).model().capabilities().get("nzxezriwgo"));
+        Assertions.assertEquals("pcqk", model.value().get(0).model().finetuneCapabilities().get("aaapxjhcitibenw"));
+        Assertions.assertEquals("pxptchdwyq", model.value().get(0).model().deprecation().fineTune());
+        Assertions.assertEquals("dqimlgbbfjm", model.value().get(0).model().deprecation().inference());
         Assertions.assertEquals(DeprecationStatus.TENTATIVE,
             model.value().get(0).model().deprecation().deprecationStatus());
-        Assertions.assertEquals("todjf", model.value().get(0).model().replacementConfig().targetModelName());
-        Assertions.assertEquals("bvkvwzdmvdd", model.value().get(0).model().replacementConfig().targetModelVersion());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-09-20T15:26:34Z"),
+        Assertions.assertEquals("lhmpm", model.value().get(0).model().replacementConfig().targetModelName());
+        Assertions.assertEquals("ftyaphq", model.value().get(0).model().replacementConfig().targetModelVersion());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-11T07:24:54Z"),
             model.value().get(0).model().replacementConfig().autoUpgradeStartDate());
-        Assertions.assertEquals(155787926,
+        Assertions.assertEquals(541271352,
             model.value().get(0).model().replacementConfig().upgradeOnExpiryLeadTimeDays());
-        Assertions.assertEquals("yoz", model.value().get(0).model().modelCatalogAssetId());
-        Assertions.assertEquals(ModelLifecycleStatus.DEPRECATING, model.value().get(0).model().lifecycleStatus());
-        Assertions.assertEquals("zochwbekmuyn", model.value().get(0).kind());
-        Assertions.assertEquals("kyvnhiysdhork", model.value().get(0).skuName());
-        Assertions.assertEquals("hr", model.value().get(0).description());
+        Assertions.assertEquals("snlow", model.value().get(0).model().modelCatalogAssetId());
+        Assertions.assertEquals(ModelLifecycleStatus.DEPRECATED, model.value().get(0).model().lifecycleStatus());
+        Assertions.assertEquals("vtamqwzmnobfew", model.value().get(0).kind());
+        Assertions.assertEquals("sibxovuqo", model.value().get(0).skuName());
+        Assertions.assertEquals("rkblndyclw", model.value().get(0).description());
     }
 }

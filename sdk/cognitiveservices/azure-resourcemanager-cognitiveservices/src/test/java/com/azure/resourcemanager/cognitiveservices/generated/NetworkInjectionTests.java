@@ -13,22 +13,21 @@ public final class NetworkInjectionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkInjection model = BinaryData
-            .fromString(
-                "{\"scenario\":\"none\",\"subnetArmId\":\"zrlovmclwhijcoej\",\"useMicrosoftManagedNetwork\":true}")
+            .fromString("{\"scenario\":\"none\",\"subnetArmId\":\"xmqci\",\"useMicrosoftManagedNetwork\":false}")
             .toObject(NetworkInjection.class);
         Assertions.assertEquals(ScenarioType.NONE, model.scenario());
-        Assertions.assertEquals("zrlovmclwhijcoej", model.subnetArmId());
-        Assertions.assertTrue(model.useMicrosoftManagedNetwork());
+        Assertions.assertEquals("xmqci", model.subnetArmId());
+        Assertions.assertFalse(model.useMicrosoftManagedNetwork());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NetworkInjection model = new NetworkInjection().withScenario(ScenarioType.NONE)
-            .withSubnetArmId("zrlovmclwhijcoej")
-            .withUseMicrosoftManagedNetwork(true);
+            .withSubnetArmId("xmqci")
+            .withUseMicrosoftManagedNetwork(false);
         model = BinaryData.fromObject(model).toObject(NetworkInjection.class);
         Assertions.assertEquals(ScenarioType.NONE, model.scenario());
-        Assertions.assertEquals("zrlovmclwhijcoej", model.subnetArmId());
-        Assertions.assertTrue(model.useMicrosoftManagedNetwork());
+        Assertions.assertEquals("xmqci", model.subnetArmId());
+        Assertions.assertFalse(model.useMicrosoftManagedNetwork());
     }
 }

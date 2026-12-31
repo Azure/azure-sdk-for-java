@@ -19,44 +19,44 @@ public final class NoneAuthTypeConnectionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NoneAuthTypeConnectionProperties model = BinaryData.fromString(
-            "{\"authType\":\"None\",\"category\":\"OracleCloudStorage\",\"createdByWorkspaceArmId\":\"t\",\"error\":\"obcyanrfvqtvk\",\"expiryTime\":\"2021-05-24T07:59:38Z\",\"group\":\"Azure\",\"isSharedToAll\":false,\"metadata\":{\"uowyrnskbyhqu\":\"naoaqymhccto\",\"ajpxecxqnwhscoza\":\"czygxv\"},\"peRequirement\":\"NotApplicable\",\"peStatus\":\"Inactive\",\"sharedUserList\":[\"pknpwirfljfewxq\"],\"target\":\"oxudnmckap\",\"useWorkspaceManagedIdentity\":false}")
+            "{\"authType\":\"None\",\"category\":\"SapEcc\",\"createdByWorkspaceArmId\":\"bjpozokscvgllixd\",\"error\":\"yfgwewqkj\",\"expiryTime\":\"2021-06-02T02:50:31Z\",\"group\":\"GenericProtocol\",\"isSharedToAll\":false,\"metadata\":{\"tezuug\":\"ohutxlcsk\",\"grdcgubsrtmdy\":\"gzlf\",\"ttjzg\":\"perpi\",\"fpfbodetres\":\"zfc\"},\"peRequirement\":\"Required\",\"peStatus\":\"Inactive\",\"sharedUserList\":[\"vftwaiv\",\"uqk\",\"vzgjyp\"],\"target\":\"hxmpdxxz\",\"useWorkspaceManagedIdentity\":true}")
             .toObject(NoneAuthTypeConnectionProperties.class);
-        Assertions.assertEquals(ConnectionCategory.ORACLE_CLOUD_STORAGE, model.category());
-        Assertions.assertEquals("obcyanrfvqtvk", model.error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-24T07:59:38Z"), model.expiryTime());
+        Assertions.assertEquals(ConnectionCategory.SAP_ECC, model.category());
+        Assertions.assertEquals("yfgwewqkj", model.error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-02T02:50:31Z"), model.expiryTime());
         Assertions.assertFalse(model.isSharedToAll());
-        Assertions.assertEquals("naoaqymhccto", model.metadata().get("uowyrnskbyhqu"));
-        Assertions.assertEquals(ManagedPERequirement.NOT_APPLICABLE, model.peRequirement());
+        Assertions.assertEquals("ohutxlcsk", model.metadata().get("tezuug"));
+        Assertions.assertEquals(ManagedPERequirement.REQUIRED, model.peRequirement());
         Assertions.assertEquals(ManagedPEStatus.INACTIVE, model.peStatus());
-        Assertions.assertEquals("pknpwirfljfewxq", model.sharedUserList().get(0));
-        Assertions.assertEquals("oxudnmckap", model.target());
-        Assertions.assertFalse(model.useWorkspaceManagedIdentity());
+        Assertions.assertEquals("vftwaiv", model.sharedUserList().get(0));
+        Assertions.assertEquals("hxmpdxxz", model.target());
+        Assertions.assertTrue(model.useWorkspaceManagedIdentity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NoneAuthTypeConnectionProperties model
-            = new NoneAuthTypeConnectionProperties().withCategory(ConnectionCategory.ORACLE_CLOUD_STORAGE)
-                .withError("obcyanrfvqtvk")
-                .withExpiryTime(OffsetDateTime.parse("2021-05-24T07:59:38Z"))
-                .withIsSharedToAll(false)
-                .withMetadata(mapOf("uowyrnskbyhqu", "naoaqymhccto", "ajpxecxqnwhscoza", "czygxv"))
-                .withPeRequirement(ManagedPERequirement.NOT_APPLICABLE)
-                .withPeStatus(ManagedPEStatus.INACTIVE)
-                .withSharedUserList(Arrays.asList("pknpwirfljfewxq"))
-                .withTarget("oxudnmckap")
-                .withUseWorkspaceManagedIdentity(false);
+        NoneAuthTypeConnectionProperties model = new NoneAuthTypeConnectionProperties()
+            .withCategory(ConnectionCategory.SAP_ECC)
+            .withError("yfgwewqkj")
+            .withExpiryTime(OffsetDateTime.parse("2021-06-02T02:50:31Z"))
+            .withIsSharedToAll(false)
+            .withMetadata(mapOf("tezuug", "ohutxlcsk", "grdcgubsrtmdy", "gzlf", "ttjzg", "perpi", "fpfbodetres", "zfc"))
+            .withPeRequirement(ManagedPERequirement.REQUIRED)
+            .withPeStatus(ManagedPEStatus.INACTIVE)
+            .withSharedUserList(Arrays.asList("vftwaiv", "uqk", "vzgjyp"))
+            .withTarget("hxmpdxxz")
+            .withUseWorkspaceManagedIdentity(true);
         model = BinaryData.fromObject(model).toObject(NoneAuthTypeConnectionProperties.class);
-        Assertions.assertEquals(ConnectionCategory.ORACLE_CLOUD_STORAGE, model.category());
-        Assertions.assertEquals("obcyanrfvqtvk", model.error());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-24T07:59:38Z"), model.expiryTime());
+        Assertions.assertEquals(ConnectionCategory.SAP_ECC, model.category());
+        Assertions.assertEquals("yfgwewqkj", model.error());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-02T02:50:31Z"), model.expiryTime());
         Assertions.assertFalse(model.isSharedToAll());
-        Assertions.assertEquals("naoaqymhccto", model.metadata().get("uowyrnskbyhqu"));
-        Assertions.assertEquals(ManagedPERequirement.NOT_APPLICABLE, model.peRequirement());
+        Assertions.assertEquals("ohutxlcsk", model.metadata().get("tezuug"));
+        Assertions.assertEquals(ManagedPERequirement.REQUIRED, model.peRequirement());
         Assertions.assertEquals(ManagedPEStatus.INACTIVE, model.peStatus());
-        Assertions.assertEquals("pknpwirfljfewxq", model.sharedUserList().get(0));
-        Assertions.assertEquals("oxudnmckap", model.target());
-        Assertions.assertFalse(model.useWorkspaceManagedIdentity());
+        Assertions.assertEquals("vftwaiv", model.sharedUserList().get(0));
+        Assertions.assertEquals("hxmpdxxz", model.target());
+        Assertions.assertTrue(model.useWorkspaceManagedIdentity());
     }
 
     // Use "Map.of" if available

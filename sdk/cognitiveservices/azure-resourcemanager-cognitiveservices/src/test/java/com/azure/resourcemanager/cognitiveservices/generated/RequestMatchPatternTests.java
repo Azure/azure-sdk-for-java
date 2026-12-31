@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class RequestMatchPatternTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RequestMatchPattern model = BinaryData.fromString("{\"path\":\"xzjnchgejs\",\"method\":\"dmailzydehojw\"}")
+        RequestMatchPattern model = BinaryData.fromString("{\"path\":\"w\",\"method\":\"dpvwryoqpsoaccta\"}")
             .toObject(RequestMatchPattern.class);
-        Assertions.assertEquals("xzjnchgejs", model.path());
-        Assertions.assertEquals("dmailzydehojw", model.method());
+        Assertions.assertEquals("w", model.path());
+        Assertions.assertEquals("dpvwryoqpsoaccta", model.method());
     }
 }

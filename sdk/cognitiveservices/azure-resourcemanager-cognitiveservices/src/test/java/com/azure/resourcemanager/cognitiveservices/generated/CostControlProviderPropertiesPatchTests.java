@@ -18,41 +18,28 @@ public final class CostControlProviderPropertiesPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CostControlProviderPropertiesPatch model = BinaryData.fromString(
-            "{\"actions\":{\"zjxplhpevasy\":{\"type\":\"Block\",\"thresholdType\":\"Percentage\",\"threshold\":26.343493083729474,\"operator\":\"GreaterThanOrEqualTo\"},\"qrvvbq\":{\"type\":\"Block\",\"thresholdType\":\"Percentage\",\"threshold\":41.386739462109624,\"operator\":\"GreaterThanOrEqualTo\"},\"iqasif\":{\"type\":\"Block\",\"thresholdType\":\"Absolute\",\"threshold\":13.591641345935324,\"operator\":\"GreaterThanOrEqualTo\"}}}")
+            "{\"actions\":{\"fey\":{\"type\":\"Block\",\"thresholdType\":\"Absolute\",\"threshold\":55.80943909170847,\"operator\":\"GreaterThanOrEqualTo\"}}}")
             .toObject(CostControlProviderPropertiesPatch.class);
-        Assertions.assertEquals(CostControlActionType1.BLOCK, model.actions().get("zjxplhpevasy").type());
-        Assertions.assertEquals(CostControlThresholdType.PERCENTAGE,
-            model.actions().get("zjxplhpevasy").thresholdType());
-        Assertions.assertEquals(26.343493083729474D, model.actions().get("zjxplhpevasy").threshold());
+        Assertions.assertEquals(CostControlActionType1.BLOCK, model.actions().get("fey").type());
+        Assertions.assertEquals(CostControlThresholdType.ABSOLUTE, model.actions().get("fey").thresholdType());
+        Assertions.assertEquals(55.80943909170847D, model.actions().get("fey").threshold());
         Assertions.assertEquals(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO,
-            model.actions().get("zjxplhpevasy").operator());
+            model.actions().get("fey").operator());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CostControlProviderPropertiesPatch model
-            = new CostControlProviderPropertiesPatch().withActions(mapOf("zjxplhpevasy",
-                new CostControlActionPatch().withType(CostControlActionType1.BLOCK)
-                    .withThresholdType(CostControlThresholdType.PERCENTAGE)
-                    .withThreshold(26.343493083729474D)
-                    .withOperator(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO),
-                "qrvvbq",
-                new CostControlActionPatch().withType(CostControlActionType1.BLOCK)
-                    .withThresholdType(CostControlThresholdType.PERCENTAGE)
-                    .withThreshold(41.386739462109624D)
-                    .withOperator(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO),
-                "iqasif",
-                new CostControlActionPatch().withType(CostControlActionType1.BLOCK)
-                    .withThresholdType(CostControlThresholdType.ABSOLUTE)
-                    .withThreshold(13.591641345935324D)
-                    .withOperator(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO)));
+        CostControlProviderPropertiesPatch model = new CostControlProviderPropertiesPatch().withActions(mapOf("fey",
+            new CostControlActionPatch().withType(CostControlActionType1.BLOCK)
+                .withThresholdType(CostControlThresholdType.ABSOLUTE)
+                .withThreshold(55.80943909170847D)
+                .withOperator(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO)));
         model = BinaryData.fromObject(model).toObject(CostControlProviderPropertiesPatch.class);
-        Assertions.assertEquals(CostControlActionType1.BLOCK, model.actions().get("zjxplhpevasy").type());
-        Assertions.assertEquals(CostControlThresholdType.PERCENTAGE,
-            model.actions().get("zjxplhpevasy").thresholdType());
-        Assertions.assertEquals(26.343493083729474D, model.actions().get("zjxplhpevasy").threshold());
+        Assertions.assertEquals(CostControlActionType1.BLOCK, model.actions().get("fey").type());
+        Assertions.assertEquals(CostControlThresholdType.ABSOLUTE, model.actions().get("fey").thresholdType());
+        Assertions.assertEquals(55.80943909170847D, model.actions().get("fey").threshold());
         Assertions.assertEquals(CostControlNotificationOperator3.GREATER_THAN_OR_EQUAL_TO,
-            model.actions().get("zjxplhpevasy").operator());
+            model.actions().get("fey").operator());
     }
 
     // Use "Map.of" if available

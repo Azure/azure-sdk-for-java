@@ -15,22 +15,23 @@ public final class RaiBindingInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiBindingInner model = BinaryData.fromString(
-            "{\"properties\":{\"boundResourceId\":\"vgjcodkkg\",\"targetPolicyName\":\"iiy\"},\"etag\":\"sik\",\"tags\":{\"rhcekxgnly\":\"cufqbvntnrgmqs\",\"dt\":\"mxcpwzvmdoks\",\"chygtvxbyjane\":\"wlwxlboncqbazqic\"},\"id\":\"bdpkxyqvgx\",\"name\":\"aodetv\",\"type\":\"hkxdxuwsaifmc\"}")
+            "{\"properties\":{\"boundResourceId\":\"omevtfycn\",\"targetPolicyName\":\"bvgjcodkkgj\"},\"etag\":\"ytssikiz\",\"tags\":{\"ntnrgmqsorh\":\"fqb\",\"ykmxcpwzvm\":\"ekxgn\",\"wlwxlboncqbazqic\":\"oksqdt\"},\"id\":\"hygtv\",\"name\":\"byjanep\",\"type\":\"bdpkxyqvgx\"}")
             .toObject(RaiBindingInner.class);
-        Assertions.assertEquals("vgjcodkkg", model.properties().boundResourceId());
-        Assertions.assertEquals("iiy", model.properties().targetPolicyName());
-        Assertions.assertEquals("cufqbvntnrgmqs", model.tags().get("rhcekxgnly"));
+        Assertions.assertEquals("omevtfycn", model.properties().boundResourceId());
+        Assertions.assertEquals("bvgjcodkkgj", model.properties().targetPolicyName());
+        Assertions.assertEquals("fqb", model.tags().get("ntnrgmqsorh"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RaiBindingInner model = new RaiBindingInner()
-            .withProperties(new RaiBindingProperties().withBoundResourceId("vgjcodkkg").withTargetPolicyName("iiy"))
-            .withTags(mapOf("rhcekxgnly", "cufqbvntnrgmqs", "dt", "mxcpwzvmdoks", "chygtvxbyjane", "wlwxlboncqbazqic"));
+            .withProperties(
+                new RaiBindingProperties().withBoundResourceId("omevtfycn").withTargetPolicyName("bvgjcodkkgj"))
+            .withTags(mapOf("ntnrgmqsorh", "fqb", "ykmxcpwzvm", "ekxgn", "wlwxlboncqbazqic", "oksqdt"));
         model = BinaryData.fromObject(model).toObject(RaiBindingInner.class);
-        Assertions.assertEquals("vgjcodkkg", model.properties().boundResourceId());
-        Assertions.assertEquals("iiy", model.properties().targetPolicyName());
-        Assertions.assertEquals("cufqbvntnrgmqs", model.tags().get("rhcekxgnly"));
+        Assertions.assertEquals("omevtfycn", model.properties().boundResourceId());
+        Assertions.assertEquals("bvgjcodkkgj", model.properties().targetPolicyName());
+        Assertions.assertEquals("fqb", model.tags().get("ntnrgmqsorh"));
     }
 
     // Use "Map.of" if available

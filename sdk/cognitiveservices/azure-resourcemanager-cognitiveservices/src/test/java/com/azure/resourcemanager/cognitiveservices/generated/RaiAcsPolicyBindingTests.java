@@ -17,32 +17,32 @@ public final class RaiAcsPolicyBindingTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RaiAcsPolicyBinding model = BinaryData.fromString(
-            "{\"id\":\"cxnafbwqrooh\",\"query\":\"ovmaonurjtum\",\"aacs_moderation\":{\"subject_format\":\"canonical_json\",\"harm_configs\":[{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"ecmslclbl\"}]}}")
+            "{\"id\":\"fulopmjnlexwhcb\",\"query\":\"ibkeph\",\"aacs_moderation\":{\"subject_format\":\"text\",\"harm_configs\":[{\"category\":\"Hate\",\"harm_config_id\":\"t\"},{\"category\":\"ProtectedMaterialText\",\"harm_config_id\":\"yintqpbrlcy\"},{\"category\":\"Violence\",\"harm_config_id\":\"czkgofxyfsrucvcr\"}]}}")
             .toObject(RaiAcsPolicyBinding.class);
-        Assertions.assertEquals("cxnafbwqrooh", model.id());
-        Assertions.assertEquals("ovmaonurjtum", model.query());
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON, model.aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT,
-            model.aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("ecmslclbl", model.aacsModeration().harmConfigs().get(0).harmConfigId());
+        Assertions.assertEquals("fulopmjnlexwhcb", model.id());
+        Assertions.assertEquals("ibkeph", model.query());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT, model.aacsModeration().subjectFormat());
+        Assertions.assertEquals(RaiAcsHarmCategory.HATE, model.aacsModeration().harmConfigs().get(0).category());
+        Assertions.assertEquals("t", model.aacsModeration().harmConfigs().get(0).harmConfigId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RaiAcsPolicyBinding model
-            = new RaiAcsPolicyBinding().withId("cxnafbwqrooh")
-                .withQuery("ovmaonurjtum")
-                .withAacsModeration(new RaiAcsModerationBindingExtension()
-                    .withSubjectFormat(RaiAcsModerationSubjectFormat.CANONICAL_JSON)
-                    .withHarmConfigs(Arrays
-                        .asList(new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
-                            .withHarmConfigId("ecmslclbl"))));
+        RaiAcsPolicyBinding model = new RaiAcsPolicyBinding().withId("fulopmjnlexwhcb")
+            .withQuery("ibkeph")
+            .withAacsModeration(
+                new RaiAcsModerationBindingExtension().withSubjectFormat(RaiAcsModerationSubjectFormat.TEXT)
+                    .withHarmConfigs(Arrays.asList(
+                        new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.HATE).withHarmConfigId("t"),
+                        new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT)
+                            .withHarmConfigId("yintqpbrlcy"),
+                        new RaiAcsHarmConfiguration().withCategory(RaiAcsHarmCategory.VIOLENCE)
+                            .withHarmConfigId("czkgofxyfsrucvcr"))));
         model = BinaryData.fromObject(model).toObject(RaiAcsPolicyBinding.class);
-        Assertions.assertEquals("cxnafbwqrooh", model.id());
-        Assertions.assertEquals("ovmaonurjtum", model.query());
-        Assertions.assertEquals(RaiAcsModerationSubjectFormat.CANONICAL_JSON, model.aacsModeration().subjectFormat());
-        Assertions.assertEquals(RaiAcsHarmCategory.PROTECTED_MATERIAL_TEXT,
-            model.aacsModeration().harmConfigs().get(0).category());
-        Assertions.assertEquals("ecmslclbl", model.aacsModeration().harmConfigs().get(0).harmConfigId());
+        Assertions.assertEquals("fulopmjnlexwhcb", model.id());
+        Assertions.assertEquals("ibkeph", model.query());
+        Assertions.assertEquals(RaiAcsModerationSubjectFormat.TEXT, model.aacsModeration().subjectFormat());
+        Assertions.assertEquals(RaiAcsHarmCategory.HATE, model.aacsModeration().harmConfigs().get(0).category());
+        Assertions.assertEquals("t", model.aacsModeration().harmConfigs().get(0).harmConfigId());
     }
 }
