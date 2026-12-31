@@ -10,6 +10,7 @@
   <version>1.0.0</version><!-- Need not change for every release-->
 
   <modules>
+    <module>azure-monitor-cloudhealth</module>
     <module>azure-monitor-ingestion</module>
     <module>azure-monitor-ingestion-perf</module>
     <module>azure-monitor-opentelemetry-autoconfigure</module>
