@@ -75,10 +75,27 @@ steps:
       ./eng/scripts/Stage-ApiReviewTools.ps1 `
         -BinOutputDirectory "$env:RUNNER_TEMP/gh-aw/api-review-tools"
 
+  - name: Identify the configured review publisher
+    id: review-publisher
+    shell: bash
+    env:
+      GH_TOKEN: ${{ secrets.GH_AW_GITHUB_TOKEN }}
+    run: |
+      if [[ -z "$GH_TOKEN" ]]; then
+        exit 0
+      fi
+      publisher_id="$(gh api user --jq .id)"
+      if [[ ! "$publisher_id" =~ ^[1-9][0-9]*$ ]]; then
+        echo "Could not identify the configured review publisher." >&2
+        exit 1
+      fi
+      echo "id=$publisher_id" >> "$GITHUB_OUTPUT"
+
   - name: Generate data-plane API review bundles
     shell: pwsh
     env:
       GH_TOKEN: "${{ github.token }}"
+      DATA_PLANE_REVIEW_PUBLISHER_ID: ${{ steps.review-publisher.outputs.id }}
       DATA_PLANE_REVIEW_REPOSITORY: Azure/azure-sdk-for-java
       DATA_PLANE_REVIEW_PR_NUMBER: "${{ github.event.pull_request.number || inputs.item_number }}"
       EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
@@ -419,7 +436,8 @@ covers the exact previous head and current base; otherwise it covers the full PR
    new items, and omit resolved items. Reuse rule IDs.
    Use the full reviewed head and base SHAs in the report header.
 6. Load only the imported rule groups relevant to each changed construct. Do
-   not invent rules or severities.
+   not invent rules or severities. For new-module registration, use the
+   pinned root and service files in the exported index, not the trusted checkout.
 7. If no candidate survives self-verification, apply step 9. Otherwise call
    the task tool with `agent_type: Data-Plane Review Critic`, the name in
    `.github/agents/data-plane-review-critic.agent.md`. Attempt the call even

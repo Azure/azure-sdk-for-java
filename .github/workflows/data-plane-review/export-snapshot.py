@@ -8,6 +8,11 @@ import subprocess
 
 LIMIT = 50_000_000
 MARKER = "<!-- data-plane-review -->"
+ROOT_REGISTRATIONS = {
+    "pom.xml", "pom.client.xml", "eng/scripts/aggregate_javadoc_configuration.txt",
+    "eng/versioning/version_client.txt", ".github/CODEOWNERS",
+}
+SERVICE_REGISTRATIONS = {"pom.xml", "ci.yml"}
 
 
 def git(root, *args):
@@ -32,6 +37,13 @@ def package(path):
     return None
 
 
+def registration(path):
+    parts = PurePosixPath(path).parts
+    return path in ROOT_REGISTRATIONS or (
+        len(parts) == 3 and parts[0] == "sdk" and parts[1] != "spring" and parts[2] in SERVICE_REGISTRATIONS
+    )
+
+
 def tree(root, revision, paths):
     if not paths:
         return {}
@@ -51,7 +63,7 @@ def review_base(merge_base, base, before, previous):
     return merge_base
 
 
-def export(root, output, repository, number, expected_head, before, after):
+def export(root, output, repository, number, expected_head, before, after, configured_publisher=None):
     endpoint = f"repos/{repository}/pulls/{number}"
     pr = api(endpoint)
     if pr["number"] != number or pr["draft"] or pr["base"]["ref"] != "main":
@@ -65,9 +77,14 @@ def export(root, output, repository, number, expected_head, before, after):
     comparison = api(f"repos/{repository}/compare/{base}...{head}?per_page=1")
     merge_base = sha(comparison["merge_base_commit"]["sha"])
     comments = api(f"repos/{repository}/issues/{number}/comments?per_page=100", "--paginate", "--slurp")
+    def trusted_author(comment):
+        user = comment["user"] or {}
+        return user.get("login") == "github-actions[bot]" or (
+            configured_publisher is not None and user.get("id") == configured_publisher
+        )
+
     previous = next((comment["body"] for page in reversed(comments) for comment in reversed(page)
-                     if (comment["user"] or {}).get("login") == "github-actions[bot]"
-                     and MARKER in (comment["body"] or "")), None)
+                     if trusted_author(comment) and MARKER in (comment["body"] or "")), None)
     start = review_base(merge_base, base, sha(before) if before else None, previous)
     git(root, "fetch", "--no-tags", "--no-recurse-submodules", "--filter=blob:none",
         "--depth=1", "origin", *sorted({start, merge_base}))
@@ -76,12 +93,18 @@ def export(root, output, repository, number, expected_head, before, after):
         return git(root, "diff", "--no-ext-diff", "--no-textconv", "--no-renames",
                    "--name-only", "-z", start_revision, head).decode().rstrip("\0").split("\0")
 
-    full = sorted(path for path in changes(merge_base) if package(path))
+    pr_changes = set(changes(merge_base))
+    packages = sorted({module for path in pr_changes if (module := package(path))})
+    registrations = set()
+    if packages:
+        registrations.update(ROOT_REGISTRATIONS)
+        registrations.update(f"{module.rsplit('/', 1)[0]}/{name}"
+                             for module in packages for name in SERVICE_REGISTRATIONS)
+    prior_paths = {path for path in re.findall(r"`([^`\n]+):\d+`", previous or "")
+                   if package(path) or registration(path)}
+    full = sorted(path for path in pr_changes if package(path) or path in registrations or path in prior_paths)
     changed = sorted(set(changes(start)) & set(full))
-    packages = sorted({package(path) for path in full})
-    prior_paths = sorted({path for path in re.findall(r"`(sdk/[^`\n]+):\d+`", previous or "")
-                          if package(path)})
-    evidence_paths = sorted(set(packages) | set(prior_paths))
+    evidence_paths = sorted(set(packages) | registrations | prior_paths)
     current_files = tree(root, head, evidence_paths)
     old_files = tree(root, merge_base, evidence_paths)
     output.mkdir()
@@ -95,7 +118,7 @@ def export(root, output, repository, number, expected_head, before, after):
         (output / name).write_bytes(data)
 
     evidence = {}
-    relevant = set(prior_paths) | {
+    relevant = registrations | prior_paths | {
         path for path in full if path.endswith((".java", ".md", ".xml", ".tsp", ".yml", ".yaml", "_metadata.json"))
     }
     relevant.update(path for path in current_files if package(path) in packages and (
@@ -135,7 +158,8 @@ def export(root, output, repository, number, expected_head, before, after):
     index = dict(repository=repository, number=number, head=head, base=base, merge_base=merge_base,
                  range_start=start, range_kind="pushed" if start != merge_base else "full",
                  packages=packages, changed=changed, pr_changed=full, files=evidence,
-                 package_files=sorted(current_files), title=pr["title"], author=pr["user"]["login"],
+                 package_files=sorted(path for path in current_files if package(path) in packages),
+                 title=pr["title"], author=pr["user"]["login"],
                  body=pr["body"], previous_report=previous)
     write("index.json", json.dumps(index, indent=2).encode())
 
@@ -145,6 +169,8 @@ if __name__ == "__main__":
     parser.add_argument("checkout", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
+    configured_publisher = os.environ.get("DATA_PLANE_REVIEW_PUBLISHER_ID")
     export(args.checkout, args.output, os.environ["DATA_PLANE_REVIEW_REPOSITORY"],
            int(os.environ["DATA_PLANE_REVIEW_PR_NUMBER"]), os.environ.get("EVENT_HEAD", ""),
-           os.environ.get("PUSH_BEFORE", ""), os.environ.get("PUSH_AFTER", ""))
+           os.environ.get("PUSH_BEFORE", ""), os.environ.get("PUSH_AFTER", ""),
+           int(configured_publisher) if configured_publisher else None)
