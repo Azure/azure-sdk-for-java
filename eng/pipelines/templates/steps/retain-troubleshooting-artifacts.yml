@@ -5,10 +5,19 @@ parameters:
   - name: OomArtifactName
     type: string
     default: 'oom-hprofs'
+  - name: TestProxyLogsDirectory
+    type: string
+    default: 'test-proxy'
+  - name: CaptureTestProxyLogs
+    type: boolean
+    default: true
 
 steps:
   - task: PowerShell@2
-    displayName: 'Check for and copy test logs and OOM hprofs'
+    ${{ if parameters.CaptureTestProxyLogs }}:
+      displayName: 'Check for and copy test logs, OOM hprofs, and failed test-proxy logs'
+    ${{ else }}:
+      displayName: 'Check for and copy test logs and OOM hprofs'
     inputs:
       pwsh: true
       filePath: eng/pipelines/scripts/Get-Troubleshooting-Artifacts.ps1
@@ -16,4 +25,7 @@ steps:
         -StagingDirectory $(System.DefaultWorkingDirectory)
         -TestLogsArtifactName ${{ parameters.TestLogsArtifactName }}
         -OomArtifactName ${{ parameters.OomArtifactName }}
+        -LogFileDirectory "$(Build.SourcesDirectory)"
+        -TestProxyLogsDirectory "${{ parameters.TestProxyLogsDirectory }}"
+        -SkipTestProxyLogs:$${{ not(parameters.CaptureTestProxyLogs) }}
     condition: always()

@@ -44,6 +44,9 @@ parameters:
   - name: PreTestRunSteps
     type: object
     default: [ ]
+  - name: CollectTroubleshootingArtifacts
+    type: boolean
+    default: true
 
 steps:
   - task: Maven@4
@@ -235,13 +238,14 @@ steps:
       env: ${{ parameters.TestEnvVars }}
       condition: and(succeeded(), eq(variables['TestFromSource'], 'true'))
 
-  - ${{ if eq(parameters.TestVersionSupport, 'true') }}:
-    - template: /eng/pipelines/templates/steps/retain-troubleshooting-artifacts.yml
-      parameters:
-        TestLogsArtifactName: 'test-logs-vo-${{ parameters.VersionOverride }}'
-        OomArtifactName: 'oom-vo-${{ parameters.VersionOverride }}'
-  - ${{ else }}:
-    - template: /eng/pipelines/templates/steps/retain-troubleshooting-artifacts.yml
+  - ${{ if parameters.CollectTroubleshootingArtifacts }}:
+    - ${{ if eq(parameters.TestVersionSupport, 'true') }}:
+      - template: /eng/pipelines/templates/steps/retain-troubleshooting-artifacts.yml
+        parameters:
+          TestLogsArtifactName: 'test-logs-vo-${{ parameters.VersionOverride }}'
+          OomArtifactName: 'oom-vo-${{ parameters.VersionOverride }}'
+    - ${{ else }}:
+      - template: /eng/pipelines/templates/steps/retain-troubleshooting-artifacts.yml
 
   # The name of a test case in the results file isn't helpful in the web view.
   # Update it to include the breadcrumb namespace and the type.

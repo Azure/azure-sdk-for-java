@@ -293,6 +293,8 @@ Describe 'Script CI pipeline triggers' -Tag 'UnitTest' {
             'eng/pipelines/templates/steps/build-and-test-native.yml'
             'eng/pipelines/templates/steps/sparse-checkout-repo-initialized.yml'
             'eng/pipelines/scripts/Get-Troubleshooting-Artifacts.ps1'
+            'eng/pipelines/scripts/Write-TestProxyLogs.ps1'
+            'eng/pipelines/scripts/Clean-Up-CI-Pipeline.ps1'
             'eng/pipelines/scripts/Get-Test-Logs.ps1'
             'eng/pipelines/scripts/Get-Heap-Dump-Hprofs.ps1'
             'eng/pipelines/scripts/Invoke-Sparse-Checkout.ps1'
