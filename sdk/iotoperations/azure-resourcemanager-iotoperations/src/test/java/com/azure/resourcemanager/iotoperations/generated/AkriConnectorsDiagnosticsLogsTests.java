@@ -12,14 +12,14 @@ public final class AkriConnectorsDiagnosticsLogsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AkriConnectorsDiagnosticsLogs model
-            = BinaryData.fromString("{\"level\":\"dzjlu\"}").toObject(AkriConnectorsDiagnosticsLogs.class);
-        Assertions.assertEquals("dzjlu", model.level());
+            = BinaryData.fromString("{\"level\":\"bcvhzlhpl\"}").toObject(AkriConnectorsDiagnosticsLogs.class);
+        Assertions.assertEquals("bcvhzlhpl", model.level());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AkriConnectorsDiagnosticsLogs model = new AkriConnectorsDiagnosticsLogs().withLevel("dzjlu");
+        AkriConnectorsDiagnosticsLogs model = new AkriConnectorsDiagnosticsLogs().withLevel("bcvhzlhpl");
         model = BinaryData.fromObject(model).toObject(AkriConnectorsDiagnosticsLogs.class);
-        Assertions.assertEquals("dzjlu", model.level());
+        Assertions.assertEquals("bcvhzlhpl", model.level());
     }
 }

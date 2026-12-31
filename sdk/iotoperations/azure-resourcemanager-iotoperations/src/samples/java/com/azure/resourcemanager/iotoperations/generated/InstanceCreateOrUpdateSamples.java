@@ -4,14 +4,19 @@
 
 package com.azure.resourcemanager.iotoperations.generated;
 
+import com.azure.resourcemanager.iotoperations.models.AzureDeviceRegistryNamespaceRef;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
+import com.azure.resourcemanager.iotoperations.models.InstanceFeature;
+import com.azure.resourcemanager.iotoperations.models.InstanceFeatureMode;
 import com.azure.resourcemanager.iotoperations.models.InstanceProperties;
 import com.azure.resourcemanager.iotoperations.models.InstanceSku;
 import com.azure.resourcemanager.iotoperations.models.InstanceSkuName;
 import com.azure.resourcemanager.iotoperations.models.ManagedServiceIdentity;
 import com.azure.resourcemanager.iotoperations.models.ManagedServiceIdentityType;
+import com.azure.resourcemanager.iotoperations.models.OperationalMode;
 import com.azure.resourcemanager.iotoperations.models.SchemaRegistryRef;
+import com.azure.resourcemanager.iotoperations.models.SecretProviderClassRef;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,7 +25,7 @@ import java.util.Map;
  */
 public final class InstanceCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Instance_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Instance_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: Instance_CreateOrUpdate.
@@ -38,7 +43,14 @@ public final class InstanceCreateOrUpdateSamples {
             .withTags(mapOf())
             .withProperties(new InstanceProperties().withDescription("kpqtgocs")
                 .withSchemaRegistryRef(new SchemaRegistryRef().withResourceId(
-                    "/subscriptions/0000000-0000-0000-0000-000000000000/resourceGroups/resourceGroup123/providers/Microsoft.DeviceRegistry/schemaRegistries/resource-name123")))
+                    "/subscriptions/0000000-0000-0000-0000-000000000000/resourceGroups/resourceGroup123/providers/Microsoft.DeviceRegistry/schemaRegistries/resource-name123"))
+                .withDefaultSecretProviderClassRef(new SecretProviderClassRef().withResourceId(
+                    "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.SecretSyncController/azureKeyVaultSecretProviderClasses/aio-default-spc"))
+                .withFeatures(mapOf("preview-feature-x",
+                    new InstanceFeature().withMode(InstanceFeatureMode.PREVIEW)
+                        .withSettings(mapOf("setting-a", OperationalMode.ENABLED))))
+                .withAdrNamespaceRef(new AzureDeviceRegistryNamespaceRef().withResourceId(
+                    "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.DeviceRegistry/namespaces/aio-namespace")))
             .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
                 .withUserAssignedIdentities(mapOf()))
             .withSku(new InstanceSku().withName(InstanceSkuName.STANDARD))

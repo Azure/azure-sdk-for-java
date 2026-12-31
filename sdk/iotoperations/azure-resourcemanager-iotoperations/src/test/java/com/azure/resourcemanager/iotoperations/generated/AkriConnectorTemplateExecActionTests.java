@@ -12,17 +12,16 @@ import org.junit.jupiter.api.Assertions;
 public final class AkriConnectorTemplateExecActionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AkriConnectorTemplateExecAction model
-            = BinaryData.fromString("{\"command\":[\"fvoow\",\"rvmtgjq\",\"pyostronzmyhgfi\"]}")
-                .toObject(AkriConnectorTemplateExecAction.class);
-        Assertions.assertEquals("fvoow", model.command().get(0));
+        AkriConnectorTemplateExecAction model = BinaryData.fromString("{\"command\":[\"uljltduceamtmcz\"]}")
+            .toObject(AkriConnectorTemplateExecAction.class);
+        Assertions.assertEquals("uljltduceamtmcz", model.command().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AkriConnectorTemplateExecAction model
-            = new AkriConnectorTemplateExecAction().withCommand(Arrays.asList("fvoow", "rvmtgjq", "pyostronzmyhgfi"));
+            = new AkriConnectorTemplateExecAction().withCommand(Arrays.asList("uljltduceamtmcz"));
         model = BinaryData.fromObject(model).toObject(AkriConnectorTemplateExecAction.class);
-        Assertions.assertEquals("fvoow", model.command().get(0));
+        Assertions.assertEquals("uljltduceamtmcz", model.command().get(0));
     }
 }

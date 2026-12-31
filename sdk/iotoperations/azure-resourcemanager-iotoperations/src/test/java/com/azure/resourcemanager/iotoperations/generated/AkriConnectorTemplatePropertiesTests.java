@@ -23,68 +23,65 @@ public final class AkriConnectorTemplatePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AkriConnectorTemplateProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Updating\",\"aioMetadata\":{\"aioMinVersion\":\"mkrefajpjorwkq\",\"aioMaxVersion\":\"hgbijt\"},\"runtimeConfiguration\":{\"runtimeConfigurationType\":\"AkriConnectorTemplateRuntimeConfiguration\"},\"diagnostics\":{\"logs\":{\"level\":\"fxzsjabibsyst\"}},\"deviceInboundEndpointTypes\":[{\"displayName\":\"sdjpvkvp\",\"endpointType\":\"jxbkzbzkdvn\",\"version\":\"abudurgk\"},{\"displayName\":\"mokzhjjklf\",\"endpointType\":\"hmouwqlgzrfze\",\"version\":\"ebizikayuh\"},{\"displayName\":\"bjbsybb\",\"endpointType\":\"wrv\",\"version\":\"dgmfpgvmpipasl\"}],\"mqttConnectionConfiguration\":{\"authentication\":{\"method\":\"AkriConnectorsMqttAuthentication\"},\"host\":\"fxssm\",\"protocol\":\"Mqtt\",\"keepAliveSeconds\":1363759065,\"maxInflightMessages\":1224801299,\"sessionExpirySeconds\":213351747,\"tls\":{\"mode\":\"Disabled\",\"trustedCaCertificateConfigMapRef\":\"hneuyowqkd\"}},\"connectorMetadataRef\":\"t\",\"healthState\":\"Available\"}")
+            "{\"provisioningState\":\"Succeeded\",\"aioMetadata\":{\"aioMinVersion\":\"qatmtdhtmdvy\",\"aioMaxVersion\":\"ikdgszywkbir\"},\"runtimeConfiguration\":{\"runtimeConfigurationType\":\"AkriConnectorTemplateRuntimeConfiguration\"},\"diagnostics\":{\"logs\":{\"level\":\"zh\"}},\"deviceInboundEndpointTypes\":[{\"displayName\":\"joqrvqqaatj\",\"endpointType\":\"nrvgoupmfiibfgg\",\"version\":\"ool\"},{\"displayName\":\"wxkvtkkgll\",\"endpointType\":\"wjygvjayvblmhvk\",\"version\":\"hbxvvyhgsopbyrqu\"}],\"mqttConnectionConfiguration\":{\"authentication\":{\"method\":\"AkriConnectorsMqttAuthentication\"},\"host\":\"uvwzfbnh\",\"protocol\":\"Mqtt\",\"keepAliveSeconds\":171252991,\"maxInflightMessages\":488471027,\"sessionExpirySeconds\":1297907910,\"tls\":{\"mode\":\"Enabled\",\"trustedCaCertificateConfigMapRef\":\"bmhrixkwmyijejv\"}},\"connectorMetadataRef\":\"rh\",\"healthState\":\"Available\"}")
             .toObject(AkriConnectorTemplateProperties.class);
-        Assertions.assertEquals("mkrefajpjorwkq", model.aioMetadata().aioMinVersion());
-        Assertions.assertEquals("hgbijt", model.aioMetadata().aioMaxVersion());
-        Assertions.assertEquals("fxzsjabibsyst", model.diagnostics().logs().level());
-        Assertions.assertEquals("sdjpvkvp", model.deviceInboundEndpointTypes().get(0).displayName());
-        Assertions.assertEquals("jxbkzbzkdvn", model.deviceInboundEndpointTypes().get(0).endpointType());
-        Assertions.assertEquals("abudurgk", model.deviceInboundEndpointTypes().get(0).version());
-        Assertions.assertEquals("fxssm", model.mqttConnectionConfiguration().host());
+        Assertions.assertEquals("qatmtdhtmdvy", model.aioMetadata().aioMinVersion());
+        Assertions.assertEquals("ikdgszywkbir", model.aioMetadata().aioMaxVersion());
+        Assertions.assertEquals("zh", model.diagnostics().logs().level());
+        Assertions.assertEquals("joqrvqqaatj", model.deviceInboundEndpointTypes().get(0).displayName());
+        Assertions.assertEquals("nrvgoupmfiibfgg", model.deviceInboundEndpointTypes().get(0).endpointType());
+        Assertions.assertEquals("ool", model.deviceInboundEndpointTypes().get(0).version());
+        Assertions.assertEquals("uvwzfbnh", model.mqttConnectionConfiguration().host());
         Assertions.assertEquals(AkriConnectorsMqttProtocolType.MQTT, model.mqttConnectionConfiguration().protocol());
-        Assertions.assertEquals(1363759065, model.mqttConnectionConfiguration().keepAliveSeconds());
-        Assertions.assertEquals(1224801299, model.mqttConnectionConfiguration().maxInflightMessages());
-        Assertions.assertEquals(213351747, model.mqttConnectionConfiguration().sessionExpirySeconds());
-        Assertions.assertEquals(OperationalMode.DISABLED, model.mqttConnectionConfiguration().tls().mode());
-        Assertions.assertEquals("hneuyowqkd",
+        Assertions.assertEquals(171252991, model.mqttConnectionConfiguration().keepAliveSeconds());
+        Assertions.assertEquals(488471027, model.mqttConnectionConfiguration().maxInflightMessages());
+        Assertions.assertEquals(1297907910, model.mqttConnectionConfiguration().sessionExpirySeconds());
+        Assertions.assertEquals(OperationalMode.ENABLED, model.mqttConnectionConfiguration().tls().mode());
+        Assertions.assertEquals("bmhrixkwmyijejv",
             model.mqttConnectionConfiguration().tls().trustedCaCertificateConfigMapRef());
-        Assertions.assertEquals("t", model.connectorMetadataRef());
+        Assertions.assertEquals("rh", model.connectorMetadataRef());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AkriConnectorTemplateProperties model = new AkriConnectorTemplateProperties()
-            .withAioMetadata(
-                new AkriConnectorTemplateAioMetadata().withAioMinVersion("mkrefajpjorwkq").withAioMaxVersion("hgbijt"))
+            .withAioMetadata(new AkriConnectorTemplateAioMetadata().withAioMinVersion("qatmtdhtmdvy")
+                .withAioMaxVersion("ikdgszywkbir"))
             .withRuntimeConfiguration(new AkriConnectorTemplateRuntimeConfiguration())
-            .withDiagnostics(new AkriConnectorTemplateDiagnostics()
-                .withLogs(new AkriConnectorsDiagnosticsLogs().withLevel("fxzsjabibsyst")))
+            .withDiagnostics(
+                new AkriConnectorTemplateDiagnostics().withLogs(new AkriConnectorsDiagnosticsLogs().withLevel("zh")))
             .withDeviceInboundEndpointTypes(Arrays.asList(
-                new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("sdjpvkvp")
-                    .withEndpointType("jxbkzbzkdvn")
-                    .withVersion("abudurgk"),
-                new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("mokzhjjklf")
-                    .withEndpointType("hmouwqlgzrfze")
-                    .withVersion("ebizikayuh"),
-                new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("bjbsybb")
-                    .withEndpointType("wrv")
-                    .withVersion("dgmfpgvmpipasl")))
+                new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("joqrvqqaatj")
+                    .withEndpointType("nrvgoupmfiibfgg")
+                    .withVersion("ool"),
+                new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("wxkvtkkgll")
+                    .withEndpointType("wjygvjayvblmhvk")
+                    .withVersion("hbxvvyhgsopbyrqu")))
             .withMqttConnectionConfiguration(new AkriConnectorsMqttConnectionConfiguration()
                 .withAuthentication(new AkriConnectorsMqttAuthentication())
-                .withHost("fxssm")
+                .withHost("uvwzfbnh")
                 .withProtocol(AkriConnectorsMqttProtocolType.MQTT)
-                .withKeepAliveSeconds(1363759065)
-                .withMaxInflightMessages(1224801299)
-                .withSessionExpirySeconds(213351747)
-                .withTls(new TlsProperties().withMode(OperationalMode.DISABLED)
-                    .withTrustedCaCertificateConfigMapRef("hneuyowqkd")))
-            .withConnectorMetadataRef("t");
+                .withKeepAliveSeconds(171252991)
+                .withMaxInflightMessages(488471027)
+                .withSessionExpirySeconds(1297907910)
+                .withTls(new TlsProperties().withMode(OperationalMode.ENABLED)
+                    .withTrustedCaCertificateConfigMapRef("bmhrixkwmyijejv")))
+            .withConnectorMetadataRef("rh");
         model = BinaryData.fromObject(model).toObject(AkriConnectorTemplateProperties.class);
-        Assertions.assertEquals("mkrefajpjorwkq", model.aioMetadata().aioMinVersion());
-        Assertions.assertEquals("hgbijt", model.aioMetadata().aioMaxVersion());
-        Assertions.assertEquals("fxzsjabibsyst", model.diagnostics().logs().level());
-        Assertions.assertEquals("sdjpvkvp", model.deviceInboundEndpointTypes().get(0).displayName());
-        Assertions.assertEquals("jxbkzbzkdvn", model.deviceInboundEndpointTypes().get(0).endpointType());
-        Assertions.assertEquals("abudurgk", model.deviceInboundEndpointTypes().get(0).version());
-        Assertions.assertEquals("fxssm", model.mqttConnectionConfiguration().host());
+        Assertions.assertEquals("qatmtdhtmdvy", model.aioMetadata().aioMinVersion());
+        Assertions.assertEquals("ikdgszywkbir", model.aioMetadata().aioMaxVersion());
+        Assertions.assertEquals("zh", model.diagnostics().logs().level());
+        Assertions.assertEquals("joqrvqqaatj", model.deviceInboundEndpointTypes().get(0).displayName());
+        Assertions.assertEquals("nrvgoupmfiibfgg", model.deviceInboundEndpointTypes().get(0).endpointType());
+        Assertions.assertEquals("ool", model.deviceInboundEndpointTypes().get(0).version());
+        Assertions.assertEquals("uvwzfbnh", model.mqttConnectionConfiguration().host());
         Assertions.assertEquals(AkriConnectorsMqttProtocolType.MQTT, model.mqttConnectionConfiguration().protocol());
-        Assertions.assertEquals(1363759065, model.mqttConnectionConfiguration().keepAliveSeconds());
-        Assertions.assertEquals(1224801299, model.mqttConnectionConfiguration().maxInflightMessages());
-        Assertions.assertEquals(213351747, model.mqttConnectionConfiguration().sessionExpirySeconds());
-        Assertions.assertEquals(OperationalMode.DISABLED, model.mqttConnectionConfiguration().tls().mode());
-        Assertions.assertEquals("hneuyowqkd",
+        Assertions.assertEquals(171252991, model.mqttConnectionConfiguration().keepAliveSeconds());
+        Assertions.assertEquals(488471027, model.mqttConnectionConfiguration().maxInflightMessages());
+        Assertions.assertEquals(1297907910, model.mqttConnectionConfiguration().sessionExpirySeconds());
+        Assertions.assertEquals(OperationalMode.ENABLED, model.mqttConnectionConfiguration().tls().mode());
+        Assertions.assertEquals("bmhrixkwmyijejv",
             model.mqttConnectionConfiguration().tls().trustedCaCertificateConfigMapRef());
-        Assertions.assertEquals("t", model.connectorMetadataRef());
+        Assertions.assertEquals("rh", model.connectorMetadataRef());
     }
 }

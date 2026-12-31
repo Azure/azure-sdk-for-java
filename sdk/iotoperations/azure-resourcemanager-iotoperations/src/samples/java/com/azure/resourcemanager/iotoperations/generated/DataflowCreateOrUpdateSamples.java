@@ -8,7 +8,10 @@ import com.azure.resourcemanager.iotoperations.models.DataflowBuiltInTransformat
 import com.azure.resourcemanager.iotoperations.models.DataflowBuiltInTransformationFilter;
 import com.azure.resourcemanager.iotoperations.models.DataflowBuiltInTransformationMap;
 import com.azure.resourcemanager.iotoperations.models.DataflowBuiltInTransformationSettings;
+import com.azure.resourcemanager.iotoperations.models.DataflowDestinationAddIfNotPresentHeaderAction;
+import com.azure.resourcemanager.iotoperations.models.DataflowDestinationAddOrReplaceHeaderAction;
 import com.azure.resourcemanager.iotoperations.models.DataflowDestinationOperationSettings;
+import com.azure.resourcemanager.iotoperations.models.DataflowDestinationRemoveHeaderAction;
 import com.azure.resourcemanager.iotoperations.models.DataflowMappingType;
 import com.azure.resourcemanager.iotoperations.models.DataflowOperation;
 import com.azure.resourcemanager.iotoperations.models.DataflowProperties;
@@ -27,7 +30,7 @@ import java.util.Arrays;
  */
 public final class DataflowCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_FilterToTopic.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_FilterToTopic.json
      */
     /**
      * Sample code: Dataflow_CreateOrUpdate_FilterToTopic.
@@ -72,7 +75,7 @@ public final class DataflowCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: Dataflow_CreateOrUpdate.
@@ -116,7 +119,13 @@ public final class DataflowCreateOrUpdateSamples {
                                     .withOutput("nvgtmkfl"))))
                         .withDestinationSettings(
                             new DataflowDestinationOperationSettings().withEndpointRef("kybkchnzimerguekuvqlqiqdvvrt")
-                                .withDataDestination("cbrh")))))
+                                .withDataDestination("cbrh")
+                                .withHeaders(Arrays.asList(
+                                    new DataflowDestinationAddIfNotPresentHeaderAction().withKey("fakeTokenPlaceholder")
+                                        .withValue("trace-12345"),
+                                    new DataflowDestinationRemoveHeaderAction().withKey("fakeTokenPlaceholder"),
+                                    new DataflowDestinationAddOrReplaceHeaderAction().withKey("fakeTokenPlaceholder")
+                                        .withValue("iot-operations")))))))
             .withExtendedLocation(new ExtendedLocation().withName(
                 "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
                 .withType(ExtendedLocationType.CUSTOM_LOCATION))
@@ -124,7 +133,7 @@ public final class DataflowCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_ComplexContextualization.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_ComplexContextualization.json
      */
     /**
      * Sample code: Dataflow_CreateOrUpdate_ComplexContextualization.
@@ -169,7 +178,7 @@ public final class DataflowCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_ComplexEventHub.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_ComplexEventHub.json
      */
     /**
      * Sample code: Dataflow_CreateOrUpdate_ComplexEventHub.
@@ -234,7 +243,7 @@ public final class DataflowCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_SimpleFabric.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_SimpleFabric.json
      */
     /**
      * Sample code: Dataflow_CreateOrUpdate_SimpleFabric.
@@ -272,7 +281,7 @@ public final class DataflowCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/Dataflow_CreateOrUpdate_SimpleEventGrid.json
+     * x-ms-original-file: 2026-12-01-preview/Dataflow_CreateOrUpdate_SimpleEventGrid.json
      */
     /**
      * Sample code: Dataflow_CreateOrUpdate_SimpleEventGrid.

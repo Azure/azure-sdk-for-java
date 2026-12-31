@@ -12,16 +12,16 @@ import org.junit.jupiter.api.Assertions;
 public final class AkriConnectorTemplateDiagnosticsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AkriConnectorTemplateDiagnostics model
-            = BinaryData.fromString("{\"logs\":{\"level\":\"wct\"}}").toObject(AkriConnectorTemplateDiagnostics.class);
-        Assertions.assertEquals("wct", model.logs().level());
+        AkriConnectorTemplateDiagnostics model = BinaryData.fromString("{\"logs\":{\"level\":\"eclze\"}}")
+            .toObject(AkriConnectorTemplateDiagnostics.class);
+        Assertions.assertEquals("eclze", model.logs().level());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AkriConnectorTemplateDiagnostics model
-            = new AkriConnectorTemplateDiagnostics().withLogs(new AkriConnectorsDiagnosticsLogs().withLevel("wct"));
+            = new AkriConnectorTemplateDiagnostics().withLogs(new AkriConnectorsDiagnosticsLogs().withLevel("eclze"));
         model = BinaryData.fromObject(model).toObject(AkriConnectorTemplateDiagnostics.class);
-        Assertions.assertEquals("wct", model.logs().level());
+        Assertions.assertEquals("eclze", model.logs().level());
     }
 }

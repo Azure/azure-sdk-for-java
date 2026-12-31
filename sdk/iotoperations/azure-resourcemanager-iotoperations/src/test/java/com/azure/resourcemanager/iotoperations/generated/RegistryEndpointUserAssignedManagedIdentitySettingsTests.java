@@ -11,23 +11,23 @@ import org.junit.jupiter.api.Assertions;
 public final class RegistryEndpointUserAssignedManagedIdentitySettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        RegistryEndpointUserAssignedManagedIdentitySettings model = BinaryData
-            .fromString("{\"clientId\":\"alnswhccsphk\",\"scope\":\"vwitqscyw\",\"tenantId\":\"ggwoluhczb\"}")
-            .toObject(RegistryEndpointUserAssignedManagedIdentitySettings.class);
-        Assertions.assertEquals("alnswhccsphk", model.clientId());
-        Assertions.assertEquals("vwitqscyw", model.scope());
-        Assertions.assertEquals("ggwoluhczb", model.tenantId());
+        RegistryEndpointUserAssignedManagedIdentitySettings model
+            = BinaryData.fromString("{\"clientId\":\"kghv\",\"scope\":\"dzwmkrefajpj\",\"tenantId\":\"rwkq\"}")
+                .toObject(RegistryEndpointUserAssignedManagedIdentitySettings.class);
+        Assertions.assertEquals("kghv", model.clientId());
+        Assertions.assertEquals("dzwmkrefajpj", model.scope());
+        Assertions.assertEquals("rwkq", model.tenantId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RegistryEndpointUserAssignedManagedIdentitySettings model
-            = new RegistryEndpointUserAssignedManagedIdentitySettings().withClientId("alnswhccsphk")
-                .withScope("vwitqscyw")
-                .withTenantId("ggwoluhczb");
+            = new RegistryEndpointUserAssignedManagedIdentitySettings().withClientId("kghv")
+                .withScope("dzwmkrefajpj")
+                .withTenantId("rwkq");
         model = BinaryData.fromObject(model).toObject(RegistryEndpointUserAssignedManagedIdentitySettings.class);
-        Assertions.assertEquals("alnswhccsphk", model.clientId());
-        Assertions.assertEquals("vwitqscyw", model.scope());
-        Assertions.assertEquals("ggwoluhczb", model.tenantId());
+        Assertions.assertEquals("kghv", model.clientId());
+        Assertions.assertEquals("dzwmkrefajpj", model.scope());
+        Assertions.assertEquals("rwkq", model.tenantId());
     }
 }

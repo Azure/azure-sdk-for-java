@@ -26,26 +26,26 @@ public final class AkriConnectorTemplateResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AkriConnectorTemplateResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Deleting\",\"aioMetadata\":{\"aioMinVersion\":\"tvlz\",\"aioMaxVersion\":\"emhzrncsdtc\"},\"runtimeConfiguration\":{\"runtimeConfigurationType\":\"AkriConnectorTemplateRuntimeConfiguration\"},\"diagnostics\":{\"logs\":{\"level\":\"iypbsfgytgusl\"}},\"deviceInboundEndpointTypes\":[{\"displayName\":\"dcygqukyhejhz\",\"endpointType\":\"sx\",\"version\":\"pelol\"},{\"displayName\":\"vk\",\"endpointType\":\"r\",\"version\":\"vu\"},{\"displayName\":\"raehtwdwrft\",\"endpointType\":\"wib\",\"version\":\"cdl\"},{\"displayName\":\"shfwpracstwity\",\"endpointType\":\"hevxcced\",\"version\":\"nmdyodnwzxl\"}],\"mqttConnectionConfiguration\":{\"authentication\":{\"method\":\"AkriConnectorsMqttAuthentication\"},\"host\":\"nhltiugcxn\",\"protocol\":\"Mqtt\",\"keepAliveSeconds\":625256157,\"maxInflightMessages\":1842679392,\"sessionExpirySeconds\":165046754,\"tls\":{\"mode\":\"Disabled\",\"trustedCaCertificateConfigMapRef\":\"owx\"}},\"connectorMetadataRef\":\"mdjrkvfgbvfvp\",\"healthState\":\"Degraded\"},\"extendedLocation\":{\"name\":\"acizsjqlhkrr\",\"type\":\"CustomLocation\"},\"id\":\"eibq\",\"name\":\"p\",\"type\":\"kghv\"}")
+            "{\"properties\":{\"provisioningState\":\"Updating\",\"aioMetadata\":{\"aioMinVersion\":\"zcjaesgvvsccy\",\"aioMaxVersion\":\"g\"},\"runtimeConfiguration\":{\"runtimeConfigurationType\":\"AkriConnectorTemplateRuntimeConfiguration\"},\"diagnostics\":{\"logs\":{\"level\":\"hwyg\"}},\"deviceInboundEndpointTypes\":[{\"displayName\":\"dnkfx\",\"endpointType\":\"semdwzrmu\",\"version\":\"pfcqdp\"},{\"displayName\":\"xqv\",\"endpointType\":\"svuo\",\"version\":\"gc\"}],\"mqttConnectionConfiguration\":{\"authentication\":{\"method\":\"AkriConnectorsMqttAuthentication\"},\"host\":\"ezrypql\",\"protocol\":\"Mqtt\",\"keepAliveSeconds\":2012599449,\"maxInflightMessages\":1208971148,\"sessionExpirySeconds\":1007513685,\"tls\":{\"mode\":\"Disabled\",\"trustedCaCertificateConfigMapRef\":\"ob\"}},\"connectorMetadataRef\":\"gxedkow\",\"healthState\":\"Available\"},\"extendedLocation\":{\"name\":\"pc\",\"type\":\"CustomLocation\"},\"id\":\"bwccsnjvcdwxlpqe\",\"name\":\"ftnkhtj\",\"type\":\"y\"}")
             .toObject(AkriConnectorTemplateResourceInner.class);
-        Assertions.assertEquals("tvlz", model.properties().aioMetadata().aioMinVersion());
-        Assertions.assertEquals("emhzrncsdtc", model.properties().aioMetadata().aioMaxVersion());
-        Assertions.assertEquals("iypbsfgytgusl", model.properties().diagnostics().logs().level());
-        Assertions.assertEquals("dcygqukyhejhz", model.properties().deviceInboundEndpointTypes().get(0).displayName());
-        Assertions.assertEquals("sx", model.properties().deviceInboundEndpointTypes().get(0).endpointType());
-        Assertions.assertEquals("pelol", model.properties().deviceInboundEndpointTypes().get(0).version());
-        Assertions.assertEquals("nhltiugcxn", model.properties().mqttConnectionConfiguration().host());
+        Assertions.assertEquals("zcjaesgvvsccy", model.properties().aioMetadata().aioMinVersion());
+        Assertions.assertEquals("g", model.properties().aioMetadata().aioMaxVersion());
+        Assertions.assertEquals("hwyg", model.properties().diagnostics().logs().level());
+        Assertions.assertEquals("dnkfx", model.properties().deviceInboundEndpointTypes().get(0).displayName());
+        Assertions.assertEquals("semdwzrmu", model.properties().deviceInboundEndpointTypes().get(0).endpointType());
+        Assertions.assertEquals("pfcqdp", model.properties().deviceInboundEndpointTypes().get(0).version());
+        Assertions.assertEquals("ezrypql", model.properties().mqttConnectionConfiguration().host());
         Assertions.assertEquals(AkriConnectorsMqttProtocolType.MQTT,
             model.properties().mqttConnectionConfiguration().protocol());
-        Assertions.assertEquals(625256157, model.properties().mqttConnectionConfiguration().keepAliveSeconds());
-        Assertions.assertEquals(1842679392, model.properties().mqttConnectionConfiguration().maxInflightMessages());
-        Assertions.assertEquals(165046754, model.properties().mqttConnectionConfiguration().sessionExpirySeconds());
+        Assertions.assertEquals(2012599449, model.properties().mqttConnectionConfiguration().keepAliveSeconds());
+        Assertions.assertEquals(1208971148, model.properties().mqttConnectionConfiguration().maxInflightMessages());
+        Assertions.assertEquals(1007513685, model.properties().mqttConnectionConfiguration().sessionExpirySeconds());
         Assertions.assertEquals(OperationalMode.DISABLED,
             model.properties().mqttConnectionConfiguration().tls().mode());
-        Assertions.assertEquals("owx",
+        Assertions.assertEquals("ob",
             model.properties().mqttConnectionConfiguration().tls().trustedCaCertificateConfigMapRef());
-        Assertions.assertEquals("mdjrkvfgbvfvp", model.properties().connectorMetadataRef());
-        Assertions.assertEquals("acizsjqlhkrr", model.extendedLocation().name());
+        Assertions.assertEquals("gxedkow", model.properties().connectorMetadataRef());
+        Assertions.assertEquals("pc", model.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.extendedLocation().type());
     }
 
@@ -54,55 +54,49 @@ public final class AkriConnectorTemplateResourceInnerTests {
         AkriConnectorTemplateResourceInner model
             = new AkriConnectorTemplateResourceInner()
                 .withProperties(new AkriConnectorTemplateProperties()
-                    .withAioMetadata(new AkriConnectorTemplateAioMetadata().withAioMinVersion("tvlz")
-                        .withAioMaxVersion("emhzrncsdtc"))
+                    .withAioMetadata(new AkriConnectorTemplateAioMetadata().withAioMinVersion("zcjaesgvvsccy")
+                        .withAioMaxVersion("g"))
                     .withRuntimeConfiguration(new AkriConnectorTemplateRuntimeConfiguration())
                     .withDiagnostics(new AkriConnectorTemplateDiagnostics()
-                        .withLogs(new AkriConnectorsDiagnosticsLogs().withLevel("iypbsfgytgusl")))
+                        .withLogs(new AkriConnectorsDiagnosticsLogs().withLevel("hwyg")))
                     .withDeviceInboundEndpointTypes(Arrays.asList(
-                        new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("dcygqukyhejhz")
-                            .withEndpointType("sx")
-                            .withVersion("pelol"),
-                        new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("vk")
-                            .withEndpointType("r")
-                            .withVersion("vu"),
-                        new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("raehtwdwrft")
-                            .withEndpointType("wib")
-                            .withVersion("cdl"),
-                        new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("shfwpracstwity")
-                            .withEndpointType("hevxcced")
-                            .withVersion("nmdyodnwzxl")))
+                        new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("dnkfx")
+                            .withEndpointType("semdwzrmu")
+                            .withVersion("pfcqdp"),
+                        new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("xqv")
+                            .withEndpointType("svuo")
+                            .withVersion("gc")))
                     .withMqttConnectionConfiguration(new AkriConnectorsMqttConnectionConfiguration()
                         .withAuthentication(new AkriConnectorsMqttAuthentication())
-                        .withHost("nhltiugcxn")
+                        .withHost("ezrypql")
                         .withProtocol(AkriConnectorsMqttProtocolType.MQTT)
-                        .withKeepAliveSeconds(625256157)
-                        .withMaxInflightMessages(1842679392)
-                        .withSessionExpirySeconds(165046754)
+                        .withKeepAliveSeconds(2012599449)
+                        .withMaxInflightMessages(1208971148)
+                        .withSessionExpirySeconds(1007513685)
                         .withTls(new TlsProperties().withMode(OperationalMode.DISABLED)
-                            .withTrustedCaCertificateConfigMapRef("owx")))
-                    .withConnectorMetadataRef("mdjrkvfgbvfvp"))
+                            .withTrustedCaCertificateConfigMapRef("ob")))
+                    .withConnectorMetadataRef("gxedkow"))
                 .withExtendedLocation(
-                    new ExtendedLocation().withName("acizsjqlhkrr").withType(ExtendedLocationType.CUSTOM_LOCATION));
+                    new ExtendedLocation().withName("pc").withType(ExtendedLocationType.CUSTOM_LOCATION));
         model = BinaryData.fromObject(model).toObject(AkriConnectorTemplateResourceInner.class);
-        Assertions.assertEquals("tvlz", model.properties().aioMetadata().aioMinVersion());
-        Assertions.assertEquals("emhzrncsdtc", model.properties().aioMetadata().aioMaxVersion());
-        Assertions.assertEquals("iypbsfgytgusl", model.properties().diagnostics().logs().level());
-        Assertions.assertEquals("dcygqukyhejhz", model.properties().deviceInboundEndpointTypes().get(0).displayName());
-        Assertions.assertEquals("sx", model.properties().deviceInboundEndpointTypes().get(0).endpointType());
-        Assertions.assertEquals("pelol", model.properties().deviceInboundEndpointTypes().get(0).version());
-        Assertions.assertEquals("nhltiugcxn", model.properties().mqttConnectionConfiguration().host());
+        Assertions.assertEquals("zcjaesgvvsccy", model.properties().aioMetadata().aioMinVersion());
+        Assertions.assertEquals("g", model.properties().aioMetadata().aioMaxVersion());
+        Assertions.assertEquals("hwyg", model.properties().diagnostics().logs().level());
+        Assertions.assertEquals("dnkfx", model.properties().deviceInboundEndpointTypes().get(0).displayName());
+        Assertions.assertEquals("semdwzrmu", model.properties().deviceInboundEndpointTypes().get(0).endpointType());
+        Assertions.assertEquals("pfcqdp", model.properties().deviceInboundEndpointTypes().get(0).version());
+        Assertions.assertEquals("ezrypql", model.properties().mqttConnectionConfiguration().host());
         Assertions.assertEquals(AkriConnectorsMqttProtocolType.MQTT,
             model.properties().mqttConnectionConfiguration().protocol());
-        Assertions.assertEquals(625256157, model.properties().mqttConnectionConfiguration().keepAliveSeconds());
-        Assertions.assertEquals(1842679392, model.properties().mqttConnectionConfiguration().maxInflightMessages());
-        Assertions.assertEquals(165046754, model.properties().mqttConnectionConfiguration().sessionExpirySeconds());
+        Assertions.assertEquals(2012599449, model.properties().mqttConnectionConfiguration().keepAliveSeconds());
+        Assertions.assertEquals(1208971148, model.properties().mqttConnectionConfiguration().maxInflightMessages());
+        Assertions.assertEquals(1007513685, model.properties().mqttConnectionConfiguration().sessionExpirySeconds());
         Assertions.assertEquals(OperationalMode.DISABLED,
             model.properties().mqttConnectionConfiguration().tls().mode());
-        Assertions.assertEquals("owx",
+        Assertions.assertEquals("ob",
             model.properties().mqttConnectionConfiguration().tls().trustedCaCertificateConfigMapRef());
-        Assertions.assertEquals("mdjrkvfgbvfvp", model.properties().connectorMetadataRef());
-        Assertions.assertEquals("acizsjqlhkrr", model.extendedLocation().name());
+        Assertions.assertEquals("gxedkow", model.properties().connectorMetadataRef());
+        Assertions.assertEquals("pc", model.extendedLocation().name());
         Assertions.assertEquals(ExtendedLocationType.CUSTOM_LOCATION, model.extendedLocation().type());
     }
 }

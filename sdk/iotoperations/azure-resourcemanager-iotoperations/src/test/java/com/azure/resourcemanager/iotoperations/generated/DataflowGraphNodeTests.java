@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class DataflowGraphNodeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DataflowGraphNode model = BinaryData.fromString("{\"nodeType\":\"DataflowGraphNode\",\"name\":\"r\"}")
+        DataflowGraphNode model = BinaryData.fromString("{\"nodeType\":\"DataflowGraphNode\",\"name\":\"kif\"}")
             .toObject(DataflowGraphNode.class);
-        Assertions.assertEquals("r", model.name());
+        Assertions.assertEquals("kif", model.name());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataflowGraphNode model = new DataflowGraphNode().withName("r");
+        DataflowGraphNode model = new DataflowGraphNode().withName("kif");
         model = BinaryData.fromObject(model).toObject(DataflowGraphNode.class);
-        Assertions.assertEquals("r", model.name());
+        Assertions.assertEquals("kif", model.name());
     }
 }

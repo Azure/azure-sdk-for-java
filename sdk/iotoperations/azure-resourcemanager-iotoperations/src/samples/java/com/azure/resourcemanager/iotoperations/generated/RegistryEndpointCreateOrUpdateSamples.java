@@ -6,11 +6,11 @@ package com.azure.resourcemanager.iotoperations.generated;
 
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
-import com.azure.resourcemanager.iotoperations.models.RegistryEndpointAnonymousAuthentication;
-import com.azure.resourcemanager.iotoperations.models.RegistryEndpointAnonymousSettings;
 import com.azure.resourcemanager.iotoperations.models.RegistryEndpointProperties;
 import com.azure.resourcemanager.iotoperations.models.RegistryEndpointTrustedSigningKeyConfigMap;
 import com.azure.resourcemanager.iotoperations.models.RegistryEndpointTrustedSigningKeySecret;
+import com.azure.resourcemanager.iotoperations.models.RegistryEndpointUserAssignedIdentityAuthentication;
+import com.azure.resourcemanager.iotoperations.models.RegistryEndpointUserAssignedManagedIdentitySettings;
 import java.util.Arrays;
 
 /**
@@ -18,7 +18,7 @@ import java.util.Arrays;
  */
 public final class RegistryEndpointCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/RegistryEndpoint_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/RegistryEndpoint_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: RegistryEndpoint_CreateOrUpdate_MaximumSet.
@@ -31,8 +31,11 @@ public final class RegistryEndpointCreateOrUpdateSamples {
             .define("resource-123")
             .withExistingInstance("rgiotoperations", "resource-123")
             .withProperties(new RegistryEndpointProperties().withHost("contoso.azurecr.io")
-                .withAuthentication(new RegistryEndpointAnonymousAuthentication()
-                    .withAnonymousSettings(new RegistryEndpointAnonymousSettings()))
+                .withAuthentication(new RegistryEndpointUserAssignedIdentityAuthentication()
+                    .withUserAssignedManagedIdentitySettings(new RegistryEndpointUserAssignedManagedIdentitySettings()
+                        .withClientId("fb90f267-8872-431a-a76a-a1cec5d3c4d2")
+                        .withScope("https://management.azure.com/.default")
+                        .withTenantId("ed060aa2-71ff-4d3f-99c4-a9138356fdec")))
                 .withCodeSigningCas(
                     Arrays.asList(new RegistryEndpointTrustedSigningKeySecret().withSecretRef("fakeTokenPlaceholder"),
                         new RegistryEndpointTrustedSigningKeyConfigMap().withConfigMapRef("my-configmap"))))

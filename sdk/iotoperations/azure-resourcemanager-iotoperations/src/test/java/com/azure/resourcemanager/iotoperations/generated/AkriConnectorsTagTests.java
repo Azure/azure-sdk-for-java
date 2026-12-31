@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class AkriConnectorsTagTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AkriConnectorsTag model
-            = BinaryData.fromString("{\"tagDigestType\":\"Tag\",\"tag\":\"lcrpw\"}").toObject(AkriConnectorsTag.class);
-        Assertions.assertEquals("lcrpw", model.tag());
+        AkriConnectorsTag model = BinaryData.fromString("{\"tagDigestType\":\"Tag\",\"tag\":\"hmkxmaehvbb\"}")
+            .toObject(AkriConnectorsTag.class);
+        Assertions.assertEquals("hmkxmaehvbb", model.tag());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AkriConnectorsTag model = new AkriConnectorsTag().withTag("lcrpw");
+        AkriConnectorsTag model = new AkriConnectorsTag().withTag("hmkxmaehvbb");
         model = BinaryData.fromObject(model).toObject(AkriConnectorsTag.class);
-        Assertions.assertEquals("lcrpw", model.tag());
+        Assertions.assertEquals("hmkxmaehvbb", model.tag());
     }
 }

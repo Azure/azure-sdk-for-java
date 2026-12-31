@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Assertions;
 public final class AkriConnectorsDigestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        AkriConnectorsDigest model = BinaryData.fromString("{\"tagDigestType\":\"Digest\",\"digest\":\"xeznoi\"}")
+        AkriConnectorsDigest model = BinaryData.fromString("{\"tagDigestType\":\"Digest\",\"digest\":\"uripltfnhtba\"}")
             .toObject(AkriConnectorsDigest.class);
-        Assertions.assertEquals("xeznoi", model.digest());
+        Assertions.assertEquals("uripltfnhtba", model.digest());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AkriConnectorsDigest model = new AkriConnectorsDigest().withDigest("xeznoi");
+        AkriConnectorsDigest model = new AkriConnectorsDigest().withDigest("uripltfnhtba");
         model = BinaryData.fromObject(model).toObject(AkriConnectorsDigest.class);
-        Assertions.assertEquals("xeznoi", model.digest());
+        Assertions.assertEquals("uripltfnhtba", model.digest());
     }
 }

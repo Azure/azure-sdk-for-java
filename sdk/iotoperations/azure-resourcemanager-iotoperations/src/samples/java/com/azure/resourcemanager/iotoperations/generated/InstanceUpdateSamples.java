@@ -15,7 +15,7 @@ import java.util.Map;
  */
 public final class InstanceUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/Instance_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/Instance_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: Instance_Update.

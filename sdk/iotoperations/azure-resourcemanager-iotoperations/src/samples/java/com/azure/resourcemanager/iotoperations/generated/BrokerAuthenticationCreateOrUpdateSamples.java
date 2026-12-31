@@ -12,6 +12,7 @@ import com.azure.resourcemanager.iotoperations.models.BrokerAuthenticatorMethodS
 import com.azure.resourcemanager.iotoperations.models.BrokerAuthenticatorMethodX509;
 import com.azure.resourcemanager.iotoperations.models.BrokerAuthenticatorMethodX509Attributes;
 import com.azure.resourcemanager.iotoperations.models.BrokerAuthenticatorMethods;
+import com.azure.resourcemanager.iotoperations.models.BrokerAuthenticatorValidationMethods;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
 import com.azure.resourcemanager.iotoperations.models.X509ManualCertificate;
@@ -24,7 +25,7 @@ import java.util.Map;
  */
 public final class BrokerAuthenticationCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthentication_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthentication_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: BrokerAuthentication_CreateOrUpdate.
@@ -36,25 +37,23 @@ public final class BrokerAuthenticationCreateOrUpdateSamples {
         manager.brokerAuthentications()
             .define("resource-name123")
             .withExistingBroker("rgiotoperations", "resource-name123", "resource-name123")
-            .withProperties(
-                new BrokerAuthenticationProperties()
-                    .withAuthenticationMethods(
-                        Arrays
-                            .asList(new BrokerAuthenticatorMethods().withMethod(BrokerAuthenticationMethod.CUSTOM)
-                                .withCustomSettings(new BrokerAuthenticatorMethodCustom()
-                                    .withAuth(new BrokerAuthenticatorCustomAuth()
-                                        .withX509(new X509ManualCertificate().withSecretRef("fakeTokenPlaceholder")))
-                                    .withCaCertConfigMap("pdecudefqyolvncbus")
-                                    .withEndpoint("https://www.example.com")
-                                    .withHeaders(mapOf("key8518", "fakeTokenPlaceholder")))
-                                .withServiceAccountTokenSettings(
-                                    new BrokerAuthenticatorMethodSat().withAudiences(Arrays.asList("jqyhyqatuydg")))
-                                .withX509Settings(new BrokerAuthenticatorMethodX509()
-                                    .withAuthorizationAttributes(mapOf("key3384",
-                                        new BrokerAuthenticatorMethodX509Attributes()
-                                            .withAttributes(mapOf("key186", "fakeTokenPlaceholder"))
-                                            .withSubject("jpgwctfeixitptfgfnqhua")))
-                                    .withTrustedClientCaCert("vlctsqddl")))))
+            .withProperties(new BrokerAuthenticationProperties().withAuthenticationMethods(
+                Arrays.asList(new BrokerAuthenticatorMethods().withMethod(BrokerAuthenticationMethod.CUSTOM)
+                    .withCustomSettings(new BrokerAuthenticatorMethodCustom()
+                        .withAuth(new BrokerAuthenticatorCustomAuth()
+                            .withX509(new X509ManualCertificate().withSecretRef("fakeTokenPlaceholder")))
+                        .withCaCertConfigMap("pdecudefqyolvncbus")
+                        .withEndpoint("https://www.example.com")
+                        .withHeaders(mapOf("key8518", "fakeTokenPlaceholder")))
+                    .withServiceAccountTokenSettings(
+                        new BrokerAuthenticatorMethodSat().withAudiences(Arrays.asList("jqyhyqatuydg")))
+                    .withX509Settings(new BrokerAuthenticatorMethodX509()
+                        .withAuthorizationAttributes(mapOf("key3384",
+                            new BrokerAuthenticatorMethodX509Attributes()
+                                .withAttributes(mapOf("key186", "fakeTokenPlaceholder"))
+                                .withSubject("jpgwctfeixitptfgfnqhua")))
+                        .withTrustedClientCaCert("vlctsqddl")
+                        .withAdditionalValidation(BrokerAuthenticatorValidationMethods.AZURE_DEVICE_REGISTRY)))))
             .withExtendedLocation(new ExtendedLocation().withName(
                 "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
                 .withType(ExtendedLocationType.CUSTOM_LOCATION))
@@ -62,7 +61,7 @@ public final class BrokerAuthenticationCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/BrokerAuthentication_CreateOrUpdate_Complex.json
+     * x-ms-original-file: 2026-12-01-preview/BrokerAuthentication_CreateOrUpdate_Complex.json
      */
     /**
      * Sample code: BrokerAuthentication_CreateOrUpdate_Complex.

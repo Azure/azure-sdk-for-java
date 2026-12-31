@@ -16,29 +16,30 @@ public final class DataflowGraphDestinationNodeSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataflowGraphDestinationNodeSettings model = BinaryData.fromString(
-            "{\"endpointRef\":\"n\",\"dataDestination\":\"orudsgsa\",\"headers\":[{\"actionType\":\"DataflowGraphDestinationHeaderAction\"},{\"actionType\":\"DataflowGraphDestinationHeaderAction\"},{\"actionType\":\"DataflowGraphDestinationHeaderAction\"}],\"outputSchemaSettings\":{\"serializationFormat\":\"Parquet\",\"schemaRef\":\"rauwjuetaebu\"}}")
+            "{\"endpointRef\":\"doamciodhkha\",\"dataDestination\":\"xkhnzbonlwnto\",\"headers\":[{\"actionType\":\"DataflowGraphDestinationHeaderAction\"},{\"actionType\":\"DataflowGraphDestinationHeaderAction\"}],\"outputSchemaSettings\":{\"serializationFormat\":\"Delta\",\"schemaRef\":\"bwh\"}}")
             .toObject(DataflowGraphDestinationNodeSettings.class);
-        Assertions.assertEquals("n", model.endpointRef());
-        Assertions.assertEquals("orudsgsa", model.dataDestination());
-        Assertions.assertEquals(DataflowGraphDestinationSchemaSerializationFormat.PARQUET,
+        Assertions.assertEquals("doamciodhkha", model.endpointRef());
+        Assertions.assertEquals("xkhnzbonlwnto", model.dataDestination());
+        Assertions.assertEquals(DataflowGraphDestinationSchemaSerializationFormat.DELTA,
             model.outputSchemaSettings().serializationFormat());
-        Assertions.assertEquals("rauwjuetaebu", model.outputSchemaSettings().schemaRef());
+        Assertions.assertEquals("bwh", model.outputSchemaSettings().schemaRef());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataflowGraphDestinationNodeSettings model = new DataflowGraphDestinationNodeSettings().withEndpointRef("n")
-            .withDataDestination("orudsgsa")
-            .withHeaders(Arrays.asList(new DataflowGraphDestinationHeaderAction(),
-                new DataflowGraphDestinationHeaderAction(), new DataflowGraphDestinationHeaderAction()))
+        DataflowGraphDestinationNodeSettings model = new DataflowGraphDestinationNodeSettings()
+            .withEndpointRef("doamciodhkha")
+            .withDataDestination("xkhnzbonlwnto")
+            .withHeaders(
+                Arrays.asList(new DataflowGraphDestinationHeaderAction(), new DataflowGraphDestinationHeaderAction()))
             .withOutputSchemaSettings(new DataflowGraphDestinationSchemaSettings()
-                .withSerializationFormat(DataflowGraphDestinationSchemaSerializationFormat.PARQUET)
-                .withSchemaRef("rauwjuetaebu"));
+                .withSerializationFormat(DataflowGraphDestinationSchemaSerializationFormat.DELTA)
+                .withSchemaRef("bwh"));
         model = BinaryData.fromObject(model).toObject(DataflowGraphDestinationNodeSettings.class);
-        Assertions.assertEquals("n", model.endpointRef());
-        Assertions.assertEquals("orudsgsa", model.dataDestination());
-        Assertions.assertEquals(DataflowGraphDestinationSchemaSerializationFormat.PARQUET,
+        Assertions.assertEquals("doamciodhkha", model.endpointRef());
+        Assertions.assertEquals("xkhnzbonlwnto", model.dataDestination());
+        Assertions.assertEquals(DataflowGraphDestinationSchemaSerializationFormat.DELTA,
             model.outputSchemaSettings().serializationFormat());
-        Assertions.assertEquals("rauwjuetaebu", model.outputSchemaSettings().schemaRef());
+        Assertions.assertEquals("bwh", model.outputSchemaSettings().schemaRef());
     }
 }

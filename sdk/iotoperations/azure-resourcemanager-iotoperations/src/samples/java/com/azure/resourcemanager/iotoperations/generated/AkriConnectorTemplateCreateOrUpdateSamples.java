@@ -4,20 +4,27 @@
 
 package com.azure.resourcemanager.iotoperations.generated;
 
+import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateAioMetadata;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateBucketizedAllocation;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateDeviceInboundEndpointType;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateDiagnostics;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateExecAction;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateManagedConfiguration;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplatePersistentVolumeClaim;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateProperties;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateReadinessProbe;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateRuntimeImageConfiguration;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateRuntimeImageConfigurationSettings;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorTemplateTrustList;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsContainerRegistry;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsContainerRegistrySettings;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsDiagnosticsLogs;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsImagePullPolicy;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsImagePullSecret;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsMqttConnectionConfiguration;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsMqttProtocolType;
+import com.azure.resourcemanager.iotoperations.models.AkriConnectorsSecret;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsServiceAccountAuthentication;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsServiceAccountTokenSettings;
 import com.azure.resourcemanager.iotoperations.models.AkriConnectorsTag;
@@ -25,14 +32,17 @@ import com.azure.resourcemanager.iotoperations.models.ExtendedLocation;
 import com.azure.resourcemanager.iotoperations.models.ExtendedLocationType;
 import com.azure.resourcemanager.iotoperations.models.OperationalMode;
 import com.azure.resourcemanager.iotoperations.models.TlsProperties;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Samples for AkriConnectorTemplate CreateOrUpdate.
  */
 public final class AkriConnectorTemplateCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/AkriConnectorTemplate_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-01-preview/AkriConnectorTemplate_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: AkriConnectorTemplate_CreateOrUpdate_MaximumSet.
@@ -49,8 +59,23 @@ public final class AkriConnectorTemplateCreateOrUpdateSamples {
                     new AkriConnectorTemplateAioMetadata().withAioMinVersion("1.2.0").withAioMaxVersion("1.4.0"))
                 .withRuntimeConfiguration(new AkriConnectorTemplateManagedConfiguration()
                     .withManagedConfigurationSettings(new AkriConnectorTemplateRuntimeImageConfiguration()
+                        .withAllocation(new AkriConnectorTemplateBucketizedAllocation().withBucketSize(10))
+                        .withPersistentVolumeClaims(Arrays
+                            .asList(new AkriConnectorTemplatePersistentVolumeClaim().withClaimName("akri-pvc-data")
+                                .withMountPath("/var/akri/data")))
+                        .withAdditionalConfiguration(mapOf("configKey1", "fakeTokenPlaceholder"))
+                        .withPersistentVolumeClaimTemplates(Arrays.asList(mapOf("metadata",
+                            BinaryData.fromBytes("{name=akri-pvc-template}".getBytes(StandardCharsets.UTF_8)), "spec",
+                            BinaryData.fromBytes("{accessModes=[ReadWriteOnce], resources={requests={storage=1Gi}}}"
+                                .getBytes(StandardCharsets.UTF_8)))))
+                        .withSecrets(Arrays.asList(new AkriConnectorsSecret().withSecretKey("fakeTokenPlaceholder")
+                            .withSecretAlias("fakeTokenPlaceholder")
+                            .withSecretRef("fakeTokenPlaceholder")))
+                        .withTrustSettings(
+                            new AkriConnectorTemplateTrustList().withTrustListSecretRef("fakeTokenPlaceholder"))
                         .withImageConfigurationSettings(new AkriConnectorTemplateRuntimeImageConfigurationSettings()
                             .withImageName("akri-connectors/rest")
+                            .withImagePullPolicy(AkriConnectorsImagePullPolicy.IF_NOT_PRESENT)
                             .withReadinessProbe(new AkriConnectorTemplateReadinessProbe()
                                 .withExec(new AkriConnectorTemplateExecAction()
                                     .withCommand(Arrays.asList("cat", "/tmp/ready")))
@@ -59,13 +84,17 @@ public final class AkriConnectorTemplateCreateOrUpdateSamples {
                                 .withPeriodSeconds(10)
                                 .withSuccessThreshold(1)
                                 .withTimeoutSeconds(2))
+                            .withReplicas(3)
                             .withRegistrySettings(new AkriConnectorsContainerRegistry().withContainerRegistrySettings(
-                                new AkriConnectorsContainerRegistrySettings().withRegistry("akribuilds.azurecr.io")))
+                                new AkriConnectorsContainerRegistrySettings().withRegistry("akribuilds.azurecr.io")
+                                    .withImagePullSecrets(Arrays.asList(
+                                        new AkriConnectorsImagePullSecret().withSecretRef("fakeTokenPlaceholder")))))
                             .withTagDigestSettings(new AkriConnectorsTag().withTag("0.5.0-20250825.4")))))
                 .withDiagnostics(new AkriConnectorTemplateDiagnostics()
                     .withLogs(new AkriConnectorsDiagnosticsLogs().withLevel("info")))
-                .withDeviceInboundEndpointTypes(Arrays
-                    .asList(new AkriConnectorTemplateDeviceInboundEndpointType().withEndpointType("Microsoft.Rest")
+                .withDeviceInboundEndpointTypes(Arrays.asList(
+                    new AkriConnectorTemplateDeviceInboundEndpointType().withDisplayName("Microsoft REST connector")
+                        .withEndpointType("Microsoft.Rest")
                         .withVersion("0.0.1")))
                 .withMqttConnectionConfiguration(new AkriConnectorsMqttConnectionConfiguration()
                     .withAuthentication(
@@ -77,10 +106,23 @@ public final class AkriConnectorTemplateCreateOrUpdateSamples {
                     .withMaxInflightMessages(10)
                     .withSessionExpirySeconds(60)
                     .withTls(new TlsProperties().withMode(OperationalMode.ENABLED)
-                        .withTrustedCaCertificateConfigMapRef("azure-iot-operations-aio-ca-trust-bundle"))))
+                        .withTrustedCaCertificateConfigMapRef("azure-iot-operations-aio-ca-trust-bundle")))
+                .withConnectorMetadataRef("akri-connectors/metadata:0.5.0"))
             .withExtendedLocation(new ExtendedLocation().withName(
                 "/subscriptions/F8C729F9-DF9C-4743-848F-96EE433D8E53/resourceGroups/rgiotoperations/providers/Microsoft.ExtendedLocation/customLocations/resource-123")
                 .withType(ExtendedLocationType.CUSTOM_LOCATION))
             .create();
+    }
+
+    // Use "Map.of" if available
+    @SuppressWarnings("unchecked")
+    private static <T> Map<String, T> mapOf(Object... inputs) {
+        Map<String, T> map = new HashMap<>();
+        for (int i = 0; i < inputs.length; i += 2) {
+            String key = (String) inputs[i];
+            T value = (T) inputs[i + 1];
+            map.put(key, value);
+        }
+        return map;
     }
 }

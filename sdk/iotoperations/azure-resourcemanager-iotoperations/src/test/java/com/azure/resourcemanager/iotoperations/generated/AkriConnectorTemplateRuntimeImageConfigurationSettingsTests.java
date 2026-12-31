@@ -18,43 +18,43 @@ public final class AkriConnectorTemplateRuntimeImageConfigurationSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AkriConnectorTemplateRuntimeImageConfigurationSettings model = BinaryData.fromString(
-            "{\"imageName\":\"itvgbmhrixkwm\",\"imagePullPolicy\":\"Always\",\"readinessProbe\":{\"exec\":{\"command\":[\"egrhbpnaixexc\"]},\"failureThreshold\":1390286927,\"initialDelaySeconds\":1956561787,\"periodSeconds\":1155534980,\"successThreshold\":144519378,\"timeoutSeconds\":1486564388},\"replicas\":1191628211,\"registrySettings\":{\"registrySettingsType\":\"AkriConnectorsRegistrySettings\"},\"tagDigestSettings\":{\"tagDigestType\":\"AkriConnectorsTagDigestSettings\"}}")
+            "{\"imageName\":\"huwrykqgaifm\",\"imagePullPolicy\":\"Never\",\"readinessProbe\":{\"exec\":{\"command\":[\"dvk\"]},\"failureThreshold\":741141390,\"initialDelaySeconds\":1006090143,\"periodSeconds\":1504091159,\"successThreshold\":2140259102,\"timeoutSeconds\":2141010446},\"replicas\":929609340,\"registrySettings\":{\"registrySettingsType\":\"AkriConnectorsRegistrySettings\"},\"tagDigestSettings\":{\"tagDigestType\":\"AkriConnectorsTagDigestSettings\"}}")
             .toObject(AkriConnectorTemplateRuntimeImageConfigurationSettings.class);
-        Assertions.assertEquals("itvgbmhrixkwm", model.imageName());
-        Assertions.assertEquals(AkriConnectorsImagePullPolicy.ALWAYS, model.imagePullPolicy());
-        Assertions.assertEquals("egrhbpnaixexc", model.readinessProbe().exec().command().get(0));
-        Assertions.assertEquals(1390286927, model.readinessProbe().failureThreshold());
-        Assertions.assertEquals(1956561787, model.readinessProbe().initialDelaySeconds());
-        Assertions.assertEquals(1155534980, model.readinessProbe().periodSeconds());
-        Assertions.assertEquals(144519378, model.readinessProbe().successThreshold());
-        Assertions.assertEquals(1486564388, model.readinessProbe().timeoutSeconds());
-        Assertions.assertEquals(1191628211, model.replicas());
+        Assertions.assertEquals("huwrykqgaifm", model.imageName());
+        Assertions.assertEquals(AkriConnectorsImagePullPolicy.NEVER, model.imagePullPolicy());
+        Assertions.assertEquals("dvk", model.readinessProbe().exec().command().get(0));
+        Assertions.assertEquals(741141390, model.readinessProbe().failureThreshold());
+        Assertions.assertEquals(1006090143, model.readinessProbe().initialDelaySeconds());
+        Assertions.assertEquals(1504091159, model.readinessProbe().periodSeconds());
+        Assertions.assertEquals(2140259102, model.readinessProbe().successThreshold());
+        Assertions.assertEquals(2141010446, model.readinessProbe().timeoutSeconds());
+        Assertions.assertEquals(929609340, model.replicas());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AkriConnectorTemplateRuntimeImageConfigurationSettings model
-            = new AkriConnectorTemplateRuntimeImageConfigurationSettings().withImageName("itvgbmhrixkwm")
-                .withImagePullPolicy(AkriConnectorsImagePullPolicy.ALWAYS)
+            = new AkriConnectorTemplateRuntimeImageConfigurationSettings().withImageName("huwrykqgaifm")
+                .withImagePullPolicy(AkriConnectorsImagePullPolicy.NEVER)
                 .withReadinessProbe(new AkriConnectorTemplateReadinessProbe()
-                    .withExec(new AkriConnectorTemplateExecAction().withCommand(Arrays.asList("egrhbpnaixexc")))
-                    .withFailureThreshold(1390286927)
-                    .withInitialDelaySeconds(1956561787)
-                    .withPeriodSeconds(1155534980)
-                    .withSuccessThreshold(144519378)
-                    .withTimeoutSeconds(1486564388))
-                .withReplicas(1191628211)
+                    .withExec(new AkriConnectorTemplateExecAction().withCommand(Arrays.asList("dvk")))
+                    .withFailureThreshold(741141390)
+                    .withInitialDelaySeconds(1006090143)
+                    .withPeriodSeconds(1504091159)
+                    .withSuccessThreshold(2140259102)
+                    .withTimeoutSeconds(2141010446))
+                .withReplicas(929609340)
                 .withRegistrySettings(new AkriConnectorsRegistrySettings())
                 .withTagDigestSettings(new AkriConnectorsTagDigestSettings());
         model = BinaryData.fromObject(model).toObject(AkriConnectorTemplateRuntimeImageConfigurationSettings.class);
-        Assertions.assertEquals("itvgbmhrixkwm", model.imageName());
-        Assertions.assertEquals(AkriConnectorsImagePullPolicy.ALWAYS, model.imagePullPolicy());
-        Assertions.assertEquals("egrhbpnaixexc", model.readinessProbe().exec().command().get(0));
-        Assertions.assertEquals(1390286927, model.readinessProbe().failureThreshold());
-        Assertions.assertEquals(1956561787, model.readinessProbe().initialDelaySeconds());
-        Assertions.assertEquals(1155534980, model.readinessProbe().periodSeconds());
-        Assertions.assertEquals(144519378, model.readinessProbe().successThreshold());
-        Assertions.assertEquals(1486564388, model.readinessProbe().timeoutSeconds());
-        Assertions.assertEquals(1191628211, model.replicas());
+        Assertions.assertEquals("huwrykqgaifm", model.imageName());
+        Assertions.assertEquals(AkriConnectorsImagePullPolicy.NEVER, model.imagePullPolicy());
+        Assertions.assertEquals("dvk", model.readinessProbe().exec().command().get(0));
+        Assertions.assertEquals(741141390, model.readinessProbe().failureThreshold());
+        Assertions.assertEquals(1006090143, model.readinessProbe().initialDelaySeconds());
+        Assertions.assertEquals(1504091159, model.readinessProbe().periodSeconds());
+        Assertions.assertEquals(2140259102, model.readinessProbe().successThreshold());
+        Assertions.assertEquals(2141010446, model.readinessProbe().timeoutSeconds());
+        Assertions.assertEquals(929609340, model.replicas());
     }
 }

@@ -14,24 +14,24 @@ public final class DataflowGraphSourceNodeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataflowGraphSourceNode model = BinaryData.fromString(
-            "{\"nodeType\":\"Source\",\"sourceSettings\":{\"endpointRef\":\"tiagx\",\"dataSources\":[\"sz\",\"e\"],\"assetRef\":\"sbzkf\"},\"name\":\"beyvpnqicvinvkjj\"}")
+            "{\"nodeType\":\"Source\",\"sourceSettings\":{\"endpointRef\":\"tolmncwsobqw\",\"dataSources\":[\"dbnw\",\"cf\",\"ucqdpfuvglsb\",\"jcanvxbvtvudut\"],\"assetRef\":\"ormrlxqtvcofudfl\"},\"name\":\"kgjubgdknnqvsazn\"}")
             .toObject(DataflowGraphSourceNode.class);
-        Assertions.assertEquals("beyvpnqicvinvkjj", model.name());
-        Assertions.assertEquals("tiagx", model.sourceSettings().endpointRef());
-        Assertions.assertEquals("sz", model.sourceSettings().dataSources().get(0));
-        Assertions.assertEquals("sbzkf", model.sourceSettings().assetRef());
+        Assertions.assertEquals("kgjubgdknnqvsazn", model.name());
+        Assertions.assertEquals("tolmncwsobqw", model.sourceSettings().endpointRef());
+        Assertions.assertEquals("dbnw", model.sourceSettings().dataSources().get(0));
+        Assertions.assertEquals("ormrlxqtvcofudfl", model.sourceSettings().assetRef());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DataflowGraphSourceNode model = new DataflowGraphSourceNode().withName("beyvpnqicvinvkjj")
-            .withSourceSettings(new DataflowGraphSourceSettings().withEndpointRef("tiagx")
-                .withDataSources(Arrays.asList("sz", "e"))
-                .withAssetRef("sbzkf"));
+        DataflowGraphSourceNode model = new DataflowGraphSourceNode().withName("kgjubgdknnqvsazn")
+            .withSourceSettings(new DataflowGraphSourceSettings().withEndpointRef("tolmncwsobqw")
+                .withDataSources(Arrays.asList("dbnw", "cf", "ucqdpfuvglsb", "jcanvxbvtvudut"))
+                .withAssetRef("ormrlxqtvcofudfl"));
         model = BinaryData.fromObject(model).toObject(DataflowGraphSourceNode.class);
-        Assertions.assertEquals("beyvpnqicvinvkjj", model.name());
-        Assertions.assertEquals("tiagx", model.sourceSettings().endpointRef());
-        Assertions.assertEquals("sz", model.sourceSettings().dataSources().get(0));
-        Assertions.assertEquals("sbzkf", model.sourceSettings().assetRef());
+        Assertions.assertEquals("kgjubgdknnqvsazn", model.name());
+        Assertions.assertEquals("tolmncwsobqw", model.sourceSettings().endpointRef());
+        Assertions.assertEquals("dbnw", model.sourceSettings().dataSources().get(0));
+        Assertions.assertEquals("ormrlxqtvcofudfl", model.sourceSettings().assetRef());
     }
 }

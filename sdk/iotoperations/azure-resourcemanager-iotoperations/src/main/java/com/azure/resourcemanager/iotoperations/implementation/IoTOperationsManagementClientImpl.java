@@ -27,6 +27,12 @@ import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
+import com.azure.resourcemanager.iotoperations.fluent.AioApplicationConfigurationV1sClient;
+import com.azure.resourcemanager.iotoperations.fluent.AioApplicationConfigurationsClient;
+import com.azure.resourcemanager.iotoperations.fluent.AioApplicationDefinitionsClient;
+import com.azure.resourcemanager.iotoperations.fluent.AioApplicationProfilesClient;
+import com.azure.resourcemanager.iotoperations.fluent.AioConnectorApplicationConfigurationsClient;
+import com.azure.resourcemanager.iotoperations.fluent.AioConnectorConfigurationsClient;
 import com.azure.resourcemanager.iotoperations.fluent.AkriConnectorTemplatesClient;
 import com.azure.resourcemanager.iotoperations.fluent.AkriConnectorsClient;
 import com.azure.resourcemanager.iotoperations.fluent.AkriServicesClient;
@@ -38,8 +44,12 @@ import com.azure.resourcemanager.iotoperations.fluent.DataflowEndpointsClient;
 import com.azure.resourcemanager.iotoperations.fluent.DataflowGraphsClient;
 import com.azure.resourcemanager.iotoperations.fluent.DataflowProfilesClient;
 import com.azure.resourcemanager.iotoperations.fluent.DataflowsClient;
+import com.azure.resourcemanager.iotoperations.fluent.EdgeRegistriesClient;
 import com.azure.resourcemanager.iotoperations.fluent.InstancesClient;
 import com.azure.resourcemanager.iotoperations.fluent.IoTOperationsManagementClient;
+import com.azure.resourcemanager.iotoperations.fluent.McpAuthorizationPoliciesClient;
+import com.azure.resourcemanager.iotoperations.fluent.McpGatewaysClient;
+import com.azure.resourcemanager.iotoperations.fluent.McpServerConnectionsClient;
 import com.azure.resourcemanager.iotoperations.fluent.OperationsClient;
 import com.azure.resourcemanager.iotoperations.fluent.RegistryEndpointsClient;
 import java.io.IOException;
@@ -295,6 +305,34 @@ public final class IoTOperationsManagementClientImpl implements IoTOperationsMan
     }
 
     /**
+     * The EdgeRegistriesClient object to access its operations.
+     */
+    private final EdgeRegistriesClient edgeRegistries;
+
+    /**
+     * Gets the EdgeRegistriesClient object to access its operations.
+     * 
+     * @return the EdgeRegistriesClient object.
+     */
+    public EdgeRegistriesClient getEdgeRegistries() {
+        return this.edgeRegistries;
+    }
+
+    /**
+     * The McpGatewaysClient object to access its operations.
+     */
+    private final McpGatewaysClient mcpGateways;
+
+    /**
+     * Gets the McpGatewaysClient object to access its operations.
+     * 
+     * @return the McpGatewaysClient object.
+     */
+    public McpGatewaysClient getMcpGateways() {
+        return this.mcpGateways;
+    }
+
+    /**
      * The AkriConnectorTemplatesClient object to access its operations.
      */
     private final AkriConnectorTemplatesClient akriConnectorTemplates;
@@ -337,6 +375,118 @@ public final class IoTOperationsManagementClientImpl implements IoTOperationsMan
     }
 
     /**
+     * The McpServerConnectionsClient object to access its operations.
+     */
+    private final McpServerConnectionsClient mcpServerConnections;
+
+    /**
+     * Gets the McpServerConnectionsClient object to access its operations.
+     * 
+     * @return the McpServerConnectionsClient object.
+     */
+    public McpServerConnectionsClient getMcpServerConnections() {
+        return this.mcpServerConnections;
+    }
+
+    /**
+     * The McpAuthorizationPoliciesClient object to access its operations.
+     */
+    private final McpAuthorizationPoliciesClient mcpAuthorizationPolicies;
+
+    /**
+     * Gets the McpAuthorizationPoliciesClient object to access its operations.
+     * 
+     * @return the McpAuthorizationPoliciesClient object.
+     */
+    public McpAuthorizationPoliciesClient getMcpAuthorizationPolicies() {
+        return this.mcpAuthorizationPolicies;
+    }
+
+    /**
+     * The AioApplicationProfilesClient object to access its operations.
+     */
+    private final AioApplicationProfilesClient aioApplicationProfiles;
+
+    /**
+     * Gets the AioApplicationProfilesClient object to access its operations.
+     * 
+     * @return the AioApplicationProfilesClient object.
+     */
+    public AioApplicationProfilesClient getAioApplicationProfiles() {
+        return this.aioApplicationProfiles;
+    }
+
+    /**
+     * The AioApplicationDefinitionsClient object to access its operations.
+     */
+    private final AioApplicationDefinitionsClient aioApplicationDefinitions;
+
+    /**
+     * Gets the AioApplicationDefinitionsClient object to access its operations.
+     * 
+     * @return the AioApplicationDefinitionsClient object.
+     */
+    public AioApplicationDefinitionsClient getAioApplicationDefinitions() {
+        return this.aioApplicationDefinitions;
+    }
+
+    /**
+     * The AioConnectorApplicationConfigurationsClient object to access its operations.
+     */
+    private final AioConnectorApplicationConfigurationsClient aioConnectorApplicationConfigurations;
+
+    /**
+     * Gets the AioConnectorApplicationConfigurationsClient object to access its operations.
+     * 
+     * @return the AioConnectorApplicationConfigurationsClient object.
+     */
+    public AioConnectorApplicationConfigurationsClient getAioConnectorApplicationConfigurations() {
+        return this.aioConnectorApplicationConfigurations;
+    }
+
+    /**
+     * The AioConnectorConfigurationsClient object to access its operations.
+     */
+    private final AioConnectorConfigurationsClient aioConnectorConfigurations;
+
+    /**
+     * Gets the AioConnectorConfigurationsClient object to access its operations.
+     * 
+     * @return the AioConnectorConfigurationsClient object.
+     */
+    public AioConnectorConfigurationsClient getAioConnectorConfigurations() {
+        return this.aioConnectorConfigurations;
+    }
+
+    /**
+     * The AioApplicationConfigurationV1sClient object to access its operations.
+     */
+    private final AioApplicationConfigurationV1sClient aioApplicationConfigurationV1s;
+
+    /**
+     * Gets the AioApplicationConfigurationV1sClient object to access its operations.
+     * 
+     * @return the AioApplicationConfigurationV1sClient object.
+     */
+    public AioApplicationConfigurationV1sClient getAioApplicationConfigurationV1s() {
+        return this.aioApplicationConfigurationV1s;
+    }
+
+    /**
+     * The AioApplicationConfigurationsClient object to access its operations.
+     */
+    private final AioApplicationConfigurationsClient aioApplicationConfigurations;
+
+    /**
+     * Gets the AioApplicationConfigurationsClient object to access its operations.
+     * 
+     * @return the AioApplicationConfigurationsClient object.
+     */
+    public AioApplicationConfigurationsClient getAioApplicationConfigurations() {
+        return this.aioApplicationConfigurations;
+    }
+
+    /**
      * Initializes an instance of IoTOperationsManagementClient client.
      * 
      * @param httpPipeline The HTTP pipeline to send requests through.
@@ -353,7 +503,7 @@ public final class IoTOperationsManagementClientImpl implements IoTOperationsMan
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2026-10-01";
+        this.apiVersion = "2026-12-01-preview";
         this.operations = new OperationsClientImpl(this);
         this.instances = new InstancesClientImpl(this);
         this.brokers = new BrokersClientImpl(this);
@@ -365,9 +515,19 @@ public final class IoTOperationsManagementClientImpl implements IoTOperationsMan
         this.dataflowEndpoints = new DataflowEndpointsClientImpl(this);
         this.dataflowGraphs = new DataflowGraphsClientImpl(this);
         this.registryEndpoints = new RegistryEndpointsClientImpl(this);
+        this.edgeRegistries = new EdgeRegistriesClientImpl(this);
+        this.mcpGateways = new McpGatewaysClientImpl(this);
         this.akriConnectorTemplates = new AkriConnectorTemplatesClientImpl(this);
         this.akriConnectors = new AkriConnectorsClientImpl(this);
         this.akriServices = new AkriServicesClientImpl(this);
+        this.mcpServerConnections = new McpServerConnectionsClientImpl(this);
+        this.mcpAuthorizationPolicies = new McpAuthorizationPoliciesClientImpl(this);
+        this.aioApplicationProfiles = new AioApplicationProfilesClientImpl(this);
+        this.aioApplicationDefinitions = new AioApplicationDefinitionsClientImpl(this);
+        this.aioConnectorApplicationConfigurations = new AioConnectorApplicationConfigurationsClientImpl(this);
+        this.aioConnectorConfigurations = new AioConnectorConfigurationsClientImpl(this);
+        this.aioApplicationConfigurationV1s = new AioApplicationConfigurationV1sClientImpl(this);
+        this.aioApplicationConfigurations = new AioApplicationConfigurationsClientImpl(this);
     }
 
     /**

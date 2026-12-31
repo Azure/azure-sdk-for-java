@@ -13,19 +13,19 @@ public final class DataflowGraphConnectionSchemaSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataflowGraphConnectionSchemaSettings model
-            = BinaryData.fromString("{\"serializationFormat\":\"Delta\",\"schemaRef\":\"ed\"}")
+            = BinaryData.fromString("{\"serializationFormat\":\"Avro\",\"schemaRef\":\"usdsttwv\"}")
                 .toObject(DataflowGraphConnectionSchemaSettings.class);
-        Assertions.assertEquals(DataflowGraphConnectionSchemaSerializationFormat.DELTA, model.serializationFormat());
-        Assertions.assertEquals("ed", model.schemaRef());
+        Assertions.assertEquals(DataflowGraphConnectionSchemaSerializationFormat.AVRO, model.serializationFormat());
+        Assertions.assertEquals("usdsttwv", model.schemaRef());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DataflowGraphConnectionSchemaSettings model = new DataflowGraphConnectionSchemaSettings()
-            .withSerializationFormat(DataflowGraphConnectionSchemaSerializationFormat.DELTA)
-            .withSchemaRef("ed");
+            .withSerializationFormat(DataflowGraphConnectionSchemaSerializationFormat.AVRO)
+            .withSchemaRef("usdsttwv");
         model = BinaryData.fromObject(model).toObject(DataflowGraphConnectionSchemaSettings.class);
-        Assertions.assertEquals(DataflowGraphConnectionSchemaSerializationFormat.DELTA, model.serializationFormat());
-        Assertions.assertEquals("ed", model.schemaRef());
+        Assertions.assertEquals(DataflowGraphConnectionSchemaSerializationFormat.AVRO, model.serializationFormat());
+        Assertions.assertEquals("usdsttwv", model.schemaRef());
     }
 }

@@ -13,19 +13,19 @@ public final class DataflowGraphDestinationSchemaSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DataflowGraphDestinationSchemaSettings model
-            = BinaryData.fromString("{\"serializationFormat\":\"Parquet\",\"schemaRef\":\"b\"}")
+            = BinaryData.fromString("{\"serializationFormat\":\"Parquet\",\"schemaRef\":\"nguxawqaldsy\"}")
                 .toObject(DataflowGraphDestinationSchemaSettings.class);
         Assertions.assertEquals(DataflowGraphDestinationSchemaSerializationFormat.PARQUET, model.serializationFormat());
-        Assertions.assertEquals("b", model.schemaRef());
+        Assertions.assertEquals("nguxawqaldsy", model.schemaRef());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         DataflowGraphDestinationSchemaSettings model = new DataflowGraphDestinationSchemaSettings()
             .withSerializationFormat(DataflowGraphDestinationSchemaSerializationFormat.PARQUET)
-            .withSchemaRef("b");
+            .withSchemaRef("nguxawqaldsy");
         model = BinaryData.fromObject(model).toObject(DataflowGraphDestinationSchemaSettings.class);
         Assertions.assertEquals(DataflowGraphDestinationSchemaSerializationFormat.PARQUET, model.serializationFormat());
-        Assertions.assertEquals("b", model.schemaRef());
+        Assertions.assertEquals("nguxawqaldsy", model.schemaRef());
     }
 }
