@@ -151,6 +151,7 @@ stages:
               - ${{ parameters.AdditionalSparseCheckoutPaths }}
             JobTemplatePath: /eng/pipelines/templates/jobs/live.tests.yml
             AdditionalParameters:
+              UseValidationJobs: ${{ and(eq(variables['System.TeamProject'], 'internal'), eq(parameters.TestMode, 'LIVE')) }}
               PreTestRunSteps:
                 - ${{ parameters.PreTestRunSteps }}
               PreSteps:

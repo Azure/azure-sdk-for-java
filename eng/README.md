@@ -10,6 +10,16 @@ All the tools/utilities used in Microsoft Azure Java SDK's build config are defi
 
 - `lintingconfigs` - CheckStyle and SpotBugs rule configurations.
 
+## Pipeline network isolation
+
+The [1ES redirect](pipelines/templates/stages/1es-redirect.yml) defaults to `DefaultDeny`.
+Set `UsePermissiveNetworkIsolation: true` on a pipeline's redirect or SDK archetype only
+when a required connection is blocked and cannot be removed or moved to a validation job.
+
+Internal SDK live test matrix jobs run as 1ES validation jobs and cannot upload
+troubleshooting or repository snapshots as pipeline artifacts. Public jobs and
+emulator jobs keep their existing job type and diagnostic outputs.
+
 ## PR Documentation Validation
 
 The unified Java PR pipeline excludes `docs/**`, shared `.github/skills/azsdk-common-*/**` content, and exactly
