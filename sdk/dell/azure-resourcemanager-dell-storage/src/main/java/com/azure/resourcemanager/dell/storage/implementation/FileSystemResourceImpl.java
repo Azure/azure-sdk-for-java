@@ -4,6 +4,7 @@
 
 package com.azure.resourcemanager.dell.storage.implementation;
 
+import com.azure.core.http.rest.Response;
 import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
@@ -12,6 +13,7 @@ import com.azure.resourcemanager.dell.storage.models.FileSystemResource;
 import com.azure.resourcemanager.dell.storage.models.FileSystemResourceProperties;
 import com.azure.resourcemanager.dell.storage.models.FileSystemResourceUpdate;
 import com.azure.resourcemanager.dell.storage.models.FileSystemResourceUpdateProperties;
+import com.azure.resourcemanager.dell.storage.models.LatestLinkedSaaSResponse;
 import com.azure.resourcemanager.dell.storage.models.ManagedServiceIdentity;
 import com.azure.resourcemanager.dell.storage.models.ManagedServiceIdentityUpdate;
 import java.util.Collections;
@@ -147,6 +149,14 @@ public final class FileSystemResourceImpl
             .getByResourceGroupWithResponse(resourceGroupName, filesystemName, context)
             .getValue();
         return this;
+    }
+
+    public Response<LatestLinkedSaaSResponse> latestLinkedSaaSWithResponse(Context context) {
+        return serviceManager.fileSystems().latestLinkedSaaSWithResponse(resourceGroupName, filesystemName, context);
+    }
+
+    public LatestLinkedSaaSResponse latestLinkedSaaS() {
+        return serviceManager.fileSystems().latestLinkedSaaS(resourceGroupName, filesystemName);
     }
 
     public FileSystemResourceImpl withRegion(Region location) {

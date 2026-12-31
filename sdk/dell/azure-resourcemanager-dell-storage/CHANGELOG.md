@@ -1,14 +1,28 @@
 # Release History
 
-## 1.1.0-beta.1 (Unreleased)
+## 1.1.0-beta.1 (2026-12-15)
+
+- Azure Resource Manager Dell Storage client library for Java. This package contains Microsoft Azure SDK for Dell Storage Management SDK. Dell Storage service. Package api-version 2026-03-01-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: Dell.Storage to `2026-03-01-preview`.
+* `models.LatestLinkedSaaSResponse` was added
 
-### Bugs Fixed
+#### `models.MarketplaceDetails` was modified
 
-### Other Changes
+* `withSaasResourceId(java.lang.String)` was added
+* `saasResourceId()` was added
+
+#### `models.FileSystems` was modified
+
+* `latestLinkedSaaS(java.lang.String,java.lang.String)` was added
+* `latestLinkedSaaSWithResponse(java.lang.String,java.lang.String,com.azure.core.util.Context)` was added
+
+#### `models.FileSystemResource` was modified
+
+* `latestLinkedSaaS()` was added
+* `latestLinkedSaaSWithResponse(com.azure.core.util.Context)` was added
 
 ## 1.0.0 (2025-12-29)
 

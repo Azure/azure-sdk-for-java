@@ -16,20 +16,19 @@ public final class ManagedServiceIdentityUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedServiceIdentityUpdate model = BinaryData.fromString(
-            "{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"sszdnru\":{\"principalId\":\"wbxgjvt\",\"clientId\":\"p\"},\"gazxuf\":{\"principalId\":\"guhmuouqfpr\",\"clientId\":\"wbnguitnwui\"},\"htymw\":{\"principalId\":\"uckyf\",\"clientId\":\"rfidfvzwdz\"},\"ufufsrp\":{\"principalId\":\"dkfthwxmnt\",\"clientId\":\"waopvkmijcmmxd\"}}}")
+            "{\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"htymw\":{\"principalId\":\"ufizuckyf\",\"clientId\":\"rfidfvzwdz\"},\"ufufsrp\":{\"principalId\":\"dkfthwxmnt\",\"clientId\":\"waopvkmijcmmxd\"}}}")
             .toObject(ManagedServiceIdentityUpdate.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ManagedServiceIdentityUpdate model
-            = new ManagedServiceIdentityUpdate().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+            = new ManagedServiceIdentityUpdate().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED)
                 .withUserAssignedIdentities(
-                    mapOf("sszdnru", new UserAssignedIdentity(), "gazxuf", new UserAssignedIdentity(), "htymw",
-                        new UserAssignedIdentity(), "ufufsrp", new UserAssignedIdentity()));
+                    mapOf("htymw", new UserAssignedIdentity(), "ufufsrp", new UserAssignedIdentity()));
         model = BinaryData.fromObject(model).toObject(ManagedServiceIdentityUpdate.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.type());
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, model.type());
     }
 
     // Use "Map.of" if available

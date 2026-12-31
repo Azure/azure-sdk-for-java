@@ -11,8 +11,10 @@ import com.azure.core.util.Context;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.dell.storage.fluent.FileSystemsClient;
 import com.azure.resourcemanager.dell.storage.fluent.models.FileSystemResourceInner;
+import com.azure.resourcemanager.dell.storage.fluent.models.LatestLinkedSaaSResponseInner;
 import com.azure.resourcemanager.dell.storage.models.FileSystemResource;
 import com.azure.resourcemanager.dell.storage.models.FileSystems;
+import com.azure.resourcemanager.dell.storage.models.LatestLinkedSaaSResponse;
 
 public final class FileSystemsImpl implements FileSystems {
     private static final ClientLogger LOGGER = new ClientLogger(FileSystemsImpl.class);
@@ -69,6 +71,23 @@ public final class FileSystemsImpl implements FileSystems {
     public PagedIterable<FileSystemResource> list(Context context) {
         PagedIterable<FileSystemResourceInner> inner = this.serviceClient().list(context);
         return ResourceManagerUtils.mapPage(inner, inner1 -> new FileSystemResourceImpl(inner1, this.manager()));
+    }
+
+    public Response<LatestLinkedSaaSResponse> latestLinkedSaaSWithResponse(String resourceGroupName,
+        String filesystemName, Context context) {
+        Response<LatestLinkedSaaSResponseInner> inner
+            = this.serviceClient().latestLinkedSaaSWithResponse(resourceGroupName, filesystemName, context);
+        return new SimpleResponse<>(inner.getRequest(), inner.getStatusCode(), inner.getHeaders(),
+            new LatestLinkedSaaSResponseImpl(inner.getValue(), this.manager()));
+    }
+
+    public LatestLinkedSaaSResponse latestLinkedSaaS(String resourceGroupName, String filesystemName) {
+        LatestLinkedSaaSResponseInner inner = this.serviceClient().latestLinkedSaaS(resourceGroupName, filesystemName);
+        if (inner != null) {
+            return new LatestLinkedSaaSResponseImpl(inner, this.manager());
+        } else {
+            return null;
+        }
     }
 
     public FileSystemResource getById(String id) {

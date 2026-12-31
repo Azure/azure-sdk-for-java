@@ -13,24 +13,24 @@ public final class CapacityTests {
     public void testDeserialize() throws Exception {
         Capacity model = BinaryData
             .fromString(
-                "{\"min\":\"ooginuvamih\",\"max\":\"gnarxzxtheo\",\"incremental\":\"si\",\"current\":\"evcciqihnhun\"}")
+                "{\"min\":\"yevc\",\"max\":\"qi\",\"incremental\":\"hungbwjzrnf\",\"current\":\"xgispemvtzfkufu\"}")
             .toObject(Capacity.class);
-        Assertions.assertEquals("ooginuvamih", model.min());
-        Assertions.assertEquals("gnarxzxtheo", model.max());
-        Assertions.assertEquals("si", model.incremental());
-        Assertions.assertEquals("evcciqihnhun", model.current());
+        Assertions.assertEquals("yevc", model.min());
+        Assertions.assertEquals("qi", model.max());
+        Assertions.assertEquals("hungbwjzrnf", model.incremental());
+        Assertions.assertEquals("xgispemvtzfkufu", model.current());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Capacity model = new Capacity().withMin("ooginuvamih")
-            .withMax("gnarxzxtheo")
-            .withIncremental("si")
-            .withCurrent("evcciqihnhun");
+        Capacity model = new Capacity().withMin("yevc")
+            .withMax("qi")
+            .withIncremental("hungbwjzrnf")
+            .withCurrent("xgispemvtzfkufu");
         model = BinaryData.fromObject(model).toObject(Capacity.class);
-        Assertions.assertEquals("ooginuvamih", model.min());
-        Assertions.assertEquals("gnarxzxtheo", model.max());
-        Assertions.assertEquals("si", model.incremental());
-        Assertions.assertEquals("evcciqihnhun", model.current());
+        Assertions.assertEquals("yevc", model.min());
+        Assertions.assertEquals("qi", model.max());
+        Assertions.assertEquals("hungbwjzrnf", model.incremental());
+        Assertions.assertEquals("xgispemvtzfkufu", model.current());
     }
 }

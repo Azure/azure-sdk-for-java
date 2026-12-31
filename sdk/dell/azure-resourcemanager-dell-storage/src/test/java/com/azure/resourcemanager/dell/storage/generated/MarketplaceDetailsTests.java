@@ -12,36 +12,39 @@ public final class MarketplaceDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MarketplaceDetails model = BinaryData.fromString(
-            "{\"marketplaceSubscriptionId\":\"wjzrnfygxgisp\",\"planId\":\"mvtzfkufub\",\"offerId\":\"jofxqe\",\"publisherId\":\"jaeq\",\"privateOfferId\":\"qjbasvms\",\"planName\":\"jqul\",\"marketplaceSubscriptionStatus\":\"Suspended\",\"endDate\":\"tnb\",\"termUnit\":\"kzgcwrwcl\"}")
+            "{\"marketplaceSubscriptionId\":\"jofxqe\",\"planId\":\"jaeq\",\"offerId\":\"qjbasvms\",\"publisherId\":\"qulngsntnbybkzgc\",\"privateOfferId\":\"wclxxwrl\",\"planName\":\"ouskcqvkocrc\",\"marketplaceSubscriptionStatus\":\"PendingFulfillmentStart\",\"endDate\":\"tnhxbn\",\"termUnit\":\"iksqr\",\"saasResourceId\":\"ssainqpjwnzll\"}")
             .toObject(MarketplaceDetails.class);
-        Assertions.assertEquals("wjzrnfygxgisp", model.marketplaceSubscriptionId());
-        Assertions.assertEquals("mvtzfkufub", model.planId());
-        Assertions.assertEquals("jofxqe", model.offerId());
-        Assertions.assertEquals("jaeq", model.publisherId());
-        Assertions.assertEquals("qjbasvms", model.privateOfferId());
-        Assertions.assertEquals("jqul", model.planName());
-        Assertions.assertEquals("tnb", model.endDate());
-        Assertions.assertEquals("kzgcwrwcl", model.termUnit());
+        Assertions.assertEquals("jofxqe", model.marketplaceSubscriptionId());
+        Assertions.assertEquals("jaeq", model.planId());
+        Assertions.assertEquals("qjbasvms", model.offerId());
+        Assertions.assertEquals("qulngsntnbybkzgc", model.publisherId());
+        Assertions.assertEquals("wclxxwrl", model.privateOfferId());
+        Assertions.assertEquals("ouskcqvkocrc", model.planName());
+        Assertions.assertEquals("tnhxbn", model.endDate());
+        Assertions.assertEquals("iksqr", model.termUnit());
+        Assertions.assertEquals("ssainqpjwnzll", model.saasResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        MarketplaceDetails model = new MarketplaceDetails().withMarketplaceSubscriptionId("wjzrnfygxgisp")
-            .withPlanId("mvtzfkufub")
-            .withOfferId("jofxqe")
-            .withPublisherId("jaeq")
-            .withPrivateOfferId("qjbasvms")
-            .withPlanName("jqul")
-            .withEndDate("tnb")
-            .withTermUnit("kzgcwrwcl");
+        MarketplaceDetails model = new MarketplaceDetails().withMarketplaceSubscriptionId("jofxqe")
+            .withPlanId("jaeq")
+            .withOfferId("qjbasvms")
+            .withPublisherId("qulngsntnbybkzgc")
+            .withPrivateOfferId("wclxxwrl")
+            .withPlanName("ouskcqvkocrc")
+            .withEndDate("tnhxbn")
+            .withTermUnit("iksqr")
+            .withSaasResourceId("ssainqpjwnzll");
         model = BinaryData.fromObject(model).toObject(MarketplaceDetails.class);
-        Assertions.assertEquals("wjzrnfygxgisp", model.marketplaceSubscriptionId());
-        Assertions.assertEquals("mvtzfkufub", model.planId());
-        Assertions.assertEquals("jofxqe", model.offerId());
-        Assertions.assertEquals("jaeq", model.publisherId());
-        Assertions.assertEquals("qjbasvms", model.privateOfferId());
-        Assertions.assertEquals("jqul", model.planName());
-        Assertions.assertEquals("tnb", model.endDate());
-        Assertions.assertEquals("kzgcwrwcl", model.termUnit());
+        Assertions.assertEquals("jofxqe", model.marketplaceSubscriptionId());
+        Assertions.assertEquals("jaeq", model.planId());
+        Assertions.assertEquals("qjbasvms", model.offerId());
+        Assertions.assertEquals("qulngsntnbybkzgc", model.publisherId());
+        Assertions.assertEquals("wclxxwrl", model.privateOfferId());
+        Assertions.assertEquals("ouskcqvkocrc", model.planName());
+        Assertions.assertEquals("tnhxbn", model.endDate());
+        Assertions.assertEquals("iksqr", model.termUnit());
+        Assertions.assertEquals("ssainqpjwnzll", model.saasResourceId());
     }
 }

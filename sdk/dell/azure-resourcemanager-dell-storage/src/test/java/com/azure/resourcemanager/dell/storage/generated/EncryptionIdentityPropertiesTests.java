@@ -13,19 +13,19 @@ public final class EncryptionIdentityPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EncryptionIdentityProperties model
-            = BinaryData.fromString("{\"identityType\":\"UserAssigned\",\"identityResourceId\":\"njbiksqrglssain\"}")
+            = BinaryData.fromString("{\"identityType\":\"UserAssigned\",\"identityResourceId\":\"uujitcjc\"}")
                 .toObject(EncryptionIdentityProperties.class);
         Assertions.assertEquals(EncryptionIdentityType.USER_ASSIGNED, model.identityType());
-        Assertions.assertEquals("njbiksqrglssain", model.identityResourceId());
+        Assertions.assertEquals("uujitcjc", model.identityResourceId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         EncryptionIdentityProperties model
             = new EncryptionIdentityProperties().withIdentityType(EncryptionIdentityType.USER_ASSIGNED)
-                .withIdentityResourceId("njbiksqrglssain");
+                .withIdentityResourceId("uujitcjc");
         model = BinaryData.fromObject(model).toObject(EncryptionIdentityProperties.class);
         Assertions.assertEquals(EncryptionIdentityType.USER_ASSIGNED, model.identityType());
-        Assertions.assertEquals("njbiksqrglssain", model.identityResourceId());
+        Assertions.assertEquals("uujitcjc", model.identityResourceId());
     }
 }

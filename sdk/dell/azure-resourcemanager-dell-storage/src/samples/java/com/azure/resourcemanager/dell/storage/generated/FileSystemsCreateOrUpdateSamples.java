@@ -22,7 +22,7 @@ import java.util.Map;
  */
 public final class FileSystemsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_CreateOrUpdate_MaximumSet_Gen.
@@ -36,14 +36,16 @@ public final class FileSystemsCreateOrUpdateSamples {
             .withRegion("cvbmsqftppe")
             .withExistingResourceGroup("rgDell")
             .withTags(mapOf("key7594", "fakeTokenPlaceholder"))
-            .withProperties(new FileSystemResourceProperties()
-                .withMarketplace(new MarketplaceDetails().withMarketplaceSubscriptionId("mvjcxwndudbylynme")
-                    .withPlanId("eekvwfndjoxijeasksnt")
-                    .withOfferId("bcganbkmvznyqfnvhjuag")
-                    .withPublisherId("trdzykoeskmcwpo")
-                    .withPrivateOfferId("privateOfferId")
-                    .withPlanName("planeName"))
-                .withDelegatedSubnetId("rqkpvczbtqcxiaivtbuixblb")
+            .withProperties(new FileSystemResourceProperties().withMarketplace(new MarketplaceDetails()
+                .withMarketplaceSubscriptionId("mvjcxwndudbylynme")
+                .withPlanId("eekvwfndjoxijeasksnt")
+                .withOfferId("bcganbkmvznyqfnvhjuag")
+                .withPublisherId("trdzykoeskmcwpo")
+                .withPrivateOfferId("privateOfferId")
+                .withPlanName("planeName")
+                .withSaasResourceId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/saas-rg/providers/Microsoft.SaaS/resources/contoso-saas-resource"))
+                .withDelegatedSubnetId("rqkpvczbtqcxiaivtbquixblb")
                 .withDelegatedSubnetCidr("10.0.0.1/24")
                 .withUser(new UserDetails().withEmail("jwogfgznmjabdbcjcljjlkxdpc"))
                 .withSmartConnectFqdn("fqdn")
@@ -62,7 +64,7 @@ public final class FileSystemsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2025-03-21/FileSystems_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-03-01-preview/FileSystems_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: FileSystems_CreateOrUpdate_MinimumSet_Gen.
@@ -77,10 +79,7 @@ public final class FileSystemsCreateOrUpdateSamples {
             .withExistingResourceGroup("rgDell")
             .withProperties(
                 new FileSystemResourceProperties()
-                    .withMarketplace(new MarketplaceDetails().withPlanId("lgozf")
-                        .withOfferId("pzhjvibxqgeqkndqnjlduwnxqbr")
-                        .withPrivateOfferId("privateOfferId")
-                        .withPlanName("planeName"))
+                    .withMarketplace(new MarketplaceDetails().withPrivateOfferId("privateOfferId"))
                     .withDelegatedSubnetId("yp")
                     .withDelegatedSubnetCidr("10.0.0.1/24")
                     .withUser(new UserDetails().withEmail("hoznewwtzmyjzctzosfuh"))

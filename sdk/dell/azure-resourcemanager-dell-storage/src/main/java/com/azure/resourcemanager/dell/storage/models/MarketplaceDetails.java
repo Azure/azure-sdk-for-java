@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dell.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -60,6 +59,11 @@ public final class MarketplaceDetails implements JsonSerializable<MarketplaceDet
      * Term Unit
      */
     private String termUnit;
+
+    /*
+     * SaaS Resource Id for the marketplace subscription
+     */
+    private String saasResourceId;
 
     /**
      * Creates an instance of MarketplaceDetails class.
@@ -237,19 +241,40 @@ public final class MarketplaceDetails implements JsonSerializable<MarketplaceDet
     }
 
     /**
+     * Get the saasResourceId property: SaaS Resource Id for the marketplace subscription.
+     * 
+     * @return the saasResourceId value.
+     */
+    public String saasResourceId() {
+        return this.saasResourceId;
+    }
+
+    /**
+     * Set the saasResourceId property: SaaS Resource Id for the marketplace subscription.
+     * 
+     * @param saasResourceId the saasResourceId value to set.
+     * @return the MarketplaceDetails object itself.
+     */
+    public MarketplaceDetails withSaasResourceId(String saasResourceId) {
+        this.saasResourceId = saasResourceId;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
+        jsonWriter.writeStringField("marketplaceSubscriptionId", this.marketplaceSubscriptionId);
         jsonWriter.writeStringField("planId", this.planId);
         jsonWriter.writeStringField("offerId", this.offerId);
-        jsonWriter.writeStringField("planName", this.planName);
-        jsonWriter.writeStringField("marketplaceSubscriptionId", this.marketplaceSubscriptionId);
         jsonWriter.writeStringField("publisherId", this.publisherId);
         jsonWriter.writeStringField("privateOfferId", this.privateOfferId);
+        jsonWriter.writeStringField("planName", this.planName);
         jsonWriter.writeStringField("endDate", this.endDate);
         jsonWriter.writeStringField("termUnit", this.termUnit);
+        jsonWriter.writeStringField("saasResourceId", this.saasResourceId);
         return jsonWriter.writeEndObject();
     }
 
@@ -259,28 +284,23 @@ public final class MarketplaceDetails implements JsonSerializable<MarketplaceDet
      * @param jsonReader The JsonReader being read.
      * @return An instance of MarketplaceDetails if the JsonReader was pointing to an instance of it, or null if it was
      * pointing to JSON null.
-     * @throws IllegalStateException If the deserialized JSON object was missing any required properties.
      * @throws IOException If an error occurs while reading the MarketplaceDetails.
      */
     public static MarketplaceDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MarketplaceDetails deserializedMarketplaceDetails = new MarketplaceDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
-                if ("planId".equals(fieldName)) {
+        return com.azure.resourcemanager.dell.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MarketplaceDetails::new, (deserializedMarketplaceDetails, fieldName, reader) -> {
+                if ("marketplaceSubscriptionId".equals(fieldName)) {
+                    deserializedMarketplaceDetails.marketplaceSubscriptionId = reader.getString();
+                } else if ("planId".equals(fieldName)) {
                     deserializedMarketplaceDetails.planId = reader.getString();
                 } else if ("offerId".equals(fieldName)) {
                     deserializedMarketplaceDetails.offerId = reader.getString();
-                } else if ("planName".equals(fieldName)) {
-                    deserializedMarketplaceDetails.planName = reader.getString();
-                } else if ("marketplaceSubscriptionId".equals(fieldName)) {
-                    deserializedMarketplaceDetails.marketplaceSubscriptionId = reader.getString();
                 } else if ("publisherId".equals(fieldName)) {
                     deserializedMarketplaceDetails.publisherId = reader.getString();
                 } else if ("privateOfferId".equals(fieldName)) {
                     deserializedMarketplaceDetails.privateOfferId = reader.getString();
+                } else if ("planName".equals(fieldName)) {
+                    deserializedMarketplaceDetails.planName = reader.getString();
                 } else if ("marketplaceSubscriptionStatus".equals(fieldName)) {
                     deserializedMarketplaceDetails.marketplaceSubscriptionStatus
                         = MarketplaceSubscriptionStatus.fromString(reader.getString());
@@ -288,12 +308,11 @@ public final class MarketplaceDetails implements JsonSerializable<MarketplaceDet
                     deserializedMarketplaceDetails.endDate = reader.getString();
                 } else if ("termUnit".equals(fieldName)) {
                     deserializedMarketplaceDetails.termUnit = reader.getString();
+                } else if ("saasResourceId".equals(fieldName)) {
+                    deserializedMarketplaceDetails.saasResourceId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMarketplaceDetails;
-        });
+            });
     }
 }
