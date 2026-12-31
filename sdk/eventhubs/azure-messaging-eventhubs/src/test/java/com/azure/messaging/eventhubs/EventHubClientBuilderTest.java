@@ -111,6 +111,24 @@ public class EventHubClientBuilderTest {
     }
 
     @Test
+    public void parseProxyAddressWithUnderscoreHost() {
+        InetSocketAddress address = TestUtils.parseProxyAddress("proxy_server:3128");
+        assertEquals("proxy_server", address.getHostString());
+        assertEquals(3128, address.getPort());
+
+        address = TestUtils.parseProxyAddress("http://proxy_server:3128");
+        assertEquals("proxy_server", address.getHostString());
+        assertEquals(3128, address.getPort());
+
+        assertThrows(IllegalArgumentException.class,
+            () -> TestUtils.parseProxyAddress("http://user:password@proxy_server:3128"));
+        assertThrows(IllegalArgumentException.class, () -> TestUtils.parseProxyAddress("proxy_server:65536"));
+        assertThrows(IllegalArgumentException.class, () -> TestUtils.parseProxyAddress("proxy..example:3128"));
+        assertThrows(IllegalArgumentException.class, () -> TestUtils.parseProxyAddress("proxy_server:+3128"));
+        assertThrows(IllegalArgumentException.class, () -> TestUtils.parseProxyAddress("127.1:3128"));
+    }
+
+    @Test
     public void throwsWithProxyWhenTransportTypeNotChanged() {
         assertThrows(IllegalArgumentException.class, () -> {
             // Arrange

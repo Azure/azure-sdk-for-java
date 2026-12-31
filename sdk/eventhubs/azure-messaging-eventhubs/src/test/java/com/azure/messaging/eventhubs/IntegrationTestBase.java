@@ -68,7 +68,8 @@ public abstract class IntegrationTestBase extends TestProxyTestBase {
     private static Map<String, IntegrationTestEventData> testEventData;
     private List<AutoCloseable> toClose = new ArrayList<>();
 
-    private final AtomicReference<TokenCredential> credentialCached = new AtomicReference<>();
+    // Shared so tests reuse cached tokens instead of exchanging a new OIDC assertion within each AMQP try timeout.
+    private static final AtomicReference<TokenCredential> CREDENTIAL_CACHED = new AtomicReference<>();
 
     protected IntegrationTestBase(ClientLogger logger) {
         this.logger = logger;
@@ -145,7 +146,7 @@ public abstract class IntegrationTestBase extends TestProxyTestBase {
             builder.shareConnection();
         }
 
-        final TokenCredential tokenCredential = TestUtils.getTokenCredential(getTestMode(), credentialCached);
+        final TokenCredential tokenCredential = TestUtils.getTokenCredential(getTestMode(), CREDENTIAL_CACHED);
 
         assumeTrue(tokenCredential != null, "Token credential could not be created using " + getTestMode());
 
@@ -165,7 +166,7 @@ public abstract class IntegrationTestBase extends TestProxyTestBase {
     }
 
     protected TokenCredential getOrCreateTokenCredential() {
-        return TestUtils.getTokenCredential(getTestMode(), credentialCached);
+        return TestUtils.getTokenCredential(getTestMode(), CREDENTIAL_CACHED);
     }
 
     /**

@@ -134,7 +134,13 @@ public class InteropAmqpPropertiesTest extends IntegrationTestBase {
         message.setBody(new Data(Binary.create(ByteBuffer.wrap(PAYLOAD_BYTES))));
         final EventData msgEvent = serializer.deserialize(message, EventData.class);
 
-        final EventPosition enqueuedTime = EventPosition.fromEnqueuedTime(Instant.now());
+        // Start after the partition's last event rather than at the local time; the agent clock can run ahead of the
+        // service clock and cause the receiver to skip the event sent below.
+        final PartitionProperties partitionProperties = producer.getPartitionProperties(PARTITION_ID).block(TIMEOUT);
+        assertNotNull(partitionProperties);
+        final EventPosition startingPosition = partitionProperties.isEmpty()
+            ? EventPosition.earliest()
+            : EventPosition.fromSequenceNumber(partitionProperties.getLastEnqueuedSequenceNumber());
         producer.send(msgEvent, sendOptions).block();
 
         // Act & Assert
@@ -142,7 +148,7 @@ public class InteropAmqpPropertiesTest extends IntegrationTestBase {
         // receive the event we sent.
         final List<EventData> partitionEventList = Collections.synchronizedList(new ArrayList<EventData>());
         Thread thread = new Thread(() -> {
-            partitionEventList.addAll(consumer.receiveFromPartition(PARTITION_ID, enqueuedTime)
+            partitionEventList.addAll(consumer.receiveFromPartition(PARTITION_ID, startingPosition)
                 .filter(event -> isMatchingEvent(event, messageTrackingValue))
                 .take(1)
                 .map(PartitionEvent::getData)
