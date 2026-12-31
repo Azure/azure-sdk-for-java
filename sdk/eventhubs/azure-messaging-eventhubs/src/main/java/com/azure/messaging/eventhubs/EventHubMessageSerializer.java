@@ -11,18 +11,10 @@ import com.azure.core.util.logging.ClientLogger;
 import com.azure.messaging.eventhubs.implementation.ManagementChannel;
 import com.azure.messaging.eventhubs.implementation.MessageUtils;
 import com.azure.messaging.eventhubs.models.LastEnqueuedEventProperties;
-import org.apache.qpid.proton.amqp.Binary;
 import org.apache.qpid.proton.amqp.Symbol;
 import org.apache.qpid.proton.amqp.messaging.AmqpValue;
-import org.apache.qpid.proton.amqp.messaging.ApplicationProperties;
-import org.apache.qpid.proton.amqp.messaging.Data;
 import org.apache.qpid.proton.amqp.messaging.DeliveryAnnotations;
-import org.apache.qpid.proton.amqp.messaging.MessageAnnotations;
-import org.apache.qpid.proton.codec.AMQPType;
-import org.apache.qpid.proton.codec.DecoderImpl;
-import org.apache.qpid.proton.codec.Encoder;
-import org.apache.qpid.proton.codec.EncoderImpl;
-import org.apache.qpid.proton.codec.TypeEncoding;
+import org.apache.qpid.proton.codec.DroppingWritableBuffer;
 import org.apache.qpid.proton.message.Message;
 
 import java.time.Instant;
@@ -46,7 +38,6 @@ import static com.azure.messaging.eventhubs.implementation.ManagementChannel.MAN
  * Utility class for converting {@link EventData} to {@link Message}.
  */
 class EventHubMessageSerializer implements MessageSerializer {
-    private static final Encoder ENCODER = new EncoderImpl(new DecoderImpl());
     private static final ClientLogger LOGGER = new ClientLogger(EventHubMessageSerializer.class);
     private static final Symbol LAST_ENQUEUED_SEQUENCE_NUMBER
         = Symbol.getSymbol(MANAGEMENT_RESULT_LAST_ENQUEUED_SEQUENCE_NUMBER);
@@ -64,45 +55,7 @@ class EventHubMessageSerializer implements MessageSerializer {
             return 0;
         }
 
-        int payloadSize = getPayloadSize(amqpMessage);
-
-        // EventData - accepts only PartitionKey - which is a String & stuffed into MessageAnnotation
-        final MessageAnnotations messageAnnotations = amqpMessage.getMessageAnnotations();
-        final DeliveryAnnotations deliveryAnnotations = amqpMessage.getDeliveryAnnotations();
-        final ApplicationProperties applicationProperties = amqpMessage.getApplicationProperties();
-
-        int annotationsSize = 0;
-        int deliveryAnnotationsSize = 0;
-        int applicationPropertiesSize = 0;
-
-        if (messageAnnotations != null) {
-            final Map<Symbol, Object> map = messageAnnotations.getValue();
-
-            for (Map.Entry<Symbol, Object> entry : map.entrySet()) {
-                final int size = sizeof(entry.getKey()) + sizeof(entry.getValue());
-                annotationsSize += size;
-            }
-        }
-
-        if (deliveryAnnotations != null) {
-            final Map<Symbol, Object> map = deliveryAnnotations.getValue();
-
-            for (Map.Entry<Symbol, Object> entry : map.entrySet()) {
-                final int size = sizeof(entry.getKey()) + sizeof(entry.getValue());
-                deliveryAnnotationsSize += size;
-            }
-        }
-
-        if (applicationProperties != null) {
-            final Map<String, Object> map = applicationProperties.getValue();
-
-            for (Map.Entry<String, Object> entry : map.entrySet()) {
-                final int size = sizeof(entry.getKey()) + sizeof(entry.getValue());
-                applicationPropertiesSize += size;
-            }
-        }
-
-        return annotationsSize + deliveryAnnotationsSize + applicationPropertiesSize + payloadSize;
+        return amqpMessage.encode(new DroppingWritableBuffer());
     }
 
     /**
@@ -333,55 +286,4 @@ class EventHubMessageSerializer implements MessageSerializer {
         return value.toInstant();
     }
 
-    private static int getPayloadSize(Message msg) {
-
-        if (msg == null || msg.getBody() == null) {
-            return 0;
-        }
-
-        if (msg.getBody() instanceof Data) {
-            final Data payloadSection = (Data) msg.getBody();
-            if (payloadSection == null) {
-                return 0;
-            }
-
-            final Binary payloadBytes = payloadSection.getValue();
-            if (payloadBytes == null) {
-                return 0;
-            }
-
-            return payloadBytes.getLength();
-        }
-
-        if (msg.getBody() instanceof AmqpValue) {
-            final AmqpValue amqpValue = (AmqpValue) msg.getBody();
-            if (amqpValue == null) {
-                return 0;
-            }
-
-            return amqpValue.getValue().toString().length() * 2;
-        }
-
-        return 0;
-    }
-
-    @SuppressWarnings({ "unchecked", "rawtypes" })
-    private static int sizeof(Object obj) {
-        if (obj == null) {
-            return 0;
-        }
-
-        final AMQPType amqpType = ENCODER.getType(obj);
-        if (amqpType == null) {
-            throw new IllegalArgumentException(String.format(Messages.ENCODING_TYPE_NOT_SUPPORTED, obj.getClass()));
-        }
-
-        final TypeEncoding encoding = amqpType.getEncoding(obj);
-        if (encoding == null) {
-            throw new IllegalArgumentException(
-                String.format(Messages.ENCODING_TYPE_NOT_SUPPORTED_ENCODER, obj.getClass()));
-        }
-
-        return encoding.getValueSize(obj);
-    }
 }

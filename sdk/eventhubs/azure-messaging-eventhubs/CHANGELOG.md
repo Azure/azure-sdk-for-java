@@ -8,6 +8,9 @@
 
 ### Bugs Fixed
 
+- Fixed message size estimation in `EventHubMessageSerializer` so that the size matches the exact encoded size of the
+  AMQP message, preventing `BufferOverflowException` when multiple threads compute sizes concurrently.
+  ([#51838](https://github.com/Azure/azure-sdk-for-java/issues/51838))
 - Fixed buffered producer `maxWaitTime` batching so that later arrivals do not extend a partial batch's deadline.
   The wait starts with the first event in each batch, including after a flush or size-based rollover.
   Sustained traffic can produce smaller batches more often. Buffering, sends, and retries can add further latency.
