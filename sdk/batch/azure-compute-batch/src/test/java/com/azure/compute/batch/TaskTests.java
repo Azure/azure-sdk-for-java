@@ -882,7 +882,7 @@ public class TaskTests extends BatchClientTestBase {
             Assertions.assertNotNull(stats);
             Assertions.assertEquals("http://example.com/statistics", stats.getUrl());
             Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T00:00:00Z"), stats.getStartedAt());
-            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T01:00:00Z"), stats.getLastModifiedAt());
+            Assertions.assertEquals(OffsetDateTime.parse("2022-01-01T01:00:00Z"), stats.getLastUpdatedAt());
             Assertions.assertEquals(Duration.parse("PT1H"), stats.getUserCpuTime());
             Assertions.assertEquals(Duration.parse("PT2H"), stats.getKernelCpuTime());
             Assertions.assertEquals(Duration.parse("PT3H"), stats.getWallClockTime());

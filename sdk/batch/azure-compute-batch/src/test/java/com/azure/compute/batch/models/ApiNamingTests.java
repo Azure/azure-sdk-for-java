@@ -81,7 +81,7 @@ public class ApiNamingTests {
             accessors(BatchTaskCreateResult.class, "lastModified=getLastModifiedAt"),
             accessors(BatchTaskExecutionDetails.class, "startTime=getStartedAt", "endTime=getEndedAt",
                 "lastRetryTime=getLastRetriedAt", "lastRequeueTime=getLastRequeuedAt"),
-            accessors(BatchTaskStatistics.class, "startTime=getStartedAt", "lastUpdateTime=getLastModifiedAt"),
+            accessors(BatchTaskStatistics.class, "startTime=getStartedAt", "lastUpdateTime=getLastUpdatedAt"),
             accessors(FileProperties.class, "creationTime=getCreatedAt", "lastModified=getLastModifiedAt"),
             accessors(AutoScaleRun.class, "timestamp=getLastEvaluatedAt")).flatMap(stream -> stream);
     }
@@ -105,8 +105,13 @@ public class ApiNamingTests {
     private static Stream<Arguments> detailsAccessors() {
         return Stream
             .of(accessors(BatchJob.class, "executionInfo=getExecutionDetails"),
-                accessors(BatchJobPreparationTaskExecutionDetails.class, "failureInfo=getFailureDetails"),
-                accessors(BatchJobReleaseTaskExecutionDetails.class, "failureInfo=getFailureDetails"),
+                accessors(BatchJobPreparationAndReleaseTaskStatus.class,
+                    "jobPreparationTaskExecutionInfo=getJobPreparationTaskExecutionDetails",
+                    "jobReleaseTaskExecutionInfo=getJobReleaseTaskExecutionDetails"),
+                accessors(BatchJobPreparationTaskExecutionDetails.class, "containerInfo=getContainerDetails",
+                    "failureInfo=getFailureDetails"),
+                accessors(BatchJobReleaseTaskExecutionDetails.class, "containerInfo=getContainerDetails",
+                    "failureInfo=getFailureDetails"),
                 accessors(BatchJobUpdateParameters.class, "poolInfo=getPoolDetails"),
                 accessors(BatchNode.class, "startTaskInfo=getStartTaskDetails", "nodeAgentInfo=getNodeAgentDetails"),
                 accessors(BatchStartTaskDetails.class, "containerInfo=getContainerDetails",

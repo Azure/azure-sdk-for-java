@@ -64,7 +64,7 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
      *
      * @param url the url value to set.
      * @param startedAt the startedAt value to set.
-     * @param lastModifiedAt the lastModifiedAt value to set.
+     * @param lastUpdatedAt the lastUpdatedAt value to set.
      * @param userCpuTime the userCpuTime value to set.
      * @param kernelCpuTime the kernelCpuTime value to set.
      * @param wallClockTime the wallClockTime value to set.
@@ -75,12 +75,12 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
      * @param waitTime the waitTime value to set.
      */
     @Generated
-    private BatchTaskStatistics(String url, OffsetDateTime startedAt, OffsetDateTime lastModifiedAt,
+    private BatchTaskStatistics(String url, OffsetDateTime startedAt, OffsetDateTime lastUpdatedAt,
         Duration userCpuTime, Duration kernelCpuTime, Duration wallClockTime, long readIops, long writeIops,
         double readIoGiB, double writeIoGiB, Duration waitTime) {
         this.url = url;
         this.startedAt = startedAt;
-        this.lastModifiedAt = lastModifiedAt;
+        this.lastUpdatedAt = lastUpdatedAt;
         this.userCpuTime = userCpuTime;
         this.kernelCpuTime = kernelCpuTime;
         this.wallClockTime = wallClockTime;
@@ -169,7 +169,7 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
         jsonWriter.writeStringField("startTime",
             this.startedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.startedAt));
         jsonWriter.writeStringField("lastUpdateTime",
-            this.lastModifiedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastModifiedAt));
+            this.lastUpdatedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastUpdatedAt));
         jsonWriter.writeStringField("userCPUTime", CoreUtils.durationToStringWithDays(this.userCpuTime));
         jsonWriter.writeStringField("kernelCPUTime", CoreUtils.durationToStringWithDays(this.kernelCpuTime));
         jsonWriter.writeStringField("wallClockTime", CoreUtils.durationToStringWithDays(this.wallClockTime));
@@ -195,7 +195,7 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
         return jsonReader.readObject(reader -> {
             String url = null;
             OffsetDateTime startedAt = null;
-            OffsetDateTime lastModifiedAt = null;
+            OffsetDateTime lastUpdatedAt = null;
             Duration userCpuTime = null;
             Duration kernelCpuTime = null;
             Duration wallClockTime = null;
@@ -213,7 +213,7 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
                     startedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("lastUpdateTime".equals(fieldName)) {
-                    lastModifiedAt = reader
+                    lastUpdatedAt = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
                 } else if ("userCPUTime".equals(fieldName)) {
                     userCpuTime = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
@@ -237,7 +237,7 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
                     reader.skipChildren();
                 }
             }
-            return new BatchTaskStatistics(url, startedAt, lastModifiedAt, userCpuTime, kernelCpuTime, wallClockTime,
+            return new BatchTaskStatistics(url, startedAt, lastUpdatedAt, userCpuTime, kernelCpuTime, wallClockTime,
                 readIops, writeIops, readIoGiB, writeIoGiB, waitTime);
         });
     }
@@ -317,16 +317,16 @@ public final class BatchTaskStatistics implements JsonSerializable<BatchTaskStat
      * lastUpdateTime.
      */
     @Generated
-    private final OffsetDateTime lastModifiedAt;
+    private final OffsetDateTime lastUpdatedAt;
 
     /**
-     * Get the lastModifiedAt property: The time at which the statistics were last updated. All statistics are limited
-     * to the range between startTime and lastUpdateTime.
+     * Get the lastUpdatedAt property: The time at which the statistics were last updated. All statistics are limited to
+     * the range between startTime and lastUpdateTime.
      *
-     * @return the lastModifiedAt value.
+     * @return the lastUpdatedAt value.
      */
     @Generated
-    public OffsetDateTime getLastModifiedAt() {
-        return this.lastModifiedAt;
+    public OffsetDateTime getLastUpdatedAt() {
+        return this.lastUpdatedAt;
     }
 }

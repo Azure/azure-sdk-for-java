@@ -52,13 +52,6 @@ public final class BatchJobPreparationTaskExecutionDetails
     private Integer exitCode;
 
     /*
-     * Information about the container under which the Task is executing. This property is set only if the Task runs in
-     * a container context.
-     */
-    @Generated
-    private BatchTaskContainerExecutionDetails containerInfo;
-
-    /*
      * The number of times the Task has been retried by the Batch service. Task application failures (non-zero exit
      * code) are retried, pre-processing errors (the Task could not be run) and file upload errors are not retried. The
      * Batch service will retry the Task up to the limit specified by the constraints. Task application failures
@@ -225,7 +218,7 @@ public final class BatchJobPreparationTaskExecutionDetails
         jsonWriter.writeStringField("taskRootDirectory", this.taskRootDirectory);
         jsonWriter.writeStringField("taskRootDirectoryUrl", this.taskRootDirectoryUrl);
         jsonWriter.writeNumberField("exitCode", this.exitCode);
-        jsonWriter.writeJsonField("containerInfo", this.containerInfo);
+        jsonWriter.writeJsonField("containerInfo", this.containerDetails);
         jsonWriter.writeJsonField("failureInfo", this.failureDetails);
         jsonWriter.writeStringField("lastRetryTime",
             this.lastRetriedAt == null ? null : DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(this.lastRetriedAt));
@@ -252,7 +245,7 @@ public final class BatchJobPreparationTaskExecutionDetails
             String taskRootDirectory = null;
             String taskRootDirectoryUrl = null;
             Integer exitCode = null;
-            BatchTaskContainerExecutionDetails containerInfo = null;
+            BatchTaskContainerExecutionDetails containerDetails = null;
             BatchTaskFailureDetails failureDetails = null;
             OffsetDateTime lastRetriedAt = null;
             BatchTaskExecutionResult result = null;
@@ -276,7 +269,7 @@ public final class BatchJobPreparationTaskExecutionDetails
                 } else if ("exitCode".equals(fieldName)) {
                     exitCode = reader.getNullable(JsonReader::getInt);
                 } else if ("containerInfo".equals(fieldName)) {
-                    containerInfo = BatchTaskContainerExecutionDetails.fromJson(reader);
+                    containerDetails = BatchTaskContainerExecutionDetails.fromJson(reader);
                 } else if ("failureInfo".equals(fieldName)) {
                     failureDetails = BatchTaskFailureDetails.fromJson(reader);
                 } else if ("lastRetryTime".equals(fieldName)) {
@@ -294,7 +287,7 @@ public final class BatchJobPreparationTaskExecutionDetails
             deserializedBatchJobPreparationTaskExecutionDetails.taskRootDirectory = taskRootDirectory;
             deserializedBatchJobPreparationTaskExecutionDetails.taskRootDirectoryUrl = taskRootDirectoryUrl;
             deserializedBatchJobPreparationTaskExecutionDetails.exitCode = exitCode;
-            deserializedBatchJobPreparationTaskExecutionDetails.containerInfo = containerInfo;
+            deserializedBatchJobPreparationTaskExecutionDetails.containerDetails = containerDetails;
             deserializedBatchJobPreparationTaskExecutionDetails.failureDetails = failureDetails;
             deserializedBatchJobPreparationTaskExecutionDetails.lastRetriedAt = lastRetriedAt;
             deserializedBatchJobPreparationTaskExecutionDetails.result = result;
@@ -332,14 +325,21 @@ public final class BatchJobPreparationTaskExecutionDetails
     @Generated
     private OffsetDateTime lastRetriedAt;
 
-    /**
-     * Get the containerInfo property: Information about the container under which the Task is executing. This property
-     * is set only if the Task runs in a container context.
-     *
-     * @return the containerInfo value.
+    /*
+     * Information about the container under which the Task is executing. This property is set only if the Task runs in
+     * a container context.
      */
     @Generated
-    public BatchTaskContainerExecutionDetails getContainerInfo() {
-        return this.containerInfo;
+    private BatchTaskContainerExecutionDetails containerDetails;
+
+    /**
+     * Get the containerDetails property: Information about the container under which the Task is executing. This
+     * property is set only if the Task runs in a container context.
+     *
+     * @return the containerDetails value.
+     */
+    @Generated
+    public BatchTaskContainerExecutionDetails getContainerDetails() {
+        return this.containerDetails;
     }
 }
