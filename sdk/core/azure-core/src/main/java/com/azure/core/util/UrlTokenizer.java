@@ -202,6 +202,14 @@ class UrlTokenizer {
 
         int start = currentIndex;
 
+        // An IPv6 host is enclosed in brackets and contains colons that don't separate the host from the port.
+        if (checkForColon && currentCharacter() == '[') {
+            int closingBracketIndex = text.indexOf(']', currentIndex);
+            if (closingBracketIndex != -1) {
+                currentIndex = closingBracketIndex + 1;
+            }
+        }
+
         while (hasCurrentCharacter()) {
             char c = currentCharacter();
             if ((checkForColon && c == ':') || c == '/' || c == '?') {
