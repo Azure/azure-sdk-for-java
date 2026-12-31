@@ -1,0 +1,12 @@
+parameters:
+  - name: PackageInfoFiles
+    type: object
+    default: []
+
+steps:
+  # Skip entirely when every artifact is exempt; Get-PackageApprovalStatus.ps1 rejects an empty list.
+  - ${{ if gt(length(parameters.PackageInfoFiles), 0) }}:
+    - template: /eng/common/pipelines/templates/steps/install-azsdk-cli.yml
+    - template: /eng/common/pipelines/templates/steps/get-package-approval-status.yml
+      parameters:
+        PackageInfoFiles: ${{ parameters.PackageInfoFiles }}

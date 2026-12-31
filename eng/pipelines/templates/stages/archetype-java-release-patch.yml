@@ -91,6 +91,7 @@ stages:
       variables:
         - template: /eng/pipelines/templates/variables/globals.yml
         - template: /eng/pipelines/templates/variables/image.yml
+        - template: /eng/common/pipelines/templates/variables/api-review-break-glass.yml
       condition: and(succeeded(), ne(variables['SetDevVersion'], 'true'), ne(variables['Skip.Release'], 'true'), ne(variables['Build.Repository.Name'], 'Azure/azure-sdk-for-java-pr'))
       jobs:
         - job: TagRepository
@@ -185,6 +186,7 @@ stages:
               parameters:
                 ArtifactName: packages-javadevfeed-$(System.JobAttempt)
                 ArtifactPath: $(Pipeline.Workspace)/packages-signed
+            # Keep uploading and marking the revision as shipped in APIView for backward compatibility.
             - template: /eng/common/pipelines/templates/steps/create-apireview.yml
               parameters:
                 PackageInfoFiles:
@@ -195,6 +197,9 @@ stages:
                 MarkPackageAsShipped: true
                 ArtifactName: packages-signed
                 SourceRootPath: $(Pipeline.Workspace)/azure-sdk-for-java
+        - template: /eng/pipelines/templates/jobs/java-release-package-status.yml
+          parameters:
+            Artifacts: ${{ parameters.Artifacts }}
 
         - job: UpdatePackageVersion
           ${{ if eq(parameters.PatchMergeBack, true) }}:
