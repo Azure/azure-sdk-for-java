@@ -1,6 +1,6 @@
 # Release History
 
-## 1.4.0-beta.1 (2026-12-29)
+## 1.4.0-beta.1 (2026-12-31)
 
 - Azure Resource Manager IoT Operations client library for Java. This package contains Microsoft Azure SDK for IoT Operations Management SDK. Microsoft.IoTOperations Resource Provider management API. Package api-version 2026-12-01-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
@@ -245,16 +245,16 @@
 
 #### `IoTOperationsManager` was modified
 
-* `aioApplicationDefinitions()` was added
-* `aioApplicationProfiles()` was added
+* `mcpAuthorizationPolicies()` was added
 * `aioConnectorApplicationConfigurations()` was added
-* `aioApplicationConfigurations()` was added
-* `mcpGateways()` was added
 * `aioConnectorConfigurations()` was added
-* `mcpServerConnections()` was added
+* `mcpGateways()` was added
+* `aioApplicationConfigurations()` was added
 * `aioApplicationConfigurationV1s()` was added
 * `edgeRegistries()` was added
-* `mcpAuthorizationPolicies()` was added
+* `aioApplicationProfiles()` was added
+* `aioApplicationDefinitions()` was added
+* `mcpServerConnections()` was added
 
 #### `models.DataflowGraphProperties` was modified
 
