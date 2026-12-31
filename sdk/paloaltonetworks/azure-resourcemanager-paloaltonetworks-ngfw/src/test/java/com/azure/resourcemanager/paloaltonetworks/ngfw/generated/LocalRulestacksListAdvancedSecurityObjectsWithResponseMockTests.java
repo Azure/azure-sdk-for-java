@@ -22,7 +22,7 @@ public final class LocalRulestacksListAdvancedSecurityObjectsWithResponseMockTes
     @Test
     public void testListAdvancedSecurityObjectsWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":{\"type\":\"y\",\"entry\":[{\"name\":\"fxexlfciatxtjrr\",\"description\":\"mdskjhhxdlajfoxc\"},{\"name\":\"scv\",\"description\":\"xlhuavkrmuk\"}]},\"nextLink\":\"jmkxettcslojf\"}";
+            = "{\"value\":{\"type\":\"yzbfvxovqkx\",\"entry\":[{\"name\":\"xqggvqr\",\"description\":\"yhlwcjsqg\"},{\"name\":\"jhffbxrqrkij\",\"description\":\"uqlsdx\"},{\"name\":\"qztvx\",\"description\":\"wwmjs\"},{\"name\":\"en\",\"description\":\"wamec\"}]},\"nextLink\":\"qioulndhzyoeojht\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class LocalRulestacksListAdvancedSecurityObjectsWithResponseMockTes
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AdvSecurityObjectListResponse response = manager.localRulestacks()
-            .listAdvancedSecurityObjectsWithResponse("utnpdctuhspfefyi", "duyeuyl",
-                AdvSecurityObjectTypeEnum.URL_CUSTOM, "hmtybkcgsuthhll", 2039915439, com.azure.core.util.Context.NONE)
+            .listAdvancedSecurityObjectsWithResponse("ud", "izcbfzmcrunfhiuc", AdvSecurityObjectTypeEnum.FEEDS,
+                "fbcpaqktkrumzu", 283945985, com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("y", response.value().type());
-        Assertions.assertEquals("fxexlfciatxtjrr", response.value().entry().get(0).name());
-        Assertions.assertEquals("mdskjhhxdlajfoxc", response.value().entry().get(0).description());
-        Assertions.assertEquals("jmkxettcslojf", response.nextLink());
+        Assertions.assertEquals("yzbfvxovqkx", response.value().type());
+        Assertions.assertEquals("xqggvqr", response.value().entry().get(0).name());
+        Assertions.assertEquals("yhlwcjsqg", response.value().entry().get(0).description());
+        Assertions.assertEquals("qioulndhzyoeojht", response.nextLink());
     }
 }

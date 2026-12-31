@@ -10,7 +10,7 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.generated;
 public final class CustomCaptureConfigurationsFirewallResourcesListByFirewallSamples {
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/CustomCaptureConfigurationsFirewallResources_ListByFirewall_MaximumSet_Gen.json
+     * 2026-11-27-preview/CustomCaptureConfigurationsFirewallResources_ListByFirewall_MaximumSet_Gen.json
      */
     /**
      * Sample code: CustomCaptureConfigurationsFirewallResources_ListByFirewall_MaximumSet_Gen.
@@ -25,7 +25,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesListByFirewallSam
 
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/CustomCaptureConfigurationsFirewallResources_ListByFirewall_MinimumSet_Gen.json
+     * 2026-11-27-preview/CustomCaptureConfigurationsFirewallResources_ListByFirewall_MinimumSet_Gen.json
      */
     /**
      * Sample code: CustomCaptureConfigurationsFirewallResources_ListByFirewall_MinimumSet_Gen.

@@ -11,9 +11,10 @@ import org.junit.jupiter.api.Assertions;
 public final class NameDescriptionObjectTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        NameDescriptionObject model = BinaryData.fromString("{\"name\":\"vei\",\"description\":\"vnotyfjfcnj\"}")
-            .toObject(NameDescriptionObject.class);
-        Assertions.assertEquals("vei", model.name());
-        Assertions.assertEquals("vnotyfjfcnj", model.description());
+        NameDescriptionObject model
+            = BinaryData.fromString("{\"name\":\"aquhcdhm\",\"description\":\"alaexqpvfadmwsrc\"}")
+                .toObject(NameDescriptionObject.class);
+        Assertions.assertEquals("aquhcdhm", model.name());
+        Assertions.assertEquals("alaexqpvfadmwsrc", model.description());
     }
 }

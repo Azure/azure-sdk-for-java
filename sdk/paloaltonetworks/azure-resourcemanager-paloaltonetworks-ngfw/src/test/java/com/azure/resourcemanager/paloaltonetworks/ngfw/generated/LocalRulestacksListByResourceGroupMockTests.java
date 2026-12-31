@@ -25,7 +25,7 @@ public final class LocalRulestacksListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"panEtag\":\"ynnfmuiii\",\"panLocation\":\"pfoh\",\"scope\":\"LOCAL\",\"associatedSubscriptions\":[\"bbcbrwji\",\"tgnjizbeewoiymrv\"],\"description\":\"juyrsrziuctixg\",\"defaultMode\":\"NONE\",\"minAppIdVersion\":\"ifrevk\",\"provisioningState\":\"Failed\",\"securityServices\":{\"vulnerabilityProfile\":\"kisw\",\"antiSpywareProfile\":\"mdghsyparyb\",\"antiVirusProfile\":\"fptb\",\"urlFilteringProfile\":\"z\",\"fileBlockingProfile\":\"ciuiyqvldaswv\",\"dnsSubscription\":\"i\",\"outboundUnTrustCertificate\":\"qzlgcndhzxrrfcfs\",\"outboundTrustCertificate\":\"khgsnxuwwkpphefs\"}},\"identity\":{\"tenantId\":\"lbzxomeikjc\",\"principalId\":\"zacn\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"ezxlhdjzqdca\":{\"clientId\":\"uqtaazyqbxyxoyf\",\"principalId\":\"qqi\"},\"xwdvwnj\":{\"clientId\":\"vpsozjiihjri\",\"principalId\":\"mrzoep\"},\"uyvpirf\":{\"clientId\":\"v\",\"principalId\":\"mxaursqftibtyi\"},\"bedenrexkx\":{\"clientId\":\"pnqn\",\"principalId\":\"w\"}}},\"location\":\"xvucnul\",\"tags\":{\"znfaj\":\"hjevd\"},\"id\":\"vkskmqozzk\",\"name\":\"vyhjrl\",\"type\":\"izjixlq\"}]}";
+            = "{\"value\":[{\"properties\":{\"panEtag\":\"unlcpxxv\",\"panLocation\":\"yeyng\",\"scope\":\"LOCAL\",\"associatedSubscriptions\":[\"uvp\"],\"description\":\"glpm\",\"defaultMode\":\"IPS\",\"minAppIdVersion\":\"ueljtiahxmfqryar\",\"provisioningState\":\"NotSpecified\",\"securityServices\":{\"vulnerabilityProfile\":\"bglcjkayspthzodu\",\"antiSpywareProfile\":\"lmjtg\",\"antiVirusProfile\":\"ioskkfmkmfdjxyxg\",\"urlFilteringProfile\":\"kqvjcteoedlr\",\"fileBlockingProfile\":\"skkzpxvjnzdpvo\",\"dnsSubscription\":\"jhpcn\",\"outboundUnTrustCertificate\":\"xzfsnggytexvzilm\",\"outboundTrustCertificate\":\"vzkwwwncknr\"}},\"identity\":{\"tenantId\":\"jlskzptjxulweu\",\"principalId\":\"rthxqlehmcg\",\"type\":\"None\",\"userAssignedIdentities\":{\"vq\":{\"clientId\":\"ue\",\"principalId\":\"kamvfe\"}}},\"location\":\"tmbqdabzfivfok\",\"tags\":{\"yrl\":\"thhzagjfw\",\"nuzejgvkveb\":\"g\",\"smmd\":\"qszllrz\"},\"id\":\"gmihzpimcqr\",\"name\":\"nxtminklog\",\"type\":\"svtzarhzv\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,31 +35,32 @@ public final class LocalRulestacksListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<LocalRulestackResource> response
-            = manager.localRulestacks().listByResourceGroup("yeofltfnnxrkad", com.azure.core.util.Context.NONE);
+            = manager.localRulestacks().listByResourceGroup("txvcm", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("xvucnul", response.iterator().next().location());
-        Assertions.assertEquals("hjevd", response.iterator().next().tags().get("znfaj"));
-        Assertions.assertEquals(ManagedIdentityType.USER_ASSIGNED, response.iterator().next().identity().type());
-        Assertions.assertEquals("uqtaazyqbxyxoyf",
-            response.iterator().next().identity().userAssignedIdentities().get("ezxlhdjzqdca").clientId());
-        Assertions.assertEquals("qqi",
-            response.iterator().next().identity().userAssignedIdentities().get("ezxlhdjzqdca").principalId());
-        Assertions.assertEquals("ynnfmuiii", response.iterator().next().panEtag());
-        Assertions.assertEquals("pfoh", response.iterator().next().panLocation());
+        Assertions.assertEquals("tmbqdabzfivfok", response.iterator().next().location());
+        Assertions.assertEquals("thhzagjfw", response.iterator().next().tags().get("yrl"));
+        Assertions.assertEquals(ManagedIdentityType.NONE, response.iterator().next().identity().type());
+        Assertions.assertEquals("ue",
+            response.iterator().next().identity().userAssignedIdentities().get("vq").clientId());
+        Assertions.assertEquals("kamvfe",
+            response.iterator().next().identity().userAssignedIdentities().get("vq").principalId());
+        Assertions.assertEquals("unlcpxxv", response.iterator().next().panEtag());
+        Assertions.assertEquals("yeyng", response.iterator().next().panLocation());
         Assertions.assertEquals(ScopeType.LOCAL, response.iterator().next().scope());
-        Assertions.assertEquals("bbcbrwji", response.iterator().next().associatedSubscriptions().get(0));
-        Assertions.assertEquals("juyrsrziuctixg", response.iterator().next().description());
-        Assertions.assertEquals(DefaultMode.NONE, response.iterator().next().defaultMode());
-        Assertions.assertEquals("ifrevk", response.iterator().next().minAppIdVersion());
-        Assertions.assertEquals("kisw", response.iterator().next().securityServices().vulnerabilityProfile());
-        Assertions.assertEquals("mdghsyparyb", response.iterator().next().securityServices().antiSpywareProfile());
-        Assertions.assertEquals("fptb", response.iterator().next().securityServices().antiVirusProfile());
-        Assertions.assertEquals("z", response.iterator().next().securityServices().urlFilteringProfile());
-        Assertions.assertEquals("ciuiyqvldaswv", response.iterator().next().securityServices().fileBlockingProfile());
-        Assertions.assertEquals("i", response.iterator().next().securityServices().dnsSubscription());
-        Assertions.assertEquals("qzlgcndhzxrrfcfs",
+        Assertions.assertEquals("uvp", response.iterator().next().associatedSubscriptions().get(0));
+        Assertions.assertEquals("glpm", response.iterator().next().description());
+        Assertions.assertEquals(DefaultMode.IPS, response.iterator().next().defaultMode());
+        Assertions.assertEquals("ueljtiahxmfqryar", response.iterator().next().minAppIdVersion());
+        Assertions.assertEquals("bglcjkayspthzodu",
+            response.iterator().next().securityServices().vulnerabilityProfile());
+        Assertions.assertEquals("lmjtg", response.iterator().next().securityServices().antiSpywareProfile());
+        Assertions.assertEquals("ioskkfmkmfdjxyxg", response.iterator().next().securityServices().antiVirusProfile());
+        Assertions.assertEquals("kqvjcteoedlr", response.iterator().next().securityServices().urlFilteringProfile());
+        Assertions.assertEquals("skkzpxvjnzdpvo", response.iterator().next().securityServices().fileBlockingProfile());
+        Assertions.assertEquals("jhpcn", response.iterator().next().securityServices().dnsSubscription());
+        Assertions.assertEquals("xzfsnggytexvzilm",
             response.iterator().next().securityServices().outboundUnTrustCertificate());
-        Assertions.assertEquals("khgsnxuwwkpphefs",
+        Assertions.assertEquals("vzkwwwncknr",
             response.iterator().next().securityServices().outboundTrustCertificate());
     }
 }

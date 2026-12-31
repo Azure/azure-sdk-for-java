@@ -57,6 +57,16 @@ public final class NetworkProfile implements JsonSerializable<NetworkProfile> {
      */
     private List<String> privateSourceNatRulesDestination;
 
+    /*
+     * Time in minutes an outbound source NAT session can stay inactive before termination, Default will be 4.
+     */
+    private Integer outboundIdleTimeoutInMinutes;
+
+    /*
+     * Send a TCP reset when an inactive outbound source NAT session is terminated, Default will be Enabled.
+     */
+    private TcpReset outboundTcpReset;
+
     /**
      * Creates an instance of NetworkProfile class.
      */
@@ -226,6 +236,50 @@ public final class NetworkProfile implements JsonSerializable<NetworkProfile> {
     }
 
     /**
+     * Get the outboundIdleTimeoutInMinutes property: Time in minutes an outbound source NAT session can stay inactive
+     * before termination, Default will be 4.
+     * 
+     * @return the outboundIdleTimeoutInMinutes value.
+     */
+    public Integer outboundIdleTimeoutInMinutes() {
+        return this.outboundIdleTimeoutInMinutes;
+    }
+
+    /**
+     * Set the outboundIdleTimeoutInMinutes property: Time in minutes an outbound source NAT session can stay inactive
+     * before termination, Default will be 4.
+     * 
+     * @param outboundIdleTimeoutInMinutes the outboundIdleTimeoutInMinutes value to set.
+     * @return the NetworkProfile object itself.
+     */
+    public NetworkProfile withOutboundIdleTimeoutInMinutes(Integer outboundIdleTimeoutInMinutes) {
+        this.outboundIdleTimeoutInMinutes = outboundIdleTimeoutInMinutes;
+        return this;
+    }
+
+    /**
+     * Get the outboundTcpReset property: Send a TCP reset when an inactive outbound source NAT session is terminated,
+     * Default will be Enabled.
+     * 
+     * @return the outboundTcpReset value.
+     */
+    public TcpReset outboundTcpReset() {
+        return this.outboundTcpReset;
+    }
+
+    /**
+     * Set the outboundTcpReset property: Send a TCP reset when an inactive outbound source NAT session is terminated,
+     * Default will be Enabled.
+     * 
+     * @param outboundTcpReset the outboundTcpReset value to set.
+     * @return the NetworkProfile object itself.
+     */
+    public NetworkProfile withOutboundTcpReset(TcpReset outboundTcpReset) {
+        this.outboundTcpReset = outboundTcpReset;
+        return this;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -242,6 +296,9 @@ public final class NetworkProfile implements JsonSerializable<NetworkProfile> {
             (writer, element) -> writer.writeString(element));
         jsonWriter.writeArrayField("privateSourceNatRulesDestination", this.privateSourceNatRulesDestination,
             (writer, element) -> writer.writeString(element));
+        jsonWriter.writeNumberField("outboundIdleTimeoutInMinutes", this.outboundIdleTimeoutInMinutes);
+        jsonWriter.writeStringField("outboundTcpReset",
+            this.outboundTcpReset == null ? null : this.outboundTcpReset.toString());
         return jsonWriter.writeEndObject();
     }
 
@@ -281,6 +338,10 @@ public final class NetworkProfile implements JsonSerializable<NetworkProfile> {
                 } else if ("privateSourceNatRulesDestination".equals(fieldName)) {
                     List<String> privateSourceNatRulesDestination = reader.readArray(reader1 -> reader1.getString());
                     deserializedNetworkProfile.privateSourceNatRulesDestination = privateSourceNatRulesDestination;
+                } else if ("outboundIdleTimeoutInMinutes".equals(fieldName)) {
+                    deserializedNetworkProfile.outboundIdleTimeoutInMinutes = reader.getNullable(JsonReader::getInt);
+                } else if ("outboundTcpReset".equals(fieldName)) {
+                    deserializedNetworkProfile.outboundTcpReset = TcpReset.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }

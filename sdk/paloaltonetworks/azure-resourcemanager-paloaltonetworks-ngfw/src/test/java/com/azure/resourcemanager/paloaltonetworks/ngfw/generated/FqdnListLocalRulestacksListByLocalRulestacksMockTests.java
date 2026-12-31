@@ -22,7 +22,7 @@ public final class FqdnListLocalRulestacksListByLocalRulestacksMockTests {
     @Test
     public void testListByLocalRulestacks() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"description\":\"pbqhvfdqqjwkr\",\"fqdnList\":[\"zdanojis\",\"glmvoka\",\"uztjct\",\"bpvbkaehxsmzygd\"],\"etag\":\"akw\",\"auditComment\":\"ivmakx\",\"provisioningState\":\"Accepted\"},\"id\":\"wljuxlkbectvt\",\"name\":\"j\",\"type\":\"skdchmaiubavl\"}]}";
+            = "{\"value\":[{\"properties\":{\"description\":\"lcdculregpq\",\"fqdnList\":[\"ojhvrz\"],\"etag\":\"vgysh\",\"auditComment\":\"dgrtwmew\",\"provisioningState\":\"Canceled\"},\"id\":\"ykcfazz\",\"name\":\"jcayerzrransyby\",\"type\":\"polwzrghsrlei\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,11 +32,11 @@ public final class FqdnListLocalRulestacksListByLocalRulestacksMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<FqdnListLocalRulestackResource> response = manager.fqdnListLocalRulestacks()
-            .listByLocalRulestacks("rcdrnxsluvlzlad", "t", com.azure.core.util.Context.NONE);
+            .listByLocalRulestacks("priylfmp", "trauds", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("pbqhvfdqqjwkr", response.iterator().next().description());
-        Assertions.assertEquals("zdanojis", response.iterator().next().fqdnList().get(0));
-        Assertions.assertEquals("akw", response.iterator().next().etag());
-        Assertions.assertEquals("ivmakx", response.iterator().next().auditComment());
+        Assertions.assertEquals("lcdculregpq", response.iterator().next().description());
+        Assertions.assertEquals("ojhvrz", response.iterator().next().fqdnList().get(0));
+        Assertions.assertEquals("vgysh", response.iterator().next().etag());
+        Assertions.assertEquals("dgrtwmew", response.iterator().next().auditComment());
     }
 }

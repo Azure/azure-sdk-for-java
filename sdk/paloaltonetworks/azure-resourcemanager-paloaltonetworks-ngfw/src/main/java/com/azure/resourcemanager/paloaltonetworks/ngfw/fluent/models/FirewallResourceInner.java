@@ -10,9 +10,11 @@ import com.azure.core.management.SystemData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AiGatewayConfig;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AzureResourceManagerManagedIdentityProperties;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.BooleanEnum;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.DnsSettings;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FirewallMode;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FrontendSetting;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MarketplaceDetails;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.NetworkProfile;
@@ -199,6 +201,33 @@ public final class FirewallResourceInner extends Resource {
     }
 
     /**
+     * Get the sessionDrainTimeoutInMinutes property: Time in minutes to keep serving existing traffic during scale-in
+     * or upgrade events before removing a firewall instance. Can only be set on PUT, not updatable via PATCH, Default
+     * will be 15.
+     * 
+     * @return the sessionDrainTimeoutInMinutes value.
+     */
+    public Integer sessionDrainTimeoutInMinutes() {
+        return this.innerProperties() == null ? null : this.innerProperties().sessionDrainTimeoutInMinutes();
+    }
+
+    /**
+     * Set the sessionDrainTimeoutInMinutes property: Time in minutes to keep serving existing traffic during scale-in
+     * or upgrade events before removing a firewall instance. Can only be set on PUT, not updatable via PATCH, Default
+     * will be 15.
+     * 
+     * @param sessionDrainTimeoutInMinutes the sessionDrainTimeoutInMinutes value to set.
+     * @return the FirewallResourceInner object itself.
+     */
+    public FirewallResourceInner withSessionDrainTimeoutInMinutes(Integer sessionDrainTimeoutInMinutes) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new FirewallDeploymentProperties();
+        }
+        this.innerProperties().withSessionDrainTimeoutInMinutes(sessionDrainTimeoutInMinutes);
+        return this;
+    }
+
+    /**
      * Get the networkProfile property: Network settings.
      * 
      * @return the networkProfile value.
@@ -312,6 +341,44 @@ public final class FirewallResourceInner extends Resource {
             this.innerProperties = new FirewallDeploymentProperties();
         }
         this.innerProperties().withStrataCloudManagerConfig(strataCloudManagerConfig);
+        return this;
+    }
+
+    /**
+     * Get the firewallMode property: The firewall mode this resource provisions, derived by the service from the
+     * Marketplace plan.
+     * This property is read-only: any caller-supplied value is discarded and replaced with the mode
+     * derived from the plan. It is absent on firewalls stored before this property was introduced,
+     * and a reader must treat an absent value as CNGFW.
+     * 
+     * @return the firewallMode value.
+     */
+    public FirewallMode firewallMode() {
+        return this.innerProperties() == null ? null : this.innerProperties().firewallMode();
+    }
+
+    /**
+     * Get the aigwConfig property: AI Gateway configuration. Required when firewallMode is AIRSM; must be absent for
+     * CNGFW firewalls.
+     * 
+     * @return the aigwConfig value.
+     */
+    public AiGatewayConfig aigwConfig() {
+        return this.innerProperties() == null ? null : this.innerProperties().aigwConfig();
+    }
+
+    /**
+     * Set the aigwConfig property: AI Gateway configuration. Required when firewallMode is AIRSM; must be absent for
+     * CNGFW firewalls.
+     * 
+     * @param aigwConfig the aigwConfig value to set.
+     * @return the FirewallResourceInner object itself.
+     */
+    public FirewallResourceInner withAigwConfig(AiGatewayConfig aigwConfig) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new FirewallDeploymentProperties();
+        }
+        this.innerProperties().withAigwConfig(aigwConfig);
         return this;
     }
 

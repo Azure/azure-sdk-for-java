@@ -23,7 +23,7 @@ public final class CertificateObjectLocalRulestacksListByLocalRulestacksMockTest
     @Test
     public void testListByLocalRulestacks() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"certificateSignerResourceId\":\"etfgcwvrrmdqntyc\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"thvmaxgnuyeamcmh\",\"description\":\"fjeceho\",\"etag\":\"cpqtwloesq\",\"provisioningState\":\"Deleting\"},\"id\":\"rbnyrukoilacidu\",\"name\":\"jleip\",\"type\":\"lh\"}]}";
+            = "{\"value\":[{\"properties\":{\"certificateSignerResourceId\":\"sn\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"pwolgisubxb\",\"description\":\"ogfg\",\"etag\":\"ij\",\"provisioningState\":\"Deleted\"},\"id\":\"lefksxq\",\"name\":\"eazfpxgnmqvzvlu\",\"type\":\"q\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,12 +33,12 @@ public final class CertificateObjectLocalRulestacksListByLocalRulestacksMockTest
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<CertificateObjectLocalRulestackResource> response = manager.certificateObjectLocalRulestacks()
-            .listByLocalRulestacks("fj", "rwq", com.azure.core.util.Context.NONE);
+            .listByLocalRulestacks("wjyofgwhnkbtl", "ljssm", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("etfgcwvrrmdqntyc", response.iterator().next().certificateSignerResourceId());
+        Assertions.assertEquals("sn", response.iterator().next().certificateSignerResourceId());
         Assertions.assertEquals(BooleanEnum.FALSE, response.iterator().next().certificateSelfSigned());
-        Assertions.assertEquals("thvmaxgnuyeamcmh", response.iterator().next().auditComment());
-        Assertions.assertEquals("fjeceho", response.iterator().next().description());
-        Assertions.assertEquals("cpqtwloesq", response.iterator().next().etag());
+        Assertions.assertEquals("pwolgisubxb", response.iterator().next().auditComment());
+        Assertions.assertEquals("ogfg", response.iterator().next().description());
+        Assertions.assertEquals("ij", response.iterator().next().etag());
     }
 }

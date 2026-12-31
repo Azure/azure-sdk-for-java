@@ -4,6 +4,7 @@
 
 package com.azure.resourcemanager.paloaltonetworks.ngfw.generated;
 
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AiGatewayConfig;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AzureResourceManagerManagedIdentityProperties;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.AzureResourceManagerUserAssignedIdentity;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.BillingCycle;
@@ -16,6 +17,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.EndpointConfigurat
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FrontendSetting;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.IpAddress;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.IpAddressSpace;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.LoadDistribution;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ManagedIdentityType;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MarketplaceDetails;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MarketplaceSubscriptionStatus;
@@ -25,6 +27,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PanoramaConfig;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PlanData;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ProtocolType;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.RulestackDetails;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.TcpReset;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.UsageType;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.VnetConfiguration;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.VwanConfiguration;
@@ -37,7 +40,41 @@ import java.util.Map;
  */
 public final class FirewallsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_CreateOrUpdate_AiGateway.json
+     */
+    /**
+     * Sample code: Firewalls_CreateOrUpdate_AiGateway.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void firewallsCreateOrUpdateAiGateway(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.firewalls()
+            .define("firewall1")
+            .withRegion("eastus")
+            .withExistingResourceGroup("example-rg")
+            .withNetworkProfile(new NetworkProfile().withNetworkType(NetworkType.VNET)
+                .withPublicIps(Arrays.asList(new IpAddress().withResourceId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Network/publicIPAddresses/firewall-ip")))
+                .withEnableEgressNat(EgressNat.ENABLED))
+            .withDnsSettings(new DnsSettings())
+            .withPlanData(new PlanData().withBillingCycle(BillingCycle.MONTHLY).withPlanId("example-airsm-plan"))
+            .withMarketplaceDetails(
+                new MarketplaceDetails().withOfferId("example-offer").withPublisherId("example-publisher"))
+            .withIdentity(new AzureResourceManagerManagedIdentityProperties()
+                .withType(ManagedIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/firewall-identity",
+                    new AzureResourceManagerUserAssignedIdentity())))
+            .withAigwConfig(new AiGatewayConfig().withName("gateway1")
+                .withFqdnPrefix("gateway1")
+                .withPublicIp(new IpAddress().withResourceId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Network/publicIPAddresses/gateway-ip")))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_CreateOrUpdate_MaximumSet_Gen.
@@ -86,7 +123,9 @@ public final class FirewallsCreateOrUpdateSamples {
                     "/subscriptions/01c7d41f-afaf-464e-8a8b-5c6f9f98cee8/resourceGroups/mj-liftr-integration/providers/Microsoft.Network/publicIPAddresses/mj-liftr-integration-egressNatIp1")
                     .withAddress("20.22.92.111")))
                 .withTrustedRanges(Arrays.asList("20.22.92.11"))
-                .withPrivateSourceNatRulesDestination(Arrays.asList("20.22.92.11")))
+                .withPrivateSourceNatRulesDestination(Arrays.asList("20.22.92.11"))
+                .withOutboundIdleTimeoutInMinutes(20)
+                .withOutboundTcpReset(TcpReset.ENABLED))
             .withDnsSettings(new DnsSettings().withEnableDnsProxy(DnsProxy.DISABLED)
                 .withEnabledDnsType(EnabledDnsType.CUSTOM)
                 .withDnsServers(Arrays.asList(new IpAddress().withResourceId(
@@ -105,6 +144,7 @@ public final class FirewallsCreateOrUpdateSamples {
                         .withPrincipalId("aaaaaaaaaaaaaaa"))))
             .withPanEtag("2bf4a339-294d-4c25-b0b2-ef649e9f5c12")
             .withFirewallSku("PREMIUM")
+            .withSessionDrainTimeoutInMinutes(30)
             .withIsPanoramaManaged(BooleanEnum.TRUE)
             .withPanoramaConfig(new PanoramaConfig().withConfigString("bas64EncodedString"))
             .withAssociatedRulestack(
@@ -118,12 +158,51 @@ public final class FirewallsCreateOrUpdateSamples {
                 .withBackendConfiguration(new EndpointConfiguration().withPort("80")
                     .withAddress(new IpAddress().withResourceId(
                         "/subscriptions/01c7d41f-afaf-464e-8a8b-5c6f9f98cee8/resourceGroups/mj-liftr-integration/providers/Microsoft.Network/publicIPAddresses/mj-liftr-integration-frontendSettingIp2")
-                        .withAddress("20.22.32.136")))))
+                        .withAddress("20.22.32.136")))
+                .withIdleTimeoutInMinutes(15)
+                .withTcpReset(TcpReset.DISABLED)
+                .withLoadDistribution(LoadDistribution.SOURCE_IP)))
             .create();
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_CreateOrUpdate_AiGateway_Update.json
+     */
+    /**
+     * Sample code: Firewalls_CreateOrUpdate_AiGateway_Update.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void firewallsCreateOrUpdateAiGatewayUpdate(
+        com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.firewalls()
+            .define("firewall1")
+            .withRegion("eastus")
+            .withExistingResourceGroup("example-rg")
+            .withNetworkProfile(new NetworkProfile().withNetworkType(NetworkType.VNET)
+                .withPublicIps(Arrays.asList(new IpAddress().withResourceId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Network/publicIPAddresses/firewall-ip")))
+                .withEnableEgressNat(EgressNat.ENABLED))
+            .withDnsSettings(new DnsSettings())
+            .withPlanData(new PlanData().withBillingCycle(BillingCycle.MONTHLY).withPlanId("example-airsm-plan"))
+            .withMarketplaceDetails(
+                new MarketplaceDetails().withOfferId("example-offer").withPublisherId("example-publisher"))
+            .withTags(mapOf("environment", "production"))
+            .withIdentity(new AzureResourceManagerManagedIdentityProperties()
+                .withType(ManagedIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/firewall-identity",
+                    new AzureResourceManagerUserAssignedIdentity())))
+            .withAigwConfig(new AiGatewayConfig().withName("gateway1")
+                .withFqdnPrefix("gateway1")
+                .withPublicIp(new IpAddress().withResourceId(
+                    "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/example-rg/providers/Microsoft.Network/publicIPAddresses/gateway-ip"))
+                .withPort(8788))
+            .create();
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_CreateOrUpdate_MinimumSet_Gen.

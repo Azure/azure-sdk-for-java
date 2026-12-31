@@ -12,18 +12,18 @@ public final class AzureResourceManagerUserAssignedIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureResourceManagerUserAssignedIdentity model
-            = BinaryData.fromString("{\"clientId\":\"al\",\"principalId\":\"wsubisnja\"}")
+            = BinaryData.fromString("{\"clientId\":\"onocukok\",\"principalId\":\"axuconuq\"}")
                 .toObject(AzureResourceManagerUserAssignedIdentity.class);
-        Assertions.assertEquals("al", model.clientId());
-        Assertions.assertEquals("wsubisnja", model.principalId());
+        Assertions.assertEquals("onocukok", model.clientId());
+        Assertions.assertEquals("axuconuq", model.principalId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AzureResourceManagerUserAssignedIdentity model
-            = new AzureResourceManagerUserAssignedIdentity().withClientId("al").withPrincipalId("wsubisnja");
+            = new AzureResourceManagerUserAssignedIdentity().withClientId("onocukok").withPrincipalId("axuconuq");
         model = BinaryData.fromObject(model).toObject(AzureResourceManagerUserAssignedIdentity.class);
-        Assertions.assertEquals("al", model.clientId());
-        Assertions.assertEquals("wsubisnja", model.principalId());
+        Assertions.assertEquals("onocukok", model.clientId());
+        Assertions.assertEquals("axuconuq", model.principalId());
     }
 }

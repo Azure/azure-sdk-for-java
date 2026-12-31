@@ -22,7 +22,7 @@ public final class FqdnListLocalRulestacksCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"description\":\"vsgeafgf\",\"fqdnList\":[\"ehxlzsxezppk\",\"waaeskyfjl\",\"zeqtoyrplixlajml\"],\"etag\":\"quevham\",\"auditComment\":\"wg\",\"provisioningState\":\"Succeeded\"},\"id\":\"kek\",\"name\":\"pkzwa\",\"type\":\"xofqovchi\"}";
+            = "{\"properties\":{\"description\":\"kx\",\"fqdnList\":[\"azwu\",\"x\"],\"etag\":\"vnjobfelhldiuhzz\",\"auditComment\":\"lmfaewzgiudjp\",\"provisioningState\":\"Succeeded\"},\"id\":\"ttqhnmhkrezsds\",\"name\":\"xheq\",\"type\":\"gcruxspinym\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,17 +32,17 @@ public final class FqdnListLocalRulestacksCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         FqdnListLocalRulestackResource response = manager.fqdnListLocalRulestacks()
-            .define("jqafkmkro")
-            .withExistingLocalRulestack("wp", "gmfalkzazmgoked")
-            .withFqdnList(Arrays.asList("pqrtvaoznqni", "iezeagm", "eituugedhfpjs"))
-            .withDescription("rthqe")
-            .withEtag("zmblsyjdeol")
-            .withAuditComment("aebfsyrled")
+            .define("qwtltngvmreupt")
+            .withExistingLocalRulestack("kfscjfncjwv", "ag")
+            .withFqdnList(Arrays.asList("h"))
+            .withDescription("lzmijajwolxfsv")
+            .withEtag("ynwlslrcigtzjcv")
+            .withAuditComment("qlapsnsso")
             .create();
 
-        Assertions.assertEquals("vsgeafgf", response.description());
-        Assertions.assertEquals("ehxlzsxezppk", response.fqdnList().get(0));
-        Assertions.assertEquals("quevham", response.etag());
-        Assertions.assertEquals("wg", response.auditComment());
+        Assertions.assertEquals("kx", response.description());
+        Assertions.assertEquals("azwu", response.fqdnList().get(0));
+        Assertions.assertEquals("vnjobfelhldiuhzz", response.etag());
+        Assertions.assertEquals("lmfaewzgiudjp", response.auditComment());
     }
 }

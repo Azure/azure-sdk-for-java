@@ -22,7 +22,7 @@ public final class CertificateObjectLocalRulestacksGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"certificateSignerResourceId\":\"txxwpfh\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"udrtpzkgme\",\"description\":\"ywhczzq\",\"etag\":\"mngqbe\",\"provisioningState\":\"NotSpecified\"},\"id\":\"s\",\"name\":\"zwnykdidjchl\",\"type\":\"mpwctoflds\"}";
+            = "{\"properties\":{\"certificateSignerResourceId\":\"gdyrcvuqbsgzl\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"bjnqogdxwbsf\",\"description\":\"xxtjlflecomi\",\"etag\":\"ojjlu\",\"provisioningState\":\"Accepted\"},\"id\":\"ilz\",\"name\":\"dzzqjmu\",\"type\":\"za\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class CertificateObjectLocalRulestacksGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CertificateObjectLocalRulestackResource response = manager.certificateObjectLocalRulestacks()
-            .getWithResponse("ktjtgra", "aqo", "fkbebauzl", com.azure.core.util.Context.NONE)
+            .getWithResponse("mxsnxocuul", "ojkpoyh", "wwdjuxdbdl", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("txxwpfh", response.certificateSignerResourceId());
+        Assertions.assertEquals("gdyrcvuqbsgzl", response.certificateSignerResourceId());
         Assertions.assertEquals(BooleanEnum.FALSE, response.certificateSelfSigned());
-        Assertions.assertEquals("udrtpzkgme", response.auditComment());
-        Assertions.assertEquals("ywhczzq", response.description());
-        Assertions.assertEquals("mngqbe", response.etag());
+        Assertions.assertEquals("bjnqogdxwbsf", response.auditComment());
+        Assertions.assertEquals("xxtjlflecomi", response.description());
+        Assertions.assertEquals("ojjlu", response.etag());
     }
 }

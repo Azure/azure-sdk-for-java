@@ -1,14 +1,88 @@
 # Release History
 
-## 1.4.0-beta.2 (Unreleased)
+## 1.4.0-beta.2 (2026-12-15)
+
+- Azure Resource Manager PaloAltoNetworks Ngfw client library for Java. This package contains Microsoft Azure SDK for PaloAltoNetworks Ngfw Management SDK.  Package api-version 2026-11-27-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: PaloAltoNetworks.Cloudngfw to `2026-11-27-preview`.
+* `models.AiGatewayLogTargetType` was added
 
-### Bugs Fixed
+* `models.AiGatewayConfigUpdate` was added
 
-### Other Changes
+* `models.MarketplacePlanInfo` was added
+
+* `models.AiGatewayConfig` was added
+
+* `models.FirewallMode` was added
+
+* `models.AiGatewayLogSettingsResource` was added
+
+* `models.AiGatewayLogSettingsResources` was added
+
+* `models.StrataCloudManagerInstance` was added
+
+* `models.AiGatewayLogSettingsProperties` was added
+
+* `models.OfferPlanGroup` was added
+
+* `models.ScmLinkCodeRequest` was added
+
+* `models.MarketplaceOffers` was added
+
+* `models.LoadDistribution` was added
+
+* `models.AiGatewayLogStorageAccount` was added
+
+* `models.TcpReset` was added
+
+* `models.PaloAltoNetworksCloudngfwOperationsOperationGroups` was added
+
+* `models.OfferPlanGroupProperties` was added
+
+#### `models.FirewallResource$Definition` was modified
+
+* `withAigwConfig(models.AiGatewayConfig)` was added
+* `withSessionDrainTimeoutInMinutes(java.lang.Integer)` was added
+
+#### `PaloAltoNetworksNgfwManager` was modified
+
+* `paloAltoNetworksCloudngfwOperationsOperationGroups()` was added
+* `marketplaceOffers()` was added
+* `aiGatewayLogSettingsResources()` was added
+
+#### `models.StrataCloudManagerConfig` was modified
+
+* `scmLinkCode()` was added
+* `withScmLinkCode(java.lang.String)` was added
+
+#### `models.FrontendSetting` was modified
+
+* `withTcpReset(models.TcpReset)` was added
+* `loadDistribution()` was added
+* `withIdleTimeoutInMinutes(java.lang.Integer)` was added
+* `idleTimeoutInMinutes()` was added
+* `tcpReset()` was added
+* `withLoadDistribution(models.LoadDistribution)` was added
+
+#### `models.FirewallResource` was modified
+
+* `firewallMode()` was added
+* `sessionDrainTimeoutInMinutes()` was added
+* `aigwConfig()` was added
+
+#### `models.FirewallResourceUpdateProperties` was modified
+
+* `aigwConfig()` was added
+* `withAigwConfig(models.AiGatewayConfigUpdate)` was added
+
+#### `models.NetworkProfile` was modified
+
+* `outboundTcpReset()` was added
+* `outboundIdleTimeoutInMinutes()` was added
+* `withOutboundIdleTimeoutInMinutes(java.lang.Integer)` was added
+* `withOutboundTcpReset(models.TcpReset)` was added
 
 ## 1.4.0-beta.1 (2026-12-10)
 

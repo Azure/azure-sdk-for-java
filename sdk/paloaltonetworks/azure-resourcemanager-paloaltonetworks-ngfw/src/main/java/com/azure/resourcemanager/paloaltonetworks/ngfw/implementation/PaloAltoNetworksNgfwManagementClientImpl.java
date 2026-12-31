@@ -27,6 +27,7 @@ import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.AiGatewayLogSettingsResourcesClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.CertificateObjectGlobalRulestacksClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.CertificateObjectLocalRulestacksClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.CustomCaptureConfigurationsFirewallResourcesClient;
@@ -38,9 +39,11 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.GlobalRulestacksCl
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.LocalRulesClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.LocalRulestacksClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.LogIngestionSettingsResourcesClient;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.MarketplaceOffersClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.MetricsObjectFirewallsClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.OperationsClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.PaloAltoNetworksCloudngfwOperationsClient;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.PaloAltoNetworksCloudngfwOperationsOperationGroupsClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.PaloAltoNetworksNgfwManagementClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.PostRulesClient;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.fluent.PreRulesClient;
@@ -184,6 +187,49 @@ public final class PaloAltoNetworksNgfwManagementClientImpl implements PaloAltoN
      */
     public LogIngestionSettingsResourcesClient getLogIngestionSettingsResources() {
         return this.logIngestionSettingsResources;
+    }
+
+    /**
+     * The AiGatewayLogSettingsResourcesClient object to access its operations.
+     */
+    private final AiGatewayLogSettingsResourcesClient aiGatewayLogSettingsResources;
+
+    /**
+     * Gets the AiGatewayLogSettingsResourcesClient object to access its operations.
+     * 
+     * @return the AiGatewayLogSettingsResourcesClient object.
+     */
+    public AiGatewayLogSettingsResourcesClient getAiGatewayLogSettingsResources() {
+        return this.aiGatewayLogSettingsResources;
+    }
+
+    /**
+     * The PaloAltoNetworksCloudngfwOperationsOperationGroupsClient object to access its operations.
+     */
+    private final PaloAltoNetworksCloudngfwOperationsOperationGroupsClient paloAltoNetworksCloudngfwOperationsOperationGroups;
+
+    /**
+     * Gets the PaloAltoNetworksCloudngfwOperationsOperationGroupsClient object to access its operations.
+     * 
+     * @return the PaloAltoNetworksCloudngfwOperationsOperationGroupsClient object.
+     */
+    public PaloAltoNetworksCloudngfwOperationsOperationGroupsClient
+        getPaloAltoNetworksCloudngfwOperationsOperationGroups() {
+        return this.paloAltoNetworksCloudngfwOperationsOperationGroups;
+    }
+
+    /**
+     * The MarketplaceOffersClient object to access its operations.
+     */
+    private final MarketplaceOffersClient marketplaceOffers;
+
+    /**
+     * Gets the MarketplaceOffersClient object to access its operations.
+     * 
+     * @return the MarketplaceOffersClient object.
+     */
+    public MarketplaceOffersClient getMarketplaceOffers() {
+        return this.marketplaceOffers;
     }
 
     /**
@@ -413,11 +459,15 @@ public final class PaloAltoNetworksNgfwManagementClientImpl implements PaloAltoN
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2026-07-29-preview";
+        this.apiVersion = "2026-11-27-preview";
         this.operations = new OperationsClientImpl(this);
         this.customCaptureConfigurationsFirewallResources
             = new CustomCaptureConfigurationsFirewallResourcesClientImpl(this);
         this.logIngestionSettingsResources = new LogIngestionSettingsResourcesClientImpl(this);
+        this.aiGatewayLogSettingsResources = new AiGatewayLogSettingsResourcesClientImpl(this);
+        this.paloAltoNetworksCloudngfwOperationsOperationGroups
+            = new PaloAltoNetworksCloudngfwOperationsOperationGroupsClientImpl(this);
+        this.marketplaceOffers = new MarketplaceOffersClientImpl(this);
         this.globalRulestacks = new GlobalRulestacksClientImpl(this);
         this.certificateObjectGlobalRulestacks = new CertificateObjectGlobalRulestacksClientImpl(this);
         this.fqdnListGlobalRulestacks = new FqdnListGlobalRulestacksClientImpl(this);

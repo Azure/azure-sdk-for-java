@@ -24,7 +24,7 @@ public final class LocalRulestacksGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"panEtag\":\"szknxkvccxe\",\"panLocation\":\"vkunmign\",\"scope\":\"LOCAL\",\"associatedSubscriptions\":[\"gqogjwpindedva\",\"bxbhmedeilbj\"],\"description\":\"fcfxzirzzihvwy\",\"defaultMode\":\"FIREWALL\",\"minAppIdVersion\":\"vjslczwcii\",\"provisioningState\":\"Accepted\",\"securityServices\":{\"vulnerabilityProfile\":\"fryvdmvxadqac\",\"antiSpywareProfile\":\"gna\",\"antiVirusProfile\":\"a\",\"urlFilteringProfile\":\"fbktyjmfczlf\",\"fileBlockingProfile\":\"qkfrbzgowoxqmj\",\"dnsSubscription\":\"jcx\",\"outboundUnTrustCertificate\":\"qg\",\"outboundTrustCertificate\":\"lusrv\"}},\"identity\":{\"tenantId\":\"i\",\"principalId\":\"ceagbjqvlsumywz\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"nclkfkeeb\":{\"clientId\":\"onoyjf\",\"principalId\":\"puby\"}}},\"location\":\"opemtu\",\"tags\":{\"gqa\":\"jly\",\"ylxd\":\"nigflqqbtnyj\"},\"id\":\"fvabmvmsxba\",\"name\":\"vwjcnkottlwuh\",\"type\":\"ajmailfemjjza\"}";
+            = "{\"properties\":{\"panEtag\":\"dmljzacvumepjp\",\"panLocation\":\"bn\",\"scope\":\"GLOBAL\",\"associatedSubscriptions\":[\"pife\",\"leqirccjclykcgxv\",\"pjlvczuoda\",\"punettepdjxq\"],\"description\":\"koynuiylpckae\",\"defaultMode\":\"FIREWALL\",\"minAppIdVersion\":\"vesk\",\"provisioningState\":\"Deleting\",\"securityServices\":{\"vulnerabilityProfile\":\"phrgfnzhctm\",\"antiSpywareProfile\":\"sghpbcbcpzarpze\",\"antiVirusProfile\":\"cdl\",\"urlFilteringProfile\":\"zmpypefcpczshnu\",\"fileBlockingProfile\":\"daizupf\",\"dnsSubscription\":\"uytuszxhmtvtv\",\"outboundUnTrustCertificate\":\"w\",\"outboundTrustCertificate\":\"ukvzwydwttha\"}},\"identity\":{\"tenantId\":\"ksk\",\"principalId\":\"vb\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"dexyionofninbdb\":{\"clientId\":\"qfukpeexpgeumi\",\"principalId\":\"wuit\"}}},\"location\":\"xcwqqrsmpc\",\"tags\":{\"vm\":\"rtugavbzbcyks\",\"tbfcm\":\"ogd\"},\"id\":\"rftsjcwjjxs\",\"name\":\"mb\",\"type\":\"wvif\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,28 +34,30 @@ public final class LocalRulestacksGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         LocalRulestackResource response = manager.localRulestacks()
-            .getByResourceGroupWithResponse("ijjcea", "lijjjrtvam", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("rwvaexhdc", "rceqnkbrupob", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("opemtu", response.location());
-        Assertions.assertEquals("jly", response.tags().get("gqa"));
+        Assertions.assertEquals("xcwqqrsmpc", response.location());
+        Assertions.assertEquals("rtugavbzbcyks", response.tags().get("vm"));
         Assertions.assertEquals(ManagedIdentityType.SYSTEM_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("onoyjf", response.identity().userAssignedIdentities().get("nclkfkeeb").clientId());
-        Assertions.assertEquals("puby", response.identity().userAssignedIdentities().get("nclkfkeeb").principalId());
-        Assertions.assertEquals("szknxkvccxe", response.panEtag());
-        Assertions.assertEquals("vkunmign", response.panLocation());
-        Assertions.assertEquals(ScopeType.LOCAL, response.scope());
-        Assertions.assertEquals("gqogjwpindedva", response.associatedSubscriptions().get(0));
-        Assertions.assertEquals("fcfxzirzzihvwy", response.description());
+        Assertions.assertEquals("qfukpeexpgeumi",
+            response.identity().userAssignedIdentities().get("dexyionofninbdb").clientId());
+        Assertions.assertEquals("wuit",
+            response.identity().userAssignedIdentities().get("dexyionofninbdb").principalId());
+        Assertions.assertEquals("dmljzacvumepjp", response.panEtag());
+        Assertions.assertEquals("bn", response.panLocation());
+        Assertions.assertEquals(ScopeType.GLOBAL, response.scope());
+        Assertions.assertEquals("pife", response.associatedSubscriptions().get(0));
+        Assertions.assertEquals("koynuiylpckae", response.description());
         Assertions.assertEquals(DefaultMode.FIREWALL, response.defaultMode());
-        Assertions.assertEquals("vjslczwcii", response.minAppIdVersion());
-        Assertions.assertEquals("fryvdmvxadqac", response.securityServices().vulnerabilityProfile());
-        Assertions.assertEquals("gna", response.securityServices().antiSpywareProfile());
-        Assertions.assertEquals("a", response.securityServices().antiVirusProfile());
-        Assertions.assertEquals("fbktyjmfczlf", response.securityServices().urlFilteringProfile());
-        Assertions.assertEquals("qkfrbzgowoxqmj", response.securityServices().fileBlockingProfile());
-        Assertions.assertEquals("jcx", response.securityServices().dnsSubscription());
-        Assertions.assertEquals("qg", response.securityServices().outboundUnTrustCertificate());
-        Assertions.assertEquals("lusrv", response.securityServices().outboundTrustCertificate());
+        Assertions.assertEquals("vesk", response.minAppIdVersion());
+        Assertions.assertEquals("phrgfnzhctm", response.securityServices().vulnerabilityProfile());
+        Assertions.assertEquals("sghpbcbcpzarpze", response.securityServices().antiSpywareProfile());
+        Assertions.assertEquals("cdl", response.securityServices().antiVirusProfile());
+        Assertions.assertEquals("zmpypefcpczshnu", response.securityServices().urlFilteringProfile());
+        Assertions.assertEquals("daizupf", response.securityServices().fileBlockingProfile());
+        Assertions.assertEquals("uytuszxhmtvtv", response.securityServices().dnsSubscription());
+        Assertions.assertEquals("w", response.securityServices().outboundUnTrustCertificate());
+        Assertions.assertEquals("ukvzwydwttha", response.securityServices().outboundTrustCertificate());
     }
 }

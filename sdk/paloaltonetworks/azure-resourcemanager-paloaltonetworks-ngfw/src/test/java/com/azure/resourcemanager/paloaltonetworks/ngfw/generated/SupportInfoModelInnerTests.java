@@ -14,22 +14,22 @@ public final class SupportInfoModelInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SupportInfoModelInner model = BinaryData.fromString(
-            "{\"productSku\":\"wtxxpkyjcx\",\"productSerial\":\"xgrytfmp\",\"accountRegistrationStatus\":\"Registered\",\"accountId\":\"lrmcaykg\",\"freeTrial\":\"Disabled\",\"freeTrialDaysLeft\":1828737583,\"freeTrialCreditLeft\":167940342,\"helpURL\":\"ksxwpnd\",\"supportURL\":\"pfnznthjtwkj\",\"registerURL\":\"srxuzvoam\",\"hubUrl\":\"cqiosmgbza\",\"credits\":1221237045,\"monthlyCreditLeft\":348009513,\"startDateForCredits\":\"yrtltlaprltzkat\",\"endDateForCredits\":\"jm\"}")
+            "{\"productSku\":\"spsp\",\"productSerial\":\"c\",\"accountRegistrationStatus\":\"Not Registered\",\"accountId\":\"jpmspbpssdfppy\",\"freeTrial\":\"Disabled\",\"freeTrialDaysLeft\":1875648312,\"freeTrialCreditLeft\":896744832,\"helpURL\":\"tvczkcnyxr\",\"supportURL\":\"unjdx\",\"registerURL\":\"lnkvxlx\",\"hubUrl\":\"glqivbgkcv\",\"credits\":425846035,\"monthlyCreditLeft\":862637358,\"startDateForCredits\":\"qdf\",\"endDateForCredits\":\"oniypfpubcpzgp\"}")
             .toObject(SupportInfoModelInner.class);
-        Assertions.assertEquals("wtxxpkyjcx", model.productSku());
-        Assertions.assertEquals("xgrytfmp", model.productSerial());
-        Assertions.assertEquals(RegistrationStatus.REGISTERED, model.accountRegistrationStatus());
-        Assertions.assertEquals("lrmcaykg", model.accountId());
+        Assertions.assertEquals("spsp", model.productSku());
+        Assertions.assertEquals("c", model.productSerial());
+        Assertions.assertEquals(RegistrationStatus.NOT_REGISTERED, model.accountRegistrationStatus());
+        Assertions.assertEquals("jpmspbpssdfppy", model.accountId());
         Assertions.assertEquals(EnableStatus.DISABLED, model.freeTrial());
-        Assertions.assertEquals(1828737583, model.freeTrialDaysLeft());
-        Assertions.assertEquals(167940342, model.freeTrialCreditLeft());
-        Assertions.assertEquals("ksxwpnd", model.helpUrl());
-        Assertions.assertEquals("pfnznthjtwkj", model.supportUrl());
-        Assertions.assertEquals("srxuzvoam", model.registerUrl());
-        Assertions.assertEquals("cqiosmgbza", model.hubUrl());
-        Assertions.assertEquals(1221237045, model.credits());
-        Assertions.assertEquals(348009513, model.monthlyCreditLeft());
-        Assertions.assertEquals("yrtltlaprltzkat", model.startDateForCredits());
-        Assertions.assertEquals("jm", model.endDateForCredits());
+        Assertions.assertEquals(1875648312, model.freeTrialDaysLeft());
+        Assertions.assertEquals(896744832, model.freeTrialCreditLeft());
+        Assertions.assertEquals("tvczkcnyxr", model.helpUrl());
+        Assertions.assertEquals("unjdx", model.supportUrl());
+        Assertions.assertEquals("lnkvxlx", model.registerUrl());
+        Assertions.assertEquals("glqivbgkcv", model.hubUrl());
+        Assertions.assertEquals(425846035, model.credits());
+        Assertions.assertEquals(862637358, model.monthlyCreditLeft());
+        Assertions.assertEquals("qdf", model.startDateForCredits());
+        Assertions.assertEquals("oniypfpubcpzgp", model.endDateForCredits());
     }
 }

@@ -12,14 +12,14 @@ public final class AppSeenInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AppSeenInfo model = BinaryData.fromString(
-            "{\"title\":\"niodkooeb\",\"category\":\"nuj\",\"subCategory\":\"emmsbvdkc\",\"risk\":\"odtji\",\"tag\":\"fw\",\"technology\":\"lfltka\",\"standardPorts\":\"jvefkdlfoakggkfp\"}")
+            "{\"title\":\"ybxarzgszu\",\"category\":\"oxciqopidoamcio\",\"subCategory\":\"hkh\",\"risk\":\"zxkhnzbonlwnto\",\"tag\":\"gokdwbwhks\",\"technology\":\"zcmrvexztvb\",\"standardPorts\":\"qgsfraoyzkoow\"}")
             .toObject(AppSeenInfo.class);
-        Assertions.assertEquals("niodkooeb", model.title());
-        Assertions.assertEquals("nuj", model.category());
-        Assertions.assertEquals("emmsbvdkc", model.subCategory());
-        Assertions.assertEquals("odtji", model.risk());
-        Assertions.assertEquals("fw", model.tag());
-        Assertions.assertEquals("lfltka", model.technology());
-        Assertions.assertEquals("jvefkdlfoakggkfp", model.standardPorts());
+        Assertions.assertEquals("ybxarzgszu", model.title());
+        Assertions.assertEquals("oxciqopidoamcio", model.category());
+        Assertions.assertEquals("hkh", model.subCategory());
+        Assertions.assertEquals("zxkhnzbonlwnto", model.risk());
+        Assertions.assertEquals("gokdwbwhks", model.tag());
+        Assertions.assertEquals("zcmrvexztvb", model.technology());
+        Assertions.assertEquals("qgsfraoyzkoow", model.standardPorts());
     }
 }

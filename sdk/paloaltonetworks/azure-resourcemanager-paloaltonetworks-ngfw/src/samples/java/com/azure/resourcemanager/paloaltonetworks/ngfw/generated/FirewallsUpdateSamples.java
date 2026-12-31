@@ -18,6 +18,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FirewallResourceUp
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.FrontendSetting;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.IpAddress;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.IpAddressSpace;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.LoadDistribution;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ManagedIdentityType;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MarketplaceDetails;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.MarketplaceSubscriptionStatus;
@@ -27,6 +28,7 @@ import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PanoramaConfig;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.PlanData;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.ProtocolType;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.RulestackDetails;
+import com.azure.resourcemanager.paloaltonetworks.ngfw.models.TcpReset;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.UsageType;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.VnetConfiguration;
 import com.azure.resourcemanager.paloaltonetworks.ngfw.models.VwanConfiguration;
@@ -39,7 +41,7 @@ import java.util.Map;
  */
 public final class FirewallsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_Update_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_Update_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_Update_MinimumSet_Gen.
@@ -55,7 +57,7 @@ public final class FirewallsUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_Update_MaximumSet_Gen.
@@ -110,7 +112,9 @@ public final class FirewallsUpdateSamples {
                         "/subscriptions/01c7d41f-afaf-464e-8a8b-5c6f9f98cee8/resourceGroups/mj-liftr-integration/providers/Microsoft.Network/publicIPAddresses/mj-liftr-integration-egressNatIp1")
                         .withAddress("20.22.92.111")))
                     .withTrustedRanges(Arrays.asList("20.22.92.11"))
-                    .withPrivateSourceNatRulesDestination(Arrays.asList("20.22.92.11")))
+                    .withPrivateSourceNatRulesDestination(Arrays.asList("20.22.92.11"))
+                    .withOutboundIdleTimeoutInMinutes(20)
+                    .withOutboundTcpReset(TcpReset.ENABLED))
                 .withIsPanoramaManaged(BooleanEnum.TRUE)
                 .withPanoramaConfig(new PanoramaConfig().withConfigString("bas64EncodedString"))
                 .withAssociatedRulestack(new RulestackDetails().withResourceId("aaaaaaaaaa")
@@ -130,7 +134,10 @@ public final class FirewallsUpdateSamples {
                     .withBackendConfiguration(new EndpointConfiguration().withPort("80")
                         .withAddress(new IpAddress().withResourceId(
                             "/subscriptions/01c7d41f-afaf-464e-8a8b-5c6f9f98cee8/resourceGroups/mj-liftr-integration/providers/Microsoft.Network/publicIPAddresses/mj-liftr-integration-frontendSettingIp2")
-                            .withAddress("20.22.32.136")))))
+                            .withAddress("20.22.32.136")))
+                    .withIdleTimeoutInMinutes(15)
+                    .withTcpReset(TcpReset.DISABLED)
+                    .withLoadDistribution(LoadDistribution.SOURCE_IP)))
                 .withPlanData(new PlanData().withUsageType(UsageType.PAYG)
                     .withBillingCycle(BillingCycle.WEEKLY)
                     .withPlanId("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))

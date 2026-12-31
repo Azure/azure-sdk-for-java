@@ -9,7 +9,7 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.generated;
  */
 public final class FirewallsGetByResourceGroupSamples {
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_Get_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_Get_MaximumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_Get_MaximumSet_Gen.
@@ -23,7 +23,7 @@ public final class FirewallsGetByResourceGroupSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-07-29-preview/Firewalls_Get_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_Get_MinimumSet_Gen.json
      */
     /**
      * Sample code: Firewalls_Get_MinimumSet_Gen.
@@ -34,5 +34,18 @@ public final class FirewallsGetByResourceGroupSamples {
         firewallsGetMinimumSetGen(com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
         manager.firewalls()
             .getByResourceGroupWithResponse("firewall-rg", "firewall1", com.azure.core.util.Context.NONE);
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-27-preview/Firewalls_Get_AiGateway.json
+     */
+    /**
+     * Sample code: Firewalls_Get_AiGateway.
+     * 
+     * @param manager Entry point to PaloAltoNetworksNgfwManager.
+     */
+    public static void
+        firewallsGetAiGateway(com.azure.resourcemanager.paloaltonetworks.ngfw.PaloAltoNetworksNgfwManager manager) {
+        manager.firewalls().getByResourceGroupWithResponse("example-rg", "firewall1", com.azure.core.util.Context.NONE);
     }
 }

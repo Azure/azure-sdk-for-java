@@ -11,10 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class StrataCloudManagerInfoTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        StrataCloudManagerInfo model
-            = BinaryData.fromString("{\"folderName\":\"hgbjkvrelje\",\"hubUrl\":\"urvzmlovuanashc\"}")
-                .toObject(StrataCloudManagerInfo.class);
-        Assertions.assertEquals("hgbjkvrelje", model.folderName());
-        Assertions.assertEquals("urvzmlovuanashc", model.hubUrl());
+        StrataCloudManagerInfo model = BinaryData.fromString("{\"folderName\":\"dtzfjltfvnzcy\",\"hubUrl\":\"otp\"}")
+            .toObject(StrataCloudManagerInfo.class);
+        Assertions.assertEquals("dtzfjltfvnzcy", model.folderName());
+        Assertions.assertEquals("otp", model.hubUrl());
     }
 }

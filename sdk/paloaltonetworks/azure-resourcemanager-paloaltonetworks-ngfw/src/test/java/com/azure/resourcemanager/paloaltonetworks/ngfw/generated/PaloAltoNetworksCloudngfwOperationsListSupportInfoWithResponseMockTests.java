@@ -23,7 +23,7 @@ public final class PaloAltoNetworksCloudngfwOperationsListSupportInfoWithRespons
     @Test
     public void testListSupportInfoWithResponse() throws Exception {
         String responseStr
-            = "{\"productSku\":\"gnixxowwzkyfwnw\",\"productSerial\":\"wxeiicrmpepk\",\"accountRegistrationStatus\":\"Not Registered\",\"accountId\":\"xxij\",\"freeTrial\":\"Enabled\",\"freeTrialDaysLeft\":1234819449,\"freeTrialCreditLeft\":1445178910,\"helpURL\":\"jgy\",\"supportURL\":\"wrasekw\",\"registerURL\":\"cvo\",\"hubUrl\":\"woqartwy\",\"credits\":25982768,\"monthlyCreditLeft\":123451644,\"startDateForCredits\":\"dvatdavuqm\",\"endDateForCredits\":\"ymsfobjlqu\"}";
+            = "{\"productSku\":\"mtmesrfsv\",\"productSerial\":\"nkzpatqtdiswxsp\",\"accountRegistrationStatus\":\"Registered\",\"accountId\":\"jazbbgspftesu\",\"freeTrial\":\"Enabled\",\"freeTrialDaysLeft\":252518646,\"freeTrialCreditLeft\":138900650,\"helpURL\":\"lyt\",\"supportURL\":\"vqseus\",\"registerURL\":\"j\",\"hubUrl\":\"xzfxn\",\"credits\":1418678533,\"monthlyCreditLeft\":754357947,\"startDateForCredits\":\"oswkjmdihdcyyyzl\",\"endDateForCredits\":\"bwzjnufzrf\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,20 +36,20 @@ public final class PaloAltoNetworksCloudngfwOperationsListSupportInfoWithRespons
             .listSupportInfoWithResponse(com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("gnixxowwzkyfwnw", response.productSku());
-        Assertions.assertEquals("wxeiicrmpepk", response.productSerial());
-        Assertions.assertEquals(RegistrationStatus.NOT_REGISTERED, response.accountRegistrationStatus());
-        Assertions.assertEquals("xxij", response.accountId());
+        Assertions.assertEquals("mtmesrfsv", response.productSku());
+        Assertions.assertEquals("nkzpatqtdiswxsp", response.productSerial());
+        Assertions.assertEquals(RegistrationStatus.REGISTERED, response.accountRegistrationStatus());
+        Assertions.assertEquals("jazbbgspftesu", response.accountId());
         Assertions.assertEquals(EnableStatus.ENABLED, response.freeTrial());
-        Assertions.assertEquals(1234819449, response.freeTrialDaysLeft());
-        Assertions.assertEquals(1445178910, response.freeTrialCreditLeft());
-        Assertions.assertEquals("jgy", response.helpUrl());
-        Assertions.assertEquals("wrasekw", response.supportUrl());
-        Assertions.assertEquals("cvo", response.registerUrl());
-        Assertions.assertEquals("woqartwy", response.hubUrl());
-        Assertions.assertEquals(25982768, response.credits());
-        Assertions.assertEquals(123451644, response.monthlyCreditLeft());
-        Assertions.assertEquals("dvatdavuqm", response.startDateForCredits());
-        Assertions.assertEquals("ymsfobjlqu", response.endDateForCredits());
+        Assertions.assertEquals(252518646, response.freeTrialDaysLeft());
+        Assertions.assertEquals(138900650, response.freeTrialCreditLeft());
+        Assertions.assertEquals("lyt", response.helpUrl());
+        Assertions.assertEquals("vqseus", response.supportUrl());
+        Assertions.assertEquals("j", response.registerUrl());
+        Assertions.assertEquals("xzfxn", response.hubUrl());
+        Assertions.assertEquals(1418678533, response.credits());
+        Assertions.assertEquals(754357947, response.monthlyCreditLeft());
+        Assertions.assertEquals("oswkjmdihdcyyyzl", response.startDateForCredits());
+        Assertions.assertEquals("bwzjnufzrf", response.endDateForCredits());
     }
 }

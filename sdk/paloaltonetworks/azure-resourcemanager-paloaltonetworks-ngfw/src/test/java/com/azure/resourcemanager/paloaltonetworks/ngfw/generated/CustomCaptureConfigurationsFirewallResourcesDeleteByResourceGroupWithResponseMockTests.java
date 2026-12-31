@@ -28,7 +28,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesDeleteByResourceG
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.customCaptureConfigurationsFirewallResources()
-            .deleteByResourceGroupWithResponse("xylrjvmtygjbmz", "ospspshckf", com.azure.core.util.Context.NONE);
+            .deleteByResourceGroupWithResponse("obkauxofsh", "phwpnulaiywzej", com.azure.core.util.Context.NONE);
 
     }
 }

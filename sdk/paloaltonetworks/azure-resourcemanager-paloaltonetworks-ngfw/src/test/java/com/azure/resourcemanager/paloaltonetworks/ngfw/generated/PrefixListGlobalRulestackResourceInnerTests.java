@@ -13,25 +13,25 @@ public final class PrefixListGlobalRulestackResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrefixListGlobalRulestackResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"description\":\"eqz\",\"prefixList\":[\"priolx\",\"rjaltolmncw\"],\"etag\":\"bqwcsdbnwdcf\",\"auditComment\":\"cqdpfuv\",\"provisioningState\":\"Accepted\"},\"id\":\"jjcanvxbvtv\",\"name\":\"dut\",\"type\":\"cormr\"}")
+            "{\"properties\":{\"description\":\"fgmjzrwrdgrt\",\"prefixList\":[\"enuuzkopbm\",\"nrfdw\"],\"etag\":\"uhhziuiefozbhdm\",\"auditComment\":\"l\",\"provisioningState\":\"Updating\"},\"id\":\"oftrmaequia\",\"name\":\"xicslfao\",\"type\":\"z\"}")
             .toObject(PrefixListGlobalRulestackResourceInner.class);
-        Assertions.assertEquals("eqz", model.description());
-        Assertions.assertEquals("priolx", model.prefixList().get(0));
-        Assertions.assertEquals("bqwcsdbnwdcf", model.etag());
-        Assertions.assertEquals("cqdpfuv", model.auditComment());
+        Assertions.assertEquals("fgmjzrwrdgrt", model.description());
+        Assertions.assertEquals("enuuzkopbm", model.prefixList().get(0));
+        Assertions.assertEquals("uhhziuiefozbhdm", model.etag());
+        Assertions.assertEquals("l", model.auditComment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PrefixListGlobalRulestackResourceInner model
-            = new PrefixListGlobalRulestackResourceInner().withDescription("eqz")
-                .withPrefixList(Arrays.asList("priolx", "rjaltolmncw"))
-                .withEtag("bqwcsdbnwdcf")
-                .withAuditComment("cqdpfuv");
+            = new PrefixListGlobalRulestackResourceInner().withDescription("fgmjzrwrdgrt")
+                .withPrefixList(Arrays.asList("enuuzkopbm", "nrfdw"))
+                .withEtag("uhhziuiefozbhdm")
+                .withAuditComment("l");
         model = BinaryData.fromObject(model).toObject(PrefixListGlobalRulestackResourceInner.class);
-        Assertions.assertEquals("eqz", model.description());
-        Assertions.assertEquals("priolx", model.prefixList().get(0));
-        Assertions.assertEquals("bqwcsdbnwdcf", model.etag());
-        Assertions.assertEquals("cqdpfuv", model.auditComment());
+        Assertions.assertEquals("fgmjzrwrdgrt", model.description());
+        Assertions.assertEquals("enuuzkopbm", model.prefixList().get(0));
+        Assertions.assertEquals("uhhziuiefozbhdm", model.etag());
+        Assertions.assertEquals("l", model.auditComment());
     }
 }

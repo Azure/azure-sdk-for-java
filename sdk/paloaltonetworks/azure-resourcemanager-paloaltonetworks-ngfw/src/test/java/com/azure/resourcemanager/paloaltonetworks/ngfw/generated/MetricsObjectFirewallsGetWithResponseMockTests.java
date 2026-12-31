@@ -21,7 +21,7 @@ public final class MetricsObjectFirewallsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"applicationInsightsResourceId\":\"atxjtiel\",\"applicationInsightsConnectionString\":\"zqgxx\",\"panEtag\":\"bbmtlpqagynoip\",\"provisioningState\":\"NotSpecified\"},\"id\":\"ali\",\"name\":\"cryqxzx\",\"type\":\"q\"}";
+            = "{\"properties\":{\"applicationInsightsResourceId\":\"cu\",\"applicationInsightsConnectionString\":\"dveksbuhoduch\",\"panEtag\":\"scrdp\",\"provisioningState\":\"Creating\"},\"id\":\"yjdusspysze\",\"name\":\"bhwlkaaggkrehbfr\",\"type\":\"uybffljfiim\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,11 +31,11 @@ public final class MetricsObjectFirewallsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         MetricsObjectFirewallResource response = manager.metricsObjectFirewalls()
-            .getWithResponse("kkld", "rcwfcmfcnrjajq", com.azure.core.util.Context.NONE)
+            .getWithResponse("pqadagrhrdicxdwy", "fowxwyovcxjsgbi", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("atxjtiel", response.applicationInsightsResourceId());
-        Assertions.assertEquals("zqgxx", response.applicationInsightsConnectionString());
-        Assertions.assertEquals("bbmtlpqagynoip", response.panEtag());
+        Assertions.assertEquals("cu", response.applicationInsightsResourceId());
+        Assertions.assertEquals("dveksbuhoduch", response.applicationInsightsConnectionString());
+        Assertions.assertEquals("scrdp", response.panEtag());
     }
 }

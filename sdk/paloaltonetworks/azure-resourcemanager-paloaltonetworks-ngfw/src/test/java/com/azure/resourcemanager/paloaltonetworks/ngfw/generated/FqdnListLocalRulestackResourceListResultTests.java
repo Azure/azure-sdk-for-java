@@ -12,12 +12,12 @@ public final class FqdnListLocalRulestackResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FqdnListLocalRulestackResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"description\":\"lqgleohibet\",\"fqdnList\":[\"uankrrfxeeeb\"],\"etag\":\"j\",\"auditComment\":\"cvbmqzb\",\"provisioningState\":\"Deleting\"},\"id\":\"aj\",\"name\":\"nw\",\"type\":\"acevehjkuyx\"},{\"properties\":{\"description\":\"fgaoq\",\"fqdnList\":[\"faey\",\"inmfgvxirp\"],\"etag\":\"riypoqeyhlqhyk\",\"auditComment\":\"lpyznuciqdsmexi\",\"provisioningState\":\"Succeeded\"},\"id\":\"uxtyasiibmi\",\"name\":\"bnn\",\"type\":\"stgnl\"},{\"properties\":{\"description\":\"nmgixh\",\"fqdnList\":[\"avmqfoudor\",\"cgyypro\"],\"etag\":\"ypundmbxhugc\",\"auditComment\":\"k\",\"provisioningState\":\"Failed\"},\"id\":\"or\",\"name\":\"mftpmdtz\",\"type\":\"jltfvnzcyjtotpv\"},{\"properties\":{\"description\":\"vpbdbzqgq\",\"fqdnList\":[\"hedsvqwthmkyib\"],\"etag\":\"sihsgqcwdhohsd\",\"auditComment\":\"cdzsu\",\"provisioningState\":\"Deleting\"},\"id\":\"dxbzlmcmuap\",\"name\":\"vhdbevwqqxey\",\"type\":\"ko\"}],\"nextLink\":\"zinkfkbgbzbowxeq\"}")
+            "{\"value\":[{\"properties\":{\"description\":\"b\",\"fqdnList\":[\"pfhvfslk\"],\"etag\":\"tjlrigjksky\",\"auditComment\":\"oov\",\"provisioningState\":\"Succeeded\"},\"id\":\"xwaabzmifrygznmm\",\"name\":\"xrizkzobgop\",\"type\":\"lhslnelxieixyn\"},{\"properties\":{\"description\":\"xecwcro\",\"fqdnList\":[\"hslhca\",\"jutifdwfmvigorqj\",\"ttzhra\",\"lkafhonqjuje\"],\"etag\":\"kpzvcpopmxelnwc\",\"auditComment\":\"yjede\",\"provisioningState\":\"Updating\"},\"id\":\"f\",\"name\":\"kqscazuawxtzx\",\"type\":\"uamwabzxrvxc\"},{\"properties\":{\"description\":\"hsphaivmxyas\",\"fqdnList\":[\"vgsgzwywakoihkn\",\"mjblmljhlny\",\"zotqyryuzcb\",\"qqvxmvwfgtayxons\"],\"etag\":\"e\",\"auditComment\":\"lzqnhcvs\",\"provisioningState\":\"Deleting\"},\"id\":\"zoibgsxg\",\"name\":\"xfyqonmpqoxwdo\",\"type\":\"dbxiqx\"}],\"nextLink\":\"iqbi\"}")
             .toObject(FqdnListLocalRulestackResourceListResult.class);
-        Assertions.assertEquals("lqgleohibet", model.value().get(0).description());
-        Assertions.assertEquals("uankrrfxeeeb", model.value().get(0).fqdnList().get(0));
-        Assertions.assertEquals("j", model.value().get(0).etag());
-        Assertions.assertEquals("cvbmqzb", model.value().get(0).auditComment());
-        Assertions.assertEquals("zinkfkbgbzbowxeq", model.nextLink());
+        Assertions.assertEquals("b", model.value().get(0).description());
+        Assertions.assertEquals("pfhvfslk", model.value().get(0).fqdnList().get(0));
+        Assertions.assertEquals("tjlrigjksky", model.value().get(0).etag());
+        Assertions.assertEquals("oov", model.value().get(0).auditComment());
+        Assertions.assertEquals("iqbi", model.nextLink());
     }
 }

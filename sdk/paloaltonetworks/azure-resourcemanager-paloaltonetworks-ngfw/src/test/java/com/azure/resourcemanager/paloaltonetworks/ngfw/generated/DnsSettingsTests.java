@@ -16,25 +16,26 @@ public final class DnsSettingsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DnsSettings model = BinaryData.fromString(
-            "{\"enableDnsProxy\":\"ENABLED\",\"enabledDnsType\":\"CUSTOM\",\"dnsServers\":[{\"resourceId\":\"czheyd\",\"address\":\"dshmkxmaehvbbx\"},{\"resourceId\":\"iplt\",\"address\":\"htba\"},{\"resourceId\":\"gx\",\"address\":\"rc\"}]}")
+            "{\"enableDnsProxy\":\"DISABLED\",\"enabledDnsType\":\"CUSTOM\",\"dnsServers\":[{\"resourceId\":\"fscjfnynszquji\",\"address\":\"voqyt\"},{\"resourceId\":\"yo\",\"address\":\"blgyavutpthj\"},{\"resourceId\":\"oismsksbpimlqol\",\"address\":\"kcgxxlxsffgcvi\"},{\"resourceId\":\"zdwlvwlyoupfgfb\",\"address\":\"ubdyhgk\"}]}")
             .toObject(DnsSettings.class);
-        Assertions.assertEquals(DnsProxy.ENABLED, model.enableDnsProxy());
+        Assertions.assertEquals(DnsProxy.DISABLED, model.enableDnsProxy());
         Assertions.assertEquals(EnabledDnsType.CUSTOM, model.enabledDnsType());
-        Assertions.assertEquals("czheyd", model.dnsServers().get(0).resourceId());
-        Assertions.assertEquals("dshmkxmaehvbbx", model.dnsServers().get(0).address());
+        Assertions.assertEquals("fscjfnynszquji", model.dnsServers().get(0).resourceId());
+        Assertions.assertEquals("voqyt", model.dnsServers().get(0).address());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DnsSettings model = new DnsSettings().withEnableDnsProxy(DnsProxy.ENABLED)
+        DnsSettings model = new DnsSettings().withEnableDnsProxy(DnsProxy.DISABLED)
             .withEnabledDnsType(EnabledDnsType.CUSTOM)
-            .withDnsServers(Arrays.asList(new IpAddress().withResourceId("czheyd").withAddress("dshmkxmaehvbbx"),
-                new IpAddress().withResourceId("iplt").withAddress("htba"),
-                new IpAddress().withResourceId("gx").withAddress("rc")));
+            .withDnsServers(Arrays.asList(new IpAddress().withResourceId("fscjfnynszquji").withAddress("voqyt"),
+                new IpAddress().withResourceId("yo").withAddress("blgyavutpthj"),
+                new IpAddress().withResourceId("oismsksbpimlqol").withAddress("kcgxxlxsffgcvi"),
+                new IpAddress().withResourceId("zdwlvwlyoupfgfb").withAddress("ubdyhgk")));
         model = BinaryData.fromObject(model).toObject(DnsSettings.class);
-        Assertions.assertEquals(DnsProxy.ENABLED, model.enableDnsProxy());
+        Assertions.assertEquals(DnsProxy.DISABLED, model.enableDnsProxy());
         Assertions.assertEquals(EnabledDnsType.CUSTOM, model.enabledDnsType());
-        Assertions.assertEquals("czheyd", model.dnsServers().get(0).resourceId());
-        Assertions.assertEquals("dshmkxmaehvbbx", model.dnsServers().get(0).address());
+        Assertions.assertEquals("fscjfnynszquji", model.dnsServers().get(0).resourceId());
+        Assertions.assertEquals("voqyt", model.dnsServers().get(0).address());
     }
 }

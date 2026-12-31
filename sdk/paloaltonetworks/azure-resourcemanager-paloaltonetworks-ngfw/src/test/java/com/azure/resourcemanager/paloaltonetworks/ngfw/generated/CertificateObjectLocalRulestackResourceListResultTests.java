@@ -13,13 +13,13 @@ public final class CertificateObjectLocalRulestackResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CertificateObjectLocalRulestackResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"certificateSignerResourceId\":\"cuwmqsp\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"qzhlctddunq\",\"description\":\"yfp\",\"etag\":\"rqbnjjrc\",\"provisioningState\":\"Updating\"},\"id\":\"dcwboxjum\",\"name\":\"qqoli\",\"type\":\"r\"},{\"properties\":{\"certificateSignerResourceId\":\"iouaubrjt\",\"certificateSelfSigned\":\"TRUE\",\"auditComment\":\"xfuojrn\",\"description\":\"flrzpas\",\"etag\":\"biuimzdlyjdfq\",\"provisioningState\":\"Deleting\"},\"id\":\"oq\",\"name\":\"fdvruz\",\"type\":\"lzo\"}],\"nextLink\":\"pctf\"}")
+            "{\"value\":[{\"properties\":{\"certificateSignerResourceId\":\"ostzelndlatu\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"lbiojlvfhrb\",\"description\":\"neqvcwwyyurmo\",\"etag\":\"ppr\",\"provisioningState\":\"Deleting\"},\"id\":\"mo\",\"name\":\"ayzejnhlbkpbz\",\"type\":\"cpilj\"},{\"properties\":{\"certificateSignerResourceId\":\"hzvechndbnwieho\",\"certificateSelfSigned\":\"FALSE\",\"auditComment\":\"jwiuubwefqsfapaq\",\"description\":\"e\",\"etag\":\"q\",\"provisioningState\":\"Succeeded\"},\"id\":\"kmfx\",\"name\":\"pjwogqqno\",\"type\":\"pud\"}],\"nextLink\":\"abtqwpwyawbzasqb\"}")
             .toObject(CertificateObjectLocalRulestackResourceListResult.class);
-        Assertions.assertEquals("cuwmqsp", model.value().get(0).certificateSignerResourceId());
+        Assertions.assertEquals("ostzelndlatu", model.value().get(0).certificateSignerResourceId());
         Assertions.assertEquals(BooleanEnum.FALSE, model.value().get(0).certificateSelfSigned());
-        Assertions.assertEquals("qzhlctddunq", model.value().get(0).auditComment());
-        Assertions.assertEquals("yfp", model.value().get(0).description());
-        Assertions.assertEquals("rqbnjjrc", model.value().get(0).etag());
-        Assertions.assertEquals("pctf", model.nextLink());
+        Assertions.assertEquals("lbiojlvfhrb", model.value().get(0).auditComment());
+        Assertions.assertEquals("neqvcwwyyurmo", model.value().get(0).description());
+        Assertions.assertEquals("ppr", model.value().get(0).etag());
+        Assertions.assertEquals("abtqwpwyawbzasqb", model.nextLink());
     }
 }

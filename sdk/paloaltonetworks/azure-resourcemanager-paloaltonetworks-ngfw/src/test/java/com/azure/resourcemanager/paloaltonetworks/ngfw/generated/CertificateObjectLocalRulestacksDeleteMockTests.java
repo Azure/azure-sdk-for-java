@@ -28,7 +28,7 @@ public final class CertificateObjectLocalRulestacksDeleteMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.certificateObjectLocalRulestacks()
-            .delete("acdhztxkbr", "g", "rwjiyew", com.azure.core.util.Context.NONE);
+            .delete("ovribq", "otokhtvwtaznk", "qww", com.azure.core.util.Context.NONE);
 
     }
 }

@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class IpAddressTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IpAddress model = BinaryData.fromString("{\"resourceId\":\"slirciz\",\"address\":\"vydfceacvlhvygdy\"}")
-            .toObject(IpAddress.class);
-        Assertions.assertEquals("slirciz", model.resourceId());
-        Assertions.assertEquals("vydfceacvlhvygdy", model.address());
+        IpAddress model
+            = BinaryData.fromString("{\"resourceId\":\"wpklvxw\",\"address\":\"gdxpg\"}").toObject(IpAddress.class);
+        Assertions.assertEquals("wpklvxw", model.resourceId());
+        Assertions.assertEquals("gdxpg", model.address());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpAddress model = new IpAddress().withResourceId("slirciz").withAddress("vydfceacvlhvygdy");
+        IpAddress model = new IpAddress().withResourceId("wpklvxw").withAddress("gdxpg");
         model = BinaryData.fromObject(model).toObject(IpAddress.class);
-        Assertions.assertEquals("slirciz", model.resourceId());
-        Assertions.assertEquals("vydfceacvlhvygdy", model.address());
+        Assertions.assertEquals("wpklvxw", model.resourceId());
+        Assertions.assertEquals("gdxpg", model.address());
     }
 }

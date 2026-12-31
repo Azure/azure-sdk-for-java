@@ -12,36 +12,36 @@ public final class SecurityServicesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SecurityServices model = BinaryData.fromString(
-            "{\"vulnerabilityProfile\":\"pyeicxm\",\"antiSpywareProfile\":\"iwqvhkh\",\"antiVirusProfile\":\"uigdtopbobjog\",\"urlFilteringProfile\":\"e\",\"fileBlockingProfile\":\"a\",\"dnsSubscription\":\"uhrzayvvt\",\"outboundUnTrustCertificate\":\"vdfgiotk\",\"outboundTrustCertificate\":\"utqxlngx\"}")
+            "{\"vulnerabilityProfile\":\"vmezy\",\"antiSpywareProfile\":\"hxmzsbbzoggig\",\"antiVirusProfile\":\"wburvjxxjnspydpt\",\"urlFilteringProfile\":\"enkouknvudw\",\"fileBlockingProfile\":\"ukbldngkpo\",\"dnsSubscription\":\"pazyxoegukg\",\"outboundUnTrustCertificate\":\"piu\",\"outboundTrustCertificate\":\"ygevqzntypmrbpiz\"}")
             .toObject(SecurityServices.class);
-        Assertions.assertEquals("pyeicxm", model.vulnerabilityProfile());
-        Assertions.assertEquals("iwqvhkh", model.antiSpywareProfile());
-        Assertions.assertEquals("uigdtopbobjog", model.antiVirusProfile());
-        Assertions.assertEquals("e", model.urlFilteringProfile());
-        Assertions.assertEquals("a", model.fileBlockingProfile());
-        Assertions.assertEquals("uhrzayvvt", model.dnsSubscription());
-        Assertions.assertEquals("vdfgiotk", model.outboundUnTrustCertificate());
-        Assertions.assertEquals("utqxlngx", model.outboundTrustCertificate());
+        Assertions.assertEquals("vmezy", model.vulnerabilityProfile());
+        Assertions.assertEquals("hxmzsbbzoggig", model.antiSpywareProfile());
+        Assertions.assertEquals("wburvjxxjnspydpt", model.antiVirusProfile());
+        Assertions.assertEquals("enkouknvudw", model.urlFilteringProfile());
+        Assertions.assertEquals("ukbldngkpo", model.fileBlockingProfile());
+        Assertions.assertEquals("pazyxoegukg", model.dnsSubscription());
+        Assertions.assertEquals("piu", model.outboundUnTrustCertificate());
+        Assertions.assertEquals("ygevqzntypmrbpiz", model.outboundTrustCertificate());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SecurityServices model = new SecurityServices().withVulnerabilityProfile("pyeicxm")
-            .withAntiSpywareProfile("iwqvhkh")
-            .withAntiVirusProfile("uigdtopbobjog")
-            .withUrlFilteringProfile("e")
-            .withFileBlockingProfile("a")
-            .withDnsSubscription("uhrzayvvt")
-            .withOutboundUnTrustCertificate("vdfgiotk")
-            .withOutboundTrustCertificate("utqxlngx");
+        SecurityServices model = new SecurityServices().withVulnerabilityProfile("vmezy")
+            .withAntiSpywareProfile("hxmzsbbzoggig")
+            .withAntiVirusProfile("wburvjxxjnspydpt")
+            .withUrlFilteringProfile("enkouknvudw")
+            .withFileBlockingProfile("ukbldngkpo")
+            .withDnsSubscription("pazyxoegukg")
+            .withOutboundUnTrustCertificate("piu")
+            .withOutboundTrustCertificate("ygevqzntypmrbpiz");
         model = BinaryData.fromObject(model).toObject(SecurityServices.class);
-        Assertions.assertEquals("pyeicxm", model.vulnerabilityProfile());
-        Assertions.assertEquals("iwqvhkh", model.antiSpywareProfile());
-        Assertions.assertEquals("uigdtopbobjog", model.antiVirusProfile());
-        Assertions.assertEquals("e", model.urlFilteringProfile());
-        Assertions.assertEquals("a", model.fileBlockingProfile());
-        Assertions.assertEquals("uhrzayvvt", model.dnsSubscription());
-        Assertions.assertEquals("vdfgiotk", model.outboundUnTrustCertificate());
-        Assertions.assertEquals("utqxlngx", model.outboundTrustCertificate());
+        Assertions.assertEquals("vmezy", model.vulnerabilityProfile());
+        Assertions.assertEquals("hxmzsbbzoggig", model.antiSpywareProfile());
+        Assertions.assertEquals("wburvjxxjnspydpt", model.antiVirusProfile());
+        Assertions.assertEquals("enkouknvudw", model.urlFilteringProfile());
+        Assertions.assertEquals("ukbldngkpo", model.fileBlockingProfile());
+        Assertions.assertEquals("pazyxoegukg", model.dnsSubscription());
+        Assertions.assertEquals("piu", model.outboundUnTrustCertificate());
+        Assertions.assertEquals("ygevqzntypmrbpiz", model.outboundTrustCertificate());
     }
 }

@@ -22,7 +22,7 @@ public final class MetricsObjectFirewallsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"applicationInsightsResourceId\":\"u\",\"applicationInsightsConnectionString\":\"dkyzbfvxov\",\"panEtag\":\"xiuxqggvqrnhy\",\"provisioningState\":\"Succeeded\"},\"id\":\"j\",\"name\":\"qggjhf\",\"type\":\"bxrqrkijp\"}";
+            = "{\"properties\":{\"applicationInsightsResourceId\":\"xy\",\"applicationInsightsConnectionString\":\"fni\",\"panEtag\":\"qywwwmhk\",\"provisioningState\":\"Succeeded\"},\"id\":\"edrympmlqo\",\"name\":\"nhzd\",\"type\":\"ewihapfji\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,14 +32,14 @@ public final class MetricsObjectFirewallsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         MetricsObjectFirewallResource response = manager.metricsObjectFirewalls()
-            .createOrUpdate("ibmq", "miymqruqguhfupet",
-                new MetricsObjectFirewallResourceInner().withApplicationInsightsResourceId("svvoqsbpkflanfk")
-                    .withApplicationInsightsConnectionString("xsyaowuzowpuoh")
-                    .withPanEtag("cprgukxrztiochl"),
+            .createOrUpdate("eoagsqta", "dusr",
+                new MetricsObjectFirewallResourceInner().withApplicationInsightsResourceId("xxfavsqwudohzilf")
+                    .withApplicationInsightsConnectionString("nl")
+                    .withPanEtag("psimsf"),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("u", response.applicationInsightsResourceId());
-        Assertions.assertEquals("dkyzbfvxov", response.applicationInsightsConnectionString());
-        Assertions.assertEquals("xiuxqggvqrnhy", response.panEtag());
+        Assertions.assertEquals("xy", response.applicationInsightsResourceId());
+        Assertions.assertEquals("fni", response.applicationInsightsConnectionString());
+        Assertions.assertEquals("qywwwmhk", response.panEtag());
     }
 }

@@ -12,20 +12,20 @@ public final class RulestackDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RulestackDetails model
-            = BinaryData.fromString("{\"resourceId\":\"sx\",\"rulestackId\":\"jmsvpkjp\",\"location\":\"kwcf\"}")
+            = BinaryData.fromString("{\"resourceId\":\"pevf\",\"rulestackId\":\"b\",\"location\":\"rilbywdx\"}")
                 .toObject(RulestackDetails.class);
-        Assertions.assertEquals("sx", model.resourceId());
-        Assertions.assertEquals("jmsvpkjp", model.rulestackId());
-        Assertions.assertEquals("kwcf", model.location());
+        Assertions.assertEquals("pevf", model.resourceId());
+        Assertions.assertEquals("b", model.rulestackId());
+        Assertions.assertEquals("rilbywdx", model.location());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RulestackDetails model
-            = new RulestackDetails().withResourceId("sx").withRulestackId("jmsvpkjp").withLocation("kwcf");
+            = new RulestackDetails().withResourceId("pevf").withRulestackId("b").withLocation("rilbywdx");
         model = BinaryData.fromObject(model).toObject(RulestackDetails.class);
-        Assertions.assertEquals("sx", model.resourceId());
-        Assertions.assertEquals("jmsvpkjp", model.rulestackId());
-        Assertions.assertEquals("kwcf", model.location());
+        Assertions.assertEquals("pevf", model.resourceId());
+        Assertions.assertEquals("b", model.rulestackId());
+        Assertions.assertEquals("rilbywdx", model.location());
     }
 }

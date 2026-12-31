@@ -12,11 +12,11 @@ public final class RuleCounterResetInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RuleCounterResetInner model = BinaryData.fromString(
-            "{\"priority\":\"ao\",\"ruleStackName\":\"ulpqblylsyxkqjn\",\"ruleListName\":\"ervtiagxs\",\"firewallName\":\"zuempsbzkf\",\"ruleName\":\"eyvpnqicvinvkj\"}")
+            "{\"priority\":\"mnguxawqaldsyu\",\"ruleStackName\":\"imerqfobwyznk\",\"ruleListName\":\"kutwpf\",\"firewallName\":\"a\",\"ruleName\":\"hrskdsnfd\"}")
             .toObject(RuleCounterResetInner.class);
-        Assertions.assertEquals("ulpqblylsyxkqjn", model.ruleStackName());
-        Assertions.assertEquals("ervtiagxs", model.ruleListName());
-        Assertions.assertEquals("zuempsbzkf", model.firewallName());
-        Assertions.assertEquals("eyvpnqicvinvkj", model.ruleName());
+        Assertions.assertEquals("imerqfobwyznk", model.ruleStackName());
+        Assertions.assertEquals("kutwpf", model.ruleListName());
+        Assertions.assertEquals("a", model.firewallName());
+        Assertions.assertEquals("hrskdsnfd", model.ruleName());
     }
 }

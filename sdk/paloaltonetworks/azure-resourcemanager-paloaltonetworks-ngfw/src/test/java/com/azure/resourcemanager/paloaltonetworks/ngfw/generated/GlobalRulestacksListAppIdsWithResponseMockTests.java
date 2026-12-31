@@ -20,7 +20,7 @@ import reactor.core.publisher.Mono;
 public final class GlobalRulestacksListAppIdsWithResponseMockTests {
     @Test
     public void testListAppIdsWithResponse() throws Exception {
-        String responseStr = "{\"value\":[\"uztlvtmva\"],\"nextLink\":\"w\"}";
+        String responseStr = "{\"value\":[\"afcbqw\",\"e\"],\"nextLink\":\"ela\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,11 +30,11 @@ public final class GlobalRulestacksListAppIdsWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ListAppIdResponse response = manager.globalRulestacks()
-            .listAppIdsWithResponse("iqsowsaaelc", "ttcjuhplrvkmjc", "mjvlgfgg", "vkyylizrzbjpsf", 516157430,
+            .listAppIdsWithResponse("nmbscbbx", "gdhxi", "d", "opedbwdpyqyybxub", 440863592,
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("uztlvtmva", response.value().get(0));
-        Assertions.assertEquals("w", response.nextLink());
+        Assertions.assertEquals("afcbqw", response.value().get(0));
+        Assertions.assertEquals("ela", response.nextLink());
     }
 }

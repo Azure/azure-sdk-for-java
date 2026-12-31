@@ -22,7 +22,7 @@ public final class FirewallStatusListByFirewallsMockTests {
     @Test
     public void testListByFirewalls() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"isPanoramaManaged\":\"FALSE\",\"healthStatus\":\"GREEN\",\"healthReason\":\"bdbfgrlp\",\"panoramaStatus\":{\"panoramaServerStatus\":\"DOWN\",\"panoramaServer2Status\":\"UP\"},\"provisioningState\":\"Failed\",\"isStrataCloudManaged\":\"TRUE\",\"strataCloudManagerInfo\":{\"folderName\":\"athu\",\"hubUrl\":\"ah\"}},\"id\":\"an\",\"name\":\"iwllbvgwzsffted\",\"type\":\"us\"}]}";
+            = "{\"value\":[{\"properties\":{\"isPanoramaManaged\":\"TRUE\",\"healthStatus\":\"INITIALIZING\",\"healthReason\":\"rswgkpjhboyikeb\",\"panoramaStatus\":{\"panoramaServerStatus\":\"UP\",\"panoramaServer2Status\":\"UP\"},\"provisioningState\":\"Failed\",\"isStrataCloudManaged\":\"TRUE\",\"strataCloudManagerInfo\":{\"folderName\":\"ue\",\"hubUrl\":\"jy\"}},\"id\":\"qypzqzufgs\",\"name\":\"fejyvdwtfxptpqa\",\"type\":\"amkncfgy\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,9 +32,9 @@ public final class FirewallStatusListByFirewallsMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<FirewallStatusResource> response
-            = manager.firewallStatus().listByFirewalls("nxolriyehqb", "iv", com.azure.core.util.Context.NONE);
+            = manager.firewallStatus().listByFirewalls("lssan", "tttk", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("athu", response.iterator().next().strataCloudManagerInfo().folderName());
-        Assertions.assertEquals("ah", response.iterator().next().strataCloudManagerInfo().hubUrl());
+        Assertions.assertEquals("ue", response.iterator().next().strataCloudManagerInfo().folderName());
+        Assertions.assertEquals("jy", response.iterator().next().strataCloudManagerInfo().hubUrl());
     }
 }

@@ -17,7 +17,7 @@ import java.util.Arrays;
 public final class CustomCaptureConfigurationsFirewallResourcesCreateOrUpdateSamples {
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/CustomCaptureConfigurationsFirewallResources_CreateOrUpdate_MaximumSet_Gen.json
+     * 2026-11-27-preview/CustomCaptureConfigurationsFirewallResources_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: CustomCaptureConfigurationsFirewallResources_CreateOrUpdate_MaximumSet_Gen.
@@ -46,7 +46,7 @@ public final class CustomCaptureConfigurationsFirewallResourcesCreateOrUpdateSam
 
     /*
      * x-ms-original-file:
-     * 2026-07-29-preview/CustomCaptureConfigurationsFirewallResources_CreateOrUpdate_MinimumSet_Gen.json
+     * 2026-11-27-preview/CustomCaptureConfigurationsFirewallResources_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: CustomCaptureConfigurationsFirewallResources_CreateOrUpdate_MinimumSet_Gen.

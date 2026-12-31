@@ -13,24 +13,24 @@ public final class RuleCounterInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RuleCounterInner model = BinaryData.fromString(
-            "{\"priority\":\"vimjwos\",\"ruleStackName\":\"xitc\",\"ruleListName\":\"fcktqumiekke\",\"firewallName\":\"ikh\",\"ruleName\":\"yf\",\"hitCount\":202591470,\"appSeen\":{\"count\":810404828,\"appSeenList\":[{\"title\":\"gebdunygaeq\",\"category\":\"db\",\"subCategory\":\"fatpxllrxcyjmoa\",\"risk\":\"su\",\"tag\":\"arm\",\"technology\":\"wdmjsjqbjhhyx\",\"standardPorts\":\"rw\"}]},\"timestamp\":\"2021-03-26T16:30Z\",\"requestTimestamp\":\"2021-05-21T19:07Z\",\"lastUpdatedTimestamp\":\"2021-02-27T00:57:42Z\"}")
+            "{\"priority\":\"foakgg\",\"ruleStackName\":\"pagao\",\"ruleListName\":\"ulpqblylsyxkqjn\",\"firewallName\":\"ervtiagxs\",\"ruleName\":\"sz\",\"hitCount\":993241324,\"appSeen\":{\"count\":1236978734,\"appSeenList\":[{\"title\":\"zkfzbeyv\",\"category\":\"nqicvinvkjjxdxrb\",\"subCategory\":\"ukzclewyhmlwpaz\",\"risk\":\"zpof\",\"tag\":\"cckwyfzqwhxxbu\",\"technology\":\"qa\",\"standardPorts\":\"zfeqztppri\"},{\"title\":\"lxorjaltolmncws\",\"category\":\"bqwcsdbnwdcf\",\"subCategory\":\"ucqdpfuvglsb\",\"risk\":\"jcanvxbvtvudut\",\"tag\":\"cormr\",\"technology\":\"xqtvcofu\",\"standardPorts\":\"f\"},{\"title\":\"vkg\",\"category\":\"u\",\"subCategory\":\"gdknnqv\",\"risk\":\"aznqntoru\",\"tag\":\"sgsahmkycgr\",\"technology\":\"uwjuetaeburuvdmo\",\"standardPorts\":\"s\"}]},\"timestamp\":\"2021-06-02T15:45:41Z\",\"requestTimestamp\":\"2021-01-21T11:22:05Z\",\"lastUpdatedTimestamp\":\"2021-09-08T15:53:42Z\"}")
             .toObject(RuleCounterInner.class);
-        Assertions.assertEquals("vimjwos", model.priority());
-        Assertions.assertEquals("xitc", model.ruleStackName());
-        Assertions.assertEquals("fcktqumiekke", model.ruleListName());
-        Assertions.assertEquals("ikh", model.firewallName());
-        Assertions.assertEquals("yf", model.ruleName());
-        Assertions.assertEquals(202591470, model.hitCount());
-        Assertions.assertEquals(810404828, model.appSeen().count());
-        Assertions.assertEquals("gebdunygaeq", model.appSeen().appSeenList().get(0).title());
-        Assertions.assertEquals("db", model.appSeen().appSeenList().get(0).category());
-        Assertions.assertEquals("fatpxllrxcyjmoa", model.appSeen().appSeenList().get(0).subCategory());
-        Assertions.assertEquals("su", model.appSeen().appSeenList().get(0).risk());
-        Assertions.assertEquals("arm", model.appSeen().appSeenList().get(0).tag());
-        Assertions.assertEquals("wdmjsjqbjhhyx", model.appSeen().appSeenList().get(0).technology());
-        Assertions.assertEquals("rw", model.appSeen().appSeenList().get(0).standardPorts());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-03-26T16:30Z"), model.timestamp());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-05-21T19:07Z"), model.requestTimestamp());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-02-27T00:57:42Z"), model.lastUpdatedTimestamp());
+        Assertions.assertEquals("foakgg", model.priority());
+        Assertions.assertEquals("pagao", model.ruleStackName());
+        Assertions.assertEquals("ulpqblylsyxkqjn", model.ruleListName());
+        Assertions.assertEquals("ervtiagxs", model.firewallName());
+        Assertions.assertEquals("sz", model.ruleName());
+        Assertions.assertEquals(993241324, model.hitCount());
+        Assertions.assertEquals(1236978734, model.appSeen().count());
+        Assertions.assertEquals("zkfzbeyv", model.appSeen().appSeenList().get(0).title());
+        Assertions.assertEquals("nqicvinvkjjxdxrb", model.appSeen().appSeenList().get(0).category());
+        Assertions.assertEquals("ukzclewyhmlwpaz", model.appSeen().appSeenList().get(0).subCategory());
+        Assertions.assertEquals("zpof", model.appSeen().appSeenList().get(0).risk());
+        Assertions.assertEquals("cckwyfzqwhxxbu", model.appSeen().appSeenList().get(0).tag());
+        Assertions.assertEquals("qa", model.appSeen().appSeenList().get(0).technology());
+        Assertions.assertEquals("zfeqztppri", model.appSeen().appSeenList().get(0).standardPorts());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-06-02T15:45:41Z"), model.timestamp());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-21T11:22:05Z"), model.requestTimestamp());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-09-08T15:53:42Z"), model.lastUpdatedTimestamp());
     }
 }

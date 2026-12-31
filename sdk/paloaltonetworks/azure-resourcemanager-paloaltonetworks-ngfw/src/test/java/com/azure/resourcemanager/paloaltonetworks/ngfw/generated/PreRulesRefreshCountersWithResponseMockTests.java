@@ -28,7 +28,8 @@ public final class PreRulesRefreshCountersWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.preRules()
-            .refreshCountersWithResponse("ezxlskihm", "rfdsajrednwy", "shtuwgm", com.azure.core.util.Context.NONE);
+            .refreshCountersWithResponse("kxiidisczskoswo", "iqazugamxzkr", "coiisbamnppcce",
+                com.azure.core.util.Context.NONE);
 
     }
 }

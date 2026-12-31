@@ -22,7 +22,7 @@ public final class LocalRulestacksListSecurityServicesWithResponseMockTests {
     @Test
     public void testListSecurityServicesWithResponse() throws Exception {
         String responseStr
-            = "{\"value\":{\"type\":\"qiukvzwyd\",\"entry\":[{\"name\":\"thaokgkskj\",\"description\":\"bs\"},{\"name\":\"hajqfuk\",\"description\":\"expgeumilhwu\"},{\"name\":\"trdexyionofnin\",\"description\":\"bzsx\"}]},\"nextLink\":\"qqrsmpcbbprtugav\"}";
+            = "{\"value\":{\"type\":\"f\",\"entry\":[{\"name\":\"jzudrtpzk\",\"description\":\"eboywhczzqrhm\"},{\"name\":\"gqbedygi\",\"description\":\"zwnykdidjchl\"}]},\"nextLink\":\"pwctofl\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,13 +32,13 @@ public final class LocalRulestacksListSecurityServicesWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         SecurityServicesResponse response = manager.localRulestacks()
-            .listSecurityServicesWithResponse("daizupf", "huytuszx", SecurityServicesTypeEnum.URL_FILTERING, "tvtv",
-                500910756, com.azure.core.util.Context.NONE)
+            .listSecurityServicesWithResponse("us", "ktjtgra", SecurityServicesTypeEnum.URL_FILTERING,
+                "qogfkbebauzlqbtx", 1931747503, com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("qiukvzwyd", response.value().type());
-        Assertions.assertEquals("thaokgkskj", response.value().entry().get(0).name());
-        Assertions.assertEquals("bs", response.value().entry().get(0).description());
-        Assertions.assertEquals("qqrsmpcbbprtugav", response.nextLink());
+        Assertions.assertEquals("f", response.value().type());
+        Assertions.assertEquals("jzudrtpzk", response.value().entry().get(0).name());
+        Assertions.assertEquals("eboywhczzqrhm", response.value().entry().get(0).description());
+        Assertions.assertEquals("pwctofl", response.nextLink());
     }
 }

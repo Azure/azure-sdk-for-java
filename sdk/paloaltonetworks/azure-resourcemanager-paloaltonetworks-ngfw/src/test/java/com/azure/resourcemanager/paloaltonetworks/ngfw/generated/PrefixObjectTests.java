@@ -13,24 +13,24 @@ public final class PrefixObjectTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrefixObject model = BinaryData.fromString(
-            "{\"description\":\"dxrbuukzcle\",\"prefixList\":[\"hmlwpaztzpo\",\"ncckw\",\"fz\"],\"etag\":\"hxx\",\"auditComment\":\"yq\",\"provisioningState\":\"Updating\"}")
+            "{\"description\":\"oakgtdlmkkzev\",\"prefixList\":[\"hewpusdsttwv\"],\"etag\":\"vbbejdcng\",\"auditComment\":\"m\",\"provisioningState\":\"Creating\"}")
             .toObject(PrefixObject.class);
-        Assertions.assertEquals("dxrbuukzcle", model.description());
-        Assertions.assertEquals("hmlwpaztzpo", model.prefixList().get(0));
-        Assertions.assertEquals("hxx", model.etag());
-        Assertions.assertEquals("yq", model.auditComment());
+        Assertions.assertEquals("oakgtdlmkkzev", model.description());
+        Assertions.assertEquals("hewpusdsttwv", model.prefixList().get(0));
+        Assertions.assertEquals("vbbejdcng", model.etag());
+        Assertions.assertEquals("m", model.auditComment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PrefixObject model = new PrefixObject().withDescription("dxrbuukzcle")
-            .withPrefixList(Arrays.asList("hmlwpaztzpo", "ncckw", "fz"))
-            .withEtag("hxx")
-            .withAuditComment("yq");
+        PrefixObject model = new PrefixObject().withDescription("oakgtdlmkkzev")
+            .withPrefixList(Arrays.asList("hewpusdsttwv"))
+            .withEtag("vbbejdcng")
+            .withAuditComment("m");
         model = BinaryData.fromObject(model).toObject(PrefixObject.class);
-        Assertions.assertEquals("dxrbuukzcle", model.description());
-        Assertions.assertEquals("hmlwpaztzpo", model.prefixList().get(0));
-        Assertions.assertEquals("hxx", model.etag());
-        Assertions.assertEquals("yq", model.auditComment());
+        Assertions.assertEquals("oakgtdlmkkzev", model.description());
+        Assertions.assertEquals("hewpusdsttwv", model.prefixList().get(0));
+        Assertions.assertEquals("vbbejdcng", model.etag());
+        Assertions.assertEquals("m", model.auditComment());
     }
 }

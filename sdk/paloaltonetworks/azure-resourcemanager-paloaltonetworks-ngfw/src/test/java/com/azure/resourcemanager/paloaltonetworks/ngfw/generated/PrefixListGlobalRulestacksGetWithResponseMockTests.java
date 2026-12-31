@@ -21,7 +21,7 @@ public final class PrefixListGlobalRulestacksGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"description\":\"jdtxptlghwzhomew\",\"prefixList\":[\"s\"],\"etag\":\"iuh\",\"auditComment\":\"wmoaiancznvodrrs\",\"provisioningState\":\"Succeeded\"},\"id\":\"ydkxr\",\"name\":\"vvbxiwkgfbqljnq\",\"type\":\"hychocokuleh\"}";
+            = "{\"properties\":{\"description\":\"hyxvrqt\",\"prefixList\":[\"czsulmdggl\",\"epjpfs\",\"ykgsangpszng\",\"fpgylkve\"],\"etag\":\"ujcngo\",\"auditComment\":\"yedmzrgj\",\"provisioningState\":\"Updating\"},\"id\":\"ubn\",\"name\":\"itpkpztrgdg\",\"type\":\"vcoqraswugyxpqi\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,12 +31,12 @@ public final class PrefixListGlobalRulestacksGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PrefixListGlobalRulestackResource response = manager.prefixListGlobalRulestacks()
-            .getWithResponse("ahhxhqfaqnvzoqg", "ipemchgavscz", com.azure.core.util.Context.NONE)
+            .getWithResponse("exreu", "uowtljvfwhrea", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("jdtxptlghwzhomew", response.description());
-        Assertions.assertEquals("s", response.prefixList().get(0));
-        Assertions.assertEquals("iuh", response.etag());
-        Assertions.assertEquals("wmoaiancznvodrrs", response.auditComment());
+        Assertions.assertEquals("hyxvrqt", response.description());
+        Assertions.assertEquals("czsulmdggl", response.prefixList().get(0));
+        Assertions.assertEquals("ujcngo", response.etag());
+        Assertions.assertEquals("yedmzrgj", response.auditComment());
     }
 }
