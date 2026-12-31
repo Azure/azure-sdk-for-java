@@ -16,7 +16,6 @@ import com.azure.core.util.Context;
 import com.azure.data.schemaregistry.models.SchemaFormat;
 import com.azure.data.schemaregistry.models.SchemaProperties;
 import com.azure.data.schemaregistry.models.SchemaRegistrySchema;
-import com.azure.identity.DefaultAzureCredentialBuilder;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
 
@@ -59,7 +58,7 @@ public class SchemaRegistryClientTests extends TestProxyTestBase {
             schemaGroup = PLAYBACK_TEST_GROUP;
             endpoint = "https://foo.servicebus.windows.net";
         } else {
-            tokenCredential = new DefaultAzureCredentialBuilder().build();
+            tokenCredential = TestUtils.getTestCredential();
             endpoint = System.getenv(Constants.SCHEMA_REGISTRY_AVRO_FULLY_QUALIFIED_NAMESPACE);
             schemaGroup = System.getenv(Constants.SCHEMA_REGISTRY_GROUP);
 

@@ -6,15 +6,6 @@ param communicationServicesEndpointSuffix string = '.communication.azure.com'
 @description('The client OID to grant access to test resources.')
 param testApplicationOid string
 
-@description('The tenant id to which the application and resources belong.')
-param tenantId string
-
-@description('The application client id used to run tests.')
-param testApplicationId string
-
-@description('The application client secret used to run tests.')
-param testApplicationSecret string
-
 var uniqueSubDomainName = '${baseName}-${endpointPrefix}'
 var emailServiceName = '${uniqueSubDomainName}-email-service'
 var contributorRoleId = 'b24988ac-6180-42a0-ab88-20f7382dd24c'
@@ -55,9 +46,6 @@ resource emailServiceName_AzureManagedDomain 'Microsoft.Communication/EmailServi
   }
 }
 
-output AZURE_TENANT_ID string = tenantId
-output AZURE_CLIENT_ID string = testApplicationId
-output AZURE_CLIENT_SECRET string = testApplicationSecret
 output COMMUNICATION_LIVETEST_DYNAMIC_CONNECTION_STRING string = listKeys(uniqueSubDomain.id, '2026-03-18').primaryConnectionString
 output COMMUNICATION_SERVICE_ENDPOINT string = 'https://${baseName}-${endpointPrefix}${communicationServicesEndpointSuffix}'
 output COMMUNICATION_SERVICE_ACCESS_KEY string = listKeys(uniqueSubDomain.id, '2026-03-18').primaryKey

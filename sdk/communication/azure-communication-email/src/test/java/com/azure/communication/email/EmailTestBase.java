@@ -3,6 +3,8 @@
 
 package com.azure.communication.email;
 
+import com.azure.communication.email.models.EmailAttachment;
+import com.azure.communication.email.models.EmailMessage;
 import com.azure.core.http.HttpClient;
 import com.azure.core.http.policy.HttpPipelinePolicy;
 import com.azure.core.test.TestMode;
@@ -12,6 +14,7 @@ import com.azure.core.util.BinaryData;
 import com.azure.core.util.Configuration;
 import org.junit.jupiter.params.provider.Arguments;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
@@ -32,6 +35,41 @@ public class EmailTestBase extends TestProxyTestBase {
 
     protected static final String SENDER_ADDRESS
         = Configuration.getGlobalConfiguration().get("SENDER_ADDRESS", "sender@domain.com");
+
+    @Override
+    protected void beforeTest() {
+        if (!interceptorManager.isLiveMode()) {
+            interceptorManager.removeSanitizers("AZSDK3493", "AZSDK3430");
+        }
+    }
+
+    /**
+     * Creates one message covering every tested scenario: multiple To recipients, CC and BCC recipients, plain-text and
+     * HTML bodies, a file attachment and an inline image. A single message keeps live runs within the Azure-managed
+     * domain's per-subscription send quota.
+     */
+    protected static EmailMessage createMessageCoveringAllScenarios(String subject) {
+        EmailAttachment attachment = new EmailAttachment("attachment.txt", "text/plain", BinaryData.fromString("test"));
+        EmailAttachment inlineAttachment
+            = new EmailAttachment("inlineimage.jpg", "image/png", getRedPngImageData()).setContentId("inline_image");
+
+        return new EmailMessage().setSenderAddress(SENDER_ADDRESS)
+            .setToRecipients(RECIPIENT_ADDRESS, SECOND_RECIPIENT_ADDRESS)
+            .setCcRecipients(RECIPIENT_ADDRESS)
+            .setBccRecipients(RECIPIENT_ADDRESS)
+            .setSubject(subject)
+            .setBodyPlainText("test message")
+            .setBodyHtml("<h1>test message<img src=\"cid:inline_image\"></h1>")
+            .setAttachments(attachment, inlineAttachment);
+    }
+
+    /**
+     * Gets the status poll interval. The Azure-managed domain limits status polls, so poll less often than the
+     * 1-second SDK default when calling the service; playback replays immediately.
+     */
+    protected Duration getPollInterval() {
+        return interceptorManager.isPlaybackMode() ? Duration.ofMillis(1) : Duration.ofSeconds(15);
+    }
 
     protected static BinaryData getRedPngImageData() {
         String base64String

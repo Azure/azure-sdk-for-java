@@ -25,7 +25,9 @@ class OnlineExperimentationClientTestBase extends TestProxyTestBase {
             .httpClient(getHttpClientOrUsePlayback(getHttpClients().findFirst().orElse(null)))
             .httpLogOptions(new HttpLogOptions().setLogLevel(HttpLogDetailLevel.BASIC));
 
-        interceptorManager.removeSanitizers("AZSDK3430"); // don't sanitize "id" property in request body
+        if (getTestMode() != TestMode.LIVE) {
+            interceptorManager.removeSanitizers("AZSDK3430"); // don't sanitize "id" property in request body
+        }
 
         if (getTestMode() == TestMode.PLAYBACK) {
             onlineExperimentationClientbuilder.credential(new MockTokenCredential());
