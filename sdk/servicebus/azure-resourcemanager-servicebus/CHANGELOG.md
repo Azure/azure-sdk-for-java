@@ -2,6 +2,8 @@
 
 ## 2.55.0-beta.2 (Unreleased)
 
+- Package api-version 2026-07-01-preview.
+
 ### Features Added
 
 ### Breaking Changes
