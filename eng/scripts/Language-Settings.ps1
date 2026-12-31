@@ -509,7 +509,13 @@ function Find-java-Artifacts-For-Apireview($artifactDir, $packageInfo)
   }
 
   $artifactPath = Join-Path $artifactDir $packageInfo.Group $pkgName
-  $files = @(Get-ChildItem "${artifactPath}" | Where-Object -FilterScript {$_.Name.EndsWith("sources.jar")})
+  if (!(Test-Path -LiteralPath $artifactPath -PathType Container))
+  {
+    Write-Host "$($artifactPath) does not exist"
+    return $null
+  }
+
+  $files = @(Get-ChildItem -LiteralPath $artifactPath | Where-Object -FilterScript {$_.Name.EndsWith("sources.jar")})
 
   if (!$files)
   {

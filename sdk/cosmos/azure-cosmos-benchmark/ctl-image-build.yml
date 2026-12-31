@@ -22,6 +22,8 @@ extends:
             os: linux
 
           steps:
+          - template: /eng/pipelines/templates/steps/maven-authenticate.yml
+
           - task: Maven@4
             displayName: 'Build Cosmos and Benchmark'
             inputs:
