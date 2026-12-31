@@ -34,7 +34,7 @@ import com.azure.resourcemanager.security.fluent.DefenderForStoragesClient;
 import com.azure.resourcemanager.security.fluent.models.DefenderForStorageSettingInner;
 import com.azure.resourcemanager.security.fluent.models.MalwareScanInner;
 import com.azure.resourcemanager.security.implementation.models.DefenderForStorageSettingList;
-import com.azure.resourcemanager.security.models.SettingName;
+import com.azure.resourcemanager.security.models.StartMalwareScanRequest;
 import reactor.core.publisher.Mono;
 
 /**
@@ -76,7 +76,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
         Mono<Response<DefenderForStorageSettingInner>> get(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion,
             @PathParam(value = "resourceId", encoded = true) String resourceId,
-            @PathParam("settingName") SettingName settingName, @HeaderParam("Accept") String accept, Context context);
+            @PathParam("settingName") String settingName, @HeaderParam("Accept") String accept, Context context);
 
         @Put("/{resourceId}/providers/Microsoft.Security/defenderForStorageSettings/{settingName}")
         @ExpectedResponses({ 200, 201 })
@@ -84,7 +84,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
         Mono<Response<DefenderForStorageSettingInner>> create(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion,
             @PathParam(value = "resourceId", encoded = true) String resourceId,
-            @PathParam("settingName") SettingName settingName, @HeaderParam("Content-Type") String contentType,
+            @PathParam("settingName") String settingName, @HeaderParam("Content-Type") String contentType,
             @HeaderParam("Accept") String accept,
             @BodyParam("application/json") DefenderForStorageSettingInner defenderForStorageSetting, Context context);
 
@@ -98,23 +98,24 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
             Context context);
 
         @Headers({ "Content-Type: application/json" })
-        @Post("/{resourceId}/providers/Microsoft.Security/defenderForStorageSettings/{settingName}/startMalwareScan")
-        @ExpectedResponses({ 200 })
-        @UnexpectedResponseExceptionType(ManagementException.class)
-        Mono<Response<MalwareScanInner>> startMalwareScan(@HostParam("endpoint") String endpoint,
-            @QueryParam("api-version") String apiVersion,
-            @PathParam(value = "resourceId", encoded = true) String resourceId,
-            @PathParam("settingName") SettingName settingName, @HeaderParam("Accept") String accept, Context context);
-
-        @Headers({ "Content-Type: application/json" })
         @Post("/{resourceId}/providers/Microsoft.Security/defenderForStorageSettings/{settingName}/malwareScans/{scanId}/cancelMalwareScan")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(ManagementException.class)
         Mono<Response<MalwareScanInner>> cancelMalwareScan(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion,
             @PathParam(value = "resourceId", encoded = true) String resourceId,
-            @PathParam("settingName") SettingName settingName, @PathParam("scanId") String scanId,
+            @PathParam("settingName") String settingName, @PathParam("scanId") String scanId,
             @HeaderParam("Accept") String accept, Context context);
+
+        @Headers({ "Content-Type: application/json" })
+        @Post("/{resourceId}/providers/Microsoft.Security/defenderForStorageSettings/{settingName}/startMalwareScan")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(ManagementException.class)
+        Mono<Response<MalwareScanInner>> startMalwareScan(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion,
+            @PathParam(value = "resourceId", encoded = true) String resourceId,
+            @PathParam("settingName") String settingName, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") StartMalwareScanRequest body, Context context);
 
         @Headers({ "Content-Type: application/json" })
         @Get("/{resourceId}/providers/Microsoft.Security/defenderForStorageSettings/{settingName}/malwareScans/{scanId}")
@@ -123,7 +124,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
         Mono<Response<MalwareScanInner>> getMalwareScan(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion,
             @PathParam(value = "resourceId", encoded = true) String resourceId,
-            @PathParam("settingName") SettingName settingName, @PathParam("scanId") String scanId,
+            @PathParam("settingName") String settingName, @PathParam("scanId") String scanId,
             @HeaderParam("Accept") String accept, Context context);
 
         @Headers({ "Content-Type: application/json" })
@@ -135,7 +136,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
             @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW = "2025-09-01-preview";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE = "2026-09-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -147,7 +148,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * Gets the Defender for Storage settings for the specified storage account.
      * 
      * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -155,8 +156,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<DefenderForStorageSettingInner>> getWithResponseAsync(String resourceId,
-        SettingName settingName) {
+    private Mono<Response<DefenderForStorageSettingInner>> getWithResponseAsync(String resourceId, String settingName) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
@@ -167,16 +167,15 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
         if ((validationError = validateNotNull(settingName, "settingName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(),
-            TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId, settingName, APPLICATION_JSON, context),
-            () -> this.client.getContext());
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE,
+            resourceId, settingName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
      * Gets the Defender for Storage settings for the specified storage account.
      * 
      * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -185,8 +184,8 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<DefenderForStorageSettingInner>> getWithResponseAsync(String resourceId,
-        SettingName settingName, Context context) {
+    private Mono<Response<DefenderForStorageSettingInner>> getWithResponseAsync(String resourceId, String settingName,
+        Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
@@ -198,15 +197,15 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId,
-            settingName, APPLICATION_JSON, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE, resourceId, settingName,
+            APPLICATION_JSON, context);
     }
 
     /**
      * Gets the Defender for Storage settings for the specified storage account.
      * 
      * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
      * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
@@ -214,20 +213,20 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<DefenderForStorageSettingInner> getAsync(String resourceId, SettingName settingName) {
+    private Mono<DefenderForStorageSettingInner> getAsync(String resourceId, String settingName) {
         return getWithResponseAsync(resourceId, settingName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<DefenderForStorageSettingInner> getWithResponse(String resourceId, SettingName settingName,
+    public Response<DefenderForStorageSettingInner> getWithResponse(String resourceId, String settingName,
         Context context) {
         return getWithResponseAsync(resourceId, settingName, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public DefenderForStorageSettingInner get(String resourceId, SettingName settingName) {
+    public DefenderForStorageSettingInner get(String resourceId, String settingName) {
         return getWithResponse(resourceId, settingName, Context.NONE).getValue();
     }
 
@@ -235,7 +234,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * Creates or updates the Defender for Storage settings on a specified storage account.
      * 
      * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
      * @param defenderForStorageSetting Defender for Storage Settings.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -244,7 +243,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DefenderForStorageSettingInner>> createWithResponseAsync(String resourceId,
-        SettingName settingName, DefenderForStorageSettingInner defenderForStorageSetting) {
+        String settingName, DefenderForStorageSettingInner defenderForStorageSetting) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
@@ -261,8 +260,8 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
             defenderForStorageSetting.validate();
         }
         return withContext(
-            context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW,
-                resourceId, settingName, APPLICATION_JSON, APPLICATION_JSON, defenderForStorageSetting, context),
+            context -> service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE, resourceId,
+                settingName, APPLICATION_JSON, APPLICATION_JSON, defenderForStorageSetting, context),
             () -> this.client.getContext());
     }
 
@@ -270,7 +269,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * Creates or updates the Defender for Storage settings on a specified storage account.
      * 
      * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
      * @param defenderForStorageSetting Defender for Storage Settings.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -280,7 +279,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DefenderForStorageSettingInner>> createWithResponseAsync(String resourceId,
-        SettingName settingName, DefenderForStorageSettingInner defenderForStorageSetting, Context context) {
+        String settingName, DefenderForStorageSettingInner defenderForStorageSetting, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
@@ -297,15 +296,15 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
             defenderForStorageSetting.validate();
         }
         context = this.client.mergeContext(context);
-        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId,
-            settingName, APPLICATION_JSON, APPLICATION_JSON, defenderForStorageSetting, context);
+        return service.create(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE, resourceId, settingName,
+            APPLICATION_JSON, APPLICATION_JSON, defenderForStorageSetting, context);
     }
 
     /**
      * Creates or updates the Defender for Storage settings on a specified storage account.
      * 
      * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
      * @param defenderForStorageSetting Defender for Storage Settings.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -313,7 +312,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * @return the Defender for Storage resource on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<DefenderForStorageSettingInner> createAsync(String resourceId, SettingName settingName,
+    private Mono<DefenderForStorageSettingInner> createAsync(String resourceId, String settingName,
         DefenderForStorageSettingInner defenderForStorageSetting) {
         return createWithResponseAsync(resourceId, settingName, defenderForStorageSetting)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
@@ -321,14 +320,14 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<DefenderForStorageSettingInner> createWithResponse(String resourceId, SettingName settingName,
+    public Response<DefenderForStorageSettingInner> createWithResponse(String resourceId, String settingName,
         DefenderForStorageSettingInner defenderForStorageSetting, Context context) {
         return createWithResponseAsync(resourceId, settingName, defenderForStorageSetting, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public DefenderForStorageSettingInner create(String resourceId, SettingName settingName,
+    public DefenderForStorageSettingInner create(String resourceId, String settingName,
         DefenderForStorageSettingInner defenderForStorageSetting) {
         return createWithResponse(resourceId, settingName, defenderForStorageSetting, Context.NONE).getValue();
     }
@@ -354,8 +353,8 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
         }
         return withContext(
             context -> service
-                .list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId,
-                    APPLICATION_JSON, context)
+                .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE, resourceId, APPLICATION_JSON,
+                    context)
                 .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
             () -> this.client.getContext());
     }
@@ -383,8 +382,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
         }
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId, APPLICATION_JSON,
-                context)
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE, resourceId, APPLICATION_JSON, context)
             .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
@@ -431,101 +429,10 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
     }
 
     /**
-     * Initiate a Defender for Storage malware scan for the specified storage account. Blobs and Files will be scanned
-     * for malware.
-     * 
-     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes the state of a malware scan operation along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<MalwareScanInner>> startMalwareScanWithResponseAsync(String resourceId,
-        SettingName settingName) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
-            return Mono.error(validationError);
-        }
-        return withContext(context -> service.startMalwareScan(this.client.getEndpoint(),
-            TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId, settingName, APPLICATION_JSON, context),
-            () -> this.client.getContext());
-    }
-
-    /**
-     * Initiate a Defender for Storage malware scan for the specified storage account. Blobs and Files will be scanned
-     * for malware.
-     * 
-     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes the state of a malware scan operation along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<MalwareScanInner>> startMalwareScanWithResponseAsync(String resourceId,
-        SettingName settingName, Context context) {
-        IllegalArgumentException validationError;
-        if ((validationError = validateClientProperties()) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
-            return Mono.error(validationError);
-        }
-        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
-            return Mono.error(validationError);
-        }
-        context = this.client.mergeContext(context);
-        return service.startMalwareScan(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW,
-            resourceId, settingName, APPLICATION_JSON, context);
-    }
-
-    /**
-     * Initiate a Defender for Storage malware scan for the specified storage account. Blobs and Files will be scanned
-     * for malware.
-     * 
-     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return describes the state of a malware scan operation on successful completion of {@link Mono}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<MalwareScanInner> startMalwareScanAsync(String resourceId, SettingName settingName) {
-        return startMalwareScanWithResponseAsync(resourceId, settingName)
-            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<MalwareScanInner> startMalwareScanWithResponse(String resourceId, SettingName settingName,
-        Context context) {
-        return startMalwareScanWithResponseAsync(resourceId, settingName, context).block();
-    }
-
-    @Override
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    public MalwareScanInner startMalwareScan(String resourceId, SettingName settingName) {
-        return startMalwareScanWithResponse(resourceId, settingName, Context.NONE).getValue();
-    }
-
-    /**
      * Cancels a Defender for Storage malware scan for the specified storage account.
      * 
      * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
      * @param scanId The identifier of the scan. Can be either 'latest' or a GUID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -534,8 +441,8 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<MalwareScanInner>> cancelMalwareScanWithResponseAsync(String resourceId,
-        SettingName settingName, String scanId) {
+    private Mono<Response<MalwareScanInner>> cancelMalwareScanWithResponseAsync(String resourceId, String settingName,
+        String scanId) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
@@ -550,7 +457,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
             return Mono.error(validationError);
         }
         return withContext(context -> service.cancelMalwareScan(this.client.getEndpoint(),
-            TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId, settingName, scanId, APPLICATION_JSON, context),
+            TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE, resourceId, settingName, scanId, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
 
@@ -558,7 +465,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * Cancels a Defender for Storage malware scan for the specified storage account.
      * 
      * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
      * @param scanId The identifier of the scan. Can be either 'latest' or a GUID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -568,8 +475,8 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<MalwareScanInner>> cancelMalwareScanWithResponseAsync(String resourceId,
-        SettingName settingName, String scanId, Context context) {
+    private Mono<Response<MalwareScanInner>> cancelMalwareScanWithResponseAsync(String resourceId, String settingName,
+        String scanId, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
             return Mono.error(validationError);
@@ -584,15 +491,15 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.cancelMalwareScan(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW,
-            resourceId, settingName, scanId, APPLICATION_JSON, context);
+        return service.cancelMalwareScan(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE, resourceId,
+            settingName, scanId, APPLICATION_JSON, context);
     }
 
     /**
      * Cancels a Defender for Storage malware scan for the specified storage account.
      * 
      * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
      * @param scanId The identifier of the scan. Can be either 'latest' or a GUID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -600,29 +507,130 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * @return describes the state of a malware scan operation on successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<MalwareScanInner> cancelMalwareScanAsync(String resourceId, SettingName settingName, String scanId) {
+    private Mono<MalwareScanInner> cancelMalwareScanAsync(String resourceId, String settingName, String scanId) {
         return cancelMalwareScanWithResponseAsync(resourceId, settingName, scanId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<MalwareScanInner> cancelMalwareScanWithResponse(String resourceId, SettingName settingName,
+    public Response<MalwareScanInner> cancelMalwareScanWithResponse(String resourceId, String settingName,
         String scanId, Context context) {
         return cancelMalwareScanWithResponseAsync(resourceId, settingName, scanId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public MalwareScanInner cancelMalwareScan(String resourceId, SettingName settingName, String scanId) {
+    public MalwareScanInner cancelMalwareScan(String resourceId, String settingName, String scanId) {
         return cancelMalwareScanWithResponse(resourceId, settingName, scanId, Context.NONE).getValue();
+    }
+
+    /**
+     * Initiate a Defender for Storage malware scan for the specified storage account. Blobs and Files will be scanned
+     * for malware.
+     * 
+     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
+     * @param body Optional request body to filter which blobs and files to scan.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return describes the state of a malware scan operation along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<MalwareScanInner>> startMalwareScanWithResponseAsync(String resourceId, String settingName,
+        StartMalwareScanRequest body) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
+            return Mono.error(validationError);
+        }
+        if (body != null) {
+            body.validate();
+        }
+        return withContext(context -> service.startMalwareScan(this.client.getEndpoint(),
+            TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE, resourceId, settingName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
+    }
+
+    /**
+     * Initiate a Defender for Storage malware scan for the specified storage account. Blobs and Files will be scanned
+     * for malware.
+     * 
+     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
+     * @param body Optional request body to filter which blobs and files to scan.
+     * @param context The context to associate with this operation.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return describes the state of a malware scan operation along with {@link Response} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<Response<MalwareScanInner>> startMalwareScanWithResponseAsync(String resourceId, String settingName,
+        StartMalwareScanRequest body, Context context) {
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(resourceId, "resourceId")) != null) {
+            return Mono.error(validationError);
+        }
+        if ((validationError = validateNotNull(settingName, "settingName")) != null) {
+            return Mono.error(validationError);
+        }
+        if (body != null) {
+            body.validate();
+        }
+        context = this.client.mergeContext(context);
+        return service.startMalwareScan(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE, resourceId,
+            settingName, APPLICATION_JSON, body, context);
+    }
+
+    /**
+     * Initiate a Defender for Storage malware scan for the specified storage account. Blobs and Files will be scanned
+     * for malware.
+     * 
+     * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
+     * @throws IllegalArgumentException thrown if parameters fail the validation.
+     * @throws ManagementException thrown if the request is rejected by server.
+     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
+     * @return describes the state of a malware scan operation on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<MalwareScanInner> startMalwareScanAsync(String resourceId, String settingName) {
+        final StartMalwareScanRequest body = null;
+        return startMalwareScanWithResponseAsync(resourceId, settingName, body)
+            .flatMap(res -> Mono.justOrEmpty(res.getValue()));
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<MalwareScanInner> startMalwareScanWithResponse(String resourceId, String settingName,
+        StartMalwareScanRequest body, Context context) {
+        return startMalwareScanWithResponseAsync(resourceId, settingName, body, context).block();
+    }
+
+    @Override
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public MalwareScanInner startMalwareScan(String resourceId, String settingName) {
+        final StartMalwareScanRequest body = null;
+        return startMalwareScanWithResponse(resourceId, settingName, body, Context.NONE).getValue();
     }
 
     /**
      * Gets the Defender for Storage malware scan for the specified storage resource.
      * 
      * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
      * @param scanId The identifier of the scan. Can be either 'latest' or a GUID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -631,7 +639,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<MalwareScanInner>> getMalwareScanWithResponseAsync(String resourceId, SettingName settingName,
+    private Mono<Response<MalwareScanInner>> getMalwareScanWithResponseAsync(String resourceId, String settingName,
         String scanId) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
@@ -647,7 +655,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
             return Mono.error(validationError);
         }
         return withContext(context -> service.getMalwareScan(this.client.getEndpoint(),
-            TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW, resourceId, settingName, scanId, APPLICATION_JSON, context),
+            TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE, resourceId, settingName, scanId, APPLICATION_JSON, context),
             () -> this.client.getContext());
     }
 
@@ -655,7 +663,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * Gets the Defender for Storage malware scan for the specified storage resource.
      * 
      * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
      * @param scanId The identifier of the scan. Can be either 'latest' or a GUID.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
@@ -665,7 +673,7 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<Response<MalwareScanInner>> getMalwareScanWithResponseAsync(String resourceId, SettingName settingName,
+    private Mono<Response<MalwareScanInner>> getMalwareScanWithResponseAsync(String resourceId, String settingName,
         String scanId, Context context) {
         IllegalArgumentException validationError;
         if ((validationError = validateClientProperties()) != null) {
@@ -681,15 +689,15 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.getMalwareScan(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ZERO_NINE_ZERO_ONE_PREVIEW,
-            resourceId, settingName, scanId, APPLICATION_JSON, context);
+        return service.getMalwareScan(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_NINE_ZERO_ONE, resourceId,
+            settingName, scanId, APPLICATION_JSON, context);
     }
 
     /**
      * Gets the Defender for Storage malware scan for the specified storage resource.
      * 
      * @param resourceId The fully qualified Azure Resource manager identifier of the resource.
-     * @param settingName The defender for storage setting name.
+     * @param settingName The Defender for Storage setting name. Only 'current' is supported.
      * @param scanId The identifier of the scan. Can be either 'latest' or a GUID.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -698,21 +706,21 @@ public final class DefenderForStoragesClientImpl implements DefenderForStoragesC
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    private Mono<MalwareScanInner> getMalwareScanAsync(String resourceId, SettingName settingName, String scanId) {
+    private Mono<MalwareScanInner> getMalwareScanAsync(String resourceId, String settingName, String scanId) {
         return getMalwareScanWithResponseAsync(resourceId, settingName, scanId)
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<MalwareScanInner> getMalwareScanWithResponse(String resourceId, SettingName settingName,
-        String scanId, Context context) {
+    public Response<MalwareScanInner> getMalwareScanWithResponse(String resourceId, String settingName, String scanId,
+        Context context) {
         return getMalwareScanWithResponseAsync(resourceId, settingName, scanId, context).block();
     }
 
     @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public MalwareScanInner getMalwareScan(String resourceId, SettingName settingName, String scanId) {
+    public MalwareScanInner getMalwareScan(String resourceId, String settingName, String scanId) {
         return getMalwareScanWithResponse(resourceId, settingName, scanId, Context.NONE).getValue();
     }
 

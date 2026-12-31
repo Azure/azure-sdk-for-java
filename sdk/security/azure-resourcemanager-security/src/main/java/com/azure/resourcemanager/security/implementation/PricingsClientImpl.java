@@ -95,7 +95,7 @@ public final class PricingsClientImpl implements PricingsClient {
             @QueryParam("$filter") String filter, @HeaderParam("Accept") String accept, Context context);
     }
 
-    private static final String TWO_ZERO_TWO_FOUR_ZERO_ONE_ZERO_ONE = "2024-01-01";
+    private static final String TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE = "2026-07-01";
 
     private static final String APPLICATION_JSON = "application/json";
 
@@ -127,7 +127,7 @@ public final class PricingsClientImpl implements PricingsClient {
         if ((validationError = validateNotNull(pricingName, "pricingName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_ONE_ZERO_ONE,
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             scopeId, pricingName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -157,7 +157,7 @@ public final class PricingsClientImpl implements PricingsClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_ONE_ZERO_ONE, scopeId, pricingName,
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, scopeId, pricingName,
             APPLICATION_JSON, context);
     }
 
@@ -222,7 +222,7 @@ public final class PricingsClientImpl implements PricingsClient {
         } else {
             pricing.validate();
         }
-        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_ONE_ZERO_ONE,
+        return withContext(context -> service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             scopeId, pricingName, APPLICATION_JSON, APPLICATION_JSON, pricing, context),
             () -> this.client.getContext());
     }
@@ -261,7 +261,7 @@ public final class PricingsClientImpl implements PricingsClient {
             pricing.validate();
         }
         context = this.client.mergeContext(context);
-        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_ONE_ZERO_ONE, scopeId, pricingName,
+        return service.update(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, scopeId, pricingName,
             APPLICATION_JSON, APPLICATION_JSON, pricing, context);
     }
 
@@ -320,7 +320,7 @@ public final class PricingsClientImpl implements PricingsClient {
         if ((validationError = validateNotNull(pricingName, "pricingName")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_ONE_ZERO_ONE,
+        return withContext(context -> service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             scopeId, pricingName, context), () -> this.client.getContext());
     }
 
@@ -349,7 +349,7 @@ public final class PricingsClientImpl implements PricingsClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_ONE_ZERO_ONE, scopeId, pricingName,
+        return service.delete(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, scopeId, pricingName,
             context);
     }
 
@@ -405,7 +405,7 @@ public final class PricingsClientImpl implements PricingsClient {
         if ((validationError = validateNotNull(scopeId, "scopeId")) != null) {
             return Mono.error(validationError);
         }
-        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_ONE_ZERO_ONE,
+        return withContext(context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE,
             scopeId, filter, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
@@ -435,7 +435,7 @@ public final class PricingsClientImpl implements PricingsClient {
             return Mono.error(validationError);
         }
         context = this.client.mergeContext(context);
-        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_FOUR_ZERO_ONE_ZERO_ONE, scopeId, filter,
+        return service.list(this.client.getEndpoint(), TWO_ZERO_TWO_SIX_ZERO_SEVEN_ZERO_ONE, scopeId, filter,
             APPLICATION_JSON, context);
     }
 
