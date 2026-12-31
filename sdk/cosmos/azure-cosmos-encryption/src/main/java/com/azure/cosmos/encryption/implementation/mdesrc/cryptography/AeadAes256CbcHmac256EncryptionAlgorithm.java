@@ -14,6 +14,7 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.text.MessageFormat;
@@ -286,14 +287,11 @@ public class AeadAes256CbcHmac256EncryptionAlgorithm extends DataProtector {
                 Object[] msgArgs = {cipherText.length, minimumCipherTextLength};
                 throw new MicrosoftDataEncryptionException(form.format(msgArgs));
             }
-            if (!(SecurityUtility.compareBytes(authenticationTag, cipherText, authenticationTagOffset,
-                    cipherTextCount))) {
-                MessageFormat form = new MessageFormat(
-                        MicrosoftDataEncryptionExceptionResource.getResource("R_InvalidAlgorithmVersion"));
-                // converting byte to Hexa Decimal
-                Object[] msgArgs = {String.format("%02X ", cipherText[startIndex]),
-                        String.format("%02X ")};
-                throw new MicrosoftDataEncryptionException(form.format(msgArgs));
+            byte[] storedTag = Arrays.copyOfRange(cipherText, authenticationTagOffset,
+                    authenticationTagOffset + authenticationTag.length);
+            if (!MessageDigest.isEqual(authenticationTag, storedTag)) {
+                throw new MicrosoftDataEncryptionException(
+                        "The specified ciphertext has an invalid authentication tag.");
             }
 
         }
