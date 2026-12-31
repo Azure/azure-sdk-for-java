@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class ClusterStatusEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ClusterStatusEntity model = BinaryData.fromString("{\"phase\":\"mnjijpxacqqudf\",\"cku\":1238431927}")
+        ClusterStatusEntity model = BinaryData.fromString("{\"phase\":\"iodkooebwnujhem\",\"cku\":895181053}")
             .toObject(ClusterStatusEntity.class);
-        Assertions.assertEquals("mnjijpxacqqudf", model.phase());
-        Assertions.assertEquals(1238431927, model.cku());
+        Assertions.assertEquals("iodkooebwnujhem", model.phase());
+        Assertions.assertEquals(895181053, model.cku());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ClusterStatusEntity model = new ClusterStatusEntity().withPhase("mnjijpxacqqudf").withCku(1238431927);
+        ClusterStatusEntity model = new ClusterStatusEntity().withPhase("iodkooebwnujhem").withCku(895181053);
         model = BinaryData.fromObject(model).toObject(ClusterStatusEntity.class);
-        Assertions.assertEquals("mnjijpxacqqudf", model.phase());
-        Assertions.assertEquals(1238431927, model.cku());
+        Assertions.assertEquals("iodkooebwnujhem", model.phase());
+        Assertions.assertEquals(895181053, model.cku());
     }
 }

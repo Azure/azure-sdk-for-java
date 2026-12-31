@@ -15,33 +15,33 @@ public final class SCEnvironmentRecordInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SCEnvironmentRecordInner model = BinaryData.fromString(
-            "{\"kind\":\"hoxus\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ESSENTIALS\"},\"metadata\":{\"self\":\"epsbjtazqu\",\"resourceName\":\"ywpmueefjzwfqkq\",\"createdTimestamp\":\"ids\",\"updatedTimestamp\":\"onobglaocqx\",\"deletedTimestamp\":\"cmgyud\"}},\"id\":\"tlmoyrx\",\"name\":\"wfudwpzntxhdzhl\",\"type\":\"qj\"}")
+            "{\"kind\":\"qkrhahvljua\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ADVANCED\"},\"metadata\":{\"self\":\"hmdua\",\"resourceName\":\"exq\",\"createdTimestamp\":\"fadmws\",\"updatedTimestamp\":\"r\",\"deletedTimestamp\":\"xpvgo\"}},\"id\":\"lf\",\"name\":\"isgwbnbbeldawkz\",\"type\":\"ali\"}")
             .toObject(SCEnvironmentRecordInner.class);
-        Assertions.assertEquals("hoxus", model.kind());
-        Assertions.assertEquals(Package.ESSENTIALS, model.streamGovernanceConfig().packageProperty());
-        Assertions.assertEquals("epsbjtazqu", model.metadata().self());
-        Assertions.assertEquals("ywpmueefjzwfqkq", model.metadata().resourceName());
-        Assertions.assertEquals("ids", model.metadata().createdTimestamp());
-        Assertions.assertEquals("onobglaocqx", model.metadata().updatedTimestamp());
-        Assertions.assertEquals("cmgyud", model.metadata().deletedTimestamp());
+        Assertions.assertEquals("qkrhahvljua", model.kind());
+        Assertions.assertEquals(Package.ADVANCED, model.streamGovernanceConfig().packageProperty());
+        Assertions.assertEquals("hmdua", model.metadata().self());
+        Assertions.assertEquals("exq", model.metadata().resourceName());
+        Assertions.assertEquals("fadmws", model.metadata().createdTimestamp());
+        Assertions.assertEquals("r", model.metadata().updatedTimestamp());
+        Assertions.assertEquals("xpvgo", model.metadata().deletedTimestamp());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        SCEnvironmentRecordInner model = new SCEnvironmentRecordInner().withKind("hoxus")
-            .withStreamGovernanceConfig(new StreamGovernanceConfig().withPackageProperty(Package.ESSENTIALS))
-            .withMetadata(new SCMetadataEntity().withSelf("epsbjtazqu")
-                .withResourceName("ywpmueefjzwfqkq")
-                .withCreatedTimestamp("ids")
-                .withUpdatedTimestamp("onobglaocqx")
-                .withDeletedTimestamp("cmgyud"));
+        SCEnvironmentRecordInner model = new SCEnvironmentRecordInner().withKind("qkrhahvljua")
+            .withStreamGovernanceConfig(new StreamGovernanceConfig().withPackageProperty(Package.ADVANCED))
+            .withMetadata(new SCMetadataEntity().withSelf("hmdua")
+                .withResourceName("exq")
+                .withCreatedTimestamp("fadmws")
+                .withUpdatedTimestamp("r")
+                .withDeletedTimestamp("xpvgo"));
         model = BinaryData.fromObject(model).toObject(SCEnvironmentRecordInner.class);
-        Assertions.assertEquals("hoxus", model.kind());
-        Assertions.assertEquals(Package.ESSENTIALS, model.streamGovernanceConfig().packageProperty());
-        Assertions.assertEquals("epsbjtazqu", model.metadata().self());
-        Assertions.assertEquals("ywpmueefjzwfqkq", model.metadata().resourceName());
-        Assertions.assertEquals("ids", model.metadata().createdTimestamp());
-        Assertions.assertEquals("onobglaocqx", model.metadata().updatedTimestamp());
-        Assertions.assertEquals("cmgyud", model.metadata().deletedTimestamp());
+        Assertions.assertEquals("qkrhahvljua", model.kind());
+        Assertions.assertEquals(Package.ADVANCED, model.streamGovernanceConfig().packageProperty());
+        Assertions.assertEquals("hmdua", model.metadata().self());
+        Assertions.assertEquals("exq", model.metadata().resourceName());
+        Assertions.assertEquals("fadmws", model.metadata().createdTimestamp());
+        Assertions.assertEquals("r", model.metadata().updatedTimestamp());
+        Assertions.assertEquals("xpvgo", model.metadata().deletedTimestamp());
     }
 }

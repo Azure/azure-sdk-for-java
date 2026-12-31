@@ -12,17 +12,17 @@ public final class UserRecordTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UserRecord model = BinaryData.fromString(
-            "{\"kind\":\"haq\",\"id\":\"ss\",\"metadata\":{\"self\":\"twbdsrezpdrhn\",\"resource_name\":\"yowqkdwytisibir\",\"created_at\":\"pikpz\",\"updated_at\":\"ejzanlfz\",\"deleted_at\":\"av\"},\"email\":\"bzonok\",\"full_name\":\"rjqc\",\"auth_type\":\"gzpfrla\"}")
+            "{\"kind\":\"tnvyqiatkzwp\",\"id\":\"p\",\"metadata\":{\"self\":\"jaesgvvsccya\",\"resource_name\":\"uq\",\"created_at\":\"wygzlvdnkfxusem\",\"updated_at\":\"zrmuhapfcqdps\",\"deleted_at\":\"qvpsvuoymg\"},\"email\":\"elvezrypq\",\"full_name\":\"feo\",\"auth_type\":\"rqwky\"}")
             .toObject(UserRecord.class);
-        Assertions.assertEquals("haq", model.kind());
-        Assertions.assertEquals("ss", model.id());
-        Assertions.assertEquals("twbdsrezpdrhn", model.metadata().self());
-        Assertions.assertEquals("yowqkdwytisibir", model.metadata().resourceName());
-        Assertions.assertEquals("pikpz", model.metadata().createdAt());
-        Assertions.assertEquals("ejzanlfz", model.metadata().updatedAt());
-        Assertions.assertEquals("av", model.metadata().deletedAt());
-        Assertions.assertEquals("bzonok", model.email());
-        Assertions.assertEquals("rjqc", model.fullName());
-        Assertions.assertEquals("gzpfrla", model.authType());
+        Assertions.assertEquals("tnvyqiatkzwp", model.kind());
+        Assertions.assertEquals("p", model.id());
+        Assertions.assertEquals("jaesgvvsccya", model.metadata().self());
+        Assertions.assertEquals("uq", model.metadata().resourceName());
+        Assertions.assertEquals("wygzlvdnkfxusem", model.metadata().createdAt());
+        Assertions.assertEquals("zrmuhapfcqdps", model.metadata().updatedAt());
+        Assertions.assertEquals("qvpsvuoymg", model.metadata().deletedAt());
+        Assertions.assertEquals("elvezrypq", model.email());
+        Assertions.assertEquals("feo", model.fullName());
+        Assertions.assertEquals("rqwky", model.authType());
     }
 }

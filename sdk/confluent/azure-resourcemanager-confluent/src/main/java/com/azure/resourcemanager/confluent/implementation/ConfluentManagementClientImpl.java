@@ -338,7 +338,7 @@ public final class ConfluentManagementClientImpl implements ConfluentManagementC
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2026-10-21-preview";
+        this.apiVersion = "2026-12-10-preview";
         this.monitorResources = new MonitorResourcesClientImpl(this);
         this.monitorTagRules = new MonitorTagRulesClientImpl(this);
         this.networkGatewayResources = new NetworkGatewayResourcesClientImpl(this);

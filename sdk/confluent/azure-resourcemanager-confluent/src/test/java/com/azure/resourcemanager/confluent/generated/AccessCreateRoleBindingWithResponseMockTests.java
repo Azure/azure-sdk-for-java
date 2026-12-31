@@ -22,7 +22,7 @@ public final class AccessCreateRoleBindingWithResponseMockTests {
     @Test
     public void testCreateRoleBindingWithResponse() throws Exception {
         String responseStr
-            = "{\"kind\":\"gpszngafpg\",\"id\":\"kvec\",\"metadata\":{\"self\":\"cngoadyedmzrg\",\"resource_name\":\"oknub\",\"created_at\":\"itpkpztrgdg\",\"updated_at\":\"coqra\",\"deleted_at\":\"ugyxpqit\"},\"principal\":\"ialwv\",\"role_name\":\"buhzacaq\",\"crn_pattern\":\"ltcoqc\"}";
+            = "{\"kind\":\"nwyvq\",\"id\":\"rerlniy\",\"metadata\":{\"self\":\"yfw\",\"resource_name\":\"utgqztwh\",\"created_at\":\"mupgxy\",\"updated_at\":\"cdxa\",\"deleted_at\":\"u\"},\"principal\":\"tabenbbk\",\"role_name\":\"pxzuca\",\"crn_pattern\":\"ddwwnlzafwxudgnh\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,22 +32,22 @@ public final class AccessCreateRoleBindingWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         RoleBindingRecord response = manager.access()
-            .createRoleBindingWithResponse("exreu", "uowtljvfwhrea",
-                new AccessCreateRoleBindingRequestModel().withPrincipal("hyxvrqt")
-                    .withRoleName("czsulmdggl")
-                    .withCrnPattern("pjpfseykgs"),
+            .createRoleBindingWithResponse("mpzqjhhhq", "uwyvcacoyvi",
+                new AccessCreateRoleBindingRequestModel().withPrincipal("s")
+                    .withRoleName("usjszlbscm")
+                    .withCrnPattern("zijiufehgmv"),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("gpszngafpg", response.kind());
-        Assertions.assertEquals("kvec", response.id());
-        Assertions.assertEquals("cngoadyedmzrg", response.metadata().self());
-        Assertions.assertEquals("oknub", response.metadata().resourceName());
-        Assertions.assertEquals("itpkpztrgdg", response.metadata().createdAt());
-        Assertions.assertEquals("coqra", response.metadata().updatedAt());
-        Assertions.assertEquals("ugyxpqit", response.metadata().deletedAt());
-        Assertions.assertEquals("ialwv", response.principal());
-        Assertions.assertEquals("buhzacaq", response.roleName());
-        Assertions.assertEquals("ltcoqc", response.crnPattern());
+        Assertions.assertEquals("nwyvq", response.kind());
+        Assertions.assertEquals("rerlniy", response.id());
+        Assertions.assertEquals("yfw", response.metadata().self());
+        Assertions.assertEquals("utgqztwh", response.metadata().resourceName());
+        Assertions.assertEquals("mupgxy", response.metadata().createdAt());
+        Assertions.assertEquals("cdxa", response.metadata().updatedAt());
+        Assertions.assertEquals("u", response.metadata().deletedAt());
+        Assertions.assertEquals("tabenbbk", response.principal());
+        Assertions.assertEquals("pxzuca", response.roleName());
+        Assertions.assertEquals("ddwwnlzafwxudgnh", response.crnPattern());
     }
 }

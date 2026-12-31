@@ -23,7 +23,7 @@ public final class OrganizationsListEnvironmentsMockTests {
     @Test
     public void testListEnvironments() throws Exception {
         String responseStr
-            = "{\"value\":[{\"kind\":\"jcaacfdmmcpugm\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ESSENTIALS\"},\"metadata\":{\"self\":\"fhbzehewhoqhn\",\"resourceName\":\"qnbldxe\",\"createdTimestamp\":\"lgsc\",\"updatedTimestamp\":\"ri\",\"deletedTimestamp\":\"rsrrmoucsofldp\"}},\"id\":\"iyfc\",\"name\":\"abeolhbhlvbm\",\"type\":\"uqibsxtkcu\"}]}";
+            = "{\"value\":[{\"kind\":\"kqmhhaowjr\",\"properties\":{\"streamGovernanceConfig\":{\"package\":\"ESSENTIALS\"},\"metadata\":{\"self\":\"qzdfuydzvkfvxcn\",\"resourceName\":\"xqpswok\",\"createdTimestamp\":\"khlg\",\"updatedTimestamp\":\"hbemzq\",\"deletedTimestamp\":\"sz\"}},\"id\":\"iwtglxxhljfpg\",\"name\":\"icrmnzh\",\"type\":\"gmqgjs\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,15 +33,15 @@ public final class OrganizationsListEnvironmentsMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<SCEnvironmentRecord> response = manager.organizations()
-            .listEnvironments("mfsvbpav", "opfppdbwnupgah", 986410770, "um", com.azure.core.util.Context.NONE);
+            .listEnvironments("bcpzgpxtivh", "knidib", 1404757265, "jxgpnrhgovfg", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("jcaacfdmmcpugm", response.iterator().next().kind());
+        Assertions.assertEquals("kqmhhaowjr", response.iterator().next().kind());
         Assertions.assertEquals(Package.ESSENTIALS,
             response.iterator().next().streamGovernanceConfig().packageProperty());
-        Assertions.assertEquals("fhbzehewhoqhn", response.iterator().next().metadata().self());
-        Assertions.assertEquals("qnbldxe", response.iterator().next().metadata().resourceName());
-        Assertions.assertEquals("lgsc", response.iterator().next().metadata().createdTimestamp());
-        Assertions.assertEquals("ri", response.iterator().next().metadata().updatedTimestamp());
-        Assertions.assertEquals("rsrrmoucsofldp", response.iterator().next().metadata().deletedTimestamp());
+        Assertions.assertEquals("qzdfuydzvkfvxcn", response.iterator().next().metadata().self());
+        Assertions.assertEquals("xqpswok", response.iterator().next().metadata().resourceName());
+        Assertions.assertEquals("khlg", response.iterator().next().metadata().createdTimestamp());
+        Assertions.assertEquals("hbemzq", response.iterator().next().metadata().updatedTimestamp());
+        Assertions.assertEquals("sz", response.iterator().next().metadata().deletedTimestamp());
     }
 }

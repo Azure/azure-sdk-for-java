@@ -12,18 +12,18 @@ public final class ActivateSaaSParameterRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ActivateSaaSParameterRequest model
-            = BinaryData.fromString("{\"saasGuid\":\"mtxpsiebtfh\",\"publisherId\":\"esap\"}")
+            = BinaryData.fromString("{\"saasGuid\":\"uyonobglaoc\",\"publisherId\":\"tcc\"}")
                 .toObject(ActivateSaaSParameterRequest.class);
-        Assertions.assertEquals("mtxpsiebtfh", model.saasGuid());
-        Assertions.assertEquals("esap", model.publisherId());
+        Assertions.assertEquals("uyonobglaoc", model.saasGuid());
+        Assertions.assertEquals("tcc", model.publisherId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ActivateSaaSParameterRequest model
-            = new ActivateSaaSParameterRequest().withSaasGuid("mtxpsiebtfh").withPublisherId("esap");
+            = new ActivateSaaSParameterRequest().withSaasGuid("uyonobglaoc").withPublisherId("tcc");
         model = BinaryData.fromObject(model).toObject(ActivateSaaSParameterRequest.class);
-        Assertions.assertEquals("mtxpsiebtfh", model.saasGuid());
-        Assertions.assertEquals("esap", model.publisherId());
+        Assertions.assertEquals("uyonobglaoc", model.saasGuid());
+        Assertions.assertEquals("tcc", model.publisherId());
     }
 }

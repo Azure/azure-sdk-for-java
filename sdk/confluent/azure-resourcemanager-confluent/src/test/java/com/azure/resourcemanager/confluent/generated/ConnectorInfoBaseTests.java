@@ -15,27 +15,27 @@ public final class ConnectorInfoBaseTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConnectorInfoBase model = BinaryData.fromString(
-            "{\"connectorType\":\"SOURCE\",\"connectorClass\":\"AZUREBLOBSOURCE\",\"connectorName\":\"ecactx\",\"connectorId\":\"oteyowc\",\"connectorState\":\"PAUSED\"}")
+            "{\"connectorType\":\"SINK\",\"connectorClass\":\"AZUREBLOBSINK\",\"connectorName\":\"dz\",\"connectorId\":\"zwwva\",\"connectorState\":\"PAUSED\"}")
             .toObject(ConnectorInfoBase.class);
-        Assertions.assertEquals(ConnectorType.SOURCE, model.connectorType());
-        Assertions.assertEquals(ConnectorClass.AZUREBLOBSOURCE, model.connectorClass());
-        Assertions.assertEquals("ecactx", model.connectorName());
-        Assertions.assertEquals("oteyowc", model.connectorId());
+        Assertions.assertEquals(ConnectorType.SINK, model.connectorType());
+        Assertions.assertEquals(ConnectorClass.AZUREBLOBSINK, model.connectorClass());
+        Assertions.assertEquals("dz", model.connectorName());
+        Assertions.assertEquals("zwwva", model.connectorId());
         Assertions.assertEquals(ConnectorStatus.PAUSED, model.connectorState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ConnectorInfoBase model = new ConnectorInfoBase().withConnectorType(ConnectorType.SOURCE)
-            .withConnectorClass(ConnectorClass.AZUREBLOBSOURCE)
-            .withConnectorName("ecactx")
-            .withConnectorId("oteyowc")
+        ConnectorInfoBase model = new ConnectorInfoBase().withConnectorType(ConnectorType.SINK)
+            .withConnectorClass(ConnectorClass.AZUREBLOBSINK)
+            .withConnectorName("dz")
+            .withConnectorId("zwwva")
             .withConnectorState(ConnectorStatus.PAUSED);
         model = BinaryData.fromObject(model).toObject(ConnectorInfoBase.class);
-        Assertions.assertEquals(ConnectorType.SOURCE, model.connectorType());
-        Assertions.assertEquals(ConnectorClass.AZUREBLOBSOURCE, model.connectorClass());
-        Assertions.assertEquals("ecactx", model.connectorName());
-        Assertions.assertEquals("oteyowc", model.connectorId());
+        Assertions.assertEquals(ConnectorType.SINK, model.connectorType());
+        Assertions.assertEquals(ConnectorClass.AZUREBLOBSINK, model.connectorClass());
+        Assertions.assertEquals("dz", model.connectorName());
+        Assertions.assertEquals("zwwva", model.connectorId());
         Assertions.assertEquals(ConnectorStatus.PAUSED, model.connectorState());
     }
 }

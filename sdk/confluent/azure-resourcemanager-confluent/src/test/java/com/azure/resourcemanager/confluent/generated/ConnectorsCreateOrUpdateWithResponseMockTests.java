@@ -27,7 +27,7 @@ public final class ConnectorsCreateOrUpdateWithResponseMockTests {
     @Test
     public void testCreateOrUpdateWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"connectorBasicInfo\":{\"connectorType\":\"SOURCE\",\"connectorClass\":\"AZUREBLOBSINK\",\"connectorName\":\"eqvdsm\",\"connectorId\":\"lixqcah\",\"connectorState\":\"FAILED\"},\"connectorServiceTypeInfo\":{\"connectorServiceType\":\"ConnectorServiceTypeInfoBase\"},\"partnerConnectorInfo\":{\"partnerConnectorType\":\"PartnerInfoBase\"}},\"id\":\"bx\",\"name\":\"woijpodtbl\",\"type\":\"pkkwj\"}";
+            = "{\"properties\":{\"connectorBasicInfo\":{\"connectorType\":\"SINK\",\"connectorClass\":\"AZURECOSMOSV2SOURCE\",\"connectorName\":\"uxegthortudawlpj\",\"connectorId\":\"lqerpptcbgqnzm\",\"connectorState\":\"RUNNING\"},\"connectorServiceTypeInfo\":{\"connectorServiceType\":\"ConnectorServiceTypeInfoBase\"},\"partnerConnectorInfo\":{\"partnerConnectorType\":\"PartnerInfoBase\"}},\"id\":\"alwcjgckbb\",\"name\":\"ccgzpraoxnyu\",\"type\":\"fa\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,21 +37,21 @@ public final class ConnectorsCreateOrUpdateWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ConnectorResource response = manager.connectors()
-            .define("mut")
-            .withExistingCluster("gukvlbpkt", "dstyouam", "ewres", "moweg")
+            .define("gyxpqit")
+            .withExistingCluster("dm", "rgjfoknubnoi", "pkpztrg", "gxvcoqrasw")
             .withConnectorBasicInfo(new ConnectorInfoBase().withConnectorType(ConnectorType.SINK)
-                .withConnectorClass(ConnectorClass.AZURECOSMOSV2SINK)
-                .withConnectorName("qigijiitnspxlzde")
-                .withConnectorId("grijwaiufanrayb")
-                .withConnectorState(ConnectorStatus.RUNNING))
+                .withConnectorClass(ConnectorClass.AZURECOSMOSV2SOURCE)
+                .withConnectorName("skbuhzaca")
+                .withConnectorId("yltcoqcuj")
+                .withConnectorState(ConnectorStatus.PAUSED))
             .withConnectorServiceTypeInfo(new ConnectorServiceTypeInfoBase())
             .withPartnerConnectorInfo(new PartnerInfoBase())
             .create();
 
-        Assertions.assertEquals(ConnectorType.SOURCE, response.connectorBasicInfo().connectorType());
-        Assertions.assertEquals(ConnectorClass.AZUREBLOBSINK, response.connectorBasicInfo().connectorClass());
-        Assertions.assertEquals("eqvdsm", response.connectorBasicInfo().connectorName());
-        Assertions.assertEquals("lixqcah", response.connectorBasicInfo().connectorId());
-        Assertions.assertEquals(ConnectorStatus.FAILED, response.connectorBasicInfo().connectorState());
+        Assertions.assertEquals(ConnectorType.SINK, response.connectorBasicInfo().connectorType());
+        Assertions.assertEquals(ConnectorClass.AZURECOSMOSV2SOURCE, response.connectorBasicInfo().connectorClass());
+        Assertions.assertEquals("uxegthortudawlpj", response.connectorBasicInfo().connectorName());
+        Assertions.assertEquals("lqerpptcbgqnzm", response.connectorBasicInfo().connectorId());
+        Assertions.assertEquals(ConnectorStatus.RUNNING, response.connectorBasicInfo().connectorState());
     }
 }

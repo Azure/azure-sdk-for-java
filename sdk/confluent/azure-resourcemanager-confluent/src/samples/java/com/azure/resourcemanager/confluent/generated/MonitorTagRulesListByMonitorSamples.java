@@ -9,7 +9,7 @@ package com.azure.resourcemanager.confluent.generated;
  */
 public final class MonitorTagRulesListByMonitorSamples {
     /*
-     * x-ms-original-file: 2026-10-21-preview/MonitorTagRules_ListByMonitor_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-10-preview/MonitorTagRules_ListByMonitor_MaximumSet_Gen.json
      */
     /**
      * Sample code: MonitorTagRules_ListByMonitor_MaximumSet.

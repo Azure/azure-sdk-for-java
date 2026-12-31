@@ -12,12 +12,12 @@ public final class MetadataEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MetadataEntity model = BinaryData.fromString(
-            "{\"self\":\"zrnw\",\"resource_name\":\"indfpwpjyl\",\"created_at\":\"tlhflsjcdhszf\",\"updated_at\":\"fbgofeljagrqmqh\",\"deleted_at\":\"vriiio\"}")
+            "{\"self\":\"ob\",\"resource_name\":\"gxedkow\",\"created_at\":\"bqpc\",\"updated_at\":\"kbwcc\",\"deleted_at\":\"jvcdwxlpqekf\"}")
             .toObject(MetadataEntity.class);
-        Assertions.assertEquals("zrnw", model.self());
-        Assertions.assertEquals("indfpwpjyl", model.resourceName());
-        Assertions.assertEquals("tlhflsjcdhszf", model.createdAt());
-        Assertions.assertEquals("fbgofeljagrqmqh", model.updatedAt());
-        Assertions.assertEquals("vriiio", model.deletedAt());
+        Assertions.assertEquals("ob", model.self());
+        Assertions.assertEquals("gxedkow", model.resourceName());
+        Assertions.assertEquals("bqpc", model.createdAt());
+        Assertions.assertEquals("kbwcc", model.updatedAt());
+        Assertions.assertEquals("jvcdwxlpqekf", model.deletedAt());
     }
 }

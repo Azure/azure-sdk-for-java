@@ -13,7 +13,7 @@ import java.util.Map;
  */
 public final class MonitorResourcesUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-21-preview/MonitorResources_Update_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-10-preview/MonitorResources_Update_MaximumSet_Gen.json
      */
     /**
      * Sample code: MonitorResources_Update_MaximumSet.

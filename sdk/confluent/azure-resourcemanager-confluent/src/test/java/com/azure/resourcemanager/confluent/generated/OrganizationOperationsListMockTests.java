@@ -22,7 +22,7 @@ public final class OrganizationOperationsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"name\":\"fcngjsa\",\"display\":{\"provider\":\"ixtmkzjvkviirhgf\",\"resource\":\"wsdpgratzvzb\",\"operation\":\"byvi\",\"description\":\"ctbrxkjzwrgxffm\"},\"isDataAction\":false}]}";
+            = "{\"value\":[{\"name\":\"z\",\"display\":{\"provider\":\"nm\",\"resource\":\"ngz\",\"operation\":\"qxtbjwgnyf\",\"description\":\"fzsvtuikzh\"},\"isDataAction\":true}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,11 +34,11 @@ public final class OrganizationOperationsListMockTests {
         PagedIterable<OperationResult> response
             = manager.organizationOperations().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("fcngjsa", response.iterator().next().name());
-        Assertions.assertEquals("ixtmkzjvkviirhgf", response.iterator().next().display().provider());
-        Assertions.assertEquals("wsdpgratzvzb", response.iterator().next().display().resource());
-        Assertions.assertEquals("byvi", response.iterator().next().display().operation());
-        Assertions.assertEquals("ctbrxkjzwrgxffm", response.iterator().next().display().description());
-        Assertions.assertFalse(response.iterator().next().isDataAction());
+        Assertions.assertEquals("z", response.iterator().next().name());
+        Assertions.assertEquals("nm", response.iterator().next().display().provider());
+        Assertions.assertEquals("ngz", response.iterator().next().display().resource());
+        Assertions.assertEquals("qxtbjwgnyf", response.iterator().next().display().operation());
+        Assertions.assertEquals("fzsvtuikzh", response.iterator().next().display().description());
+        Assertions.assertTrue(response.iterator().next().isDataAction());
     }
 }

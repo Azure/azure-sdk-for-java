@@ -12,22 +12,22 @@ public final class AccessCreateRoleBindingRequestModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AccessCreateRoleBindingRequestModel model = BinaryData
-            .fromString("{\"principal\":\"gkmoyxcdyuibhmfd\",\"role_name\":\"zydvfvf\",\"crn_pattern\":\"naeo\"}")
+            .fromString("{\"principal\":\"qedcgzulwm\",\"role_name\":\"qzz\",\"crn_pattern\":\"jvpglydzgk\"}")
             .toObject(AccessCreateRoleBindingRequestModel.class);
-        Assertions.assertEquals("gkmoyxcdyuibhmfd", model.principal());
-        Assertions.assertEquals("zydvfvf", model.roleName());
-        Assertions.assertEquals("naeo", model.crnPattern());
+        Assertions.assertEquals("qedcgzulwm", model.principal());
+        Assertions.assertEquals("qzz", model.roleName());
+        Assertions.assertEquals("jvpglydzgk", model.crnPattern());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         AccessCreateRoleBindingRequestModel model
-            = new AccessCreateRoleBindingRequestModel().withPrincipal("gkmoyxcdyuibhmfd")
-                .withRoleName("zydvfvf")
-                .withCrnPattern("naeo");
+            = new AccessCreateRoleBindingRequestModel().withPrincipal("qedcgzulwm")
+                .withRoleName("qzz")
+                .withCrnPattern("jvpglydzgk");
         model = BinaryData.fromObject(model).toObject(AccessCreateRoleBindingRequestModel.class);
-        Assertions.assertEquals("gkmoyxcdyuibhmfd", model.principal());
-        Assertions.assertEquals("zydvfvf", model.roleName());
-        Assertions.assertEquals("naeo", model.crnPattern());
+        Assertions.assertEquals("qedcgzulwm", model.principal());
+        Assertions.assertEquals("qzz", model.roleName());
+        Assertions.assertEquals("jvpglydzgk", model.crnPattern());
     }
 }

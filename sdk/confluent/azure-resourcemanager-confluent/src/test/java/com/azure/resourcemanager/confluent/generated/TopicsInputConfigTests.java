@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Assertions;
 public final class TopicsInputConfigTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        TopicsInputConfig model = BinaryData.fromString("{\"name\":\"akjsqz\",\"value\":\"bezkgimsidxasic\"}")
-            .toObject(TopicsInputConfig.class);
-        Assertions.assertEquals("akjsqz", model.name());
-        Assertions.assertEquals("bezkgimsidxasic", model.value());
+        TopicsInputConfig model
+            = BinaryData.fromString("{\"name\":\"moob\",\"value\":\"ft\"}").toObject(TopicsInputConfig.class);
+        Assertions.assertEquals("moob", model.name());
+        Assertions.assertEquals("ft", model.value());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TopicsInputConfig model = new TopicsInputConfig().withName("akjsqz").withValue("bezkgimsidxasic");
+        TopicsInputConfig model = new TopicsInputConfig().withName("moob").withValue("ft");
         model = BinaryData.fromObject(model).toObject(TopicsInputConfig.class);
-        Assertions.assertEquals("akjsqz", model.name());
-        Assertions.assertEquals("bezkgimsidxasic", model.value());
+        Assertions.assertEquals("moob", model.name());
+        Assertions.assertEquals("ft", model.value());
     }
 }

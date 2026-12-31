@@ -28,7 +28,8 @@ public final class AccessDeleteRoleBindingWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         manager.access()
-            .deleteRoleBindingWithResponse("ja", "urnnqbnqbpiz", "qltgrd", com.azure.core.util.Context.NONE);
+            .deleteRoleBindingWithResponse("vbopfppdbwnu", "gahxkumasjcaa", "fdmmcpug",
+                com.azure.core.util.Context.NONE);
 
     }
 }

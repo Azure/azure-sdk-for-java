@@ -12,14 +12,14 @@ public final class ClusterConfigEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterConfigEntity model
-            = BinaryData.fromString("{\"kind\":\"qidbqfatpxllrxcy\"}").toObject(ClusterConfigEntity.class);
-        Assertions.assertEquals("qidbqfatpxllrxcy", model.kind());
+            = BinaryData.fromString("{\"kind\":\"thzvaytdwkqbrqu\"}").toObject(ClusterConfigEntity.class);
+        Assertions.assertEquals("thzvaytdwkqbrqu", model.kind());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ClusterConfigEntity model = new ClusterConfigEntity().withKind("qidbqfatpxllrxcy");
+        ClusterConfigEntity model = new ClusterConfigEntity().withKind("thzvaytdwkqbrqu");
         model = BinaryData.fromObject(model).toObject(ClusterConfigEntity.class);
-        Assertions.assertEquals("qidbqfatpxllrxcy", model.kind());
+        Assertions.assertEquals("thzvaytdwkqbrqu", model.kind());
     }
 }

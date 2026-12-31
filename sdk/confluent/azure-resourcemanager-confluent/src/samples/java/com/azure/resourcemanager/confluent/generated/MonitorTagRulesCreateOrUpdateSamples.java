@@ -15,7 +15,7 @@ import java.util.Arrays;
  */
 public final class MonitorTagRulesCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-21-preview/MonitorTagRules_CreateOrUpdate_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-10-preview/MonitorTagRules_CreateOrUpdate_MaximumSet_Gen.json
      */
     /**
      * Sample code: MonitorTagRules_CreateOrUpdate_MaximumSet.
@@ -39,7 +39,7 @@ public final class MonitorTagRulesCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-21-preview/MonitorTagRules_CreateOrUpdate_MinimumSet_Gen.json
+     * x-ms-original-file: 2026-12-10-preview/MonitorTagRules_CreateOrUpdate_MinimumSet_Gen.json
      */
     /**
      * Sample code: MonitorTagRules_CreateOrUpdate_MinimumSet.

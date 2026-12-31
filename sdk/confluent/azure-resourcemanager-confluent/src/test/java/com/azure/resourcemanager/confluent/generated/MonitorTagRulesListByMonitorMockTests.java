@@ -23,7 +23,7 @@ public final class MonitorTagRulesListByMonitorMockTests {
     @Test
     public void testListByMonitor() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Deleting\",\"logRules\":{\"sendAadLogs\":true,\"sendSubscriptionLogs\":false,\"sendActivityLogs\":false,\"filteringTags\":[{\"name\":\"glcfhmlrqryxyn\",\"value\":\"zrdpsovwxznptgoe\",\"action\":\"Exclude\"},{\"name\":\"bbabp\",\"value\":\"vf\",\"action\":\"Include\"},{\"name\":\"kvntjlrigjkskyri\",\"value\":\"vzidsxwaab\",\"action\":\"Exclude\"},{\"name\":\"ifrygzn\",\"value\":\"axri\",\"action\":\"Exclude\"}]}},\"id\":\"obgop\",\"name\":\"lhslnelxieixyn\",\"type\":\"lxecwcrojphslh\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Canceled\",\"logRules\":{\"sendAadLogs\":false,\"sendSubscriptionLogs\":true,\"sendActivityLogs\":true,\"filteringTags\":[{\"name\":\"e\",\"value\":\"pmzznrtffya\",\"action\":\"Include\"},{\"name\":\"tmhheioqa\",\"value\":\"v\",\"action\":\"Exclude\"},{\"name\":\"ufuqyrx\",\"value\":\"lcgqlsismj\",\"action\":\"Exclude\"},{\"name\":\"rddga\",\"value\":\"uhiosrsju\",\"action\":\"Exclude\"}]}},\"id\":\"cdisyir\",\"name\":\"xzhczexrxz\",\"type\":\"ujrtrhqvwr\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,16 +33,15 @@ public final class MonitorTagRulesListByMonitorMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<MonitorTagRule> response = manager.monitorTagRules()
-            .listByMonitor("ijjumfq", "azlnqnmcjngzqdqx", "bjwgnyfus", com.azure.core.util.Context.NONE);
+            .listByMonitor("qcttadijaeukmrsi", "ekpndzaapmudq", "eqw", com.azure.core.util.Context.NONE);
 
-        Assertions.assertTrue(response.iterator().next().properties().logRules().sendAadLogs());
-        Assertions.assertFalse(response.iterator().next().properties().logRules().sendSubscriptionLogs());
-        Assertions.assertFalse(response.iterator().next().properties().logRules().sendActivityLogs());
-        Assertions.assertEquals("glcfhmlrqryxyn",
-            response.iterator().next().properties().logRules().filteringTags().get(0).name());
-        Assertions.assertEquals("zrdpsovwxznptgoe",
+        Assertions.assertFalse(response.iterator().next().properties().logRules().sendAadLogs());
+        Assertions.assertTrue(response.iterator().next().properties().logRules().sendSubscriptionLogs());
+        Assertions.assertTrue(response.iterator().next().properties().logRules().sendActivityLogs());
+        Assertions.assertEquals("e", response.iterator().next().properties().logRules().filteringTags().get(0).name());
+        Assertions.assertEquals("pmzznrtffya",
             response.iterator().next().properties().logRules().filteringTags().get(0).value());
-        Assertions.assertEquals(TagAction.EXCLUDE,
+        Assertions.assertEquals(TagAction.INCLUDE,
             response.iterator().next().properties().logRules().filteringTags().get(0).action());
     }
 }

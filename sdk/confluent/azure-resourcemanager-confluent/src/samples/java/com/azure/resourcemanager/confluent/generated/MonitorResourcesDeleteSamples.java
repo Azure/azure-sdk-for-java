@@ -9,7 +9,7 @@ package com.azure.resourcemanager.confluent.generated;
  */
 public final class MonitorResourcesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-10-21-preview/MonitorResources_Delete_MaximumSet_Gen.json
+     * x-ms-original-file: 2026-12-10-preview/MonitorResources_Delete_MaximumSet_Gen.json
      */
     /**
      * Sample code: MonitorResources_Delete_MaximumSet.

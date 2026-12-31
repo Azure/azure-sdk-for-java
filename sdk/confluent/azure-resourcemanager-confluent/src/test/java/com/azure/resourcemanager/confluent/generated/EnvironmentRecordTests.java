@@ -12,15 +12,15 @@ public final class EnvironmentRecordTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnvironmentRecord model = BinaryData.fromString(
-            "{\"kind\":\"slbi\",\"id\":\"ojgcyzt\",\"metadata\":{\"self\":\"z\",\"resource_name\":\"aeqphchqnr\",\"created_at\":\"pxehuwrykqga\",\"updated_at\":\"mvikl\",\"deleted_at\":\"dvk\"},\"display_name\":\"ejd\"}")
+            "{\"kind\":\"shfssnrbgyef\",\"id\":\"msgaoj\",\"metadata\":{\"self\":\"nc\",\"resource_name\":\"mrfhirctymox\",\"created_at\":\"tpipiwyczuhx\",\"updated_at\":\"pqjlihhyusps\",\"deleted_at\":\"sdvlmfwdgzxulucv\"},\"display_name\":\"mrsreuzvxurisjnh\"}")
             .toObject(EnvironmentRecord.class);
-        Assertions.assertEquals("slbi", model.kind());
-        Assertions.assertEquals("ojgcyzt", model.id());
-        Assertions.assertEquals("z", model.metadata().self());
-        Assertions.assertEquals("aeqphchqnr", model.metadata().resourceName());
-        Assertions.assertEquals("pxehuwrykqga", model.metadata().createdAt());
-        Assertions.assertEquals("mvikl", model.metadata().updatedAt());
-        Assertions.assertEquals("dvk", model.metadata().deletedAt());
-        Assertions.assertEquals("ejd", model.displayName());
+        Assertions.assertEquals("shfssnrbgyef", model.kind());
+        Assertions.assertEquals("msgaoj", model.id());
+        Assertions.assertEquals("nc", model.metadata().self());
+        Assertions.assertEquals("mrfhirctymox", model.metadata().resourceName());
+        Assertions.assertEquals("tpipiwyczuhx", model.metadata().createdAt());
+        Assertions.assertEquals("pqjlihhyusps", model.metadata().updatedAt());
+        Assertions.assertEquals("sdvlmfwdgzxulucv", model.metadata().deletedAt());
+        Assertions.assertEquals("mrsreuzvxurisjnh", model.displayName());
     }
 }
