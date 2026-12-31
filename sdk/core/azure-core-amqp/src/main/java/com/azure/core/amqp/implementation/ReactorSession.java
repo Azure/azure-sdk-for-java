@@ -30,6 +30,7 @@ import org.apache.qpid.proton.amqp.transport.ErrorCondition;
 import org.apache.qpid.proton.amqp.transport.ReceiverSettleMode;
 import org.apache.qpid.proton.amqp.transport.SenderSettleMode;
 import org.apache.qpid.proton.engine.BaseHandler;
+import org.apache.qpid.proton.engine.EndpointState;
 import org.apache.qpid.proton.engine.Receiver;
 import org.apache.qpid.proton.engine.Sender;
 import reactor.core.Disposable;
@@ -302,7 +303,19 @@ public class ReactorSession implements AmqpSession {
      */
     @Override
     public boolean removeLink(String linkName) {
-        return removeLink(openSendLinks, linkName) || removeLink(openReceiveLinks, linkName);
+        if (linkName == null) {
+            return false;
+        }
+        if (removeLink(openSendLinks, linkName) || removeLink(openReceiveLinks, linkName)) {
+            return true;
+        }
+        for (Map.Entry<String, LinkSubscription<AmqpSendLink>> entry : openSendLinks.entrySet()) {
+            final AmqpSendLink link = entry.getValue().getLink();
+            if (link != null && linkName.equals(link.getLinkName())) {
+                return removeLink(openSendLinks, entry.getKey(), link);
+            }
+        }
+        return false;
     }
 
     /**
@@ -512,8 +525,14 @@ public class ReactorSession implements AmqpSession {
             if (error != null) {
                 return Mono.error(error);
             }
-            logger.atVerbose().addKeyValue(LINK_NAME_KEY, linkName).log("Returning existing send link.");
-            return Mono.just(existing.getLink());
+            if (!existing.getLink().isDisposed()) {
+                logger.atVerbose().addKeyValue(LINK_NAME_KEY, linkName).log("Returning existing send link.");
+                return Mono.just(existing.getLink());
+            }
+            // Local close can precede the peer's terminal event. Do not reuse the closing sender.
+            if (openSendLinks.remove(linkName, existing)) {
+                existing.subscription.dispose();
+            }
         }
 
         final TokenManager tokenManager;
@@ -570,8 +589,18 @@ public class ReactorSession implements AmqpSession {
         AmqpRetryOptions options, TokenManager tokenManager) {
 
         final Sender sender;
+        final String senderLinkName;
         try {
-            sender = protonSession.senderUnsafe(linkName);
+            final Sender candidate = protonSession.senderUnsafe(linkName);
+            if (candidate.getLocalState() == EndpointState.ACTIVE
+                || candidate.getLocalState() == EndpointState.CLOSED) {
+                // Proton keeps the old endpoint until peer closure. A new wrapper needs a fresh attach, not reopen().
+                senderLinkName = StringUtil.getRandomString(linkName);
+                sender = protonSession.senderUnsafe(senderLinkName);
+            } else {
+                senderLinkName = linkName;
+                sender = candidate;
+            }
         } catch (ProtonSessionClosedException e) {
             // The only time Exception can be thrown is in v2 mode with ProtonSession opted-in.
             return new LinkSubscription<>(e);
@@ -591,7 +620,7 @@ public class ReactorSession implements AmqpSession {
         sender.setSource(source);
 
         final SendLinkHandler sendLinkHandler = handlerProvider.createSendLinkHandler(protonSession.getConnectionId(),
-            protonSession.getHostname(), linkName, entityPath);
+            protonSession.getHostname(), senderLinkName, entityPath);
         BaseHandler.setHandler(sender, sendLinkHandler);
 
         sender.open();
@@ -607,7 +636,7 @@ public class ReactorSession implements AmqpSession {
             // the link from the local map, this helps to prevent downstream link recreation attempts while
             // session cleanup is running,
             if (!isDisposed.get()) {
-                removeLink(openSendLinks, linkName);
+                removeLink(openSendLinks, linkName, reactorSender);
             }
         }, () -> {
             if (!isDisposed.get()) {
@@ -615,7 +644,7 @@ public class ReactorSession implements AmqpSession {
                     .addKeyValue(LINK_NAME_KEY, linkName)
                     .log("Complete. Removing and disposing send link.");
 
-                removeLink(openSendLinks, linkName);
+                removeLink(openSendLinks, linkName, reactorSender);
             }
         });
         //@formatter:on
@@ -793,17 +822,24 @@ public class ReactorSession implements AmqpSession {
     }
 
     private <T extends AmqpLink> boolean removeLink(ConcurrentMap<String, LinkSubscription<T>> openLinks, String key) {
+        return removeLink(openLinks, key, null);
+    }
+
+    private <T extends AmqpLink> boolean removeLink(ConcurrentMap<String, LinkSubscription<T>> openLinks, String key,
+        T expectedLink) {
         if (key == null) {
             return false;
         }
 
         synchronized (closeLock) {
-            final LinkSubscription<T> removed = openLinks.remove(key);
-            if (removed != null) {
-                removed.closeAsync(null).subscribe();
+            final LinkSubscription<T> existing = openLinks.get(key);
+            if (existing == null
+                || (expectedLink != null && existing.getLink() != expectedLink)
+                || !openLinks.remove(key, existing)) {
+                return false;
             }
-
-            return removed != null;
+            existing.closeAsync(null).subscribe();
+            return true;
         }
     }
 

@@ -14,15 +14,18 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import reactor.core.scheduler.Scheduler;
+import reactor.core.scheduler.Schedulers;
 import reactor.test.StepVerifier;
 
 import java.time.Duration;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -113,6 +116,42 @@ public class ReactorExecutorTest {
 
         verify(exceptionHandler)
             .onConnectionShutdown(argThat(shutdown -> !shutdown.isTransient() && shutdown.isInitiatedByClient()));
+    }
+
+    @Test
+    public void closeDoesNotCompleteWhileFinalReactorDrainIsRunning() throws InterruptedException {
+        final Scheduler worker = Schedulers.newSingle("reactor-close-order");
+        final CountDownLatch draining = new CountDownLatch(1);
+        final CountDownLatch releaseDrain = new CountDownLatch(1);
+        final AtomicInteger processed = new AtomicInteger();
+        final AtomicBoolean closed = new AtomicBoolean();
+        final ReactorExecutor executor
+            = new ReactorExecutor(reactor, worker, CONNECTION_ID, exceptionHandler, Duration.ofMillis(1), HOSTNAME);
+        when(reactor.process()).thenAnswer(invocation -> {
+            if (processed.incrementAndGet() == 2) {
+                draining.countDown();
+                assertTrue(releaseDrain.await(5, TimeUnit.SECONDS));
+            }
+            return false;
+        });
+        try {
+            executor.start();
+            assertTrue(draining.await(5, TimeUnit.SECONDS));
+            executor.closeAsync().subscribe(unused -> {
+            }, error -> {
+                throw new AssertionError(error);
+            }, () -> closed.set(true));
+            assertFalse(closed.get(), "Close must not permit Proton cleanup during the final reactor drain.");
+            verify(reactor, never()).free();
+            releaseDrain.countDown();
+            executor.closeAsync().block(TIMEOUT);
+            assertTrue(closed.get());
+            verify(reactor).free();
+        } finally {
+            releaseDrain.countDown();
+            executor.closeAsync().block(TIMEOUT);
+            worker.dispose();
+        }
     }
 
     /**

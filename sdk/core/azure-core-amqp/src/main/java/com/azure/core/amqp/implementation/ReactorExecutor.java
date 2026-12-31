@@ -33,6 +33,7 @@ public class ReactorExecutor implements AsyncCloseable {
     private final ClientLogger logger;
     private final AtomicBoolean hasStarted = new AtomicBoolean();
     private final AtomicBoolean isDisposed = new AtomicBoolean();
+    private final AtomicBoolean finalDrainScheduled = new AtomicBoolean();
     private final Sinks.Empty<Void> isClosedMono = Sinks.empty();
 
     private final Object lock = new Object();
@@ -57,7 +58,7 @@ public class ReactorExecutor implements AsyncCloseable {
      * #closeAsync()} is called.
      */
     public void start() {
-        if (isDisposed.get()) {
+        if (isDisposed.get() || finalDrainScheduled.get()) {
             logger.warning("Cannot start reactor when executor has been disposed.");
             return;
         }
@@ -133,17 +134,7 @@ public class ReactorExecutor implements AsyncCloseable {
             this.exceptionHandler.onConnectionError(exception);
         } finally {
             if (!rescheduledReactor) {
-                if (hasStarted.getAndSet(false)) {
-                    logger.verbose("Scheduling reactor to complete pending tasks.");
-                    scheduleCompletePendingTasks();
-                } else {
-                    final String reason
-                        = "Stopping the reactor because thread was interrupted or the reactor has no more events to "
-                            + "process.";
-
-                    logger.info(reason);
-                    close(reason, true);
-                }
+                scheduleCompletePendingTasks();
             }
         }
     }
@@ -152,6 +143,11 @@ public class ReactorExecutor implements AsyncCloseable {
      * Schedules the release of the current reactor after operation timeout has elapsed.
      */
     private void scheduleCompletePendingTasks() {
+        if (!finalDrainScheduled.compareAndSet(false, true)) {
+            return;
+        }
+        // Publish the final drain before clearing hasStarted so closeAsync cannot mistake it for an unused reactor.
+        hasStarted.set(false);
         final Runnable work = () -> {
             logger.info("Processing all pending tasks and closing old reactor.");
             try {
@@ -195,6 +191,10 @@ public class ReactorExecutor implements AsyncCloseable {
         exceptionHandler.onConnectionShutdown(new AmqpShutdownSignal(false, initiatedByClient, reason));
     }
 
+    Mono<Void> isClosed() {
+        return isClosedMono.asMono();
+    }
+
     @Override
     public Mono<Void> closeAsync() {
         if (isDisposed.getAndSet(true)) {
@@ -202,10 +202,10 @@ public class ReactorExecutor implements AsyncCloseable {
         }
 
         // Pending tasks are scheduled to be invoked after the timeout period, which would complete this Mono.
-        if (hasStarted.get()) {
+        if (hasStarted.get() || finalDrainScheduled.get()) {
             scheduleCompletePendingTasks();
         } else {
-            // Rector never started, so just complete this Mono.
+            // Reactor never started, so just complete this Mono.
             close("Closing based on user-invoked close operation.", true);
         }
 

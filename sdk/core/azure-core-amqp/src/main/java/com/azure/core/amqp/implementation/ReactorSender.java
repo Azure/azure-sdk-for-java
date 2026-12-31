@@ -86,8 +86,10 @@ class ReactorSender implements AmqpSendLink, AsyncCloseable, AutoCloseable {
 
     private final AtomicBoolean hasConnected = new AtomicBoolean();
     private final AtomicBoolean isDisposed = new AtomicBoolean();
+    private final AtomicBoolean isCompleteCloseCalled = new AtomicBoolean();
     private final AtomicInteger retryAttempts = new AtomicInteger();
     private final Sinks.Empty<Void> isClosedMono = Sinks.empty();
+    private final Sinks.Empty<Void> terminateEndpointStates = Sinks.empty();
 
     private final Object pendingSendLock = new Object();
     private final ConcurrentHashMap<String, RetriableWorkItem> pendingSendsMap = new ConcurrentHashMap<>();
@@ -153,17 +155,18 @@ class ReactorSender implements AmqpSendLink, AsyncCloseable, AutoCloseable {
             "ReactorSender connectionId[%s] linkName[%s]: Waiting for send and receive handler to be ACTIVE",
             handler.getConnectionId(), handler.getLinkName());
 
-        this.endpointStates = this.handler.getEndpointStates().map(state -> {
-            logger.atVerbose().addKeyValue("state", state).log("onEndpointState");
-            this.hasConnected.set(state == EndpointState.ACTIVE);
-            return AmqpEndpointStateUtil.getConnectionState(state);
-        }).doOnError(error -> {
-            hasConnected.set(false);
-            handleError(error);
-        }).doOnComplete(() -> {
-            hasConnected.set(false);
-            handleClose();
-        }).cache(1);
+        this.endpointStates
+            = this.handler.getEndpointStates().takeUntilOther(terminateEndpointStates.asMono()).map(state -> {
+                logger.atVerbose().addKeyValue("state", state).log("onEndpointState");
+                this.hasConnected.set(state == EndpointState.ACTIVE);
+                return AmqpEndpointStateUtil.getConnectionState(state);
+            }).doOnError(error -> {
+                hasConnected.set(false);
+                handleError(error);
+            }).doOnComplete(() -> {
+                hasConnected.set(false);
+                handleClose();
+            }).cache(1);
 
         this.subscriptions = Disposables.composite(
             this.endpointStates.subscribe(null, e -> logger.warning("Sender link endpoint state signaled error.", e)),
@@ -505,6 +508,9 @@ class ReactorSender implements AmqpSendLink, AsyncCloseable, AutoCloseable {
         addErrorCondition(logger.atVerbose(), errorCondition).log("Setting error condition and disposing. {}", message);
 
         final Runnable closeWork = () -> {
+            if (isCompleteCloseCalled.get()) {
+                return;
+            }
             if (errorCondition != null && sender.getCondition() == null) {
                 sender.setCondition(errorCondition);
             }
@@ -518,18 +524,13 @@ class ReactorSender implements AmqpSendLink, AsyncCloseable, AutoCloseable {
         return Mono.fromRunnable(() -> {
             try {
                 reactorProvider.getReactorDispatcher().invoke(closeWork);
-            } catch (IOException e) {
-                logger.warning("Could not schedule close work. Running manually. And completing close.", e);
-
-                closeWork.run();
-                handleClose();
-            } catch (RejectedExecutionException e) {
-                logger.info("RejectedExecutionException scheduling close work. And completing close.");
-
-                closeWork.run();
-                handleClose();
+            } catch (IOException | RejectedExecutionException e) {
+                logger.warning("Could not schedule close work. Waiting for reactor shutdown before cleanup.", e);
+                closeAfterReactorShutdown(closeWork);
             }
         }).then(isClosedMono.asMono())
+            .timeout(retryOptions.getTryTimeout(), Mono.fromRunnable(this::forceClose).then(isClosedMono.asMono()))
+            .doOnCancel(this::forceClose)
             .publishOn(Schedulers.boundedElastic());
         // @formatter:on
     }
@@ -767,15 +768,62 @@ class ReactorSender implements AmqpSendLink, AsyncCloseable, AutoCloseable {
     }
 
     private void completeClose() {
-        isClosedMono.emitEmpty((signalType, result) -> {
-            addSignalTypeAndResult(logger.atWarning(), signalType, result).log("Unable to emit shutdown signal.");
-            return false;
-        });
+        if (isCompleteCloseCalled.getAndSet(true)) {
+            return;
+        }
 
         subscriptions.dispose();
 
         if (tokenManager != null) {
             tokenManager.close();
+        }
+        handler.close();
+        sender.free();
+
+        isClosedMono.emitEmpty((signalType, result) -> {
+            addSignalTypeAndResult(logger.atWarning(), signalType, result).log("Unable to emit shutdown signal.");
+            return false;
+        });
+    }
+
+    private void forceClose() {
+        if (isCompleteCloseCalled.get()) {
+            return;
+        }
+        logger.warning("Close wait ended before remote acknowledgement. Finalizing send link locally.");
+        try {
+            reactorProvider.getReactorDispatcher().invoke(this::forceCloseWork);
+        } catch (IOException | RejectedExecutionException error) {
+            logger.warning("Could not dispatch forced close. Waiting for reactor shutdown before cleanup.", error);
+        }
+        closeAfterReactorShutdown(this::forceCloseWork);
+    }
+
+    private void closeAfterReactorShutdown(Runnable closeWork) {
+        if (isCompleteCloseCalled.get()) {
+            return;
+        }
+        reactorProvider.getReactorClosed().takeUntilOther(isClosedMono.asMono()).subscribe(null, error -> {
+            logger.warning("Error waiting for reactor shutdown before send-link cleanup.", error);
+            isClosedMono.emitError(error, Sinks.EmitFailureHandler.FAIL_FAST);
+        }, () -> {
+            if (!isCompleteCloseCalled.get()) {
+                closeWork.run();
+                forceCloseWork();
+            }
+        });
+    }
+
+    private void forceCloseWork() {
+        if (isCompleteCloseCalled.get()) {
+            return;
+        }
+        terminateEndpointStates.emitEmpty((signalType, result) -> {
+            addSignalTypeAndResult(logger.atVerbose(), signalType, result).log("Endpoint states already terminated.");
+            return false;
+        });
+        if (!isCompleteCloseCalled.get()) {
+            handleClose();
         }
     }
 
