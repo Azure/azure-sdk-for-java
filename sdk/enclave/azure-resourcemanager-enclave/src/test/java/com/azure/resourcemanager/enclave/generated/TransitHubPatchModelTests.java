@@ -20,32 +20,33 @@ public final class TransitHubPatchModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TransitHubPatchModel model = BinaryData.fromString(
-            "{\"properties\":{\"state\":\"Failed\",\"transitOption\":{\"type\":\"Peering\",\"params\":{\"scaleUnits\":9072853354036346008,\"remoteVirtualNetworkId\":\"qrouda\"}},\"securityProvider\":\"AzureFirewall\"},\"tags\":{\"r\":\"h\"}}")
+            "{\"properties\":{\"state\":\"Active\",\"transitOption\":{\"type\":\"ExpressRoute\",\"params\":{\"scaleUnits\":3829870801328215256,\"remoteVirtualNetworkId\":\"pmpdn\"}},\"securityProvider\":\"AzureFirewall\"},\"tags\":{\"pqfrtqlkz\":\"waoqvmmb\",\"kxlzyqdrfeg\":\"egnitg\",\"lwigdivbkbx\":\"ealzxwhcansymoyq\",\"wasqvdaeyyg\":\"omfaj\"}}")
             .toObject(TransitHubPatchModel.class);
-        Assertions.assertEquals(TransitHubState.FAILED, model.properties().state());
-        Assertions.assertEquals(TransitOptionType.PEERING, model.properties().transitOption().type());
-        Assertions.assertEquals(9072853354036346008L, model.properties().transitOption().params().scaleUnits());
-        Assertions.assertEquals("qrouda", model.properties().transitOption().params().remoteVirtualNetworkId());
+        Assertions.assertEquals(TransitHubState.ACTIVE, model.properties().state());
+        Assertions.assertEquals(TransitOptionType.EXPRESS_ROUTE, model.properties().transitOption().type());
+        Assertions.assertEquals(3829870801328215256L, model.properties().transitOption().params().scaleUnits());
+        Assertions.assertEquals("pmpdn", model.properties().transitOption().params().remoteVirtualNetworkId());
         Assertions.assertEquals(SecurityProvider.AZURE_FIREWALL, model.properties().securityProvider());
-        Assertions.assertEquals("h", model.tags().get("r"));
+        Assertions.assertEquals("waoqvmmb", model.tags().get("pqfrtqlkz"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         TransitHubPatchModel model = new TransitHubPatchModel()
-            .withProperties(new TransitHubPatchProperties().withState(TransitHubState.FAILED)
-                .withTransitOption(new TransitOption().withType(TransitOptionType.PEERING)
-                    .withParams(new TransitOptionParams().withScaleUnits(9072853354036346008L)
-                        .withRemoteVirtualNetworkId("qrouda")))
+            .withProperties(new TransitHubPatchProperties().withState(TransitHubState.ACTIVE)
+                .withTransitOption(new TransitOption().withType(TransitOptionType.EXPRESS_ROUTE)
+                    .withParams(new TransitOptionParams().withScaleUnits(3829870801328215256L)
+                        .withRemoteVirtualNetworkId("pmpdn")))
                 .withSecurityProvider(SecurityProvider.AZURE_FIREWALL))
-            .withTags(mapOf("r", "h"));
+            .withTags(mapOf("pqfrtqlkz", "waoqvmmb", "kxlzyqdrfeg", "egnitg", "lwigdivbkbx", "ealzxwhcansymoyq",
+                "wasqvdaeyyg", "omfaj"));
         model = BinaryData.fromObject(model).toObject(TransitHubPatchModel.class);
-        Assertions.assertEquals(TransitHubState.FAILED, model.properties().state());
-        Assertions.assertEquals(TransitOptionType.PEERING, model.properties().transitOption().type());
-        Assertions.assertEquals(9072853354036346008L, model.properties().transitOption().params().scaleUnits());
-        Assertions.assertEquals("qrouda", model.properties().transitOption().params().remoteVirtualNetworkId());
+        Assertions.assertEquals(TransitHubState.ACTIVE, model.properties().state());
+        Assertions.assertEquals(TransitOptionType.EXPRESS_ROUTE, model.properties().transitOption().type());
+        Assertions.assertEquals(3829870801328215256L, model.properties().transitOption().params().scaleUnits());
+        Assertions.assertEquals("pmpdn", model.properties().transitOption().params().remoteVirtualNetworkId());
         Assertions.assertEquals(SecurityProvider.AZURE_FIREWALL, model.properties().securityProvider());
-        Assertions.assertEquals("h", model.tags().get("r"));
+        Assertions.assertEquals("waoqvmmb", model.tags().get("pqfrtqlkz"));
     }
 
     // Use "Map.of" if available

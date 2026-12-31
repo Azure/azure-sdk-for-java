@@ -22,7 +22,7 @@ public final class DedicatedHubsGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"vHubResourceId\":\"iqm\",\"firewallResourceId\":\"bhikeaqgr\",\"firewallPolicyResourceId\":\"pomxpu\",\"designation\":\"Reserved\",\"provisioningState\":\"Creating\"},\"location\":\"jyies\",\"tags\":{\"mpyzgleo\":\"iqbuou\",\"bwwzvdajf\":\"jsb\",\"lwixvtbou\":\"nncfmaciqgjjrlhi\"},\"id\":\"uxtndopgjttbasua\",\"name\":\"ap\",\"type\":\"lndbeaqbkixv\"}";
+            = "{\"properties\":{\"vHubResourceId\":\"lfxlupibaqzizxzp\",\"firewallResourceId\":\"eghlw\",\"firewallPolicyResourceId\":\"ogvgfklqiyn\",\"designation\":\"Pooled\",\"provisioningState\":\"Running\"},\"location\":\"sbfvdstrkzxsgtzn\",\"tags\":{\"o\":\"rds\"},\"id\":\"pimyndnoxax\",\"name\":\"rqaqotn\",\"type\":\"dxolousdv\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,11 +32,11 @@ public final class DedicatedHubsGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         DedicatedHubResource response = manager.dedicatedHubs()
-            .getWithResponse("p", "hazyntacihnco", "mip", com.azure.core.util.Context.NONE)
+            .getWithResponse("sykdtoi", "oancdrco", "nvxuldxonckb", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("jyies", response.location());
-        Assertions.assertEquals("iqbuou", response.tags().get("mpyzgleo"));
-        Assertions.assertEquals(Designation.RESERVED, response.properties().designation());
+        Assertions.assertEquals("sbfvdstrkzxsgtzn", response.location());
+        Assertions.assertEquals("rds", response.tags().get("o"));
+        Assertions.assertEquals(Designation.POOLED, response.properties().designation());
     }
 }

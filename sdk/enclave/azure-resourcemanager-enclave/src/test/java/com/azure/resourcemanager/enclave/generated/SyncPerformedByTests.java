@@ -11,7 +11,7 @@ public final class SyncPerformedByTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SyncPerformedBy model = BinaryData.fromString(
-            "{\"principalId\":\"xwaabzmifrygznmm\",\"principalType\":\"xrizkzobgop\",\"tenantId\":\"lhslnelxieixyn\",\"performedAt\":\"2020-12-30T23:38:23Z\",\"correlationId\":\"xecwcro\"}")
+            "{\"principalId\":\"lqqmpiz\",\"principalType\":\"uwnpqxpxiwfcng\",\"tenantId\":\"saasiixtmkzj\",\"performedAt\":\"2021-07-07T22:59:55Z\",\"correlationId\":\"viirhgfgrws\"}")
             .toObject(SyncPerformedBy.class);
     }
 }

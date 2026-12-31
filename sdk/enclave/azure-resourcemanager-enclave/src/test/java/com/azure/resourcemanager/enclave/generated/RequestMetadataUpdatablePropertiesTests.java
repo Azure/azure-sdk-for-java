@@ -13,24 +13,25 @@ public final class RequestMetadataUpdatablePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RequestMetadataUpdatableProperties model = BinaryData.fromString(
-            "{\"resourceAction\":\"ev\",\"approvalCallbackRoute\":\"lyokrrrou\",\"approvalCallbackPayload\":\"vnsasbcrymodi\",\"approvalStatus\":\"Expired\"}")
+            "{\"resourceAction\":\"kphyjdxrav\",\"approvalCallbackRoute\":\"qdbrxmrgc\",\"approvalCallbackPayload\":\"apx\",\"approvalStatus\":\"Approved\"}")
             .toObject(RequestMetadataUpdatableProperties.class);
-        Assertions.assertEquals("ev", model.resourceAction());
-        Assertions.assertEquals("lyokrrrou", model.approvalCallbackRoute());
-        Assertions.assertEquals("vnsasbcrymodi", model.approvalCallbackPayload());
-        Assertions.assertEquals(ApprovalStatus.EXPIRED, model.approvalStatus());
+        Assertions.assertEquals("kphyjdxrav", model.resourceAction());
+        Assertions.assertEquals("qdbrxmrgc", model.approvalCallbackRoute());
+        Assertions.assertEquals("apx", model.approvalCallbackPayload());
+        Assertions.assertEquals(ApprovalStatus.APPROVED, model.approvalStatus());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RequestMetadataUpdatableProperties model = new RequestMetadataUpdatableProperties().withResourceAction("ev")
-            .withApprovalCallbackRoute("lyokrrrou")
-            .withApprovalCallbackPayload("vnsasbcrymodi")
-            .withApprovalStatus(ApprovalStatus.EXPIRED);
+        RequestMetadataUpdatableProperties model
+            = new RequestMetadataUpdatableProperties().withResourceAction("kphyjdxrav")
+                .withApprovalCallbackRoute("qdbrxmrgc")
+                .withApprovalCallbackPayload("apx")
+                .withApprovalStatus(ApprovalStatus.APPROVED);
         model = BinaryData.fromObject(model).toObject(RequestMetadataUpdatableProperties.class);
-        Assertions.assertEquals("ev", model.resourceAction());
-        Assertions.assertEquals("lyokrrrou", model.approvalCallbackRoute());
-        Assertions.assertEquals("vnsasbcrymodi", model.approvalCallbackPayload());
-        Assertions.assertEquals(ApprovalStatus.EXPIRED, model.approvalStatus());
+        Assertions.assertEquals("kphyjdxrav", model.resourceAction());
+        Assertions.assertEquals("qdbrxmrgc", model.approvalCallbackRoute());
+        Assertions.assertEquals("apx", model.approvalCallbackPayload());
+        Assertions.assertEquals(ApprovalStatus.APPROVED, model.approvalStatus());
     }
 }

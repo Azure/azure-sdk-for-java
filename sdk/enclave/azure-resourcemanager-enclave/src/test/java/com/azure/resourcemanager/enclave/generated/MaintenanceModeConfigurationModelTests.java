@@ -17,26 +17,25 @@ public final class MaintenanceModeConfigurationModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MaintenanceModeConfigurationModel model = BinaryData.fromString(
-            "{\"mode\":\"On\",\"principals\":[{\"id\":\"wxdndnvowgujjug\",\"type\":\"ServicePrincipal\"},{\"id\":\"kcglhslaz\",\"type\":\"ServicePrincipal\"}],\"justification\":\"Off\"}")
+            "{\"mode\":\"Off\",\"principals\":[{\"id\":\"xfw\",\"type\":\"Group\"},{\"id\":\"bcibvyvdcsitynn\",\"type\":\"ServicePrincipal\"}],\"justification\":\"Networking\"}")
             .toObject(MaintenanceModeConfigurationModel.class);
-        Assertions.assertEquals(MaintenanceModeConfigurationModelMode.ON, model.mode());
-        Assertions.assertEquals("wxdndnvowgujjug", model.principals().get(0).id());
-        Assertions.assertEquals(PrincipalType.SERVICE_PRINCIPAL, model.principals().get(0).type());
-        Assertions.assertEquals(MaintenanceModeConfigurationModelJustification.OFF, model.justification());
+        Assertions.assertEquals(MaintenanceModeConfigurationModelMode.OFF, model.mode());
+        Assertions.assertEquals("xfw", model.principals().get(0).id());
+        Assertions.assertEquals(PrincipalType.GROUP, model.principals().get(0).type());
+        Assertions.assertEquals(MaintenanceModeConfigurationModelJustification.NETWORKING, model.justification());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MaintenanceModeConfigurationModel model
-            = new MaintenanceModeConfigurationModel().withMode(MaintenanceModeConfigurationModelMode.ON)
-                .withPrincipals(
-                    Arrays.asList(new Principal().withId("wxdndnvowgujjug").withType(PrincipalType.SERVICE_PRINCIPAL),
-                        new Principal().withId("kcglhslaz").withType(PrincipalType.SERVICE_PRINCIPAL)))
-                .withJustification(MaintenanceModeConfigurationModelJustification.OFF);
+            = new MaintenanceModeConfigurationModel().withMode(MaintenanceModeConfigurationModelMode.OFF)
+                .withPrincipals(Arrays.asList(new Principal().withId("xfw").withType(PrincipalType.GROUP),
+                    new Principal().withId("bcibvyvdcsitynn").withType(PrincipalType.SERVICE_PRINCIPAL)))
+                .withJustification(MaintenanceModeConfigurationModelJustification.NETWORKING);
         model = BinaryData.fromObject(model).toObject(MaintenanceModeConfigurationModel.class);
-        Assertions.assertEquals(MaintenanceModeConfigurationModelMode.ON, model.mode());
-        Assertions.assertEquals("wxdndnvowgujjug", model.principals().get(0).id());
-        Assertions.assertEquals(PrincipalType.SERVICE_PRINCIPAL, model.principals().get(0).type());
-        Assertions.assertEquals(MaintenanceModeConfigurationModelJustification.OFF, model.justification());
+        Assertions.assertEquals(MaintenanceModeConfigurationModelMode.OFF, model.mode());
+        Assertions.assertEquals("xfw", model.principals().get(0).id());
+        Assertions.assertEquals(PrincipalType.GROUP, model.principals().get(0).type());
+        Assertions.assertEquals(MaintenanceModeConfigurationModelJustification.NETWORKING, model.justification());
     }
 }

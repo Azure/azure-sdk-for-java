@@ -31,10 +31,10 @@ public final class CommunitiesCheckAddressSpaceAvailabilityWithResponseMockTests
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         CheckAddressSpaceAvailabilityResponse response = manager.communities()
-            .checkAddressSpaceAvailabilityWithResponse("cxetyvkunmignoh", "k",
-                new CheckAddressSpaceAvailabilityRequest().withCommunityResourceId("gqogjwpindedva")
-                    .withPrefixLength(1580003310)
-                    .withAddressSpace("hmedeilbjywfcfxz"),
+            .checkAddressSpaceAvailabilityWithResponse("ygnxcgjtfrnqukt", "fnslnlrxsmy",
+                new CheckAddressSpaceAvailabilityRequest().withCommunityResourceId("trwntfmtbgw")
+                    .withPrefixLength(1295049399)
+                    .withAddressSpace("nazku"),
                 com.azure.core.util.Context.NONE)
             .getValue();
 

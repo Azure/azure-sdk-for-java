@@ -13,7 +13,7 @@ public final class DedicatedHubPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DedicatedHubProperties model = BinaryData.fromString(
-            "{\"vHubResourceId\":\"jq\",\"firewallResourceId\":\"rgz\",\"firewallPolicyResourceId\":\"rlazszrnw\",\"designation\":\"Reserved\",\"provisioningState\":\"Succeeded\"}")
+            "{\"vHubResourceId\":\"eyebizikayuhql\",\"firewallResourceId\":\"bs\",\"firewallPolicyResourceId\":\"bqwrvtldgm\",\"designation\":\"Reserved\",\"provisioningState\":\"Running\"}")
             .toObject(DedicatedHubProperties.class);
         Assertions.assertEquals(Designation.RESERVED, model.designation());
     }

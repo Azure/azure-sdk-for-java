@@ -15,32 +15,32 @@ public final class EnclaveConnectionResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EnclaveConnectionResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"state\":\"Failed\",\"communityResourceId\":\"lcwkhihihlhz\",\"sourceResourceId\":\"sqtzbsrg\",\"sourceCidr\":\"wcjhfgmv\",\"destinationEndpointId\":\"cact\",\"provisioningState\":\"Creating\",\"resourceCollection\":[\"e\",\"owcluqo\"],\"updateMode\":\"Automatic\"},\"location\":\"vgqouwifzmpj\",\"tags\":{\"grttikteusqczk\":\"vqikfxcvhrfsphu\",\"qcuubgqibrta\":\"yklxubyjaffmmfbl\",\"lqxihhrmooiz\":\"metttwgd\"},\"id\":\"seypxiutcxapz\",\"name\":\"y\",\"type\":\"petogebjox\"}")
+            "{\"properties\":{\"state\":\"Failed\",\"communityResourceId\":\"dqns\",\"sourceResourceId\":\"fzpbgtgkyl\",\"sourceCidr\":\"ghrjeuutl\",\"destinationEndpointId\":\"xezw\",\"provisioningState\":\"Running\",\"resourceCollection\":[\"bwnhhtql\",\"ehgpp\"],\"updateMode\":\"Automatic\"},\"location\":\"hpfeoajvgcxtxjc\",\"tags\":{\"kssjhoiftxfk\":\"afidltugsres\",\"tillucbiqtg\":\"wegprh\",\"hm\":\"q\",\"lllibph\":\"wsldrizetpwbr\"},\"id\":\"qzmiza\",\"name\":\"a\",\"type\":\"ankjpdnjzh\"}")
             .toObject(EnclaveConnectionResourceInner.class);
-        Assertions.assertEquals("vgqouwifzmpj", model.location());
-        Assertions.assertEquals("vqikfxcvhrfsphu", model.tags().get("grttikteusqczk"));
-        Assertions.assertEquals("lcwkhihihlhz", model.properties().communityResourceId());
-        Assertions.assertEquals("sqtzbsrg", model.properties().sourceResourceId());
-        Assertions.assertEquals("wcjhfgmv", model.properties().sourceCidr());
-        Assertions.assertEquals("cact", model.properties().destinationEndpointId());
+        Assertions.assertEquals("hpfeoajvgcxtxjc", model.location());
+        Assertions.assertEquals("afidltugsres", model.tags().get("kssjhoiftxfk"));
+        Assertions.assertEquals("dqns", model.properties().communityResourceId());
+        Assertions.assertEquals("fzpbgtgkyl", model.properties().sourceResourceId());
+        Assertions.assertEquals("ghrjeuutl", model.properties().sourceCidr());
+        Assertions.assertEquals("xezw", model.properties().destinationEndpointId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EnclaveConnectionResourceInner model = new EnclaveConnectionResourceInner().withLocation("vgqouwifzmpj")
-            .withTags(mapOf("grttikteusqczk", "vqikfxcvhrfsphu", "qcuubgqibrta", "yklxubyjaffmmfbl", "lqxihhrmooiz",
-                "metttwgd"))
-            .withProperties(new EnclaveConnectionProperties().withCommunityResourceId("lcwkhihihlhz")
-                .withSourceResourceId("sqtzbsrg")
-                .withSourceCidr("wcjhfgmv")
-                .withDestinationEndpointId("cact"));
+        EnclaveConnectionResourceInner model = new EnclaveConnectionResourceInner().withLocation("hpfeoajvgcxtxjc")
+            .withTags(
+                mapOf("kssjhoiftxfk", "afidltugsres", "tillucbiqtg", "wegprh", "hm", "q", "lllibph", "wsldrizetpwbr"))
+            .withProperties(new EnclaveConnectionProperties().withCommunityResourceId("dqns")
+                .withSourceResourceId("fzpbgtgkyl")
+                .withSourceCidr("ghrjeuutl")
+                .withDestinationEndpointId("xezw"));
         model = BinaryData.fromObject(model).toObject(EnclaveConnectionResourceInner.class);
-        Assertions.assertEquals("vgqouwifzmpj", model.location());
-        Assertions.assertEquals("vqikfxcvhrfsphu", model.tags().get("grttikteusqczk"));
-        Assertions.assertEquals("lcwkhihihlhz", model.properties().communityResourceId());
-        Assertions.assertEquals("sqtzbsrg", model.properties().sourceResourceId());
-        Assertions.assertEquals("wcjhfgmv", model.properties().sourceCidr());
-        Assertions.assertEquals("cact", model.properties().destinationEndpointId());
+        Assertions.assertEquals("hpfeoajvgcxtxjc", model.location());
+        Assertions.assertEquals("afidltugsres", model.tags().get("kssjhoiftxfk"));
+        Assertions.assertEquals("dqns", model.properties().communityResourceId());
+        Assertions.assertEquals("fzpbgtgkyl", model.properties().sourceResourceId());
+        Assertions.assertEquals("ghrjeuutl", model.properties().sourceCidr());
+        Assertions.assertEquals("xezw", model.properties().destinationEndpointId());
     }
 
     // Use "Map.of" if available

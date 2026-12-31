@@ -23,7 +23,7 @@ import reactor.core.publisher.Mono;
 public final class EnclaveConnectionsHandleApprovalCreationMockTests {
     @Test
     public void testHandleApprovalCreation() throws Exception {
-        String responseStr = "{\"message\":\"owgw\"}";
+        String responseStr = "{\"message\":\"njdllwktlepowavv\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,13 +33,13 @@ public final class EnclaveConnectionsHandleApprovalCreationMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ApprovalActionResponse response = manager.enclaveConnections()
-            .handleApprovalCreation("rpl", "xlaj",
+            .handleApprovalCreation("xshanzb", "iadhbatec",
                 new ApprovalCallbackRequest()
-                    .withResourceRequestAction(ApprovalCallbackRequestResourceRequestAction.UPDATE)
+                    .withResourceRequestAction(ApprovalCallbackRequestResourceRequestAction.RESET)
                     .withApprovalStatus(ApprovalCallbackRequestApprovalStatus.REJECTED)
-                    .withApprovalCallbackPayload("quevham"),
+                    .withApprovalCallbackPayload("dohzniucbdaombwi"),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("owgw", response.message());
+        Assertions.assertEquals("njdllwktlepowavv", response.message());
     }
 }

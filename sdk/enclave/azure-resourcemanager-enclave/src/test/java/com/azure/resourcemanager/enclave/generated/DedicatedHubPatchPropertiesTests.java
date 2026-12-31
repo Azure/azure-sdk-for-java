@@ -13,14 +13,14 @@ public final class DedicatedHubPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         DedicatedHubPatchProperties model
-            = BinaryData.fromString("{\"designation\":\"Reserved\"}").toObject(DedicatedHubPatchProperties.class);
-        Assertions.assertEquals(Designation.RESERVED, model.designation());
+            = BinaryData.fromString("{\"designation\":\"Pooled\"}").toObject(DedicatedHubPatchProperties.class);
+        Assertions.assertEquals(Designation.POOLED, model.designation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DedicatedHubPatchProperties model = new DedicatedHubPatchProperties().withDesignation(Designation.RESERVED);
+        DedicatedHubPatchProperties model = new DedicatedHubPatchProperties().withDesignation(Designation.POOLED);
         model = BinaryData.fromObject(model).toObject(DedicatedHubPatchProperties.class);
-        Assertions.assertEquals(Designation.RESERVED, model.designation());
+        Assertions.assertEquals(Designation.POOLED, model.designation());
     }
 }

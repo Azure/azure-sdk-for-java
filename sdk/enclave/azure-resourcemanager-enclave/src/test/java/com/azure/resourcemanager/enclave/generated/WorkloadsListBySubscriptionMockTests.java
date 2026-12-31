@@ -22,7 +22,7 @@ public final class WorkloadsListBySubscriptionMockTests {
     @Test
     public void testListBySubscription() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Accepted\",\"resourceGroupCollection\":[\"ylmbkzudni\",\"rfih\",\"tjewlpxuzzj\",\"nrefqyh\"],\"managedOnBehalfOfConfiguration\":{\"moboBrokerResources\":[{\"id\":\"hiqakydiwfbrk\"},{\"id\":\"zdq\"}]}},\"location\":\"hcspo\",\"tags\":{\"bjfu\":\"axsipietgb\",\"pnfpubntnbat\":\"bmoichd\",\"uhplrvkmjcwmjv\":\"viqsowsaaelcattc\",\"sfxsf\":\"gfggcvkyylizrzbj\"},\"id\":\"ztlvtmvagbwidqlv\",\"name\":\"ukoveofi\",\"type\":\"rvjfnmjmvlw\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Running\",\"resourceGroupCollection\":[\"qdsmjtg\"],\"managedOnBehalfOfConfiguration\":{\"moboBrokerResources\":[{\"id\":\"kkileplkc\"},{\"id\":\"knh\"}]}},\"location\":\"bbaedorvvm\",\"tags\":{\"dhp\":\"oygbdgwumgxd\"},\"id\":\"bgd\",\"name\":\"xjd\",\"type\":\"vjsaqwotm\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,10 +32,10 @@ public final class WorkloadsListBySubscriptionMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<WorkloadResource> response
-            = manager.workloads().listBySubscription("mykyujxsglhs", com.azure.core.util.Context.NONE);
+            = manager.workloads().listBySubscription("vvruxwi", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("hcspo", response.iterator().next().location());
-        Assertions.assertEquals("axsipietgb", response.iterator().next().tags().get("bjfu"));
-        Assertions.assertEquals("ylmbkzudni", response.iterator().next().properties().resourceGroupCollection().get(0));
+        Assertions.assertEquals("bbaedorvvm", response.iterator().next().location());
+        Assertions.assertEquals("oygbdgwumgxd", response.iterator().next().tags().get("dhp"));
+        Assertions.assertEquals("qdsmjtg", response.iterator().next().properties().resourceGroupCollection().get(0));
     }
 }

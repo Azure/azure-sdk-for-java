@@ -22,7 +22,7 @@ import reactor.core.publisher.Mono;
 public final class EnclaveEndpointsHandleApprovalDeletionMockTests {
     @Test
     public void testHandleApprovalDeletion() throws Exception {
-        String responseStr = "{\"message\":\"wtltngvmreuptrk\"}";
+        String responseStr = "{\"message\":\"wimaaneakhtmh\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,10 +32,10 @@ public final class EnclaveEndpointsHandleApprovalDeletionMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ApprovalActionResponse response = manager.enclaveEndpoints()
-            .handleApprovalDeletion("lpolwzrghsrle", "nkfscjfn", "jwvuag", new ApprovalDeletionCallbackRequest()
+            .handleApprovalDeletion("zawatuwqkokbc", "othymgobl", "msn", new ApprovalDeletionCallbackRequest()
                 .withResourceRequestAction(ApprovalDeletionCallbackRequestResourceRequestAction.DELETE),
                 com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("wtltngvmreuptrk", response.message());
+        Assertions.assertEquals("wimaaneakhtmh", response.message());
     }
 }

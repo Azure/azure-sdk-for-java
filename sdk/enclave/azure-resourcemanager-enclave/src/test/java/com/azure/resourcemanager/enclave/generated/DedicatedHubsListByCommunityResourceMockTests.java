@@ -23,7 +23,7 @@ public final class DedicatedHubsListByCommunityResourceMockTests {
     @Test
     public void testListByCommunityResource() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"vHubResourceId\":\"ezolgjzm\",\"firewallResourceId\":\"uydoccnx\",\"firewallPolicyResourceId\":\"anzbui\",\"designation\":\"Reserved\",\"provisioningState\":\"Deleting\"},\"location\":\"ecaatsdohzniuc\",\"tags\":{\"jdllwktle\":\"ombwii\",\"lynkgfcfdruw\":\"owavvqxuajgcqw\",\"xxtclhuulri\":\"i\"},\"id\":\"byokvjgbzsxe\",\"name\":\"rsltt\",\"type\":\"yhcdjwsuoardnag\"}]}";
+            = "{\"value\":[{\"properties\":{\"vHubResourceId\":\"jdrpizfulgycts\",\"firewallResourceId\":\"tqgkujd\",\"firewallPolicyResourceId\":\"oxrqw\",\"designation\":\"Pooled\",\"provisioningState\":\"NotSpecified\"},\"location\":\"igapdy\",\"tags\":{\"mmkfq\":\"keejdpdfht\",\"qulw\":\"r\"},\"id\":\"trj\",\"name\":\"eqkvyhzokpoyu\",\"type\":\"h\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,11 +32,11 @@ public final class DedicatedHubsListByCommunityResourceMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        PagedIterable<DedicatedHubResource> response = manager.dedicatedHubs()
-            .listByCommunityResource("lwynpbbfqvzfj", "spugzfeuzjljmph", com.azure.core.util.Context.NONE);
+        PagedIterable<DedicatedHubResource> response
+            = manager.dedicatedHubs().listByCommunityResource("g", "tqm", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("ecaatsdohzniuc", response.iterator().next().location());
-        Assertions.assertEquals("ombwii", response.iterator().next().tags().get("jdllwktle"));
-        Assertions.assertEquals(Designation.RESERVED, response.iterator().next().properties().designation());
+        Assertions.assertEquals("igapdy", response.iterator().next().location());
+        Assertions.assertEquals("keejdpdfht", response.iterator().next().tags().get("mmkfq"));
+        Assertions.assertEquals(Designation.POOLED, response.iterator().next().properties().designation());
     }
 }

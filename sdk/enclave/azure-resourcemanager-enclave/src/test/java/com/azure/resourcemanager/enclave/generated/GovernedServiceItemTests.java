@@ -16,24 +16,24 @@ public final class GovernedServiceItemTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         GovernedServiceItem model = BinaryData.fromString(
-            "{\"serviceId\":\"PostgreSQL\",\"serviceName\":\"bonqvpkvlrxnjeas\",\"option\":\"ExceptionOnly\",\"enforcement\":\"Enabled\",\"policyAction\":\"AuditOnly\",\"initiatives\":[\"keyyi\",\"nj\",\"dlwtgrhpdj\"]}")
+            "{\"serviceId\":\"AppService\",\"serviceName\":\"umasxazjpq\",\"option\":\"Allow\",\"enforcement\":\"Enabled\",\"policyAction\":\"Enforce\",\"initiatives\":[\"xhejjzzvdud\",\"wdslfhotwmcy\",\"pwlbjnpg\"]}")
             .toObject(GovernedServiceItem.class);
-        Assertions.assertEquals(ServiceIdentifier.POSTGRE_SQL, model.serviceId());
-        Assertions.assertEquals(GovernedServiceItemOption.EXCEPTION_ONLY, model.option());
+        Assertions.assertEquals(ServiceIdentifier.APP_SERVICE, model.serviceId());
+        Assertions.assertEquals(GovernedServiceItemOption.ALLOW, model.option());
         Assertions.assertEquals(GovernedServiceItemEnforcement.ENABLED, model.enforcement());
-        Assertions.assertEquals(GovernedServiceItemPolicyAction.AUDIT_ONLY, model.policyAction());
+        Assertions.assertEquals(GovernedServiceItemPolicyAction.ENFORCE, model.policyAction());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        GovernedServiceItem model = new GovernedServiceItem().withServiceId(ServiceIdentifier.POSTGRE_SQL)
-            .withOption(GovernedServiceItemOption.EXCEPTION_ONLY)
+        GovernedServiceItem model = new GovernedServiceItem().withServiceId(ServiceIdentifier.APP_SERVICE)
+            .withOption(GovernedServiceItemOption.ALLOW)
             .withEnforcement(GovernedServiceItemEnforcement.ENABLED)
-            .withPolicyAction(GovernedServiceItemPolicyAction.AUDIT_ONLY);
+            .withPolicyAction(GovernedServiceItemPolicyAction.ENFORCE);
         model = BinaryData.fromObject(model).toObject(GovernedServiceItem.class);
-        Assertions.assertEquals(ServiceIdentifier.POSTGRE_SQL, model.serviceId());
-        Assertions.assertEquals(GovernedServiceItemOption.EXCEPTION_ONLY, model.option());
+        Assertions.assertEquals(ServiceIdentifier.APP_SERVICE, model.serviceId());
+        Assertions.assertEquals(GovernedServiceItemOption.ALLOW, model.option());
         Assertions.assertEquals(GovernedServiceItemEnforcement.ENABLED, model.enforcement());
-        Assertions.assertEquals(GovernedServiceItemPolicyAction.AUDIT_ONLY, model.policyAction());
+        Assertions.assertEquals(GovernedServiceItemPolicyAction.ENFORCE, model.policyAction());
     }
 }

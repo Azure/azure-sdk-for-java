@@ -21,7 +21,7 @@ public final class EnclaveConnectionsGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"state\":\"Active\",\"communityResourceId\":\"hlwyjfnqzocrd\",\"sourceResourceId\":\"gczeuntgx\",\"sourceCidr\":\"ca\",\"destinationEndpointId\":\"ttie\",\"provisioningState\":\"Running\",\"resourceCollection\":[\"vnyttzgi\"],\"updateMode\":\"Automatic\"},\"location\":\"ihlgm\",\"tags\":{\"rndpgfjodhdaqotw\":\"hlqtxnrflkn\"},\"id\":\"hipx\",\"name\":\"gsabvcipowzafc\",\"type\":\"uumljcirvpefyc\"}";
+            = "{\"properties\":{\"state\":\"Active\",\"communityResourceId\":\"x\",\"sourceResourceId\":\"et\",\"sourceCidr\":\"zjwotnxlkfhglh\",\"destinationEndpointId\":\"foxqwecrsn\",\"provisioningState\":\"Succeeded\",\"resourceCollection\":[\"lqxov\",\"pqibukklv\",\"rl\"],\"updateMode\":\"Automatic\"},\"location\":\"cme\",\"tags\":{\"dsyenzsieuscpl\":\"czivfqbqna\"},\"id\":\"yvdgxlyzk\",\"name\":\"itdshezsvkolru\",\"type\":\"jovmozsaye\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,14 +31,14 @@ public final class EnclaveConnectionsGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         EnclaveConnectionResource response = manager.enclaveConnections()
-            .getByResourceGroupWithResponse("xdqaolfylnkkb", "pjvlywltmfwo", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("ai", "muqkevzgjypanhx", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("ihlgm", response.location());
-        Assertions.assertEquals("hlqtxnrflkn", response.tags().get("rndpgfjodhdaqotw"));
-        Assertions.assertEquals("hlwyjfnqzocrd", response.properties().communityResourceId());
-        Assertions.assertEquals("gczeuntgx", response.properties().sourceResourceId());
-        Assertions.assertEquals("ca", response.properties().sourceCidr());
-        Assertions.assertEquals("ttie", response.properties().destinationEndpointId());
+        Assertions.assertEquals("cme", response.location());
+        Assertions.assertEquals("czivfqbqna", response.tags().get("dsyenzsieuscpl"));
+        Assertions.assertEquals("x", response.properties().communityResourceId());
+        Assertions.assertEquals("et", response.properties().sourceResourceId());
+        Assertions.assertEquals("zjwotnxlkfhglh", response.properties().sourceCidr());
+        Assertions.assertEquals("foxqwecrsn", response.properties().destinationEndpointId());
     }
 }

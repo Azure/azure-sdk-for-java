@@ -21,7 +21,7 @@ public final class OperationsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"name\":\"obdxnazpmkmlm\",\"isDataAction\":false,\"display\":{\"provider\":\"zopjhbzxliohr\",\"resource\":\"dtfgxqbawpcbb\",\"operation\":\"qcy\",\"description\":\"apqofyuicdhz\"},\"origin\":\"user,system\",\"actionType\":\"Internal\"}]}";
+            = "{\"value\":[{\"name\":\"j\",\"isDataAction\":false,\"display\":{\"provider\":\"us\",\"resource\":\"duusioycblevpmcl\",\"operation\":\"yxkyxlz\",\"description\":\"jgkz\"},\"origin\":\"system\",\"actionType\":\"Internal\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));

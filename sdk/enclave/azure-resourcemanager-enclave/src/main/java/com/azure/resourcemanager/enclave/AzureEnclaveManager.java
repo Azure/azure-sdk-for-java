@@ -27,22 +27,26 @@ import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.enclave.fluent.AzureEnclaveManagementClient;
 import com.azure.resourcemanager.enclave.implementation.ApprovalsImpl;
 import com.azure.resourcemanager.enclave.implementation.AzureEnclaveManagementClientBuilder;
+import com.azure.resourcemanager.enclave.implementation.CatalogServicesImpl;
 import com.azure.resourcemanager.enclave.implementation.CommunitiesImpl;
 import com.azure.resourcemanager.enclave.implementation.CommunityEndpointsImpl;
 import com.azure.resourcemanager.enclave.implementation.DedicatedHubsImpl;
 import com.azure.resourcemanager.enclave.implementation.EnclaveConnectionsImpl;
 import com.azure.resourcemanager.enclave.implementation.EnclaveEndpointsImpl;
 import com.azure.resourcemanager.enclave.implementation.OperationsImpl;
+import com.azure.resourcemanager.enclave.implementation.ServiceCatalogsImpl;
 import com.azure.resourcemanager.enclave.implementation.TransitHubsImpl;
 import com.azure.resourcemanager.enclave.implementation.VirtualEnclavesImpl;
 import com.azure.resourcemanager.enclave.implementation.WorkloadsImpl;
 import com.azure.resourcemanager.enclave.models.Approvals;
+import com.azure.resourcemanager.enclave.models.CatalogServices;
 import com.azure.resourcemanager.enclave.models.Communities;
 import com.azure.resourcemanager.enclave.models.CommunityEndpoints;
 import com.azure.resourcemanager.enclave.models.DedicatedHubs;
 import com.azure.resourcemanager.enclave.models.EnclaveConnections;
 import com.azure.resourcemanager.enclave.models.EnclaveEndpoints;
 import com.azure.resourcemanager.enclave.models.Operations;
+import com.azure.resourcemanager.enclave.models.ServiceCatalogs;
 import com.azure.resourcemanager.enclave.models.TransitHubs;
 import com.azure.resourcemanager.enclave.models.VirtualEnclaves;
 import com.azure.resourcemanager.enclave.models.Workloads;
@@ -76,6 +80,10 @@ public final class AzureEnclaveManager {
     private CommunityEndpoints communityEndpoints;
 
     private DedicatedHubs dedicatedHubs;
+
+    private ServiceCatalogs serviceCatalogs;
+
+    private CatalogServices catalogServices;
 
     private Approvals approvals;
 
@@ -400,6 +408,30 @@ public final class AzureEnclaveManager {
             this.dedicatedHubs = new DedicatedHubsImpl(clientObject.getDedicatedHubs(), this);
         }
         return dedicatedHubs;
+    }
+
+    /**
+     * Gets the resource collection API of ServiceCatalogs. It manages ServiceCatalogResource.
+     * 
+     * @return Resource collection API of ServiceCatalogs.
+     */
+    public ServiceCatalogs serviceCatalogs() {
+        if (this.serviceCatalogs == null) {
+            this.serviceCatalogs = new ServiceCatalogsImpl(clientObject.getServiceCatalogs(), this);
+        }
+        return serviceCatalogs;
+    }
+
+    /**
+     * Gets the resource collection API of CatalogServices.
+     * 
+     * @return Resource collection API of CatalogServices.
+     */
+    public CatalogServices catalogServices() {
+        if (this.catalogServices == null) {
+            this.catalogServices = new CatalogServicesImpl(clientObject.getCatalogServices(), this);
+        }
+        return catalogServices;
     }
 
     /**

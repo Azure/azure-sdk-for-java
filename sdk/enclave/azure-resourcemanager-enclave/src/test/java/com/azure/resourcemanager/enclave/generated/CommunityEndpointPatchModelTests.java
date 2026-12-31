@@ -21,19 +21,19 @@ public final class CommunityEndpointPatchModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommunityEndpointPatchModel model = BinaryData.fromString(
-            "{\"properties\":{\"ruleCollection\":[{\"destinationType\":\"FQDNTag\",\"protocols\":[\"ICMP\",\"AH\",\"HTTP\",\"ANY\"],\"transitHubResourceId\":\"i\",\"direction\":\"Inbound\",\"endpointRuleName\":\"mvi\",\"destination\":\"rqjb\",\"ports\":\"zhraglkafh\"},{\"destinationType\":\"PrivateNetwork\",\"protocols\":[\"UDP\",\"UDP\"],\"transitHubResourceId\":\"ckpzvcpopmxeln\",\"direction\":\"Inbound\",\"endpointRuleName\":\"yjede\",\"destination\":\"mlfmkqs\",\"ports\":\"zuawxtzxpuamwa\"}],\"updateMode\":\"Manual\",\"syncTo\":[\"xcushs\",\"haivm\",\"yasflvgsgzwy\",\"akoi\"]},\"tags\":{\"otqyry\":\"smjblmljhlnym\",\"tayx\":\"zcbmqqvxmvwf\"}}")
+            "{\"properties\":{\"ruleCollection\":[{\"destinationType\":\"FQDN\",\"protocols\":[\"ESP\",\"ANY\",\"ESP\"],\"transitHubResourceId\":\"lbyvictctbrxkjzw\",\"direction\":\"Outbound\",\"endpointRuleName\":\"fmsh\",\"destination\":\"fbkgozxwopdby\",\"ports\":\"izqaclnapxbiyg\"},{\"destinationType\":\"FQDN\",\"protocols\":[\"TCP\",\"HTTPS\",\"HTTP\",\"ICMP\"],\"transitHubResourceId\":\"cttuxuu\",\"direction\":\"Outbound\",\"endpointRuleName\":\"lq\",\"destination\":\"quvre\",\"ports\":\"rnjhvsujztczytqj\"},{\"destinationType\":\"PrivateNetwork\",\"protocols\":[\"HTTPS\",\"AH\",\"UDP\",\"AH\"],\"transitHubResourceId\":\"njle\",\"direction\":\"Inbound\",\"endpointRuleName\":\"mr\",\"destination\":\"do\",\"ports\":\"fa\"},{\"destinationType\":\"PrivateNetwork\",\"protocols\":[\"ICMP\"],\"transitHubResourceId\":\"nknlqwzdvpi\",\"direction\":\"Inbound\",\"endpointRuleName\":\"szdtmaajquh\",\"destination\":\"ylr\",\"ports\":\"m\"}],\"updateMode\":\"Automatic\",\"syncTo\":[\"mzyospspshck\",\"kyjpmspbps\",\"df\"]},\"tags\":{\"rxmunjdxvgln\":\"ogtieyujtvczkcny\",\"aglqivbgkcvkh\":\"vxlx\",\"yp\":\"zvuqdflvon\",\"idibgqjxgpn\":\"pubcpzgpxtivhjk\"}}")
             .toObject(CommunityEndpointPatchModel.class);
-        Assertions.assertEquals(DestinationType.FQDNTAG, model.properties().ruleCollection().get(0).destinationType());
-        Assertions.assertEquals(CommunityEndpointProtocol.ICMP,
+        Assertions.assertEquals(DestinationType.FQDN, model.properties().ruleCollection().get(0).destinationType());
+        Assertions.assertEquals(CommunityEndpointProtocol.ESP,
             model.properties().ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("i", model.properties().ruleCollection().get(0).transitHubResourceId());
-        Assertions.assertEquals(RuleDirection.INBOUND, model.properties().ruleCollection().get(0).direction());
-        Assertions.assertEquals("mvi", model.properties().ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("rqjb", model.properties().ruleCollection().get(0).destination());
-        Assertions.assertEquals("zhraglkafh", model.properties().ruleCollection().get(0).ports());
-        Assertions.assertEquals(UpdateMode.MANUAL, model.properties().updateMode());
-        Assertions.assertEquals("xcushs", model.properties().syncTo().get(0));
-        Assertions.assertEquals("smjblmljhlnym", model.tags().get("otqyry"));
+        Assertions.assertEquals("lbyvictctbrxkjzw", model.properties().ruleCollection().get(0).transitHubResourceId());
+        Assertions.assertEquals(RuleDirection.OUTBOUND, model.properties().ruleCollection().get(0).direction());
+        Assertions.assertEquals("fmsh", model.properties().ruleCollection().get(0).endpointRuleName());
+        Assertions.assertEquals("fbkgozxwopdby", model.properties().ruleCollection().get(0).destination());
+        Assertions.assertEquals("izqaclnapxbiyg", model.properties().ruleCollection().get(0).ports());
+        Assertions.assertEquals(UpdateMode.AUTOMATIC, model.properties().updateMode());
+        Assertions.assertEquals("mzyospspshck", model.properties().syncTo().get(0));
+        Assertions.assertEquals("ogtieyujtvczkcny", model.tags().get("rxmunjdxvgln"));
     }
 
     @org.junit.jupiter.api.Test
@@ -41,36 +41,53 @@ public final class CommunityEndpointPatchModelTests {
         CommunityEndpointPatchModel model = new CommunityEndpointPatchModel()
             .withProperties(new CommunityEndpointPatchProperties()
                 .withRuleCollection(Arrays.asList(
-                    new CommunityEndpointDestinationRule().withDestinationType(DestinationType.FQDNTAG)
-                        .withProtocols(Arrays.asList(CommunityEndpointProtocol.ICMP, CommunityEndpointProtocol.AH,
-                            CommunityEndpointProtocol.HTTP, CommunityEndpointProtocol.ANY))
-                        .withTransitHubResourceId("i")
-                        .withDirection(RuleDirection.INBOUND)
-                        .withEndpointRuleName("mvi")
-                        .withDestination("rqjb")
-                        .withPorts("zhraglkafh"),
+                    new CommunityEndpointDestinationRule().withDestinationType(DestinationType.FQDN)
+                        .withProtocols(Arrays.asList(CommunityEndpointProtocol.ESP, CommunityEndpointProtocol.ANY,
+                            CommunityEndpointProtocol.ESP))
+                        .withTransitHubResourceId("lbyvictctbrxkjzw")
+                        .withDirection(RuleDirection.OUTBOUND)
+                        .withEndpointRuleName("fmsh")
+                        .withDestination("fbkgozxwopdby")
+                        .withPorts("izqaclnapxbiyg"),
+                    new CommunityEndpointDestinationRule().withDestinationType(DestinationType.FQDN)
+                        .withProtocols(Arrays.asList(CommunityEndpointProtocol.TCP, CommunityEndpointProtocol.HTTPS,
+                            CommunityEndpointProtocol.HTTP, CommunityEndpointProtocol.ICMP))
+                        .withTransitHubResourceId("cttuxuu")
+                        .withDirection(RuleDirection.OUTBOUND)
+                        .withEndpointRuleName("lq")
+                        .withDestination("quvre")
+                        .withPorts("rnjhvsujztczytqj"),
                     new CommunityEndpointDestinationRule().withDestinationType(DestinationType.PRIVATE_NETWORK)
-                        .withProtocols(Arrays.asList(CommunityEndpointProtocol.UDP, CommunityEndpointProtocol.UDP))
-                        .withTransitHubResourceId("ckpzvcpopmxeln")
+                        .withProtocols(Arrays.asList(CommunityEndpointProtocol.HTTPS, CommunityEndpointProtocol.AH,
+                            CommunityEndpointProtocol.UDP, CommunityEndpointProtocol.AH))
+                        .withTransitHubResourceId("njle")
                         .withDirection(RuleDirection.INBOUND)
-                        .withEndpointRuleName("yjede")
-                        .withDestination("mlfmkqs")
-                        .withPorts("zuawxtzxpuamwa")))
-                .withUpdateMode(UpdateMode.MANUAL)
-                .withSyncTo(Arrays.asList("xcushs", "haivm", "yasflvgsgzwy", "akoi")))
-            .withTags(mapOf("otqyry", "smjblmljhlnym", "tayx", "zcbmqqvxmvwf"));
+                        .withEndpointRuleName("mr")
+                        .withDestination("do")
+                        .withPorts("fa"),
+                    new CommunityEndpointDestinationRule().withDestinationType(DestinationType.PRIVATE_NETWORK)
+                        .withProtocols(Arrays.asList(CommunityEndpointProtocol.ICMP))
+                        .withTransitHubResourceId("nknlqwzdvpi")
+                        .withDirection(RuleDirection.INBOUND)
+                        .withEndpointRuleName("szdtmaajquh")
+                        .withDestination("ylr")
+                        .withPorts("m")))
+                .withUpdateMode(UpdateMode.AUTOMATIC)
+                .withSyncTo(Arrays.asList("mzyospspshck", "kyjpmspbps", "df")))
+            .withTags(mapOf("rxmunjdxvgln", "ogtieyujtvczkcny", "aglqivbgkcvkh", "vxlx", "yp", "zvuqdflvon",
+                "idibgqjxgpn", "pubcpzgpxtivhjk"));
         model = BinaryData.fromObject(model).toObject(CommunityEndpointPatchModel.class);
-        Assertions.assertEquals(DestinationType.FQDNTAG, model.properties().ruleCollection().get(0).destinationType());
-        Assertions.assertEquals(CommunityEndpointProtocol.ICMP,
+        Assertions.assertEquals(DestinationType.FQDN, model.properties().ruleCollection().get(0).destinationType());
+        Assertions.assertEquals(CommunityEndpointProtocol.ESP,
             model.properties().ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("i", model.properties().ruleCollection().get(0).transitHubResourceId());
-        Assertions.assertEquals(RuleDirection.INBOUND, model.properties().ruleCollection().get(0).direction());
-        Assertions.assertEquals("mvi", model.properties().ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("rqjb", model.properties().ruleCollection().get(0).destination());
-        Assertions.assertEquals("zhraglkafh", model.properties().ruleCollection().get(0).ports());
-        Assertions.assertEquals(UpdateMode.MANUAL, model.properties().updateMode());
-        Assertions.assertEquals("xcushs", model.properties().syncTo().get(0));
-        Assertions.assertEquals("smjblmljhlnym", model.tags().get("otqyry"));
+        Assertions.assertEquals("lbyvictctbrxkjzw", model.properties().ruleCollection().get(0).transitHubResourceId());
+        Assertions.assertEquals(RuleDirection.OUTBOUND, model.properties().ruleCollection().get(0).direction());
+        Assertions.assertEquals("fmsh", model.properties().ruleCollection().get(0).endpointRuleName());
+        Assertions.assertEquals("fbkgozxwopdby", model.properties().ruleCollection().get(0).destination());
+        Assertions.assertEquals("izqaclnapxbiyg", model.properties().ruleCollection().get(0).ports());
+        Assertions.assertEquals(UpdateMode.AUTOMATIC, model.properties().updateMode());
+        Assertions.assertEquals("mzyospspshck", model.properties().syncTo().get(0));
+        Assertions.assertEquals("ogtieyujtvczkcny", model.tags().get("rxmunjdxvgln"));
     }
 
     // Use "Map.of" if available

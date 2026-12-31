@@ -29,12 +29,14 @@ import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.core.util.serializer.SerializerEncoding;
 import com.azure.resourcemanager.enclave.fluent.ApprovalsClient;
 import com.azure.resourcemanager.enclave.fluent.AzureEnclaveManagementClient;
+import com.azure.resourcemanager.enclave.fluent.CatalogServicesClient;
 import com.azure.resourcemanager.enclave.fluent.CommunitiesClient;
 import com.azure.resourcemanager.enclave.fluent.CommunityEndpointsClient;
 import com.azure.resourcemanager.enclave.fluent.DedicatedHubsClient;
 import com.azure.resourcemanager.enclave.fluent.EnclaveConnectionsClient;
 import com.azure.resourcemanager.enclave.fluent.EnclaveEndpointsClient;
 import com.azure.resourcemanager.enclave.fluent.OperationsClient;
+import com.azure.resourcemanager.enclave.fluent.ServiceCatalogsClient;
 import com.azure.resourcemanager.enclave.fluent.TransitHubsClient;
 import com.azure.resourcemanager.enclave.fluent.VirtualEnclavesClient;
 import com.azure.resourcemanager.enclave.fluent.WorkloadsClient;
@@ -263,6 +265,34 @@ public final class AzureEnclaveManagementClientImpl implements AzureEnclaveManag
     }
 
     /**
+     * The ServiceCatalogsClient object to access its operations.
+     */
+    private final ServiceCatalogsClient serviceCatalogs;
+
+    /**
+     * Gets the ServiceCatalogsClient object to access its operations.
+     * 
+     * @return the ServiceCatalogsClient object.
+     */
+    public ServiceCatalogsClient getServiceCatalogs() {
+        return this.serviceCatalogs;
+    }
+
+    /**
+     * The CatalogServicesClient object to access its operations.
+     */
+    private final CatalogServicesClient catalogServices;
+
+    /**
+     * Gets the CatalogServicesClient object to access its operations.
+     * 
+     * @return the CatalogServicesClient object.
+     */
+    public CatalogServicesClient getCatalogServices() {
+        return this.catalogServices;
+    }
+
+    /**
      * The ApprovalsClient object to access its operations.
      */
     private final ApprovalsClient approvals;
@@ -293,7 +323,7 @@ public final class AzureEnclaveManagementClientImpl implements AzureEnclaveManag
         this.defaultPollInterval = defaultPollInterval;
         this.endpoint = endpoint;
         this.subscriptionId = subscriptionId;
-        this.apiVersion = "2026-10-01-preview";
+        this.apiVersion = "2026-11-01-preview";
         this.operations = new OperationsClientImpl(this);
         this.workloads = new WorkloadsClientImpl(this);
         this.virtualEnclaves = new VirtualEnclavesClientImpl(this);
@@ -303,6 +333,8 @@ public final class AzureEnclaveManagementClientImpl implements AzureEnclaveManag
         this.enclaveEndpoints = new EnclaveEndpointsClientImpl(this);
         this.communityEndpoints = new CommunityEndpointsClientImpl(this);
         this.dedicatedHubs = new DedicatedHubsClientImpl(this);
+        this.serviceCatalogs = new ServiceCatalogsClientImpl(this);
+        this.catalogServices = new CatalogServicesClientImpl(this);
         this.approvals = new ApprovalsClientImpl(this);
     }
 

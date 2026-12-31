@@ -20,7 +20,7 @@ import java.util.Map;
  */
 public final class CommunityEndpointsUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/CommunityEndpoints_Update.json
+     * x-ms-original-file: 2026-11-01-preview/CommunityEndpoints_Update.json
      */
     /**
      * Sample code: CommunityEndpoints_Update.

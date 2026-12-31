@@ -1,14 +1,52 @@
 # Release History
 
-## 1.1.0-beta.2 (Unreleased)
+## 1.1.0-beta.2 (2026-12-30)
+
+- Azure Resource Manager Azure Enclave client library for Java. This package contains Microsoft Azure SDK for Azure Enclave Management SDK. Microsoft Mission Resource Provider management API. Package api-version 2026-11-01-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: Microsoft.Mission to `2026-11-01-preview`.
+* `models.ServiceCatalogs` was added
 
-### Bugs Fixed
+* `models.ServiceCatalogResource$Update` was added
 
-### Other Changes
+* `models.ServiceCatalogPatchProperties` was added
+
+* `models.CatalogServiceResource` was added
+
+* `models.CatalogServices` was added
+
+* `models.ServiceCatalogItem` was added
+
+* `models.ServiceCatalogResource$Definition` was added
+
+* `models.ServiceCatalogProperties` was added
+
+* `models.ServiceCatalogResource` was added
+
+* `models.ServiceCatalogPatchModel` was added
+
+* `models.ServiceCatalogResource$UpdateStages` was added
+
+* `models.ServiceCatalogResource$DefinitionStages` was added
+
+* `models.CatalogServiceProperties` was added
+
+#### `models.VirtualEnclavePatchProperties` was modified
+
+* `withDnsServers(java.util.List)` was added
+* `dnsServers()` was added
+
+#### `AzureEnclaveManager` was modified
+
+* `catalogServices()` was added
+* `serviceCatalogs()` was added
+
+#### `models.VirtualEnclaveProperties` was modified
+
+* `withDnsServers(java.util.List)` was added
+* `dnsServers()` was added
 
 ## 1.1.0-beta.1 (2026-12-04)
 

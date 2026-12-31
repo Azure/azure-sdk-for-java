@@ -25,7 +25,7 @@ public final class TransitHubsListBySubscriptionMockTests {
     @Test
     public void testListBySubscription() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Creating\",\"state\":\"Failed\",\"transitOption\":{\"type\":\"ExpressRoute\",\"params\":{\"scaleUnits\":6537499070126907541,\"remoteVirtualNetworkId\":\"ya\"}},\"resourceCollection\":[\"pmwhqnuc\",\"klhsidsjtdlpb\",\"injgazlsvbzfcpuo\"],\"securityProvider\":\"AzureFirewall\"},\"location\":\"jcciklhsyek\",\"tags\":{\"yehqbeivdlhydwb\":\"enxolr\",\"mpathubtah\":\"bfgrlpunytjlkes\",\"niiwllbvgwz\":\"e\",\"gravaqogfkbebauz\":\"fftedousnktj\"},\"id\":\"qbtxxwpf\",\"name\":\"njzudr\",\"type\":\"pzkg\"}]}";
+            = "{\"value\":[{\"properties\":{\"provisioningState\":\"Updating\",\"state\":\"PendingUpdate\",\"transitOption\":{\"type\":\"ExpressRoute\",\"params\":{\"scaleUnits\":5007160391682735595,\"remoteVirtualNetworkId\":\"cbkutp\"}},\"resourceCollection\":[\"twjfluxynbp\"],\"securityProvider\":\"None\"},\"location\":\"ywauyqnjckhm\",\"tags\":{\"qggljkybs\":\"jshgouarhwvix\"},\"id\":\"rcl\",\"name\":\"vtzqnrbctbhp\",\"type\":\"hxpcvrdnyeita\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,18 +35,17 @@ public final class TransitHubsListBySubscriptionMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<TransitHubResource> response
-            = manager.transitHubs().listBySubscription("t", com.azure.core.util.Context.NONE);
+            = manager.transitHubs().listBySubscription("r", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("jcciklhsyek", response.iterator().next().location());
-        Assertions.assertEquals("enxolr", response.iterator().next().tags().get("yehqbeivdlhydwb"));
-        Assertions.assertEquals(TransitHubState.FAILED, response.iterator().next().properties().state());
+        Assertions.assertEquals("ywauyqnjckhm", response.iterator().next().location());
+        Assertions.assertEquals("jshgouarhwvix", response.iterator().next().tags().get("qggljkybs"));
+        Assertions.assertEquals(TransitHubState.PENDING_UPDATE, response.iterator().next().properties().state());
         Assertions.assertEquals(TransitOptionType.EXPRESS_ROUTE,
             response.iterator().next().properties().transitOption().type());
-        Assertions.assertEquals(6537499070126907541L,
+        Assertions.assertEquals(5007160391682735595L,
             response.iterator().next().properties().transitOption().params().scaleUnits());
-        Assertions.assertEquals("ya",
+        Assertions.assertEquals("cbkutp",
             response.iterator().next().properties().transitOption().params().remoteVirtualNetworkId());
-        Assertions.assertEquals(SecurityProvider.AZURE_FIREWALL,
-            response.iterator().next().properties().securityProvider());
+        Assertions.assertEquals(SecurityProvider.NONE, response.iterator().next().properties().securityProvider());
     }
 }

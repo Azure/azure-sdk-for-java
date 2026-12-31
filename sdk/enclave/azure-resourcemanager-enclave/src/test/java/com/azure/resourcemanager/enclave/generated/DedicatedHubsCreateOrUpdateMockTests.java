@@ -25,7 +25,7 @@ public final class DedicatedHubsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"vHubResourceId\":\"n\",\"firewallResourceId\":\"kiioshj\",\"firewallPolicyResourceId\":\"zetybn\",\"designation\":\"Pooled\",\"provisioningState\":\"Succeeded\"},\"location\":\"gctjch\",\"tags\":{\"ebecuvlbefv\":\"mywj\",\"woxzgwpsyxji\":\"cljkxpyl\",\"rdkdkgaw\":\"eypdvrbk\",\"q\":\"wjxildfkcefeyg\"},\"id\":\"jo\",\"name\":\"sfmnaybdjnxumen\",\"type\":\"qontwhymxymulw\"}";
+            = "{\"properties\":{\"vHubResourceId\":\"fculzjrmhpfyw\",\"firewallResourceId\":\"ldqpzf\",\"firewallPolicyResourceId\":\"soxinu\",\"designation\":\"Reserved\",\"provisioningState\":\"Succeeded\"},\"location\":\"rocqsxy\",\"tags\":{\"is\":\"tcmiwd\",\"p\":\"nmeylajamcajyhf\",\"ryklleynqa\":\"c\"},\"id\":\"hkigglclwalhvub\",\"name\":\"gzphetxd\",\"type\":\"cmyc\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,16 +35,16 @@ public final class DedicatedHubsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         DedicatedHubResource response = manager.dedicatedHubs()
-            .define("ersejeg")
-            .withRegion("pbyynvskpajbm")
-            .withExistingCommunity("yimyccgrvk", "xzznnui")
-            .withTags(mapOf("mj", "me", "apeqiscrpil", "xcbccwkqmt"))
-            .withProperties(new DedicatedHubProperties().withDesignation(Designation.RESERVED))
+            .define("ohzixyqhfnkvycqq")
+            .withRegion("aluzyi")
+            .withExistingCommunity("s", "ik")
+            .withTags(mapOf("tmrncma", "vcewbwqhdgsjs", "npv", "dfsqxhyqmrejpa"))
+            .withProperties(new DedicatedHubProperties().withDesignation(Designation.POOLED))
             .create();
 
-        Assertions.assertEquals("gctjch", response.location());
-        Assertions.assertEquals("mywj", response.tags().get("ebecuvlbefv"));
-        Assertions.assertEquals(Designation.POOLED, response.properties().designation());
+        Assertions.assertEquals("rocqsxy", response.location());
+        Assertions.assertEquals("tcmiwd", response.tags().get("is"));
+        Assertions.assertEquals(Designation.RESERVED, response.properties().designation());
     }
 
     // Use "Map.of" if available

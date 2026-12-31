@@ -25,7 +25,7 @@ public final class WorkloadsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"resourceGroupCollection\":[\"ltxdwhmozu\"],\"managedOnBehalfOfConfiguration\":{\"moboBrokerResources\":[{\"id\":\"ns\"},{\"id\":\"jzfpafolpymwamx\"}]}},\"location\":\"rag\",\"tags\":{\"a\":\"phtvdu\",\"jchcsrlzknmzla\":\"vl\"},\"id\":\"rupdwvnphcnzq\",\"name\":\"pjhmqrhvthl\",\"type\":\"iwdcxsmlzzhzd\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"resourceGroupCollection\":[\"ejwwviyoyps\"],\"managedOnBehalfOfConfiguration\":{\"moboBrokerResources\":[{\"id\":\"nhjx\"},{\"id\":\"wjh\"}]}},\"location\":\"biwetpo\",\"tags\":{\"hgf\":\"yqiq\"},\"id\":\"etzlexbsfledynoj\",\"name\":\"ziu\",\"type\":\"fbzkk\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,16 +35,17 @@ public final class WorkloadsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         WorkloadResource response = manager.workloads()
-            .define("lfojuidjp")
-            .withRegion("dbqzolxrzvhqjw")
-            .withExistingVirtualEnclave("z", "iblkujr")
-            .withTags(mapOf("rrkolawjmjs", "tgvgzp"))
-            .withProperties(new WorkloadProperties().withResourceGroupCollection(Arrays.asList("ejikzoeovvtzejet")))
+            .define("ljnhvlqj")
+            .withRegion("kns")
+            .withExistingVirtualEnclave("wllcolsr", "xaptefhexcgjok")
+            .withTags(mapOf("cdp", "us", "kuwxeoiojfizfavk", "upnqrmgjfb"))
+            .withProperties(new WorkloadProperties()
+                .withResourceGroupCollection(Arrays.asList("ksnbksdqhjv", "klxesl", "hhus", "cpoq")))
             .create();
 
-        Assertions.assertEquals("rag", response.location());
-        Assertions.assertEquals("phtvdu", response.tags().get("a"));
-        Assertions.assertEquals("ltxdwhmozu", response.properties().resourceGroupCollection().get(0));
+        Assertions.assertEquals("biwetpo", response.location());
+        Assertions.assertEquals("yqiq", response.tags().get("hgf"));
+        Assertions.assertEquals("ejwwviyoyps", response.properties().resourceGroupCollection().get(0));
     }
 
     // Use "Map.of" if available

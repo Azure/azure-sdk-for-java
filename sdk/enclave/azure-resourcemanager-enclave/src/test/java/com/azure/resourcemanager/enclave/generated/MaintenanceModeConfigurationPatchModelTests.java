@@ -17,27 +17,25 @@ public final class MaintenanceModeConfigurationPatchModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MaintenanceModeConfigurationPatchModel model = BinaryData.fromString(
-            "{\"mode\":\"Advanced\",\"principals\":[{\"id\":\"wjvzunluthnn\",\"type\":\"User\"},{\"id\":\"nxipeil\",\"type\":\"User\"},{\"id\":\"zuaejxd\",\"type\":\"Group\"},{\"id\":\"tskzbbtdzumveek\",\"type\":\"ServicePrincipal\"}],\"justification\":\"Off\"}")
+            "{\"mode\":\"Off\",\"principals\":[{\"id\":\"yngudivk\",\"type\":\"ServicePrincipal\"}],\"justification\":\"Governance\"}")
             .toObject(MaintenanceModeConfigurationPatchModel.class);
-        Assertions.assertEquals(MaintenanceModeConfigurationModelMode.ADVANCED, model.mode());
-        Assertions.assertEquals("wjvzunluthnn", model.principals().get(0).id());
-        Assertions.assertEquals(PrincipalType.USER, model.principals().get(0).type());
-        Assertions.assertEquals(MaintenanceModeConfigurationModelJustification.OFF, model.justification());
+        Assertions.assertEquals(MaintenanceModeConfigurationModelMode.OFF, model.mode());
+        Assertions.assertEquals("yngudivk", model.principals().get(0).id());
+        Assertions.assertEquals(PrincipalType.SERVICE_PRINCIPAL, model.principals().get(0).type());
+        Assertions.assertEquals(MaintenanceModeConfigurationModelJustification.GOVERNANCE, model.justification());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MaintenanceModeConfigurationPatchModel model
-            = new MaintenanceModeConfigurationPatchModel().withMode(MaintenanceModeConfigurationModelMode.ADVANCED)
-                .withPrincipals(Arrays.asList(new Principal().withId("wjvzunluthnn").withType(PrincipalType.USER),
-                    new Principal().withId("nxipeil").withType(PrincipalType.USER),
-                    new Principal().withId("zuaejxd").withType(PrincipalType.GROUP),
-                    new Principal().withId("tskzbbtdzumveek").withType(PrincipalType.SERVICE_PRINCIPAL)))
-                .withJustification(MaintenanceModeConfigurationModelJustification.OFF);
+            = new MaintenanceModeConfigurationPatchModel().withMode(MaintenanceModeConfigurationModelMode.OFF)
+                .withPrincipals(
+                    Arrays.asList(new Principal().withId("yngudivk").withType(PrincipalType.SERVICE_PRINCIPAL)))
+                .withJustification(MaintenanceModeConfigurationModelJustification.GOVERNANCE);
         model = BinaryData.fromObject(model).toObject(MaintenanceModeConfigurationPatchModel.class);
-        Assertions.assertEquals(MaintenanceModeConfigurationModelMode.ADVANCED, model.mode());
-        Assertions.assertEquals("wjvzunluthnn", model.principals().get(0).id());
-        Assertions.assertEquals(PrincipalType.USER, model.principals().get(0).type());
-        Assertions.assertEquals(MaintenanceModeConfigurationModelJustification.OFF, model.justification());
+        Assertions.assertEquals(MaintenanceModeConfigurationModelMode.OFF, model.mode());
+        Assertions.assertEquals("yngudivk", model.principals().get(0).id());
+        Assertions.assertEquals(PrincipalType.SERVICE_PRINCIPAL, model.principals().get(0).type());
+        Assertions.assertEquals(MaintenanceModeConfigurationModelJustification.GOVERNANCE, model.justification());
     }
 }

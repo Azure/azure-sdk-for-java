@@ -14,21 +14,21 @@ public final class TransitOptionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         TransitOption model = BinaryData.fromString(
-            "{\"type\":\"Gateway\",\"params\":{\"scaleUnits\":7272807735857936974,\"remoteVirtualNetworkId\":\"ifmzzsd\"}}")
+            "{\"type\":\"Peering\",\"params\":{\"scaleUnits\":2711072926459099280,\"remoteVirtualNetworkId\":\"rtikvcpwpg\"}}")
             .toObject(TransitOption.class);
-        Assertions.assertEquals(TransitOptionType.GATEWAY, model.type());
-        Assertions.assertEquals(7272807735857936974L, model.params().scaleUnits());
-        Assertions.assertEquals("ifmzzsd", model.params().remoteVirtualNetworkId());
+        Assertions.assertEquals(TransitOptionType.PEERING, model.type());
+        Assertions.assertEquals(2711072926459099280L, model.params().scaleUnits());
+        Assertions.assertEquals("rtikvcpwpg", model.params().remoteVirtualNetworkId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TransitOption model = new TransitOption().withType(TransitOptionType.GATEWAY)
-            .withParams(
-                new TransitOptionParams().withScaleUnits(7272807735857936974L).withRemoteVirtualNetworkId("ifmzzsd"));
+        TransitOption model = new TransitOption().withType(TransitOptionType.PEERING)
+            .withParams(new TransitOptionParams().withScaleUnits(2711072926459099280L)
+                .withRemoteVirtualNetworkId("rtikvcpwpg"));
         model = BinaryData.fromObject(model).toObject(TransitOption.class);
-        Assertions.assertEquals(TransitOptionType.GATEWAY, model.type());
-        Assertions.assertEquals(7272807735857936974L, model.params().scaleUnits());
-        Assertions.assertEquals("ifmzzsd", model.params().remoteVirtualNetworkId());
+        Assertions.assertEquals(TransitOptionType.PEERING, model.type());
+        Assertions.assertEquals(2711072926459099280L, model.params().scaleUnits());
+        Assertions.assertEquals("rtikvcpwpg", model.params().remoteVirtualNetworkId());
     }
 }

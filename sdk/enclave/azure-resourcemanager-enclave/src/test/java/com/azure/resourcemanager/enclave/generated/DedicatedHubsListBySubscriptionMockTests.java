@@ -23,7 +23,7 @@ public final class DedicatedHubsListBySubscriptionMockTests {
     @Test
     public void testListBySubscription() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"vHubResourceId\":\"wxiplkyso\",\"firewallResourceId\":\"yjprxslw\",\"firewallPolicyResourceId\":\"mcvht\",\"designation\":\"Reserved\",\"provisioningState\":\"Creating\"},\"location\":\"vhuw\",\"tags\":{\"hotjec\":\"pcqzg\"},\"id\":\"hmxvvl\",\"name\":\"rskapbxwieexu\",\"type\":\"aderltfokyk\"}]}";
+            = "{\"value\":[{\"properties\":{\"vHubResourceId\":\"mpoejnglpwsada\",\"firewallResourceId\":\"sumxpezcoioyj\",\"firewallPolicyResourceId\":\"fqzwqdnxkeed\",\"designation\":\"Reserved\",\"provisioningState\":\"Succeeded\"},\"location\":\"xfqzkvemyzd\",\"tags\":{\"trwtxzuisam\":\"aqpqifdbm\",\"rmthsplwst\":\"natnizexroqsqjg\"},\"id\":\"xsrgxfqpan\",\"name\":\"ceov\",\"type\":\"gzwhsxyrujmtik\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,10 +33,10 @@ public final class DedicatedHubsListBySubscriptionMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<DedicatedHubResource> response
-            = manager.dedicatedHubs().listBySubscription("tpufpbpgnrholhu", com.azure.core.util.Context.NONE);
+            = manager.dedicatedHubs().listBySubscription("ensnaa", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("vhuw", response.iterator().next().location());
-        Assertions.assertEquals("pcqzg", response.iterator().next().tags().get("hotjec"));
+        Assertions.assertEquals("xfqzkvemyzd", response.iterator().next().location());
+        Assertions.assertEquals("aqpqifdbm", response.iterator().next().tags().get("trwtxzuisam"));
         Assertions.assertEquals(Designation.RESERVED, response.iterator().next().properties().designation());
     }
 }

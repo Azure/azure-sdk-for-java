@@ -13,10 +13,10 @@ public final class ComputedAddressSpaceEntryTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ComputedAddressSpaceEntry model = BinaryData
-            .fromString("{\"prefixLength\":1163750271,\"addressSpace\":\"jj\",\"ownership\":\"CustomerManaged\"}")
+            .fromString("{\"prefixLength\":1329177264,\"addressSpace\":\"snzwd\",\"ownership\":\"CustomerManaged\"}")
             .toObject(ComputedAddressSpaceEntry.class);
-        Assertions.assertEquals(1163750271, model.prefixLength());
-        Assertions.assertEquals("jj", model.addressSpace());
+        Assertions.assertEquals(1329177264, model.prefixLength());
+        Assertions.assertEquals("snzwd", model.addressSpace());
         Assertions.assertEquals(AddressSpaceOwnership.CUSTOMER_MANAGED, model.ownership());
     }
 }

@@ -110,6 +110,20 @@ public interface AzureEnclaveManagementClient {
     DedicatedHubsClient getDedicatedHubs();
 
     /**
+     * Gets the ServiceCatalogsClient object to access its operations.
+     * 
+     * @return the ServiceCatalogsClient object.
+     */
+    ServiceCatalogsClient getServiceCatalogs();
+
+    /**
+     * Gets the CatalogServicesClient object to access its operations.
+     * 
+     * @return the CatalogServicesClient object.
+     */
+    CatalogServicesClient getCatalogServices();
+
+    /**
      * Gets the ApprovalsClient object to access its operations.
      * 
      * @return the ApprovalsClient object.

@@ -26,6 +26,7 @@ import com.azure.resourcemanager.enclave.models.Principal;
 import com.azure.resourcemanager.enclave.models.PrincipalType;
 import com.azure.resourcemanager.enclave.models.RoleAssignmentItem;
 import com.azure.resourcemanager.enclave.models.ServiceIdentifier;
+import com.azure.resourcemanager.enclave.models.SubnetJoinPolicyMode;
 import com.azure.resourcemanager.enclave.models.UserAssignedIdentity;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -36,7 +37,7 @@ import java.util.Map;
  */
 public final class CommunityCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Community_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/Community_CreateOrUpdate.json
      */
     /**
      * Sample code: Community_CreateOrUpdate.
@@ -51,7 +52,7 @@ public final class CommunityCreateOrUpdateSamples {
             .withTags(mapOf("sampletag", "samplevalue"))
             .withProperties(
                 new CommunityProperties().withAddressSpace("")
-                    .withDnsServers(Arrays.asList("azure.net"))
+                    .withDnsServers(Arrays.asList("10.0.0.4"))
                     .withGovernedServiceList(
                         Arrays
                             .asList(
@@ -127,6 +128,7 @@ public final class CommunityCreateOrUpdateSamples {
                             .withPrincipals(Arrays.asList(new Principal().withId("355a6bb0-abc0-4cba-000d-12a345b678c9")
                                 .withType(PrincipalType.USER)))))
                     .withFirewallSku(FirewallSKU.STANDARD)
+                    .withSubnetJoinPolicyMode(SubnetJoinPolicyMode.DENY)
                     .withGranularApprovalSettings(
                         new ApprovalSettings()
                             .withCommunityEndpointUpdate(

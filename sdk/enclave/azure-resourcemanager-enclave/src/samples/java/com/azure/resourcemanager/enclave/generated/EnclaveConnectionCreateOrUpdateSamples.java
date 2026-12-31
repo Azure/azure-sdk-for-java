@@ -13,7 +13,7 @@ import java.util.Map;
  */
 public final class EnclaveConnectionCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/EnclaveConnection_CreateOrUpdate.json
+     * x-ms-original-file: 2026-11-01-preview/EnclaveConnection_CreateOrUpdate.json
      */
     /**
      * Sample code: EnclaveConnection_CreateOrUpdate.
@@ -29,10 +29,10 @@ public final class EnclaveConnectionCreateOrUpdateSamples {
             .withProperties(new EnclaveConnectionProperties().withCommunityResourceId(
                 "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/testrg/providers/Microsoft.Mission/communities/TestMyCommunity")
                 .withSourceResourceId(
-                    "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/microsoft.mission/virtualenclaves/TestMyEnclave")
+                    "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualEnclaves/TestMyEnclave")
                 .withSourceCidr("10.0.0.0/24")
                 .withDestinationEndpointId(
-                    "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualenclaves/TestMyEnclave/enclaveendpoints/TestMyEnclaveEndpoint"))
+                    "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualEnclaves/TestMyEnclave/enclaveEndpoints/TestMyEnclaveEndpoint"))
             .create();
     }
 

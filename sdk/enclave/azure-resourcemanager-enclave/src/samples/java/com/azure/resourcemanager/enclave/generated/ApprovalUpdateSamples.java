@@ -18,7 +18,7 @@ import java.util.Arrays;
  */
 public final class ApprovalUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/Approvals_Update.json
+     * x-ms-original-file: 2026-11-01-preview/Approvals_Update.json
      */
     /**
      * Sample code: Approval_Update.
@@ -33,7 +33,7 @@ public final class ApprovalUpdateSamples {
             .getValue();
         resource.update()
             .withProperties(new ApprovalPatchProperties().withParentResourceId(
-                "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/microsoft.mission/virtualenclaves/TestMyEnclave")
+                "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestMyRg/providers/Microsoft.Mission/virtualEnclaves/TestMyEnclave")
                 .withGrandparentResourceId(
                     "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/testrg/providers/Microsoft.Mission/communities/TestMyCommunity")
                 .withApprovers(Arrays.asList(new Approver().withApproverEntraId("00000000-0000-0000-0000-000000000000")

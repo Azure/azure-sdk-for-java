@@ -13,22 +13,22 @@ public final class MonitoringDestinationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MonitoringDestination model = BinaryData.fromString(
-            "{\"destinationType\":\"CustomWorkspace\",\"customWorkspaceResourceId\":\"reximoryocfs\",\"diagnosticSettingsName\":\"s\"}")
+            "{\"destinationType\":\"CommunityWorkspace\",\"customWorkspaceResourceId\":\"hqyudxorrqnbpoc\",\"diagnosticSettingsName\":\"yifqrvkdvjsllrmv\"}")
             .toObject(MonitoringDestination.class);
-        Assertions.assertEquals(MonitoringDestinationType.CUSTOM_WORKSPACE, model.destinationType());
-        Assertions.assertEquals("reximoryocfs", model.customWorkspaceResourceId());
-        Assertions.assertEquals("s", model.diagnosticSettingsName());
+        Assertions.assertEquals(MonitoringDestinationType.COMMUNITY_WORKSPACE, model.destinationType());
+        Assertions.assertEquals("hqyudxorrqnbpoc", model.customWorkspaceResourceId());
+        Assertions.assertEquals("yifqrvkdvjsllrmv", model.diagnosticSettingsName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MonitoringDestination model
-            = new MonitoringDestination().withDestinationType(MonitoringDestinationType.CUSTOM_WORKSPACE)
-                .withCustomWorkspaceResourceId("reximoryocfs")
-                .withDiagnosticSettingsName("s");
+            = new MonitoringDestination().withDestinationType(MonitoringDestinationType.COMMUNITY_WORKSPACE)
+                .withCustomWorkspaceResourceId("hqyudxorrqnbpoc")
+                .withDiagnosticSettingsName("yifqrvkdvjsllrmv");
         model = BinaryData.fromObject(model).toObject(MonitoringDestination.class);
-        Assertions.assertEquals(MonitoringDestinationType.CUSTOM_WORKSPACE, model.destinationType());
-        Assertions.assertEquals("reximoryocfs", model.customWorkspaceResourceId());
-        Assertions.assertEquals("s", model.diagnosticSettingsName());
+        Assertions.assertEquals(MonitoringDestinationType.COMMUNITY_WORKSPACE, model.destinationType());
+        Assertions.assertEquals("hqyudxorrqnbpoc", model.customWorkspaceResourceId());
+        Assertions.assertEquals("yifqrvkdvjsllrmv", model.diagnosticSettingsName());
     }
 }

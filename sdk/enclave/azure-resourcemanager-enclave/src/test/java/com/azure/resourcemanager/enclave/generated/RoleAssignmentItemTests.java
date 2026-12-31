@@ -15,24 +15,25 @@ public final class RoleAssignmentItemTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RoleAssignmentItem model = BinaryData.fromString(
-            "{\"roleDefinitionId\":\"ebxetqgtzxdp\",\"principals\":[{\"id\":\"qqwx\",\"type\":\"Group\"},{\"id\":\"feallnwsu\",\"type\":\"Group\"}],\"condition\":\"njampm\"}")
+            "{\"roleDefinitionId\":\"jfeallnwsub\",\"principals\":[{\"id\":\"jampmngnzscxaqw\",\"type\":\"ServicePrincipal\"},{\"id\":\"chcbonqvpkvlrxnj\",\"type\":\"ServicePrincipal\"}],\"condition\":\"eipheoflokeyy\"}")
             .toObject(RoleAssignmentItem.class);
-        Assertions.assertEquals("ebxetqgtzxdp", model.roleDefinitionId());
-        Assertions.assertEquals("qqwx", model.principals().get(0).id());
-        Assertions.assertEquals(PrincipalType.GROUP, model.principals().get(0).type());
-        Assertions.assertEquals("njampm", model.condition());
+        Assertions.assertEquals("jfeallnwsub", model.roleDefinitionId());
+        Assertions.assertEquals("jampmngnzscxaqw", model.principals().get(0).id());
+        Assertions.assertEquals(PrincipalType.SERVICE_PRINCIPAL, model.principals().get(0).type());
+        Assertions.assertEquals("eipheoflokeyy", model.condition());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RoleAssignmentItem model = new RoleAssignmentItem().withRoleDefinitionId("ebxetqgtzxdp")
-            .withPrincipals(Arrays.asList(new Principal().withId("qqwx").withType(PrincipalType.GROUP),
-                new Principal().withId("feallnwsu").withType(PrincipalType.GROUP)))
-            .withCondition("njampm");
+        RoleAssignmentItem model = new RoleAssignmentItem().withRoleDefinitionId("jfeallnwsub")
+            .withPrincipals(
+                Arrays.asList(new Principal().withId("jampmngnzscxaqw").withType(PrincipalType.SERVICE_PRINCIPAL),
+                    new Principal().withId("chcbonqvpkvlrxnj").withType(PrincipalType.SERVICE_PRINCIPAL)))
+            .withCondition("eipheoflokeyy");
         model = BinaryData.fromObject(model).toObject(RoleAssignmentItem.class);
-        Assertions.assertEquals("ebxetqgtzxdp", model.roleDefinitionId());
-        Assertions.assertEquals("qqwx", model.principals().get(0).id());
-        Assertions.assertEquals(PrincipalType.GROUP, model.principals().get(0).type());
-        Assertions.assertEquals("njampm", model.condition());
+        Assertions.assertEquals("jfeallnwsub", model.roleDefinitionId());
+        Assertions.assertEquals("jampmngnzscxaqw", model.principals().get(0).id());
+        Assertions.assertEquals(PrincipalType.SERVICE_PRINCIPAL, model.principals().get(0).type());
+        Assertions.assertEquals("eipheoflokeyy", model.condition());
     }
 }

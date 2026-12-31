@@ -10,7 +10,7 @@ import com.azure.resourcemanager.enclave.models.UserAssignedIdentity;
 public final class UserAssignedIdentityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        UserAssignedIdentity model = BinaryData.fromString("{\"principalId\":\"sa\",\"clientId\":\"wkuofoskghsauu\"}")
+        UserAssignedIdentity model = BinaryData.fromString("{\"principalId\":\"xieduugidyjrr\",\"clientId\":\"y\"}")
             .toObject(UserAssignedIdentity.class);
     }
 

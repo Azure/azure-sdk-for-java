@@ -26,7 +26,7 @@ public final class CommunityEndpointsListBySubscriptionMockTests {
     @Test
     public void testListBySubscription() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"ruleCollection\":[{\"destinationType\":\"IPAddress\",\"protocols\":[\"ICMP\",\"AH\",\"HTTP\"],\"transitHubResourceId\":\"wpq\",\"direction\":\"Inbound\",\"endpointRuleName\":\"uwyqwdq\",\"destination\":\"mghg\",\"ports\":\"z\"}],\"resourceCollection\":[\"ujkhnjcmrnkfmkh\",\"qtwmlmhjnqtqeahj\"],\"provisioningState\":\"Canceled\",\"updateMode\":\"Manual\",\"syncTo\":[\"okddxejhhkvguav\"],\"syncFrom\":\"tbkewkqynspg\",\"syncStatus\":\"Succeeded\",\"syncDestinationStatuses\":[{\"destinationId\":\"bkkwvdxae\",\"status\":\"NotConfigured\",\"errorMessage\":\"kmyrljialzbnobr\",\"lastSyncTime\":\"2021-10-05T12:37:49Z\"},{\"destinationId\":\"bcjtrpzuy\",\"status\":\"InProgress\",\"errorMessage\":\"vbxnhsqeaeonqe\",\"lastSyncTime\":\"2021-10-14T00:46:16Z\"},{\"destinationId\":\"dhuruzytzarog\",\"status\":\"NotConfigured\",\"errorMessage\":\"oljiywmpinm\",\"lastSyncTime\":\"2021-01-31T02:27:09Z\"}],\"syncPerformedBy\":{\"principalId\":\"neerzztrknsj\",\"principalType\":\"lugdybnhrxlelf\",\"tenantId\":\"hkeizcp\",\"performedAt\":\"2021-12-07T04:48:42Z\",\"correlationId\":\"tdmiwjekptyca\"}},\"location\":\"bjzcqymlcfnzhm\",\"tags\":{\"olawiubmoms\":\"rlgwqkpmmzpsta\",\"ajnkdflqionswae\":\"vvjhvvlrlohewjj\",\"totryegpkhxrme\":\"kzfzqxjosho\",\"bfokxkhu\":\"znlw\"},\"id\":\"ze\",\"name\":\"ufgjblcdr\",\"type\":\"yfcemftz\"}]}";
+            = "{\"value\":[{\"properties\":{\"ruleCollection\":[{\"destinationType\":\"FQDNTag\",\"protocols\":[\"HTTP\"],\"transitHubResourceId\":\"musuaawja\",\"direction\":\"Outbound\",\"endpointRuleName\":\"nfczmnniixyxvq\",\"destination\":\"nosjtgirnbgmgmd\",\"ports\":\"rgmyn\"},{\"destinationType\":\"FQDN\",\"protocols\":[\"AH\"],\"transitHubResourceId\":\"mfoeajogs\",\"direction\":\"Inbound\",\"endpointRuleName\":\"tamfddrvlkpz\",\"destination\":\"hnrecchd\",\"ports\":\"rmuhkahmjedbiucv\"},{\"destinationType\":\"IPAddress\",\"protocols\":[\"AH\",\"ESP\",\"ESP\"],\"transitHubResourceId\":\"weunxcqrri\",\"direction\":\"Outbound\",\"endpointRuleName\":\"ihppiyb\",\"destination\":\"gnzuzpbgkzcsc\",\"ports\":\"uzvkunhdimjuk\"}],\"resourceCollection\":[\"zkaugpucdocfqpl\"],\"provisioningState\":\"Canceled\",\"updateMode\":\"Automatic\",\"syncTo\":[\"wrjlvzkl\"],\"syncFrom\":\"bgikyjtkakvlbi\",\"syncStatus\":\"Failed\",\"syncDestinationStatuses\":[{\"destinationId\":\"zaptuosk\",\"status\":\"NotConfigured\",\"errorMessage\":\"zjixwfgcdiyk\",\"lastSyncTime\":\"2021-06-04T09:55:46Z\"},{\"destinationId\":\"wnujvqynvav\",\"status\":\"Failed\",\"errorMessage\":\"dmuqohhi\",\"lastSyncTime\":\"2021-06-26T00:39:01Z\"},{\"destinationId\":\"xquddrw\",\"status\":\"NotConfigured\",\"errorMessage\":\"jbrhlhpvzadbw\",\"lastSyncTime\":\"2021-08-04T19:09:07Z\"}],\"syncPerformedBy\":{\"principalId\":\"nafhxrzfr\",\"principalType\":\"vztiucwviqllukh\",\"tenantId\":\"rcqxgcbvzarmqc\",\"performedAt\":\"2021-04-28T07:10:19Z\",\"correlationId\":\"okstsinvagovjyh\"}},\"location\":\"xbrdvcehqwh\",\"tags\":{\"uzbuwvorbalkjnbk\":\"nmxgnm\",\"iynecovagz\":\"dhlltqstqkqsyg\",\"anlxunpq\":\"heu\"},\"id\":\"ckqiawzlzk\",\"name\":\"aslgacizuxlrarwp\",\"type\":\"wsaudoejtighsxj\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,23 +36,24 @@ public final class CommunityEndpointsListBySubscriptionMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<CommunityEndpointResource> response
-            = manager.communityEndpoints().listBySubscription("kwdvbtb", com.azure.core.util.Context.NONE);
+            = manager.communityEndpoints().listBySubscription("btimpkjblor", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("bjzcqymlcfnzhm", response.iterator().next().location());
-        Assertions.assertEquals("rlgwqkpmmzpsta", response.iterator().next().tags().get("olawiubmoms"));
-        Assertions.assertEquals(DestinationType.IPADDRESS,
+        Assertions.assertEquals("xbrdvcehqwh", response.iterator().next().location());
+        Assertions.assertEquals("nmxgnm", response.iterator().next().tags().get("uzbuwvorbalkjnbk"));
+        Assertions.assertEquals(DestinationType.FQDNTAG,
             response.iterator().next().properties().ruleCollection().get(0).destinationType());
-        Assertions.assertEquals(CommunityEndpointProtocol.ICMP,
+        Assertions.assertEquals(CommunityEndpointProtocol.HTTP,
             response.iterator().next().properties().ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("wpq",
+        Assertions.assertEquals("musuaawja",
             response.iterator().next().properties().ruleCollection().get(0).transitHubResourceId());
-        Assertions.assertEquals(RuleDirection.INBOUND,
+        Assertions.assertEquals(RuleDirection.OUTBOUND,
             response.iterator().next().properties().ruleCollection().get(0).direction());
-        Assertions.assertEquals("uwyqwdq",
+        Assertions.assertEquals("nfczmnniixyxvq",
             response.iterator().next().properties().ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("mghg", response.iterator().next().properties().ruleCollection().get(0).destination());
-        Assertions.assertEquals("z", response.iterator().next().properties().ruleCollection().get(0).ports());
-        Assertions.assertEquals(UpdateMode.MANUAL, response.iterator().next().properties().updateMode());
-        Assertions.assertEquals("okddxejhhkvguav", response.iterator().next().properties().syncTo().get(0));
+        Assertions.assertEquals("nosjtgirnbgmgmd",
+            response.iterator().next().properties().ruleCollection().get(0).destination());
+        Assertions.assertEquals("rgmyn", response.iterator().next().properties().ruleCollection().get(0).ports());
+        Assertions.assertEquals(UpdateMode.AUTOMATIC, response.iterator().next().properties().updateMode());
+        Assertions.assertEquals("wrjlvzkl", response.iterator().next().properties().syncTo().get(0));
     }
 }

@@ -13,6 +13,8 @@ import com.azure.resourcemanager.enclave.models.EnclaveResource;
 import com.azure.resourcemanager.enclave.models.MaintenanceModeConfigurationModelJustification;
 import com.azure.resourcemanager.enclave.models.MaintenanceModeConfigurationModelMode;
 import com.azure.resourcemanager.enclave.models.MaintenanceModeConfigurationPatchModel;
+import com.azure.resourcemanager.enclave.models.ManagedServiceIdentity;
+import com.azure.resourcemanager.enclave.models.ManagedServiceIdentityType;
 import com.azure.resourcemanager.enclave.models.MandatoryApprover;
 import com.azure.resourcemanager.enclave.models.Principal;
 import com.azure.resourcemanager.enclave.models.PrincipalType;
@@ -20,6 +22,7 @@ import com.azure.resourcemanager.enclave.models.RbacInheritanceMode;
 import com.azure.resourcemanager.enclave.models.ResourceVisibilityMode;
 import com.azure.resourcemanager.enclave.models.RoleAssignmentItem;
 import com.azure.resourcemanager.enclave.models.SubnetConfiguration;
+import com.azure.resourcemanager.enclave.models.UserAssignedIdentity;
 import com.azure.resourcemanager.enclave.models.VirtualEnclaveApprovalSettingsPatchProperties;
 import com.azure.resourcemanager.enclave.models.VirtualEnclavePatchProperties;
 import java.util.Arrays;
@@ -31,7 +34,7 @@ import java.util.Map;
  */
 public final class VirtualEnclaveUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01-preview/VirtualEnclave_Update.json
+     * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_Update.json
      */
     /**
      * Sample code: VirtualEnclave_Update.
@@ -39,6 +42,82 @@ public final class VirtualEnclaveUpdateSamples {
      * @param manager Entry point to AzureEnclaveManager.
      */
     public static void virtualEnclaveUpdate(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
+        EnclaveResource resource = manager.virtualEnclaves()
+            .getByResourceGroupWithResponse("rgopenapi", "TestMyEnclave", com.azure.core.util.Context.NONE)
+            .getValue();
+        resource.update()
+            .withTags(mapOf("Tag1", "Value1"))
+            .withProperties(new VirtualEnclavePatchProperties().withBastionEnabled(true)
+                .withWorkloadResourceVisibility(ResourceVisibilityMode.DISABLED)
+                .withRbacInheritance(RbacInheritanceMode.DISABLED)
+                .withEnclaveRoleAssignments(Arrays.asList(
+                    new RoleAssignmentItem().withRoleDefinitionId("b24988ac-6180-42a0-ab88-20f7382dd24c")
+                        .withPrincipals(Arrays.asList(
+                            new Principal().withId("355a6bb0-abc0-4cba-000d-12a345b678c9").withType(PrincipalType.USER),
+                            new Principal().withId("355a6bb0-abc0-4cba-000d-12a345b678c0")
+                                .withType(PrincipalType.USER)))
+                        .withCondition("@RoleDefinition.Name StringNotEquals 'Owner'"),
+                    new RoleAssignmentItem().withRoleDefinitionId("18d7d88d-d35e-4fb5-a5c3-7773c20a72d9")
+                        .withPrincipals(Arrays.asList(new Principal().withId("355a6bb0-abc0-4cba-000d-12a345b678c9")
+                            .withType(PrincipalType.USER)))))
+                .withWorkloadRoleAssignments(Arrays.asList(
+                    new RoleAssignmentItem().withRoleDefinitionId("d73bb868-a0df-4d4d-bd69-98a00b01fccb")
+                        .withPrincipals(Arrays.asList(new Principal().withId("01234567-89ab-ef01-2345-0123456789ab")
+                            .withType(PrincipalType.GROUP)))
+                        .withCondition("@RoleDefinition.Name StringNotEquals 'Owner'"),
+                    new RoleAssignmentItem().withRoleDefinitionId("fb879df8-f326-4884-b1cf-06f3ad86be52")
+                        .withPrincipals(Arrays.asList(new Principal().withId("01234567-89ab-ef01-2345-0123456789ab")
+                            .withType(PrincipalType.GROUP)))))
+                .withAddressSpaces(
+                    Arrays.asList(new AddressSpaceEntry().withPrefixLength(23).withAddressSpace("10.1.0.0/23")))
+                .withSubnetConfigurations(
+                    Arrays.asList(new SubnetConfiguration().withSubnetName("test").withNetworkPrefixSize(26)))
+                .withDnsServers(Arrays.asList("10.1.0.6", "10.1.0.7"))
+                .withEnclaveDefaultSettings(
+                    new EnclaveDefaultSettingsPatchModel().withDiagnosticDestination(DiagnosticDestination.BOTH))
+                .withMaintenanceModeConfiguration(new MaintenanceModeConfigurationPatchModel()
+                    .withMode(MaintenanceModeConfigurationModelMode.OFF)
+                    .withPrincipals(Arrays.asList(
+                        new Principal().withId("355a6bb0-abc0-4cba-000d-12a345b678c9").withType(PrincipalType.USER)))
+                    .withJustification(MaintenanceModeConfigurationModelJustification.OFF))
+                .withDedicatedHubResourceId(
+                    "/subscriptions/c64f6eca-bdc5-4bc2-88d6-f8f1dc23f86c/resourceGroups/TestResourceGroup/providers/Microsoft.Mission/communities/TestMyCommunity/dedicatedHubs/TestDedicatedHub")
+                .withApprovalSettings(new VirtualEnclaveApprovalSettingsPatchProperties()
+                    .withEnclaveEndpointUpdate(
+                        new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
+                            .withMinimumApproversRequired(2)
+                            .withMandatoryApprovers(Arrays.asList(
+                                new MandatoryApprover().withApproverEntraId("00000000-0000-0000-0000-000000000001"))))
+                    .withConnectionCreation(
+                        new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
+                            .withMinimumApproversRequired(1)
+                            .withMandatoryApprovers(Arrays.asList(
+                                new MandatoryApprover().withApproverEntraId("00000000-0000-0000-0000-000000000002"))))
+                    .withConnectionUpdate(new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
+                        .withMinimumApproversRequired(1))
+                    .withEnclaveMaintenanceMode(
+                        new ApprovalSettingConfiguration().withApprovalPolicy(ApprovalPolicy.REQUIRED)
+                            .withMinimumApproversRequired(1)
+                            .withMandatoryApprovers(Arrays.asList(
+                                new MandatoryApprover().withApproverEntraId("00000000-0000-0000-0000-000000000003"))))))
+            .withIdentity(new ManagedServiceIdentity()
+                .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/subid/resourceGroups/default-azurebatch-japaneast/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id1",
+                    new UserAssignedIdentity())))
+            .apply();
+    }
+
+    /*
+     * x-ms-original-file: 2026-11-01-preview/VirtualEnclave_Update_OmitDnsServers.json
+     */
+    /**
+     * Sample code: VirtualEnclave_Update_OmitDnsServers.
+     * 
+     * @param manager Entry point to AzureEnclaveManager.
+     */
+    public static void
+        virtualEnclaveUpdateOmitDnsServers(com.azure.resourcemanager.enclave.AzureEnclaveManager manager) {
         EnclaveResource resource = manager.virtualEnclaves()
             .getByResourceGroupWithResponse("rgopenapi", "TestMyEnclave", com.azure.core.util.Context.NONE)
             .getValue();
@@ -96,6 +175,11 @@ public final class VirtualEnclaveUpdateSamples {
                             .withMinimumApproversRequired(1)
                             .withMandatoryApprovers(Arrays.asList(
                                 new MandatoryApprover().withApproverEntraId("00000000-0000-0000-0000-000000000003"))))))
+            .withIdentity(new ManagedServiceIdentity()
+                .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf(
+                    "/subscriptions/subid/resourceGroups/default-azurebatch-japaneast/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id1",
+                    new UserAssignedIdentity())))
             .apply();
     }
 

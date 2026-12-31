@@ -18,41 +18,53 @@ public final class CommunityEndpointPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommunityEndpointPatchProperties model = BinaryData.fromString(
-            "{\"ruleCollection\":[{\"destinationType\":\"FQDNTag\",\"protocols\":[\"HTTPS\"],\"transitHubResourceId\":\"lzqnhcvs\",\"direction\":\"Inbound\",\"endpointRuleName\":\"zoibgsxg\",\"destination\":\"fyq\",\"ports\":\"mpqoxw\"}],\"updateMode\":\"Manual\",\"syncTo\":[\"xiqxeiiqbimh\",\"mwwinhehfqpofv\",\"bcblemb\",\"kbwvqvxkdiv\"]}")
+            "{\"ruleCollection\":[{\"destinationType\":\"FQDNTag\",\"protocols\":[\"ICMP\",\"UDP\"],\"transitHubResourceId\":\"kqmhhaowjr\",\"direction\":\"Inbound\",\"endpointRuleName\":\"porqzdfu\",\"destination\":\"zvkfv\",\"ports\":\"nq\"},{\"destinationType\":\"PrivateNetwork\",\"protocols\":[\"AH\",\"ESP\"],\"transitHubResourceId\":\"mvkhlggd\",\"direction\":\"Outbound\",\"endpointRuleName\":\"zqkzszuwi\",\"destination\":\"glxxhljfpgpic\",\"ports\":\"nzhrgmqgjsxvpqcb\"}],\"updateMode\":\"Manual\",\"syncTo\":[\"dths\"]}")
             .toObject(CommunityEndpointPatchProperties.class);
         Assertions.assertEquals(DestinationType.FQDNTAG, model.ruleCollection().get(0).destinationType());
-        Assertions.assertEquals(CommunityEndpointProtocol.HTTPS, model.ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("lzqnhcvs", model.ruleCollection().get(0).transitHubResourceId());
+        Assertions.assertEquals(CommunityEndpointProtocol.ICMP, model.ruleCollection().get(0).protocols().get(0));
+        Assertions.assertEquals("kqmhhaowjr", model.ruleCollection().get(0).transitHubResourceId());
         Assertions.assertEquals(RuleDirection.INBOUND, model.ruleCollection().get(0).direction());
-        Assertions.assertEquals("zoibgsxg", model.ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("fyq", model.ruleCollection().get(0).destination());
-        Assertions.assertEquals("mpqoxw", model.ruleCollection().get(0).ports());
+        Assertions.assertEquals("porqzdfu", model.ruleCollection().get(0).endpointRuleName());
+        Assertions.assertEquals("zvkfv", model.ruleCollection().get(0).destination());
+        Assertions.assertEquals("nq", model.ruleCollection().get(0).ports());
         Assertions.assertEquals(UpdateMode.MANUAL, model.updateMode());
-        Assertions.assertEquals("xiqxeiiqbimh", model.syncTo().get(0));
+        Assertions.assertEquals("dths", model.syncTo().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CommunityEndpointPatchProperties model = new CommunityEndpointPatchProperties()
-            .withRuleCollection(
-                Arrays.asList(new CommunityEndpointDestinationRule().withDestinationType(DestinationType.FQDNTAG)
-                    .withProtocols(Arrays.asList(CommunityEndpointProtocol.HTTPS))
-                    .withTransitHubResourceId("lzqnhcvs")
-                    .withDirection(RuleDirection.INBOUND)
-                    .withEndpointRuleName("zoibgsxg")
-                    .withDestination("fyq")
-                    .withPorts("mpqoxw")))
-            .withUpdateMode(UpdateMode.MANUAL)
-            .withSyncTo(Arrays.asList("xiqxeiiqbimh", "mwwinhehfqpofv", "bcblemb", "kbwvqvxkdiv"));
+        CommunityEndpointPatchProperties model
+            = new CommunityEndpointPatchProperties()
+                .withRuleCollection(
+                    Arrays
+                        .asList(
+                            new CommunityEndpointDestinationRule().withDestinationType(DestinationType.FQDNTAG)
+                                .withProtocols(
+                                    Arrays.asList(CommunityEndpointProtocol.ICMP, CommunityEndpointProtocol.UDP))
+                                .withTransitHubResourceId("kqmhhaowjr")
+                                .withDirection(RuleDirection.INBOUND)
+                                .withEndpointRuleName("porqzdfu")
+                                .withDestination("zvkfv")
+                                .withPorts("nq"),
+                            new CommunityEndpointDestinationRule().withDestinationType(DestinationType.PRIVATE_NETWORK)
+                                .withProtocols(
+                                    Arrays.asList(CommunityEndpointProtocol.AH, CommunityEndpointProtocol.ESP))
+                                .withTransitHubResourceId("mvkhlggd")
+                                .withDirection(RuleDirection.OUTBOUND)
+                                .withEndpointRuleName("zqkzszuwi")
+                                .withDestination("glxxhljfpgpic")
+                                .withPorts("nzhrgmqgjsxvpqcb")))
+                .withUpdateMode(UpdateMode.MANUAL)
+                .withSyncTo(Arrays.asList("dths"));
         model = BinaryData.fromObject(model).toObject(CommunityEndpointPatchProperties.class);
         Assertions.assertEquals(DestinationType.FQDNTAG, model.ruleCollection().get(0).destinationType());
-        Assertions.assertEquals(CommunityEndpointProtocol.HTTPS, model.ruleCollection().get(0).protocols().get(0));
-        Assertions.assertEquals("lzqnhcvs", model.ruleCollection().get(0).transitHubResourceId());
+        Assertions.assertEquals(CommunityEndpointProtocol.ICMP, model.ruleCollection().get(0).protocols().get(0));
+        Assertions.assertEquals("kqmhhaowjr", model.ruleCollection().get(0).transitHubResourceId());
         Assertions.assertEquals(RuleDirection.INBOUND, model.ruleCollection().get(0).direction());
-        Assertions.assertEquals("zoibgsxg", model.ruleCollection().get(0).endpointRuleName());
-        Assertions.assertEquals("fyq", model.ruleCollection().get(0).destination());
-        Assertions.assertEquals("mpqoxw", model.ruleCollection().get(0).ports());
+        Assertions.assertEquals("porqzdfu", model.ruleCollection().get(0).endpointRuleName());
+        Assertions.assertEquals("zvkfv", model.ruleCollection().get(0).destination());
+        Assertions.assertEquals("nq", model.ruleCollection().get(0).ports());
         Assertions.assertEquals(UpdateMode.MANUAL, model.updateMode());
-        Assertions.assertEquals("xiqxeiiqbimh", model.syncTo().get(0));
+        Assertions.assertEquals("dths", model.syncTo().get(0));
     }
 }

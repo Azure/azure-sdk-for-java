@@ -22,7 +22,7 @@ public final class EnclaveConnectionsListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"state\":\"Disconnected\",\"communityResourceId\":\"falkzazm\",\"sourceResourceId\":\"oke\",\"sourceCidr\":\"jqafkmkro\",\"destinationEndpointId\":\"zrthqet\",\"provisioningState\":\"Succeeded\",\"resourceCollection\":[\"vaozn\",\"ni\"],\"updateMode\":\"Manual\"},\"location\":\"eagmceituug\",\"tags\":{\"syjdeolctae\":\"fpjstlzmb\",\"stbvtqig\":\"fsyrledjc\",\"sehxlzsxezp\":\"xzvsgeafgf\"},\"id\":\"kkwa\",\"name\":\"es\",\"type\":\"yfjlpzeqto\"}]}";
+            = "{\"value\":[{\"properties\":{\"state\":\"Disconnected\",\"communityResourceId\":\"cwiqbuout\",\"sourceResourceId\":\"py\",\"sourceCidr\":\"leofj\",\"destinationEndpointId\":\"bgbwwz\",\"provisioningState\":\"Accepted\",\"resourceCollection\":[\"wnncfmaciqg\"],\"updateMode\":\"Manual\"},\"location\":\"h\",\"tags\":{\"jtt\":\"wixvtbouguxtndop\",\"bkixvvlwyn\":\"asualapdlndbea\",\"qvzfj\":\"bb\"},\"id\":\"spugzfeuzjljmph\",\"name\":\"ky\",\"type\":\"zolgjzmicuydocc\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,11 +34,11 @@ public final class EnclaveConnectionsListMockTests {
         PagedIterable<EnclaveConnectionResource> response
             = manager.enclaveConnections().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("eagmceituug", response.iterator().next().location());
-        Assertions.assertEquals("fpjstlzmb", response.iterator().next().tags().get("syjdeolctae"));
-        Assertions.assertEquals("falkzazm", response.iterator().next().properties().communityResourceId());
-        Assertions.assertEquals("oke", response.iterator().next().properties().sourceResourceId());
-        Assertions.assertEquals("jqafkmkro", response.iterator().next().properties().sourceCidr());
-        Assertions.assertEquals("zrthqet", response.iterator().next().properties().destinationEndpointId());
+        Assertions.assertEquals("h", response.iterator().next().location());
+        Assertions.assertEquals("wixvtbouguxtndop", response.iterator().next().tags().get("jtt"));
+        Assertions.assertEquals("cwiqbuout", response.iterator().next().properties().communityResourceId());
+        Assertions.assertEquals("py", response.iterator().next().properties().sourceResourceId());
+        Assertions.assertEquals("leofj", response.iterator().next().properties().sourceCidr());
+        Assertions.assertEquals("bgbwwz", response.iterator().next().properties().destinationEndpointId());
     }
 }

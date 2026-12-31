@@ -13,22 +13,22 @@ public final class MonitoringDestinationPatchModelTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         MonitoringDestinationPatchModel model = BinaryData.fromString(
-            "{\"destinationType\":\"CommunityWorkspace\",\"customWorkspaceResourceId\":\"qjhhkxbpv\",\"diagnosticSettingsName\":\"mjh\"}")
+            "{\"destinationType\":\"CommunityWorkspace\",\"customWorkspaceResourceId\":\"gdrjervnaenqpe\",\"diagnosticSettingsName\":\"ndoygmifthnzdnd\"}")
             .toObject(MonitoringDestinationPatchModel.class);
         Assertions.assertEquals(MonitoringDestinationType.COMMUNITY_WORKSPACE, model.destinationType());
-        Assertions.assertEquals("qjhhkxbpv", model.customWorkspaceResourceId());
-        Assertions.assertEquals("mjh", model.diagnosticSettingsName());
+        Assertions.assertEquals("gdrjervnaenqpe", model.customWorkspaceResourceId());
+        Assertions.assertEquals("ndoygmifthnzdnd", model.diagnosticSettingsName());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         MonitoringDestinationPatchModel model
             = new MonitoringDestinationPatchModel().withDestinationType(MonitoringDestinationType.COMMUNITY_WORKSPACE)
-                .withCustomWorkspaceResourceId("qjhhkxbpv")
-                .withDiagnosticSettingsName("mjh");
+                .withCustomWorkspaceResourceId("gdrjervnaenqpe")
+                .withDiagnosticSettingsName("ndoygmifthnzdnd");
         model = BinaryData.fromObject(model).toObject(MonitoringDestinationPatchModel.class);
         Assertions.assertEquals(MonitoringDestinationType.COMMUNITY_WORKSPACE, model.destinationType());
-        Assertions.assertEquals("qjhhkxbpv", model.customWorkspaceResourceId());
-        Assertions.assertEquals("mjh", model.diagnosticSettingsName());
+        Assertions.assertEquals("gdrjervnaenqpe", model.customWorkspaceResourceId());
+        Assertions.assertEquals("ndoygmifthnzdnd", model.diagnosticSettingsName());
     }
 }

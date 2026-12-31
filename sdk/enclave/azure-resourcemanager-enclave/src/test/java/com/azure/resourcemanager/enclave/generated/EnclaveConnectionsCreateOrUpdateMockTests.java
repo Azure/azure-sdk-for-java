@@ -24,7 +24,7 @@ public final class EnclaveConnectionsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"state\":\"Reconciling\",\"communityResourceId\":\"kpsimsfeypofqp\",\"sourceResourceId\":\"bh\",\"sourceCidr\":\"gsdrm\",\"destinationEndpointId\":\"ttjxophgerhsmvgo\",\"provisioningState\":\"Succeeded\",\"resourceCollection\":[\"qilrixysfn\",\"msqywwwmhkruwae\",\"rympmlq\",\"in\"],\"updateMode\":\"Manual\"},\"location\":\"ewihapfji\",\"tags\":{\"liejhpc\":\"jdiq\",\"dfsbwceivb\":\"bi\",\"admskx\":\"zipbwxgoooxzp\",\"zigjsugswhgsaodk\":\"npd\"},\"id\":\"wnbaf\",\"name\":\"ctohzhaquvwsxbgn\",\"type\":\"kerv\"}";
+            = "{\"properties\":{\"state\":\"PendingUpdate\",\"communityResourceId\":\"xvvlrrsk\",\"sourceResourceId\":\"pbxwieexuyaderl\",\"sourceCidr\":\"okyk\",\"destinationEndpointId\":\"yimyccgrvk\",\"provisioningState\":\"Succeeded\",\"resourceCollection\":[\"nuif\",\"rsejegprkj\",\"uw\"],\"updateMode\":\"Automatic\"},\"location\":\"vvbtuqkxx\",\"tags\":{\"ekotjgxi\":\"gxql\",\"by\":\"qfkyfhiwvjaqu\"},\"id\":\"nvskpaj\",\"name\":\"mgeu\",\"type\":\"exmj\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,22 +34,22 @@ public final class EnclaveConnectionsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         EnclaveConnectionResource response = manager.enclaveConnections()
-            .define("ekxbyjg")
-            .withRegion("hvlscrdp")
-            .withExistingResourceGroup("iqbplvfidusz")
-            .withTags(mapOf("szekbh", "dyjdussp", "hbfrnuybfflj", "lkaaggkr"))
-            .withProperties(new EnclaveConnectionProperties().withCommunityResourceId("pxyihpqadagr")
-                .withSourceResourceId("rdi")
-                .withSourceCidr("dw")
-                .withDestinationEndpointId("jfowxwy"))
+            .define("xxtclhuulri")
+            .withRegion("tpufpbpgnrholhu")
+            .withExistingResourceGroup("i")
+            .withTags(mapOf("syjprxslwhdmcvh", "wxiplkyso"))
+            .withProperties(new EnclaveConnectionProperties().withCommunityResourceId("kvjgbzs")
+                .withSourceResourceId("e")
+                .withSourceCidr("slt")
+                .withDestinationEndpointId("fyhcdjw"))
             .create();
 
-        Assertions.assertEquals("ewihapfji", response.location());
-        Assertions.assertEquals("jdiq", response.tags().get("liejhpc"));
-        Assertions.assertEquals("kpsimsfeypofqp", response.properties().communityResourceId());
-        Assertions.assertEquals("bh", response.properties().sourceResourceId());
-        Assertions.assertEquals("gsdrm", response.properties().sourceCidr());
-        Assertions.assertEquals("ttjxophgerhsmvgo", response.properties().destinationEndpointId());
+        Assertions.assertEquals("vvbtuqkxx", response.location());
+        Assertions.assertEquals("gxql", response.tags().get("ekotjgxi"));
+        Assertions.assertEquals("xvvlrrsk", response.properties().communityResourceId());
+        Assertions.assertEquals("pbxwieexuyaderl", response.properties().sourceResourceId());
+        Assertions.assertEquals("okyk", response.properties().sourceCidr());
+        Assertions.assertEquals("yimyccgrvk", response.properties().destinationEndpointId());
     }
 
     // Use "Map.of" if available
