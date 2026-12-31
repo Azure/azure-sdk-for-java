@@ -151,6 +151,26 @@ This picture shows how the jdbc authentication plugin for MySQL authenticating w
 
 Instead of using a password directly, using a token as the password is recommended. Access tokens can have restricted permissions and expiration time. From a security point of view, using shorter-lived access tokens is much safer than using a password.
 
+### Verified TLS is required
+
+The access token is sent to the server as a cleartext password (`mysql_clear_password`), so it must only be sent over a
+TLS connection whose server identity is verified. The plugin refuses to release the token, and the connection fails,
+unless:
+
+- The effective `sslMode` is `VERIFY_IDENTITY`. Modes such as `DISABLED`, `PREFERRED`, `REQUIRED`, and `VERIFY_CA`
+  are rejected because they don't verify the server's host name and may not validate the certificate at all, which
+  lets a network attacker capture the token. The legacy `useSSL`, `requireSSL`, and `verifyServerCertificate`
+  properties never resolve to `VERIFY_IDENTITY`, so set `sslMode` explicitly.
+- If `socketFactory` is set, it must be `com.mysql.cj.protocol.StandardSocketFactory` (the driver default). Custom
+  socket factories are rejected because the plugin can't confirm that they validate the server certificate.
+
+The server certificate must also be trusted. By default, MySQL Connector/J validates it against the JVM's default trust
+store (`fallbackToSystemTrustStore=true`), which includes the certificate authorities used by Azure Database for MySQL.
+Alternatively, download the server's root CA certificate into a trust store and set `trustCertificateKeyStoreUrl`.
+
+When creating an Azure Database for MySQL server, keep `require_secure_transport` enabled (the default) so that
+clients can't connect without TLS.
+
 ## Examples
 
 ### Authenticating with DefaultAzureCredential
@@ -158,7 +178,7 @@ Instead of using a password directly, using a token as the password is recommend
 ```java
 Properties properties=new Properties();
 properties.put("useSSL","true");
-properties.put("sslMode","REQUIRED");
+properties.put("sslMode","VERIFY_IDENTITY");
 properties.put("defaultAuthenticationPlugin","com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin");
 properties.put("authenticationPlugins","com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin");
 properties.put("user","${YOUR_MYSQL_USERNAME}@${AZ_DATABASE_NAME}");
@@ -171,7 +191,7 @@ Connection connection=DriverManager.getConnection(url,properties);
 ```java
 Properties properties=new Properties();
 properties.put("useSSL","true");
-properties.put("sslMode","REQUIRED");
+properties.put("sslMode","VERIFY_IDENTITY");
 properties.put("defaultAuthenticationPlugin","com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin");
 properties.put("authenticationPlugins","com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin");
 properties.put("azure.managedIdentityEnabled","true");
@@ -185,7 +205,7 @@ Connection connection=DriverManager.getConnection(url,properties);
 ```java
 Properties properties=new Properties();
 properties.put("useSSL","true");
-properties.put("sslMode","REQUIRED");
+properties.put("sslMode","VERIFY_IDENTITY");
 properties.put("defaultAuthenticationPlugin","com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin");
 properties.put("authenticationPlugins","com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin");
 properties.put("azure.clientId","${YOUR_CLIENT_ID}");
@@ -204,7 +224,7 @@ Credentials default to authenticating to the Microsoft Entra endpoint for Azure 
 ```java
 Properties properties=new Properties();
 properties.put("useSSL","true");
-properties.put("sslMode","REQUIRED");
+properties.put("sslMode","VERIFY_IDENTITY");
 properties.put("defaultAuthenticationPlugin","com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin");
 properties.put("authenticationPlugins","com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin");
 properties.put("azure.managedIdentityEnabled","true");
@@ -243,7 +263,7 @@ public class InteractiveBrowserCredentialProvider implements TokenCredentialProv
 ```
 Properties properties=new Properties();
 properties.put("useSSL","true");
-properties.put("sslMode","REQUIRED");
+properties.put("sslMode","VERIFY_IDENTITY");
 properties.put("defaultAuthenticationPlugin","com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin");
 properties.put("authenticationPlugins","com.azure.identity.extensions.jdbc.mysql.AzureMysqlAuthenticationPlugin");
 properties.put(AuthProperty.TOKEN_CREDENTIAL_PROVIDER_CLASS_NAME.getPropertyKey(), InteractiveBrowserCredentialProvider.class.getCanonicalName());

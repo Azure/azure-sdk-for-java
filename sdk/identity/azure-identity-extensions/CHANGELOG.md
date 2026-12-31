@@ -6,7 +6,13 @@
 
 ### Breaking Changes
 
+- `AzurePostgresqlAuthenticationPlugin` now refuses to release the Microsoft Entra access token unless the connection verifies the server identity over TLS (`sslmode=verify-full`, or `ssl=true` without `sslmode`). If `sslfactory` or `sslhostnameverifier` is set, it must be one of the PostgreSQL JDBC driver implementations that validate the server certificate and host name; `org.postgresql.ssl.NonValidatingFactory` and custom factories or hostname verifiers are rejected. Previously the token was sent as a cleartext password even over plaintext or unverified TLS connections (for example `sslmode=require`), where it could be captured by a network attacker. Connections that don't meet this requirement now fail with a `PSQLException`. Set `sslmode=verify-full` and trust the server certificate, for example with `sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory` or `sslrootcert`.
+- `AzureMysqlAuthenticationPlugin` now refuses to release the Microsoft Entra access token unless the effective `sslMode` is `VERIFY_IDENTITY`. If `socketFactory` is set, it must be `com.mysql.cj.protocol.StandardSocketFactory`. Previously the token was sent as a cleartext password over any TLS connection, including ones that don't validate the server certificate (for example `sslMode=REQUIRED`), where it could be captured by a network attacker. Connections that don't meet this requirement now fail with a `CJException`. Set `sslMode=VERIFY_IDENTITY`; the server certificate is validated against the JVM's default trust store unless `trustCertificateKeyStoreUrl` is set.
+
 ### Bugs Fixed
+
+- Updated the PostgreSQL README samples to use `sslmode=verify-full` instead of `sslmode=require`.
+- Updated the MySQL README samples to use `sslMode=VERIFY_IDENTITY` instead of `sslMode=REQUIRED`.
 
 ### Other Changes
 

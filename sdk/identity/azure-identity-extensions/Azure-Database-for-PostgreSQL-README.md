@@ -157,6 +157,30 @@ This picture shows how the JDBC authentication plugin for PostgreSQL authenticat
 
 Instead of using a password directly, using a token as the password is recommended. Access tokens can have restricted permissions and expiration time. From a security point of view, using shorter-lived access tokens is much safer than using a password.
 
+### Verified TLS is required
+
+The access token is sent to the server as a cleartext password, so it must only be sent over a TLS connection whose
+server identity is verified. The plugin refuses to release the token, and the connection fails, unless:
+
+- `sslmode` is `verify-full` (or `ssl=true` is set without an explicit `sslmode`). Modes such as `disable`, `allow`,
+  `prefer`, `require`, and `verify-ca` are rejected because they don't verify the server's host name and may not
+  validate the certificate at all, which lets a network attacker capture the token.
+- If `sslfactory` is set, it must be one of the PostgreSQL JDBC driver's certificate-validating factories:
+  `org.postgresql.ssl.LibPQFactory` (the driver default), `org.postgresql.ssl.jdbc4.LibPQFactory`,
+  `org.postgresql.ssl.DefaultJavaSSLFactory`, or `org.postgresql.ssl.SingleCertValidatingFactory`. Other factories,
+  including `org.postgresql.ssl.NonValidatingFactory` and custom `SSLSocketFactory` implementations, are rejected
+  because the plugin can't confirm that they validate the server certificate.
+- If `sslhostnameverifier` is set, it must be `org.postgresql.ssl.PGjdbcHostnameVerifier` (the driver default) or
+  `org.postgresql.ssl.jdbc4.LibPQFactory`. Custom hostname verifiers are rejected.
+
+The server certificate must also be trusted. The examples below use `sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory`,
+which validates the server certificate against the JVM's default trust store. Alternatively, download the server's root
+CA certificate and set `sslrootcert` to its path. If you need a custom trust store, configure it for
+`DefaultJavaSSLFactory` with the standard `javax.net.ssl.trustStore` system properties instead of a custom `sslfactory`.
+
+When creating an Azure Database for PostgreSQL server, keep SSL enforcement enabled (the default) so that clients can't
+connect without TLS.
+
 
 ## Examples
 
@@ -164,7 +188,8 @@ Instead of using a password directly, using a token as the password is recommend
 
 ```java
 Properties properties=new Properties();
-properties.put("sslmode","require");
+properties.put("sslmode","verify-full");
+properties.put("sslfactory","org.postgresql.ssl.DefaultJavaSSLFactory");
 properties.put("authenticationPluginClassName","com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin");
 properties.put("user","${YOUR_POSTGRESQL_USERNAME}@${AZ_DATABASE_NAME}");
 String url="${YOUR_JDBC_URL}";
@@ -175,7 +200,8 @@ Connection connection=DriverManager.getConnection(url,properties);
 
 ```java
 Properties properties=new Properties();
-properties.put("sslmode","require");
+properties.put("sslmode","verify-full");
+properties.put("sslfactory","org.postgresql.ssl.DefaultJavaSSLFactory");
 properties.put("authenticationPluginClassName","com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin");
 properties.put("azure.managedIdentityEnabled","true");
 properties.put("user","${YOUR_POSTGRESQL_USERNAME}@${AZ_DATABASE_NAME}");
@@ -187,7 +213,8 @@ Connection connection=DriverManager.getConnection(url,properties);
 
 ```java
 Properties properties=new Properties();
-properties.put("sslmode","require");
+properties.put("sslmode","verify-full");
+properties.put("sslfactory","org.postgresql.ssl.DefaultJavaSSLFactory");
 properties.put("authenticationPluginClassName","com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin");
 properties.put("azure.clientId","${YOUR_CLIENT_ID}");
 properties.put("azure.clientSecret","${YOUR_CLIENT_SECRET}");
@@ -207,7 +234,8 @@ defines authorities for well-known clouds:
 
 ```java
 Properties properties=new Properties();
-properties.put("sslmode","require");
+properties.put("sslmode","verify-full");
+properties.put("sslfactory","org.postgresql.ssl.DefaultJavaSSLFactory");
 properties.put("authenticationPluginClassName","com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin");
 properties.put("azure.managedIdentityEnabled","true");
 properties.put("user","${YOUR_POSTGRESQL_USERNAME}@${AZ_DATABASE_NAME}");
@@ -246,7 +274,8 @@ public class InteractiveBrowserCredentialProvider implements TokenCredentialProv
 
 ```java
 Properties properties=new Properties();
-properties.put("sslmode","require");
+properties.put("sslmode","verify-full");
+properties.put("sslfactory","org.postgresql.ssl.DefaultJavaSSLFactory");
 properties.put("authenticationPluginClassName","com.azure.identity.extensions.jdbc.postgresql.AzurePostgresqlAuthenticationPlugin");
 properties.put(AuthProperty.TOKEN_CREDENTIAL_PROVIDER_CLASS_NAME.getPropertyKey(), InteractiveBrowserCredentialProvider.class.getCanonicalName());
 properties.put("user","${YOUR_POSTGRESQL_USERNAME}@${AZ_DATABASE_NAME}");
