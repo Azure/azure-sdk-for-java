@@ -9,7 +9,7 @@ package com.azure.resourcemanager.playwright.generated;
  */
 public final class PlaywrightWorkspaceQuotasListByPlaywrightWorkspaceSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaceQuotas_ListByPlaywrightWorkspace.json
+     * x-ms-original-file: 2026-11-10-preview/PlaywrightWorkspaceQuotas_ListByPlaywrightWorkspace.json
      */
     /**
      * Sample code: PlaywrightWorkspaceQuotas_ListByPlaywrightWorkspace.
@@ -19,6 +19,6 @@ public final class PlaywrightWorkspaceQuotasListByPlaywrightWorkspaceSamples {
     public static void playwrightWorkspaceQuotasListByPlaywrightWorkspace(
         com.azure.resourcemanager.playwright.PlaywrightManager manager) {
         manager.playwrightWorkspaceQuotas()
-            .listByPlaywrightWorkspace("dummyrg", "myWorkspace", com.azure.core.util.Context.NONE);
+            .listByPlaywrightWorkspace("rgplaywright", "myWorkspace", com.azure.core.util.Context.NONE);
     }
 }

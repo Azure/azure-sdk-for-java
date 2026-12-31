@@ -11,7 +11,7 @@ import com.azure.resourcemanager.playwright.models.QuotaName;
  */
 public final class PlaywrightWorkspaceQuotasGetSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaceQuotas_Get.json
+     * x-ms-original-file: 2026-11-10-preview/PlaywrightWorkspaceQuotas_Get.json
      */
     /**
      * Sample code: PlaywrightWorkspaceQuotas_Get.
@@ -20,6 +20,7 @@ public final class PlaywrightWorkspaceQuotasGetSamples {
      */
     public static void playwrightWorkspaceQuotasGet(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
         manager.playwrightWorkspaceQuotas()
-            .getWithResponse("dummyrg", "myWorkspace", QuotaName.EXECUTION_MINUTES, com.azure.core.util.Context.NONE);
+            .getWithResponse("rgplaywright", "myWorkspace", QuotaName.EXECUTION_MINUTES,
+                com.azure.core.util.Context.NONE);
     }
 }

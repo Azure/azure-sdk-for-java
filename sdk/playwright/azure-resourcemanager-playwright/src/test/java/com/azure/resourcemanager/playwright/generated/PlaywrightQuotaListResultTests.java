@@ -12,8 +12,8 @@ public final class PlaywrightQuotaListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PlaywrightQuotaListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"freeTrial\":{\"workspaceId\":\"lcuiywgqywgndr\",\"state\":\"Expired\"},\"provisioningState\":\"Creating\"},\"id\":\"gpphrcgyn\",\"name\":\"ocpecfvmmco\",\"type\":\"fsxlzevgbmqjqa\"},{\"properties\":{\"freeTrial\":{\"workspaceId\":\"pmivkwlzu\",\"state\":\"NotApplicable\"},\"provisioningState\":\"Canceled\"},\"id\":\"nfnbacfionlebxe\",\"name\":\"qgtz\",\"type\":\"dpnqbq\"},{\"properties\":{\"freeTrial\":{\"workspaceId\":\"rjfeallnwsubisnj\",\"state\":\"Expired\"},\"provisioningState\":\"Creating\"},\"id\":\"gnzscxaqwo\",\"name\":\"chcbonqvpkvlrxnj\",\"type\":\"ase\"}],\"nextLink\":\"heoflokeyyienjbd\"}")
+            "{\"value\":[{\"properties\":{\"freeTrial\":{\"workspaceId\":\"plwckbas\",\"state\":\"NotApplicable\"},\"provisioningState\":\"Accepted\"},\"id\":\"dhsgcba\",\"name\":\"phejkotynqgoulz\",\"type\":\"dlikwyqkgfgibma\"},{\"properties\":{\"freeTrial\":{\"workspaceId\":\"keqsrxybzqqedq\",\"state\":\"Active\"},\"provisioningState\":\"Failed\"},\"id\":\"qfou\",\"name\":\"lmmnkzsmodmglo\",\"type\":\"gpbkwtmut\"},{\"properties\":{\"freeTrial\":{\"workspaceId\":\"ktapspwgcuertu\",\"state\":\"Expired\"},\"provisioningState\":\"Creating\"},\"id\":\"vqwhbmdgbbjfd\",\"name\":\"gmbmbexppbh\",\"type\":\"q\"},{\"properties\":{\"freeTrial\":{\"workspaceId\":\"lfp\",\"state\":\"Expired\"},\"provisioningState\":\"Deleting\"},\"id\":\"gbquxigj\",\"name\":\"jgzjaoyfhrtx\",\"type\":\"lnerkujysvleju\"}],\"nextLink\":\"qawrlyxwj\"}")
             .toObject(PlaywrightQuotaListResult.class);
-        Assertions.assertEquals("heoflokeyyienjbd", model.nextLink());
+        Assertions.assertEquals("qawrlyxwj", model.nextLink());
     }
 }

@@ -9,7 +9,7 @@ package com.azure.resourcemanager.playwright.generated;
  */
 public final class PlaywrightWorkspacesDeleteSamples {
     /*
-     * x-ms-original-file: 2026-02-01-preview/PlaywrightWorkspaces_Delete.json
+     * x-ms-original-file: 2026-11-10-preview/PlaywrightWorkspaces_Delete.json
      */
     /**
      * Sample code: PlaywrightWorkspaces_Delete.
@@ -17,6 +17,6 @@ public final class PlaywrightWorkspacesDeleteSamples {
      * @param manager Entry point to PlaywrightManager.
      */
     public static void playwrightWorkspacesDelete(com.azure.resourcemanager.playwright.PlaywrightManager manager) {
-        manager.playwrightWorkspaces().delete("dummyrg", "myWorkspace", com.azure.core.util.Context.NONE);
+        manager.playwrightWorkspaces().delete("rgplaywright", "myWorkspace", com.azure.core.util.Context.NONE);
     }
 }

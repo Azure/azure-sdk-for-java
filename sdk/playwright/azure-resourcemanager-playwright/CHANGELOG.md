@@ -1,14 +1,49 @@
 # Release History
 
-## 1.1.0-beta.2 (Unreleased)
+## 1.1.0-beta.2 (2026-12-17)
+
+- Azure Resource Manager Playwright client library for Java. This package contains Microsoft Azure SDK for Playwright Management SDK. Playwright Service Management API provides access to Playwright workspace resources and their operations through Azure Resource Manager. Package api-version 2026-11-10-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: Playwright.Management to `2026-11-10-preview`.
+* `models.IdentityType` was added
 
-### Bugs Fixed
+* `models.ManagedIdentity` was added
 
-### Other Changes
+* `models.WebBotAuthSettingsUpdate` was added
+
+* `models.WebBotAuthSettings` was added
+
+* `models.WebBotAuthSigningKey` was added
+
+#### `models.PlaywrightWorkspaceUpdateProperties` was modified
+
+* `browserProfile()` was added
+* `sessionArtifacts()` was added
+* `browserProxy()` was added
+* `withStorageIdentity(models.ManagedIdentity)` was added
+* `withWebBotAuth(models.WebBotAuthSettingsUpdate)` was added
+* `withBrowserProxy(models.EnablementStatus)` was added
+* `storageIdentity()` was added
+* `webBotAuth()` was added
+* `withSessionArtifacts(models.EnablementStatus)` was added
+* `withBrowserProfile(models.EnablementStatus)` was added
+
+#### `models.PlaywrightWorkspaceProperties` was modified
+
+* `browserProfile()` was added
+* `storageIdentity()` was added
+* `browserProxy()` was added
+* `withSessionArtifacts(models.EnablementStatus)` was added
+* `withSubnetId(java.lang.String)` was added
+* `withBrowserProfile(models.EnablementStatus)` was added
+* `sessionArtifacts()` was added
+* `withStorageIdentity(models.ManagedIdentity)` was added
+* `withBrowserProxy(models.EnablementStatus)` was added
+* `subnetId()` was added
+* `withWebBotAuth(models.WebBotAuthSettings)` was added
+* `webBotAuth()` was added
 
 ## 1.1.0-beta.1 (2026-04-06)
 
