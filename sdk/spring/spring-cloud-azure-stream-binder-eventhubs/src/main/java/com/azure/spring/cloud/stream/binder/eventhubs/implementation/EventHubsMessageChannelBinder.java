@@ -106,6 +106,7 @@ public class EventHubsMessageChannelBinder extends
 
         handler.setBeanFactory(getBeanFactory());
         handler.setSync(producerProperties.getExtension().isSync());
+        handler.setDynamicDestinationEnabled(producerProperties.getExtension().isDynamicDestinationEnabled());
         handler.setSendTimeout(producerProperties.getExtension().getSendTimeout().toMillis());
         handler.setSendFailureChannel(errorChannel);
 

@@ -28,6 +28,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -130,6 +131,49 @@ class ServiceBusMessageConverterTests {
 
         assertNotNull(message);
         assertEquals(PAYLOAD, message.getPayload().getName());
+    }
+
+    @Test
+    void applicationPropertiesCannotSetSharedOrServiceBusControlHeaders() {
+        String otherServiceHeader = "azure_eventhubs_offset";
+        when(receivedMessage.getApplicationProperties()).thenReturn(Map.of(
+            AzureHeaders.NAME, "local-destination",
+            AzureHeaders.CHECKPOINTER, "application-property",
+            AzureHeaders.SCHEDULED_ENQUEUE_MESSAGE, 5000,
+            ServiceBusMessageHeaders.RECEIVED_MESSAGE_CONTEXT, "application-property",
+            ServiceBusMessageHeaders.SESSION_ID, "application-session",
+            otherServiceHeader, "application-offset",
+            "azure_service_bus_customer_segment", "retail"));
+        when(receivedMessage.getSessionId()).thenReturn(SERVICE_BUS_SESSION_ID);
+        when(receivedMessage.getScheduledEnqueueTime()).thenReturn(SERVICE_BUS_SCHEDULED_ENQUEUE_TIME);
+
+        MessageHeaders headers = messageConverter.toMessage(receivedMessage, String.class).getHeaders();
+
+        assertFalse(headers.containsKey(AzureHeaders.NAME));
+        assertFalse(headers.containsKey(AzureHeaders.CHECKPOINTER));
+        assertFalse(headers.containsKey(ServiceBusMessageHeaders.RECEIVED_MESSAGE_CONTEXT));
+        assertEquals("application-offset", headers.get(otherServiceHeader));
+        assertEquals(SERVICE_BUS_SESSION_ID, headers.get(ServiceBusMessageHeaders.SESSION_ID));
+        assertEquals(SERVICE_BUS_SCHEDULED_ENQUEUE_TIME, headers.get(ServiceBusMessageHeaders.SCHEDULED_ENQUEUE_TIME));
+        assertEquals(5000, headers.get(AzureHeaders.SCHEDULED_ENQUEUE_MESSAGE));
+        assertEquals("retail", headers.get("azure_service_bus_customer_segment"));
+    }
+
+    @Test
+    void outgoingServiceBusMessageDoesNotCarryLocalDestinationHeader() {
+        Message<String> message = MessageBuilder.withPayload(PAYLOAD)
+            .setHeader(AzureHeaders.NAME, "local-destination")
+            .setHeader("custom", "kept")
+            .build();
+        ServiceBusMessage outgoing = messageConverter.fromMessage(message, ServiceBusMessage.class);
+        assertFalse(outgoing.getApplicationProperties().containsKey(AzureHeaders.NAME));
+        assertEquals("kept", outgoing.getApplicationProperties().get("custom"));
+
+        outgoing.getApplicationProperties().put(AzureHeaders.NAME, "local-destination");
+        ServiceBusMessage converted =
+            messageConverter.fromMessage(MessageBuilder.withPayload(outgoing).build(), ServiceBusMessage.class);
+        assertFalse(converted.getApplicationProperties().containsKey(AzureHeaders.NAME));
+        assertEquals("kept", converted.getApplicationProperties().get("custom"));
     }
 
     @Test

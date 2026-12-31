@@ -4,6 +4,7 @@
 package com.azure.spring.messaging.eventhubs.implementation.support.converter;
 
 import com.azure.messaging.eventhubs.EventData;
+import com.azure.spring.messaging.AzureHeaders;
 import com.azure.spring.messaging.eventhubs.support.EventHubsHeaders;
 import com.azure.spring.messaging.converter.AzureMessageConverter;
 import com.azure.spring.messaging.converter.UnaryAzureMessageConverterTests;
@@ -21,7 +22,10 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.springframework.messaging.support.NativeMessageHeaderAccessor.NATIVE_HEADERS;
 
 public class EventHubsMessageConverterTests extends UnaryAzureMessageConverterTests<EventData> {
@@ -83,6 +87,66 @@ public class EventHubsMessageConverterTests extends UnaryAzureMessageConverterTe
         Map<String, Object> headerHeadersMap = converter.buildCustomHeaders(eventData);
         assertEquals(headerHeadersMap.get("fake-header"), "fake-value");
         assertEquals(eventData.getBodyAsString(), EVENT_DATA);
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void nonNullSystemPropertiesTakePrecedenceOverApplicationProperties() {
+        EventData eventData = mock(EventData.class);
+        Map<String, Object> systemProperties = new HashMap<>();
+        systemProperties.put("shared", "system-value");
+        systemProperties.put("system-only", "kept");
+        systemProperties.put("empty-system-value", null);
+        when(eventData.getSystemProperties()).thenReturn(systemProperties);
+        when(eventData.getProperties()).thenReturn(Map.of(
+            "shared", "application-value", "application-only", "kept", "empty-system-value", "application-value"));
+        when(eventData.getBody()).thenReturn(EVENT_DATA.getBytes(StandardCharsets.UTF_8));
+        Object localHeader = new Object();
+
+        MessageHeaders headers = getConverter()
+            .toMessage(eventData, Map.of(AzureHeaders.CHECKPOINTER, localHeader), String.class)
+            .getHeaders();
+
+        assertEquals("system-value", headers.get("shared"));
+        assertEquals("kept", headers.get("system-only"));
+        assertEquals("kept", headers.get("application-only"));
+        assertEquals("application-value", headers.get("empty-system-value"));
+        assertSame(localHeader, headers.get(AzureHeaders.CHECKPOINTER));
+    }
+
+    @Test
+    void applicationPropertiesCannotSetSharedOrEventHubsControlHeaders() {
+        String otherServiceHeader = "azure_service_bus_enqueued_time";
+        EventData eventData = new EventData(EVENT_DATA);
+        eventData.getProperties().put(AzureHeaders.NAME, "local-destination");
+        eventData.getProperties().put(AzureHeaders.PARTITION_KEY, "application-partition");
+        eventData.getProperties().put(EventHubsHeaders.LAST_ENQUEUED_EVENT_PROPERTIES, "application-property");
+        eventData.getProperties().put(otherServiceHeader, "application-time");
+        eventData.getProperties().put("azure_eventhubs_customer_segment", "retail");
+
+        MessageHeaders headers = getConverter().toMessage(eventData, String.class).getHeaders();
+
+        assertFalse(headers.containsKey(AzureHeaders.NAME));
+        assertFalse(headers.containsKey(EventHubsHeaders.LAST_ENQUEUED_EVENT_PROPERTIES));
+        assertEquals("application-time", headers.get(otherServiceHeader));
+        assertEquals(eventData.getPartitionKey(), headers.get(AzureHeaders.PARTITION_KEY));
+        assertEquals("retail", headers.get("azure_eventhubs_customer_segment"));
+    }
+
+    @Test
+    void outgoingEventDataDoesNotCarryLocalDestinationHeader() {
+        Message<String> message = MessageBuilder.withPayload(EVENT_DATA)
+            .setHeader(AzureHeaders.NAME, "local-destination")
+            .setHeader("custom", "kept")
+            .build();
+        EventData eventData = getConverter().fromMessage(message, EventData.class);
+        assertFalse(eventData.getProperties().containsKey(AzureHeaders.NAME));
+        assertEquals("kept", eventData.getProperties().get("custom"));
+
+        eventData.getProperties().put(AzureHeaders.NAME, "local-destination");
+        EventData converted = getConverter().fromMessage(MessageBuilder.withPayload(eventData).build(), EventData.class);
+        assertFalse(converted.getProperties().containsKey(AzureHeaders.NAME));
+        assertEquals("kept", converted.getProperties().get("custom"));
     }
 
     @Test

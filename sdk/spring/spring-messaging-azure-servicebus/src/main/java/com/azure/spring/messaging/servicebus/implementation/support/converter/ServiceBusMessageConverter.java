@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static com.azure.spring.messaging.implementation.converter.ObjectMapperHolder.OBJECT_MAPPER;
 
@@ -37,6 +38,30 @@ public class ServiceBusMessageConverter
     extends AbstractJacksonAzureMessageConverter<ServiceBusReceivedMessage, ServiceBusMessage> {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ServiceBusMessageConverter.class);
+
+    private static final Set<String> SERVICE_BUS_CONTROL_HEADERS = Set.of(
+        ServiceBusMessageHeaders.CORRELATION_ID,
+        ServiceBusMessageHeaders.MESSAGE_ID,
+        ServiceBusMessageHeaders.PARTITION_KEY,
+        ServiceBusMessageHeaders.TO,
+        ServiceBusMessageHeaders.TIME_TO_LIVE,
+        ServiceBusMessageHeaders.SCHEDULED_ENQUEUE_TIME,
+        ServiceBusMessageHeaders.REPLY_TO_SESSION_ID,
+        ServiceBusMessageHeaders.SESSION_ID,
+        ServiceBusMessageHeaders.RECEIVED_MESSAGE_CONTEXT,
+        ServiceBusMessageHeaders.DEAD_LETTER_ERROR_DESCRIPTION,
+        ServiceBusMessageHeaders.DEAD_LETTER_REASON,
+        ServiceBusMessageHeaders.DEAD_LETTER_SOURCE,
+        ServiceBusMessageHeaders.DELIVERY_COUNT,
+        ServiceBusMessageHeaders.ENQUEUED_SEQUENCE_NUMBER,
+        ServiceBusMessageHeaders.ENQUEUED_TIME,
+        ServiceBusMessageHeaders.EXPIRES_AT,
+        ServiceBusMessageHeaders.LOCK_TOKEN,
+        ServiceBusMessageHeaders.LOCKED_UNTIL,
+        ServiceBusMessageHeaders.SEQUENCE_NUMBER,
+        ServiceBusMessageHeaders.STATE,
+        ServiceBusMessageHeaders.SUBJECT);
+
     private final ObjectMapper objectMapper;
 
     /**
@@ -79,6 +104,9 @@ public class ServiceBusMessageConverter
     protected void setCustomHeaders(MessageHeaders headers, ServiceBusMessage message) {
 
         Map<String, Object> headersCopy = new HashMap<>(headers);
+        headersCopy.remove(AzureHeaders.NAME);
+        Map<String, Object> applicationProperties = message.getApplicationProperties();
+        applicationProperties.remove(AzureHeaders.NAME);
         PropertyMapper propertyMapper = new PropertyMapper();
 
         // Spring MessageHeaders
@@ -148,7 +176,7 @@ public class ServiceBusMessageConverter
             .from(headersCopy.remove(ServiceBusMessageHeaders.SUBJECT))
             .to(subject -> message.setSubject(subject.toString()));
 
-        headersCopy.forEach((key, value) -> message.getApplicationProperties().put(key, value.toString()));
+        headersCopy.forEach((key, value) -> applicationProperties.put(key, value.toString()));
     }
 
     @Override
@@ -185,7 +213,11 @@ public class ServiceBusMessageConverter
         setValueIfPresent(headers, ServiceBusMessageHeaders.STATE, message.getState());
         setValueIfHasText(headers, ServiceBusMessageHeaders.SUBJECT, message.getSubject());
 
-        message.getApplicationProperties().forEach(headers::putIfAbsent);
+        message.getApplicationProperties().forEach((key, value) -> {
+            if (!isAzureControlHeader(key) && !SERVICE_BUS_CONTROL_HEADERS.contains(key)) {
+                headers.putIfAbsent(key, value);
+            }
+        });
         return Collections.unmodifiableMap(headers);
     }
 

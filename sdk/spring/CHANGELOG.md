@@ -4,25 +4,113 @@
 
 ### Spring Cloud Azure Dependencies (BOM)
 
+This section includes changes in `spring-cloud-azure-dependencies` module.
+
 #### Dependency Updates
 
 - Upgrade Spring Boot dependencies to 4.2.1 and Spring Cloud dependencies to 2026.0.1. ([#51841](https://github.com/Azure/azure-sdk-for-java/pull/51841))
 
 ### Spring Cloud Azure Docker Compose
 
+This section includes changes in `spring-cloud-azure-docker-compose` module.
+
 #### Bugs Fixed
 
 - Fixed emulator host port lookup with newer Spring Boot 4.x Docker Compose releases while retaining compatibility with earlier 4.x releases. ([#51840](https://github.com/Azure/azure-sdk-for-java/pull/51840))
 
+### Spring Cloud Azure Stream Binder Event Hubs
+
+This section includes changes in `spring-cloud-azure-stream-binder-eventhubs` module.
+
+#### Breaking Changes
+
+- The Event Hubs binder sends to the configured destination by default. To retain per-message routing, set
+  `spring.cloud.stream.eventhubs.bindings.<binding>.producer.dynamic-destination-enabled` to `true` for that binding.
+
+### Spring Cloud Azure Stream Binder Event Hubs Core
+
+This section includes changes in `spring-cloud-azure-stream-binder-eventhubs-core` module.
+
+#### Features Added
+
+- Added the `dynamicDestinationEnabled` producer property, which defaults to `false`.
+
+### Spring Cloud Azure Stream Binder Service Bus
+
+This section includes changes in `spring-cloud-azure-stream-binder-servicebus` module.
+
+#### Breaking Changes
+
+- The Service Bus binder sends to the configured destination by default. To retain per-message routing, set
+  `spring.cloud.stream.servicebus.bindings.<binding>.producer.dynamic-destination-enabled` to `true` for that binding.
+
+### Spring Cloud Azure Stream Binder Service Bus Core
+
+This section includes changes in `spring-cloud-azure-stream-binder-servicebus-core` module.
+
+#### Features Added
+
+- Added the `dynamicDestinationEnabled` producer property, which defaults to `false`.
+
+### Spring Integration Azure Core
+
+This section includes changes in `spring-integration-azure-core` module.
+
+#### Breaking Changes
+
+- `DefaultMessageHandler` uses the configured destination unless per-message routing is explicitly enabled and a
+  destination header is present. Applications configuring the handler directly can call
+  `setDynamicDestinationEnabled(true)`. Only set `AzureHeaders.NAME` from trusted application routing logic after
+  validating the destination.
+
+### Spring Messaging Azure
+
+This section includes changes in `spring-messaging-azure` module.
+
+#### Other Changes
+
+- Documented `AzureHeaders.NAME` as a local per-message destination and added shared recognition of reserved Azure
+  control headers for inbound converters.
+
+### Spring Messaging Azure Event Hubs
+
+This section includes changes in `spring-messaging-azure-eventhubs` module.
+
+#### Breaking Changes
+
+- The inbound converter no longer maps application properties whose names exactly match shared Azure or Event Hubs
+  control headers to top-level Spring headers. Other custom properties and nested batch metadata are unchanged.
+- The outbound converter no longer sends `azure_name` as an application property.
+
+#### Bugs Fixed
+
+- When converting a single Event Hubs event to a Spring message, non-null system properties now take precedence over
+  application properties with the same name.
+
+### Spring Messaging Azure Service Bus
+
+This section includes changes in `spring-messaging-azure-servicebus` module.
+
+#### Breaking Changes
+
+- The inbound converter no longer maps application properties whose names exactly match shared Azure or Service Bus
+  control headers to top-level Spring headers. Other custom properties and native Service Bus fields are unchanged.
+- The outbound converter no longer sends `azure_name` as an application property.
+
 ## 7.6.0 (2026-12-23)
+
 - This release is compatible with Spring Boot 4.0.0-4.2.0. (Note: 4.2.x (x>0) should be supported, but they aren't tested with this release.)
 - This release is compatible with Spring Cloud 2025.1.0-2026.0.0. (Note: 2026.0.x (x>0) should be supported, but they aren't tested with this release.)
 
 ### Spring Cloud Azure Dependencies (BOM)
 
+This section includes changes in `spring-cloud-azure-dependencies` module.
+
 This release continues to use `azure-sdk-bom` 1.3.10.
 
 ### Spring Cloud Azure App Configuration Config
+
+This section includes changes in `spring-cloud-azure-appconfiguration-config` module.
 
 #### Bugs Fixed
 
@@ -34,6 +122,8 @@ This release continues to use `azure-sdk-bom` 1.3.10.
 - Property-source names now list labels in load order (lowest to highest priority) instead of reverse order.
 
 ### Spring Cloud Azure Autoconfigure
+
+This section includes changes in `spring-cloud-azure-autoconfigure` module.
 
 #### Breaking Changes
 
@@ -50,16 +140,22 @@ This release continues to use `azure-sdk-bom` 1.3.10.
 - Scoped JWT timeouts to the default JWKS and discovery request factory. Factories installed by application customizers or configurers take precedence. ([#51433](https://github.com/Azure/azure-sdk-for-java/pull/51433))
 
 ### Azure Spring Data Cosmos
+
 This section includes changes in `azure-spring-data-cosmos` module.
+
 Please refer to [azure-spring-data-cosmos/CHANGELOG.md](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/spring/azure-spring-data-cosmos/CHANGELOG.md#760-2026-12-23) for more details.
 
 ## 6.6.0 (2026-11-24)
+
 - This release is compatible with Spring Boot 3.5.0-3.5.14. (Note: 3.5.x (x>14) should be supported, but they aren't tested with this release.)
 - This release is compatible with Spring Cloud 2025.0.0-2025.0.2. (Note: 2025.0.x (x>2) should be supported, but they aren't tested with this release.)
 
 ### Spring Cloud Azure Dependencies (BOM)
 
+This section includes changes in `spring-cloud-azure-dependencies` module.
+
 #### Dependency Updates
+
 - Upgrade `azure-sdk-bom` to 1.3.10.
 
 ### Spring Cloud Azure Autoconfigure
@@ -85,16 +181,22 @@ This section includes changes in `spring-cloud-azure-autoconfigure` module.
 - Fixed Service Bus JMS listener containers using `JmsPoolConnectionFactory` when both `spring.jms.servicebus.pool.enabled=true` and `spring.jms.cache.enabled=false`. The sender continues to use `JmsPoolConnectionFactory`, while listener containers now use a dedicated `ServiceBusJmsConnectionFactory`, enabling topic subscriptions on the Standard tier. ([#49308](https://github.com/Azure/azure-sdk-for-java/issues/49308))
 
 ### Azure Spring Data Cosmos
+
 This section includes changes in `azure-spring-data-cosmos` module.
+
 Please refer to [azure-spring-data-cosmos/CHANGELOG.md](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/spring/azure-spring-data-cosmos/CHANGELOG.md#660-2026-11-24) for more details.
 
 ## 7.5.0 (2026-11-24)
+
 - This release is compatible with Spring Boot 4.0.0-4.1.2. (Note: 4.1.x (x>2) should be supported, but they aren't tested with this release.)
 - This release is compatible with Spring Cloud 2025.1.0-2025.1.3. (Note: 2025.1.x (x>3) should be supported, but they aren't tested with this release.)
 
 ### Spring Cloud Azure Dependencies (BOM)
 
+This section includes changes in `spring-cloud-azure-dependencies` module.
+
 #### Dependency Updates
+
 - Upgrade `azure-sdk-bom` to 1.3.10.
 
 ### Spring Cloud Azure App Configuration Config
@@ -151,6 +253,7 @@ This section includes changes in `spring-cloud-azure-autoconfigure` module.
 - Aligned Reactor version resolution and test HTTP transport dependencies with Netty 4.2, and added offline transport compatibility tests.
 
 ### Spring Cloud Azure Starter Monitor
+
 This section includes changes in `spring-cloud-azure-starter-monitor` module.
 
 #### Dependency Updates
@@ -158,7 +261,9 @@ This section includes changes in `spring-cloud-azure-starter-monitor` module.
 - Upgraded OpenTelemetry SDK dependencies from `1.58.0` to `1.65.0` and `opentelemetry-spring-boot-starter` from `2.24.0` to `2.31.1`. ([#50543](https://github.com/Azure/azure-sdk-for-java/pull/50543))
 
 ### Azure Spring Data Cosmos
+
 This section includes changes in `azure-spring-data-cosmos` module.
+
 Please refer to [azure-spring-data-cosmos/CHANGELOG.md](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/spring/azure-spring-data-cosmos/CHANGELOG.md#750-2026-11-24) for more details.
 
 ## 6.5.0 (2026-07-29)

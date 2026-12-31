@@ -3,6 +3,7 @@
 
 package com.azure.spring.messaging.implementation.converter;
 
+import com.azure.spring.messaging.AzureHeaders;
 import com.azure.spring.messaging.converter.AzureMessageConverter;
 import com.azure.spring.messaging.converter.ConversionException;
 import org.springframework.lang.NonNull;
@@ -17,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Abstract class handles common conversion logic between &lt;T&gt; and {@link Message}
@@ -24,6 +26,15 @@ import java.util.Map;
  */
 @SuppressWarnings("deprecation")
 public abstract class AbstractJacksonAzureMessageConverter<I, O> implements AzureMessageConverter<I, O> {
+
+    private static final Set<String> AZURE_CONTROL_HEADERS = Set.of(
+        AzureHeaders.NAME,
+        AzureHeaders.PARTITION_ID,
+        AzureHeaders.RAW_PARTITION_ID,
+        AzureHeaders.PARTITION_KEY,
+        AzureHeaders.BATCH_CONVERTED_PARTITION_KEY,
+        AzureHeaders.CHECKPOINTER,
+        AzureHeaders.MESSAGE_SESSION);
 
     /**
      * Get the object mapper.
@@ -118,6 +129,16 @@ public abstract class AbstractJacksonAzureMessageConverter<I, O> implements Azur
      */
     protected Map<String, Object> buildCustomHeaders(I azureMessage) {
         return emptyHeaders();
+    }
+
+    /**
+     * Determines whether an application property has the exact name of a shared Azure control header.
+     *
+     * @param name the application property name.
+     * @return whether the property is reserved.
+     */
+    protected static boolean isAzureControlHeader(String name) {
+        return AZURE_CONTROL_HEADERS.contains(name);
     }
 
 
