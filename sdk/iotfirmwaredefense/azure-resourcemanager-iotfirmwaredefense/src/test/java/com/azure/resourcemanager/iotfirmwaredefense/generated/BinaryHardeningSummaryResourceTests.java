@@ -12,13 +12,13 @@ public final class BinaryHardeningSummaryResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BinaryHardeningSummaryResource model = BinaryData.fromString(
-            "{\"summaryType\":\"BinaryHardening\",\"totalFiles\":7606552657334268394,\"notExecutableStackCount\":1971349718738257268,\"positionIndependentExecutableCount\":8489866471664933355,\"relocationReadOnlyCount\":8674928390516574118,\"stackCanaryCount\":250164414285445387,\"strippedBinaryCount\":960595332999400866,\"provisioningState\":\"Extracting\"}")
+            "{\"summaryType\":\"BinaryHardening\",\"totalFiles\":5771511896928290533,\"notExecutableStackCount\":7589435135200737860,\"positionIndependentExecutableCount\":1171909706909522221,\"relocationReadOnlyCount\":8338807266312513089,\"stackCanaryCount\":2185206310902116436,\"strippedBinaryCount\":2140423423373896312,\"provisioningState\":\"Failed\"}")
             .toObject(BinaryHardeningSummaryResource.class);
-        Assertions.assertEquals(7606552657334268394L, model.totalFiles());
-        Assertions.assertEquals(1971349718738257268L, model.notExecutableStackCount());
-        Assertions.assertEquals(8489866471664933355L, model.positionIndependentExecutableCount());
-        Assertions.assertEquals(8674928390516574118L, model.relocationReadOnlyCount());
-        Assertions.assertEquals(250164414285445387L, model.stackCanaryCount());
-        Assertions.assertEquals(960595332999400866L, model.strippedBinaryCount());
+        Assertions.assertEquals(5771511896928290533L, model.totalFiles());
+        Assertions.assertEquals(7589435135200737860L, model.notExecutableStackCount());
+        Assertions.assertEquals(1171909706909522221L, model.positionIndependentExecutableCount());
+        Assertions.assertEquals(8338807266312513089L, model.relocationReadOnlyCount());
+        Assertions.assertEquals(2185206310902116436L, model.stackCanaryCount());
+        Assertions.assertEquals(2140423423373896312L, model.strippedBinaryCount());
     }
 }

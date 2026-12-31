@@ -12,12 +12,12 @@ public final class SbomComponentTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SbomComponent model = BinaryData.fromString(
-            "{\"componentId\":\"aokonzmnsik\",\"componentName\":\"kqze\",\"version\":\"kdltfzxmhhvhg\",\"license\":\"eodkwobda\",\"filePaths\":[\"ibqdxbxwakbogqx\",\"dlkzgxhuri\",\"lbpodxunk\"],\"provisioningState\":\"Extracting\"}")
+            "{\"componentId\":\"atrwyhqmibzyh\",\"componentName\":\"tsmypyynpcdp\",\"version\":\"nzgmwznmabik\",\"license\":\"orgjhxbldt\",\"filePaths\":[\"rlkdmtncvokotl\",\"xdy\"],\"provisioningState\":\"Succeeded\"}")
             .toObject(SbomComponent.class);
-        Assertions.assertEquals("aokonzmnsik", model.componentId());
-        Assertions.assertEquals("kqze", model.componentName());
-        Assertions.assertEquals("kdltfzxmhhvhg", model.version());
-        Assertions.assertEquals("eodkwobda", model.license());
-        Assertions.assertEquals("ibqdxbxwakbogqx", model.filePaths().get(0));
+        Assertions.assertEquals("atrwyhqmibzyh", model.componentId());
+        Assertions.assertEquals("tsmypyynpcdp", model.componentName());
+        Assertions.assertEquals("nzgmwznmabik", model.version());
+        Assertions.assertEquals("orgjhxbldt", model.license());
+        Assertions.assertEquals("rlkdmtncvokotl", model.filePaths().get(0));
     }
 }

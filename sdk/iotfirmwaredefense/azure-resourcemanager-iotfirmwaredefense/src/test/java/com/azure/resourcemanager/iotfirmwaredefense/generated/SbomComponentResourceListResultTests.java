@@ -12,13 +12,13 @@ public final class SbomComponentResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SbomComponentResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"componentId\":\"wj\",\"componentName\":\"gdrjervnaenqpe\",\"version\":\"ndoygmifthnzdnd\",\"license\":\"gnayqigynduh\",\"filePaths\":[\"qlkth\",\"maqolbgycduie\",\"tgccymvaolpss\"],\"provisioningState\":\"Canceled\"},\"id\":\"mmdnbbglzps\",\"name\":\"iydmcwyhzdxs\",\"type\":\"adbzmnvdfznud\"}],\"nextLink\":\"dvxzbncblylpst\"}")
+            "{\"value\":[{\"properties\":{\"componentId\":\"neqn\",\"componentName\":\"rrwlquuijfqkace\",\"version\":\"ipfpubji\",\"license\":\"wifto\",\"filePaths\":[\"vpuvks\",\"plsaknynfsynljph\",\"op\",\"odlqiyntor\"],\"provisioningState\":\"Canceled\"},\"id\":\"eosjswsr\",\"name\":\"slyzrpzbchckqq\",\"type\":\"qioxi\"}],\"nextLink\":\"uiizynke\"}")
             .toObject(SbomComponentResourceListResult.class);
-        Assertions.assertEquals("wj", model.value().get(0).componentId());
-        Assertions.assertEquals("gdrjervnaenqpe", model.value().get(0).componentName());
-        Assertions.assertEquals("ndoygmifthnzdnd", model.value().get(0).version());
-        Assertions.assertEquals("gnayqigynduh", model.value().get(0).license());
-        Assertions.assertEquals("qlkth", model.value().get(0).filePaths().get(0));
-        Assertions.assertEquals("dvxzbncblylpst", model.nextLink());
+        Assertions.assertEquals("neqn", model.value().get(0).componentId());
+        Assertions.assertEquals("rrwlquuijfqkace", model.value().get(0).componentName());
+        Assertions.assertEquals("ipfpubji", model.value().get(0).version());
+        Assertions.assertEquals("wifto", model.value().get(0).license());
+        Assertions.assertEquals("vpuvks", model.value().get(0).filePaths().get(0));
+        Assertions.assertEquals("uiizynke", model.nextLink());
     }
 }

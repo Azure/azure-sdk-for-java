@@ -19,6 +19,7 @@ import com.azure.resourcemanager.iotfirmwaredefense.models.ExploitMaturityLevel;
 import com.azure.resourcemanager.iotfirmwaredefense.models.KevProperties;
 import com.azure.resourcemanager.iotfirmwaredefense.models.ProvisioningState;
 import java.io.IOException;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
@@ -302,6 +303,15 @@ public final class CveResourceInner extends ProxyResource {
      */
     public List<String> fixedInVersions() {
         return this.innerProperties() == null ? null : this.innerProperties().fixedInVersions();
+    }
+
+    /**
+     * Get the publishedDate property: The date the CVE was published.
+     * 
+     * @return the publishedDate value.
+     */
+    public OffsetDateTime publishedDate() {
+        return this.innerProperties() == null ? null : this.innerProperties().publishedDate();
     }
 
     /**

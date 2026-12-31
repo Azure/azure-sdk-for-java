@@ -12,12 +12,12 @@ public final class CryptoCertificateEntityTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CryptoCertificateEntity model = BinaryData.fromString(
-            "{\"commonName\":\"thz\",\"organization\":\"qdrabhjybigehoqf\",\"organizationalUnit\":\"wska\",\"state\":\"ktzlcuiywg\",\"country\":\"wgndrvynhzgpp\"}")
+            "{\"commonName\":\"skanyk\",\"organization\":\"lcuiywgqywgndr\",\"organizationalUnit\":\"nhzgpphrcgyn\",\"state\":\"cpecfvmmcoofs\",\"country\":\"zevgb\"}")
             .toObject(CryptoCertificateEntity.class);
-        Assertions.assertEquals("thz", model.commonName());
-        Assertions.assertEquals("qdrabhjybigehoqf", model.organization());
-        Assertions.assertEquals("wska", model.organizationalUnit());
-        Assertions.assertEquals("ktzlcuiywg", model.state());
-        Assertions.assertEquals("wgndrvynhzgpp", model.country());
+        Assertions.assertEquals("skanyk", model.commonName());
+        Assertions.assertEquals("lcuiywgqywgndr", model.organization());
+        Assertions.assertEquals("nhzgpphrcgyn", model.organizationalUnit());
+        Assertions.assertEquals("cpecfvmmcoofs", model.state());
+        Assertions.assertEquals("zevgb", model.country());
     }
 }

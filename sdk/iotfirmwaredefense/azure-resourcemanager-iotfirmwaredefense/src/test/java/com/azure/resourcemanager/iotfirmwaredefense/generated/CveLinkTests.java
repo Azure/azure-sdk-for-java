@@ -11,8 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class CveLinkTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        CveLink model = BinaryData.fromString("{\"href\":\"tkblmpewww\",\"label\":\"krvrns\"}").toObject(CveLink.class);
-        Assertions.assertEquals("tkblmpewww", model.href());
-        Assertions.assertEquals("krvrns", model.label());
+        CveLink model
+            = BinaryData.fromString("{\"href\":\"dxluu\",\"label\":\"ttouwaboekqvkel\"}").toObject(CveLink.class);
+        Assertions.assertEquals("dxluu", model.href());
+        Assertions.assertEquals("ttouwaboekqvkel", model.label());
     }
 }

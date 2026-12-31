@@ -22,7 +22,7 @@ public final class WorkspacesGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\"},\"sku\":{\"name\":\"dnw\",\"tier\":\"Basic\",\"size\":\"wzsyyceuzs\",\"family\":\"bjudpfrxtrthzv\",\"capacity\":1946200201},\"location\":\"wkqbrqu\",\"tags\":{\"r\":\"xhexiilivpdti\",\"yfxrx\":\"tdqoaxoruzfgsq\",\"ptramxj\":\"l\"},\"id\":\"zwl\",\"name\":\"nwxuqlcvydyp\",\"type\":\"tdooaoj\"}";
+            = "{\"properties\":{\"provisioningState\":\"Canceled\"},\"sku\":{\"name\":\"wem\",\"tier\":\"Free\",\"size\":\"sbrgz\",\"family\":\"msweypqwdxggicc\",\"capacity\":1758343782},\"location\":\"huexmk\",\"tags\":{\"dtclusiypb\":\"stvlzywemhzrnc\",\"ukyhejhzis\":\"fgytguslfeadcyg\",\"jzraehtwdwrf\":\"gfpelolppvksrpqv\"},\"id\":\"swibyr\",\"name\":\"dl\",\"type\":\"h\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,15 +32,15 @@ public final class WorkspacesGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         Workspace response = manager.workspaces()
-            .getByResourceGroupWithResponse("vayffimrzrt", "zqogse", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("aivwitqscywu", "gwol", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("wkqbrqu", response.location());
-        Assertions.assertEquals("xhexiilivpdti", response.tags().get("r"));
-        Assertions.assertEquals("dnw", response.sku().name());
-        Assertions.assertEquals(SkuTier.BASIC, response.sku().tier());
-        Assertions.assertEquals("wzsyyceuzs", response.sku().size());
-        Assertions.assertEquals("bjudpfrxtrthzv", response.sku().family());
-        Assertions.assertEquals(1946200201, response.sku().capacity());
+        Assertions.assertEquals("huexmk", response.location());
+        Assertions.assertEquals("stvlzywemhzrnc", response.tags().get("dtclusiypb"));
+        Assertions.assertEquals("wem", response.sku().name());
+        Assertions.assertEquals(SkuTier.FREE, response.sku().tier());
+        Assertions.assertEquals("sbrgz", response.sku().size());
+        Assertions.assertEquals("msweypqwdxggicc", response.sku().family());
+        Assertions.assertEquals(1758343782, response.sku().capacity());
     }
 }

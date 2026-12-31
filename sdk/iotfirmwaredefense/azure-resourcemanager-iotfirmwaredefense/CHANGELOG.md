@@ -1,14 +1,43 @@
 # Release History
 
-## 2.1.0-beta.2 (Unreleased)
+## 2.1.0-beta.2 (2026-12-24)
+
+- Azure Resource Manager IoT Firmware Defense client library for Java. This package contains Microsoft Azure SDK for IoT Firmware Defense Management SDK. Firmware & IoT Security REST API. Package api-version 2026-10-01-preview. For documentation on how to use this package, please see [Azure Management Libraries for Java](https://aka.ms/azsdk/java/mgmt).
 
 ### Features Added
 
-### Breaking Changes
+- Package API version: Microsoft.IoTFirmwareDefense to `2026-10-01-preview`.
+* `models.LatestCves` was added
 
-### Bugs Fixed
+* `models.RescanStatus` was added
 
-### Other Changes
+* `models.LatestCveResult` was added
+
+* `models.LatestCveSummaryResource` was added
+
+* `models.RiskTrend` was added
+
+* `models.ChangeStatus` was added
+
+* `models.CveModification` was added
+
+* `models.LatestCveResource` was added
+
+#### `models.CveResource` was modified
+
+* `publishedDate()` was added
+
+#### `IoTFirmwareDefenseManager` was modified
+
+* `latestCves()` was added
+
+#### `models.CveSummaryResource` was modified
+
+* `cisaKevCount()` was added
+
+#### `models.SummaryType` was modified
+
+* `LATEST_CVE` was added
 
 ## 2.1.0-beta.1 (2026-08-21)
 

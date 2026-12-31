@@ -12,16 +12,15 @@ public final class UnsafeFunctionCallsResourceListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UnsafeFunctionCallsResourceListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"fileName\":\"hwflu\",\"filePath\":\"dtmhrkwofyyvoqa\",\"unsafeFunctionCalls\":[{\"functionName\":\"expbtg\",\"count\":4540666018291396484},{\"functionName\":\"wo\",\"count\":9041165437785220318},{\"functionName\":\"ashrt\",\"count\":9149907061758969702}],\"totalUnsafeCallCount\":6553380675095809006,\"totalNetworkCallCount\":8545363856594134553,\"provisioningState\":\"Pending\"},\"id\":\"ulpiuj\",\"name\":\"aasipqi\",\"type\":\"obyu\"},{\"properties\":{\"fileName\":\"pqlpq\",\"filePath\":\"ciuqgbdb\",\"unsafeFunctionCalls\":[{\"functionName\":\"uvfbtkuwh\",\"count\":6118466794604247060},{\"functionName\":\"ykojoxafnndlpic\",\"count\":7042197231037180697},{\"functionName\":\"ymkcdyhb\",\"count\":5424299492153823992},{\"functionName\":\"pwdreqnovvqf\",\"count\":8526417198675254199}],\"totalUnsafeCallCount\":7634939329767832498,\"totalNetworkCallCount\":1933870116168073993,\"provisioningState\":\"Extracting\"},\"id\":\"rsndsytgadgvra\",\"name\":\"aeneqnzarrwl\",\"type\":\"uu\"},{\"properties\":{\"fileName\":\"qkacewii\",\"filePath\":\"pubjibw\",\"unsafeFunctionCalls\":[{\"functionName\":\"tohqkvpuvksgp\",\"count\":2213751776230831712}],\"totalUnsafeCallCount\":5337598632696999903,\"totalNetworkCallCount\":3402828126111711911,\"provisioningState\":\"Canceled\"},\"id\":\"jphuopxodlqi\",\"name\":\"ntorzihleosjswsr\",\"type\":\"slyzrpzbchckqq\"}],\"nextLink\":\"ioxiysuiizyn\"}")
+            "{\"value\":[{\"properties\":{\"fileName\":\"jxdxrbuukz\",\"filePath\":\"ewyhml\",\"unsafeFunctionCalls\":[{\"functionName\":\"ztzp\",\"count\":1880030215956318451}],\"totalUnsafeCallCount\":2737519417487788745,\"totalNetworkCallCount\":2082804378615604041,\"provisioningState\":\"Analyzing\"},\"id\":\"hxx\",\"name\":\"uyqaxzfeqztppr\",\"type\":\"o\"}],\"nextLink\":\"or\"}")
             .toObject(UnsafeFunctionCallsResourceListResult.class);
-        Assertions.assertEquals("hwflu", model.value().get(0).properties().fileName());
-        Assertions.assertEquals("dtmhrkwofyyvoqa", model.value().get(0).properties().filePath());
-        Assertions.assertEquals("expbtg",
-            model.value().get(0).properties().unsafeFunctionCalls().get(0).functionName());
-        Assertions.assertEquals(4540666018291396484L,
+        Assertions.assertEquals("jxdxrbuukz", model.value().get(0).properties().fileName());
+        Assertions.assertEquals("ewyhml", model.value().get(0).properties().filePath());
+        Assertions.assertEquals("ztzp", model.value().get(0).properties().unsafeFunctionCalls().get(0).functionName());
+        Assertions.assertEquals(1880030215956318451L,
             model.value().get(0).properties().unsafeFunctionCalls().get(0).count());
-        Assertions.assertEquals(6553380675095809006L, model.value().get(0).properties().totalUnsafeCallCount());
-        Assertions.assertEquals(8545363856594134553L, model.value().get(0).properties().totalNetworkCallCount());
-        Assertions.assertEquals("ioxiysuiizyn", model.nextLink());
+        Assertions.assertEquals(2737519417487788745L, model.value().get(0).properties().totalUnsafeCallCount());
+        Assertions.assertEquals(2082804378615604041L, model.value().get(0).properties().totalNetworkCallCount());
+        Assertions.assertEquals("or", model.nextLink());
     }
 }

@@ -12,10 +12,10 @@ public final class CveComponentTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CveComponent model = BinaryData
-            .fromString("{\"componentId\":\"vkr\",\"name\":\"wbxqzvszjfau\",\"version\":\"fdxxivetvtcqaqtd\"}")
+            .fromString("{\"componentId\":\"nxipeil\",\"name\":\"zuaejxd\",\"version\":\"tskzbbtdzumveek\"}")
             .toObject(CveComponent.class);
-        Assertions.assertEquals("vkr", model.componentId());
-        Assertions.assertEquals("wbxqzvszjfau", model.name());
-        Assertions.assertEquals("fdxxivetvtcqaqtd", model.version());
+        Assertions.assertEquals("nxipeil", model.componentId());
+        Assertions.assertEquals("zuaejxd", model.name());
+        Assertions.assertEquals("tskzbbtdzumveek", model.version());
     }
 }

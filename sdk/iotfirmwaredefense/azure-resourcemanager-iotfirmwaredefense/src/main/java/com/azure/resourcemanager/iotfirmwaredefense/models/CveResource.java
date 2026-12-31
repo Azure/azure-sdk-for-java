@@ -6,6 +6,7 @@ package com.azure.resourcemanager.iotfirmwaredefense.models;
 
 import com.azure.core.management.SystemData;
 import com.azure.resourcemanager.iotfirmwaredefense.fluent.models.CveResourceInner;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
@@ -194,6 +195,13 @@ public interface CveResource {
      * @return the fixedInVersions value.
      */
     List<String> fixedInVersions();
+
+    /**
+     * Gets the publishedDate property: The date the CVE was published.
+     * 
+     * @return the publishedDate value.
+     */
+    OffsetDateTime publishedDate();
 
     /**
      * Gets the provisioningState property: The status of the last operation.

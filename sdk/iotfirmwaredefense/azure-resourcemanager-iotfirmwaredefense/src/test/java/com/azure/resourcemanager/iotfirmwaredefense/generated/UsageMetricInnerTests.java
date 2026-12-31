@@ -11,7 +11,7 @@ public final class UsageMetricInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsageMetricInner model = BinaryData.fromString(
-            "{\"properties\":{\"monthlyFirmwareUploadCount\":5745486884853604754,\"totalFirmwareCount\":5310362210667414821,\"provisioningState\":\"Failed\"},\"id\":\"akcp\",\"name\":\"iyzvqtmnub\",\"type\":\"xkp\"}")
+            "{\"properties\":{\"monthlyFirmwareUploadCount\":8911276597305800674,\"totalFirmwareCount\":2374719006042568554,\"provisioningState\":\"Failed\"},\"id\":\"tdwkqbrq\",\"name\":\"bpaxhexiilivpdt\",\"type\":\"irqtdqoa\"}")
             .toObject(UsageMetricInner.class);
     }
 }

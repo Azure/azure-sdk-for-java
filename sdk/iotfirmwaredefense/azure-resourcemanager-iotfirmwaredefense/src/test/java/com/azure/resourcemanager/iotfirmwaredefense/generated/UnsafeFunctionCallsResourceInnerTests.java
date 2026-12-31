@@ -12,13 +12,13 @@ public final class UnsafeFunctionCallsResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UnsafeFunctionCallsResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"fileName\":\"yatrwy\",\"filePath\":\"mibzyhwitsmypyyn\",\"unsafeFunctionCalls\":[{\"functionName\":\"pumnz\",\"count\":4287611654348954436},{\"functionName\":\"z\",\"count\":6201567455513420761},{\"functionName\":\"biknsorgjhxbld\",\"count\":5010497086451999823}],\"totalUnsafeCallCount\":6465269091452268459,\"totalNetworkCallCount\":5164469784309037154,\"provisioningState\":\"Failed\"},\"id\":\"vokotllxdyh\",\"name\":\"syocogjltdtbnnha\",\"type\":\"oocrkvcikhnv\"}")
+            "{\"properties\":{\"fileName\":\"tolmncwsobqw\",\"filePath\":\"dbnw\",\"unsafeFunctionCalls\":[{\"functionName\":\"hucqdpfuvg\",\"count\":4684256943455156597},{\"functionName\":\"jjcanvxbvtv\",\"count\":2563596213274806167},{\"functionName\":\"tncormrlxqtvco\",\"count\":7291233832813529345}],\"totalUnsafeCallCount\":5859921089947739287,\"totalNetworkCallCount\":1549760853957132785,\"provisioningState\":\"Extracting\"},\"id\":\"dknnqvsazn\",\"name\":\"n\",\"type\":\"orudsgsa\"}")
             .toObject(UnsafeFunctionCallsResourceInner.class);
-        Assertions.assertEquals("yatrwy", model.properties().fileName());
-        Assertions.assertEquals("mibzyhwitsmypyyn", model.properties().filePath());
-        Assertions.assertEquals("pumnz", model.properties().unsafeFunctionCalls().get(0).functionName());
-        Assertions.assertEquals(4287611654348954436L, model.properties().unsafeFunctionCalls().get(0).count());
-        Assertions.assertEquals(6465269091452268459L, model.properties().totalUnsafeCallCount());
-        Assertions.assertEquals(5164469784309037154L, model.properties().totalNetworkCallCount());
+        Assertions.assertEquals("tolmncwsobqw", model.properties().fileName());
+        Assertions.assertEquals("dbnw", model.properties().filePath());
+        Assertions.assertEquals("hucqdpfuvg", model.properties().unsafeFunctionCalls().get(0).functionName());
+        Assertions.assertEquals(4684256943455156597L, model.properties().unsafeFunctionCalls().get(0).count());
+        Assertions.assertEquals(5859921089947739287L, model.properties().totalUnsafeCallCount());
+        Assertions.assertEquals(1549760853957132785L, model.properties().totalNetworkCallCount());
     }
 }

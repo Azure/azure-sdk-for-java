@@ -107,6 +107,8 @@ public class SummaryResourceProperties implements JsonSerializable<SummaryResour
                     return CryptoKeySummaryResource.fromJson(readerToUse.reset());
                 } else if ("CVE".equals(discriminatorValue)) {
                     return CveSummaryResource.fromJson(readerToUse.reset());
+                } else if ("LatestCve".equals(discriminatorValue)) {
+                    return LatestCveSummaryResource.fromJson(readerToUse.reset());
                 } else if ("SBOM".equals(discriminatorValue)) {
                     return SbomSummaryResource.fromJson(readerToUse.reset());
                 } else if ("PasswordHash".equals(discriminatorValue)) {

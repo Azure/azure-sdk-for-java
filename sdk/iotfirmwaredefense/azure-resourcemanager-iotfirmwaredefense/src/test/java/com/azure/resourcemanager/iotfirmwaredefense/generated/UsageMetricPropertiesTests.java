@@ -11,7 +11,7 @@ public final class UsageMetricPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsageMetricProperties model = BinaryData.fromString(
-            "{\"monthlyFirmwareUploadCount\":6799001413428276597,\"totalFirmwareCount\":4236701346011139908,\"provisioningState\":\"Pending\"}")
+            "{\"monthlyFirmwareUploadCount\":1778964673623605649,\"totalFirmwareCount\":3706325358985550286,\"provisioningState\":\"Failed\"}")
             .toObject(UsageMetricProperties.class);
     }
 }

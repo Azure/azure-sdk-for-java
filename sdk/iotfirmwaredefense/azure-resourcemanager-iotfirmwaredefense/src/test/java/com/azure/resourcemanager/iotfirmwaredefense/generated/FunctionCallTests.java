@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Assertions;
 public final class FunctionCallTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        FunctionCall model = BinaryData.fromString("{\"functionName\":\"gwq\",\"count\":6708401784750325686}")
+        FunctionCall model = BinaryData.fromString("{\"functionName\":\"areqna\",\"count\":6352077335899529902}")
             .toObject(FunctionCall.class);
-        Assertions.assertEquals("gwq", model.functionName());
-        Assertions.assertEquals(6708401784750325686L, model.count());
+        Assertions.assertEquals("areqna", model.functionName());
+        Assertions.assertEquals(6352077335899529902L, model.count());
     }
 }

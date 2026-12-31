@@ -12,14 +12,15 @@ public final class CveSummaryResourceTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CveSummaryResource model = BinaryData.fromString(
-            "{\"summaryType\":\"CVE\",\"totalCveCount\":5666801951543654616,\"criticalCveCount\":9091677111595049669,\"highCveCount\":6834800268886491051,\"mediumCveCount\":758398116524411728,\"lowCveCount\":2084595584241101757,\"unknownCveCount\":788094577217246114,\"schemaVersion\":\"ohfwds\",\"provisioningState\":\"Analyzing\"}")
+            "{\"summaryType\":\"CVE\",\"totalCveCount\":112885584459245037,\"criticalCveCount\":8479161969382817313,\"highCveCount\":8418193968679198571,\"mediumCveCount\":667743000793247548,\"lowCveCount\":7011411072062298960,\"unknownCveCount\":6220784306746741008,\"schemaVersion\":\"lddxbjhwua\",\"cisaKevCount\":1846785403940913881,\"provisioningState\":\"Pending\"}")
             .toObject(CveSummaryResource.class);
-        Assertions.assertEquals(5666801951543654616L, model.totalCveCount());
-        Assertions.assertEquals(9091677111595049669L, model.criticalCveCount());
-        Assertions.assertEquals(6834800268886491051L, model.highCveCount());
-        Assertions.assertEquals(758398116524411728L, model.mediumCveCount());
-        Assertions.assertEquals(2084595584241101757L, model.lowCveCount());
-        Assertions.assertEquals(788094577217246114L, model.unknownCveCount());
-        Assertions.assertEquals("ohfwds", model.schemaVersion());
+        Assertions.assertEquals(112885584459245037L, model.totalCveCount());
+        Assertions.assertEquals(8479161969382817313L, model.criticalCveCount());
+        Assertions.assertEquals(8418193968679198571L, model.highCveCount());
+        Assertions.assertEquals(667743000793247548L, model.mediumCveCount());
+        Assertions.assertEquals(7011411072062298960L, model.lowCveCount());
+        Assertions.assertEquals(6220784306746741008L, model.unknownCveCount());
+        Assertions.assertEquals("lddxbjhwua", model.schemaVersion());
+        Assertions.assertEquals(1846785403940913881L, model.cisaKevCount());
     }
 }

@@ -13,27 +13,27 @@ public final class SkuTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         Sku model = BinaryData.fromString(
-            "{\"name\":\"zxtheotusivyevcc\",\"tier\":\"Basic\",\"size\":\"nhungbw\",\"family\":\"rnfygxgispem\",\"capacity\":932396987}")
+            "{\"name\":\"gxg\",\"tier\":\"Premium\",\"size\":\"mvtzfkufub\",\"family\":\"ofx\",\"capacity\":556168533}")
             .toObject(Sku.class);
-        Assertions.assertEquals("zxtheotusivyevcc", model.name());
-        Assertions.assertEquals(SkuTier.BASIC, model.tier());
-        Assertions.assertEquals("nhungbw", model.size());
-        Assertions.assertEquals("rnfygxgispem", model.family());
-        Assertions.assertEquals(932396987, model.capacity());
+        Assertions.assertEquals("gxg", model.name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.tier());
+        Assertions.assertEquals("mvtzfkufub", model.size());
+        Assertions.assertEquals("ofx", model.family());
+        Assertions.assertEquals(556168533, model.capacity());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        Sku model = new Sku().withName("zxtheotusivyevcc")
-            .withTier(SkuTier.BASIC)
-            .withSize("nhungbw")
-            .withFamily("rnfygxgispem")
-            .withCapacity(932396987);
+        Sku model = new Sku().withName("gxg")
+            .withTier(SkuTier.PREMIUM)
+            .withSize("mvtzfkufub")
+            .withFamily("ofx")
+            .withCapacity(556168533);
         model = BinaryData.fromObject(model).toObject(Sku.class);
-        Assertions.assertEquals("zxtheotusivyevcc", model.name());
-        Assertions.assertEquals(SkuTier.BASIC, model.tier());
-        Assertions.assertEquals("nhungbw", model.size());
-        Assertions.assertEquals("rnfygxgispem", model.family());
-        Assertions.assertEquals(932396987, model.capacity());
+        Assertions.assertEquals("gxg", model.name());
+        Assertions.assertEquals(SkuTier.PREMIUM, model.tier());
+        Assertions.assertEquals("mvtzfkufub", model.size());
+        Assertions.assertEquals("ofx", model.family());
+        Assertions.assertEquals(556168533, model.capacity());
     }
 }

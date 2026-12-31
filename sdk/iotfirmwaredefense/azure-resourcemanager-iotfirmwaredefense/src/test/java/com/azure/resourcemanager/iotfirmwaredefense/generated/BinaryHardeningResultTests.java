@@ -13,18 +13,18 @@ public final class BinaryHardeningResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BinaryHardeningResult model = BinaryData.fromString(
-            "{\"binaryHardeningId\":\"uht\",\"securityHardeningFeatures\":{\"noExecute\":true,\"positionIndependentExecutable\":true,\"relocationReadOnly\":true,\"canary\":true,\"stripped\":true},\"executableArchitecture\":\"nteiwaopv\",\"filePath\":\"ijcmmx\",\"executableClass\":\"x86\",\"runpath\":\"uf\",\"rpath\":\"pymzidnsezcxtbzs\",\"provisioningState\":\"Analyzing\"}")
+            "{\"binaryHardeningId\":\"rlyxwjkcprbnw\",\"securityHardeningFeatures\":{\"noExecute\":true,\"positionIndependentExecutable\":true,\"relocationReadOnly\":false,\"canary\":true,\"stripped\":false},\"executableArchitecture\":\"dnrujqguhmuouqfp\",\"filePath\":\"zw\",\"executableClass\":\"x86\",\"runpath\":\"itnwuizgazxufi\",\"rpath\":\"ckyfih\",\"provisioningState\":\"Analyzing\"}")
             .toObject(BinaryHardeningResult.class);
-        Assertions.assertEquals("uht", model.binaryHardeningId());
+        Assertions.assertEquals("rlyxwjkcprbnw", model.binaryHardeningId());
         Assertions.assertTrue(model.securityHardeningFeatures().noExecute());
         Assertions.assertTrue(model.securityHardeningFeatures().positionIndependentExecutable());
-        Assertions.assertTrue(model.securityHardeningFeatures().relocationReadOnly());
+        Assertions.assertFalse(model.securityHardeningFeatures().relocationReadOnly());
         Assertions.assertTrue(model.securityHardeningFeatures().canary());
-        Assertions.assertTrue(model.securityHardeningFeatures().stripped());
-        Assertions.assertEquals("nteiwaopv", model.executableArchitecture());
-        Assertions.assertEquals("ijcmmx", model.filePath());
+        Assertions.assertFalse(model.securityHardeningFeatures().stripped());
+        Assertions.assertEquals("dnrujqguhmuouqfp", model.executableArchitecture());
+        Assertions.assertEquals("zw", model.filePath());
         Assertions.assertEquals(ExecutableClass.X86, model.executableClass());
-        Assertions.assertEquals("uf", model.runpath());
-        Assertions.assertEquals("pymzidnsezcxtbzs", model.rpath());
+        Assertions.assertEquals("itnwuizgazxufi", model.runpath());
+        Assertions.assertEquals("ckyfih", model.rpath());
     }
 }

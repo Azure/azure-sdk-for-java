@@ -12,13 +12,13 @@ public final class UnsafeFunctionCallsResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UnsafeFunctionCallsResult model = BinaryData.fromString(
-            "{\"fileName\":\"mqg\",\"filePath\":\"queziky\",\"unsafeFunctionCalls\":[{\"functionName\":\"xkalla\",\"count\":3546472897541130769}],\"totalUnsafeCallCount\":5796358058175213416,\"totalNetworkCallCount\":3900047479392463058,\"provisioningState\":\"Extracting\"}")
+            "{\"fileName\":\"kycgrauwj\",\"filePath\":\"taeburuvdm\",\"unsafeFunctionCalls\":[{\"functionName\":\"mz\",\"count\":8458645615950890939}],\"totalUnsafeCallCount\":194940168582147354,\"totalNetworkCallCount\":5156980415023593365,\"provisioningState\":\"Failed\"}")
             .toObject(UnsafeFunctionCallsResult.class);
-        Assertions.assertEquals("mqg", model.fileName());
-        Assertions.assertEquals("queziky", model.filePath());
-        Assertions.assertEquals("xkalla", model.unsafeFunctionCalls().get(0).functionName());
-        Assertions.assertEquals(3546472897541130769L, model.unsafeFunctionCalls().get(0).count());
-        Assertions.assertEquals(5796358058175213416L, model.totalUnsafeCallCount());
-        Assertions.assertEquals(3900047479392463058L, model.totalNetworkCallCount());
+        Assertions.assertEquals("kycgrauwj", model.fileName());
+        Assertions.assertEquals("taeburuvdm", model.filePath());
+        Assertions.assertEquals("mz", model.unsafeFunctionCalls().get(0).functionName());
+        Assertions.assertEquals(8458645615950890939L, model.unsafeFunctionCalls().get(0).count());
+        Assertions.assertEquals(194940168582147354L, model.totalUnsafeCallCount());
+        Assertions.assertEquals(5156980415023593365L, model.totalNetworkCallCount());
     }
 }

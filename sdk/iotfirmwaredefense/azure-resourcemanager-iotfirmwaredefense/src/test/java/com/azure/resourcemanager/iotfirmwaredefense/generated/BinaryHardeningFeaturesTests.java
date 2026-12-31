@@ -12,12 +12,12 @@ public final class BinaryHardeningFeaturesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BinaryHardeningFeatures model = BinaryData.fromString(
-            "{\"noExecute\":false,\"positionIndependentExecutable\":true,\"relocationReadOnly\":true,\"canary\":true,\"stripped\":false}")
+            "{\"noExecute\":true,\"positionIndependentExecutable\":false,\"relocationReadOnly\":false,\"canary\":true,\"stripped\":true}")
             .toObject(BinaryHardeningFeatures.class);
-        Assertions.assertFalse(model.noExecute());
-        Assertions.assertTrue(model.positionIndependentExecutable());
-        Assertions.assertTrue(model.relocationReadOnly());
+        Assertions.assertTrue(model.noExecute());
+        Assertions.assertFalse(model.positionIndependentExecutable());
+        Assertions.assertFalse(model.relocationReadOnly());
         Assertions.assertTrue(model.canary());
-        Assertions.assertFalse(model.stripped());
+        Assertions.assertTrue(model.stripped());
     }
 }

@@ -11,7 +11,7 @@ public final class SummaryResourceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SummaryResourceInner model = BinaryData.fromString(
-            "{\"properties\":{\"summaryType\":\"SummaryResourceProperties\",\"provisioningState\":\"Succeeded\"},\"id\":\"yyntwl\",\"name\":\"bqtkoievseotgqr\",\"type\":\"ltmuwlauwzizx\"}")
+            "{\"properties\":{\"summaryType\":\"SummaryResourceProperties\",\"provisioningState\":\"Succeeded\"},\"id\":\"healmfmtda\",\"name\":\"ygdvwv\",\"type\":\"piohgwxrtfu\"}")
             .toObject(SummaryResourceInner.class);
     }
 }
