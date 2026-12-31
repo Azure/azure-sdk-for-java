@@ -25,11 +25,11 @@ This section includes changes in `spring-cloud-azure-autoconfigure` module.
 #### Breaking Changes
 
 - Service Bus no longer falls back when an explicitly selected service credential cannot be resolved. Configure a
-  complete service credential or remove the explicit configuration to inherit global defaults.
+  complete service credential or remove the explicit configuration to inherit global defaults. ([#51873](https://github.com/Azure/azure-sdk-for-java/pull/51873))
 
 #### Bugs Fixed
 
-- Preserve the configured authentication scope when auto-configuring an Azure Service Bus namespace.
+- Preserve the configured authentication scope when auto-configuring an Azure Service Bus namespace. ([#51873](https://github.com/Azure/azure-sdk-for-java/pull/51873))
 
 ### Spring Cloud Azure Core
 
@@ -37,7 +37,7 @@ This section includes changes in `spring-cloud-azure-core` module.
 
 #### Other Changes
 
-- Define an internal authentication scope and allow copying common Azure properties without copying credentials.
+- Define an internal authentication scope and allow copying common Azure properties without copying credentials. ([#51873](https://github.com/Azure/azure-sdk-for-java/pull/51873))
 
 ### Spring Cloud Azure Service
 
@@ -46,7 +46,7 @@ This section includes changes in `spring-cloud-azure-service` module.
 #### Other Changes
 
 - Apply the namespace authentication scope when configuring the Service Bus client builder. Callers without an
-  explicit scope retain the existing credential resolution.
+  explicit scope retain the existing credential resolution. ([#51873](https://github.com/Azure/azure-sdk-for-java/pull/51873))
 
 ### Spring Cloud Azure Stream Binder Event Hubs
 
