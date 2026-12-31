@@ -12,9 +12,9 @@ public final class ControllerServicesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ControllerServices model = BinaryData.fromString(
-            "{\"ipv4AddressSpaces\":[\"ayprldid\",\"mtffbvtzldzchuba\",\"wnlzuvi\",\"vlghfrbzakpjtcqr\"],\"ipv6AddressSpaces\":[\"ojpsucm\",\"imcwqxynqjgsa\",\"kyvscbgngcrus\",\"hirc\"]}")
+            "{\"ipv4AddressSpaces\":[\"npyeevffifu\",\"gtdow\",\"xmwefcbybpc\",\"rtczwjcujyznvyrj\"],\"ipv6AddressSpaces\":[\"lgkuirxxeuwi\",\"ircvnfgbdv\"]}")
             .toObject(ControllerServices.class);
-        Assertions.assertEquals("ayprldid", model.ipv4AddressSpaces().get(0));
-        Assertions.assertEquals("ojpsucm", model.ipv6AddressSpaces().get(0));
+        Assertions.assertEquals("npyeevffifu", model.ipv4AddressSpaces().get(0));
+        Assertions.assertEquals("lgkuirxxeuwi", model.ipv6AddressSpaces().get(0));
     }
 }

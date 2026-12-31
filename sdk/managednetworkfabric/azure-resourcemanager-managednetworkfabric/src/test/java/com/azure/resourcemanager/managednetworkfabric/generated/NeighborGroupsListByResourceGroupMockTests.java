@@ -23,7 +23,7 @@ public final class NeighborGroupsListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"annotation\":\"mxgglkqitpbyne\",\"destination\":{\"ipv4Addresses\":[\"ux\"],\"ipv6Addresses\":[\"cleffgggglzs\",\"ouhmngccnkgius\"]},\"networkTapIds\":[\"wcpspaoxigpd\",\"ouppgp\",\"smglutnlynplxx\"],\"networkTapRuleIds\":[\"gxkidbcxbg\"],\"networkFabricIds\":[\"cfwlwn\"],\"lastOperation\":{\"details\":\"nmop\"},\"provisioningState\":\"Accepted\",\"configurationState\":\"Deprovisioning\"},\"identity\":{\"principalId\":\"ugimvief\",\"tenantId\":\"esmiyjkhjuue\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"dxu\":{\"principalId\":\"wnajbbpxqsvaxv\",\"clientId\":\"isdwtug\"},\"llhkzunnwmwwxy\":{\"principalId\":\"pgc\",\"clientId\":\"iwhtjox\"}}},\"location\":\"xkdvevhyu\",\"tags\":{\"kubljnizwztlcrx\":\"apcqmcvur\",\"qrd\":\"iiifgxnfarmfi\",\"lzlrmrtcsmp\":\"rvtr\",\"bdb\":\"hlcxbaxcgcdfelva\"},\"id\":\"cjznt\",\"name\":\"blxeyg\",\"type\":\"suhroicj\"}]}";
+            = "{\"value\":[{\"properties\":{\"annotation\":\"rg\",\"destination\":{\"ipv4Addresses\":[\"ohnmruvvlwhtfsc\"],\"ipv6Addresses\":[\"sfeywbhxhawk\",\"c\"]},\"networkTapIds\":[\"qexd\"],\"networkTapRuleIds\":[\"vkwwjjotfunsdu\",\"jx\",\"rwa\"],\"networkFabricIds\":[\"qedofuobx\",\"lainzvhl\",\"fjibbl\"],\"lastOperation\":{\"details\":\"vzdaycmene\"},\"provisioningState\":\"Deleting\",\"configurationState\":\"Succeeded\",\"administrativeState\":\"Enabled\"},\"identity\":{\"principalId\":\"qlexwqwbbe\",\"tenantId\":\"cjdotpc\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"xifudlrx\":{\"principalId\":\"flwfxdkp\",\"clientId\":\"pmygacugcht\"},\"fpzeszvegawbm\":{\"principalId\":\"uftpv\",\"clientId\":\"qzitcuvmlltasufq\"}}},\"location\":\"gmbirvvv\",\"tags\":{\"ktuxwzvlh\":\"xisa\",\"jkrynziudmhe\":\"bridagwuvcdymoqv\"},\"id\":\"hrygw\",\"name\":\"gvu\",\"type\":\"oxjwztrfotllfz\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,14 +33,14 @@ public final class NeighborGroupsListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<NeighborGroup> response
-            = manager.neighborGroups().listByResourceGroup("kh", com.azure.core.util.Context.NONE);
+            = manager.neighborGroups().listByResourceGroup("ocrr", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("xkdvevhyu", response.iterator().next().location());
-        Assertions.assertEquals("apcqmcvur", response.iterator().next().tags().get("kubljnizwztlcrx"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED,
+        Assertions.assertEquals("gmbirvvv", response.iterator().next().location());
+        Assertions.assertEquals("xisa", response.iterator().next().tags().get("ktuxwzvlh"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
             response.iterator().next().identity().type());
-        Assertions.assertEquals("mxgglkqitpbyne", response.iterator().next().annotation());
-        Assertions.assertEquals("ux", response.iterator().next().destination().ipv4Addresses().get(0));
-        Assertions.assertEquals("cleffgggglzs", response.iterator().next().destination().ipv6Addresses().get(0));
+        Assertions.assertEquals("rg", response.iterator().next().annotation());
+        Assertions.assertEquals("ohnmruvvlwhtfsc", response.iterator().next().destination().ipv4Addresses().get(0));
+        Assertions.assertEquals("sfeywbhxhawk", response.iterator().next().destination().ipv6Addresses().get(0));
     }
 }

@@ -11,14 +11,14 @@ import org.junit.jupiter.api.Assertions;
 public final class DeviceRoCommandTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        DeviceRoCommand model = BinaryData.fromString("{\"command\":\"poqzucfz\"}").toObject(DeviceRoCommand.class);
-        Assertions.assertEquals("poqzucfz", model.command());
+        DeviceRoCommand model = BinaryData.fromString("{\"command\":\"piovnlh\"}").toObject(DeviceRoCommand.class);
+        Assertions.assertEquals("piovnlh", model.command());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        DeviceRoCommand model = new DeviceRoCommand().withCommand("poqzucfz");
+        DeviceRoCommand model = new DeviceRoCommand().withCommand("piovnlh");
         model = BinaryData.fromObject(model).toObject(DeviceRoCommand.class);
-        Assertions.assertEquals("poqzucfz", model.command());
+        Assertions.assertEquals("piovnlh", model.command());
     }
 }

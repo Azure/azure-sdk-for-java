@@ -13,18 +13,17 @@ public final class BfdConfigurationTests {
     public void testDeserialize() throws Exception {
         BfdConfiguration model = BinaryData
             .fromString(
-                "{\"administrativeState\":\"RMA\",\"intervalInMilliSeconds\":1411346592,\"multiplier\":1480169002}")
+                "{\"administrativeState\":\"Enabled\",\"intervalInMilliSeconds\":162421215,\"multiplier\":83552836}")
             .toObject(BfdConfiguration.class);
-        Assertions.assertEquals(1411346592, model.intervalInMilliSeconds());
-        Assertions.assertEquals(1480169002, model.multiplier());
+        Assertions.assertEquals(162421215, model.intervalInMilliSeconds());
+        Assertions.assertEquals(83552836, model.multiplier());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BfdConfiguration model
-            = new BfdConfiguration().withIntervalInMilliSeconds(1411346592).withMultiplier(1480169002);
+        BfdConfiguration model = new BfdConfiguration().withIntervalInMilliSeconds(162421215).withMultiplier(83552836);
         model = BinaryData.fromObject(model).toObject(BfdConfiguration.class);
-        Assertions.assertEquals(1411346592, model.intervalInMilliSeconds());
-        Assertions.assertEquals(1480169002, model.multiplier());
+        Assertions.assertEquals(162421215, model.intervalInMilliSeconds());
+        Assertions.assertEquals(83552836, model.multiplier());
     }
 }

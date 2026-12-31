@@ -12,18 +12,18 @@ public final class ManagedResourceGroupConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedResourceGroupConfiguration model
-            = BinaryData.fromString("{\"name\":\"cvsvk\",\"location\":\"bjolpyoklkv\"}")
+            = BinaryData.fromString("{\"name\":\"xohktxagfu\",\"location\":\"bqjnyexbvxgxq\"}")
                 .toObject(ManagedResourceGroupConfiguration.class);
-        Assertions.assertEquals("cvsvk", model.name());
-        Assertions.assertEquals("bjolpyoklkv", model.location());
+        Assertions.assertEquals("xohktxagfu", model.name());
+        Assertions.assertEquals("bqjnyexbvxgxq", model.location());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ManagedResourceGroupConfiguration model
-            = new ManagedResourceGroupConfiguration().withName("cvsvk").withLocation("bjolpyoklkv");
+            = new ManagedResourceGroupConfiguration().withName("xohktxagfu").withLocation("bqjnyexbvxgxq");
         model = BinaryData.fromObject(model).toObject(ManagedResourceGroupConfiguration.class);
-        Assertions.assertEquals("cvsvk", model.name());
-        Assertions.assertEquals("bjolpyoklkv", model.location());
+        Assertions.assertEquals("xohktxagfu", model.name());
+        Assertions.assertEquals("bqjnyexbvxgxq", model.location());
     }
 }

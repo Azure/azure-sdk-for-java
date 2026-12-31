@@ -12,8 +12,8 @@ public final class NetworkDeviceRwCommandResponsePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkDeviceRwCommandResponseProperties model
-            = BinaryData.fromString("{\"configurationState\":\"Provisioning\",\"outputUrl\":\"niuarlcjiwgsxfai\"}")
+            = BinaryData.fromString("{\"configurationState\":\"Accepted\",\"outputUrl\":\"gumwhmxpu\"}")
                 .toObject(NetworkDeviceRwCommandResponseProperties.class);
-        Assertions.assertEquals("niuarlcjiwgsxfai", model.outputUrl());
+        Assertions.assertEquals("gumwhmxpu", model.outputUrl());
     }
 }

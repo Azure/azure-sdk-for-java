@@ -12,21 +12,21 @@ public final class StationConnectionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StationConnectionProperties model = BinaryData
-            .fromString("{\"keepaliveIdleTime\":1757090605,\"probeInterval\":769762169,\"probeCount\":1892888275}")
+            .fromString("{\"keepaliveIdleTime\":1850691203,\"probeInterval\":1119581574,\"probeCount\":585319477}")
             .toObject(StationConnectionProperties.class);
-        Assertions.assertEquals(1757090605, model.keepaliveIdleTime());
-        Assertions.assertEquals(769762169, model.probeInterval());
-        Assertions.assertEquals(1892888275, model.probeCount());
+        Assertions.assertEquals(1850691203, model.keepaliveIdleTime());
+        Assertions.assertEquals(1119581574, model.probeInterval());
+        Assertions.assertEquals(585319477, model.probeCount());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        StationConnectionProperties model = new StationConnectionProperties().withKeepaliveIdleTime(1757090605)
-            .withProbeInterval(769762169)
-            .withProbeCount(1892888275);
+        StationConnectionProperties model = new StationConnectionProperties().withKeepaliveIdleTime(1850691203)
+            .withProbeInterval(1119581574)
+            .withProbeCount(585319477);
         model = BinaryData.fromObject(model).toObject(StationConnectionProperties.class);
-        Assertions.assertEquals(1757090605, model.keepaliveIdleTime());
-        Assertions.assertEquals(769762169, model.probeInterval());
-        Assertions.assertEquals(1892888275, model.probeCount());
+        Assertions.assertEquals(1850691203, model.keepaliveIdleTime());
+        Assertions.assertEquals(1119581574, model.probeInterval());
+        Assertions.assertEquals(585319477, model.probeCount());
     }
 }

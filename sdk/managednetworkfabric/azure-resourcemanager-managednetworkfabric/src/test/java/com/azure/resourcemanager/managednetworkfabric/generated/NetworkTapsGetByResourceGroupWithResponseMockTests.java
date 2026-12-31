@@ -25,7 +25,7 @@ public final class NetworkTapsGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"networkPacketBrokerId\":\"ru\",\"sourceTapRuleId\":\"eaenkfsxtsmz\",\"networkFabricIds\":[\"zfaja\",\"bswwbrllvva\"],\"destinations\":[{\"name\":\"jcqz\",\"destinationType\":\"IsolationDomain\",\"destinationId\":\"wlxz\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"aidzv\"]},\"destinationTapRuleId\":\"vdivzjyxsjblb\"},{\"name\":\"xjb\",\"destinationType\":\"IsolationDomain\",\"destinationId\":\"butmacnqudmyd\",\"isolationDomainProperties\":{\"encapsulation\":\"GRE\",\"neighborGroupIds\":[\"jqfbvbv\",\"wryrzoqyy\"]},\"destinationTapRuleId\":\"dbgobhltm\"}],\"pollingType\":\"Pull\",\"lastOperation\":{\"details\":\"qgrsytto\"},\"configurationState\":\"Succeeded\",\"provisioningState\":\"Canceled\",\"administrativeState\":\"RMA\",\"annotation\":\"acrhpuzca\"},\"identity\":{\"principalId\":\"vpbwt\",\"tenantId\":\"uiguo\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"tnbk\":{\"principalId\":\"db\",\"clientId\":\"xrkoxwyxodpcgdv\"},\"wnkxoqecjznuq\":{\"principalId\":\"dafilaizcdugn\",\"clientId\":\"mljgayka\"}}},\"location\":\"gvm\",\"tags\":{\"zfbtczzjf\":\"shhqgjvchli\",\"kltfknroxmis\":\"jovwizjraksahwqp\"},\"id\":\"bz\",\"name\":\"z\",\"type\":\"fvqtvukcfesizkn\"}";
+            = "{\"properties\":{\"networkPacketBrokerId\":\"wlenrcovq\",\"sourceTapRuleId\":\"dfyctkrgagx\",\"networkFabricIds\":[\"xxmgzs\"],\"destinations\":[{\"name\":\"ncawrhomavv\",\"destinationType\":\"Direct\",\"destinationId\":\"wupoo\",\"isolationDomainProperties\":{\"encapsulation\":\"GRE\",\"neighborGroupIds\":[\"tfx\",\"xskqvk\",\"pnqcu\"]},\"destinationTapRuleId\":\"lr\"}],\"pollingType\":\"Pull\",\"lastOperation\":{\"details\":\"kcueov\"},\"configurationState\":\"Accepted\",\"provisioningState\":\"Deleting\",\"administrativeState\":\"UnderMaintenance\",\"annotation\":\"tqvqyinifnmccf\"},\"identity\":{\"principalId\":\"y\",\"tenantId\":\"mnam\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"uj\":{\"principalId\":\"gmvatnfdhyrhfvaa\",\"clientId\":\"gyyufhcfeggy\"},\"x\":{\"principalId\":\"dvazqsbrqspv\",\"clientId\":\"uxvujuxvl\"},\"gymbzaw\":{\"principalId\":\"tcinjcrayoaskul\",\"clientId\":\"weoobb\"}}},\"location\":\"tzxqbqzplzyjktc\",\"tags\":{\"mditczusc\":\"vhiax\",\"ujfxyf\":\"o\",\"mjotccbduwswfb\":\"lwgkaaxpwkmbdhc\",\"ubmeih\":\"y\"},\"id\":\"gmewdmlk\",\"name\":\"wchslb\",\"type\":\"pts\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,22 +35,22 @@ public final class NetworkTapsGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         NetworkTap response = manager.networkTaps()
-            .getByResourceGroupWithResponse("eouhjetxupxe", "ins", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("psufcdgcvfxsvxk", "yhkhwqwvwfombcg", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("gvm", response.location());
-        Assertions.assertEquals("shhqgjvchli", response.tags().get("zfbtczzjf"));
+        Assertions.assertEquals("tzxqbqzplzyjktc", response.location());
+        Assertions.assertEquals("vhiax", response.tags().get("mditczusc"));
         Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("ru", response.networkPacketBrokerId());
-        Assertions.assertEquals("jcqz", response.destinations().get(0).name());
-        Assertions.assertEquals(DestinationType.ISOLATION_DOMAIN, response.destinations().get(0).destinationType());
-        Assertions.assertEquals("wlxz", response.destinations().get(0).destinationId());
-        Assertions.assertEquals(Encapsulation.NONE,
+        Assertions.assertEquals("wlenrcovq", response.networkPacketBrokerId());
+        Assertions.assertEquals("ncawrhomavv", response.destinations().get(0).name());
+        Assertions.assertEquals(DestinationType.DIRECT, response.destinations().get(0).destinationType());
+        Assertions.assertEquals("wupoo", response.destinations().get(0).destinationId());
+        Assertions.assertEquals(Encapsulation.GRE,
             response.destinations().get(0).isolationDomainProperties().encapsulation());
-        Assertions.assertEquals("aidzv",
+        Assertions.assertEquals("tfx",
             response.destinations().get(0).isolationDomainProperties().neighborGroupIds().get(0));
-        Assertions.assertEquals("vdivzjyxsjblb", response.destinations().get(0).destinationTapRuleId());
+        Assertions.assertEquals("lr", response.destinations().get(0).destinationTapRuleId());
         Assertions.assertEquals(PollingType.PULL, response.pollingType());
-        Assertions.assertEquals("acrhpuzca", response.annotation());
+        Assertions.assertEquals("tqvqyinifnmccf", response.annotation());
     }
 }

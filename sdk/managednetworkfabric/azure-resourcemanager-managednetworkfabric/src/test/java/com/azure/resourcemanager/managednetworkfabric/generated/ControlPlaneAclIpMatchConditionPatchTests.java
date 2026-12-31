@@ -12,19 +12,19 @@ public final class ControlPlaneAclIpMatchConditionPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ControlPlaneAclIpMatchConditionPatch model
-            = BinaryData.fromString("{\"sourceIpPrefix\":\"sxlghieegjlg\",\"destinationIpPrefix\":\"paseksgb\"}")
+            = BinaryData.fromString("{\"sourceIpPrefix\":\"gnixxowwzkyfwnw\",\"destinationIpPrefix\":\"wxeiicrmpepk\"}")
                 .toObject(ControlPlaneAclIpMatchConditionPatch.class);
-        Assertions.assertEquals("sxlghieegjlg", model.sourceIpPrefix());
-        Assertions.assertEquals("paseksgb", model.destinationIpPrefix());
+        Assertions.assertEquals("gnixxowwzkyfwnw", model.sourceIpPrefix());
+        Assertions.assertEquals("wxeiicrmpepk", model.destinationIpPrefix());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ControlPlaneAclIpMatchConditionPatch model
-            = new ControlPlaneAclIpMatchConditionPatch().withSourceIpPrefix("sxlghieegjlg")
-                .withDestinationIpPrefix("paseksgb");
+            = new ControlPlaneAclIpMatchConditionPatch().withSourceIpPrefix("gnixxowwzkyfwnw")
+                .withDestinationIpPrefix("wxeiicrmpepk");
         model = BinaryData.fromObject(model).toObject(ControlPlaneAclIpMatchConditionPatch.class);
-        Assertions.assertEquals("sxlghieegjlg", model.sourceIpPrefix());
-        Assertions.assertEquals("paseksgb", model.destinationIpPrefix());
+        Assertions.assertEquals("gnixxowwzkyfwnw", model.sourceIpPrefix());
+        Assertions.assertEquals("wxeiicrmpepk", model.destinationIpPrefix());
     }
 }

@@ -23,7 +23,7 @@ public final class NetworkPacketBrokersListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"networkFabricId\":\"lnhxr\",\"networkDeviceIds\":[\"hicvrmwbgpcalqb\",\"ppvpgsrfshk\",\"gspboaevtxibroo\"],\"sourceInterfaceIds\":[\"jiqwxwpub\",\"hqnprbvruhdjziv\",\"axiimqnqmbfptz\"],\"networkTapIds\":[\"ksxxbdtjvv\",\"gnvkkzulmqxf\",\"cinwij\",\"eyxt\"],\"neighborGroupIds\":[\"xttobosjxbnyt\",\"e\"],\"lastOperation\":{\"details\":\"ditumyycvtya\"},\"provisioningState\":\"Succeeded\",\"configurationState\":\"ErrorDeprovisioning\"},\"identity\":{\"principalId\":\"pjqhivxblq\",\"tenantId\":\"hj\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"drdxoutkgezuln\":{\"principalId\":\"eoutqo\",\"clientId\":\"btqibqbougcwzgd\"},\"poeoywykhhavwhr\":{\"principalId\":\"pbarejxjhl\",\"clientId\":\"lj\"},\"eearbbxaneviqk\":{\"principalId\":\"vzrccy\",\"clientId\":\"xlsypwu\"},\"jhdlx\":{\"principalId\":\"pvidzhjcppqcgbp\",\"clientId\":\"ni\"}}},\"location\":\"tbtlhar\",\"tags\":{\"ngdulvdenhg\":\"kpasuug\",\"snljduwkbozlmrh\":\"vaimkoyrp\",\"tevvowiyp\":\"ghvlvdjxbjqiab\",\"cfta\":\"ljzkxkdfyv\"},\"id\":\"ydcrjlh\",\"name\":\"neykxewemtazmrej\",\"type\":\"px\"}]}";
+            = "{\"value\":[{\"properties\":{\"networkFabricId\":\"hgnrxxhzwtrx\",\"networkDeviceIds\":[\"xygpdmvshgb\"],\"sourceInterfaceIds\":[\"aswgvo\",\"kutdthloafhh\",\"ykatjsebcuynqdli\"],\"networkTapIds\":[\"fdvjgbemrjbov\"],\"neighborGroupIds\":[\"pdprjethyhbnoye\",\"uivdrzxobtekl\"],\"sourceNetworkTapRuleId\":\"q\",\"lastOperation\":{\"details\":\"laum\"},\"provisioningState\":\"Accepted\",\"configurationState\":\"Deprovisioning\"},\"identity\":{\"principalId\":\"wrjmtpgkybdktyvr\",\"tenantId\":\"r\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"nygajqmpfrgouwef\":{\"principalId\":\"hnp\",\"clientId\":\"psc\"},\"kdyqxjpzykk\":{\"principalId\":\"nygathv\",\"clientId\":\"hrj\"}}},\"location\":\"mkkpbybhqwilbsdg\",\"tags\":{\"n\":\"hkirbojzfs\",\"bgavwbqjeto\":\"phbcurth\",\"nq\":\"ijayvuymib\",\"vjhml\":\"cxpudeqwx\"},\"id\":\"vnoxjbhltxtpg\",\"name\":\"qinkktayafgbc\",\"type\":\"awblkkccixsgk\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,10 +35,11 @@ public final class NetworkPacketBrokersListMockTests {
         PagedIterable<NetworkPacketBroker> response
             = manager.networkPacketBrokers().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("tbtlhar", response.iterator().next().location());
-        Assertions.assertEquals("kpasuug", response.iterator().next().tags().get("ngdulvdenhg"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
+        Assertions.assertEquals("mkkpbybhqwilbsdg", response.iterator().next().location());
+        Assertions.assertEquals("hkirbojzfs", response.iterator().next().tags().get("n"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED,
             response.iterator().next().identity().type());
-        Assertions.assertEquals("lnhxr", response.iterator().next().networkFabricId());
+        Assertions.assertEquals("hgnrxxhzwtrx", response.iterator().next().networkFabricId());
+        Assertions.assertEquals("q", response.iterator().next().sourceNetworkTapRuleId());
     }
 }

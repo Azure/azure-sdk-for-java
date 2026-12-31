@@ -12,15 +12,18 @@ public final class NetworkPacketBrokerPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkPacketBrokerProperties model = BinaryData.fromString(
-            "{\"networkFabricId\":\"sunhaevlah\",\"networkDeviceIds\":[\"ywywuahwcorewcn\",\"aaxqjfda\"],\"sourceInterfaceIds\":[\"gim\"],\"networkTapIds\":[\"gewdqbxexfyzn\"],\"neighborGroupIds\":[\"suqkslwsfx\",\"yzqbye\"],\"lastOperation\":{\"details\":\"mohnrtl\"},\"provisioningState\":\"Updating\",\"configurationState\":\"ErrorProvisioning\"}")
+            "{\"networkFabricId\":\"evzcrrwnk\",\"networkDeviceIds\":[\"wq\",\"mxsfqeaxdqe\",\"uvmsaq\"],\"sourceInterfaceIds\":[\"awgqrwuh\"],\"networkTapIds\":[\"fznfgpbc\"],\"neighborGroupIds\":[\"pympdjieask\"],\"sourceNetworkTapRuleId\":\"qclnfusrgnoskkhb\",\"lastOperation\":{\"details\":\"hlyyuah\"},\"provisioningState\":\"Accepted\",\"configurationState\":\"Failed\"}")
             .toObject(NetworkPacketBrokerProperties.class);
-        Assertions.assertEquals("sunhaevlah", model.networkFabricId());
+        Assertions.assertEquals("evzcrrwnk", model.networkFabricId());
+        Assertions.assertEquals("qclnfusrgnoskkhb", model.sourceNetworkTapRuleId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkPacketBrokerProperties model = new NetworkPacketBrokerProperties().withNetworkFabricId("sunhaevlah");
+        NetworkPacketBrokerProperties model = new NetworkPacketBrokerProperties().withNetworkFabricId("evzcrrwnk")
+            .withSourceNetworkTapRuleId("qclnfusrgnoskkhb");
         model = BinaryData.fromObject(model).toObject(NetworkPacketBrokerProperties.class);
-        Assertions.assertEquals("sunhaevlah", model.networkFabricId());
+        Assertions.assertEquals("evzcrrwnk", model.networkFabricId());
+        Assertions.assertEquals("qclnfusrgnoskkhb", model.sourceNetworkTapRuleId());
     }
 }

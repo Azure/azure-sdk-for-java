@@ -12,21 +12,21 @@ public final class PrefixLimitPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrefixLimitProperties model = BinaryData
-            .fromString("{\"maximumRoutes\":310121381,\"threshold\":1138865865,\"idleTimeExpiry\":781193837}")
+            .fromString("{\"maximumRoutes\":644143899,\"threshold\":1192158053,\"idleTimeExpiry\":2066599296}")
             .toObject(PrefixLimitProperties.class);
-        Assertions.assertEquals(310121381, model.maximumRoutes());
-        Assertions.assertEquals(1138865865, model.threshold());
-        Assertions.assertEquals(781193837, model.idleTimeExpiry());
+        Assertions.assertEquals(644143899, model.maximumRoutes());
+        Assertions.assertEquals(1192158053, model.threshold());
+        Assertions.assertEquals(2066599296, model.idleTimeExpiry());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PrefixLimitProperties model = new PrefixLimitProperties().withMaximumRoutes(310121381)
-            .withThreshold(1138865865)
-            .withIdleTimeExpiry(781193837);
+        PrefixLimitProperties model = new PrefixLimitProperties().withMaximumRoutes(644143899)
+            .withThreshold(1192158053)
+            .withIdleTimeExpiry(2066599296);
         model = BinaryData.fromObject(model).toObject(PrefixLimitProperties.class);
-        Assertions.assertEquals(310121381, model.maximumRoutes());
-        Assertions.assertEquals(1138865865, model.threshold());
-        Assertions.assertEquals(781193837, model.idleTimeExpiry());
+        Assertions.assertEquals(644143899, model.maximumRoutes());
+        Assertions.assertEquals(1192158053, model.threshold());
+        Assertions.assertEquals(2066599296, model.idleTimeExpiry());
     }
 }

@@ -21,91 +21,88 @@ public final class ExternalNetworkPatchPropertiesOptionAPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ExternalNetworkPatchPropertiesOptionAProperties model = BinaryData.fromString(
-            "{\"primaryIpv4Prefix\":\"twlety\",\"primaryIpv6Prefix\":\"szrtlhpdhwynct\",\"secondaryIpv4Prefix\":\"zcnjfmbbfnvjxit\",\"secondaryIpv6Prefix\":\"vnk\",\"mtu\":1838859138,\"vlanId\":1636743521,\"fabricASN\":1524812917464626225,\"peerASN\":2714614785863345826,\"bfdConfiguration\":{\"administrativeState\":\"RMA\",\"intervalInMilliSeconds\":286522476,\"multiplier\":1106473092},\"ingressAclId\":\"ibhyxwbg\",\"egressAclId\":\"davqdorbcc\",\"bmpConfiguration\":{\"configurationState\":\"Enabled\"},\"v4OverV6BgpSession\":\"Disabled\",\"v6OverV4BgpSession\":\"Enabled\",\"nativeIpv4PrefixLimit\":{\"prefixLimits\":[{\"maximumRoutes\":1482007887,\"threshold\":1255958,\"idleTimeExpiry\":536906348},{\"maximumRoutes\":1220141088,\"threshold\":2037922061,\"idleTimeExpiry\":426424994},{\"maximumRoutes\":86351878,\"threshold\":502368164,\"idleTimeExpiry\":1117131622}]},\"nativeIpv6PrefixLimit\":{\"prefixLimits\":[{\"maximumRoutes\":138852421,\"threshold\":1936379477,\"idleTimeExpiry\":1847434186},{\"maximumRoutes\":72792455,\"threshold\":271809891,\"idleTimeExpiry\":449092721},{\"maximumRoutes\":1296621349,\"threshold\":850797696,\"idleTimeExpiry\":1683465955},{\"maximumRoutes\":1972653121,\"threshold\":561222848,\"idleTimeExpiry\":1851901458}]}}")
+            "{\"primaryIpv4Prefix\":\"fytlsnl\",\"primaryIpv6Prefix\":\"mcmcqixuanccqvj\",\"secondaryIpv4Prefix\":\"gfqpmq\",\"secondaryIpv6Prefix\":\"pjhcfaaradciovmu\",\"mtu\":1992907746,\"vlanId\":1868689540,\"fabricASN\":5619596669617344415,\"peerASN\":6178840510215255353,\"bfdConfiguration\":{\"administrativeState\":\"Disabled\",\"intervalInMilliSeconds\":961017109,\"multiplier\":1163022960},\"ingressAclId\":\"aotbptgcsm\",\"egressAclId\":\"xxrwqfmdqecvtamq\",\"bmpConfiguration\":{\"configurationState\":\"Disabled\"},\"v4OverV6BgpSession\":\"Disabled\",\"v6OverV4BgpSession\":\"Disabled\",\"nativeIpv4PrefixLimit\":{\"prefixLimits\":[{\"maximumRoutes\":1417971865,\"threshold\":232788067,\"idleTimeExpiry\":1531735300},{\"maximumRoutes\":773484988,\"threshold\":1823644084,\"idleTimeExpiry\":532020210},{\"maximumRoutes\":1757790029,\"threshold\":1677007043,\"idleTimeExpiry\":771107047}]},\"nativeIpv6PrefixLimit\":{\"prefixLimits\":[{\"maximumRoutes\":498278393,\"threshold\":2010763541,\"idleTimeExpiry\":109951310},{\"maximumRoutes\":1549775294,\"threshold\":2094494318,\"idleTimeExpiry\":1423117433},{\"maximumRoutes\":1312894369,\"threshold\":450292275,\"idleTimeExpiry\":1024346932}]}}")
             .toObject(ExternalNetworkPatchPropertiesOptionAProperties.class);
-        Assertions.assertEquals("twlety", model.primaryIpv4Prefix());
-        Assertions.assertEquals("szrtlhpdhwynct", model.primaryIpv6Prefix());
-        Assertions.assertEquals("zcnjfmbbfnvjxit", model.secondaryIpv4Prefix());
-        Assertions.assertEquals("vnk", model.secondaryIpv6Prefix());
-        Assertions.assertEquals(1838859138, model.mtu());
-        Assertions.assertEquals(1636743521, model.vlanId());
-        Assertions.assertEquals(2714614785863345826L, model.peerAsn());
-        Assertions.assertEquals(286522476, model.bfdConfiguration().intervalInMilliSeconds());
-        Assertions.assertEquals(1106473092, model.bfdConfiguration().multiplier());
-        Assertions.assertEquals("ibhyxwbg", model.ingressAclId());
-        Assertions.assertEquals("davqdorbcc", model.egressAclId());
-        Assertions.assertEquals(BmpConfigurationState.ENABLED, model.bmpConfiguration().configurationState());
+        Assertions.assertEquals("fytlsnl", model.primaryIpv4Prefix());
+        Assertions.assertEquals("mcmcqixuanccqvj", model.primaryIpv6Prefix());
+        Assertions.assertEquals("gfqpmq", model.secondaryIpv4Prefix());
+        Assertions.assertEquals("pjhcfaaradciovmu", model.secondaryIpv6Prefix());
+        Assertions.assertEquals(1992907746, model.mtu());
+        Assertions.assertEquals(1868689540, model.vlanId());
+        Assertions.assertEquals(6178840510215255353L, model.peerAsn());
+        Assertions.assertEquals(961017109, model.bfdConfiguration().intervalInMilliSeconds());
+        Assertions.assertEquals(1163022960, model.bfdConfiguration().multiplier());
+        Assertions.assertEquals("aotbptgcsm", model.ingressAclId());
+        Assertions.assertEquals("xxrwqfmdqecvtamq", model.egressAclId());
+        Assertions.assertEquals(BmpConfigurationState.DISABLED, model.bmpConfiguration().configurationState());
         Assertions.assertEquals(V4OverV6BgpSessionState.DISABLED, model.v4OverV6BgpSession());
-        Assertions.assertEquals(V6OverV4BgpSessionState.ENABLED, model.v6OverV4BgpSession());
-        Assertions.assertEquals(1482007887, model.nativeIpv4PrefixLimit().prefixLimits().get(0).maximumRoutes());
-        Assertions.assertEquals(1255958, model.nativeIpv4PrefixLimit().prefixLimits().get(0).threshold());
-        Assertions.assertEquals(536906348, model.nativeIpv4PrefixLimit().prefixLimits().get(0).idleTimeExpiry());
-        Assertions.assertEquals(138852421, model.nativeIpv6PrefixLimit().prefixLimits().get(0).maximumRoutes());
-        Assertions.assertEquals(1936379477, model.nativeIpv6PrefixLimit().prefixLimits().get(0).threshold());
-        Assertions.assertEquals(1847434186, model.nativeIpv6PrefixLimit().prefixLimits().get(0).idleTimeExpiry());
+        Assertions.assertEquals(V6OverV4BgpSessionState.DISABLED, model.v6OverV4BgpSession());
+        Assertions.assertEquals(1417971865, model.nativeIpv4PrefixLimit().prefixLimits().get(0).maximumRoutes());
+        Assertions.assertEquals(232788067, model.nativeIpv4PrefixLimit().prefixLimits().get(0).threshold());
+        Assertions.assertEquals(1531735300, model.nativeIpv4PrefixLimit().prefixLimits().get(0).idleTimeExpiry());
+        Assertions.assertEquals(498278393, model.nativeIpv6PrefixLimit().prefixLimits().get(0).maximumRoutes());
+        Assertions.assertEquals(2010763541, model.nativeIpv6PrefixLimit().prefixLimits().get(0).threshold());
+        Assertions.assertEquals(109951310, model.nativeIpv6PrefixLimit().prefixLimits().get(0).idleTimeExpiry());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ExternalNetworkPatchPropertiesOptionAProperties model
-            = new ExternalNetworkPatchPropertiesOptionAProperties().withPrimaryIpv4Prefix("twlety")
-                .withPrimaryIpv6Prefix("szrtlhpdhwynct")
-                .withSecondaryIpv4Prefix("zcnjfmbbfnvjxit")
-                .withSecondaryIpv6Prefix("vnk")
-                .withMtu(1838859138)
-                .withVlanId(1636743521)
-                .withPeerAsn(2714614785863345826L)
+            = new ExternalNetworkPatchPropertiesOptionAProperties().withPrimaryIpv4Prefix("fytlsnl")
+                .withPrimaryIpv6Prefix("mcmcqixuanccqvj")
+                .withSecondaryIpv4Prefix("gfqpmq")
+                .withSecondaryIpv6Prefix("pjhcfaaradciovmu")
+                .withMtu(1992907746)
+                .withVlanId(1868689540)
+                .withPeerAsn(6178840510215255353L)
                 .withBfdConfiguration(
-                    new BfdPatchConfiguration().withIntervalInMilliSeconds(286522476).withMultiplier(1106473092))
-                .withIngressAclId("ibhyxwbg")
-                .withEgressAclId("davqdorbcc")
+                    new BfdPatchConfiguration().withIntervalInMilliSeconds(961017109).withMultiplier(1163022960))
+                .withIngressAclId("aotbptgcsm")
+                .withEgressAclId("xxrwqfmdqecvtamq")
                 .withBmpConfiguration(
-                    new ExternalNetworkBmpPatchProperties().withConfigurationState(BmpConfigurationState.ENABLED))
+                    new ExternalNetworkBmpPatchProperties().withConfigurationState(BmpConfigurationState.DISABLED))
                 .withV4OverV6BgpSession(V4OverV6BgpSessionState.DISABLED)
-                .withV6OverV4BgpSession(V6OverV4BgpSessionState.ENABLED)
+                .withV6OverV4BgpSession(V6OverV4BgpSessionState.DISABLED)
                 .withNativeIpv4PrefixLimit(new NativeIpv4PrefixLimitPatchProperties().withPrefixLimits(Arrays.asList(
-                    new PrefixLimitPatchProperties().withMaximumRoutes(1482007887)
-                        .withThreshold(1255958)
-                        .withIdleTimeExpiry(536906348),
-                    new PrefixLimitPatchProperties().withMaximumRoutes(1220141088)
-                        .withThreshold(2037922061)
-                        .withIdleTimeExpiry(426424994),
-                    new PrefixLimitPatchProperties().withMaximumRoutes(86351878)
-                        .withThreshold(502368164)
-                        .withIdleTimeExpiry(1117131622))))
+                    new PrefixLimitPatchProperties().withMaximumRoutes(1417971865)
+                        .withThreshold(232788067)
+                        .withIdleTimeExpiry(1531735300),
+                    new PrefixLimitPatchProperties().withMaximumRoutes(773484988)
+                        .withThreshold(1823644084)
+                        .withIdleTimeExpiry(532020210),
+                    new PrefixLimitPatchProperties().withMaximumRoutes(1757790029)
+                        .withThreshold(1677007043)
+                        .withIdleTimeExpiry(771107047))))
                 .withNativeIpv6PrefixLimit(new NativeIpv6PrefixLimitPatchProperties().withPrefixLimits(Arrays.asList(
-                    new PrefixLimitPatchProperties().withMaximumRoutes(138852421)
-                        .withThreshold(1936379477)
-                        .withIdleTimeExpiry(1847434186),
-                    new PrefixLimitPatchProperties().withMaximumRoutes(72792455)
-                        .withThreshold(271809891)
-                        .withIdleTimeExpiry(449092721),
-                    new PrefixLimitPatchProperties().withMaximumRoutes(1296621349)
-                        .withThreshold(850797696)
-                        .withIdleTimeExpiry(1683465955),
-                    new PrefixLimitPatchProperties().withMaximumRoutes(1972653121)
-                        .withThreshold(561222848)
-                        .withIdleTimeExpiry(1851901458))));
+                    new PrefixLimitPatchProperties().withMaximumRoutes(498278393)
+                        .withThreshold(2010763541)
+                        .withIdleTimeExpiry(109951310),
+                    new PrefixLimitPatchProperties().withMaximumRoutes(1549775294)
+                        .withThreshold(2094494318)
+                        .withIdleTimeExpiry(1423117433),
+                    new PrefixLimitPatchProperties().withMaximumRoutes(1312894369)
+                        .withThreshold(450292275)
+                        .withIdleTimeExpiry(1024346932))));
         model = BinaryData.fromObject(model).toObject(ExternalNetworkPatchPropertiesOptionAProperties.class);
-        Assertions.assertEquals("twlety", model.primaryIpv4Prefix());
-        Assertions.assertEquals("szrtlhpdhwynct", model.primaryIpv6Prefix());
-        Assertions.assertEquals("zcnjfmbbfnvjxit", model.secondaryIpv4Prefix());
-        Assertions.assertEquals("vnk", model.secondaryIpv6Prefix());
-        Assertions.assertEquals(1838859138, model.mtu());
-        Assertions.assertEquals(1636743521, model.vlanId());
-        Assertions.assertEquals(2714614785863345826L, model.peerAsn());
-        Assertions.assertEquals(286522476, model.bfdConfiguration().intervalInMilliSeconds());
-        Assertions.assertEquals(1106473092, model.bfdConfiguration().multiplier());
-        Assertions.assertEquals("ibhyxwbg", model.ingressAclId());
-        Assertions.assertEquals("davqdorbcc", model.egressAclId());
-        Assertions.assertEquals(BmpConfigurationState.ENABLED, model.bmpConfiguration().configurationState());
+        Assertions.assertEquals("fytlsnl", model.primaryIpv4Prefix());
+        Assertions.assertEquals("mcmcqixuanccqvj", model.primaryIpv6Prefix());
+        Assertions.assertEquals("gfqpmq", model.secondaryIpv4Prefix());
+        Assertions.assertEquals("pjhcfaaradciovmu", model.secondaryIpv6Prefix());
+        Assertions.assertEquals(1992907746, model.mtu());
+        Assertions.assertEquals(1868689540, model.vlanId());
+        Assertions.assertEquals(6178840510215255353L, model.peerAsn());
+        Assertions.assertEquals(961017109, model.bfdConfiguration().intervalInMilliSeconds());
+        Assertions.assertEquals(1163022960, model.bfdConfiguration().multiplier());
+        Assertions.assertEquals("aotbptgcsm", model.ingressAclId());
+        Assertions.assertEquals("xxrwqfmdqecvtamq", model.egressAclId());
+        Assertions.assertEquals(BmpConfigurationState.DISABLED, model.bmpConfiguration().configurationState());
         Assertions.assertEquals(V4OverV6BgpSessionState.DISABLED, model.v4OverV6BgpSession());
-        Assertions.assertEquals(V6OverV4BgpSessionState.ENABLED, model.v6OverV4BgpSession());
-        Assertions.assertEquals(1482007887, model.nativeIpv4PrefixLimit().prefixLimits().get(0).maximumRoutes());
-        Assertions.assertEquals(1255958, model.nativeIpv4PrefixLimit().prefixLimits().get(0).threshold());
-        Assertions.assertEquals(536906348, model.nativeIpv4PrefixLimit().prefixLimits().get(0).idleTimeExpiry());
-        Assertions.assertEquals(138852421, model.nativeIpv6PrefixLimit().prefixLimits().get(0).maximumRoutes());
-        Assertions.assertEquals(1936379477, model.nativeIpv6PrefixLimit().prefixLimits().get(0).threshold());
-        Assertions.assertEquals(1847434186, model.nativeIpv6PrefixLimit().prefixLimits().get(0).idleTimeExpiry());
+        Assertions.assertEquals(V6OverV4BgpSessionState.DISABLED, model.v6OverV4BgpSession());
+        Assertions.assertEquals(1417971865, model.nativeIpv4PrefixLimit().prefixLimits().get(0).maximumRoutes());
+        Assertions.assertEquals(232788067, model.nativeIpv4PrefixLimit().prefixLimits().get(0).threshold());
+        Assertions.assertEquals(1531735300, model.nativeIpv4PrefixLimit().prefixLimits().get(0).idleTimeExpiry());
+        Assertions.assertEquals(498278393, model.nativeIpv6PrefixLimit().prefixLimits().get(0).maximumRoutes());
+        Assertions.assertEquals(2010763541, model.nativeIpv6PrefixLimit().prefixLimits().get(0).threshold());
+        Assertions.assertEquals(109951310, model.nativeIpv6PrefixLimit().prefixLimits().get(0).idleTimeExpiry());
     }
 }

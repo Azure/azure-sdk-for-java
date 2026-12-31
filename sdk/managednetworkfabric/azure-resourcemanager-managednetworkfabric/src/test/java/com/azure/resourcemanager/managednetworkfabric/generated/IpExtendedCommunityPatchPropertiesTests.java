@@ -15,28 +15,25 @@ public final class IpExtendedCommunityPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpExtendedCommunityPatchProperties model = BinaryData.fromString(
-            "{\"annotation\":\"hcvjdrqc\",\"ipExtendedCommunityRules\":[{\"action\":\"Deny\",\"sequenceNumber\":672608780884958099,\"routeTargets\":[\"ukvhd\"]},{\"action\":\"Deny\",\"sequenceNumber\":7983886572640006916,\"routeTargets\":[\"jbfqzdk\"]}]}")
+            "{\"annotation\":\"ksjcitdigs\",\"ipExtendedCommunityRules\":[{\"action\":\"Deny\",\"sequenceNumber\":831872911038436770,\"routeTargets\":[\"lkeuac\",\"tomflrytswfpf\",\"dgycxnmskwhqjjy\",\"lurlpshhkvp\"]}]}")
             .toObject(IpExtendedCommunityPatchProperties.class);
-        Assertions.assertEquals("hcvjdrqc", model.annotation());
+        Assertions.assertEquals("ksjcitdigs", model.annotation());
         Assertions.assertEquals(CommunityActionTypes.DENY, model.ipExtendedCommunityRules().get(0).action());
-        Assertions.assertEquals(672608780884958099L, model.ipExtendedCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals("ukvhd", model.ipExtendedCommunityRules().get(0).routeTargets().get(0));
+        Assertions.assertEquals(831872911038436770L, model.ipExtendedCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals("lkeuac", model.ipExtendedCommunityRules().get(0).routeTargets().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpExtendedCommunityPatchProperties model = new IpExtendedCommunityPatchProperties().withAnnotation("hcvjdrqc")
-            .withIpExtendedCommunityRules(Arrays.asList(
-                new IpExtendedCommunityRule().withAction(CommunityActionTypes.DENY)
-                    .withSequenceNumber(672608780884958099L)
-                    .withRouteTargets(Arrays.asList("ukvhd")),
-                new IpExtendedCommunityRule().withAction(CommunityActionTypes.DENY)
-                    .withSequenceNumber(7983886572640006916L)
-                    .withRouteTargets(Arrays.asList("jbfqzdk"))));
+        IpExtendedCommunityPatchProperties model = new IpExtendedCommunityPatchProperties().withAnnotation("ksjcitdigs")
+            .withIpExtendedCommunityRules(
+                Arrays.asList(new IpExtendedCommunityRule().withAction(CommunityActionTypes.DENY)
+                    .withSequenceNumber(831872911038436770L)
+                    .withRouteTargets(Arrays.asList("lkeuac", "tomflrytswfpf", "dgycxnmskwhqjjy", "lurlpshhkvp"))));
         model = BinaryData.fromObject(model).toObject(IpExtendedCommunityPatchProperties.class);
-        Assertions.assertEquals("hcvjdrqc", model.annotation());
+        Assertions.assertEquals("ksjcitdigs", model.annotation());
         Assertions.assertEquals(CommunityActionTypes.DENY, model.ipExtendedCommunityRules().get(0).action());
-        Assertions.assertEquals(672608780884958099L, model.ipExtendedCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals("ukvhd", model.ipExtendedCommunityRules().get(0).routeTargets().get(0));
+        Assertions.assertEquals(831872911038436770L, model.ipExtendedCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals("lkeuac", model.ipExtendedCommunityRules().get(0).routeTargets().get(0));
     }
 }

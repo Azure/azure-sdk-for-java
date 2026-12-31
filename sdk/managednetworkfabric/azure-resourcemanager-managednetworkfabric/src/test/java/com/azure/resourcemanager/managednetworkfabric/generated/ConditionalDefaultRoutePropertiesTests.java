@@ -14,37 +14,30 @@ public final class ConditionalDefaultRoutePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConditionalDefaultRouteProperties model = BinaryData.fromString(
-            "{\"ipv4Routes\":[{\"prefix\":\"dgsapleqfg\",\"nextHop\":[\"env\",\"z\"]},{\"prefix\":\"lvyakeszsuuvul\",\"nextHop\":[\"cwgg\",\"hxvlqgfbrve\",\"icaovphirlzbipi\"]},{\"prefix\":\"nnepkwzzzku\",\"nextHop\":[\"uwcjomip\"]},{\"prefix\":\"wkau\",\"nextHop\":[\"twykoxvbw\",\"fxxdplrelfkvg\"]}],\"ipv6Routes\":[{\"prefix\":\"btuxlbpxrhrfje\",\"nextHop\":[\"azwef\",\"ktlhqash\",\"ostjixyz\",\"ecigzzdwjta\"]},{\"prefix\":\"fvvtdpcbpz\",\"nextHop\":[\"mcsaugbr\",\"fiwltkfysu\",\"te\",\"hkl\"]},{\"prefix\":\"whcv\",\"nextHop\":[\"yyhgqokjbmsr\",\"ixyxxhwrlqomaqs\",\"ilp\",\"z\"]},{\"prefix\":\"rwnrzo\",\"nextHop\":[\"xagysokli\",\"ksybvrrbnhylsb\",\"ujcy\"]}]}")
+            "{\"ipv4Routes\":[{\"prefix\":\"bdbrl\",\"nextHop\":[\"zlty\"]},{\"prefix\":\"lacbib\",\"nextHop\":[\"eiecupmwxd\",\"okrlnrpeylfiiuld\"]}],\"ipv6Routes\":[{\"prefix\":\"qlnh\",\"nextHop\":[\"w\",\"wvunknsgvx\",\"xrmeatrtcqyfj\",\"ifbmojt\"]},{\"prefix\":\"hqyoyt\",\"nextHop\":[\"oufkqmbhukdfp\",\"nvkivozjezchme\"]}]}")
             .toObject(ConditionalDefaultRouteProperties.class);
-        Assertions.assertEquals("dgsapleqfg", model.ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("env", model.ipv4Routes().get(0).nextHop().get(0));
-        Assertions.assertEquals("btuxlbpxrhrfje", model.ipv6Routes().get(0).prefix());
-        Assertions.assertEquals("azwef", model.ipv6Routes().get(0).nextHop().get(0));
+        Assertions.assertEquals("bdbrl", model.ipv4Routes().get(0).prefix());
+        Assertions.assertEquals("zlty", model.ipv4Routes().get(0).nextHop().get(0));
+        Assertions.assertEquals("qlnh", model.ipv6Routes().get(0).prefix());
+        Assertions.assertEquals("w", model.ipv6Routes().get(0).nextHop().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ConditionalDefaultRouteProperties model = new ConditionalDefaultRouteProperties()
-            .withIpv4Routes(Arrays.asList(
-                new StaticRouteProperties().withPrefix("dgsapleqfg").withNextHop(Arrays.asList("env", "z")),
-                new StaticRouteProperties().withPrefix("lvyakeszsuuvul")
-                    .withNextHop(Arrays.asList("cwgg", "hxvlqgfbrve", "icaovphirlzbipi")),
-                new StaticRouteProperties().withPrefix("nnepkwzzzku").withNextHop(Arrays.asList("uwcjomip")),
-                new StaticRouteProperties().withPrefix("wkau")
-                    .withNextHop(Arrays.asList("twykoxvbw", "fxxdplrelfkvg"))))
+            .withIpv4Routes(
+                Arrays.asList(new StaticRouteProperties().withPrefix("bdbrl").withNextHop(Arrays.asList("zlty")),
+                    new StaticRouteProperties().withPrefix("lacbib")
+                        .withNextHop(Arrays.asList("eiecupmwxd", "okrlnrpeylfiiuld"))))
             .withIpv6Routes(Arrays.asList(
-                new StaticRouteProperties().withPrefix("btuxlbpxrhrfje")
-                    .withNextHop(Arrays.asList("azwef", "ktlhqash", "ostjixyz", "ecigzzdwjta")),
-                new StaticRouteProperties().withPrefix("fvvtdpcbpz")
-                    .withNextHop(Arrays.asList("mcsaugbr", "fiwltkfysu", "te", "hkl")),
-                new StaticRouteProperties().withPrefix("whcv")
-                    .withNextHop(Arrays.asList("yyhgqokjbmsr", "ixyxxhwrlqomaqs", "ilp", "z")),
-                new StaticRouteProperties().withPrefix("rwnrzo")
-                    .withNextHop(Arrays.asList("xagysokli", "ksybvrrbnhylsb", "ujcy"))));
+                new StaticRouteProperties().withPrefix("qlnh")
+                    .withNextHop(Arrays.asList("w", "wvunknsgvx", "xrmeatrtcqyfj", "ifbmojt")),
+                new StaticRouteProperties().withPrefix("hqyoyt")
+                    .withNextHop(Arrays.asList("oufkqmbhukdfp", "nvkivozjezchme"))));
         model = BinaryData.fromObject(model).toObject(ConditionalDefaultRouteProperties.class);
-        Assertions.assertEquals("dgsapleqfg", model.ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("env", model.ipv4Routes().get(0).nextHop().get(0));
-        Assertions.assertEquals("btuxlbpxrhrfje", model.ipv6Routes().get(0).prefix());
-        Assertions.assertEquals("azwef", model.ipv6Routes().get(0).nextHop().get(0));
+        Assertions.assertEquals("bdbrl", model.ipv4Routes().get(0).prefix());
+        Assertions.assertEquals("zlty", model.ipv4Routes().get(0).nextHop().get(0));
+        Assertions.assertEquals("qlnh", model.ipv6Routes().get(0).prefix());
+        Assertions.assertEquals("w", model.ipv6Routes().get(0).nextHop().get(0));
     }
 }

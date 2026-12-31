@@ -11,6 +11,6 @@ public final class LastOperationPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         LastOperationProperties model
-            = BinaryData.fromString("{\"details\":\"ziycslevufuztck\"}").toObject(LastOperationProperties.class);
+            = BinaryData.fromString("{\"details\":\"ttwqmsni\"}").toObject(LastOperationProperties.class);
     }
 }

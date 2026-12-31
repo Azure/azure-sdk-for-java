@@ -21,7 +21,7 @@ public final class NetworkBootstrapInterfacesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Updating\",\"administrativeState\":\"Enabled\",\"configurationState\":\"DeferredControl\",\"physicalIdentifier\":\"vqmtejhvggy\",\"connectedTo\":\"rqkskyyamm\",\"interfaceType\":\"Management\",\"description\":\"yiw\",\"additionalDescription\":\"wqjbrrxmlmib\",\"ipv4Address\":\"zdjkonlvl\",\"ipv6Address\":\"wdtsbjmchs\",\"serialNumber\":\"ezjyfaqdwfa\",\"annotation\":\"zdetslxerhw\"},\"id\":\"halxxgeladqzilj\",\"name\":\"sycujnsznjskwjju\",\"type\":\"ukhx\"}";
+            = "{\"properties\":{\"provisioningState\":\"Deleting\",\"administrativeState\":\"EnabledDegraded\",\"configurationState\":\"CommitStageFailed\",\"physicalIdentifier\":\"trfwmxwj\",\"connectedTo\":\"xqkm\",\"interfaceType\":\"Management\",\"description\":\"leof\",\"additionalDescription\":\"znopk\",\"ipv4Address\":\"ff\",\"ipv6Address\":\"tvqgnugiiychjfw\",\"serialNumber\":\"tdynbrf\",\"operationalState\":\"Unknown\",\"annotation\":\"br\"},\"id\":\"bx\",\"name\":\"gilzrruvnlubk\",\"type\":\"gfzii\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,11 +31,11 @@ public final class NetworkBootstrapInterfacesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         NetworkBootstrapInterface response = manager.networkBootstrapInterfaces()
-            .getWithResponse("h", "wjlbygqfmeeuuurx", "slxzwvygquiwcfq", com.azure.core.util.Context.NONE)
+            .getWithResponse("lpphotbs", "kliuctxfzhv", "qotwcfbqzezchp", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("wqjbrrxmlmib", response.additionalDescription());
-        Assertions.assertEquals("ezjyfaqdwfa", response.serialNumber());
-        Assertions.assertEquals("zdetslxerhw", response.annotation());
+        Assertions.assertEquals("znopk", response.additionalDescription());
+        Assertions.assertEquals("tdynbrf", response.serialNumber());
+        Assertions.assertEquals("br", response.annotation());
     }
 }

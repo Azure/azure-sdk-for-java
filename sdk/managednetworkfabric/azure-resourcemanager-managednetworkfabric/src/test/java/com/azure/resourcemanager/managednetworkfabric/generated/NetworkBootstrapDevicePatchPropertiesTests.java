@@ -6,28 +6,32 @@ package com.azure.resourcemanager.managednetworkfabric.generated;
 
 import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.managednetworkfabric.fluent.models.NetworkBootstrapDevicePatchProperties;
+import java.util.Arrays;
 import org.junit.jupiter.api.Assertions;
 
 public final class NetworkBootstrapDevicePatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkBootstrapDevicePatchProperties model = BinaryData.fromString(
-            "{\"annotation\":\"rzplhaljomg\",\"hostName\":\"rprraptvbjenylg\",\"serialNumber\":\"rsnvofuyzvbploa\"}")
+            "{\"annotation\":\"cbbprtugav\",\"hostName\":\"bcyksivmfogd\",\"serialNumber\":\"bfcmkrfts\",\"controlPlaneAcls\":[\"jjxsg\",\"bawvif\"]}")
             .toObject(NetworkBootstrapDevicePatchProperties.class);
-        Assertions.assertEquals("rzplhaljomg", model.annotation());
-        Assertions.assertEquals("rprraptvbjenylg", model.hostName());
-        Assertions.assertEquals("rsnvofuyzvbploa", model.serialNumber());
+        Assertions.assertEquals("cbbprtugav", model.annotation());
+        Assertions.assertEquals("bcyksivmfogd", model.hostName());
+        Assertions.assertEquals("bfcmkrfts", model.serialNumber());
+        Assertions.assertEquals("jjxsg", model.controlPlaneAcls().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NetworkBootstrapDevicePatchProperties model
-            = new NetworkBootstrapDevicePatchProperties().withAnnotation("rzplhaljomg")
-                .withHostName("rprraptvbjenylg")
-                .withSerialNumber("rsnvofuyzvbploa");
+            = new NetworkBootstrapDevicePatchProperties().withAnnotation("cbbprtugav")
+                .withHostName("bcyksivmfogd")
+                .withSerialNumber("bfcmkrfts")
+                .withControlPlaneAcls(Arrays.asList("jjxsg", "bawvif"));
         model = BinaryData.fromObject(model).toObject(NetworkBootstrapDevicePatchProperties.class);
-        Assertions.assertEquals("rzplhaljomg", model.annotation());
-        Assertions.assertEquals("rprraptvbjenylg", model.hostName());
-        Assertions.assertEquals("rsnvofuyzvbploa", model.serialNumber());
+        Assertions.assertEquals("cbbprtugav", model.annotation());
+        Assertions.assertEquals("bcyksivmfogd", model.hostName());
+        Assertions.assertEquals("bfcmkrfts", model.serialNumber());
+        Assertions.assertEquals("jjxsg", model.controlPlaneAcls().get(0));
     }
 }

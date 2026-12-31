@@ -15,24 +15,24 @@ public final class PortConditionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PortCondition model = BinaryData.fromString(
-            "{\"portType\":\"SourcePort\",\"layer4Protocol\":\"TCP\",\"ports\":[\"gcvizqzdwlvwlyou\",\"fgfb\"],\"portGroupNames\":[\"bdyhgkfminsgowz\",\"ttsttktlahbqact\"]}")
+            "{\"portType\":\"DestinationPort\",\"layer4Protocol\":\"TCP\",\"ports\":[\"cbdreaxhcexd\",\"rvqahqkghtpwi\"],\"portGroupNames\":[\"yjsvfyc\",\"z\",\"fvoow\"]}")
             .toObject(PortCondition.class);
-        Assertions.assertEquals(PortType.SOURCE_PORT, model.portType());
+        Assertions.assertEquals(PortType.DESTINATION_PORT, model.portType());
         Assertions.assertEquals(Layer4Protocol.TCP, model.layer4Protocol());
-        Assertions.assertEquals("gcvizqzdwlvwlyou", model.ports().get(0));
-        Assertions.assertEquals("bdyhgkfminsgowz", model.portGroupNames().get(0));
+        Assertions.assertEquals("cbdreaxhcexd", model.ports().get(0));
+        Assertions.assertEquals("yjsvfyc", model.portGroupNames().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        PortCondition model = new PortCondition().withPortType(PortType.SOURCE_PORT)
+        PortCondition model = new PortCondition().withPortType(PortType.DESTINATION_PORT)
             .withLayer4Protocol(Layer4Protocol.TCP)
-            .withPorts(Arrays.asList("gcvizqzdwlvwlyou", "fgfb"))
-            .withPortGroupNames(Arrays.asList("bdyhgkfminsgowz", "ttsttktlahbqact"));
+            .withPorts(Arrays.asList("cbdreaxhcexd", "rvqahqkghtpwi"))
+            .withPortGroupNames(Arrays.asList("yjsvfyc", "z", "fvoow"));
         model = BinaryData.fromObject(model).toObject(PortCondition.class);
-        Assertions.assertEquals(PortType.SOURCE_PORT, model.portType());
+        Assertions.assertEquals(PortType.DESTINATION_PORT, model.portType());
         Assertions.assertEquals(Layer4Protocol.TCP, model.layer4Protocol());
-        Assertions.assertEquals("gcvizqzdwlvwlyou", model.ports().get(0));
-        Assertions.assertEquals("bdyhgkfminsgowz", model.portGroupNames().get(0));
+        Assertions.assertEquals("cbdreaxhcexd", model.ports().get(0));
+        Assertions.assertEquals("yjsvfyc", model.portGroupNames().get(0));
     }
 }

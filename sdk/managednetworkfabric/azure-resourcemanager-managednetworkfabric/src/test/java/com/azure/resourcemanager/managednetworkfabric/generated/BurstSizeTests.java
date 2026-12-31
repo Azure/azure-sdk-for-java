@@ -13,16 +13,16 @@ public final class BurstSizeTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BurstSize model
-            = BinaryData.fromString("{\"size\":6495399771734801716,\"unit\":\"KBytes\"}").toObject(BurstSize.class);
-        Assertions.assertEquals(6495399771734801716L, model.size());
-        Assertions.assertEquals(BurstSizeUnit.KBYTES, model.unit());
+            = BinaryData.fromString("{\"size\":6501585175246203591,\"unit\":\"Packets\"}").toObject(BurstSize.class);
+        Assertions.assertEquals(6501585175246203591L, model.size());
+        Assertions.assertEquals(BurstSizeUnit.PACKETS, model.unit());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BurstSize model = new BurstSize().withSize(6495399771734801716L).withUnit(BurstSizeUnit.KBYTES);
+        BurstSize model = new BurstSize().withSize(6501585175246203591L).withUnit(BurstSizeUnit.PACKETS);
         model = BinaryData.fromObject(model).toObject(BurstSize.class);
-        Assertions.assertEquals(6495399771734801716L, model.size());
-        Assertions.assertEquals(BurstSizeUnit.KBYTES, model.unit());
+        Assertions.assertEquals(6501585175246203591L, model.size());
+        Assertions.assertEquals(BurstSizeUnit.PACKETS, model.unit());
     }
 }

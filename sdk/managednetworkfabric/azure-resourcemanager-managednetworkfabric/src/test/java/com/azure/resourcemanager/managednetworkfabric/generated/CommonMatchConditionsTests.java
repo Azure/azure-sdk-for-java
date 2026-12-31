@@ -17,38 +17,38 @@ public final class CommonMatchConditionsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommonMatchConditions model = BinaryData.fromString(
-            "{\"protocolTypes\":[\"rds\",\"tujbazpju\",\"hminyflnorwmduv\",\"pklvxw\"],\"vlanMatchCondition\":{\"vlans\":[\"xpgpq\",\"hiszepnnbjcrxgib\",\"daxconfozauorsuk\",\"kwbqplhlvnuu\"],\"innerVlans\":[\"lrphwzsoldw\",\"yuqdu\"],\"vlanGroupNames\":[\"nnrwrbiork\",\"alywjhhgdn\"]},\"ipCondition\":{\"type\":\"SourceIP\",\"prefixType\":\"Prefix\",\"ipPrefixValues\":[\"miloxggdufiqndie\"],\"ipGroupNames\":[\"ofjchvcyyysf\"]}}")
+            "{\"protocolTypes\":[\"zudphqamvdkfw\",\"nwcvtbvkayhmtnv\"],\"vlanMatchCondition\":{\"vlans\":[\"tkzwpcnpwzc\",\"a\",\"sgvvsccyajguq\"],\"innerVlans\":[\"ygz\",\"vdnkfxusem\",\"wzrmuh\",\"pfcqdp\"],\"vlanGroupNames\":[\"qvpsvuoymg\"]},\"ipCondition\":{\"type\":\"SourceIP\",\"prefixType\":\"Prefix\",\"ipPrefixValues\":[\"ypql\",\"feo\",\"erqwkyhkobopg\"],\"ipGroupNames\":[\"k\"]}}")
             .toObject(CommonMatchConditions.class);
-        Assertions.assertEquals("rds", model.protocolTypes().get(0));
-        Assertions.assertEquals("xpgpq", model.vlanMatchCondition().vlans().get(0));
-        Assertions.assertEquals("lrphwzsoldw", model.vlanMatchCondition().innerVlans().get(0));
-        Assertions.assertEquals("nnrwrbiork", model.vlanMatchCondition().vlanGroupNames().get(0));
+        Assertions.assertEquals("zudphqamvdkfw", model.protocolTypes().get(0));
+        Assertions.assertEquals("tkzwpcnpwzc", model.vlanMatchCondition().vlans().get(0));
+        Assertions.assertEquals("ygz", model.vlanMatchCondition().innerVlans().get(0));
+        Assertions.assertEquals("qvpsvuoymg", model.vlanMatchCondition().vlanGroupNames().get(0));
         Assertions.assertEquals(SourceDestinationType.SOURCE_IP, model.ipCondition().type());
         Assertions.assertEquals(PrefixType.PREFIX, model.ipCondition().prefixType());
-        Assertions.assertEquals("miloxggdufiqndie", model.ipCondition().ipPrefixValues().get(0));
-        Assertions.assertEquals("ofjchvcyyysf", model.ipCondition().ipGroupNames().get(0));
+        Assertions.assertEquals("ypql", model.ipCondition().ipPrefixValues().get(0));
+        Assertions.assertEquals("k", model.ipCondition().ipGroupNames().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CommonMatchConditions model = new CommonMatchConditions()
-            .withProtocolTypes(Arrays.asList("rds", "tujbazpju", "hminyflnorwmduv", "pklvxw"))
-            .withVlanMatchCondition(new VlanMatchCondition()
-                .withVlans(Arrays.asList("xpgpq", "hiszepnnbjcrxgib", "daxconfozauorsuk", "kwbqplhlvnuu"))
-                .withInnerVlans(Arrays.asList("lrphwzsoldw", "yuqdu"))
-                .withVlanGroupNames(Arrays.asList("nnrwrbiork", "alywjhhgdn")))
-            .withIpCondition(new IpMatchCondition().withType(SourceDestinationType.SOURCE_IP)
-                .withPrefixType(PrefixType.PREFIX)
-                .withIpPrefixValues(Arrays.asList("miloxggdufiqndie"))
-                .withIpGroupNames(Arrays.asList("ofjchvcyyysf")));
+        CommonMatchConditions model
+            = new CommonMatchConditions().withProtocolTypes(Arrays.asList("zudphqamvdkfw", "nwcvtbvkayhmtnv"))
+                .withVlanMatchCondition(
+                    new VlanMatchCondition().withVlans(Arrays.asList("tkzwpcnpwzc", "a", "sgvvsccyajguq"))
+                        .withInnerVlans(Arrays.asList("ygz", "vdnkfxusem", "wzrmuh", "pfcqdp"))
+                        .withVlanGroupNames(Arrays.asList("qvpsvuoymg")))
+                .withIpCondition(new IpMatchCondition().withType(SourceDestinationType.SOURCE_IP)
+                    .withPrefixType(PrefixType.PREFIX)
+                    .withIpPrefixValues(Arrays.asList("ypql", "feo", "erqwkyhkobopg"))
+                    .withIpGroupNames(Arrays.asList("k")));
         model = BinaryData.fromObject(model).toObject(CommonMatchConditions.class);
-        Assertions.assertEquals("rds", model.protocolTypes().get(0));
-        Assertions.assertEquals("xpgpq", model.vlanMatchCondition().vlans().get(0));
-        Assertions.assertEquals("lrphwzsoldw", model.vlanMatchCondition().innerVlans().get(0));
-        Assertions.assertEquals("nnrwrbiork", model.vlanMatchCondition().vlanGroupNames().get(0));
+        Assertions.assertEquals("zudphqamvdkfw", model.protocolTypes().get(0));
+        Assertions.assertEquals("tkzwpcnpwzc", model.vlanMatchCondition().vlans().get(0));
+        Assertions.assertEquals("ygz", model.vlanMatchCondition().innerVlans().get(0));
+        Assertions.assertEquals("qvpsvuoymg", model.vlanMatchCondition().vlanGroupNames().get(0));
         Assertions.assertEquals(SourceDestinationType.SOURCE_IP, model.ipCondition().type());
         Assertions.assertEquals(PrefixType.PREFIX, model.ipCondition().prefixType());
-        Assertions.assertEquals("miloxggdufiqndie", model.ipCondition().ipPrefixValues().get(0));
-        Assertions.assertEquals("ofjchvcyyysf", model.ipCondition().ipGroupNames().get(0));
+        Assertions.assertEquals("ypql", model.ipCondition().ipPrefixValues().get(0));
+        Assertions.assertEquals("k", model.ipCondition().ipGroupNames().get(0));
     }
 }

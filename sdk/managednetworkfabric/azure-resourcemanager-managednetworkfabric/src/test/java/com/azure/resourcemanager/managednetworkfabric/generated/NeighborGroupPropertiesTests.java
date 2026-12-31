@@ -14,22 +14,21 @@ public final class NeighborGroupPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NeighborGroupProperties model = BinaryData.fromString(
-            "{\"annotation\":\"ftb\",\"destination\":{\"ipv4Addresses\":[\"htecloa\",\"fmxtllf\",\"tymqcnrrfijhggab\",\"bgamklilirwd\"],\"ipv6Addresses\":[\"hsdp\",\"ouh\",\"tqrxqwqnjxrdf\"]},\"networkTapIds\":[\"ullygtavczcx\"],\"networkTapRuleIds\":[\"eapyfmlxrlj\",\"h\",\"aspiflei\",\"ixlmdbgic\"],\"networkFabricIds\":[\"gs\",\"drjuqbp\",\"tokljmtznpaxw\"],\"lastOperation\":{\"details\":\"yyqiprcltungbsol\"},\"provisioningState\":\"Updating\",\"configurationState\":\"PendingAdministrativeUpdate\"}")
+            "{\"annotation\":\"n\",\"destination\":{\"ipv4Addresses\":[\"tujqzvhnjvpmxnh\"],\"ipv6Addresses\":[\"stqlfxolrwv\",\"lgxyf\"]},\"networkTapIds\":[\"equ\",\"lzyyopoaytw\"],\"networkTapRuleIds\":[\"qubotbvuf\",\"kwjiemimdtnpowe\"],\"networkFabricIds\":[\"kreeeddd\",\"ft\",\"quulpclhsiigeeu\",\"b\"],\"lastOperation\":{\"details\":\"yxfedqnetd\"},\"provisioningState\":\"Updating\",\"configurationState\":\"PendingCommit\",\"administrativeState\":\"MAT\"}")
             .toObject(NeighborGroupProperties.class);
-        Assertions.assertEquals("ftb", model.annotation());
-        Assertions.assertEquals("htecloa", model.destination().ipv4Addresses().get(0));
-        Assertions.assertEquals("hsdp", model.destination().ipv6Addresses().get(0));
+        Assertions.assertEquals("n", model.annotation());
+        Assertions.assertEquals("tujqzvhnjvpmxnh", model.destination().ipv4Addresses().get(0));
+        Assertions.assertEquals("stqlfxolrwv", model.destination().ipv6Addresses().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NeighborGroupProperties model = new NeighborGroupProperties().withAnnotation("ftb")
-            .withDestination(new NeighborGroupDestination()
-                .withIpv4Addresses(Arrays.asList("htecloa", "fmxtllf", "tymqcnrrfijhggab", "bgamklilirwd"))
-                .withIpv6Addresses(Arrays.asList("hsdp", "ouh", "tqrxqwqnjxrdf")));
+        NeighborGroupProperties model = new NeighborGroupProperties().withAnnotation("n")
+            .withDestination(new NeighborGroupDestination().withIpv4Addresses(Arrays.asList("tujqzvhnjvpmxnh"))
+                .withIpv6Addresses(Arrays.asList("stqlfxolrwv", "lgxyf")));
         model = BinaryData.fromObject(model).toObject(NeighborGroupProperties.class);
-        Assertions.assertEquals("ftb", model.annotation());
-        Assertions.assertEquals("htecloa", model.destination().ipv4Addresses().get(0));
-        Assertions.assertEquals("hsdp", model.destination().ipv6Addresses().get(0));
+        Assertions.assertEquals("n", model.annotation());
+        Assertions.assertEquals("tujqzvhnjvpmxnh", model.destination().ipv4Addresses().get(0));
+        Assertions.assertEquals("stqlfxolrwv", model.destination().ipv6Addresses().get(0));
     }
 }

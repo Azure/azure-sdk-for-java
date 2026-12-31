@@ -13,19 +13,19 @@ import org.junit.jupiter.api.Assertions;
 public final class IsolationDomainPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        IsolationDomainProperties model = BinaryData.fromString(
-            "{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"gykzovstvymdqa\",\"mqm\",\"rnzgubqkfnox\",\"voyjdgfkrq\"]}")
-            .toObject(IsolationDomainProperties.class);
-        Assertions.assertEquals(Encapsulation.NONE, model.encapsulation());
-        Assertions.assertEquals("gykzovstvymdqa", model.neighborGroupIds().get(0));
+        IsolationDomainProperties model
+            = BinaryData.fromString("{\"encapsulation\":\"GRE\",\"neighborGroupIds\":[\"pquafxgjqqbact\",\"fxdbis\"]}")
+                .toObject(IsolationDomainProperties.class);
+        Assertions.assertEquals(Encapsulation.GRE, model.encapsulation());
+        Assertions.assertEquals("pquafxgjqqbact", model.neighborGroupIds().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IsolationDomainProperties model = new IsolationDomainProperties().withEncapsulation(Encapsulation.NONE)
-            .withNeighborGroupIds(Arrays.asList("gykzovstvymdqa", "mqm", "rnzgubqkfnox", "voyjdgfkrq"));
+        IsolationDomainProperties model = new IsolationDomainProperties().withEncapsulation(Encapsulation.GRE)
+            .withNeighborGroupIds(Arrays.asList("pquafxgjqqbact", "fxdbis"));
         model = BinaryData.fromObject(model).toObject(IsolationDomainProperties.class);
-        Assertions.assertEquals(Encapsulation.NONE, model.encapsulation());
-        Assertions.assertEquals("gykzovstvymdqa", model.neighborGroupIds().get(0));
+        Assertions.assertEquals(Encapsulation.GRE, model.encapsulation());
+        Assertions.assertEquals("pquafxgjqqbact", model.neighborGroupIds().get(0));
     }
 }

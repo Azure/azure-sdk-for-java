@@ -21,7 +21,7 @@ public final class NetworkBootstrapInterfacesCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"administrativeState\":\"RMA\",\"configurationState\":\"Provisioned\",\"physicalIdentifier\":\"kbchnhexmg\",\"connectedTo\":\"lufojue\",\"interfaceType\":\"Data\",\"description\":\"hgfwyzvnsna\",\"additionalDescription\":\"obcuy\",\"ipv4Address\":\"ltdgxiq\",\"ipv6Address\":\"rrxjfxueqyj\",\"serialNumber\":\"oytgnycnk\",\"annotation\":\"ipnzgnybuglala\"},\"id\":\"nc\",\"name\":\"hzqnhxksc\",\"type\":\"ykrzrjjernjkgalo\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"administrativeState\":\"Disabled\",\"configurationState\":\"PendingCommit\",\"physicalIdentifier\":\"mmvvbwrilcyepq\",\"connectedTo\":\"vgdujk\",\"interfaceType\":\"Data\",\"description\":\"vyeckbudepulbxgd\",\"additionalDescription\":\"hywmezoiywm\",\"ipv4Address\":\"aicfkkcpkvujwfyv\",\"ipv6Address\":\"vnbbeysef\",\"serialNumber\":\"iadfjxfi\",\"operationalState\":\"Unknown\",\"annotation\":\"gpt\"},\"id\":\"ilwnvfbr\",\"name\":\"toqka\",\"type\":\"lek\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,15 +31,15 @@ public final class NetworkBootstrapInterfacesCreateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         NetworkBootstrapInterface response = manager.networkBootstrapInterfaces()
-            .define("gvh")
-            .withExistingNetworkBootstrapDevice("szuhuojjbkyd", "s")
-            .withAdditionalDescription("gchtaeacbqkx")
-            .withSerialNumber("fx")
-            .withAnnotation("vav")
+            .define("pchbcbdpyorhq")
+            .withExistingNetworkBootstrapDevice("mmibaowclb", "nwegyhzucpixfdbi")
+            .withAdditionalDescription("qmlisjqonvjur")
+            .withSerialNumber("bhwwpaec")
+            .withAnnotation("acaedvnloqjmojgd")
             .create();
 
-        Assertions.assertEquals("obcuy", response.additionalDescription());
-        Assertions.assertEquals("oytgnycnk", response.serialNumber());
-        Assertions.assertEquals("ipnzgnybuglala", response.annotation());
+        Assertions.assertEquals("hywmezoiywm", response.additionalDescription());
+        Assertions.assertEquals("iadfjxfi", response.serialNumber());
+        Assertions.assertEquals("gpt", response.annotation());
     }
 }

@@ -21,59 +21,59 @@ public final class BgpPatchConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         BgpPatchConfiguration model = BinaryData.fromString(
-            "{\"bfdConfiguration\":{\"administrativeState\":\"MAT\",\"intervalInMilliSeconds\":2066989618,\"multiplier\":678222315},\"defaultRouteOriginate\":\"False\",\"allowAS\":619716025,\"allowASOverride\":\"Enable\",\"fabricASN\":8828984340020327962,\"peerASN\":2340340986521325133,\"ipv4ListenRangePrefixes\":[\"fofwan\",\"hks\"],\"ipv6ListenRangePrefixes\":[\"w\",\"zcgwdfriw\",\"ybjpozoks\",\"vgllixdgby\"],\"ipv4NeighborAddress\":[{\"address\":\"wqkjvx\",\"bfdAdministrativeState\":\"Disabled\",\"bgpAdministrativeState\":\"Enabled\",\"configurationState\":\"ErrorProvisioning\"},{\"address\":\"hu\",\"bfdAdministrativeState\":\"Disabled\",\"bgpAdministrativeState\":\"Enabled\",\"configurationState\":\"Provisioning\"}],\"ipv6NeighborAddress\":[{\"address\":\"uugggzlfbgrd\",\"bfdAdministrativeState\":\"RMA\",\"bgpAdministrativeState\":\"Disabled\",\"configurationState\":\"Provisioned\"}],\"bmpConfiguration\":{\"neighborIpExclusions\":[\"lperpilttjzgc\"],\"bmpConfigurationState\":\"Disabled\"},\"v4OverV6BgpSession\":\"Disabled\",\"v6OverV4BgpSession\":\"Disabled\",\"annotation\":\"ode\"}")
+            "{\"bfdConfiguration\":{\"administrativeState\":\"MAT\",\"intervalInMilliSeconds\":294167583,\"multiplier\":1600922861},\"defaultRouteOriginate\":\"False\",\"allowAS\":1352581201,\"allowASOverride\":\"Disable\",\"fabricASN\":6634261111868344346,\"peerASN\":2072858914920154624,\"ipv4ListenRangePrefixes\":[\"j\",\"hfjv\",\"ywjzebecuvlbefvw\"],\"ipv6ListenRangePrefixes\":[\"kxpylrwox\",\"gwpsyxjijeypd\",\"rbkerdkd\",\"gaw\"],\"ipv4NeighborAddress\":[{\"address\":\"ildfk\",\"bfdAdministrativeState\":\"Disabled\",\"bgpAdministrativeState\":\"Disabled\",\"configurationState\":\"Rejected\"},{\"address\":\"pjois\",\"bfdAdministrativeState\":\"MAT\",\"bgpAdministrativeState\":\"Disabled\",\"configurationState\":\"ErrorDeprovisioning\"},{\"address\":\"nxumentqo\",\"bfdAdministrativeState\":\"Enabled\",\"bgpAdministrativeState\":\"Enabled\",\"configurationState\":\"Rejected\"}],\"ipv6NeighborAddress\":[{\"address\":\"lwivqt\",\"bfdAdministrativeState\":\"Enabled\",\"bgpAdministrativeState\":\"Enabled\",\"configurationState\":\"PendingAdministrativeUpdate\"}],\"bmpConfiguration\":{\"neighborIpExclusions\":[\"bajasqubfajcy\",\"hjqwmchqoh\",\"fxcpupukiym\"],\"bmpConfigurationState\":\"Enabled\"},\"v4OverV6BgpSession\":\"Enabled\",\"v6OverV4BgpSession\":\"Disabled\",\"annotation\":\"tiwsmosaonhqn\"}")
             .toObject(BgpPatchConfiguration.class);
-        Assertions.assertEquals("ode", model.annotation());
-        Assertions.assertEquals(2066989618, model.bfdConfiguration().intervalInMilliSeconds());
-        Assertions.assertEquals(678222315, model.bfdConfiguration().multiplier());
+        Assertions.assertEquals("tiwsmosaonhqn", model.annotation());
+        Assertions.assertEquals(294167583, model.bfdConfiguration().intervalInMilliSeconds());
+        Assertions.assertEquals(1600922861, model.bfdConfiguration().multiplier());
         Assertions.assertEquals(BooleanEnumProperty.FALSE, model.defaultRouteOriginate());
-        Assertions.assertEquals(619716025, model.allowAS());
-        Assertions.assertEquals(AllowASOverride.ENABLE, model.allowASOverride());
-        Assertions.assertEquals(2340340986521325133L, model.peerAsn());
-        Assertions.assertEquals("fofwan", model.ipv4ListenRangePrefixes().get(0));
-        Assertions.assertEquals("w", model.ipv6ListenRangePrefixes().get(0));
-        Assertions.assertEquals("wqkjvx", model.ipv4NeighborAddress().get(0).address());
-        Assertions.assertEquals("uugggzlfbgrd", model.ipv6NeighborAddress().get(0).address());
-        Assertions.assertEquals("lperpilttjzgc", model.bmpConfiguration().neighborIpExclusions().get(0));
-        Assertions.assertEquals(BmpConfigurationState.DISABLED, model.bmpConfiguration().bmpConfigurationState());
-        Assertions.assertEquals(V4OverV6BgpSessionState.DISABLED, model.v4OverV6BgpSession());
+        Assertions.assertEquals(1352581201, model.allowAS());
+        Assertions.assertEquals(AllowASOverride.DISABLE, model.allowASOverride());
+        Assertions.assertEquals(2072858914920154624L, model.peerAsn());
+        Assertions.assertEquals("j", model.ipv4ListenRangePrefixes().get(0));
+        Assertions.assertEquals("kxpylrwox", model.ipv6ListenRangePrefixes().get(0));
+        Assertions.assertEquals("ildfk", model.ipv4NeighborAddress().get(0).address());
+        Assertions.assertEquals("lwivqt", model.ipv6NeighborAddress().get(0).address());
+        Assertions.assertEquals("bajasqubfajcy", model.bmpConfiguration().neighborIpExclusions().get(0));
+        Assertions.assertEquals(BmpConfigurationState.ENABLED, model.bmpConfiguration().bmpConfigurationState());
+        Assertions.assertEquals(V4OverV6BgpSessionState.ENABLED, model.v4OverV6BgpSession());
         Assertions.assertEquals(V6OverV4BgpSessionState.DISABLED, model.v6OverV4BgpSession());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        BgpPatchConfiguration model = new BgpPatchConfiguration().withAnnotation("ode")
+        BgpPatchConfiguration model = new BgpPatchConfiguration().withAnnotation("tiwsmosaonhqn")
             .withBfdConfiguration(
-                new BfdPatchConfiguration().withIntervalInMilliSeconds(2066989618).withMultiplier(678222315))
+                new BfdPatchConfiguration().withIntervalInMilliSeconds(294167583).withMultiplier(1600922861))
             .withDefaultRouteOriginate(BooleanEnumProperty.FALSE)
-            .withAllowAS(619716025)
-            .withAllowASOverride(AllowASOverride.ENABLE)
-            .withPeerAsn(2340340986521325133L)
-            .withIpv4ListenRangePrefixes(Arrays.asList("fofwan", "hks"))
-            .withIpv6ListenRangePrefixes(Arrays.asList("w", "zcgwdfriw", "ybjpozoks", "vgllixdgby"))
-            .withIpv4NeighborAddress(Arrays.asList(new NeighborAddressPatch().withAddress("wqkjvx"),
-                new NeighborAddressPatch().withAddress("hu")))
-            .withIpv6NeighborAddress(Arrays.asList(new NeighborAddressPatch().withAddress("uugggzlfbgrd")))
-            .withBmpConfiguration(
-                new InternalNetworkBmpPatchProperties().withNeighborIpExclusions(Arrays.asList("lperpilttjzgc"))
-                    .withBmpConfigurationState(BmpConfigurationState.DISABLED))
-            .withV4OverV6BgpSession(V4OverV6BgpSessionState.DISABLED)
+            .withAllowAS(1352581201)
+            .withAllowASOverride(AllowASOverride.DISABLE)
+            .withPeerAsn(2072858914920154624L)
+            .withIpv4ListenRangePrefixes(Arrays.asList("j", "hfjv", "ywjzebecuvlbefvw"))
+            .withIpv6ListenRangePrefixes(Arrays.asList("kxpylrwox", "gwpsyxjijeypd", "rbkerdkd", "gaw"))
+            .withIpv4NeighborAddress(Arrays.asList(new NeighborAddressPatch().withAddress("ildfk"),
+                new NeighborAddressPatch().withAddress("pjois"), new NeighborAddressPatch().withAddress("nxumentqo")))
+            .withIpv6NeighborAddress(Arrays.asList(new NeighborAddressPatch().withAddress("lwivqt")))
+            .withBmpConfiguration(new InternalNetworkBmpPatchProperties()
+                .withNeighborIpExclusions(Arrays.asList("bajasqubfajcy", "hjqwmchqoh", "fxcpupukiym"))
+                .withBmpConfigurationState(BmpConfigurationState.ENABLED))
+            .withV4OverV6BgpSession(V4OverV6BgpSessionState.ENABLED)
             .withV6OverV4BgpSession(V6OverV4BgpSessionState.DISABLED);
         model = BinaryData.fromObject(model).toObject(BgpPatchConfiguration.class);
-        Assertions.assertEquals("ode", model.annotation());
-        Assertions.assertEquals(2066989618, model.bfdConfiguration().intervalInMilliSeconds());
-        Assertions.assertEquals(678222315, model.bfdConfiguration().multiplier());
+        Assertions.assertEquals("tiwsmosaonhqn", model.annotation());
+        Assertions.assertEquals(294167583, model.bfdConfiguration().intervalInMilliSeconds());
+        Assertions.assertEquals(1600922861, model.bfdConfiguration().multiplier());
         Assertions.assertEquals(BooleanEnumProperty.FALSE, model.defaultRouteOriginate());
-        Assertions.assertEquals(619716025, model.allowAS());
-        Assertions.assertEquals(AllowASOverride.ENABLE, model.allowASOverride());
-        Assertions.assertEquals(2340340986521325133L, model.peerAsn());
-        Assertions.assertEquals("fofwan", model.ipv4ListenRangePrefixes().get(0));
-        Assertions.assertEquals("w", model.ipv6ListenRangePrefixes().get(0));
-        Assertions.assertEquals("wqkjvx", model.ipv4NeighborAddress().get(0).address());
-        Assertions.assertEquals("uugggzlfbgrd", model.ipv6NeighborAddress().get(0).address());
-        Assertions.assertEquals("lperpilttjzgc", model.bmpConfiguration().neighborIpExclusions().get(0));
-        Assertions.assertEquals(BmpConfigurationState.DISABLED, model.bmpConfiguration().bmpConfigurationState());
-        Assertions.assertEquals(V4OverV6BgpSessionState.DISABLED, model.v4OverV6BgpSession());
+        Assertions.assertEquals(1352581201, model.allowAS());
+        Assertions.assertEquals(AllowASOverride.DISABLE, model.allowASOverride());
+        Assertions.assertEquals(2072858914920154624L, model.peerAsn());
+        Assertions.assertEquals("j", model.ipv4ListenRangePrefixes().get(0));
+        Assertions.assertEquals("kxpylrwox", model.ipv6ListenRangePrefixes().get(0));
+        Assertions.assertEquals("ildfk", model.ipv4NeighborAddress().get(0).address());
+        Assertions.assertEquals("lwivqt", model.ipv6NeighborAddress().get(0).address());
+        Assertions.assertEquals("bajasqubfajcy", model.bmpConfiguration().neighborIpExclusions().get(0));
+        Assertions.assertEquals(BmpConfigurationState.ENABLED, model.bmpConfiguration().bmpConfigurationState());
+        Assertions.assertEquals(V4OverV6BgpSessionState.ENABLED, model.v4OverV6BgpSession());
         Assertions.assertEquals(V6OverV4BgpSessionState.DISABLED, model.v6OverV4BgpSession());
     }
 }

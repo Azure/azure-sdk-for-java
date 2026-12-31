@@ -24,7 +24,7 @@ public final class NetworkRacksCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"networkRackType\":\"Combined\",\"networkFabricId\":\"t\",\"networkDevices\":[\"edlmfw\",\"b\"],\"lastOperation\":{\"details\":\"we\"},\"provisioningState\":\"Succeeded\",\"configurationState\":\"Provisioning\",\"annotation\":\"sxidazslwhuyik\"},\"location\":\"cilinbuokp\",\"tags\":{\"hqrdvqvalo\":\"rheiplzms\"},\"id\":\"u\",\"name\":\"woigofumbpmzed\",\"type\":\"fjgklmyomav\"}";
+            = "{\"properties\":{\"networkRackType\":\"Aggregate\",\"networkFabricId\":\"nngijnzlokxihf\",\"networkDevices\":[\"bljlrfwq\",\"ssxid\"],\"lastOperation\":{\"details\":\"vbicdzvypfo\"},\"provisioningState\":\"Succeeded\",\"configurationState\":\"Failed\",\"annotation\":\"tqnq\"},\"location\":\"mqeauiz\",\"tags\":{\"gstqeuujvsc\":\"qfachfmvqn\",\"pwm\":\"pwpqvg\",\"vwpxvptqnq\":\"efhburxnagvcsm\",\"w\":\"d\"},\"id\":\"otzlfhnf\",\"name\":\"uu\",\"type\":\"mcugveiieg\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,20 +34,20 @@ public final class NetworkRacksCreateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         NetworkRack response = manager.networkRacks()
-            .define("gbmzdnyrmolmae")
-            .withRegion("s")
-            .withExistingResourceGroup("lmdosiyzfdcczk")
-            .withNetworkFabricId("umckcbsakoucss")
-            .withTags(mapOf("emlozjyovrllv", "vpagwohkromzs", "ez", "bgkgjp", "nan", "hflgpsal"))
+            .define("nouh")
+            .withRegion("uyaxpukxtgeej")
+            .withExistingResourceGroup("ga")
+            .withNetworkFabricId("efevhedfz")
+            .withTags(mapOf("pfxlkwyqoaejylq", "redxm", "paiat", "enbe"))
             .withNetworkRackType(NetworkRackType.AGGREGATE)
-            .withAnnotation("pvwx")
+            .withAnnotation("xdxnmuosoziqcui")
             .create();
 
-        Assertions.assertEquals("cilinbuokp", response.location());
-        Assertions.assertEquals("rheiplzms", response.tags().get("hqrdvqvalo"));
-        Assertions.assertEquals(NetworkRackType.COMBINED, response.networkRackType());
-        Assertions.assertEquals("t", response.networkFabricId());
-        Assertions.assertEquals("sxidazslwhuyik", response.annotation());
+        Assertions.assertEquals("mqeauiz", response.location());
+        Assertions.assertEquals("qfachfmvqn", response.tags().get("gstqeuujvsc"));
+        Assertions.assertEquals(NetworkRackType.AGGREGATE, response.networkRackType());
+        Assertions.assertEquals("nngijnzlokxihf", response.networkFabricId());
+        Assertions.assertEquals("tqnq", response.annotation());
     }
 
     // Use "Map.of" if available

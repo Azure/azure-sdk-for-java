@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class ControlPlaneAclActionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ControlPlaneAclAction model = BinaryData.fromString("{\"type\":\"Deny\",\"remarkComment\":\"uhdqazk\"}")
+        ControlPlaneAclAction model = BinaryData.fromString("{\"type\":\"Remark\",\"remarkComment\":\"xoi\"}")
             .toObject(ControlPlaneAclAction.class);
-        Assertions.assertEquals(ControlPlaneAclActionType.DENY, model.type());
-        Assertions.assertEquals("uhdqazk", model.remarkComment());
+        Assertions.assertEquals(ControlPlaneAclActionType.REMARK, model.type());
+        Assertions.assertEquals("xoi", model.remarkComment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ControlPlaneAclAction model
-            = new ControlPlaneAclAction().withType(ControlPlaneAclActionType.DENY).withRemarkComment("uhdqazk");
+            = new ControlPlaneAclAction().withType(ControlPlaneAclActionType.REMARK).withRemarkComment("xoi");
         model = BinaryData.fromObject(model).toObject(ControlPlaneAclAction.class);
-        Assertions.assertEquals(ControlPlaneAclActionType.DENY, model.type());
-        Assertions.assertEquals("uhdqazk", model.remarkComment());
+        Assertions.assertEquals(ControlPlaneAclActionType.REMARK, model.type());
+        Assertions.assertEquals("xoi", model.remarkComment());
     }
 }

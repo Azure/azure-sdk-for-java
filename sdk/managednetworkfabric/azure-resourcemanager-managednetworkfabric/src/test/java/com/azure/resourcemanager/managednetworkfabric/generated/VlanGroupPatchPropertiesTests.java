@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class VlanGroupPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        VlanGroupPatchProperties model
-            = BinaryData.fromString("{\"name\":\"ui\",\"vlans\":[\"jcazt\"]}").toObject(VlanGroupPatchProperties.class);
-        Assertions.assertEquals("ui", model.name());
-        Assertions.assertEquals("jcazt", model.vlans().get(0));
+        VlanGroupPatchProperties model = BinaryData.fromString("{\"name\":\"dmlsc\",\"vlans\":[\"lccnaovjowaz\"]}")
+            .toObject(VlanGroupPatchProperties.class);
+        Assertions.assertEquals("dmlsc", model.name());
+        Assertions.assertEquals("lccnaovjowaz", model.vlans().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VlanGroupPatchProperties model
-            = new VlanGroupPatchProperties().withName("ui").withVlans(Arrays.asList("jcazt"));
+            = new VlanGroupPatchProperties().withName("dmlsc").withVlans(Arrays.asList("lccnaovjowaz"));
         model = BinaryData.fromObject(model).toObject(VlanGroupPatchProperties.class);
-        Assertions.assertEquals("ui", model.name());
-        Assertions.assertEquals("jcazt", model.vlans().get(0));
+        Assertions.assertEquals("dmlsc", model.name());
+        Assertions.assertEquals("lccnaovjowaz", model.vlans().get(0));
     }
 }

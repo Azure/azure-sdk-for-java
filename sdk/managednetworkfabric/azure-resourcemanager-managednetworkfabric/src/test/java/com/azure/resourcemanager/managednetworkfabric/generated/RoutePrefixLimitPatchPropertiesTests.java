@@ -12,18 +12,18 @@ public final class RoutePrefixLimitPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RoutePrefixLimitPatchProperties model
-            = BinaryData.fromString("{\"hardLimit\":476616488,\"threshold\":606826553}")
+            = BinaryData.fromString("{\"hardLimit\":1694168638,\"threshold\":895776301}")
                 .toObject(RoutePrefixLimitPatchProperties.class);
-        Assertions.assertEquals(476616488, model.hardLimit());
-        Assertions.assertEquals(606826553, model.threshold());
+        Assertions.assertEquals(1694168638, model.hardLimit());
+        Assertions.assertEquals(895776301, model.threshold());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         RoutePrefixLimitPatchProperties model
-            = new RoutePrefixLimitPatchProperties().withHardLimit(476616488).withThreshold(606826553);
+            = new RoutePrefixLimitPatchProperties().withHardLimit(1694168638).withThreshold(895776301);
         model = BinaryData.fromObject(model).toObject(RoutePrefixLimitPatchProperties.class);
-        Assertions.assertEquals(476616488, model.hardLimit());
-        Assertions.assertEquals(606826553, model.threshold());
+        Assertions.assertEquals(1694168638, model.hardLimit());
+        Assertions.assertEquals(895776301, model.threshold());
     }
 }

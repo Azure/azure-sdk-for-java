@@ -14,19 +14,19 @@ public final class ExternalNetworkUpdateBfdAdministrativeStateRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ExternalNetworkUpdateBfdAdministrativeStateRequest model
-            = BinaryData.fromString("{\"routeType\":\"Static\",\"administrativeState\":\"Enabled\"}")
+            = BinaryData.fromString("{\"routeType\":\"OptionA\",\"administrativeState\":\"MAT\"}")
                 .toObject(ExternalNetworkUpdateBfdAdministrativeStateRequest.class);
-        Assertions.assertEquals(ExternalNetworkRouteType.STATIC, model.routeType());
-        Assertions.assertEquals(BfdAdministrativeState.ENABLED, model.administrativeState());
+        Assertions.assertEquals(ExternalNetworkRouteType.OPTIONA, model.routeType());
+        Assertions.assertEquals(BfdAdministrativeState.MAT, model.administrativeState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ExternalNetworkUpdateBfdAdministrativeStateRequest model
-            = new ExternalNetworkUpdateBfdAdministrativeStateRequest().withRouteType(ExternalNetworkRouteType.STATIC)
-                .withAdministrativeState(BfdAdministrativeState.ENABLED);
+            = new ExternalNetworkUpdateBfdAdministrativeStateRequest().withRouteType(ExternalNetworkRouteType.OPTIONA)
+                .withAdministrativeState(BfdAdministrativeState.MAT);
         model = BinaryData.fromObject(model).toObject(ExternalNetworkUpdateBfdAdministrativeStateRequest.class);
-        Assertions.assertEquals(ExternalNetworkRouteType.STATIC, model.routeType());
-        Assertions.assertEquals(BfdAdministrativeState.ENABLED, model.administrativeState());
+        Assertions.assertEquals(ExternalNetworkRouteType.OPTIONA, model.routeType());
+        Assertions.assertEquals(BfdAdministrativeState.MAT, model.administrativeState());
     }
 }

@@ -13,20 +13,21 @@ import org.junit.jupiter.api.Assertions;
 public final class ControlPlaneAclPortConditionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ControlPlaneAclPortCondition model
-            = BinaryData.fromString("{\"ports\":[\"xvxcjzhq\",\"zxfpxtgqsc\"],\"portMatchType\":\"neq\"}")
-                .toObject(ControlPlaneAclPortCondition.class);
-        Assertions.assertEquals("xvxcjzhq", model.ports().get(0));
-        Assertions.assertEquals(ControlPlaneAclPortMatchType.NOT_EQUALS, model.portMatchType());
+        ControlPlaneAclPortCondition model = BinaryData
+            .fromString(
+                "{\"ports\":[\"icc\",\"rwfscjfnynszquj\",\"zdvoqytibyowbb\",\"gyavu\"],\"portMatchType\":\"lt\"}")
+            .toObject(ControlPlaneAclPortCondition.class);
+        Assertions.assertEquals("icc", model.ports().get(0));
+        Assertions.assertEquals(ControlPlaneAclPortMatchType.LESSER_THAN, model.portMatchType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ControlPlaneAclPortCondition model
-            = new ControlPlaneAclPortCondition().withPorts(Arrays.asList("xvxcjzhq", "zxfpxtgqsc"))
-                .withPortMatchType(ControlPlaneAclPortMatchType.NOT_EQUALS);
+        ControlPlaneAclPortCondition model = new ControlPlaneAclPortCondition()
+            .withPorts(Arrays.asList("icc", "rwfscjfnynszquj", "zdvoqytibyowbb", "gyavu"))
+            .withPortMatchType(ControlPlaneAclPortMatchType.LESSER_THAN);
         model = BinaryData.fromObject(model).toObject(ControlPlaneAclPortCondition.class);
-        Assertions.assertEquals("xvxcjzhq", model.ports().get(0));
-        Assertions.assertEquals(ControlPlaneAclPortMatchType.NOT_EQUALS, model.portMatchType());
+        Assertions.assertEquals("icc", model.ports().get(0));
+        Assertions.assertEquals(ControlPlaneAclPortMatchType.LESSER_THAN, model.portMatchType());
     }
 }

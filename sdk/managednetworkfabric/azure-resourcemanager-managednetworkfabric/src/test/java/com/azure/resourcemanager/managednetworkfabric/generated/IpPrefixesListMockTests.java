@@ -24,7 +24,7 @@ public final class IpPrefixesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"annotation\":\"fwonbtgpeizu\",\"networkFabricId\":\"oeo\",\"ipPrefixRules\":[{\"action\":\"Deny\",\"sequenceNumber\":4137358365857370833,\"networkPrefix\":\"wgfhdfom\",\"condition\":\"GreaterThanOrEqualTo\",\"subnetMaskLength\":\"cf\"},{\"action\":\"Deny\",\"sequenceNumber\":4334556995770779106,\"networkPrefix\":\"jg\",\"condition\":\"Range\",\"subnetMaskLength\":\"gmeqhtngrx\"}],\"lastOperation\":{\"details\":\"osewfbllegezvwu\"},\"configurationState\":\"ErrorDeprovisioning\",\"provisioningState\":\"Updating\",\"administrativeState\":\"MAT\"},\"location\":\"jacmazilqgvm\",\"tags\":{\"ykmdklwbqkmtw\":\"oqpyb\",\"c\":\"aqqqtmpgr\",\"oebo\":\"ltwedllp\"},\"id\":\"hyiohcj\",\"name\":\"gduoggx\",\"type\":\"zmy\"}]}";
+            = "{\"value\":[{\"properties\":{\"annotation\":\"tidnewrvjgwnm\",\"networkFabricId\":\"ngowdavpqyhaxh\",\"ipPrefixRules\":[{\"action\":\"Permit\",\"sequenceNumber\":2288738055018355341,\"networkPrefix\":\"fr\",\"condition\":\"EqualTo\",\"subnetMaskLength\":\"bnefab\"},{\"action\":\"Deny\",\"sequenceNumber\":5764013380885089620,\"networkPrefix\":\"goppmxcmougd\",\"condition\":\"EqualTo\",\"subnetMaskLength\":\"yf\"}],\"lastOperation\":{\"details\":\"a\"},\"configurationState\":\"DeferredControl\",\"provisioningState\":\"Canceled\",\"administrativeState\":\"MAT\"},\"location\":\"sxvzc\",\"tags\":{\"ylmycxmh\":\"wpjpgqwbrzkm\",\"lcyhjh\":\"rrecoiqwnqli\"},\"id\":\"kfp\",\"name\":\"iiommisbf\",\"type\":\"bvm\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,15 +35,15 @@ public final class IpPrefixesListMockTests {
 
         PagedIterable<IpPrefix> response = manager.ipPrefixes().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("jacmazilqgvm", response.iterator().next().location());
-        Assertions.assertEquals("oqpyb", response.iterator().next().tags().get("ykmdklwbqkmtw"));
-        Assertions.assertEquals("fwonbtgpeizu", response.iterator().next().annotation());
-        Assertions.assertEquals(CommunityActionTypes.DENY, response.iterator().next().ipPrefixRules().get(0).action());
-        Assertions.assertEquals(4137358365857370833L,
+        Assertions.assertEquals("sxvzc", response.iterator().next().location());
+        Assertions.assertEquals("wpjpgqwbrzkm", response.iterator().next().tags().get("ylmycxmh"));
+        Assertions.assertEquals("tidnewrvjgwnm", response.iterator().next().annotation());
+        Assertions.assertEquals(CommunityActionTypes.PERMIT,
+            response.iterator().next().ipPrefixRules().get(0).action());
+        Assertions.assertEquals(2288738055018355341L,
             response.iterator().next().ipPrefixRules().get(0).sequenceNumber());
-        Assertions.assertEquals("wgfhdfom", response.iterator().next().ipPrefixRules().get(0).networkPrefix());
-        Assertions.assertEquals(Condition.GREATER_THAN_OR_EQUAL_TO,
-            response.iterator().next().ipPrefixRules().get(0).condition());
-        Assertions.assertEquals("cf", response.iterator().next().ipPrefixRules().get(0).subnetMaskLength());
+        Assertions.assertEquals("fr", response.iterator().next().ipPrefixRules().get(0).networkPrefix());
+        Assertions.assertEquals(Condition.EQUAL_TO, response.iterator().next().ipPrefixRules().get(0).condition());
+        Assertions.assertEquals("bnefab", response.iterator().next().ipPrefixRules().get(0).subnetMaskLength());
     }
 }

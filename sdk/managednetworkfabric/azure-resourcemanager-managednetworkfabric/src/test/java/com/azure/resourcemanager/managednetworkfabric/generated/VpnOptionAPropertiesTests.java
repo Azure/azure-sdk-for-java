@@ -13,39 +13,39 @@ public final class VpnOptionAPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VpnOptionAProperties model = BinaryData.fromString(
-            "{\"mtu\":1147743419,\"vlanId\":736989908,\"peerASN\":7035486155256924179,\"bfdConfiguration\":{\"administrativeState\":\"MAT\",\"intervalInMilliSeconds\":1623209582,\"multiplier\":1814057170},\"primaryIpv4Prefix\":\"duydwnwgru\",\"primaryIpv6Prefix\":\"qldrd\",\"secondaryIpv4Prefix\":\"nsw\",\"secondaryIpv6Prefix\":\"exqwqnghxnimvy\"}")
+            "{\"mtu\":820678423,\"vlanId\":1281323935,\"peerASN\":767062376082563019,\"bfdConfiguration\":{\"administrativeState\":\"MAT\",\"intervalInMilliSeconds\":892688325,\"multiplier\":472752572},\"primaryIpv4Prefix\":\"lphngrxlexoweoro\",\"primaryIpv6Prefix\":\"qicgy\",\"secondaryIpv4Prefix\":\"gbq\",\"secondaryIpv6Prefix\":\"yrvhtv\"}")
             .toObject(VpnOptionAProperties.class);
-        Assertions.assertEquals("duydwnwgru", model.primaryIpv4Prefix());
-        Assertions.assertEquals("qldrd", model.primaryIpv6Prefix());
-        Assertions.assertEquals("nsw", model.secondaryIpv4Prefix());
-        Assertions.assertEquals("exqwqnghxnimvy", model.secondaryIpv6Prefix());
-        Assertions.assertEquals(1147743419, model.mtu());
-        Assertions.assertEquals(736989908, model.vlanId());
-        Assertions.assertEquals(7035486155256924179L, model.peerASN());
-        Assertions.assertEquals(1623209582, model.bfdConfiguration().intervalInMilliSeconds());
-        Assertions.assertEquals(1814057170, model.bfdConfiguration().multiplier());
+        Assertions.assertEquals("lphngrxlexoweoro", model.primaryIpv4Prefix());
+        Assertions.assertEquals("qicgy", model.primaryIpv6Prefix());
+        Assertions.assertEquals("gbq", model.secondaryIpv4Prefix());
+        Assertions.assertEquals("yrvhtv", model.secondaryIpv6Prefix());
+        Assertions.assertEquals(820678423, model.mtu());
+        Assertions.assertEquals(1281323935, model.vlanId());
+        Assertions.assertEquals(767062376082563019L, model.peerASN());
+        Assertions.assertEquals(892688325, model.bfdConfiguration().intervalInMilliSeconds());
+        Assertions.assertEquals(472752572, model.bfdConfiguration().multiplier());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VpnOptionAProperties model = new VpnOptionAProperties().withPrimaryIpv4Prefix("duydwnwgru")
-            .withPrimaryIpv6Prefix("qldrd")
-            .withSecondaryIpv4Prefix("nsw")
-            .withSecondaryIpv6Prefix("exqwqnghxnimvy")
-            .withMtu(1147743419)
-            .withVlanId(736989908)
-            .withPeerASN(7035486155256924179L)
+        VpnOptionAProperties model = new VpnOptionAProperties().withPrimaryIpv4Prefix("lphngrxlexoweoro")
+            .withPrimaryIpv6Prefix("qicgy")
+            .withSecondaryIpv4Prefix("gbq")
+            .withSecondaryIpv6Prefix("yrvhtv")
+            .withMtu(820678423)
+            .withVlanId(1281323935)
+            .withPeerASN(767062376082563019L)
             .withBfdConfiguration(
-                new BfdConfiguration().withIntervalInMilliSeconds(1623209582).withMultiplier(1814057170));
+                new BfdConfiguration().withIntervalInMilliSeconds(892688325).withMultiplier(472752572));
         model = BinaryData.fromObject(model).toObject(VpnOptionAProperties.class);
-        Assertions.assertEquals("duydwnwgru", model.primaryIpv4Prefix());
-        Assertions.assertEquals("qldrd", model.primaryIpv6Prefix());
-        Assertions.assertEquals("nsw", model.secondaryIpv4Prefix());
-        Assertions.assertEquals("exqwqnghxnimvy", model.secondaryIpv6Prefix());
-        Assertions.assertEquals(1147743419, model.mtu());
-        Assertions.assertEquals(736989908, model.vlanId());
-        Assertions.assertEquals(7035486155256924179L, model.peerASN());
-        Assertions.assertEquals(1623209582, model.bfdConfiguration().intervalInMilliSeconds());
-        Assertions.assertEquals(1814057170, model.bfdConfiguration().multiplier());
+        Assertions.assertEquals("lphngrxlexoweoro", model.primaryIpv4Prefix());
+        Assertions.assertEquals("qicgy", model.primaryIpv6Prefix());
+        Assertions.assertEquals("gbq", model.secondaryIpv4Prefix());
+        Assertions.assertEquals("yrvhtv", model.secondaryIpv6Prefix());
+        Assertions.assertEquals(820678423, model.mtu());
+        Assertions.assertEquals(1281323935, model.vlanId());
+        Assertions.assertEquals(767062376082563019L, model.peerASN());
+        Assertions.assertEquals(892688325, model.bfdConfiguration().intervalInMilliSeconds());
+        Assertions.assertEquals(472752572, model.bfdConfiguration().multiplier());
     }
 }

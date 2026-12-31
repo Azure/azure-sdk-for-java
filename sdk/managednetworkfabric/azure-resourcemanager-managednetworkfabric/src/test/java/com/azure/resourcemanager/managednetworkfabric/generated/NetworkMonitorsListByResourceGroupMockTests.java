@@ -26,7 +26,7 @@ public final class NetworkMonitorsListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"bmpConfiguration\":{\"stationConfigurationState\":\"Disabled\",\"scopeResourceId\":\"axuvazzptlda\",\"stationName\":\"glxhb\",\"stationIp\":\"y\",\"stationPort\":361870828,\"stationConnectionMode\":\"Passive\",\"stationConnectionProperties\":{\"keepaliveIdleTime\":256996951,\"probeInterval\":1733397082,\"probeCount\":136668240},\"stationNetwork\":\"tvnedcclpb\",\"monitoredNetworks\":[\"oiviue\"],\"exportPolicy\":\"All\",\"exportPolicyConfiguration\":{\"exportPolicies\":[\"Post-Policy\",\"LocalRib\"]},\"monitoredAddressFamilies\":[\"ipv4Unicast\",\"vpnIpv6\"]},\"lastOperation\":{\"details\":\"dtnllkyiqjtxvxgr\"},\"configurationState\":\"Deprovisioning\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"RMA\",\"annotation\":\"vhivvoczsry\"},\"location\":\"vii\",\"tags\":{\"bbxkeygmq\":\"qp\",\"cwfcbug\":\"uyusnhnnekhfdlbc\",\"ftp\":\"cccydldavozmibtk\"},\"id\":\"l\",\"name\":\"srran\",\"type\":\"xxwt\"}]}";
+            = "{\"value\":[{\"properties\":{\"bmpConfiguration\":{\"stationConfigurationState\":\"Enabled\",\"scopeResourceId\":\"pyqb\",\"stationName\":\"pmghh\",\"stationIp\":\"xptkbehpy\",\"stationPort\":2038344351,\"stationConnectionMode\":\"Active\",\"stationConnectionProperties\":{\"keepaliveIdleTime\":515344110,\"probeInterval\":879363825,\"probeCount\":1780045912},\"stationNetwork\":\"zqwcmmolpfcvvk\",\"monitoredNetworks\":[\"yksskusc\",\"nneoft\"],\"exportPolicy\":\"LocalRib\",\"exportPolicyConfiguration\":{\"exportPolicies\":[\"Post-Policy\",\"All\",\"All\"]},\"monitoredAddressFamilies\":[\"vpnIpv4\",\"ipv4Unicast\"]},\"lastOperation\":{\"details\":\"hsjwp\"},\"configurationState\":\"CommitRollbackFailed\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"UnderMaintenance\",\"annotation\":\"zn\"},\"location\":\"zzzavxidke\",\"tags\":{\"aisywop\":\"oiqvukytt\",\"vcbyl\":\"ovlwmaig\",\"dqpgyon\":\"smyqmgvqthlimvyz\"},\"id\":\"rpxwldktphnis\",\"name\":\"jcjnbtgfit\",\"type\":\"xpk\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,31 +36,32 @@ public final class NetworkMonitorsListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<NetworkMonitor> response
-            = manager.networkMonitors().listByResourceGroup("tnnsjc", com.azure.core.util.Context.NONE);
+            = manager.networkMonitors().listByResourceGroup("ncigwfgvpftb", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("vii", response.iterator().next().location());
-        Assertions.assertEquals("qp", response.iterator().next().tags().get("bbxkeygmq"));
-        Assertions.assertEquals(StationConfigurationState.DISABLED,
+        Assertions.assertEquals("zzzavxidke", response.iterator().next().location());
+        Assertions.assertEquals("oiqvukytt", response.iterator().next().tags().get("aisywop"));
+        Assertions.assertEquals(StationConfigurationState.ENABLED,
             response.iterator().next().bmpConfiguration().stationConfigurationState());
-        Assertions.assertEquals("axuvazzptlda", response.iterator().next().bmpConfiguration().scopeResourceId());
-        Assertions.assertEquals("glxhb", response.iterator().next().bmpConfiguration().stationName());
-        Assertions.assertEquals("y", response.iterator().next().bmpConfiguration().stationIp());
-        Assertions.assertEquals(361870828, response.iterator().next().bmpConfiguration().stationPort());
-        Assertions.assertEquals(StationConnectionMode.PASSIVE,
+        Assertions.assertEquals("pyqb", response.iterator().next().bmpConfiguration().scopeResourceId());
+        Assertions.assertEquals("pmghh", response.iterator().next().bmpConfiguration().stationName());
+        Assertions.assertEquals("xptkbehpy", response.iterator().next().bmpConfiguration().stationIp());
+        Assertions.assertEquals(2038344351, response.iterator().next().bmpConfiguration().stationPort());
+        Assertions.assertEquals(StationConnectionMode.ACTIVE,
             response.iterator().next().bmpConfiguration().stationConnectionMode());
-        Assertions.assertEquals(256996951,
+        Assertions.assertEquals(515344110,
             response.iterator().next().bmpConfiguration().stationConnectionProperties().keepaliveIdleTime());
-        Assertions.assertEquals(1733397082,
+        Assertions.assertEquals(879363825,
             response.iterator().next().bmpConfiguration().stationConnectionProperties().probeInterval());
-        Assertions.assertEquals(136668240,
+        Assertions.assertEquals(1780045912,
             response.iterator().next().bmpConfiguration().stationConnectionProperties().probeCount());
-        Assertions.assertEquals("tvnedcclpb", response.iterator().next().bmpConfiguration().stationNetwork());
-        Assertions.assertEquals("oiviue", response.iterator().next().bmpConfiguration().monitoredNetworks().get(0));
-        Assertions.assertEquals(BmpExportPolicy.ALL, response.iterator().next().bmpConfiguration().exportPolicy());
+        Assertions.assertEquals("zqwcmmolpfcvvk", response.iterator().next().bmpConfiguration().stationNetwork());
+        Assertions.assertEquals("yksskusc", response.iterator().next().bmpConfiguration().monitoredNetworks().get(0));
+        Assertions.assertEquals(BmpExportPolicy.LOCAL_RIB,
+            response.iterator().next().bmpConfiguration().exportPolicy());
         Assertions.assertEquals(BmpExportPolicy.POST_POLICY,
             response.iterator().next().bmpConfiguration().exportPolicyConfiguration().exportPolicies().get(0));
-        Assertions.assertEquals(BmpMonitoredAddressFamily.IPV4UNICAST,
+        Assertions.assertEquals(BmpMonitoredAddressFamily.VPN_IPV4,
             response.iterator().next().bmpConfiguration().monitoredAddressFamilies().get(0));
-        Assertions.assertEquals("vhivvoczsry", response.iterator().next().annotation());
+        Assertions.assertEquals("zn", response.iterator().next().annotation());
     }
 }

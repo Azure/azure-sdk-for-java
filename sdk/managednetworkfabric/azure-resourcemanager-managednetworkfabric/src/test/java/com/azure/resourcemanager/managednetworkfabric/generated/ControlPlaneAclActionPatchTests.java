@@ -12,18 +12,18 @@ import org.junit.jupiter.api.Assertions;
 public final class ControlPlaneAclActionPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ControlPlaneAclActionPatch model = BinaryData.fromString("{\"type\":\"Remark\",\"remarkComment\":\"jeaq\"}")
+        ControlPlaneAclActionPatch model = BinaryData.fromString("{\"type\":\"Permit\",\"remarkComment\":\"ob\"}")
             .toObject(ControlPlaneAclActionPatch.class);
-        Assertions.assertEquals(ControlPlaneAclActionType.REMARK, model.type());
-        Assertions.assertEquals("jeaq", model.remarkComment());
+        Assertions.assertEquals(ControlPlaneAclActionType.PERMIT, model.type());
+        Assertions.assertEquals("ob", model.remarkComment());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ControlPlaneAclActionPatch model
-            = new ControlPlaneAclActionPatch().withType(ControlPlaneAclActionType.REMARK).withRemarkComment("jeaq");
+            = new ControlPlaneAclActionPatch().withType(ControlPlaneAclActionType.PERMIT).withRemarkComment("ob");
         model = BinaryData.fromObject(model).toObject(ControlPlaneAclActionPatch.class);
-        Assertions.assertEquals(ControlPlaneAclActionType.REMARK, model.type());
-        Assertions.assertEquals("jeaq", model.remarkComment());
+        Assertions.assertEquals(ControlPlaneAclActionType.PERMIT, model.type());
+        Assertions.assertEquals("ob", model.remarkComment());
     }
 }

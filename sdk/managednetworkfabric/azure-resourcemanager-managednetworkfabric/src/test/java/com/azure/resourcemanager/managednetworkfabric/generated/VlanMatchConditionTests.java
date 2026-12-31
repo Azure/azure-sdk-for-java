@@ -13,21 +13,22 @@ public final class VlanMatchConditionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VlanMatchCondition model = BinaryData.fromString(
-            "{\"vlans\":[\"tcubiipuipwoqonm\",\"cje\"],\"innerVlans\":[\"zshq\"],\"vlanGroupNames\":[\"m\",\"ev\"]}")
+            "{\"vlans\":[\"pbqpcrfkbwccsn\",\"vcdwxlpqekftn\",\"htjsying\"],\"innerVlans\":[\"atmtdhtmdvy\",\"gikdgsz\",\"w\"],\"vlanGroupNames\":[\"rryuzhlhkjo\",\"rvqqaatj\",\"nrvgoupmfiibfgg\"]}")
             .toObject(VlanMatchCondition.class);
-        Assertions.assertEquals("tcubiipuipwoqonm", model.vlans().get(0));
-        Assertions.assertEquals("zshq", model.innerVlans().get(0));
-        Assertions.assertEquals("m", model.vlanGroupNames().get(0));
+        Assertions.assertEquals("pbqpcrfkbwccsn", model.vlans().get(0));
+        Assertions.assertEquals("atmtdhtmdvy", model.innerVlans().get(0));
+        Assertions.assertEquals("rryuzhlhkjo", model.vlanGroupNames().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        VlanMatchCondition model = new VlanMatchCondition().withVlans(Arrays.asList("tcubiipuipwoqonm", "cje"))
-            .withInnerVlans(Arrays.asList("zshq"))
-            .withVlanGroupNames(Arrays.asList("m", "ev"));
+        VlanMatchCondition model
+            = new VlanMatchCondition().withVlans(Arrays.asList("pbqpcrfkbwccsn", "vcdwxlpqekftn", "htjsying"))
+                .withInnerVlans(Arrays.asList("atmtdhtmdvy", "gikdgsz", "w"))
+                .withVlanGroupNames(Arrays.asList("rryuzhlhkjo", "rvqqaatj", "nrvgoupmfiibfgg"));
         model = BinaryData.fromObject(model).toObject(VlanMatchCondition.class);
-        Assertions.assertEquals("tcubiipuipwoqonm", model.vlans().get(0));
-        Assertions.assertEquals("zshq", model.innerVlans().get(0));
-        Assertions.assertEquals("m", model.vlanGroupNames().get(0));
+        Assertions.assertEquals("pbqpcrfkbwccsn", model.vlans().get(0));
+        Assertions.assertEquals("atmtdhtmdvy", model.innerVlans().get(0));
+        Assertions.assertEquals("rryuzhlhkjo", model.vlanGroupNames().get(0));
     }
 }

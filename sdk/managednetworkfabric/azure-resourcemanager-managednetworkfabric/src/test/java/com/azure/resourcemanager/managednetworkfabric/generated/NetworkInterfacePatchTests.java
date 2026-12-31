@@ -17,25 +17,25 @@ public final class NetworkInterfacePatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkInterfacePatch model = BinaryData.fromString(
-            "{\"properties\":{\"additionalDescription\":\"ejqfbi\",\"annotation\":\"pfjxdwdrpazq\"},\"identity\":{\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"zmecjjkmqenhai\":{\"principalId\":\"otfcuuugtjigpg\",\"clientId\":\"iawohfmhn\"},\"pijpkhc\":{\"principalId\":\"rpvsgloiovs\",\"clientId\":\"ivqsuvwtenb\"},\"nd\":{\"principalId\":\"aqxukuicjufte\",\"clientId\":\"oo\"},\"vzuaixc\":{\"principalId\":\"wfhvpxjhxzu\",\"clientId\":\"jzabbwz\"}}}}")
+            "{\"properties\":{\"additionalDescription\":\"eargvfvkhbjh\",\"annotation\":\"pjxsd\"},\"identity\":{\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"mwg\":{\"principalId\":\"bffqc\",\"clientId\":\"ynepkt\"},\"okbskkyporsy\":{\"principalId\":\"onysebjijfhpxni\",\"clientId\":\"uoxfa\"},\"tvjfqreeoxvqj\":{\"principalId\":\"eunbydlg\",\"clientId\":\"phwuubwtsayn\"}}}}")
             .toObject(NetworkInterfacePatch.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("ejqfbi", model.additionalDescription());
-        Assertions.assertEquals("pfjxdwdrpazq", model.annotation());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("eargvfvkhbjh", model.additionalDescription());
+        Assertions.assertEquals("pjxsd", model.annotation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkInterfacePatch model = new NetworkInterfacePatch().withIdentity(new ManagedServiceIdentityPatch()
-            .withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-            .withUserAssignedIdentities(mapOf("zmecjjkmqenhai", new UserAssignedIdentity(), "pijpkhc",
-                new UserAssignedIdentity(), "nd", new UserAssignedIdentity(), "vzuaixc", new UserAssignedIdentity())))
-            .withAdditionalDescription("ejqfbi")
-            .withAnnotation("pfjxdwdrpazq");
+        NetworkInterfacePatch model = new NetworkInterfacePatch()
+            .withIdentity(new ManagedServiceIdentityPatch().withType(ManagedServiceIdentityType.USER_ASSIGNED)
+                .withUserAssignedIdentities(mapOf("mwg", new UserAssignedIdentity(), "okbskkyporsy",
+                    new UserAssignedIdentity(), "tvjfqreeoxvqj", new UserAssignedIdentity())))
+            .withAdditionalDescription("eargvfvkhbjh")
+            .withAnnotation("pjxsd");
         model = BinaryData.fromObject(model).toObject(NetworkInterfacePatch.class);
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
-        Assertions.assertEquals("ejqfbi", model.additionalDescription());
-        Assertions.assertEquals("pfjxdwdrpazq", model.annotation());
+        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("eargvfvkhbjh", model.additionalDescription());
+        Assertions.assertEquals("pjxsd", model.annotation());
     }
 
     // Use "Map.of" if available

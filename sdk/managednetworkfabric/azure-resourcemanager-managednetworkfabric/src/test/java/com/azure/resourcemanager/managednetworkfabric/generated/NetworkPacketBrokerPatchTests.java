@@ -8,6 +8,7 @@ import com.azure.core.util.BinaryData;
 import com.azure.resourcemanager.managednetworkfabric.models.ManagedServiceIdentityPatch;
 import com.azure.resourcemanager.managednetworkfabric.models.ManagedServiceIdentityType;
 import com.azure.resourcemanager.managednetworkfabric.models.NetworkPacketBrokerPatch;
+import com.azure.resourcemanager.managednetworkfabric.models.NetworkPacketBrokerPatchProperties;
 import com.azure.resourcemanager.managednetworkfabric.models.UserAssignedIdentity;
 import java.util.HashMap;
 import java.util.Map;
@@ -17,20 +18,25 @@ public final class NetworkPacketBrokerPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkPacketBrokerPatch model = BinaryData.fromString(
-            "{\"identity\":{\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"xnyprijyoxxj\":{\"principalId\":\"fbgynzfwv\",\"clientId\":\"teqjmyqxuhgk\"}}},\"tags\":{\"pjmspau\":\"owrrlcckly\"}}")
+            "{\"properties\":{\"sourceNetworkTapRuleId\":\"pvn\"},\"identity\":{\"type\":\"None\",\"userAssignedIdentities\":{\"og\":{\"principalId\":\"yctww\",\"clientId\":\"wxjlmec\"},\"jjjavfqnvhnq\":{\"principalId\":\"zyvneezaifghtmo\",\"clientId\":\"tlffhzbkr\"},\"ynkbwetnju\":{\"principalId\":\"wdogiyetesyp\",\"clientId\":\"dbztjhqtfbov\"}}},\"tags\":{\"piaccxnafb\":\"prkzya\",\"vmaonurjt\":\"qroohtu\",\"ecmslclbl\":\"mghihp\"}}")
             .toObject(NetworkPacketBrokerPatch.class);
-        Assertions.assertEquals("owrrlcckly", model.tags().get("pjmspau"));
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("prkzya", model.tags().get("piaccxnafb"));
+        Assertions.assertEquals("pvn", model.properties().sourceNetworkTapRuleId());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkPacketBrokerPatch model = new NetworkPacketBrokerPatch().withTags(mapOf("pjmspau", "owrrlcckly"))
-            .withIdentity(new ManagedServiceIdentityPatch().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                .withUserAssignedIdentities(mapOf("xnyprijyoxxj", new UserAssignedIdentity())));
+        NetworkPacketBrokerPatch model = new NetworkPacketBrokerPatch()
+            .withTags(mapOf("piaccxnafb", "prkzya", "vmaonurjt", "qroohtu", "ecmslclbl", "mghihp"))
+            .withProperties(new NetworkPacketBrokerPatchProperties().withSourceNetworkTapRuleId("pvn"))
+            .withIdentity(new ManagedServiceIdentityPatch().withType(ManagedServiceIdentityType.NONE)
+                .withUserAssignedIdentities(mapOf("og", new UserAssignedIdentity(), "jjjavfqnvhnq",
+                    new UserAssignedIdentity(), "ynkbwetnju", new UserAssignedIdentity())));
         model = BinaryData.fromObject(model).toObject(NetworkPacketBrokerPatch.class);
-        Assertions.assertEquals("owrrlcckly", model.tags().get("pjmspau"));
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.identity().type());
+        Assertions.assertEquals("prkzya", model.tags().get("piaccxnafb"));
+        Assertions.assertEquals("pvn", model.properties().sourceNetworkTapRuleId());
+        Assertions.assertEquals(ManagedServiceIdentityType.NONE, model.identity().type());
     }
 
     // Use "Map.of" if available

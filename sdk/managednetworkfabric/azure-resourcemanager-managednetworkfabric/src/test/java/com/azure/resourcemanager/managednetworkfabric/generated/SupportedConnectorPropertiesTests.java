@@ -12,9 +12,9 @@ public final class SupportedConnectorPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         SupportedConnectorProperties model
-            = BinaryData.fromString("{\"connectorType\":\"bgzancoinmphymcq\",\"maxSpeedInMbps\":978970547}")
+            = BinaryData.fromString("{\"connectorType\":\"mqn\",\"maxSpeedInMbps\":209945640}")
                 .toObject(SupportedConnectorProperties.class);
-        Assertions.assertEquals("bgzancoinmphymcq", model.connectorType());
-        Assertions.assertEquals(978970547, model.maxSpeedInMbps());
+        Assertions.assertEquals("mqn", model.connectorType());
+        Assertions.assertEquals(209945640, model.maxSpeedInMbps());
     }
 }

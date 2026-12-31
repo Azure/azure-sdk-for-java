@@ -25,7 +25,7 @@ public final class L3IsolationDomainsGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"annotation\":\"dow\",\"redistributeConnectedSubnets\":\"True\",\"redistributeStaticRoutes\":\"False\",\"aggregateRouteConfiguration\":{\"ipv4Routes\":[{\"prefix\":\"pbieehp\"}],\"ipv6Routes\":[{\"prefix\":\"i\"},{\"prefix\":\"rrjprygjgyovc\"}]},\"connectedSubnetRoutePolicy\":{\"exportRoutePolicy\":{\"exportIpv4RoutePolicyId\":\"isma\",\"exportIpv6RoutePolicyId\":\"ktcoykr\"}},\"networkFabricId\":\"kkcxc\",\"staticRouteRoutePolicy\":{\"exportRoutePolicy\":{\"exportIpv4RoutePolicyId\":\"onxmtrhww\",\"exportIpv6RoutePolicyId\":\"ncqu\"}},\"uniqueRdConfiguration\":{\"uniqueRds\":[\"hzlvkmirnvdbza\",\"mepbmogtfpksk\",\"syoh\",\"rlyynkgnychu\"]},\"v4routePrefixLimit\":{\"hardLimit\":1604188770,\"threshold\":1589362548},\"v6routePrefixLimit\":{\"hardLimit\":803613526,\"threshold\":414573941},\"lastOperation\":{\"details\":\"oeodgnu\"},\"exportPolicyConfiguration\":{\"exportPolicies\":[\"Pre-Policy\"]},\"configurationState\":\"Deprovisioning\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"Disabled\"},\"identity\":{\"principalId\":\"yavvexjqd\",\"tenantId\":\"o\",\"type\":\"None\",\"userAssignedIdentities\":{\"awhkdkvaqspbds\":{\"principalId\":\"wxj\",\"clientId\":\"rppmvnoqtwqci\"},\"h\":{\"principalId\":\"tidikxmtmj\",\"clientId\":\"mrjngrjsqtirhab\"},\"thfqcyycx\":{\"principalId\":\"vsdyjmbydrgxvnmt\",\"clientId\":\"uxrdmudwruog\"}}},\"location\":\"lkfjgjlwfssg\",\"tags\":{\"lamd\":\"qvuscmcegyiwzou\",\"o\":\"ffvxnis\",\"zzcdrgtu\":\"wfdtjpsjwlpcxl\"},\"id\":\"oouocafaxvhjrpb\",\"name\":\"rolge\",\"type\":\"sgn\"}";
+            = "{\"properties\":{\"annotation\":\"puvwlfzjrjglacpz\",\"redistributeConnectedSubnets\":\"False\",\"redistributeStaticRoutes\":\"False\",\"aggregateRouteConfiguration\":{\"ipv4Routes\":[{\"prefix\":\"ujkeytpmlrjnnbmo\"}],\"ipv6Routes\":[{\"prefix\":\"tqt\"},{\"prefix\":\"atujphqvfxvv\"},{\"prefix\":\"gwghxoxwpiqkkm\"},{\"prefix\":\"fnwdrmzwmtsmeac\"}]},\"connectedSubnetRoutePolicy\":{\"exportRoutePolicy\":{\"exportIpv4RoutePolicyId\":\"hnrgmg\",\"exportIpv6RoutePolicyId\":\"cusvidkzbdbvlsn\"}},\"networkFabricId\":\"hym\",\"staticRouteRoutePolicy\":{\"exportRoutePolicy\":{\"exportIpv4RoutePolicyId\":\"lhkhiktec\",\"exportIpv6RoutePolicyId\":\"ocq\"}},\"uniqueRdConfiguration\":{\"uniqueRds\":[\"aakettmf\",\"xviw\",\"sqjxxbsafqiw\"]},\"v4routePrefixLimit\":{\"hardLimit\":56741637,\"threshold\":540896578},\"v6routePrefixLimit\":{\"hardLimit\":988558030,\"threshold\":861676799},\"lastOperation\":{\"details\":\"kfzpr\"},\"exportPolicyConfiguration\":{\"exportPolicies\":[\"Pre-Policy\",\"Post-Policy\",\"All\",\"All\"]},\"configurationState\":\"Rejected\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"Disabled\"},\"identity\":{\"principalId\":\"ddlnzmffyvowlamm\",\"tenantId\":\"zvwzienijunmgdp\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"seiidfpwbybmxf\":{\"principalId\":\"hjxdnkgztfgcuz\",\"clientId\":\"rehdtqggzahngn\"},\"em\":{\"principalId\":\"zgolfensibqi\",\"clientId\":\"pyjzv\"},\"lywgqrev\":{\"principalId\":\"savzcz\",\"clientId\":\"wroug\"},\"vxiikrja\":{\"principalId\":\"bheyxewcsk\",\"clientId\":\"kwbprkf\"}}},\"location\":\"tvnmr\",\"tags\":{\"mhksgouzvegtnph\":\"ypuotmkbofu\",\"aetsdufegb\":\"otrgyyjeagovjdun\",\"gzrzubdtzsac\":\"vkuz\",\"kbxkzcfios\":\"mhzpurnp\"},\"id\":\"albx\",\"name\":\"d\",\"type\":\"nluvcwuafbhxoa\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,30 +35,30 @@ public final class L3IsolationDomainsGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         L3IsolationDomain response = manager.l3IsolationDomains()
-            .getByResourceGroupWithResponse("qaqoveqowqodisp", "sxwiicfsbjhha", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("fvtzdtwx", "jlpkocrexfmqfuf", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("lkfjgjlwfssg", response.location());
-        Assertions.assertEquals("qvuscmcegyiwzou", response.tags().get("lamd"));
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.identity().type());
-        Assertions.assertEquals("dow", response.annotation());
-        Assertions.assertEquals(RedistributeConnectedSubnets.TRUE, response.redistributeConnectedSubnets());
+        Assertions.assertEquals("tvnmr", response.location());
+        Assertions.assertEquals("ypuotmkbofu", response.tags().get("mhksgouzvegtnph"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("puvwlfzjrjglacpz", response.annotation());
+        Assertions.assertEquals(RedistributeConnectedSubnets.FALSE, response.redistributeConnectedSubnets());
         Assertions.assertEquals(RedistributeStaticRoutes.FALSE, response.redistributeStaticRoutes());
-        Assertions.assertEquals("pbieehp", response.aggregateRouteConfiguration().ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("i", response.aggregateRouteConfiguration().ipv6Routes().get(0).prefix());
-        Assertions.assertEquals("isma",
+        Assertions.assertEquals("ujkeytpmlrjnnbmo",
+            response.aggregateRouteConfiguration().ipv4Routes().get(0).prefix());
+        Assertions.assertEquals("tqt", response.aggregateRouteConfiguration().ipv6Routes().get(0).prefix());
+        Assertions.assertEquals("hnrgmg",
             response.connectedSubnetRoutePolicy().exportRoutePolicy().exportIpv4RoutePolicyId());
-        Assertions.assertEquals("ktcoykr",
+        Assertions.assertEquals("cusvidkzbdbvlsn",
             response.connectedSubnetRoutePolicy().exportRoutePolicy().exportIpv6RoutePolicyId());
-        Assertions.assertEquals("kkcxc", response.networkFabricId());
-        Assertions.assertEquals("onxmtrhww",
+        Assertions.assertEquals("hym", response.networkFabricId());
+        Assertions.assertEquals("lhkhiktec",
             response.staticRouteRoutePolicy().exportRoutePolicy().exportIpv4RoutePolicyId());
-        Assertions.assertEquals("ncqu",
-            response.staticRouteRoutePolicy().exportRoutePolicy().exportIpv6RoutePolicyId());
-        Assertions.assertEquals(1604188770, response.v4routePrefixLimit().hardLimit());
-        Assertions.assertEquals(1589362548, response.v4routePrefixLimit().threshold());
-        Assertions.assertEquals(803613526, response.v6routePrefixLimit().hardLimit());
-        Assertions.assertEquals(414573941, response.v6routePrefixLimit().threshold());
+        Assertions.assertEquals("ocq", response.staticRouteRoutePolicy().exportRoutePolicy().exportIpv6RoutePolicyId());
+        Assertions.assertEquals(56741637, response.v4routePrefixLimit().hardLimit());
+        Assertions.assertEquals(540896578, response.v4routePrefixLimit().threshold());
+        Assertions.assertEquals(988558030, response.v6routePrefixLimit().hardLimit());
+        Assertions.assertEquals(861676799, response.v6routePrefixLimit().threshold());
         Assertions.assertEquals(BmpExportPolicy.PRE_POLICY,
             response.exportPolicyConfiguration().exportPolicies().get(0));
     }

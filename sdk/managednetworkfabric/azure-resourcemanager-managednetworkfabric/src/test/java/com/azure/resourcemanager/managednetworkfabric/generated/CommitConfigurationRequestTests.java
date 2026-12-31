@@ -15,21 +15,21 @@ public final class CommitConfigurationRequestTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommitConfigurationRequest model = BinaryData.fromString(
-            "{\"commitStage\":\"Rollback\",\"commitPolicy\":\"StageCEConfiguration\",\"devices\":[\"lndyclwgycv\",\"qnzjcyqqz\"]}")
+            "{\"commitStage\":\"Continue\",\"commitPolicy\":\"StageCEConfiguration\",\"devices\":[\"nyci\",\"zkil\"]}")
             .toObject(CommitConfigurationRequest.class);
-        Assertions.assertEquals(CommitStage.ROLLBACK, model.commitStage());
+        Assertions.assertEquals(CommitStage.CONTINUE, model.commitStage());
         Assertions.assertEquals(CommitConfigurationPolicy.STAGE_CECONFIGURATION, model.commitPolicy());
-        Assertions.assertEquals("lndyclwgycv", model.devices().get(0));
+        Assertions.assertEquals("nyci", model.devices().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        CommitConfigurationRequest model = new CommitConfigurationRequest().withCommitStage(CommitStage.ROLLBACK)
+        CommitConfigurationRequest model = new CommitConfigurationRequest().withCommitStage(CommitStage.CONTINUE)
             .withCommitPolicy(CommitConfigurationPolicy.STAGE_CECONFIGURATION)
-            .withDevices(Arrays.asList("lndyclwgycv", "qnzjcyqqz"));
+            .withDevices(Arrays.asList("nyci", "zkil"));
         model = BinaryData.fromObject(model).toObject(CommitConfigurationRequest.class);
-        Assertions.assertEquals(CommitStage.ROLLBACK, model.commitStage());
+        Assertions.assertEquals(CommitStage.CONTINUE, model.commitStage());
         Assertions.assertEquals(CommitConfigurationPolicy.STAGE_CECONFIGURATION, model.commitPolicy());
-        Assertions.assertEquals("lndyclwgycv", model.devices().get(0));
+        Assertions.assertEquals("nyci", model.devices().get(0));
     }
 }

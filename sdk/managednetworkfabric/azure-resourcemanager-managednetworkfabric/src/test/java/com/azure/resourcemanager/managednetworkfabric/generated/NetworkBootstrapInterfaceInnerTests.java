@@ -12,21 +12,21 @@ public final class NetworkBootstrapInterfaceInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkBootstrapInterfaceInner model = BinaryData.fromString(
-            "{\"properties\":{\"provisioningState\":\"Canceled\",\"administrativeState\":\"EnabledDegraded\",\"configurationState\":\"DeferredControl\",\"physicalIdentifier\":\"l\",\"connectedTo\":\"etr\",\"interfaceType\":\"Data\",\"description\":\"fsdswp\",\"additionalDescription\":\"loopz\",\"ipv4Address\":\"egchtabhacjlf\",\"ipv6Address\":\"cklvvwvpfq\",\"serialNumber\":\"vzhmlnfvyhdhff\",\"annotation\":\"dmhawbxnlkmazhle\"},\"id\":\"roksay\",\"name\":\"hfzzipyqt\",\"type\":\"dhbctkgmwxzl\"}")
+            "{\"properties\":{\"provisioningState\":\"Updating\",\"administrativeState\":\"Enabled\",\"configurationState\":\"ErrorProvisioning\",\"physicalIdentifier\":\"ppvuxqactoq\",\"connectedTo\":\"hnqir\",\"interfaceType\":\"Data\",\"description\":\"uolvptvn\",\"additionalDescription\":\"kize\",\"ipv4Address\":\"rw\",\"ipv6Address\":\"eq\",\"serialNumber\":\"soiqge\",\"operationalState\":\"Unknown\",\"annotation\":\"ywyxbwuamoa\"},\"id\":\"qqiyjreh\",\"name\":\"dchengm\",\"type\":\"pjkuqbng\"}")
             .toObject(NetworkBootstrapInterfaceInner.class);
-        Assertions.assertEquals("loopz", model.additionalDescription());
-        Assertions.assertEquals("vzhmlnfvyhdhff", model.serialNumber());
-        Assertions.assertEquals("dmhawbxnlkmazhle", model.annotation());
+        Assertions.assertEquals("kize", model.additionalDescription());
+        Assertions.assertEquals("soiqge", model.serialNumber());
+        Assertions.assertEquals("ywyxbwuamoa", model.annotation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkBootstrapInterfaceInner model = new NetworkBootstrapInterfaceInner().withAdditionalDescription("loopz")
-            .withSerialNumber("vzhmlnfvyhdhff")
-            .withAnnotation("dmhawbxnlkmazhle");
+        NetworkBootstrapInterfaceInner model = new NetworkBootstrapInterfaceInner().withAdditionalDescription("kize")
+            .withSerialNumber("soiqge")
+            .withAnnotation("ywyxbwuamoa");
         model = BinaryData.fromObject(model).toObject(NetworkBootstrapInterfaceInner.class);
-        Assertions.assertEquals("loopz", model.additionalDescription());
-        Assertions.assertEquals("vzhmlnfvyhdhff", model.serialNumber());
-        Assertions.assertEquals("dmhawbxnlkmazhle", model.annotation());
+        Assertions.assertEquals("kize", model.additionalDescription());
+        Assertions.assertEquals("soiqge", model.serialNumber());
+        Assertions.assertEquals("ywyxbwuamoa", model.annotation());
     }
 }

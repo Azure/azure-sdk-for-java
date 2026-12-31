@@ -14,20 +14,20 @@ public final class AggregateRouteConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AggregateRouteConfiguration model = BinaryData.fromString(
-            "{\"ipv4Routes\":[{\"prefix\":\"eba\"}],\"ipv6Routes\":[{\"prefix\":\"llrzlsmmdqgmihz\"},{\"prefix\":\"imcqrh\"}]}")
+            "{\"ipv4Routes\":[{\"prefix\":\"vwlujopwnib\"},{\"prefix\":\"ttoztj\"}],\"ipv6Routes\":[{\"prefix\":\"mqvfm\"}]}")
             .toObject(AggregateRouteConfiguration.class);
-        Assertions.assertEquals("eba", model.ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("llrzlsmmdqgmihz", model.ipv6Routes().get(0).prefix());
+        Assertions.assertEquals("vwlujopwnib", model.ipv4Routes().get(0).prefix());
+        Assertions.assertEquals("mqvfm", model.ipv6Routes().get(0).prefix());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AggregateRouteConfiguration model
-            = new AggregateRouteConfiguration().withIpv4Routes(Arrays.asList(new AggregateRoute().withPrefix("eba")))
-                .withIpv6Routes(Arrays.asList(new AggregateRoute().withPrefix("llrzlsmmdqgmihz"),
-                    new AggregateRoute().withPrefix("imcqrh")));
+        AggregateRouteConfiguration model = new AggregateRouteConfiguration()
+            .withIpv4Routes(Arrays.asList(new AggregateRoute().withPrefix("vwlujopwnib"),
+                new AggregateRoute().withPrefix("ttoztj")))
+            .withIpv6Routes(Arrays.asList(new AggregateRoute().withPrefix("mqvfm")));
         model = BinaryData.fromObject(model).toObject(AggregateRouteConfiguration.class);
-        Assertions.assertEquals("eba", model.ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("llrzlsmmdqgmihz", model.ipv6Routes().get(0).prefix());
+        Assertions.assertEquals("vwlujopwnib", model.ipv4Routes().get(0).prefix());
+        Assertions.assertEquals("mqvfm", model.ipv6Routes().get(0).prefix());
     }
 }

@@ -12,9 +12,9 @@ public final class CommonPostActionResponseForDeviceROCommandsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommonPostActionResponseForDeviceROCommands model = BinaryData.fromString(
-            "{\"configurationState\":\"DeferredControl\",\"outputUrl\":\"l\",\"deviceConfigurationPreview\":\"pkvegeatt\"}")
+            "{\"configurationState\":\"CommitStaged\",\"outputUrl\":\"kzu\",\"deviceConfigurationPreview\":\"apw\"}")
             .toObject(CommonPostActionResponseForDeviceROCommands.class);
-        Assertions.assertEquals("l", model.outputUrl());
-        Assertions.assertEquals("pkvegeatt", model.deviceConfigurationPreview());
+        Assertions.assertEquals("kzu", model.outputUrl());
+        Assertions.assertEquals("apw", model.deviceConfigurationPreview());
     }
 }

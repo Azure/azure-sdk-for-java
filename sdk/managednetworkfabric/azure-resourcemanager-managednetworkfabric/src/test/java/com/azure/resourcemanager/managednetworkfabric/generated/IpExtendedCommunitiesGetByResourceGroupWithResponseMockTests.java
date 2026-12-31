@@ -22,7 +22,7 @@ public final class IpExtendedCommunitiesGetByResourceGroupWithResponseMockTests 
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"annotation\":\"qvmhtyafcvtosovx\",\"ipExtendedCommunityRules\":[{\"action\":\"Deny\",\"sequenceNumber\":4224371589389175964,\"routeTargets\":[\"kzxqrzsngltlbsnl\"]},{\"action\":\"Permit\",\"sequenceNumber\":8907596840082490110,\"routeTargets\":[\"rhkwh\"]},{\"action\":\"Deny\",\"sequenceNumber\":9216875268958994846,\"routeTargets\":[\"uujymyjvkoyjgto\"]},{\"action\":\"Permit\",\"sequenceNumber\":4011761695532173551,\"routeTargets\":[\"chl\"]}],\"networkFabricId\":\"ngmw\",\"lastOperation\":{\"details\":\"vqmkjsv\"},\"configurationState\":\"Failed\",\"provisioningState\":\"Failed\",\"administrativeState\":\"Enabled\"},\"location\":\"noq\",\"tags\":{\"cntqoszrwkkxdnxu\":\"e\",\"nxrbyvbdvgzt\":\"ygdoitdf\",\"b\":\"tzsge\"},\"id\":\"qxffejcng\",\"name\":\"cdykkpnfvzbvtxgs\",\"type\":\"usqjjc\"}";
+            = "{\"properties\":{\"annotation\":\"djfsvfbjcnad\",\"ipExtendedCommunityRules\":[{\"action\":\"Deny\",\"sequenceNumber\":8164715918326373554,\"routeTargets\":[\"vhppykrlz\",\"alsvxpola\",\"orjmsabnmuxl\"]},{\"action\":\"Deny\",\"sequenceNumber\":1802174988302254681,\"routeTargets\":[\"y\",\"w\",\"zhsigddgbcnqv\"]},{\"action\":\"Permit\",\"sequenceNumber\":482247704552462405,\"routeTargets\":[\"fc\",\"tijcl\",\"mzr\",\"pgvgog\"]}],\"networkFabricId\":\"gcmokmkwddgy\",\"lastOperation\":{\"details\":\"icrznaml\"},\"configurationState\":\"ErrorDeprovisioning\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"MAT\"},\"location\":\"r\",\"tags\":{\"vsqlyahlaoqkci\":\"towvgwv\",\"sauvprqzpfpbxl\":\"nbuzvaxltrznwhic\",\"ldonsekazxewnlpc\":\"ddkkoyzsyjvk\"},\"id\":\"hczqm\",\"name\":\"xmyfrmfclkyncjya\",\"type\":\"zzcbohbbavode\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,14 +32,14 @@ public final class IpExtendedCommunitiesGetByResourceGroupWithResponseMockTests 
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         IpExtendedCommunity response = manager.ipExtendedCommunities()
-            .getByResourceGroupWithResponse("nrvgitzdjixk", "pladohnizvvekpq", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("rkgg", "xqanrk", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("noq", response.location());
-        Assertions.assertEquals("e", response.tags().get("cntqoszrwkkxdnxu"));
-        Assertions.assertEquals("qvmhtyafcvtosovx", response.annotation());
+        Assertions.assertEquals("r", response.location());
+        Assertions.assertEquals("towvgwv", response.tags().get("vsqlyahlaoqkci"));
+        Assertions.assertEquals("djfsvfbjcnad", response.annotation());
         Assertions.assertEquals(CommunityActionTypes.DENY, response.ipExtendedCommunityRules().get(0).action());
-        Assertions.assertEquals(4224371589389175964L, response.ipExtendedCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals("kzxqrzsngltlbsnl", response.ipExtendedCommunityRules().get(0).routeTargets().get(0));
+        Assertions.assertEquals(8164715918326373554L, response.ipExtendedCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals("vhppykrlz", response.ipExtendedCommunityRules().get(0).routeTargets().get(0));
     }
 }

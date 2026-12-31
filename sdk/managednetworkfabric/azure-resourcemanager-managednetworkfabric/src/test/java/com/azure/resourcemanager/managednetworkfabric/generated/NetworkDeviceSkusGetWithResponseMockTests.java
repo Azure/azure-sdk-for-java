@@ -23,7 +23,7 @@ public final class NetworkDeviceSkusGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"model\":\"fift\",\"manufacturer\":\"upuukpsw\",\"supportedVersions\":[{\"version\":\"uchcfndijzpvc\",\"vendorOsVersion\":\"butmxtijs\",\"vendorFirmwareVersion\":\"tdp\",\"isDefault\":\"True\"},{\"version\":\"wibwcdxymns\",\"vendorOsVersion\":\"qtmhff\",\"vendorFirmwareVersion\":\"nvrdtdl\",\"isDefault\":\"True\"},{\"version\":\"gh\",\"vendorOsVersion\":\"lh\",\"vendorFirmwareVersion\":\"zljyogcpw\",\"isDefault\":\"True\"}],\"supportedRoleTypes\":[\"TS\",\"CE\",\"Management\",\"Management\"],\"interfaces\":[{\"identifier\":\"eljmfolqdi\",\"interfaceType\":\"v\",\"supportedConnectorTypes\":[{}]}],\"provisioningState\":\"Updating\"},\"id\":\"hghkf\",\"name\":\"wnlpbawtp\",\"type\":\"nkiwxlplqnil\"}";
+            = "{\"properties\":{\"model\":\"ayajdf\",\"manufacturer\":\"xjm\",\"supportedVersions\":[{\"version\":\"bz\",\"vendorOsVersion\":\"eqzvokfrhfafx\",\"vendorFirmwareVersion\":\"jucmuaxdu\",\"isDefault\":\"True\"},{\"version\":\"fsrxqscdbbwejrm\",\"vendorOsVersion\":\"geqpa\",\"vendorFirmwareVersion\":\"lfscosf\",\"isDefault\":\"False\"},{\"version\":\"v\",\"vendorOsVersion\":\"teeh\",\"vendorFirmwareVersion\":\"fpflffdg\",\"isDefault\":\"True\"},{\"version\":\"ehk\",\"vendorOsVersion\":\"kssjbwkwx\",\"vendorFirmwareVersion\":\"cfcfkyyrjwxhs\",\"isDefault\":\"True\"}],\"supportedRoleTypes\":[\"TS\",\"NPB\"],\"interfaces\":[{\"identifier\":\"dhsodofsxjikyds\",\"interfaceType\":\"huixqwo\",\"supportedConnectorTypes\":[{},{},{},{}]},{\"identifier\":\"xdmxhuwl\",\"interfaceType\":\"ahk\",\"supportedConnectorTypes\":[{}]},{\"identifier\":\"dkbgsg\",\"interfaceType\":\"yckmncrutou\",\"supportedConnectorTypes\":[{},{},{}]},{\"identifier\":\"ayqkg\",\"interfaceType\":\"fn\",\"supportedConnectorTypes\":[{},{},{}]}],\"provisioningState\":\"Updating\"},\"id\":\"ldovpwrqcfzo\",\"name\":\"plzliizbwfjumulh\",\"type\":\"qdgnchahldnrpt\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,17 +32,18 @@ public final class NetworkDeviceSkusGetWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        NetworkDeviceSku response
-            = manager.networkDeviceSkus().getWithResponse("fg", com.azure.core.util.Context.NONE).getValue();
+        NetworkDeviceSku response = manager.networkDeviceSkus()
+            .getWithResponse("fchokkcjjnqxjj", com.azure.core.util.Context.NONE)
+            .getValue();
 
-        Assertions.assertEquals("fift", response.model());
-        Assertions.assertEquals("upuukpsw", response.manufacturer());
-        Assertions.assertEquals("uchcfndijzpvc", response.supportedVersions().get(0).version());
-        Assertions.assertEquals("butmxtijs", response.supportedVersions().get(0).vendorOsVersion());
-        Assertions.assertEquals("tdp", response.supportedVersions().get(0).vendorFirmwareVersion());
+        Assertions.assertEquals("ayajdf", response.model());
+        Assertions.assertEquals("xjm", response.manufacturer());
+        Assertions.assertEquals("bz", response.supportedVersions().get(0).version());
+        Assertions.assertEquals("eqzvokfrhfafx", response.supportedVersions().get(0).vendorOsVersion());
+        Assertions.assertEquals("jucmuaxdu", response.supportedVersions().get(0).vendorFirmwareVersion());
         Assertions.assertEquals(BooleanEnumProperty.TRUE, response.supportedVersions().get(0).isDefault());
         Assertions.assertEquals(NetworkDeviceRoleName.TS, response.supportedRoleTypes().get(0));
-        Assertions.assertEquals("eljmfolqdi", response.interfaces().get(0).identifier());
-        Assertions.assertEquals("v", response.interfaces().get(0).interfaceType());
+        Assertions.assertEquals("dhsodofsxjikyds", response.interfaces().get(0).identifier());
+        Assertions.assertEquals("huixqwo", response.interfaces().get(0).interfaceType());
     }
 }

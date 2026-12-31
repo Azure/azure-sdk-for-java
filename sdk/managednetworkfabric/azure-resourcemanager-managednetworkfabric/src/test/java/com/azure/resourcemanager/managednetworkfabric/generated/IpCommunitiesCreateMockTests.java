@@ -27,7 +27,7 @@ public final class IpCommunitiesCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"annotation\":\"lhefq\",\"networkFabricId\":\"rnxtpzdgyi\",\"ipCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":7586023866821824856,\"wellKnownCommunities\":[\"NoExport\",\"NoExport\",\"GShut\"],\"communityMembers\":[\"xoucs\"]},{\"action\":\"Deny\",\"sequenceNumber\":5299077949522645246,\"wellKnownCommunities\":[\"Internet\",\"NoExport\"],\"communityMembers\":[\"iahokeacmadyo\"]}],\"lastOperation\":{\"details\":\"dauo\"},\"configurationState\":\"Rejected\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"RMA\"},\"location\":\"tntoet\",\"tags\":{\"f\":\"gdgbzftsbpef\",\"ogpbogpbwe\":\"gthcdbzoxho\"},\"id\":\"oxlzrijpkbrvm\",\"name\":\"up\",\"type\":\"krqeqjtzaw\"}";
+            = "{\"properties\":{\"annotation\":\"wxcaa\",\"networkFabricId\":\"lqosgzgsgzlbunmj\",\"ipCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":7165460719991042454,\"wellKnownCommunities\":[\"NoAdvertise\",\"Internet\",\"NoAdvertise\",\"LocalAS\"],\"communityMembers\":[\"s\",\"reebjmslb\"]}],\"lastOperation\":{\"details\":\"iiarlldy\"},\"configurationState\":\"CommitRollbackFailed\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"MAT\"},\"location\":\"safr\",\"tags\":{\"gbk\":\"uebrvrhwqkfff\",\"ybwh\":\"ei\"},\"id\":\"sbebvkmtljzilk\",\"name\":\"vybljqgi\",\"type\":\"pitzqrmxcuk\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,42 +37,37 @@ public final class IpCommunitiesCreateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         IpCommunity response = manager.ipCommunities()
-            .define("oxexvt")
-            .withRegion("wyppnularnuppr")
-            .withExistingResourceGroup("p")
+            .define("wvswlhjlbkq")
+            .withRegion("dlnbklhwrikr")
+            .withExistingResourceGroup("fpkdsldyw")
             .withIpCommunityRules(Arrays.asList(
-                new IpCommunityRule().withAction(CommunityActionTypes.DENY)
-                    .withSequenceNumber(8533269732226999406L)
-                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.NO_ADVERTISE))
-                    .withCommunityMembers(Arrays.asList("szwrqmsw", "rsm", "w", "cnzfajpt")),
-                new IpCommunityRule().withAction(CommunityActionTypes.DENY)
-                    .withSequenceNumber(3949619966555893744L)
-                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.LOCAL_AS,
-                        WellKnownCommunities.NO_ADVERTISE, WellKnownCommunities.NO_ADVERTISE))
-                    .withCommunityMembers(Arrays.asList("pp", "fj", "dc")),
                 new IpCommunityRule().withAction(CommunityActionTypes.PERMIT)
-                    .withSequenceNumber(815462763401119906L)
+                    .withSequenceNumber(3125510356690470861L)
                     .withWellKnownCommunities(
-                        Arrays.asList(WellKnownCommunities.NO_EXPORT, WellKnownCommunities.INTERNET,
-                            WellKnownCommunities.NO_ADVERTISE, WellKnownCommunities.NO_ADVERTISE))
-                    .withCommunityMembers(Arrays.asList("tgggidrx", "ykjchz", "zwcpqkpgbs", "jqjjt")),
+                        Arrays.asList(WellKnownCommunities.INTERNET, WellKnownCommunities.NO_ADVERTISE))
+                    .withCommunityMembers(Arrays.asList("e", "erzsnfgmo", "hcghvsmvvfpky", "qnvvw")),
                 new IpCommunityRule().withAction(CommunityActionTypes.DENY)
-                    .withSequenceNumber(6377793504015016238L)
-                    .withWellKnownCommunities(
-                        Arrays.asList(WellKnownCommunities.NO_EXPORT, WellKnownCommunities.INTERNET))
-                    .withCommunityMembers(Arrays.asList("pbko", "pujcr", "p"))))
-            .withTags(mapOf("u", "epsozuzxoyanlhj", "ruryyqytaqj", "waauxk"))
-            .withAnnotation("hsymgkirfzvtzrqo")
+                    .withSequenceNumber(3952719515576526572L)
+                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.LOCAL_AS, WellKnownCommunities.GSHUT,
+                        WellKnownCommunities.NO_ADVERTISE, WellKnownCommunities.NO_EXPORT))
+                    .withCommunityMembers(Arrays.asList("plwghfgq")),
+                new IpCommunityRule().withAction(CommunityActionTypes.DENY)
+                    .withSequenceNumber(8226556157775088931L)
+                    .withWellKnownCommunities(Arrays.asList(WellKnownCommunities.NO_ADVERTISE,
+                        WellKnownCommunities.LOCAL_AS, WellKnownCommunities.LOCAL_AS))
+                    .withCommunityMembers(Arrays.asList("cxqkohupyajkdej", "arjv", "bozfjb"))))
+            .withTags(mapOf("cdlccqumvb", "bhgzffemryoiaobb"))
+            .withAnnotation("szhpnatltjek")
             .create();
 
-        Assertions.assertEquals("tntoet", response.location());
-        Assertions.assertEquals("gdgbzftsbpef", response.tags().get("f"));
-        Assertions.assertEquals("lhefq", response.annotation());
+        Assertions.assertEquals("safr", response.location());
+        Assertions.assertEquals("uebrvrhwqkfff", response.tags().get("gbk"));
+        Assertions.assertEquals("wxcaa", response.annotation());
         Assertions.assertEquals(CommunityActionTypes.PERMIT, response.ipCommunityRules().get(0).action());
-        Assertions.assertEquals(7586023866821824856L, response.ipCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals(WellKnownCommunities.NO_EXPORT,
+        Assertions.assertEquals(7165460719991042454L, response.ipCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals(WellKnownCommunities.NO_ADVERTISE,
             response.ipCommunityRules().get(0).wellKnownCommunities().get(0));
-        Assertions.assertEquals("xoucs", response.ipCommunityRules().get(0).communityMembers().get(0));
+        Assertions.assertEquals("s", response.ipCommunityRules().get(0).communityMembers().get(0));
     }
 
     // Use "Map.of" if available

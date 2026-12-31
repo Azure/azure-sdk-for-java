@@ -23,7 +23,7 @@ public final class InternetGatewayRulesGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"ruleProperties\":{\"action\":\"Deny\",\"addressList\":[\"izdoysmzgbogdjw\"],\"condition\":\"Or\",\"destinationAddressList\":[\"pd\",\"uotk\",\"kbp\"],\"sourceAddressList\":[\"pbnkcwauylkbdsk\",\"pyfrtlukafq\"],\"headerAddressList\":[{\"headerName\":\"m\",\"addressList\":[\"yuxxeike\",\"npw\",\"nhqafuvvys\"]},{\"headerName\":\"jkxgfmesxjeqqfy\",\"addressList\":[\"kxtanlvoorv\",\"hdncq\"]},{\"headerName\":\"wtpssgqlnolspv\",\"addressList\":[\"egxlzd\",\"atptzkmfvdrkcw\",\"smnwsffia\"]}]},\"lastOperation\":{\"details\":\"frzzxirxxkmozkd\"},\"provisioningState\":\"Succeeded\",\"internetGatewayIds\":[\"kivvpyznjwmd\",\"uzn\",\"jbzzwsesqy\"],\"annotation\":\"tvofgx\"},\"location\":\"hsxc\",\"tags\":{\"bxynkubwkdihs\":\"xcmepkpx\",\"wetwwjv\":\"nbyi\"},\"id\":\"ycygcvgebf\",\"name\":\"ityantecv\",\"type\":\"tkgopdjqnsicucq\"}";
+            = "{\"properties\":{\"ruleProperties\":{\"action\":\"Allow\",\"addressList\":[\"g\"],\"condition\":\"And\",\"destinationAddressList\":[\"fspxghwfiyuo\",\"egrzfsf\",\"lookwnz\"],\"sourceAddressList\":[\"bvhuidl\"],\"headerAddressList\":[{\"headerName\":\"sylkkqvm\",\"addressList\":[\"eljcauegymcmnsm\"]},{\"headerName\":\"itx\",\"addressList\":[\"lbibwodayipgsh\",\"ioecmbyoxpv\",\"vfchfuxuqpdde\"]}]},\"lastOperation\":{\"details\":\"zdshhhdixnza\"},\"provisioningState\":\"Deleting\",\"internetGatewayIds\":[\"s\",\"vzzk\"],\"annotation\":\"fywspajak\"},\"location\":\"vpktbnmhx\",\"tags\":{\"tsrvsbkn\":\"zpa\",\"nwichjkwctlsoh\":\"ouytsajjgvu\"},\"id\":\"tgpvvcbtegi\",\"name\":\"cmeyaoyzjfg\",\"type\":\"xauimnabgrsn\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,18 +33,19 @@ public final class InternetGatewayRulesGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         InternetGatewayRule response = manager.internetGatewayRules()
-            .getByResourceGroupWithResponse("t", "scidkwzn", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("bc", "ohnroa", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("hsxc", response.location());
-        Assertions.assertEquals("xcmepkpx", response.tags().get("bxynkubwkdihs"));
-        Assertions.assertEquals(Action.DENY, response.ruleProperties().action());
-        Assertions.assertEquals("izdoysmzgbogdjw", response.ruleProperties().addressList().get(0));
-        Assertions.assertEquals(RuleCondition.OR, response.ruleProperties().condition());
-        Assertions.assertEquals("pd", response.ruleProperties().destinationAddressList().get(0));
-        Assertions.assertEquals("pbnkcwauylkbdsk", response.ruleProperties().sourceAddressList().get(0));
-        Assertions.assertEquals("m", response.ruleProperties().headerAddressList().get(0).headerName());
-        Assertions.assertEquals("yuxxeike", response.ruleProperties().headerAddressList().get(0).addressList().get(0));
-        Assertions.assertEquals("tvofgx", response.annotation());
+        Assertions.assertEquals("vpktbnmhx", response.location());
+        Assertions.assertEquals("zpa", response.tags().get("tsrvsbkn"));
+        Assertions.assertEquals(Action.ALLOW, response.ruleProperties().action());
+        Assertions.assertEquals("g", response.ruleProperties().addressList().get(0));
+        Assertions.assertEquals(RuleCondition.AND, response.ruleProperties().condition());
+        Assertions.assertEquals("fspxghwfiyuo", response.ruleProperties().destinationAddressList().get(0));
+        Assertions.assertEquals("bvhuidl", response.ruleProperties().sourceAddressList().get(0));
+        Assertions.assertEquals("sylkkqvm", response.ruleProperties().headerAddressList().get(0).headerName());
+        Assertions.assertEquals("eljcauegymcmnsm",
+            response.ruleProperties().headerAddressList().get(0).addressList().get(0));
+        Assertions.assertEquals("fywspajak", response.annotation());
     }
 }

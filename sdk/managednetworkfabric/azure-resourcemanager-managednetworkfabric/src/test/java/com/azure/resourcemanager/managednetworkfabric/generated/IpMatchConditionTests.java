@@ -15,24 +15,24 @@ public final class IpMatchConditionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpMatchCondition model = BinaryData.fromString(
-            "{\"type\":\"Bidirectional\",\"prefixType\":\"Prefix\",\"ipPrefixValues\":[\"ilbywdxsm\",\"ccwr\"],\"ipGroupNames\":[\"cj\",\"n\"]}")
+            "{\"type\":\"SourceIP\",\"prefixType\":\"LongestPrefix\",\"ipPrefixValues\":[\"wxkvtkkgll\",\"wjygvjayvblmhvk\",\"uhbxvvy\"],\"ipGroupNames\":[\"opbyrqufegxu\"]}")
             .toObject(IpMatchCondition.class);
-        Assertions.assertEquals(SourceDestinationType.BIDIRECTIONAL, model.type());
-        Assertions.assertEquals(PrefixType.PREFIX, model.prefixType());
-        Assertions.assertEquals("ilbywdxsm", model.ipPrefixValues().get(0));
-        Assertions.assertEquals("cj", model.ipGroupNames().get(0));
+        Assertions.assertEquals(SourceDestinationType.SOURCE_IP, model.type());
+        Assertions.assertEquals(PrefixType.LONGEST_PREFIX, model.prefixType());
+        Assertions.assertEquals("wxkvtkkgll", model.ipPrefixValues().get(0));
+        Assertions.assertEquals("opbyrqufegxu", model.ipGroupNames().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpMatchCondition model = new IpMatchCondition().withType(SourceDestinationType.BIDIRECTIONAL)
-            .withPrefixType(PrefixType.PREFIX)
-            .withIpPrefixValues(Arrays.asList("ilbywdxsm", "ccwr"))
-            .withIpGroupNames(Arrays.asList("cj", "n"));
+        IpMatchCondition model = new IpMatchCondition().withType(SourceDestinationType.SOURCE_IP)
+            .withPrefixType(PrefixType.LONGEST_PREFIX)
+            .withIpPrefixValues(Arrays.asList("wxkvtkkgll", "wjygvjayvblmhvk", "uhbxvvy"))
+            .withIpGroupNames(Arrays.asList("opbyrqufegxu"));
         model = BinaryData.fromObject(model).toObject(IpMatchCondition.class);
-        Assertions.assertEquals(SourceDestinationType.BIDIRECTIONAL, model.type());
-        Assertions.assertEquals(PrefixType.PREFIX, model.prefixType());
-        Assertions.assertEquals("ilbywdxsm", model.ipPrefixValues().get(0));
-        Assertions.assertEquals("cj", model.ipGroupNames().get(0));
+        Assertions.assertEquals(SourceDestinationType.SOURCE_IP, model.type());
+        Assertions.assertEquals(PrefixType.LONGEST_PREFIX, model.prefixType());
+        Assertions.assertEquals("wxkvtkkgll", model.ipPrefixValues().get(0));
+        Assertions.assertEquals("opbyrqufegxu", model.ipGroupNames().get(0));
     }
 }

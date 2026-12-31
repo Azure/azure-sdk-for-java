@@ -28,7 +28,7 @@ public final class AccessControlListsListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"annotation\":\"gbpaba\",\"configurationType\":\"File\",\"aclsUrl\":\"eirjrkak\",\"defaultAction\":\"Deny\",\"matchConfigurations\":[{\"matchConfigurationName\":\"mazlx\",\"sequenceNumber\":3571101816448060118,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{},{}],\"actions\":[{}]}],\"dynamicMatchConfigurations\":[{\"ipGroups\":[{},{},{}],\"vlanGroups\":[{},{},{},{}],\"portGroups\":[{},{},{}]}],\"lastSyncedTime\":\"2021-10-27T04:53:25Z\",\"aclType\":\"Tenant\",\"deviceRole\":\"CE\",\"globalAccessControlListActions\":{\"enableCount\":\"False\"},\"lastOperation\":{\"details\":\"tedxzgyhbzmgzsyt\"},\"networkFabricIds\":[\"slr\",\"vsqsbqr\",\"bpiqfstkdl\",\"jzijxefydck\"],\"controlPlaneAclConfiguration\":[{\"ipAddressType\":\"IPv6\",\"matchConfigurations\":[{},{}]}],\"configurationState\":\"Provisioned\",\"provisioningState\":\"Updating\",\"administrativeState\":\"Disabled\"},\"location\":\"nhflx\",\"tags\":{\"frdlfewex\":\"trugo\",\"ijclfdprezqx\":\"rvbdyriyraybigks\"},\"id\":\"xeigyddp\",\"name\":\"n\",\"type\":\"bxerzypcralwvc\"}]}";
+            = "{\"value\":[{\"properties\":{\"annotation\":\"diuxzzhldaxvir\",\"configurationType\":\"Inline\",\"aclsUrl\":\"acfqnwvrbb\",\"defaultAction\":\"Permit\",\"matchConfigurations\":[{\"matchConfigurationName\":\"rpqehr\",\"sequenceNumber\":2958307393755160942,\"ipAddressType\":\"IPv4\",\"matchConditions\":[{},{}],\"actions\":[{},{},{},{}]},{\"matchConfigurationName\":\"pa\",\"sequenceNumber\":3439400880780154886,\"ipAddressType\":\"IPv4\",\"matchConditions\":[{},{},{},{}],\"actions\":[{},{},{},{}]},{\"matchConfigurationName\":\"w\",\"sequenceNumber\":1157850385043382171,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{}],\"actions\":[{},{},{},{}]},{\"matchConfigurationName\":\"scqqtqzwntnlyrpb\",\"sequenceNumber\":3774502720915761033,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{},{},{},{}],\"actions\":[{},{}]}],\"dynamicMatchConfigurations\":[{\"ipGroups\":[{},{},{},{}],\"vlanGroups\":[{},{}],\"portGroups\":[{},{},{}]},{\"ipGroups\":[{},{}],\"vlanGroups\":[{},{}],\"portGroups\":[{}]},{\"ipGroups\":[{},{},{},{}],\"vlanGroups\":[{},{},{},{}],\"portGroups\":[{},{}]}],\"lastSyncedTime\":\"2021-07-19T23:20:37Z\",\"aclType\":\"Tenant\",\"deviceRole\":\"NPB\",\"globalAccessControlListActions\":{\"enableCount\":\"False\"},\"lastOperation\":{\"details\":\"uxpldzkvbebdj\"},\"networkFabricIds\":[\"ggdpjjkox\",\"ccjd\"],\"controlPlaneAclConfiguration\":[{\"ipAddressType\":\"IPv4\",\"matchConfigurations\":[{},{}]}],\"configurationState\":\"Provisioned\",\"provisioningState\":\"Failed\",\"administrativeState\":\"RMA\"},\"location\":\"qqlbwidsbdf\",\"tags\":{\"rgjnqkucarwn\":\"ruuuyaar\"},\"id\":\"wgchl\",\"name\":\"bttxfittheaxq\",\"type\":\"hflnlutacsslel\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -38,25 +38,25 @@ public final class AccessControlListsListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<AccessControlList> response
-            = manager.accessControlLists().listByResourceGroup("wvzapybdeea", com.azure.core.util.Context.NONE);
+            = manager.accessControlLists().listByResourceGroup("fyftgaetcpl", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("nhflx", response.iterator().next().location());
-        Assertions.assertEquals("trugo", response.iterator().next().tags().get("frdlfewex"));
-        Assertions.assertEquals("gbpaba", response.iterator().next().annotation());
-        Assertions.assertEquals(ConfigurationType.FILE, response.iterator().next().configurationType());
-        Assertions.assertEquals("eirjrkak", response.iterator().next().aclsUrl());
-        Assertions.assertEquals(CommunityActionTypes.DENY, response.iterator().next().defaultAction());
-        Assertions.assertEquals("mazlx",
+        Assertions.assertEquals("qqlbwidsbdf", response.iterator().next().location());
+        Assertions.assertEquals("ruuuyaar", response.iterator().next().tags().get("rgjnqkucarwn"));
+        Assertions.assertEquals("diuxzzhldaxvir", response.iterator().next().annotation());
+        Assertions.assertEquals(ConfigurationType.INLINE, response.iterator().next().configurationType());
+        Assertions.assertEquals("acfqnwvrbb", response.iterator().next().aclsUrl());
+        Assertions.assertEquals(CommunityActionTypes.PERMIT, response.iterator().next().defaultAction());
+        Assertions.assertEquals("rpqehr",
             response.iterator().next().matchConfigurations().get(0).matchConfigurationName());
-        Assertions.assertEquals(3571101816448060118L,
+        Assertions.assertEquals(2958307393755160942L,
             response.iterator().next().matchConfigurations().get(0).sequenceNumber());
-        Assertions.assertEquals(IpAddressType.IPV6,
+        Assertions.assertEquals(IpAddressType.IPV4,
             response.iterator().next().matchConfigurations().get(0).ipAddressType());
         Assertions.assertEquals(AclType.TENANT, response.iterator().next().aclType());
-        Assertions.assertEquals(DeviceRole.CE, response.iterator().next().deviceRole());
+        Assertions.assertEquals(DeviceRole.NPB, response.iterator().next().deviceRole());
         Assertions.assertEquals(BooleanEnumProperty.FALSE,
             response.iterator().next().globalAccessControlListActions().enableCount());
-        Assertions.assertEquals(IpAddressType.IPV6,
+        Assertions.assertEquals(IpAddressType.IPV4,
             response.iterator().next().controlPlaneAclConfiguration().get(0).ipAddressType());
     }
 }

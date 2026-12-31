@@ -26,7 +26,7 @@ public final class NetworkTapsListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"networkPacketBrokerId\":\"xflzhgr\",\"sourceTapRuleId\":\"wysdmovbvnjyqq\",\"networkFabricIds\":[\"gz\",\"ykc\",\"ol\"],\"destinations\":[{\"name\":\"w\",\"destinationType\":\"IsolationDomain\",\"destinationId\":\"gytyv\",\"isolationDomainProperties\":{\"encapsulation\":\"GRE\",\"neighborGroupIds\":[\"jgobzjmuk\",\"wmhzarrfttxh\",\"frjgvho\"]},\"destinationTapRuleId\":\"vvvabzlmkfvs\"},{\"name\":\"lkjowvzyoehljtl\",\"destinationType\":\"IsolationDomain\",\"destinationId\":\"uothnucqktuae\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"ii\",\"teydlb\"]},\"destinationTapRuleId\":\"mivtuphwwyixo\"},{\"name\":\"fxfteo\",\"destinationType\":\"Direct\",\"destinationId\":\"rziwkcpxgjmyoufq\",\"isolationDomainProperties\":{\"encapsulation\":\"GRE\",\"neighborGroupIds\":[\"cdikkmyrsvtrtxg\",\"mpohuvasxjzklqkg\"]},\"destinationTapRuleId\":\"kntknjhywgzi\"}],\"pollingType\":\"Pull\",\"lastOperation\":{\"details\":\"fdehptln\"},\"configurationState\":\"Succeeded\",\"provisioningState\":\"Updating\",\"administrativeState\":\"UnderMaintenance\",\"annotation\":\"eszx\"},\"identity\":{\"principalId\":\"euoih\",\"tenantId\":\"kfiwpgxyavcbdsu\",\"type\":\"None\",\"userAssignedIdentities\":{\"yhpbtwzrziv\":{\"principalId\":\"hcj\",\"clientId\":\"xtljyr\"},\"fbr\":{\"principalId\":\"kdcjymdoldbuy\",\"clientId\":\"gephviue\"},\"fkmti\":{\"principalId\":\"oxhy\",\"clientId\":\"agaxru\"},\"xwfodvzpxmo\":{\"principalId\":\"ynkhvpuq\",\"clientId\":\"zdbbitpgrnhpmsdg\"}}},\"location\":\"bvgieey\",\"tags\":{\"tbasvjodgplagwvg\":\"n\",\"hinbsys\":\"nxmqudnqcbb\",\"iyyzqdnrgnyb\":\"lbfzkvrmdos\",\"mkhxunq\":\"qwjj\"},\"id\":\"vqticgsdcpmclk\",\"name\":\"ydabhydcqrs\",\"type\":\"qwzndzuxlgmy\"}]}";
+            = "{\"value\":[{\"properties\":{\"networkPacketBrokerId\":\"njegom\",\"sourceTapRuleId\":\"mazdgeablknqnq\",\"networkFabricIds\":[\"iyffde\"],\"destinations\":[{\"name\":\"mw\",\"destinationType\":\"Direct\",\"destinationId\":\"opjlgtcswqxeva\",\"isolationDomainProperties\":{\"encapsulation\":\"GRE\",\"neighborGroupIds\":[\"tcnm\",\"cskpgnagncguqfn\",\"mmved\"]},\"destinationTapRuleId\":\"dezm\"}],\"pollingType\":\"Push\",\"lastOperation\":{\"details\":\"lucxbuda\"},\"configurationState\":\"ErrorProvisioning\",\"provisioningState\":\"Failed\",\"administrativeState\":\"RMA\",\"annotation\":\"runrg\"},\"identity\":{\"principalId\":\"biuvxlh\",\"tenantId\":\"kllxoahfvkyhfd\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"ravoqcy\":{\"principalId\":\"fzxseqscoy\",\"clientId\":\"bawtisbhkeskgn\"},\"vsugentrlzbwtivg\":{\"principalId\":\"ytdmrqravpxwze\",\"clientId\":\"ngcocbohmsjob\"},\"nepkknyvnbzglia\":{\"principalId\":\"rrbswbxizmxvdtkm\",\"clientId\":\"iko\"}}},\"location\":\"njdhbqwcugsgpefn\",\"tags\":{\"mosqhnwb\":\"zwijqxwmj\",\"jzhix\":\"cofsqruyqaqemo\",\"swtkhfc\":\"ivjokaujjpclmk\"},\"id\":\"ceowvirbs\",\"name\":\"yulkhepnmeg\",\"type\":\"zcpoydaifxmbxqzc\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,23 +36,23 @@ public final class NetworkTapsListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<NetworkTap> response
-            = manager.networkTaps().listByResourceGroup("c", com.azure.core.util.Context.NONE);
+            = manager.networkTaps().listByResourceGroup("qcwaobuimfdaq", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("bvgieey", response.iterator().next().location());
-        Assertions.assertEquals("n", response.iterator().next().tags().get("tbasvjodgplagwvg"));
-        Assertions.assertEquals(ManagedServiceIdentityType.NONE, response.iterator().next().identity().type());
-        Assertions.assertEquals("xflzhgr", response.iterator().next().networkPacketBrokerId());
-        Assertions.assertEquals("w", response.iterator().next().destinations().get(0).name());
-        Assertions.assertEquals(DestinationType.ISOLATION_DOMAIN,
+        Assertions.assertEquals("njdhbqwcugsgpefn", response.iterator().next().location());
+        Assertions.assertEquals("zwijqxwmj", response.iterator().next().tags().get("mosqhnwb"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
+            response.iterator().next().identity().type());
+        Assertions.assertEquals("njegom", response.iterator().next().networkPacketBrokerId());
+        Assertions.assertEquals("mw", response.iterator().next().destinations().get(0).name());
+        Assertions.assertEquals(DestinationType.DIRECT,
             response.iterator().next().destinations().get(0).destinationType());
-        Assertions.assertEquals("gytyv", response.iterator().next().destinations().get(0).destinationId());
+        Assertions.assertEquals("opjlgtcswqxeva", response.iterator().next().destinations().get(0).destinationId());
         Assertions.assertEquals(Encapsulation.GRE,
             response.iterator().next().destinations().get(0).isolationDomainProperties().encapsulation());
-        Assertions.assertEquals("jgobzjmuk",
+        Assertions.assertEquals("tcnm",
             response.iterator().next().destinations().get(0).isolationDomainProperties().neighborGroupIds().get(0));
-        Assertions.assertEquals("vvvabzlmkfvs",
-            response.iterator().next().destinations().get(0).destinationTapRuleId());
-        Assertions.assertEquals(PollingType.PULL, response.iterator().next().pollingType());
-        Assertions.assertEquals("eszx", response.iterator().next().annotation());
+        Assertions.assertEquals("dezm", response.iterator().next().destinations().get(0).destinationTapRuleId());
+        Assertions.assertEquals(PollingType.PUSH, response.iterator().next().pollingType());
+        Assertions.assertEquals("runrg", response.iterator().next().annotation());
     }
 }

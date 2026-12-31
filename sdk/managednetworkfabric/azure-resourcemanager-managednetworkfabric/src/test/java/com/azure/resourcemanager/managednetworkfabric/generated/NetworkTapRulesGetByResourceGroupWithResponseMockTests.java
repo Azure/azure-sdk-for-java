@@ -26,7 +26,7 @@ public final class NetworkTapRulesGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"annotation\":\"qwutbyaeyyiw\",\"configurationType\":\"File\",\"tapRulesUrl\":\"wpdmexugdjdmwc\",\"identitySelector\":{\"identityType\":\"SystemAssignedIdentity\",\"userAssignedIdentityResourceId\":\"onridhwoyznjdd\"},\"matchConfigurations\":[{\"matchConfigurationName\":\"lomvxvipuo\",\"sequenceNumber\":5766492833755362133,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{},{},{}],\"actions\":[{}]},{\"matchConfigurationName\":\"ydj\",\"sequenceNumber\":5026175360069810154,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{},{},{},{}],\"actions\":[{}]},{\"matchConfigurationName\":\"ftszswvyighj\",\"sequenceNumber\":6135814047212485583,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{},{},{},{}],\"actions\":[{},{},{},{}]}],\"dynamicMatchConfigurations\":[{\"ipGroups\":[{},{},{}],\"vlanGroups\":[{},{}],\"portGroups\":[{},{},{}]},{\"ipGroups\":[{},{},{}],\"vlanGroups\":[{},{}],\"portGroups\":[{},{},{},{}]},{\"ipGroups\":[{},{},{}],\"vlanGroups\":[{},{}],\"portGroups\":[{}]},{\"ipGroups\":[{}],\"vlanGroups\":[{},{},{},{}],\"portGroups\":[{},{},{},{}]}],\"networkTapId\":\"qzkzworuhhvdeodc\",\"networkTapIds\":[\"fxbkgpnx\"],\"pollingIntervalInSeconds\":1692679025,\"lastSyncedTime\":\"2021-09-20T04:37:39Z\",\"globalNetworkTapRuleActions\":{\"enableCount\":\"False\",\"truncate\":\"klhwutyuv\"},\"lastOperation\":{\"details\":\"trfziubeflv\"},\"networkFabricIds\":[\"bmceplnukdawgzhb\",\"hjvonuhvyg\"],\"configurationState\":\"Rejected\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"RMA\"},\"identity\":{\"principalId\":\"coth\",\"tenantId\":\"xjc\",\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"dwhwd\":{\"principalId\":\"xebmliyrctfaa\",\"clientId\":\"ukraq\"},\"cuyffkay\":{\"principalId\":\"ntqsrhacjsbpdhj\",\"clientId\":\"fnbiyxq\"}}},\"location\":\"ljtrmlxrqllug\",\"tags\":{\"lpvp\":\"bwdkziwwbqukjith\",\"shhcktbfmtbprt\":\"vceiwc\",\"qbwgmznvlwcn\":\"vuxwuepjcugwku\"},\"id\":\"hqkie\",\"name\":\"qpubwz\",\"type\":\"xetxzcjrb\"}";
+            = "{\"properties\":{\"annotation\":\"hxgiy\",\"configurationType\":\"File\",\"tapRulesUrl\":\"gdascmf\",\"identitySelector\":{\"identityType\":\"SystemAssignedIdentity\",\"userAssignedIdentityResourceId\":\"wpdvedmx\"},\"matchConfigurations\":[{\"matchConfigurationName\":\"xgy\",\"sequenceNumber\":1584955279431163704,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{},{}],\"actions\":[{},{}]},{\"matchConfigurationName\":\"bgw\",\"sequenceNumber\":2851650838220037588,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{},{},{}],\"actions\":[{},{},{},{}]}],\"dynamicMatchConfigurations\":[{\"ipGroups\":[{}],\"vlanGroups\":[{},{},{}],\"portGroups\":[{}]},{\"ipGroups\":[{},{},{}],\"vlanGroups\":[{}],\"portGroups\":[{},{},{}]},{\"ipGroups\":[{},{},{},{}],\"vlanGroups\":[{},{}],\"portGroups\":[{},{},{}]}],\"networkTapId\":\"awfgmbmbvccuik\",\"networkTapIds\":[\"iu\"],\"pollingIntervalInSeconds\":644084266,\"lastSyncedTime\":\"2021-02-04T07:03:13Z\",\"globalNetworkTapRuleActions\":{\"enableCount\":\"True\",\"truncate\":\"o\"},\"lastOperation\":{\"details\":\"ltcrtmebrssrlxen\"},\"networkFabricIds\":[\"hc\"],\"configurationState\":\"CommitStaged\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"Disabled\"},\"identity\":{\"principalId\":\"nsogdvhqqxggncg\",\"tenantId\":\"vtf\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"hkdemaxoaj\":{\"principalId\":\"r\",\"clientId\":\"gukscrsb\"},\"kkzkzprjqb\":{\"principalId\":\"kcachsojgag\",\"clientId\":\"xa\"},\"rtgbgcmutukwdglp\":{\"principalId\":\"fxwynzb\",\"clientId\":\"ml\"}}},\"location\":\"fuhbdmmfdrxyejj\",\"tags\":{\"ox\":\"qvbahiiatpdx\",\"pwx\":\"gvpsmxfchnhjsa\"},\"id\":\"yikgmlplqgpskyn\",\"name\":\"k\",\"type\":\"zk\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,23 +36,23 @@ public final class NetworkTapRulesGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         NetworkTapRule response = manager.networkTapRules()
-            .getByResourceGroupWithResponse("otaoaixi", "cwyinfywtqvjno", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("olblvcalbudfqth", "hfqbeaizv", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("ljtrmlxrqllug", response.location());
-        Assertions.assertEquals("bwdkziwwbqukjith", response.tags().get("lpvp"));
-        Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("qwutbyaeyyiw", response.annotation());
+        Assertions.assertEquals("fuhbdmmfdrxyejj", response.location());
+        Assertions.assertEquals("qvbahiiatpdx", response.tags().get("ox"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("hxgiy", response.annotation());
         Assertions.assertEquals(ConfigurationType.FILE, response.configurationType());
-        Assertions.assertEquals("wpdmexugdjdmwc", response.tapRulesUrl());
+        Assertions.assertEquals("gdascmf", response.tapRulesUrl());
         Assertions.assertEquals(ManagedServiceIdentitySelectorType.SYSTEM_ASSIGNED_IDENTITY,
             response.identitySelector().identityType());
-        Assertions.assertEquals("onridhwoyznjdd", response.identitySelector().userAssignedIdentityResourceId());
-        Assertions.assertEquals("lomvxvipuo", response.matchConfigurations().get(0).matchConfigurationName());
-        Assertions.assertEquals(5766492833755362133L, response.matchConfigurations().get(0).sequenceNumber());
+        Assertions.assertEquals("wpdvedmx", response.identitySelector().userAssignedIdentityResourceId());
+        Assertions.assertEquals("xgy", response.matchConfigurations().get(0).matchConfigurationName());
+        Assertions.assertEquals(1584955279431163704L, response.matchConfigurations().get(0).sequenceNumber());
         Assertions.assertEquals(IpAddressType.IPV6, response.matchConfigurations().get(0).ipAddressType());
-        Assertions.assertEquals(1692679025, response.pollingIntervalInSeconds());
-        Assertions.assertEquals(BooleanEnumProperty.FALSE, response.globalNetworkTapRuleActions().enableCount());
-        Assertions.assertEquals("klhwutyuv", response.globalNetworkTapRuleActions().truncate());
+        Assertions.assertEquals(644084266, response.pollingIntervalInSeconds());
+        Assertions.assertEquals(BooleanEnumProperty.TRUE, response.globalNetworkTapRuleActions().enableCount());
+        Assertions.assertEquals("o", response.globalNetworkTapRuleActions().truncate());
     }
 }

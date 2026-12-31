@@ -13,13 +13,13 @@ public final class NetworkRacksListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkRacksListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"networkRackType\":\"Aggregate\",\"networkFabricId\":\"ckfavhkh\",\"networkDevices\":[\"wweifdy\",\"aoex\",\"guwnrdpuzlai\",\"sujtgg\"],\"lastOperation\":{\"details\":\"zam\"},\"provisioningState\":\"Succeeded\",\"configurationState\":\"Provisioned\",\"annotation\":\"dcliqwzu\"},\"location\":\"yelrnh\",\"tags\":{\"syovqmqc\":\"vhqsz\"},\"id\":\"dp\",\"name\":\"oqwrnfckjthlok\",\"type\":\"xw\"}],\"nextLink\":\"fubkngejjx\"}")
+            "{\"value\":[{\"properties\":{\"networkRackType\":\"Combined\",\"networkFabricId\":\"fbsdiicdzfb\",\"networkDevices\":[\"rvnhhmfsnqpvjts\",\"lw\",\"rsksdzmhwtsypp\"],\"lastOperation\":{\"details\":\"woetxizrfwxhflgd\"},\"provisioningState\":\"Deleting\",\"configurationState\":\"Provisioning\",\"annotation\":\"xsazbxsnxyks\"},\"location\":\"fstmprvgrandzk\",\"tags\":{\"rolhsfddk\":\"mlpczlqboomzg\",\"xgnpyhtu\":\"xvevwxmnbwaxa\",\"ytkqjarlazb\":\"alpqildnaokexznp\",\"catrmzoujf\":\"gtz\"},\"id\":\"tg\",\"name\":\"uupcze\",\"type\":\"qn\"},{\"properties\":{\"networkRackType\":\"Combined\",\"networkFabricId\":\"vssvgyoggkztzttj\",\"networkDevices\":[\"pbqgzkuobclobnaq\"],\"lastOperation\":{\"details\":\"pliqlyug\"},\"provisioningState\":\"Canceled\",\"configurationState\":\"CommitStaged\",\"annotation\":\"mkffeonmnvm\"},\"location\":\"yiqywlpxmli\",\"tags\":{\"nbkilxstek\":\"egcr\",\"zffi\":\"irhyvsyuvriemor\",\"dqoxhdenmj\":\"kltrvgioguoxc\",\"iwbn\":\"gxgrggy\"},\"id\":\"i\",\"name\":\"rs\",\"type\":\"vvmrn\"}],\"nextLink\":\"dijoxqswsychdc\"}")
             .toObject(NetworkRacksListResult.class);
-        Assertions.assertEquals("yelrnh", model.value().get(0).location());
-        Assertions.assertEquals("vhqsz", model.value().get(0).tags().get("syovqmqc"));
-        Assertions.assertEquals(NetworkRackType.AGGREGATE, model.value().get(0).networkRackType());
-        Assertions.assertEquals("ckfavhkh", model.value().get(0).networkFabricId());
-        Assertions.assertEquals("dcliqwzu", model.value().get(0).annotation());
-        Assertions.assertEquals("fubkngejjx", model.nextLink());
+        Assertions.assertEquals("fstmprvgrandzk", model.value().get(0).location());
+        Assertions.assertEquals("mlpczlqboomzg", model.value().get(0).tags().get("rolhsfddk"));
+        Assertions.assertEquals(NetworkRackType.COMBINED, model.value().get(0).networkRackType());
+        Assertions.assertEquals("fbsdiicdzfb", model.value().get(0).networkFabricId());
+        Assertions.assertEquals("xsazbxsnxyks", model.value().get(0).annotation());
+        Assertions.assertEquals("dijoxqswsychdc", model.nextLink());
     }
 }

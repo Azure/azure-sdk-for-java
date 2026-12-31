@@ -15,27 +15,28 @@ public final class AccessControlListPortConditionTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AccessControlListPortCondition model = BinaryData.fromString(
-            "{\"flags\":[\"zqujizdvoqytiby\",\"wb\",\"lgy\"],\"portType\":\"Bidirectional\",\"layer4Protocol\":\"TCP\",\"ports\":[\"hjoxo\",\"smsks\",\"pi\"],\"portGroupNames\":[\"oljxkcgx\"]}")
+            "{\"flags\":[\"fbn\"],\"portType\":\"DestinationPort\",\"layer4Protocol\":\"TCP\",\"ports\":[\"p\"],\"portGroupNames\":[\"itvgbmhrixkwm\",\"ijejvegrhbpn\"]}")
             .toObject(AccessControlListPortCondition.class);
-        Assertions.assertEquals(PortType.BIDIRECTIONAL, model.portType());
+        Assertions.assertEquals(PortType.DESTINATION_PORT, model.portType());
         Assertions.assertEquals(Layer4Protocol.TCP, model.layer4Protocol());
-        Assertions.assertEquals("hjoxo", model.ports().get(0));
-        Assertions.assertEquals("oljxkcgx", model.portGroupNames().get(0));
-        Assertions.assertEquals("zqujizdvoqytiby", model.flags().get(0));
+        Assertions.assertEquals("p", model.ports().get(0));
+        Assertions.assertEquals("itvgbmhrixkwm", model.portGroupNames().get(0));
+        Assertions.assertEquals("fbn", model.flags().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        AccessControlListPortCondition model = new AccessControlListPortCondition().withPortType(PortType.BIDIRECTIONAL)
-            .withLayer4Protocol(Layer4Protocol.TCP)
-            .withPorts(Arrays.asList("hjoxo", "smsks", "pi"))
-            .withPortGroupNames(Arrays.asList("oljxkcgx"))
-            .withFlags(Arrays.asList("zqujizdvoqytiby", "wb", "lgy"));
+        AccessControlListPortCondition model
+            = new AccessControlListPortCondition().withPortType(PortType.DESTINATION_PORT)
+                .withLayer4Protocol(Layer4Protocol.TCP)
+                .withPorts(Arrays.asList("p"))
+                .withPortGroupNames(Arrays.asList("itvgbmhrixkwm", "ijejvegrhbpn"))
+                .withFlags(Arrays.asList("fbn"));
         model = BinaryData.fromObject(model).toObject(AccessControlListPortCondition.class);
-        Assertions.assertEquals(PortType.BIDIRECTIONAL, model.portType());
+        Assertions.assertEquals(PortType.DESTINATION_PORT, model.portType());
         Assertions.assertEquals(Layer4Protocol.TCP, model.layer4Protocol());
-        Assertions.assertEquals("hjoxo", model.ports().get(0));
-        Assertions.assertEquals("oljxkcgx", model.portGroupNames().get(0));
-        Assertions.assertEquals("zqujizdvoqytiby", model.flags().get(0));
+        Assertions.assertEquals("p", model.ports().get(0));
+        Assertions.assertEquals("itvgbmhrixkwm", model.portGroupNames().get(0));
+        Assertions.assertEquals("fbn", model.flags().get(0));
     }
 }

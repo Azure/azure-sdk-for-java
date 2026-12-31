@@ -12,10 +12,10 @@ public final class NetworkFabricSkusListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkFabricSkusListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"type\":\"SingleRack\",\"maxComputeRacks\":1477736921,\"maximumServerCount\":2104029750,\"supportedVersions\":[\"zwwy\",\"bdjzghximkg\",\"mxpqkjnpyriwn\"],\"details\":\"tcxmmqm\",\"provisioningState\":\"Accepted\"},\"id\":\"yjrexwdonbexfte\",\"name\":\"aubheeggzgrnqt\",\"type\":\"fozuumrtgjq\"}],\"nextLink\":\"cant\"}")
+            "{\"value\":[{\"properties\":{\"type\":\"MultiRack\",\"maxComputeRacks\":1665978464,\"maximumServerCount\":1846799026,\"supportedVersions\":[\"fxaqjyihjcwwv\"],\"details\":\"sckfavhk\",\"provisioningState\":\"Deleting\"},\"id\":\"wweifdy\",\"name\":\"aoex\",\"type\":\"guwnrdpuzlai\"},{\"properties\":{\"type\":\"SingleRack\",\"maxComputeRacks\":654956450,\"maximumServerCount\":813252480,\"supportedVersions\":[\"szamijxejpd\",\"liqwzutiyelrnhh\"],\"details\":\"vhqsz\",\"provisioningState\":\"Accepted\"},\"id\":\"vqmq\",\"name\":\"udptoqwrnfc\",\"type\":\"jthlokmx\"},{\"properties\":{\"type\":\"SingleRack\",\"maxComputeRacks\":1170193606,\"maximumServerCount\":943561507,\"supportedVersions\":[\"ejjxumowynjmo\",\"zmxuktdrsjtmnk\"],\"details\":\"o\",\"provisioningState\":\"Updating\"},\"id\":\"cfdts\",\"name\":\"iaxtyrnuh\",\"type\":\"fhepis\"}],\"nextLink\":\"cmlroiommemso\"}")
             .toObject(NetworkFabricSkusListResult.class);
-        Assertions.assertEquals(1477736921, model.value().get(0).maxComputeRacks());
-        Assertions.assertEquals(2104029750, model.value().get(0).maximumServerCount());
-        Assertions.assertEquals("cant", model.nextLink());
+        Assertions.assertEquals(1665978464, model.value().get(0).maxComputeRacks());
+        Assertions.assertEquals(1846799026, model.value().get(0).maximumServerCount());
+        Assertions.assertEquals("cmlroiommemso", model.nextLink());
     }
 }

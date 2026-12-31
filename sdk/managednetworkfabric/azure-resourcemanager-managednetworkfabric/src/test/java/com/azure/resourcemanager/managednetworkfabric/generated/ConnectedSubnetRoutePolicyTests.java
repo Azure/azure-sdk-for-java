@@ -13,19 +13,18 @@ public final class ConnectedSubnetRoutePolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ConnectedSubnetRoutePolicy model = BinaryData.fromString(
-            "{\"exportRoutePolicy\":{\"exportIpv4RoutePolicyId\":\"qnsqktcmb\",\"exportIpv6RoutePolicyId\":\"zzoslpkyb\"}}")
+            "{\"exportRoutePolicy\":{\"exportIpv4RoutePolicyId\":\"gtvgwyu\",\"exportIpv6RoutePolicyId\":\"elfnzzryiz\"}}")
             .toObject(ConnectedSubnetRoutePolicy.class);
-        Assertions.assertEquals("qnsqktcmb", model.exportRoutePolicy().exportIpv4RoutePolicyId());
-        Assertions.assertEquals("zzoslpkyb", model.exportRoutePolicy().exportIpv6RoutePolicyId());
+        Assertions.assertEquals("gtvgwyu", model.exportRoutePolicy().exportIpv4RoutePolicyId());
+        Assertions.assertEquals("elfnzzryiz", model.exportRoutePolicy().exportIpv6RoutePolicyId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ConnectedSubnetRoutePolicy model = new ConnectedSubnetRoutePolicy()
-            .withExportRoutePolicy(new L3ExportRoutePolicy().withExportIpv4RoutePolicyId("qnsqktcmb")
-                .withExportIpv6RoutePolicyId("zzoslpkyb"));
+        ConnectedSubnetRoutePolicy model = new ConnectedSubnetRoutePolicy().withExportRoutePolicy(
+            new L3ExportRoutePolicy().withExportIpv4RoutePolicyId("gtvgwyu").withExportIpv6RoutePolicyId("elfnzzryiz"));
         model = BinaryData.fromObject(model).toObject(ConnectedSubnetRoutePolicy.class);
-        Assertions.assertEquals("qnsqktcmb", model.exportRoutePolicy().exportIpv4RoutePolicyId());
-        Assertions.assertEquals("zzoslpkyb", model.exportRoutePolicy().exportIpv6RoutePolicyId());
+        Assertions.assertEquals("gtvgwyu", model.exportRoutePolicy().exportIpv4RoutePolicyId());
+        Assertions.assertEquals("elfnzzryiz", model.exportRoutePolicy().exportIpv6RoutePolicyId());
     }
 }

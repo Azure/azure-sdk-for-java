@@ -16,23 +16,23 @@ public final class PoliceRateConfigurationPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PoliceRateConfigurationProperties model = BinaryData.fromString(
-            "{\"bitRate\":{\"rate\":3873613137312097491,\"unit\":\"Mbps\"},\"burstSize\":{\"size\":5930186203336174884,\"unit\":\"Packets\"}}")
+            "{\"bitRate\":{\"rate\":6999697072420624032,\"unit\":\"Pps\"},\"burstSize\":{\"size\":4377043155269120576,\"unit\":\"KBytes\"}}")
             .toObject(PoliceRateConfigurationProperties.class);
-        Assertions.assertEquals(3873613137312097491L, model.bitRate().rate());
-        Assertions.assertEquals(BitRateUnit.MBPS, model.bitRate().unit());
-        Assertions.assertEquals(5930186203336174884L, model.burstSize().size());
-        Assertions.assertEquals(BurstSizeUnit.PACKETS, model.burstSize().unit());
+        Assertions.assertEquals(6999697072420624032L, model.bitRate().rate());
+        Assertions.assertEquals(BitRateUnit.PPS, model.bitRate().unit());
+        Assertions.assertEquals(4377043155269120576L, model.burstSize().size());
+        Assertions.assertEquals(BurstSizeUnit.KBYTES, model.burstSize().unit());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PoliceRateConfigurationProperties model = new PoliceRateConfigurationProperties()
-            .withBitRate(new BitRate().withRate(3873613137312097491L).withUnit(BitRateUnit.MBPS))
-            .withBurstSize(new BurstSize().withSize(5930186203336174884L).withUnit(BurstSizeUnit.PACKETS));
+            .withBitRate(new BitRate().withRate(6999697072420624032L).withUnit(BitRateUnit.PPS))
+            .withBurstSize(new BurstSize().withSize(4377043155269120576L).withUnit(BurstSizeUnit.KBYTES));
         model = BinaryData.fromObject(model).toObject(PoliceRateConfigurationProperties.class);
-        Assertions.assertEquals(3873613137312097491L, model.bitRate().rate());
-        Assertions.assertEquals(BitRateUnit.MBPS, model.bitRate().unit());
-        Assertions.assertEquals(5930186203336174884L, model.burstSize().size());
-        Assertions.assertEquals(BurstSizeUnit.PACKETS, model.burstSize().unit());
+        Assertions.assertEquals(6999697072420624032L, model.bitRate().rate());
+        Assertions.assertEquals(BitRateUnit.PPS, model.bitRate().unit());
+        Assertions.assertEquals(4377043155269120576L, model.burstSize().size());
+        Assertions.assertEquals(BurstSizeUnit.KBYTES, model.burstSize().unit());
     }
 }

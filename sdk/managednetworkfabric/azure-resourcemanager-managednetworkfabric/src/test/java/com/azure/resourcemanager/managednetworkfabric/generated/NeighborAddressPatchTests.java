@@ -12,15 +12,15 @@ public final class NeighborAddressPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NeighborAddressPatch model = BinaryData.fromString(
-            "{\"address\":\"shuvftwaivmuqkev\",\"bfdAdministrativeState\":\"RMA\",\"bgpAdministrativeState\":\"Disabled\",\"configurationState\":\"Succeeded\"}")
+            "{\"address\":\"fefndslvrqoemwsi\",\"bfdAdministrativeState\":\"MAT\",\"bgpAdministrativeState\":\"Disabled\",\"configurationState\":\"DeferredControl\"}")
             .toObject(NeighborAddressPatch.class);
-        Assertions.assertEquals("shuvftwaivmuqkev", model.address());
+        Assertions.assertEquals("fefndslvrqoemwsi", model.address());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NeighborAddressPatch model = new NeighborAddressPatch().withAddress("shuvftwaivmuqkev");
+        NeighborAddressPatch model = new NeighborAddressPatch().withAddress("fefndslvrqoemwsi");
         model = BinaryData.fromObject(model).toObject(NeighborAddressPatch.class);
-        Assertions.assertEquals("shuvftwaivmuqkev", model.address());
+        Assertions.assertEquals("fefndslvrqoemwsi", model.address());
     }
 }

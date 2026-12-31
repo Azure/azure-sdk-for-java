@@ -14,22 +14,21 @@ public final class NeighborGroupPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NeighborGroupPatchProperties model = BinaryData.fromString(
-            "{\"annotation\":\"bzayspzvri\",\"destination\":{\"ipv4Addresses\":[\"phmdzxplgtp\",\"dvatlzmgschn\",\"rsbkkzovlzdmnfmf\"],\"ipv6Addresses\":[\"afofu\",\"orimmo\",\"zwdehkkmvhz\",\"ovanyrva\"]}}")
+            "{\"annotation\":\"czezkhhlt\",\"destination\":{\"ipv4Addresses\":[\"hqo\",\"wjqo\"],\"ipv6Addresses\":[\"ayfbpcm\",\"plby\",\"rueqthwm\"]}}")
             .toObject(NeighborGroupPatchProperties.class);
-        Assertions.assertEquals("bzayspzvri", model.annotation());
-        Assertions.assertEquals("phmdzxplgtp", model.destination().ipv4Addresses().get(0));
-        Assertions.assertEquals("afofu", model.destination().ipv6Addresses().get(0));
+        Assertions.assertEquals("czezkhhlt", model.annotation());
+        Assertions.assertEquals("hqo", model.destination().ipv4Addresses().get(0));
+        Assertions.assertEquals("ayfbpcm", model.destination().ipv6Addresses().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NeighborGroupPatchProperties model = new NeighborGroupPatchProperties().withAnnotation("bzayspzvri")
-            .withDestination(new NeighborGroupDestinationPatch()
-                .withIpv4Addresses(Arrays.asList("phmdzxplgtp", "dvatlzmgschn", "rsbkkzovlzdmnfmf"))
-                .withIpv6Addresses(Arrays.asList("afofu", "orimmo", "zwdehkkmvhz", "ovanyrva")));
+        NeighborGroupPatchProperties model = new NeighborGroupPatchProperties().withAnnotation("czezkhhlt")
+            .withDestination(new NeighborGroupDestinationPatch().withIpv4Addresses(Arrays.asList("hqo", "wjqo"))
+                .withIpv6Addresses(Arrays.asList("ayfbpcm", "plby", "rueqthwm")));
         model = BinaryData.fromObject(model).toObject(NeighborGroupPatchProperties.class);
-        Assertions.assertEquals("bzayspzvri", model.annotation());
-        Assertions.assertEquals("phmdzxplgtp", model.destination().ipv4Addresses().get(0));
-        Assertions.assertEquals("afofu", model.destination().ipv6Addresses().get(0));
+        Assertions.assertEquals("czezkhhlt", model.annotation());
+        Assertions.assertEquals("hqo", model.destination().ipv4Addresses().get(0));
+        Assertions.assertEquals("ayfbpcm", model.destination().ipv6Addresses().get(0));
     }
 }

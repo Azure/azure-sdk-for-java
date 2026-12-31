@@ -24,7 +24,7 @@ public final class IpCommunitiesListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"annotation\":\"ijpbychcwhlhdz\",\"networkFabricId\":\"rlfcmeyxypx\",\"ipCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":5666178434728554722,\"wellKnownCommunities\":[\"Internet\",\"NoAdvertise\",\"GShut\"],\"communityMembers\":[\"vetpdezebvtkg\"]}],\"lastOperation\":{\"details\":\"adfh\"},\"configurationState\":\"Provisioned\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"EnabledDegraded\"},\"location\":\"xuounzzckogcva\",\"tags\":{\"dw\":\"ovnyoftsodi\",\"zqd\":\"lkuamxhojtnqeony\",\"mkztwzlw\":\"v\",\"pfe\":\"llhm\"},\"id\":\"rfuzedud\",\"name\":\"tgdvwatfvjvum\",\"type\":\"mbcflhycluounv\"}]}";
+            = "{\"value\":[{\"properties\":{\"annotation\":\"ajyife\",\"networkFabricId\":\"riomjdnkn\",\"ipCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":4896812693184283150,\"wellKnownCommunities\":[\"NoExport\",\"Internet\",\"Internet\",\"NoAdvertise\"],\"communityMembers\":[\"hkpko\"]},{\"action\":\"Permit\",\"sequenceNumber\":4100926364149688095,\"wellKnownCommunities\":[\"GShut\",\"NoAdvertise\",\"Internet\",\"NoExport\"],\"communityMembers\":[\"tvcdtgxsyfuhgmm\",\"xpsrl\",\"ppjqcwcpdaoskgt\"]},{\"action\":\"Deny\",\"sequenceNumber\":7631368507535197863,\"wellKnownCommunities\":[\"NoAdvertise\",\"Internet\",\"NoExport\"],\"communityMembers\":[\"jklmpbgrosxfdxr\",\"b\",\"mbbhluvdce\",\"uevnomzlre\"]}],\"lastOperation\":{\"details\":\"skiegtaenalep\"},\"configurationState\":\"DeferredControl\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"UnderMaintenance\"},\"location\":\"aodbhgxbadbo\",\"tags\":{\"trv\":\"mihggvyhqwyxb\",\"dsclqwkddgepu\":\"ynlslgxif\"},\"id\":\"ambzfxgshaq\",\"name\":\"ueq\",\"type\":\"niagzmyxsoxqa\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,18 +34,18 @@ public final class IpCommunitiesListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<IpCommunity> response
-            = manager.ipCommunities().listByResourceGroup("uuudrwizznkrar", com.azure.core.util.Context.NONE);
+            = manager.ipCommunities().listByResourceGroup("rnw", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("xuounzzckogcva", response.iterator().next().location());
-        Assertions.assertEquals("ovnyoftsodi", response.iterator().next().tags().get("dw"));
-        Assertions.assertEquals("ijpbychcwhlhdz", response.iterator().next().annotation());
+        Assertions.assertEquals("aodbhgxbadbo", response.iterator().next().location());
+        Assertions.assertEquals("mihggvyhqwyxb", response.iterator().next().tags().get("trv"));
+        Assertions.assertEquals("ajyife", response.iterator().next().annotation());
         Assertions.assertEquals(CommunityActionTypes.PERMIT,
             response.iterator().next().ipCommunityRules().get(0).action());
-        Assertions.assertEquals(5666178434728554722L,
+        Assertions.assertEquals(4896812693184283150L,
             response.iterator().next().ipCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals(WellKnownCommunities.INTERNET,
+        Assertions.assertEquals(WellKnownCommunities.NO_EXPORT,
             response.iterator().next().ipCommunityRules().get(0).wellKnownCommunities().get(0));
-        Assertions.assertEquals("vetpdezebvtkg",
+        Assertions.assertEquals("hkpko",
             response.iterator().next().ipCommunityRules().get(0).communityMembers().get(0));
     }
 }

@@ -24,69 +24,70 @@ public final class L3IsolationDomainPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         L3IsolationDomainProperties model = BinaryData.fromString(
-            "{\"annotation\":\"skkfmk\",\"redistributeConnectedSubnets\":\"False\",\"redistributeStaticRoutes\":\"False\",\"aggregateRouteConfiguration\":{\"ipv4Routes\":[{\"prefix\":\"bkkqvjcte\"},{\"prefix\":\"edlrslskkzpxvj\"},{\"prefix\":\"zdpv\"},{\"prefix\":\"cojhpcnabx\"}],\"ipv6Routes\":[{\"prefix\":\"nggy\"},{\"prefix\":\"e\"},{\"prefix\":\"vzilmhiv\"},{\"prefix\":\"kwwwnckn\"}]},\"connectedSubnetRoutePolicy\":{\"exportRoutePolicy\":{\"exportIpv4RoutePolicyId\":\"jlskzptjxulweu\",\"exportIpv6RoutePolicyId\":\"rthxqlehmcg\"}},\"networkFabricId\":\"jei\",\"staticRouteRoutePolicy\":{\"exportRoutePolicy\":{\"exportIpv4RoutePolicyId\":\"oka\",\"exportIpv6RoutePolicyId\":\"fejvqn\"}},\"uniqueRdConfiguration\":{\"uniqueRds\":[\"q\"]},\"v4routePrefixLimit\":{\"hardLimit\":2120944830,\"threshold\":1689217282},\"v6routePrefixLimit\":{\"hardLimit\":955211490,\"threshold\":1634987972},\"lastOperation\":{\"details\":\"thhzagjfw\"},\"exportPolicyConfiguration\":{\"exportPolicies\":[\"LocalRib\",\"Pre-Policy\",\"Post-Policy\",\"All\"]},\"configurationState\":\"Deprovisioned\",\"provisioningState\":\"Failed\",\"administrativeState\":\"UnderMaintenance\"}")
+            "{\"annotation\":\"nhr\",\"redistributeConnectedSubnets\":\"False\",\"redistributeStaticRoutes\":\"False\",\"aggregateRouteConfiguration\":{\"ipv4Routes\":[{\"prefix\":\"jdopggorwjo\"},{\"prefix\":\"trotpvclpofyrl\"},{\"prefix\":\"wkpts\"}],\"ipv6Routes\":[{\"prefix\":\"jgvhxcc\"},{\"prefix\":\"mkakmkook\"}]},\"connectedSubnetRoutePolicy\":{\"exportRoutePolicy\":{\"exportIpv4RoutePolicyId\":\"mgvmuy\",\"exportIpv6RoutePolicyId\":\"mlwktfo\"}},\"networkFabricId\":\"zkroyrdur\",\"staticRouteRoutePolicy\":{\"exportRoutePolicy\":{\"exportIpv4RoutePolicyId\":\"qjimejtgzjxxlfej\",\"exportIpv6RoutePolicyId\":\"uqloiwyayyzivrmi\"}},\"uniqueRdConfiguration\":{\"uniqueRds\":[\"lhchwhrktjleif\",\"bfi\",\"lhxfnsmycj\",\"wlyeyz\"]},\"v4routePrefixLimit\":{\"hardLimit\":715436858,\"threshold\":1405501040},\"v6routePrefixLimit\":{\"hardLimit\":1263301407,\"threshold\":1748915450},\"lastOperation\":{\"details\":\"uwod\"},\"exportPolicyConfiguration\":{\"exportPolicies\":[\"All\",\"LocalRib\"]},\"configurationState\":\"Accepted\",\"provisioningState\":\"Canceled\",\"administrativeState\":\"Disabled\"}")
             .toObject(L3IsolationDomainProperties.class);
-        Assertions.assertEquals("skkfmk", model.annotation());
+        Assertions.assertEquals("nhr", model.annotation());
         Assertions.assertEquals(RedistributeConnectedSubnets.FALSE, model.redistributeConnectedSubnets());
         Assertions.assertEquals(RedistributeStaticRoutes.FALSE, model.redistributeStaticRoutes());
-        Assertions.assertEquals("bkkqvjcte", model.aggregateRouteConfiguration().ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("nggy", model.aggregateRouteConfiguration().ipv6Routes().get(0).prefix());
-        Assertions.assertEquals("jlskzptjxulweu",
+        Assertions.assertEquals("jdopggorwjo", model.aggregateRouteConfiguration().ipv4Routes().get(0).prefix());
+        Assertions.assertEquals("jgvhxcc", model.aggregateRouteConfiguration().ipv6Routes().get(0).prefix());
+        Assertions.assertEquals("mgvmuy",
             model.connectedSubnetRoutePolicy().exportRoutePolicy().exportIpv4RoutePolicyId());
-        Assertions.assertEquals("rthxqlehmcg",
+        Assertions.assertEquals("mlwktfo",
             model.connectedSubnetRoutePolicy().exportRoutePolicy().exportIpv6RoutePolicyId());
-        Assertions.assertEquals("jei", model.networkFabricId());
-        Assertions.assertEquals("oka", model.staticRouteRoutePolicy().exportRoutePolicy().exportIpv4RoutePolicyId());
-        Assertions.assertEquals("fejvqn", model.staticRouteRoutePolicy().exportRoutePolicy().exportIpv6RoutePolicyId());
-        Assertions.assertEquals(2120944830, model.v4routePrefixLimit().hardLimit());
-        Assertions.assertEquals(1689217282, model.v4routePrefixLimit().threshold());
-        Assertions.assertEquals(955211490, model.v6routePrefixLimit().hardLimit());
-        Assertions.assertEquals(1634987972, model.v6routePrefixLimit().threshold());
-        Assertions.assertEquals(BmpExportPolicy.LOCAL_RIB, model.exportPolicyConfiguration().exportPolicies().get(0));
+        Assertions.assertEquals("zkroyrdur", model.networkFabricId());
+        Assertions.assertEquals("qjimejtgzjxxlfej",
+            model.staticRouteRoutePolicy().exportRoutePolicy().exportIpv4RoutePolicyId());
+        Assertions.assertEquals("uqloiwyayyzivrmi",
+            model.staticRouteRoutePolicy().exportRoutePolicy().exportIpv6RoutePolicyId());
+        Assertions.assertEquals(715436858, model.v4routePrefixLimit().hardLimit());
+        Assertions.assertEquals(1405501040, model.v4routePrefixLimit().threshold());
+        Assertions.assertEquals(1263301407, model.v6routePrefixLimit().hardLimit());
+        Assertions.assertEquals(1748915450, model.v6routePrefixLimit().threshold());
+        Assertions.assertEquals(BmpExportPolicy.ALL, model.exportPolicyConfiguration().exportPolicies().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        L3IsolationDomainProperties model = new L3IsolationDomainProperties().withAnnotation("skkfmk")
+        L3IsolationDomainProperties model = new L3IsolationDomainProperties().withAnnotation("nhr")
             .withRedistributeConnectedSubnets(RedistributeConnectedSubnets.FALSE)
             .withRedistributeStaticRoutes(RedistributeStaticRoutes.FALSE)
             .withAggregateRouteConfiguration(new AggregateRouteConfiguration()
-                .withIpv4Routes(Arrays.asList(new AggregateRoute().withPrefix("bkkqvjcte"),
-                    new AggregateRoute().withPrefix("edlrslskkzpxvj"), new AggregateRoute().withPrefix("zdpv"),
-                    new AggregateRoute().withPrefix("cojhpcnabx")))
-                .withIpv6Routes(
-                    Arrays.asList(new AggregateRoute().withPrefix("nggy"), new AggregateRoute().withPrefix("e"),
-                        new AggregateRoute().withPrefix("vzilmhiv"), new AggregateRoute().withPrefix("kwwwnckn"))))
-            .withConnectedSubnetRoutePolicy(new ConnectedSubnetRoutePolicy()
-                .withExportRoutePolicy(new L3ExportRoutePolicy().withExportIpv4RoutePolicyId("jlskzptjxulweu")
-                    .withExportIpv6RoutePolicyId("rthxqlehmcg")))
-            .withNetworkFabricId("jei")
-            .withStaticRouteRoutePolicy(new StaticRouteRoutePolicy().withExportRoutePolicy(
-                new L3ExportRoutePolicy().withExportIpv4RoutePolicyId("oka").withExportIpv6RoutePolicyId("fejvqn")))
+                .withIpv4Routes(Arrays.asList(new AggregateRoute().withPrefix("jdopggorwjo"),
+                    new AggregateRoute().withPrefix("trotpvclpofyrl"), new AggregateRoute().withPrefix("wkpts")))
+                .withIpv6Routes(Arrays.asList(new AggregateRoute().withPrefix("jgvhxcc"),
+                    new AggregateRoute().withPrefix("mkakmkook"))))
+            .withConnectedSubnetRoutePolicy(new ConnectedSubnetRoutePolicy().withExportRoutePolicy(
+                new L3ExportRoutePolicy().withExportIpv4RoutePolicyId("mgvmuy").withExportIpv6RoutePolicyId("mlwktfo")))
+            .withNetworkFabricId("zkroyrdur")
+            .withStaticRouteRoutePolicy(new StaticRouteRoutePolicy()
+                .withExportRoutePolicy(new L3ExportRoutePolicy().withExportIpv4RoutePolicyId("qjimejtgzjxxlfej")
+                    .withExportIpv6RoutePolicyId("uqloiwyayyzivrmi")))
             .withUniqueRdConfiguration(new L3UniqueRouteDistinguisherProperties())
-            .withV4routePrefixLimit(
-                new RoutePrefixLimitProperties().withHardLimit(2120944830).withThreshold(1689217282))
-            .withV6routePrefixLimit(new RoutePrefixLimitProperties().withHardLimit(955211490).withThreshold(1634987972))
-            .withExportPolicyConfiguration(
-                new BmpExportPolicyProperties().withExportPolicies(Arrays.asList(BmpExportPolicy.LOCAL_RIB,
-                    BmpExportPolicy.PRE_POLICY, BmpExportPolicy.POST_POLICY, BmpExportPolicy.ALL)));
+            .withV4routePrefixLimit(new RoutePrefixLimitProperties().withHardLimit(715436858).withThreshold(1405501040))
+            .withV6routePrefixLimit(
+                new RoutePrefixLimitProperties().withHardLimit(1263301407).withThreshold(1748915450))
+            .withExportPolicyConfiguration(new BmpExportPolicyProperties()
+                .withExportPolicies(Arrays.asList(BmpExportPolicy.ALL, BmpExportPolicy.LOCAL_RIB)));
         model = BinaryData.fromObject(model).toObject(L3IsolationDomainProperties.class);
-        Assertions.assertEquals("skkfmk", model.annotation());
+        Assertions.assertEquals("nhr", model.annotation());
         Assertions.assertEquals(RedistributeConnectedSubnets.FALSE, model.redistributeConnectedSubnets());
         Assertions.assertEquals(RedistributeStaticRoutes.FALSE, model.redistributeStaticRoutes());
-        Assertions.assertEquals("bkkqvjcte", model.aggregateRouteConfiguration().ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("nggy", model.aggregateRouteConfiguration().ipv6Routes().get(0).prefix());
-        Assertions.assertEquals("jlskzptjxulweu",
+        Assertions.assertEquals("jdopggorwjo", model.aggregateRouteConfiguration().ipv4Routes().get(0).prefix());
+        Assertions.assertEquals("jgvhxcc", model.aggregateRouteConfiguration().ipv6Routes().get(0).prefix());
+        Assertions.assertEquals("mgvmuy",
             model.connectedSubnetRoutePolicy().exportRoutePolicy().exportIpv4RoutePolicyId());
-        Assertions.assertEquals("rthxqlehmcg",
+        Assertions.assertEquals("mlwktfo",
             model.connectedSubnetRoutePolicy().exportRoutePolicy().exportIpv6RoutePolicyId());
-        Assertions.assertEquals("jei", model.networkFabricId());
-        Assertions.assertEquals("oka", model.staticRouteRoutePolicy().exportRoutePolicy().exportIpv4RoutePolicyId());
-        Assertions.assertEquals("fejvqn", model.staticRouteRoutePolicy().exportRoutePolicy().exportIpv6RoutePolicyId());
-        Assertions.assertEquals(2120944830, model.v4routePrefixLimit().hardLimit());
-        Assertions.assertEquals(1689217282, model.v4routePrefixLimit().threshold());
-        Assertions.assertEquals(955211490, model.v6routePrefixLimit().hardLimit());
-        Assertions.assertEquals(1634987972, model.v6routePrefixLimit().threshold());
-        Assertions.assertEquals(BmpExportPolicy.LOCAL_RIB, model.exportPolicyConfiguration().exportPolicies().get(0));
+        Assertions.assertEquals("zkroyrdur", model.networkFabricId());
+        Assertions.assertEquals("qjimejtgzjxxlfej",
+            model.staticRouteRoutePolicy().exportRoutePolicy().exportIpv4RoutePolicyId());
+        Assertions.assertEquals("uqloiwyayyzivrmi",
+            model.staticRouteRoutePolicy().exportRoutePolicy().exportIpv6RoutePolicyId());
+        Assertions.assertEquals(715436858, model.v4routePrefixLimit().hardLimit());
+        Assertions.assertEquals(1405501040, model.v4routePrefixLimit().threshold());
+        Assertions.assertEquals(1263301407, model.v6routePrefixLimit().hardLimit());
+        Assertions.assertEquals(1748915450, model.v6routePrefixLimit().threshold());
+        Assertions.assertEquals(BmpExportPolicy.ALL, model.exportPolicyConfiguration().exportPolicies().get(0));
     }
 }

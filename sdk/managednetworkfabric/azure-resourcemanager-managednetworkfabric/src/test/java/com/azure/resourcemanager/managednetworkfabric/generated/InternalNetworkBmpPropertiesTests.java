@@ -16,24 +16,23 @@ public final class InternalNetworkBmpPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         InternalNetworkBmpProperties model = BinaryData.fromString(
-            "{\"neighborIpExclusions\":[\"bgnixxoww\",\"kyfwnwpiwxeiicr\",\"p\",\"pk\"],\"bmpConfigurationState\":\"Disabled\",\"exportPolicyConfiguration\":{\"exportPolicies\":[\"Pre-Policy\",\"All\",\"Pre-Policy\",\"Post-Policy\"]}}")
+            "{\"neighborIpExclusions\":[\"qgq\",\"lxrhgtvh\",\"tqqykbkkteozejog\",\"korvvm\"],\"bmpConfigurationState\":\"Enabled\",\"exportPolicyConfiguration\":{\"exportPolicies\":[\"LocalRib\",\"Pre-Policy\"]}}")
             .toObject(InternalNetworkBmpProperties.class);
-        Assertions.assertEquals("bgnixxoww", model.neighborIpExclusions().get(0));
-        Assertions.assertEquals(BmpConfigurationState.DISABLED, model.bmpConfigurationState());
-        Assertions.assertEquals(BmpExportPolicy.PRE_POLICY, model.exportPolicyConfiguration().exportPolicies().get(0));
+        Assertions.assertEquals("qgq", model.neighborIpExclusions().get(0));
+        Assertions.assertEquals(BmpConfigurationState.ENABLED, model.bmpConfigurationState());
+        Assertions.assertEquals(BmpExportPolicy.LOCAL_RIB, model.exportPolicyConfiguration().exportPolicies().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         InternalNetworkBmpProperties model = new InternalNetworkBmpProperties()
-            .withNeighborIpExclusions(Arrays.asList("bgnixxoww", "kyfwnwpiwxeiicr", "p", "pk"))
-            .withBmpConfigurationState(BmpConfigurationState.DISABLED)
-            .withExportPolicyConfiguration(
-                new BmpExportPolicyProperties().withExportPolicies(Arrays.asList(BmpExportPolicy.PRE_POLICY,
-                    BmpExportPolicy.ALL, BmpExportPolicy.PRE_POLICY, BmpExportPolicy.POST_POLICY)));
+            .withNeighborIpExclusions(Arrays.asList("qgq", "lxrhgtvh", "tqqykbkkteozejog", "korvvm"))
+            .withBmpConfigurationState(BmpConfigurationState.ENABLED)
+            .withExportPolicyConfiguration(new BmpExportPolicyProperties()
+                .withExportPolicies(Arrays.asList(BmpExportPolicy.LOCAL_RIB, BmpExportPolicy.PRE_POLICY)));
         model = BinaryData.fromObject(model).toObject(InternalNetworkBmpProperties.class);
-        Assertions.assertEquals("bgnixxoww", model.neighborIpExclusions().get(0));
-        Assertions.assertEquals(BmpConfigurationState.DISABLED, model.bmpConfigurationState());
-        Assertions.assertEquals(BmpExportPolicy.PRE_POLICY, model.exportPolicyConfiguration().exportPolicies().get(0));
+        Assertions.assertEquals("qgq", model.neighborIpExclusions().get(0));
+        Assertions.assertEquals(BmpConfigurationState.ENABLED, model.bmpConfigurationState());
+        Assertions.assertEquals(BmpExportPolicy.LOCAL_RIB, model.exportPolicyConfiguration().exportPolicies().get(0));
     }
 }

@@ -27,7 +27,7 @@ public final class AccessControlListsGetByResourceGroupWithResponseMockTests {
     @Test
     public void testGetByResourceGroupWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"annotation\":\"wgljfatezdxqhjep\",\"configurationType\":\"File\",\"aclsUrl\":\"myomjeflgnieeq\",\"defaultAction\":\"Permit\",\"matchConfigurations\":[{\"matchConfigurationName\":\"nnduxkepga\",\"sequenceNumber\":9201835691172142957,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{},{},{}],\"actions\":[{},{},{},{}]},{\"matchConfigurationName\":\"uterrcanlpfqddww\",\"sequenceNumber\":8521131056616640540,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{},{}],\"actions\":[{},{}]},{\"matchConfigurationName\":\"my\",\"sequenceNumber\":1495221622507288048,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{}],\"actions\":[{},{}]}],\"dynamicMatchConfigurations\":[{\"ipGroups\":[{}],\"vlanGroups\":[{},{},{},{}],\"portGroups\":[{}]}],\"lastSyncedTime\":\"2021-06-19T06:45:38Z\",\"aclType\":\"ControlPlaneAcl\",\"deviceRole\":\"CE\",\"globalAccessControlListActions\":{\"enableCount\":\"True\"},\"lastOperation\":{\"details\":\"d\"},\"networkFabricIds\":[\"jzxr\",\"xjiraupirvdonkaq\",\"gvgjg\"],\"controlPlaneAclConfiguration\":[{\"ipAddressType\":\"IPv4\",\"matchConfigurations\":[{}]},{\"ipAddressType\":\"IPv6\",\"matchConfigurations\":[{},{},{}]}],\"configurationState\":\"PendingCommit\",\"provisioningState\":\"Deleting\",\"administrativeState\":\"EnabledDegraded\"},\"location\":\"hnx\",\"tags\":{\"wq\":\"frnkts\",\"kstt\":\"arjteqlujmmknia\"},\"id\":\"imeztas\",\"name\":\"l\",\"type\":\"mecweohlerpt\"}";
+            = "{\"properties\":{\"annotation\":\"jd\",\"configurationType\":\"Inline\",\"aclsUrl\":\"iqwixsdxxflw\",\"defaultAction\":\"Permit\",\"matchConfigurations\":[{\"matchConfigurationName\":\"hrguq\",\"sequenceNumber\":4563988437652995726,\"ipAddressType\":\"IPv4\",\"matchConditions\":[{},{},{},{}],\"actions\":[{}]},{\"matchConfigurationName\":\"zjz\",\"sequenceNumber\":8010061628620565124,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{},{},{},{}],\"actions\":[{},{},{},{}]},{\"matchConfigurationName\":\"ayfklbg\",\"sequenceNumber\":8737096177798529526,\"ipAddressType\":\"IPv4\",\"matchConditions\":[{},{}],\"actions\":[{},{}]},{\"matchConfigurationName\":\"znv\",\"sequenceNumber\":3290534915727742651,\"ipAddressType\":\"IPv6\",\"matchConditions\":[{}],\"actions\":[{}]}],\"dynamicMatchConfigurations\":[{\"ipGroups\":[{}],\"vlanGroups\":[{}],\"portGroups\":[{},{}]},{\"ipGroups\":[{}],\"vlanGroups\":[{},{},{}],\"portGroups\":[{},{},{}]},{\"ipGroups\":[{}],\"vlanGroups\":[{},{},{},{}],\"portGroups\":[{}]}],\"lastSyncedTime\":\"2020-12-28T01:21:41Z\",\"aclType\":\"ControlPlaneAcl\",\"deviceRole\":\"CE\",\"globalAccessControlListActions\":{\"enableCount\":\"True\"},\"lastOperation\":{\"details\":\"oqqseoinxkot\"},\"networkFabricIds\":[\"lgnwwjikg\",\"wdcz\",\"kz\"],\"controlPlaneAclConfiguration\":[{\"ipAddressType\":\"IPv6\",\"matchConfigurations\":[{}]},{\"ipAddressType\":\"IPv6\",\"matchConfigurations\":[{},{},{},{}]},{\"ipAddressType\":\"IPv4\",\"matchConfigurations\":[{},{},{}]},{\"ipAddressType\":\"IPv6\",\"matchConfigurations\":[{},{}]}],\"configurationState\":\"PendingAdministrativeUpdate\",\"provisioningState\":\"Updating\",\"administrativeState\":\"UnderMaintenance\"},\"location\":\"legucemagsylj\",\"tags\":{\"a\":\"zqhph\",\"jkjopbg\":\"mikqvn\",\"k\":\"zrgyrldoalldglz\"},\"id\":\"ftjrederkvbdvl\",\"name\":\"zkxaujj\",\"type\":\"yztghdwrvffjpwsz\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,21 +37,21 @@ public final class AccessControlListsGetByResourceGroupWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AccessControlList response = manager.accessControlLists()
-            .getByResourceGroupWithResponse("fb", "b", com.azure.core.util.Context.NONE)
+            .getByResourceGroupWithResponse("rppwksixho", "nvydxjkdsqe", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("hnx", response.location());
-        Assertions.assertEquals("frnkts", response.tags().get("wq"));
-        Assertions.assertEquals("wgljfatezdxqhjep", response.annotation());
-        Assertions.assertEquals(ConfigurationType.FILE, response.configurationType());
-        Assertions.assertEquals("myomjeflgnieeq", response.aclsUrl());
+        Assertions.assertEquals("legucemagsylj", response.location());
+        Assertions.assertEquals("zqhph", response.tags().get("a"));
+        Assertions.assertEquals("jd", response.annotation());
+        Assertions.assertEquals(ConfigurationType.INLINE, response.configurationType());
+        Assertions.assertEquals("iqwixsdxxflw", response.aclsUrl());
         Assertions.assertEquals(CommunityActionTypes.PERMIT, response.defaultAction());
-        Assertions.assertEquals("nnduxkepga", response.matchConfigurations().get(0).matchConfigurationName());
-        Assertions.assertEquals(9201835691172142957L, response.matchConfigurations().get(0).sequenceNumber());
-        Assertions.assertEquals(IpAddressType.IPV6, response.matchConfigurations().get(0).ipAddressType());
+        Assertions.assertEquals("hrguq", response.matchConfigurations().get(0).matchConfigurationName());
+        Assertions.assertEquals(4563988437652995726L, response.matchConfigurations().get(0).sequenceNumber());
+        Assertions.assertEquals(IpAddressType.IPV4, response.matchConfigurations().get(0).ipAddressType());
         Assertions.assertEquals(AclType.CONTROL_PLANE_ACL, response.aclType());
         Assertions.assertEquals(DeviceRole.CE, response.deviceRole());
         Assertions.assertEquals(BooleanEnumProperty.TRUE, response.globalAccessControlListActions().enableCount());
-        Assertions.assertEquals(IpAddressType.IPV4, response.controlPlaneAclConfiguration().get(0).ipAddressType());
+        Assertions.assertEquals(IpAddressType.IPV6, response.controlPlaneAclConfiguration().get(0).ipAddressType());
     }
 }

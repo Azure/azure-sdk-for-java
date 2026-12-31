@@ -13,19 +13,19 @@ public final class ControlPlaneAclTtlMatchConditionPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ControlPlaneAclTtlMatchConditionPatch model
-            = BinaryData.fromString("{\"ttlValue\":\"antuygdhgaqipirp\",\"ttlMatchType\":\"lt\"}")
+            = BinaryData.fromString("{\"ttlValue\":\"maxxijvskwsdgkjg\",\"ttlMatchType\":\"neq\"}")
                 .toObject(ControlPlaneAclTtlMatchConditionPatch.class);
-        Assertions.assertEquals("antuygdhgaqipirp", model.ttlValue());
-        Assertions.assertEquals(ControlPlaneAclTtlMatchType.LESSER_THAN, model.ttlMatchType());
+        Assertions.assertEquals("maxxijvskwsdgkjg", model.ttlValue());
+        Assertions.assertEquals(ControlPlaneAclTtlMatchType.NOT_EQUALS, model.ttlMatchType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ControlPlaneAclTtlMatchConditionPatch model
-            = new ControlPlaneAclTtlMatchConditionPatch().withTtlValue("antuygdhgaqipirp")
-                .withTtlMatchType(ControlPlaneAclTtlMatchType.LESSER_THAN);
+            = new ControlPlaneAclTtlMatchConditionPatch().withTtlValue("maxxijvskwsdgkjg")
+                .withTtlMatchType(ControlPlaneAclTtlMatchType.NOT_EQUALS);
         model = BinaryData.fromObject(model).toObject(ControlPlaneAclTtlMatchConditionPatch.class);
-        Assertions.assertEquals("antuygdhgaqipirp", model.ttlValue());
-        Assertions.assertEquals(ControlPlaneAclTtlMatchType.LESSER_THAN, model.ttlMatchType());
+        Assertions.assertEquals("maxxijvskwsdgkjg", model.ttlValue());
+        Assertions.assertEquals(ControlPlaneAclTtlMatchType.NOT_EQUALS, model.ttlMatchType());
     }
 }

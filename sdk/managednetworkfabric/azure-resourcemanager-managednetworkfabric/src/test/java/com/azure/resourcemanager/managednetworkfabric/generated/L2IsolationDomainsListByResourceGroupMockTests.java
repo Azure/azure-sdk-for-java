@@ -24,7 +24,7 @@ public final class L2IsolationDomainsListByResourceGroupMockTests {
     @Test
     public void testListByResourceGroup() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"networkFabricId\":\"a\",\"vlanId\":1903487234,\"mtu\":1935035671,\"extendedVlan\":\"Enabled\",\"networkToNetworkInterconnectId\":\"hwnithxnainssvrk\",\"lastOperation\":{\"details\":\"ylioguwshrmcpbm\"},\"configurationState\":\"Deprovisioning\",\"provisioningState\":\"Failed\",\"administrativeState\":\"EnabledDegraded\",\"annotation\":\"bblwkqztqrnreyjf\"},\"identity\":{\"principalId\":\"weevtunjdclu\",\"tenantId\":\"sjfpsyq\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"xz\":{\"principalId\":\"mfkexhiwmkl\",\"clientId\":\"kgxcewzg\"},\"efilncyqnkp\":{\"principalId\":\"tcrccttedzyz\",\"clientId\":\"sjuthsy\"},\"tm\":{\"principalId\":\"fmpz\",\"clientId\":\"erjckzxdlupgt\"},\"yzgrrllzxx\":{\"principalId\":\"zbfoiavpglntnsi\",\"clientId\":\"yitjwsd\"}}},\"location\":\"mhenqn\",\"tags\":{\"bxvexusjfjuphjju\":\"mk\",\"atl\":\"ksvjtgpy\",\"xqmmxjdk\":\"si\"},\"id\":\"yzil\",\"name\":\"lfgow\",\"type\":\"vx\"}]}";
+            = "{\"value\":[{\"properties\":{\"networkFabricId\":\"hisxz\",\"vlanId\":1155003347,\"mtu\":600751444,\"extendedVlan\":\"Disabled\",\"networkToNetworkInterconnectId\":\"zxbupsxqoj\",\"lastOperation\":{\"details\":\"cg\"},\"configurationState\":\"DeferredControl\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"RMA\",\"annotation\":\"wkr\"},\"identity\":{\"principalId\":\"lmwfncwlwov\",\"tenantId\":\"bomjby\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"aaylcp\":{\"principalId\":\"b\",\"clientId\":\"aljwfnc\"},\"unntqqguhv\":{\"principalId\":\"mx\",\"clientId\":\"ppqajdm\"}}},\"location\":\"rzimin\",\"tags\":{\"dlclxxquyff\":\"zfwfuxdtpjcsqk\",\"b\":\"qombdsgqxacidu\"},\"id\":\"zhdjbyf\",\"name\":\"fuajnhpyyleku\",\"type\":\"iw\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,17 +34,17 @@ public final class L2IsolationDomainsListByResourceGroupMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<L2IsolationDomain> response
-            = manager.l2IsolationDomains().listByResourceGroup("lfwmajl", com.azure.core.util.Context.NONE);
+            = manager.l2IsolationDomains().listByResourceGroup("cemcotwfuo", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("mhenqn", response.iterator().next().location());
-        Assertions.assertEquals("mk", response.iterator().next().tags().get("bxvexusjfjuphjju"));
+        Assertions.assertEquals("rzimin", response.iterator().next().location());
+        Assertions.assertEquals("zfwfuxdtpjcsqk", response.iterator().next().tags().get("dlclxxquyff"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED,
             response.iterator().next().identity().type());
-        Assertions.assertEquals("a", response.iterator().next().networkFabricId());
-        Assertions.assertEquals(1903487234, response.iterator().next().vlanId());
-        Assertions.assertEquals(1935035671, response.iterator().next().mtu());
-        Assertions.assertEquals(ExtendedVlan.ENABLED, response.iterator().next().extendedVlan());
-        Assertions.assertEquals("hwnithxnainssvrk", response.iterator().next().networkToNetworkInterconnectId());
-        Assertions.assertEquals("bblwkqztqrnreyjf", response.iterator().next().annotation());
+        Assertions.assertEquals("hisxz", response.iterator().next().networkFabricId());
+        Assertions.assertEquals(1155003347, response.iterator().next().vlanId());
+        Assertions.assertEquals(600751444, response.iterator().next().mtu());
+        Assertions.assertEquals(ExtendedVlan.DISABLED, response.iterator().next().extendedVlan());
+        Assertions.assertEquals("zxbupsxqoj", response.iterator().next().networkToNetworkInterconnectId());
+        Assertions.assertEquals("wkr", response.iterator().next().annotation());
     }
 }

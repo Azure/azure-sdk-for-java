@@ -16,7 +16,7 @@ public final class ManagedServiceIdentityPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ManagedServiceIdentityPatch model = BinaryData.fromString(
-            "{\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"tpbnfnqtxjtoma\":{\"principalId\":\"gydlqidywm\",\"clientId\":\"ptyrilkfbnrqqxv\"},\"f\":{\"principalId\":\"wbnfddepl\",\"clientId\":\"qjn\"}}}")
+            "{\"type\":\"UserAssigned\",\"userAssignedIdentities\":{\"hceopvkvtwf\":{\"principalId\":\"wxlwme\",\"clientId\":\"ohxp\"},\"cjfwblqhxk\":{\"principalId\":\"sobpbo\",\"clientId\":\"mmlcdyarng\"}}}")
             .toObject(ManagedServiceIdentityPatch.class);
         Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.type());
     }
@@ -26,7 +26,7 @@ public final class ManagedServiceIdentityPatchTests {
         ManagedServiceIdentityPatch model
             = new ManagedServiceIdentityPatch().withType(ManagedServiceIdentityType.USER_ASSIGNED)
                 .withUserAssignedIdentities(
-                    mapOf("tpbnfnqtxjtoma", new UserAssignedIdentity(), "f", new UserAssignedIdentity()));
+                    mapOf("hceopvkvtwf", new UserAssignedIdentity(), "cjfwblqhxk", new UserAssignedIdentity()));
         model = BinaryData.fromObject(model).toObject(ManagedServiceIdentityPatch.class);
         Assertions.assertEquals(ManagedServiceIdentityType.USER_ASSIGNED, model.type());
     }

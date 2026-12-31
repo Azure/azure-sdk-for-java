@@ -13,25 +13,25 @@ public final class RouteTargetInformationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         RouteTargetInformation model = BinaryData.fromString(
-            "{\"importIpv4RouteTargets\":[\"vqokql\",\"jqgir\"],\"importIpv6RouteTargets\":[\"lyvxchp\"],\"exportIpv4RouteTargets\":[\"tsfaeuh\",\"wsknstvzuzhasup\",\"lppdpgz\",\"zqazvb\"],\"exportIpv6RouteTargets\":[\"kptgongruat\",\"yiysjqheni\",\"beqngubabyjde\",\"ysc\"]}")
+            "{\"importIpv4RouteTargets\":[\"nje\",\"lhtrxbozpcj\",\"nwjzbqblxrnwvdsv\",\"qizawwsds\"],\"importIpv6RouteTargets\":[\"fhjxsawo\",\"auf\",\"hxfqkmw\"],\"exportIpv4RouteTargets\":[\"q\"],\"exportIpv6RouteTargets\":[\"bmrno\",\"ocjnzdaiovrbhr\",\"qphkv\"]}")
             .toObject(RouteTargetInformation.class);
-        Assertions.assertEquals("vqokql", model.importIpv4RouteTargets().get(0));
-        Assertions.assertEquals("lyvxchp", model.importIpv6RouteTargets().get(0));
-        Assertions.assertEquals("tsfaeuh", model.exportIpv4RouteTargets().get(0));
-        Assertions.assertEquals("kptgongruat", model.exportIpv6RouteTargets().get(0));
+        Assertions.assertEquals("nje", model.importIpv4RouteTargets().get(0));
+        Assertions.assertEquals("fhjxsawo", model.importIpv6RouteTargets().get(0));
+        Assertions.assertEquals("q", model.exportIpv4RouteTargets().get(0));
+        Assertions.assertEquals("bmrno", model.exportIpv6RouteTargets().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        RouteTargetInformation model
-            = new RouteTargetInformation().withImportIpv4RouteTargets(Arrays.asList("vqokql", "jqgir"))
-                .withImportIpv6RouteTargets(Arrays.asList("lyvxchp"))
-                .withExportIpv4RouteTargets(Arrays.asList("tsfaeuh", "wsknstvzuzhasup", "lppdpgz", "zqazvb"))
-                .withExportIpv6RouteTargets(Arrays.asList("kptgongruat", "yiysjqheni", "beqngubabyjde", "ysc"));
+        RouteTargetInformation model = new RouteTargetInformation()
+            .withImportIpv4RouteTargets(Arrays.asList("nje", "lhtrxbozpcj", "nwjzbqblxrnwvdsv", "qizawwsds"))
+            .withImportIpv6RouteTargets(Arrays.asList("fhjxsawo", "auf", "hxfqkmw"))
+            .withExportIpv4RouteTargets(Arrays.asList("q"))
+            .withExportIpv6RouteTargets(Arrays.asList("bmrno", "ocjnzdaiovrbhr", "qphkv"));
         model = BinaryData.fromObject(model).toObject(RouteTargetInformation.class);
-        Assertions.assertEquals("vqokql", model.importIpv4RouteTargets().get(0));
-        Assertions.assertEquals("lyvxchp", model.importIpv6RouteTargets().get(0));
-        Assertions.assertEquals("tsfaeuh", model.exportIpv4RouteTargets().get(0));
-        Assertions.assertEquals("kptgongruat", model.exportIpv6RouteTargets().get(0));
+        Assertions.assertEquals("nje", model.importIpv4RouteTargets().get(0));
+        Assertions.assertEquals("fhjxsawo", model.importIpv6RouteTargets().get(0));
+        Assertions.assertEquals("q", model.exportIpv4RouteTargets().get(0));
+        Assertions.assertEquals("bmrno", model.exportIpv6RouteTargets().get(0));
     }
 }

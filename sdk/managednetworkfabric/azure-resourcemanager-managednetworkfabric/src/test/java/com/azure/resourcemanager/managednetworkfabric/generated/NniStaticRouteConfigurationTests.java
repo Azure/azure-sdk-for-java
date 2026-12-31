@@ -15,34 +15,35 @@ public final class NniStaticRouteConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NniStaticRouteConfiguration model = BinaryData.fromString(
-            "{\"bfdConfiguration\":{\"administrativeState\":\"Disabled\",\"intervalInMilliSeconds\":994754921,\"multiplier\":1258889554},\"ipv4Routes\":[{\"prefix\":\"yixlv\",\"nextHop\":[\"gulaebxiauqs\",\"ptessjlw\",\"tatpvblskxgxqay\"]},{\"prefix\":\"aslkvcvwpvl\",\"nextHop\":[\"bvyezj\",\"jkqonbw\",\"iieyozvrc\"]}],\"ipv6Routes\":[{\"prefix\":\"ucwnbcgqefgzjv\",\"nextHop\":[\"qcbgoarxtuu\",\"iag\"]}]}")
+            "{\"bfdConfiguration\":{\"administrativeState\":\"Disabled\",\"intervalInMilliSeconds\":78622316,\"multiplier\":780928397},\"ipv4Routes\":[{\"prefix\":\"paglyyhrgmab\",\"nextHop\":[\"mlutyjukkedp\",\"tocrbfgqicmdrgcu\"]},{\"prefix\":\"jmvkrwrjcqhgcmlj\",\"nextHop\":[\"sqimybqjvfiomhca\",\"pvhszopeu\"]}],\"ipv6Routes\":[{\"prefix\":\"dswbsskgq\",\"nextHop\":[\"mosqmf\",\"jbpwjwzqgipdz\"]},{\"prefix\":\"mzkhxfpzcu\",\"nextHop\":[\"qhadxjvvlyibweu\"]}]}")
             .toObject(NniStaticRouteConfiguration.class);
-        Assertions.assertEquals(994754921, model.bfdConfiguration().intervalInMilliSeconds());
-        Assertions.assertEquals(1258889554, model.bfdConfiguration().multiplier());
-        Assertions.assertEquals("yixlv", model.ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("gulaebxiauqs", model.ipv4Routes().get(0).nextHop().get(0));
-        Assertions.assertEquals("ucwnbcgqefgzjv", model.ipv6Routes().get(0).prefix());
-        Assertions.assertEquals("qcbgoarxtuu", model.ipv6Routes().get(0).nextHop().get(0));
+        Assertions.assertEquals(78622316, model.bfdConfiguration().intervalInMilliSeconds());
+        Assertions.assertEquals(780928397, model.bfdConfiguration().multiplier());
+        Assertions.assertEquals("paglyyhrgmab", model.ipv4Routes().get(0).prefix());
+        Assertions.assertEquals("mlutyjukkedp", model.ipv4Routes().get(0).nextHop().get(0));
+        Assertions.assertEquals("dswbsskgq", model.ipv6Routes().get(0).prefix());
+        Assertions.assertEquals("mosqmf", model.ipv6Routes().get(0).nextHop().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NniStaticRouteConfiguration model = new NniStaticRouteConfiguration()
-            .withBfdConfiguration(
-                new BfdConfiguration().withIntervalInMilliSeconds(994754921).withMultiplier(1258889554))
+            .withBfdConfiguration(new BfdConfiguration().withIntervalInMilliSeconds(78622316).withMultiplier(780928397))
             .withIpv4Routes(Arrays.asList(
-                new StaticRouteProperties().withPrefix("yixlv")
-                    .withNextHop(Arrays.asList("gulaebxiauqs", "ptessjlw", "tatpvblskxgxqay")),
-                new StaticRouteProperties().withPrefix("aslkvcvwpvl")
-                    .withNextHop(Arrays.asList("bvyezj", "jkqonbw", "iieyozvrc"))))
-            .withIpv6Routes(Arrays.asList(new StaticRouteProperties().withPrefix("ucwnbcgqefgzjv")
-                .withNextHop(Arrays.asList("qcbgoarxtuu", "iag"))));
+                new StaticRouteProperties().withPrefix("paglyyhrgmab")
+                    .withNextHop(Arrays.asList("mlutyjukkedp", "tocrbfgqicmdrgcu")),
+                new StaticRouteProperties().withPrefix("jmvkrwrjcqhgcmlj")
+                    .withNextHop(Arrays.asList("sqimybqjvfiomhca", "pvhszopeu"))))
+            .withIpv6Routes(Arrays.asList(
+                new StaticRouteProperties().withPrefix("dswbsskgq")
+                    .withNextHop(Arrays.asList("mosqmf", "jbpwjwzqgipdz")),
+                new StaticRouteProperties().withPrefix("mzkhxfpzcu").withNextHop(Arrays.asList("qhadxjvvlyibweu"))));
         model = BinaryData.fromObject(model).toObject(NniStaticRouteConfiguration.class);
-        Assertions.assertEquals(994754921, model.bfdConfiguration().intervalInMilliSeconds());
-        Assertions.assertEquals(1258889554, model.bfdConfiguration().multiplier());
-        Assertions.assertEquals("yixlv", model.ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("gulaebxiauqs", model.ipv4Routes().get(0).nextHop().get(0));
-        Assertions.assertEquals("ucwnbcgqefgzjv", model.ipv6Routes().get(0).prefix());
-        Assertions.assertEquals("qcbgoarxtuu", model.ipv6Routes().get(0).nextHop().get(0));
+        Assertions.assertEquals(78622316, model.bfdConfiguration().intervalInMilliSeconds());
+        Assertions.assertEquals(780928397, model.bfdConfiguration().multiplier());
+        Assertions.assertEquals("paglyyhrgmab", model.ipv4Routes().get(0).prefix());
+        Assertions.assertEquals("mlutyjukkedp", model.ipv4Routes().get(0).nextHop().get(0));
+        Assertions.assertEquals("dswbsskgq", model.ipv6Routes().get(0).prefix());
+        Assertions.assertEquals("mosqmf", model.ipv6Routes().get(0).nextHop().get(0));
     }
 }

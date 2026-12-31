@@ -17,41 +17,39 @@ public final class CommonDynamicMatchConfigurationTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         CommonDynamicMatchConfiguration model = BinaryData.fromString(
-            "{\"ipGroups\":[{\"name\":\"uruocbgo\",\"ipAddressType\":\"IPv4\",\"ipPrefixes\":[\"oybfhjxakvvj\",\"slordilmyww\",\"kgkxn\",\"edabgyvudtjue\"]}],\"vlanGroups\":[{\"name\":\"hxuuwhcjyxccybvp\",\"vlans\":[\"kkudzp\",\"gwjplmag\"]},{\"name\":\"cyohpfkyrkdbd\",\"vlans\":[\"gsj\",\"mnwqj\",\"obaiyhddviaceg\"]},{\"name\":\"m\",\"vlans\":[\"pmvmemfnczdwvv\",\"alxlllchp\",\"db\"]}],\"portGroups\":[{\"name\":\"rdnhfuku\",\"ports\":[\"cswsmystul\",\"qypfcv\"]},{\"name\":\"rchpqbmfpjbabwid\",\"ports\":[\"sspuunnoxyhkx\",\"qddrihpfhoqcaae\",\"dao\",\"djvlpj\"]},{\"name\":\"kzbrmsgeivsiy\",\"ports\":[\"dncj\",\"xonbzoggculapz\"]},{\"name\":\"rpgogtqxep\",\"ports\":[\"b\"]}]}")
+            "{\"ipGroups\":[{\"name\":\"lmv\",\"ipAddressType\":\"IPv6\",\"ipPrefixes\":[\"tgp\",\"crpw\"]}],\"vlanGroups\":[{\"name\":\"noigbrnjwmwk\",\"vlans\":[\"saz\",\"jjoqkagf\",\"sxtta\"]},{\"name\":\"zxnfaaz\",\"vlans\":[\"tnkdmkqj\",\"lwuenvrkp\"]}],\"portGroups\":[{\"name\":\"ibreb\",\"ports\":[\"ysjkixqtnqttez\",\"wfff\",\"akpjpqqmtedlt\",\"mjihyeozphv\"]},{\"name\":\"uyqncygupkvipmd\",\"ports\":[\"xqupevzhf\"]},{\"name\":\"otxhojujby\",\"ports\":[\"mc\",\"vhixbjxy\",\"w\"]},{\"name\":\"lrcoolsttpki\",\"ports\":[\"bnujrywvtylbf\",\"ncu\"]}]}")
             .toObject(CommonDynamicMatchConfiguration.class);
-        Assertions.assertEquals("uruocbgo", model.ipGroups().get(0).name());
-        Assertions.assertEquals(IpAddressType.IPV4, model.ipGroups().get(0).ipAddressType());
-        Assertions.assertEquals("oybfhjxakvvj", model.ipGroups().get(0).ipPrefixes().get(0));
-        Assertions.assertEquals("hxuuwhcjyxccybvp", model.vlanGroups().get(0).name());
-        Assertions.assertEquals("kkudzp", model.vlanGroups().get(0).vlans().get(0));
-        Assertions.assertEquals("rdnhfuku", model.portGroups().get(0).name());
-        Assertions.assertEquals("cswsmystul", model.portGroups().get(0).ports().get(0));
+        Assertions.assertEquals("lmv", model.ipGroups().get(0).name());
+        Assertions.assertEquals(IpAddressType.IPV6, model.ipGroups().get(0).ipAddressType());
+        Assertions.assertEquals("tgp", model.ipGroups().get(0).ipPrefixes().get(0));
+        Assertions.assertEquals("noigbrnjwmwk", model.vlanGroups().get(0).name());
+        Assertions.assertEquals("saz", model.vlanGroups().get(0).vlans().get(0));
+        Assertions.assertEquals("ibreb", model.portGroups().get(0).name());
+        Assertions.assertEquals("ysjkixqtnqttez", model.portGroups().get(0).ports().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         CommonDynamicMatchConfiguration model = new CommonDynamicMatchConfiguration()
-            .withIpGroups(Arrays.asList(new IpGroupProperties().withName("uruocbgo")
-                .withIpAddressType(IpAddressType.IPV4)
-                .withIpPrefixes(Arrays.asList("oybfhjxakvvj", "slordilmyww", "kgkxn", "edabgyvudtjue"))))
+            .withIpGroups(Arrays.asList(new IpGroupProperties().withName("lmv")
+                .withIpAddressType(IpAddressType.IPV6)
+                .withIpPrefixes(Arrays.asList("tgp", "crpw"))))
             .withVlanGroups(Arrays.asList(
-                new VlanGroupProperties().withName("hxuuwhcjyxccybvp").withVlans(Arrays.asList("kkudzp", "gwjplmag")),
-                new VlanGroupProperties().withName("cyohpfkyrkdbd")
-                    .withVlans(Arrays.asList("gsj", "mnwqj", "obaiyhddviaceg")),
-                new VlanGroupProperties().withName("m").withVlans(Arrays.asList("pmvmemfnczdwvv", "alxlllchp", "db"))))
+                new VlanGroupProperties().withName("noigbrnjwmwk").withVlans(Arrays.asList("saz", "jjoqkagf", "sxtta")),
+                new VlanGroupProperties().withName("zxnfaaz").withVlans(Arrays.asList("tnkdmkqj", "lwuenvrkp"))))
             .withPortGroups(Arrays.asList(
-                new PortGroupProperties().withName("rdnhfuku").withPorts(Arrays.asList("cswsmystul", "qypfcv")),
-                new PortGroupProperties().withName("rchpqbmfpjbabwid")
-                    .withPorts(Arrays.asList("sspuunnoxyhkx", "qddrihpfhoqcaae", "dao", "djvlpj")),
-                new PortGroupProperties().withName("kzbrmsgeivsiy").withPorts(Arrays.asList("dncj", "xonbzoggculapz")),
-                new PortGroupProperties().withName("rpgogtqxep").withPorts(Arrays.asList("b"))));
+                new PortGroupProperties().withName("ibreb")
+                    .withPorts(Arrays.asList("ysjkixqtnqttez", "wfff", "akpjpqqmtedlt", "mjihyeozphv")),
+                new PortGroupProperties().withName("uyqncygupkvipmd").withPorts(Arrays.asList("xqupevzhf")),
+                new PortGroupProperties().withName("otxhojujby").withPorts(Arrays.asList("mc", "vhixbjxy", "w")),
+                new PortGroupProperties().withName("lrcoolsttpki").withPorts(Arrays.asList("bnujrywvtylbf", "ncu"))));
         model = BinaryData.fromObject(model).toObject(CommonDynamicMatchConfiguration.class);
-        Assertions.assertEquals("uruocbgo", model.ipGroups().get(0).name());
-        Assertions.assertEquals(IpAddressType.IPV4, model.ipGroups().get(0).ipAddressType());
-        Assertions.assertEquals("oybfhjxakvvj", model.ipGroups().get(0).ipPrefixes().get(0));
-        Assertions.assertEquals("hxuuwhcjyxccybvp", model.vlanGroups().get(0).name());
-        Assertions.assertEquals("kkudzp", model.vlanGroups().get(0).vlans().get(0));
-        Assertions.assertEquals("rdnhfuku", model.portGroups().get(0).name());
-        Assertions.assertEquals("cswsmystul", model.portGroups().get(0).ports().get(0));
+        Assertions.assertEquals("lmv", model.ipGroups().get(0).name());
+        Assertions.assertEquals(IpAddressType.IPV6, model.ipGroups().get(0).ipAddressType());
+        Assertions.assertEquals("tgp", model.ipGroups().get(0).ipPrefixes().get(0));
+        Assertions.assertEquals("noigbrnjwmwk", model.vlanGroups().get(0).name());
+        Assertions.assertEquals("saz", model.vlanGroups().get(0).vlans().get(0));
+        Assertions.assertEquals("ibreb", model.portGroups().get(0).name());
+        Assertions.assertEquals("ysjkixqtnqttez", model.portGroups().get(0).ports().get(0));
     }
 }

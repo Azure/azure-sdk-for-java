@@ -14,32 +14,32 @@ public final class VpnOptionBPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         VpnOptionBPatchProperties model = BinaryData.fromString(
-            "{\"importRouteTargets\":[\"jytqdcizeqqfo\"],\"exportRouteTargets\":[\"opmotdsf\"],\"routeTargets\":{\"importIpv4RouteTargets\":[\"lyo\",\"zyfbkmvldzmxojz\",\"vmaigbqkvhyejth\"],\"importIpv6RouteTargets\":[\"cb\",\"ergwlckihbam\",\"qsokknpug\"],\"exportIpv4RouteTargets\":[\"dizcrj\",\"x\"],\"exportIpv6RouteTargets\":[\"zkcsexgkrswksy\"]}}")
+            "{\"importRouteTargets\":[\"voxloeohyfi\"],\"exportRouteTargets\":[\"ifbwbl\",\"jhpxukxgoyxontbw\",\"qrxrosuqrrldxfu\"],\"routeTargets\":{\"importIpv4RouteTargets\":[\"wxatktwjrppi\",\"eyrqve\",\"rmd\",\"izhvks\"],\"importIpv6RouteTargets\":[\"klwjpz\",\"yncwk\"],\"exportIpv4RouteTargets\":[\"yey\",\"olbf\",\"fl\",\"tfxudu\"],\"exportIpv6RouteTargets\":[\"omiswkqwopwsnli\"]}}")
             .toObject(VpnOptionBPatchProperties.class);
-        Assertions.assertEquals("jytqdcizeqqfo", model.importRouteTargets().get(0));
-        Assertions.assertEquals("opmotdsf", model.exportRouteTargets().get(0));
-        Assertions.assertEquals("lyo", model.routeTargets().importIpv4RouteTargets().get(0));
-        Assertions.assertEquals("cb", model.routeTargets().importIpv6RouteTargets().get(0));
-        Assertions.assertEquals("dizcrj", model.routeTargets().exportIpv4RouteTargets().get(0));
-        Assertions.assertEquals("zkcsexgkrswksy", model.routeTargets().exportIpv6RouteTargets().get(0));
+        Assertions.assertEquals("voxloeohyfi", model.importRouteTargets().get(0));
+        Assertions.assertEquals("ifbwbl", model.exportRouteTargets().get(0));
+        Assertions.assertEquals("wxatktwjrppi", model.routeTargets().importIpv4RouteTargets().get(0));
+        Assertions.assertEquals("klwjpz", model.routeTargets().importIpv6RouteTargets().get(0));
+        Assertions.assertEquals("yey", model.routeTargets().exportIpv4RouteTargets().get(0));
+        Assertions.assertEquals("omiswkqwopwsnli", model.routeTargets().exportIpv6RouteTargets().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         VpnOptionBPatchProperties model
-            = new VpnOptionBPatchProperties().withImportRouteTargets(Arrays.asList("jytqdcizeqqfo"))
-                .withExportRouteTargets(Arrays.asList("opmotdsf"))
+            = new VpnOptionBPatchProperties().withImportRouteTargets(Arrays.asList("voxloeohyfi"))
+                .withExportRouteTargets(Arrays.asList("ifbwbl", "jhpxukxgoyxontbw", "qrxrosuqrrldxfu"))
                 .withRouteTargets(new RouteTargetPatchInformation()
-                    .withImportIpv4RouteTargets(Arrays.asList("lyo", "zyfbkmvldzmxojz", "vmaigbqkvhyejth"))
-                    .withImportIpv6RouteTargets(Arrays.asList("cb", "ergwlckihbam", "qsokknpug"))
-                    .withExportIpv4RouteTargets(Arrays.asList("dizcrj", "x"))
-                    .withExportIpv6RouteTargets(Arrays.asList("zkcsexgkrswksy")));
+                    .withImportIpv4RouteTargets(Arrays.asList("wxatktwjrppi", "eyrqve", "rmd", "izhvks"))
+                    .withImportIpv6RouteTargets(Arrays.asList("klwjpz", "yncwk"))
+                    .withExportIpv4RouteTargets(Arrays.asList("yey", "olbf", "fl", "tfxudu"))
+                    .withExportIpv6RouteTargets(Arrays.asList("omiswkqwopwsnli")));
         model = BinaryData.fromObject(model).toObject(VpnOptionBPatchProperties.class);
-        Assertions.assertEquals("jytqdcizeqqfo", model.importRouteTargets().get(0));
-        Assertions.assertEquals("opmotdsf", model.exportRouteTargets().get(0));
-        Assertions.assertEquals("lyo", model.routeTargets().importIpv4RouteTargets().get(0));
-        Assertions.assertEquals("cb", model.routeTargets().importIpv6RouteTargets().get(0));
-        Assertions.assertEquals("dizcrj", model.routeTargets().exportIpv4RouteTargets().get(0));
-        Assertions.assertEquals("zkcsexgkrswksy", model.routeTargets().exportIpv6RouteTargets().get(0));
+        Assertions.assertEquals("voxloeohyfi", model.importRouteTargets().get(0));
+        Assertions.assertEquals("ifbwbl", model.exportRouteTargets().get(0));
+        Assertions.assertEquals("wxatktwjrppi", model.routeTargets().importIpv4RouteTargets().get(0));
+        Assertions.assertEquals("klwjpz", model.routeTargets().importIpv6RouteTargets().get(0));
+        Assertions.assertEquals("yey", model.routeTargets().exportIpv4RouteTargets().get(0));
+        Assertions.assertEquals("omiswkqwopwsnli", model.routeTargets().exportIpv6RouteTargets().get(0));
     }
 }

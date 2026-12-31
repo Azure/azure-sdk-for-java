@@ -13,16 +13,18 @@ import org.junit.jupiter.api.Assertions;
 public final class TagsUpdateTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        TagsUpdate model
-            = BinaryData.fromString("{\"tags\":{\"jltfvnzcyjtotpv\":\"pmdtz\"}}").toObject(TagsUpdate.class);
-        Assertions.assertEquals("pmdtz", model.tags().get("jltfvnzcyjtotpv"));
+        TagsUpdate model = BinaryData.fromString(
+            "{\"tags\":{\"e\":\"nggy\",\"kwwwnckn\":\"vzilmhiv\",\"weucyrth\":\"zdajlskzptjxu\",\"hokamvfej\":\"qlehmcgcjeinu\"}}")
+            .toObject(TagsUpdate.class);
+        Assertions.assertEquals("nggy", model.tags().get("e"));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        TagsUpdate model = new TagsUpdate().withTags(mapOf("jltfvnzcyjtotpv", "pmdtz"));
+        TagsUpdate model = new TagsUpdate().withTags(
+            mapOf("e", "nggy", "kwwwnckn", "vzilmhiv", "weucyrth", "zdajlskzptjxu", "hokamvfej", "qlehmcgcjeinu"));
         model = BinaryData.fromObject(model).toObject(TagsUpdate.class);
-        Assertions.assertEquals("pmdtz", model.tags().get("jltfvnzcyjtotpv"));
+        Assertions.assertEquals("nggy", model.tags().get("e"));
     }
 
     // Use "Map.of" if available

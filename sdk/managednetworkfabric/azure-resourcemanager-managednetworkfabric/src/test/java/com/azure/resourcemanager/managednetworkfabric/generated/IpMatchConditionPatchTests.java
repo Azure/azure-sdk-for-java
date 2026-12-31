@@ -15,24 +15,24 @@ public final class IpMatchConditionPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpMatchConditionPatch model = BinaryData.fromString(
-            "{\"type\":\"SourceIP\",\"prefixType\":\"Prefix\",\"ipPrefixValues\":[\"dqlvhukoveof\",\"zrvjfnmjmvlwyzgi\"],\"ipGroupNames\":[\"ujr\",\"lfojuidjp\",\"uyjucejikzo\"]}")
+            "{\"type\":\"SourceIP\",\"prefixType\":\"LongestPrefix\",\"ipPrefixValues\":[\"yowmndcovdw\",\"qauxzan\",\"mk\"],\"ipGroupNames\":[\"uwkudrbcp\"]}")
             .toObject(IpMatchConditionPatch.class);
         Assertions.assertEquals(SourceDestinationType.SOURCE_IP, model.type());
-        Assertions.assertEquals(PrefixType.PREFIX, model.prefixType());
-        Assertions.assertEquals("dqlvhukoveof", model.ipPrefixValues().get(0));
-        Assertions.assertEquals("ujr", model.ipGroupNames().get(0));
+        Assertions.assertEquals(PrefixType.LONGEST_PREFIX, model.prefixType());
+        Assertions.assertEquals("yowmndcovdw", model.ipPrefixValues().get(0));
+        Assertions.assertEquals("uwkudrbcp", model.ipGroupNames().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         IpMatchConditionPatch model = new IpMatchConditionPatch().withType(SourceDestinationType.SOURCE_IP)
-            .withPrefixType(PrefixType.PREFIX)
-            .withIpPrefixValues(Arrays.asList("dqlvhukoveof", "zrvjfnmjmvlwyzgi"))
-            .withIpGroupNames(Arrays.asList("ujr", "lfojuidjp", "uyjucejikzo"));
+            .withPrefixType(PrefixType.LONGEST_PREFIX)
+            .withIpPrefixValues(Arrays.asList("yowmndcovdw", "qauxzan", "mk"))
+            .withIpGroupNames(Arrays.asList("uwkudrbcp"));
         model = BinaryData.fromObject(model).toObject(IpMatchConditionPatch.class);
         Assertions.assertEquals(SourceDestinationType.SOURCE_IP, model.type());
-        Assertions.assertEquals(PrefixType.PREFIX, model.prefixType());
-        Assertions.assertEquals("dqlvhukoveof", model.ipPrefixValues().get(0));
-        Assertions.assertEquals("ujr", model.ipGroupNames().get(0));
+        Assertions.assertEquals(PrefixType.LONGEST_PREFIX, model.prefixType());
+        Assertions.assertEquals("yowmndcovdw", model.ipPrefixValues().get(0));
+        Assertions.assertEquals("uwkudrbcp", model.ipGroupNames().get(0));
     }
 }

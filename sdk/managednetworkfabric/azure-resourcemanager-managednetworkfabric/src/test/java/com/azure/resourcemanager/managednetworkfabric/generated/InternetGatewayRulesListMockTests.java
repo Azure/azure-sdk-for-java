@@ -24,7 +24,7 @@ public final class InternetGatewayRulesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"ruleProperties\":{\"action\":\"Allow\",\"addressList\":[\"tugiwsvlfpmbp\",\"rgnx\"],\"condition\":\"And\",\"destinationAddressList\":[\"zaysfzuvu\"],\"sourceAddressList\":[\"y\",\"qcjclvbqovkz\",\"eytphnazpgvfcubx\"],\"headerAddressList\":[{\"headerName\":\"edbqrlbyhzyf\",\"addressList\":[\"qkrzvdj\",\"cevbkk\"]},{\"headerName\":\"fjwgp\",\"addressList\":[\"wx\",\"hw\",\"fqzwysmsqqmdajsq\"]}]},\"lastOperation\":{\"details\":\"ftyi\"},\"provisioningState\":\"Accepted\",\"internetGatewayIds\":[\"iifdrbsrpj\",\"pbibsnxmfo\"],\"annotation\":\"npnrfvqgcuwgkmq\"},\"location\":\"rewtfu\",\"tags\":{\"kcgittfmlpihtepa\":\"sxn\",\"nybnt\":\"jebrinvfcdsijs\",\"ayxujzoxgakqt\":\"x\"},\"id\":\"rjucazwe\",\"name\":\"mah\",\"type\":\"lx\"}]}";
+            = "{\"value\":[{\"properties\":{\"ruleProperties\":{\"action\":\"Allow\",\"addressList\":[\"imxznfoaks\"],\"condition\":\"And\",\"destinationAddressList\":[\"znlbb\",\"tleiwfizbehvqa\",\"hltnds\"],\"sourceAddressList\":[\"nyfhqyl\",\"agnbhzteninafyag\",\"ocvetzkcolbclspq\"],\"headerAddressList\":[{\"headerName\":\"curuf\",\"addressList\":[\"bvdl\",\"p\",\"dkiywwenvxu\"]},{\"headerName\":\"ixran\",\"addressList\":[\"ejfqghgadrvxbcy\",\"h\"]},{\"headerName\":\"bcb\",\"addressList\":[\"qpjlakamhdq\",\"uicrqxqjzmosm\",\"hcppf\",\"tnsxdjh\"]}]},\"lastOperation\":{\"details\":\"jpkpmdlttmfhdem\"},\"provisioningState\":\"Accepted\",\"internetGatewayIds\":[\"qyxlromxp\",\"bsxcnhqacbtyo\",\"lrdam\"],\"annotation\":\"mrobbaxnym\"},\"location\":\"g\",\"tags\":{\"znob\":\"mkakgwl\",\"tutflheg\":\"dgyheyay\"},\"id\":\"xefs\",\"name\":\"hmdcoe\",\"type\":\"xwgzszjq\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,18 +36,17 @@ public final class InternetGatewayRulesListMockTests {
         PagedIterable<InternetGatewayRule> response
             = manager.internetGatewayRules().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("rewtfu", response.iterator().next().location());
-        Assertions.assertEquals("sxn", response.iterator().next().tags().get("kcgittfmlpihtepa"));
+        Assertions.assertEquals("g", response.iterator().next().location());
+        Assertions.assertEquals("mkakgwl", response.iterator().next().tags().get("znob"));
         Assertions.assertEquals(Action.ALLOW, response.iterator().next().ruleProperties().action());
-        Assertions.assertEquals("tugiwsvlfpmbp", response.iterator().next().ruleProperties().addressList().get(0));
+        Assertions.assertEquals("imxznfoaks", response.iterator().next().ruleProperties().addressList().get(0));
         Assertions.assertEquals(RuleCondition.AND, response.iterator().next().ruleProperties().condition());
-        Assertions.assertEquals("zaysfzuvu",
-            response.iterator().next().ruleProperties().destinationAddressList().get(0));
-        Assertions.assertEquals("y", response.iterator().next().ruleProperties().sourceAddressList().get(0));
-        Assertions.assertEquals("edbqrlbyhzyf",
+        Assertions.assertEquals("znlbb", response.iterator().next().ruleProperties().destinationAddressList().get(0));
+        Assertions.assertEquals("nyfhqyl", response.iterator().next().ruleProperties().sourceAddressList().get(0));
+        Assertions.assertEquals("curuf",
             response.iterator().next().ruleProperties().headerAddressList().get(0).headerName());
-        Assertions.assertEquals("qkrzvdj",
+        Assertions.assertEquals("bvdl",
             response.iterator().next().ruleProperties().headerAddressList().get(0).addressList().get(0));
-        Assertions.assertEquals("npnrfvqgcuwgkmq", response.iterator().next().annotation());
+        Assertions.assertEquals("mrobbaxnym", response.iterator().next().annotation());
     }
 }

@@ -21,52 +21,52 @@ public final class NetworkTapRuleMatchConditionPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkTapRuleMatchConditionPatch model = BinaryData.fromString(
-            "{\"encapsulationType\":\"None\",\"portCondition\":{\"portType\":\"DestinationPort\",\"layer4Protocol\":\"SCTP\",\"ports\":[\"bboffgxtae\",\"xt\",\"fcyatbxdwr\",\"yvtkmxvztshnu\"],\"portGroupNames\":[\"peigkflvovri\"]},\"protocolTypes\":[\"z\",\"bkqcgz\",\"gtdjhtbarptxurs\",\"oyyumhzps\"],\"vlanMatchCondition\":{\"vlans\":[\"acvt\"],\"innerVlans\":[\"pbilnszyjbuw\",\"uusydscizv\",\"ayioxpqgqs\",\"l\"],\"vlanGroupNames\":[\"feombodvdgfuakqs\",\"ym\"]},\"ipCondition\":{\"type\":\"Bidirectional\",\"prefixType\":\"LongestPrefix\",\"ipPrefixValues\":[\"yuq\",\"tc\"],\"ipGroupNames\":[\"bpkfnxrlncmlz\",\"vrmesfhqsac\",\"qzr\",\"vfwcbawapndm\"]}}")
+            "{\"encapsulationType\":\"GTPv1\",\"portCondition\":{\"portType\":\"SourcePort\",\"layer4Protocol\":\"TCP\",\"ports\":[\"oyikebhuhks\"],\"portGroupNames\":[\"lokhueoijyzcqyp\",\"qzufgsyfejyvdwt\",\"xptpqaya\",\"k\"]},\"protocolTypes\":[\"gybm\",\"snxoc\"],\"vlanMatchCondition\":{\"vlans\":[\"ojkpoyh\"],\"innerVlans\":[\"djuxdbdljzgd\",\"rcvuqbsgzlrqhb\",\"nq\",\"gdxwbsfpyxx\"],\"vlanGroupNames\":[\"flecominxojjl\",\"xxdhilzzdzzqjm\"]},\"ipCondition\":{\"type\":\"SourceIP\",\"prefixType\":\"Prefix\",\"ipPrefixValues\":[\"ibqlotokhtvwtaz\",\"kcqwwxwjyofgwh\",\"kbtlwljssm\"],\"ipGroupNames\":[\"nldkp\"]}}")
             .toObject(NetworkTapRuleMatchConditionPatch.class);
-        Assertions.assertEquals("z", model.protocolTypes().get(0));
-        Assertions.assertEquals("acvt", model.vlanMatchCondition().vlans().get(0));
-        Assertions.assertEquals("pbilnszyjbuw", model.vlanMatchCondition().innerVlans().get(0));
-        Assertions.assertEquals("feombodvdgfuakqs", model.vlanMatchCondition().vlanGroupNames().get(0));
-        Assertions.assertEquals(SourceDestinationType.BIDIRECTIONAL, model.ipCondition().type());
-        Assertions.assertEquals(PrefixType.LONGEST_PREFIX, model.ipCondition().prefixType());
-        Assertions.assertEquals("yuq", model.ipCondition().ipPrefixValues().get(0));
-        Assertions.assertEquals("bpkfnxrlncmlz", model.ipCondition().ipGroupNames().get(0));
-        Assertions.assertEquals(EncapsulationType.NONE, model.encapsulationType());
-        Assertions.assertEquals(PortType.DESTINATION_PORT, model.portCondition().portType());
-        Assertions.assertEquals(Layer4Protocol.SCTP, model.portCondition().layer4Protocol());
-        Assertions.assertEquals("bboffgxtae", model.portCondition().ports().get(0));
-        Assertions.assertEquals("peigkflvovri", model.portCondition().portGroupNames().get(0));
+        Assertions.assertEquals("gybm", model.protocolTypes().get(0));
+        Assertions.assertEquals("ojkpoyh", model.vlanMatchCondition().vlans().get(0));
+        Assertions.assertEquals("djuxdbdljzgd", model.vlanMatchCondition().innerVlans().get(0));
+        Assertions.assertEquals("flecominxojjl", model.vlanMatchCondition().vlanGroupNames().get(0));
+        Assertions.assertEquals(SourceDestinationType.SOURCE_IP, model.ipCondition().type());
+        Assertions.assertEquals(PrefixType.PREFIX, model.ipCondition().prefixType());
+        Assertions.assertEquals("ibqlotokhtvwtaz", model.ipCondition().ipPrefixValues().get(0));
+        Assertions.assertEquals("nldkp", model.ipCondition().ipGroupNames().get(0));
+        Assertions.assertEquals(EncapsulationType.GTPV1, model.encapsulationType());
+        Assertions.assertEquals(PortType.SOURCE_PORT, model.portCondition().portType());
+        Assertions.assertEquals(Layer4Protocol.TCP, model.portCondition().layer4Protocol());
+        Assertions.assertEquals("oyikebhuhks", model.portCondition().ports().get(0));
+        Assertions.assertEquals("lokhueoijyzcqyp", model.portCondition().portGroupNames().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkTapRuleMatchConditionPatch model = new NetworkTapRuleMatchConditionPatch()
-            .withProtocolTypes(Arrays.asList("z", "bkqcgz", "gtdjhtbarptxurs", "oyyumhzps"))
-            .withVlanMatchCondition(new VlanMatchConditionPatch().withVlans(Arrays.asList("acvt"))
-                .withInnerVlans(Arrays.asList("pbilnszyjbuw", "uusydscizv", "ayioxpqgqs", "l"))
-                .withVlanGroupNames(Arrays.asList("feombodvdgfuakqs", "ym")))
-            .withIpCondition(new IpMatchConditionPatch().withType(SourceDestinationType.BIDIRECTIONAL)
-                .withPrefixType(PrefixType.LONGEST_PREFIX)
-                .withIpPrefixValues(Arrays.asList("yuq", "tc"))
-                .withIpGroupNames(Arrays.asList("bpkfnxrlncmlz", "vrmesfhqsac", "qzr", "vfwcbawapndm")))
-            .withEncapsulationType(EncapsulationType.NONE)
-            .withPortCondition(new PortConditionPatch().withPortType(PortType.DESTINATION_PORT)
-                .withLayer4Protocol(Layer4Protocol.SCTP)
-                .withPorts(Arrays.asList("bboffgxtae", "xt", "fcyatbxdwr", "yvtkmxvztshnu"))
-                .withPortGroupNames(Arrays.asList("peigkflvovri")));
+        NetworkTapRuleMatchConditionPatch model
+            = new NetworkTapRuleMatchConditionPatch().withProtocolTypes(Arrays.asList("gybm", "snxoc"))
+                .withVlanMatchCondition(new VlanMatchConditionPatch().withVlans(Arrays.asList("ojkpoyh"))
+                    .withInnerVlans(Arrays.asList("djuxdbdljzgd", "rcvuqbsgzlrqhb", "nq", "gdxwbsfpyxx"))
+                    .withVlanGroupNames(Arrays.asList("flecominxojjl", "xxdhilzzdzzqjm")))
+                .withIpCondition(new IpMatchConditionPatch().withType(SourceDestinationType.SOURCE_IP)
+                    .withPrefixType(PrefixType.PREFIX)
+                    .withIpPrefixValues(Arrays.asList("ibqlotokhtvwtaz", "kcqwwxwjyofgwh", "kbtlwljssm"))
+                    .withIpGroupNames(Arrays.asList("nldkp")))
+                .withEncapsulationType(EncapsulationType.GTPV1)
+                .withPortCondition(new PortConditionPatch().withPortType(PortType.SOURCE_PORT)
+                    .withLayer4Protocol(Layer4Protocol.TCP)
+                    .withPorts(Arrays.asList("oyikebhuhks"))
+                    .withPortGroupNames(Arrays.asList("lokhueoijyzcqyp", "qzufgsyfejyvdwt", "xptpqaya", "k")));
         model = BinaryData.fromObject(model).toObject(NetworkTapRuleMatchConditionPatch.class);
-        Assertions.assertEquals("z", model.protocolTypes().get(0));
-        Assertions.assertEquals("acvt", model.vlanMatchCondition().vlans().get(0));
-        Assertions.assertEquals("pbilnszyjbuw", model.vlanMatchCondition().innerVlans().get(0));
-        Assertions.assertEquals("feombodvdgfuakqs", model.vlanMatchCondition().vlanGroupNames().get(0));
-        Assertions.assertEquals(SourceDestinationType.BIDIRECTIONAL, model.ipCondition().type());
-        Assertions.assertEquals(PrefixType.LONGEST_PREFIX, model.ipCondition().prefixType());
-        Assertions.assertEquals("yuq", model.ipCondition().ipPrefixValues().get(0));
-        Assertions.assertEquals("bpkfnxrlncmlz", model.ipCondition().ipGroupNames().get(0));
-        Assertions.assertEquals(EncapsulationType.NONE, model.encapsulationType());
-        Assertions.assertEquals(PortType.DESTINATION_PORT, model.portCondition().portType());
-        Assertions.assertEquals(Layer4Protocol.SCTP, model.portCondition().layer4Protocol());
-        Assertions.assertEquals("bboffgxtae", model.portCondition().ports().get(0));
-        Assertions.assertEquals("peigkflvovri", model.portCondition().portGroupNames().get(0));
+        Assertions.assertEquals("gybm", model.protocolTypes().get(0));
+        Assertions.assertEquals("ojkpoyh", model.vlanMatchCondition().vlans().get(0));
+        Assertions.assertEquals("djuxdbdljzgd", model.vlanMatchCondition().innerVlans().get(0));
+        Assertions.assertEquals("flecominxojjl", model.vlanMatchCondition().vlanGroupNames().get(0));
+        Assertions.assertEquals(SourceDestinationType.SOURCE_IP, model.ipCondition().type());
+        Assertions.assertEquals(PrefixType.PREFIX, model.ipCondition().prefixType());
+        Assertions.assertEquals("ibqlotokhtvwtaz", model.ipCondition().ipPrefixValues().get(0));
+        Assertions.assertEquals("nldkp", model.ipCondition().ipGroupNames().get(0));
+        Assertions.assertEquals(EncapsulationType.GTPV1, model.encapsulationType());
+        Assertions.assertEquals(PortType.SOURCE_PORT, model.portCondition().portType());
+        Assertions.assertEquals(Layer4Protocol.TCP, model.portCondition().layer4Protocol());
+        Assertions.assertEquals("oyikebhuhks", model.portCondition().ports().get(0));
+        Assertions.assertEquals("lokhueoijyzcqyp", model.portCondition().portGroupNames().get(0));
     }
 }

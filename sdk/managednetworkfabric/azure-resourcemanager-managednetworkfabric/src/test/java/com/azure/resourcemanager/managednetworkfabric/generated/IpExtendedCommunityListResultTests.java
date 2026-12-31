@@ -13,16 +13,17 @@ public final class IpExtendedCommunityListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpExtendedCommunityListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"annotation\":\"yixhafratqxmb\",\"ipExtendedCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":5949496467486823709,\"routeTargets\":[\"znv\",\"l\"]},{\"action\":\"Permit\",\"sequenceNumber\":5729494135721513095,\"routeTargets\":[\"zgfxonjtpusl\",\"ywpvt\",\"otz\",\"pdbollg\"]},{\"action\":\"Deny\",\"sequenceNumber\":4546081220504848207,\"routeTargets\":[\"uasigr\"]}],\"networkFabricId\":\"socnequygdjboq\",\"lastOperation\":{\"details\":\"tqjkqevad\"},\"configurationState\":\"PendingAdministrativeUpdate\",\"provisioningState\":\"Updating\",\"administrativeState\":\"UnderMaintenance\"},\"location\":\"vcmjzkxiidisczsk\",\"tags\":{\"krrcoiisbamnpp\":\"oqiqazugamx\",\"dsbezaxyfu\":\"cekuz\",\"iarxqiubxdukec\":\"zxuizhyhnepkpe\",\"hctmmkosz\":\"xdazv\"},\"id\":\"dblnsntrp\",\"name\":\"aqkiofkb\",\"type\":\"fmhklbnld\"},{\"properties\":{\"annotation\":\"cbhhez\",\"ipExtendedCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":5160665524020906164,\"routeTargets\":[\"qxutrpbrruyuua\",\"vlm\"]},{\"action\":\"Permit\",\"sequenceNumber\":9171918442354377344,\"routeTargets\":[\"lbmxlbnwtpcpah\"]}],\"networkFabricId\":\"z\",\"lastOperation\":{\"details\":\"hmtfho\"},\"configurationState\":\"Succeeded\",\"provisioningState\":\"Deleting\",\"administrativeState\":\"UnderMaintenance\"},\"location\":\"ngxno\",\"tags\":{\"dwhepfwwtjfdoes\":\"tdisnjevhdlmyd\",\"dbckyo\":\"xhmw\",\"jzrbhtmeplv\":\"kxkxhnegk\"},\"id\":\"kaobrl\",\"name\":\"pgsn\",\"type\":\"agnchjhgemuowaky\"}],\"nextLink\":\"lhjym\"}")
+            "{\"value\":[{\"properties\":{\"annotation\":\"rrbphctsbbib\",\"ipExtendedCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":7386100199703803632,\"routeTargets\":[\"vumspbfsf\",\"qbbewfcuqfpyyxm\",\"rmtmvwi\",\"uweyyjshcyb\"]},{\"action\":\"Deny\",\"sequenceNumber\":3038762606353194348,\"routeTargets\":[\"oxpr\"]},{\"action\":\"Deny\",\"sequenceNumber\":1730889124148112239,\"routeTargets\":[\"ujx\",\"iikmoxrezsvavlrx\"]}],\"networkFabricId\":\"jmoywlunpipcwybs\",\"lastOperation\":{\"details\":\"cnpatpft\"},\"configurationState\":\"Accepted\",\"provisioningState\":\"Deleting\",\"administrativeState\":\"EnabledDegraded\"},\"location\":\"xorpwal\",\"tags\":{\"hthvazjpwex\":\"ugexojfccylht\",\"probzzxezmnrkjgp\":\"dr\",\"vzvfb\":\"euxsphlokfpmijp\"},\"id\":\"wbdq\",\"name\":\"fvcgnrglaqr\",\"type\":\"yambhb\"}],\"nextLink\":\"ebzx\"}")
             .toObject(IpExtendedCommunityListResult.class);
-        Assertions.assertEquals("vcmjzkxiidisczsk", model.value().get(0).location());
-        Assertions.assertEquals("oqiqazugamx", model.value().get(0).tags().get("krrcoiisbamnpp"));
-        Assertions.assertEquals("yixhafratqxmb", model.value().get(0).annotation());
+        Assertions.assertEquals("xorpwal", model.value().get(0).location());
+        Assertions.assertEquals("ugexojfccylht", model.value().get(0).tags().get("hthvazjpwex"));
+        Assertions.assertEquals("rrbphctsbbib", model.value().get(0).annotation());
         Assertions.assertEquals(CommunityActionTypes.PERMIT,
             model.value().get(0).ipExtendedCommunityRules().get(0).action());
-        Assertions.assertEquals(5949496467486823709L,
+        Assertions.assertEquals(7386100199703803632L,
             model.value().get(0).ipExtendedCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals("znv", model.value().get(0).ipExtendedCommunityRules().get(0).routeTargets().get(0));
-        Assertions.assertEquals("lhjym", model.nextLink());
+        Assertions.assertEquals("vumspbfsf",
+            model.value().get(0).ipExtendedCommunityRules().get(0).routeTargets().get(0));
+        Assertions.assertEquals("ebzx", model.nextLink());
     }
 }

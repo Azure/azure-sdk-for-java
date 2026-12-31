@@ -15,28 +15,31 @@ public final class IpExtendedCommunityPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         IpExtendedCommunityProperties model = BinaryData.fromString(
-            "{\"annotation\":\"qswbqerzwx\",\"ipExtendedCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":48829511246703614,\"routeTargets\":[\"gukvlbpkt\",\"dstyouam\",\"ewres\",\"moweg\"]},{\"action\":\"Permit\",\"sequenceNumber\":1168634176596881637,\"routeTargets\":[\"yxey\",\"uqi\",\"ijiitns\"]}],\"networkFabricId\":\"lz\",\"lastOperation\":{\"details\":\"ygr\"},\"configurationState\":\"DeferredControl\",\"provisioningState\":\"Failed\",\"administrativeState\":\"MAT\"}")
+            "{\"annotation\":\"kig\",\"ipExtendedCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":7345304113084152078,\"routeTargets\":[\"lhv\"]},{\"action\":\"Deny\",\"sequenceNumber\":1839890182582640555,\"routeTargets\":[\"phetxdqc\",\"yctajqz\",\"vale\"]},{\"action\":\"Permit\",\"sequenceNumber\":7658422576091318855,\"routeTargets\":[\"i\",\"ksdegyxsbfpzvoi\"]}],\"networkFabricId\":\"ntwczfzwushlc\",\"lastOperation\":{\"details\":\"lalhhezpfkiss\"},\"configurationState\":\"PendingCommit\",\"provisioningState\":\"Failed\",\"administrativeState\":\"MAT\"}")
             .toObject(IpExtendedCommunityProperties.class);
-        Assertions.assertEquals("qswbqerzwx", model.annotation());
+        Assertions.assertEquals("kig", model.annotation());
         Assertions.assertEquals(CommunityActionTypes.PERMIT, model.ipExtendedCommunityRules().get(0).action());
-        Assertions.assertEquals(48829511246703614L, model.ipExtendedCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals("gukvlbpkt", model.ipExtendedCommunityRules().get(0).routeTargets().get(0));
+        Assertions.assertEquals(7345304113084152078L, model.ipExtendedCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals("lhv", model.ipExtendedCommunityRules().get(0).routeTargets().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        IpExtendedCommunityProperties model = new IpExtendedCommunityProperties().withAnnotation("qswbqerzwx")
+        IpExtendedCommunityProperties model = new IpExtendedCommunityProperties().withAnnotation("kig")
             .withIpExtendedCommunityRules(Arrays.asList(
                 new IpExtendedCommunityRule().withAction(CommunityActionTypes.PERMIT)
-                    .withSequenceNumber(48829511246703614L)
-                    .withRouteTargets(Arrays.asList("gukvlbpkt", "dstyouam", "ewres", "moweg")),
+                    .withSequenceNumber(7345304113084152078L)
+                    .withRouteTargets(Arrays.asList("lhv")),
+                new IpExtendedCommunityRule().withAction(CommunityActionTypes.DENY)
+                    .withSequenceNumber(1839890182582640555L)
+                    .withRouteTargets(Arrays.asList("phetxdqc", "yctajqz", "vale")),
                 new IpExtendedCommunityRule().withAction(CommunityActionTypes.PERMIT)
-                    .withSequenceNumber(1168634176596881637L)
-                    .withRouteTargets(Arrays.asList("yxey", "uqi", "ijiitns"))));
+                    .withSequenceNumber(7658422576091318855L)
+                    .withRouteTargets(Arrays.asList("i", "ksdegyxsbfpzvoi"))));
         model = BinaryData.fromObject(model).toObject(IpExtendedCommunityProperties.class);
-        Assertions.assertEquals("qswbqerzwx", model.annotation());
+        Assertions.assertEquals("kig", model.annotation());
         Assertions.assertEquals(CommunityActionTypes.PERMIT, model.ipExtendedCommunityRules().get(0).action());
-        Assertions.assertEquals(48829511246703614L, model.ipExtendedCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals("gukvlbpkt", model.ipExtendedCommunityRules().get(0).routeTargets().get(0));
+        Assertions.assertEquals(7345304113084152078L, model.ipExtendedCommunityRules().get(0).sequenceNumber());
+        Assertions.assertEquals("lhv", model.ipExtendedCommunityRules().get(0).routeTargets().get(0));
     }
 }

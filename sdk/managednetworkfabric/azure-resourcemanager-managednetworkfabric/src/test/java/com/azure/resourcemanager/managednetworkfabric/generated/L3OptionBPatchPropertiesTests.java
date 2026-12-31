@@ -14,32 +14,33 @@ public final class L3OptionBPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         L3OptionBPatchProperties model = BinaryData.fromString(
-            "{\"importRouteTargets\":[\"ncwmhjob\",\"rf\",\"ri\",\"dc\"],\"exportRouteTargets\":[\"f\",\"cvbzwgwhgkgsoa\",\"oorssatfy\"],\"routeTargets\":{\"importIpv4RouteTargets\":[\"fdmxuqb\",\"qna\"],\"importIpv6RouteTargets\":[\"uxvzfqayopbtsi\",\"hg\",\"bhxmndztgsqjayq\",\"arxneibpgbr\"],\"exportIpv4RouteTargets\":[\"dqknh\",\"nmotpuwnnoh\"],\"exportIpv6RouteTargets\":[\"ngocfrjuypwyi\",\"laynosugkf\",\"axttpfsmwgs\",\"hqucum\"]}}")
+            "{\"importRouteTargets\":[\"tpkmixwe\"],\"exportRouteTargets\":[\"s\",\"gsmepnqvxgvoh\",\"bthhxmoevvude\"],\"routeTargets\":{\"importIpv4RouteTargets\":[\"gannvwxqhp\",\"hubo\",\"xvzg\",\"ybvrhh\"],\"importIpv6RouteTargets\":[\"lgxnwfmzvztaue\",\"pamqxfcssanybz\",\"ghvdfeumy\",\"svcdhlywkh\"],\"exportIpv4RouteTargets\":[\"junzxezriwg\",\"ewapcqksaaa\",\"xjhcitibenws\",\"fp\"],\"exportIpv6RouteTargets\":[\"ahlfrcqk\",\"pmvzpireszya\"]}}")
             .toObject(L3OptionBPatchProperties.class);
-        Assertions.assertEquals("ncwmhjob", model.importRouteTargets().get(0));
-        Assertions.assertEquals("f", model.exportRouteTargets().get(0));
-        Assertions.assertEquals("fdmxuqb", model.routeTargets().importIpv4RouteTargets().get(0));
-        Assertions.assertEquals("uxvzfqayopbtsi", model.routeTargets().importIpv6RouteTargets().get(0));
-        Assertions.assertEquals("dqknh", model.routeTargets().exportIpv4RouteTargets().get(0));
-        Assertions.assertEquals("ngocfrjuypwyi", model.routeTargets().exportIpv6RouteTargets().get(0));
+        Assertions.assertEquals("tpkmixwe", model.importRouteTargets().get(0));
+        Assertions.assertEquals("s", model.exportRouteTargets().get(0));
+        Assertions.assertEquals("gannvwxqhp", model.routeTargets().importIpv4RouteTargets().get(0));
+        Assertions.assertEquals("lgxnwfmzvztaue", model.routeTargets().importIpv6RouteTargets().get(0));
+        Assertions.assertEquals("junzxezriwg", model.routeTargets().exportIpv4RouteTargets().get(0));
+        Assertions.assertEquals("ahlfrcqk", model.routeTargets().exportIpv6RouteTargets().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         L3OptionBPatchProperties model
-            = new L3OptionBPatchProperties().withImportRouteTargets(Arrays.asList("ncwmhjob", "rf", "ri", "dc"))
-                .withExportRouteTargets(Arrays.asList("f", "cvbzwgwhgkgsoa", "oorssatfy"))
+            = new L3OptionBPatchProperties().withImportRouteTargets(Arrays.asList("tpkmixwe"))
+                .withExportRouteTargets(Arrays.asList("s", "gsmepnqvxgvoh", "bthhxmoevvude"))
                 .withRouteTargets(new RouteTargetPatchInformation()
-                    .withImportIpv4RouteTargets(Arrays.asList("fdmxuqb", "qna"))
-                    .withImportIpv6RouteTargets(Arrays.asList("uxvzfqayopbtsi", "hg", "bhxmndztgsqjayq", "arxneibpgbr"))
-                    .withExportIpv4RouteTargets(Arrays.asList("dqknh", "nmotpuwnnoh"))
-                    .withExportIpv6RouteTargets(Arrays.asList("ngocfrjuypwyi", "laynosugkf", "axttpfsmwgs", "hqucum")));
+                    .withImportIpv4RouteTargets(Arrays.asList("gannvwxqhp", "hubo", "xvzg", "ybvrhh"))
+                    .withImportIpv6RouteTargets(
+                        Arrays.asList("lgxnwfmzvztaue", "pamqxfcssanybz", "ghvdfeumy", "svcdhlywkh"))
+                    .withExportIpv4RouteTargets(Arrays.asList("junzxezriwg", "ewapcqksaaa", "xjhcitibenws", "fp"))
+                    .withExportIpv6RouteTargets(Arrays.asList("ahlfrcqk", "pmvzpireszya")));
         model = BinaryData.fromObject(model).toObject(L3OptionBPatchProperties.class);
-        Assertions.assertEquals("ncwmhjob", model.importRouteTargets().get(0));
-        Assertions.assertEquals("f", model.exportRouteTargets().get(0));
-        Assertions.assertEquals("fdmxuqb", model.routeTargets().importIpv4RouteTargets().get(0));
-        Assertions.assertEquals("uxvzfqayopbtsi", model.routeTargets().importIpv6RouteTargets().get(0));
-        Assertions.assertEquals("dqknh", model.routeTargets().exportIpv4RouteTargets().get(0));
-        Assertions.assertEquals("ngocfrjuypwyi", model.routeTargets().exportIpv6RouteTargets().get(0));
+        Assertions.assertEquals("tpkmixwe", model.importRouteTargets().get(0));
+        Assertions.assertEquals("s", model.exportRouteTargets().get(0));
+        Assertions.assertEquals("gannvwxqhp", model.routeTargets().importIpv4RouteTargets().get(0));
+        Assertions.assertEquals("lgxnwfmzvztaue", model.routeTargets().importIpv6RouteTargets().get(0));
+        Assertions.assertEquals("junzxezriwg", model.routeTargets().exportIpv4RouteTargets().get(0));
+        Assertions.assertEquals("ahlfrcqk", model.routeTargets().exportIpv6RouteTargets().get(0));
     }
 }

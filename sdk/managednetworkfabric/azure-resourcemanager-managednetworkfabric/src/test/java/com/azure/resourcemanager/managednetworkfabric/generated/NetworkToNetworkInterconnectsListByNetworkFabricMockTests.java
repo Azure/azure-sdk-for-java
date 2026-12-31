@@ -27,7 +27,7 @@ public final class NetworkToNetworkInterconnectsListByNetworkFabricMockTests {
     @Test
     public void testListByNetworkFabric() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"nniType\":\"NPB\",\"isManagementType\":\"False\",\"useOptionB\":\"False\",\"layer2Configuration\":{\"mtu\":1815481604,\"interfaces\":[\"xjsvz\",\"l\",\"eotdscqkxzrfloqz\",\"vem\"]},\"optionBLayer3Configuration\":{\"peerASN\":4703007845031173996,\"vlanId\":1699690495,\"fabricASN\":8548818076168058188,\"peLoopbackIpAddress\":[\"trrhhgwawiz\",\"anvcfxdv\"],\"bmpConfiguration\":{\"configurationState\":\"Enabled\"},\"prefixLimits\":[{\"maximumRoutes\":1100644461},{\"maximumRoutes\":154530214}],\"primaryIpv4Prefix\":\"txhqqvdhdyyad\",\"primaryIpv6Prefix\":\"nepubsdinfa\",\"secondaryIpv4Prefix\":\"t\",\"secondaryIpv6Prefix\":\"vsdyqyjkmfo\"},\"npbStaticRouteConfiguration\":{\"bfdConfiguration\":{\"administrativeState\":\"MAT\",\"intervalInMilliSeconds\":1464382799,\"multiplier\":1461029317},\"ipv4Routes\":[{\"prefix\":\"xtpbapojknvxantl\",\"nextHop\":[\"piipfgdnqpkvvr\",\"oqyvqdv\"]}],\"ipv6Routes\":[{\"prefix\":\"oduexhskhkqlv\",\"nextHop\":[\"rddqxh\"]}]},\"staticRouteConfiguration\":{\"bfdConfiguration\":{\"administrativeState\":\"Disabled\",\"intervalInMilliSeconds\":195356058,\"multiplier\":1905392711},\"ipv4Routes\":[{\"prefix\":\"qrunqwcrkka\",\"nextHop\":[\"xxyfnipywgjgfbsf\",\"vayge\",\"y\",\"okkiptnwpwskck\"]},{\"prefix\":\"wymfy\",\"nextHop\":[\"gvqioqrebwarljpl\",\"pemxcdreqaqvsp\"]},{\"prefix\":\"yvearwt\",\"nextHop\":[\"bscwbiwvwmcrhy\"]}],\"ipv6Routes\":[{\"prefix\":\"tplmy\",\"nextHop\":[\"hvyj\"]}]},\"importRoutePolicy\":{\"importIpv4RoutePolicyId\":\"rhxgstiawyw\",\"importIpv6RoutePolicyId\":\"qxujxbdyczplmlj\"},\"exportRoutePolicy\":{\"exportIpv4RoutePolicyId\":\"xbwsftytpj\",\"exportIpv6RoutePolicyId\":\"fd\"},\"egressAclId\":\"hqlzantahuykxsjy\",\"ingressAclId\":\"sx\",\"microBfdState\":\"Disabled\",\"conditionalDefaultRouteConfiguration\":{\"ipv4Routes\":[{\"prefix\":\"qnsmp\",\"nextHop\":[\"yjvlzqsyvryoleq\",\"kcorkemobo\",\"xfhtbtuvw\"]},{\"prefix\":\"jycgcieagxikzvng\",\"nextHop\":[\"knrwchysnmyuvfm\",\"cnrapxw\",\"tpxoelfobe\",\"rcfgl\"]}],\"ipv6Routes\":[{\"prefix\":\"cz\",\"nextHop\":[\"tfwkvirmbr\",\"ognqahn\",\"msfybh\"]},{\"prefix\":\"dzvuhw\",\"nextHop\":[\"nazjvyiiezdnez\",\"tqzdbrmyutztt\",\"oymivkk\"]},{\"prefix\":\"zr\",\"nextHop\":[\"egyz\",\"zhcfu\",\"mxezzumklroogf\",\"h\"]}]},\"lastOperation\":{\"details\":\"pxb\"},\"configurationState\":\"PendingCommit\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"Enabled\"},\"id\":\"zye\",\"name\":\"woukdhnferdggjih\",\"type\":\"zvoehgwgqg\"}]}";
+            = "{\"value\":[{\"properties\":{\"nniType\":\"CE\",\"isManagementType\":\"False\",\"useOptionB\":\"False\",\"layer2Configuration\":{\"mtu\":1167663874,\"interfaces\":[\"omsy\",\"yqgaska\"]},\"optionBLayer3Configuration\":{\"peerASN\":7277833867839362791,\"vlanId\":1046616395,\"fabricASN\":4836903772175511069,\"peLoopbackIpAddress\":[\"ipgvfchzcpv\"],\"bmpConfiguration\":{\"configurationState\":\"Enabled\"},\"prefixLimits\":[{\"maximumRoutes\":852816050},{\"maximumRoutes\":56052022},{\"maximumRoutes\":455846882}],\"primaryIpv4Prefix\":\"slvbrxlsbglbfp\",\"primaryIpv6Prefix\":\"iirneop\",\"secondaryIpv4Prefix\":\"bhcfswpda\",\"secondaryIpv6Prefix\":\"cabsmrfx\"},\"npbStaticRouteConfiguration\":{\"bfdConfiguration\":{\"administrativeState\":\"RMA\",\"intervalInMilliSeconds\":2002570452,\"multiplier\":148206387},\"ipv4Routes\":[{\"prefix\":\"izi\",\"nextHop\":[\"ds\"]},{\"prefix\":\"exdboatvsfyxdfe\",\"nextHop\":[\"nawnqyagfxacoj\",\"araxor\"]},{\"prefix\":\"j\",\"nextHop\":[\"yngxogqvwchynr\",\"tn\",\"ptwmawypkpbmid\",\"qvcjspj\"]}],\"ipv6Routes\":[{\"prefix\":\"sgvvizayg\",\"nextHop\":[\"ml\",\"yycgzvqpnjqpwxfk\"]},{\"prefix\":\"ijpayvlnzwicqopw\",\"nextHop\":[\"dleegwlhanyueizh\",\"djkmxbghxiotlfzb\",\"sv\",\"qkbs\"]},{\"prefix\":\"icoaysargqkgaus\",\"nextHop\":[\"gdyfyjeexmlkxvfe\",\"dgojavqezekkvayy\",\"owjpsmnxccasuhlo\"]}]},\"staticRouteConfiguration\":{\"bfdConfiguration\":{\"administrativeState\":\"Disabled\",\"intervalInMilliSeconds\":557149784,\"multiplier\":2042290901},\"ipv4Routes\":[{\"prefix\":\"wfhfjf\",\"nextHop\":[\"oilmwzkxaglw\"]},{\"prefix\":\"ntjfnmxzukhvi\",\"nextHop\":[\"cszdaxa\"]},{\"prefix\":\"u\",\"nextHop\":[\"cnqfwob\",\"bluutmfimloz\",\"fdxjirfyetljrd\"]},{\"prefix\":\"g\",\"nextHop\":[\"rmx\",\"pw\",\"qhaonmfnfatwio\"]}],\"ipv6Routes\":[{\"prefix\":\"asqielhtukheimw\",\"nextHop\":[\"tjcgdpqkfxd\"]},{\"prefix\":\"mdvrgl\",\"nextHop\":[\"vmkeseyqo\",\"mjuqq\",\"hmzlet\"]}]},\"importRoutePolicy\":{\"importIpv4RoutePolicyId\":\"juwkkvarffjuefj\",\"importIpv6RoutePolicyId\":\"owqwod\"},\"exportRoutePolicy\":{\"exportIpv4RoutePolicyId\":\"dtywajqw\",\"exportIpv6RoutePolicyId\":\"ciapvcsw\"},\"egressAclId\":\"rpcpg\",\"ingressAclId\":\"tftaqmrimletjvz\",\"microBfdState\":\"Disabled\",\"conditionalDefaultRouteConfiguration\":{\"ipv4Routes\":[{\"prefix\":\"iblh\",\"nextHop\":[\"glpswgszxupwri\",\"kqnbiiandhsjp\"]},{\"prefix\":\"haskuiosl\",\"nextHop\":[\"hcuh\",\"drfh\",\"rcx\"]}],\"ipv6Routes\":[{\"prefix\":\"jfdiijchtaaabt\",\"nextHop\":[\"hemnkykvru\",\"mwyoktzff\",\"c\",\"qhjpze\"]}]},\"lastOperation\":{\"details\":\"kuvykiyrfokolc\"},\"configurationState\":\"PendingAdministrativeUpdate\",\"provisioningState\":\"Updating\",\"administrativeState\":\"MAT\"},\"id\":\"bdh\",\"name\":\"rmugkugwtgfktw\",\"type\":\"yhauhqvxeyl\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -37,69 +37,68 @@ public final class NetworkToNetworkInterconnectsListByNetworkFabricMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<NetworkToNetworkInterconnect> response = manager.networkToNetworkInterconnects()
-            .listByNetworkFabric("arul", "hbqtvyhsxhcrff", com.azure.core.util.Context.NONE);
+            .listByNetworkFabric("sohsuhkikouvpc", "yhsznmj", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(NniType.NPB, response.iterator().next().nniType());
+        Assertions.assertEquals(NniType.CE, response.iterator().next().nniType());
         Assertions.assertEquals(IsManagementType.FALSE, response.iterator().next().isManagementType());
         Assertions.assertEquals(BooleanEnumProperty.FALSE, response.iterator().next().useOptionB());
-        Assertions.assertEquals(1815481604, response.iterator().next().layer2Configuration().mtu());
-        Assertions.assertEquals("xjsvz", response.iterator().next().layer2Configuration().interfaces().get(0));
-        Assertions.assertEquals("txhqqvdhdyyad",
+        Assertions.assertEquals(1167663874, response.iterator().next().layer2Configuration().mtu());
+        Assertions.assertEquals("omsy", response.iterator().next().layer2Configuration().interfaces().get(0));
+        Assertions.assertEquals("slvbrxlsbglbfp",
             response.iterator().next().optionBLayer3Configuration().primaryIpv4Prefix());
-        Assertions.assertEquals("nepubsdinfa",
-            response.iterator().next().optionBLayer3Configuration().primaryIpv6Prefix());
-        Assertions.assertEquals("t", response.iterator().next().optionBLayer3Configuration().secondaryIpv4Prefix());
-        Assertions.assertEquals("vsdyqyjkmfo",
+        Assertions.assertEquals("iirneop", response.iterator().next().optionBLayer3Configuration().primaryIpv6Prefix());
+        Assertions.assertEquals("bhcfswpda",
+            response.iterator().next().optionBLayer3Configuration().secondaryIpv4Prefix());
+        Assertions.assertEquals("cabsmrfx",
             response.iterator().next().optionBLayer3Configuration().secondaryIpv6Prefix());
-        Assertions.assertEquals(4703007845031173996L,
+        Assertions.assertEquals(7277833867839362791L,
             response.iterator().next().optionBLayer3Configuration().peerAsn());
-        Assertions.assertEquals(1699690495, response.iterator().next().optionBLayer3Configuration().vlanId());
-        Assertions.assertEquals("trrhhgwawiz",
+        Assertions.assertEquals(1046616395, response.iterator().next().optionBLayer3Configuration().vlanId());
+        Assertions.assertEquals("ipgvfchzcpv",
             response.iterator().next().optionBLayer3Configuration().peLoopbackIpAddress().get(0));
         Assertions.assertEquals(BmpConfigurationState.ENABLED,
             response.iterator().next().optionBLayer3Configuration().bmpConfiguration().configurationState());
-        Assertions.assertEquals(1100644461,
+        Assertions.assertEquals(852816050,
             response.iterator().next().optionBLayer3Configuration().prefixLimits().get(0).maximumRoutes());
-        Assertions.assertEquals(1464382799,
+        Assertions.assertEquals(2002570452,
             response.iterator().next().npbStaticRouteConfiguration().bfdConfiguration().intervalInMilliSeconds());
-        Assertions.assertEquals(1461029317,
+        Assertions.assertEquals(148206387,
             response.iterator().next().npbStaticRouteConfiguration().bfdConfiguration().multiplier());
-        Assertions.assertEquals("xtpbapojknvxantl",
+        Assertions.assertEquals("izi",
             response.iterator().next().npbStaticRouteConfiguration().ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("piipfgdnqpkvvr",
+        Assertions.assertEquals("ds",
             response.iterator().next().npbStaticRouteConfiguration().ipv4Routes().get(0).nextHop().get(0));
-        Assertions.assertEquals("oduexhskhkqlv",
+        Assertions.assertEquals("sgvvizayg",
             response.iterator().next().npbStaticRouteConfiguration().ipv6Routes().get(0).prefix());
-        Assertions.assertEquals("rddqxh",
+        Assertions.assertEquals("ml",
             response.iterator().next().npbStaticRouteConfiguration().ipv6Routes().get(0).nextHop().get(0));
-        Assertions.assertEquals(195356058,
+        Assertions.assertEquals(557149784,
             response.iterator().next().staticRouteConfiguration().bfdConfiguration().intervalInMilliSeconds());
-        Assertions.assertEquals(1905392711,
+        Assertions.assertEquals(2042290901,
             response.iterator().next().staticRouteConfiguration().bfdConfiguration().multiplier());
-        Assertions.assertEquals("qrunqwcrkka",
+        Assertions.assertEquals("wfhfjf",
             response.iterator().next().staticRouteConfiguration().ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("xxyfnipywgjgfbsf",
+        Assertions.assertEquals("oilmwzkxaglw",
             response.iterator().next().staticRouteConfiguration().ipv4Routes().get(0).nextHop().get(0));
-        Assertions.assertEquals("tplmy",
+        Assertions.assertEquals("asqielhtukheimw",
             response.iterator().next().staticRouteConfiguration().ipv6Routes().get(0).prefix());
-        Assertions.assertEquals("hvyj",
+        Assertions.assertEquals("tjcgdpqkfxd",
             response.iterator().next().staticRouteConfiguration().ipv6Routes().get(0).nextHop().get(0));
-        Assertions.assertEquals("rhxgstiawyw",
+        Assertions.assertEquals("juwkkvarffjuefj",
             response.iterator().next().importRoutePolicy().importIpv4RoutePolicyId());
-        Assertions.assertEquals("qxujxbdyczplmlj",
-            response.iterator().next().importRoutePolicy().importIpv6RoutePolicyId());
-        Assertions.assertEquals("xbwsftytpj", response.iterator().next().exportRoutePolicy().exportIpv4RoutePolicyId());
-        Assertions.assertEquals("fd", response.iterator().next().exportRoutePolicy().exportIpv6RoutePolicyId());
-        Assertions.assertEquals("hqlzantahuykxsjy", response.iterator().next().egressAclId());
-        Assertions.assertEquals("sx", response.iterator().next().ingressAclId());
+        Assertions.assertEquals("owqwod", response.iterator().next().importRoutePolicy().importIpv6RoutePolicyId());
+        Assertions.assertEquals("dtywajqw", response.iterator().next().exportRoutePolicy().exportIpv4RoutePolicyId());
+        Assertions.assertEquals("ciapvcsw", response.iterator().next().exportRoutePolicy().exportIpv6RoutePolicyId());
+        Assertions.assertEquals("rpcpg", response.iterator().next().egressAclId());
+        Assertions.assertEquals("tftaqmrimletjvz", response.iterator().next().ingressAclId());
         Assertions.assertEquals(MicroBfdState.DISABLED, response.iterator().next().microBfdState());
-        Assertions.assertEquals("qnsmp",
+        Assertions.assertEquals("iblh",
             response.iterator().next().conditionalDefaultRouteConfiguration().ipv4Routes().get(0).prefix());
-        Assertions.assertEquals("yjvlzqsyvryoleq",
+        Assertions.assertEquals("glpswgszxupwri",
             response.iterator().next().conditionalDefaultRouteConfiguration().ipv4Routes().get(0).nextHop().get(0));
-        Assertions.assertEquals("cz",
+        Assertions.assertEquals("jfdiijchtaaabt",
             response.iterator().next().conditionalDefaultRouteConfiguration().ipv6Routes().get(0).prefix());
-        Assertions.assertEquals("tfwkvirmbr",
+        Assertions.assertEquals("hemnkykvru",
             response.iterator().next().conditionalDefaultRouteConfiguration().ipv6Routes().get(0).nextHop().get(0));
     }
 }

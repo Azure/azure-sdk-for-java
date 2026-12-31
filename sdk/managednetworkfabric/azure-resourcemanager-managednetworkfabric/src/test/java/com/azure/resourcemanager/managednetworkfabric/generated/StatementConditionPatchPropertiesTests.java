@@ -14,25 +14,25 @@ public final class StatementConditionPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         StatementConditionPatchProperties model = BinaryData.fromString(
-            "{\"ipCommunityIds\":[\"ricv\"],\"ipExtendedCommunityIds\":[\"enintz\",\"nhyyqxckd\",\"xjpisrdnowinc\"],\"type\":\"And\",\"ipPrefixId\":\"vijnubxfiiytqx\"}")
+            "{\"ipCommunityIds\":[\"ibtrwgljfa\",\"ezdxqhj\"],\"ipExtendedCommunityIds\":[\"gimyo\"],\"type\":\"And\",\"ipPrefixId\":\"lgnieeqjdfxxxnn\"}")
             .toObject(StatementConditionPatchProperties.class);
-        Assertions.assertEquals("ricv", model.ipCommunityIds().get(0));
-        Assertions.assertEquals("enintz", model.ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("ibtrwgljfa", model.ipCommunityIds().get(0));
+        Assertions.assertEquals("gimyo", model.ipExtendedCommunityIds().get(0));
         Assertions.assertEquals(RoutePolicyConditionType.AND, model.type());
-        Assertions.assertEquals("vijnubxfiiytqx", model.ipPrefixId());
+        Assertions.assertEquals("lgnieeqjdfxxxnn", model.ipPrefixId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         StatementConditionPatchProperties model
-            = new StatementConditionPatchProperties().withIpCommunityIds(Arrays.asList("ricv"))
-                .withIpExtendedCommunityIds(Arrays.asList("enintz", "nhyyqxckd", "xjpisrdnowinc"))
+            = new StatementConditionPatchProperties().withIpCommunityIds(Arrays.asList("ibtrwgljfa", "ezdxqhj"))
+                .withIpExtendedCommunityIds(Arrays.asList("gimyo"))
                 .withType(RoutePolicyConditionType.AND)
-                .withIpPrefixId("vijnubxfiiytqx");
+                .withIpPrefixId("lgnieeqjdfxxxnn");
         model = BinaryData.fromObject(model).toObject(StatementConditionPatchProperties.class);
-        Assertions.assertEquals("ricv", model.ipCommunityIds().get(0));
-        Assertions.assertEquals("enintz", model.ipExtendedCommunityIds().get(0));
+        Assertions.assertEquals("ibtrwgljfa", model.ipCommunityIds().get(0));
+        Assertions.assertEquals("gimyo", model.ipExtendedCommunityIds().get(0));
         Assertions.assertEquals(RoutePolicyConditionType.AND, model.type());
-        Assertions.assertEquals("vijnubxfiiytqx", model.ipPrefixId());
+        Assertions.assertEquals("lgnieeqjdfxxxnn", model.ipPrefixId());
     }
 }

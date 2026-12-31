@@ -22,67 +22,66 @@ public final class NetworkMonitorPatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkMonitorPatch model = BinaryData.fromString(
-            "{\"properties\":{\"bmpConfiguration\":{\"stationConfigurationState\":\"Disabled\",\"scopeResourceId\":\"qcqyzmrtfdl\",\"stationName\":\"ryyjlikalbcyuwah\",\"stationIp\":\"agvaidzceph\",\"stationPort\":1247830495,\"stationConnectionMode\":\"Passive\",\"stationConnectionProperties\":{\"keepaliveIdleTime\":276088276,\"probeInterval\":867682398,\"probeCount\":1584995270},\"stationNetwork\":\"mrwpe\",\"monitoredNetworks\":[\"rjbpertjpair\",\"wjmcgi\",\"sywpejt\",\"qopugrse\"],\"exportPolicy\":\"All\",\"exportPolicyConfiguration\":{\"exportPolicies\":[\"All\"]},\"monitoredAddressFamilies\":[\"ipv6Unicast\",\"vpnIpv4\",\"ipv4Unicast\"]}},\"tags\":{\"cbcendidhue\":\"td\",\"asgukq\":\"ikwcx\",\"kiwmqnwmytcc\":\"kiynbf\",\"mcgvjb\":\"irgyutexnzh\"}}")
+            "{\"properties\":{\"bmpConfiguration\":{\"stationConfigurationState\":\"Disabled\",\"scopeResourceId\":\"arpzeqacdldtzm\",\"stationName\":\"pefcpcz\",\"stationIp\":\"nuqndaizupf\",\"stationPort\":1276805911,\"stationConnectionMode\":\"Active\",\"stationConnectionProperties\":{\"keepaliveIdleTime\":529640941,\"probeInterval\":704417006,\"probeCount\":1013818440},\"stationNetwork\":\"tvegwqiukvzwy\",\"monitoredNetworks\":[\"thaokgkskj\",\"vb\",\"shajqf\"],\"exportPolicy\":\"LocalRib\",\"exportPolicyConfiguration\":{\"exportPolicies\":[\"Post-Policy\",\"Post-Policy\",\"Post-Policy\",\"LocalRib\"]},\"monitoredAddressFamilies\":[\"ipv4Unicast\"]}},\"tags\":{\"ninbdbzsxcwqqrs\":\"uitrdexyiono\"}}")
             .toObject(NetworkMonitorPatch.class);
-        Assertions.assertEquals("td", model.tags().get("cbcendidhue"));
+        Assertions.assertEquals("uitrdexyiono", model.tags().get("ninbdbzsxcwqqrs"));
         Assertions.assertEquals(StationConfigurationState.DISABLED,
             model.bmpConfiguration().stationConfigurationState());
-        Assertions.assertEquals("qcqyzmrtfdl", model.bmpConfiguration().scopeResourceId());
-        Assertions.assertEquals("ryyjlikalbcyuwah", model.bmpConfiguration().stationName());
-        Assertions.assertEquals("agvaidzceph", model.bmpConfiguration().stationIp());
-        Assertions.assertEquals(1247830495, model.bmpConfiguration().stationPort());
-        Assertions.assertEquals(StationConnectionMode.PASSIVE, model.bmpConfiguration().stationConnectionMode());
-        Assertions.assertEquals(276088276, model.bmpConfiguration().stationConnectionProperties().keepaliveIdleTime());
-        Assertions.assertEquals(867682398, model.bmpConfiguration().stationConnectionProperties().probeInterval());
-        Assertions.assertEquals(1584995270, model.bmpConfiguration().stationConnectionProperties().probeCount());
-        Assertions.assertEquals("mrwpe", model.bmpConfiguration().stationNetwork());
-        Assertions.assertEquals("rjbpertjpair", model.bmpConfiguration().monitoredNetworks().get(0));
-        Assertions.assertEquals(BmpExportPolicy.ALL, model.bmpConfiguration().exportPolicy());
-        Assertions.assertEquals(BmpExportPolicy.ALL,
+        Assertions.assertEquals("arpzeqacdldtzm", model.bmpConfiguration().scopeResourceId());
+        Assertions.assertEquals("pefcpcz", model.bmpConfiguration().stationName());
+        Assertions.assertEquals("nuqndaizupf", model.bmpConfiguration().stationIp());
+        Assertions.assertEquals(1276805911, model.bmpConfiguration().stationPort());
+        Assertions.assertEquals(StationConnectionMode.ACTIVE, model.bmpConfiguration().stationConnectionMode());
+        Assertions.assertEquals(529640941, model.bmpConfiguration().stationConnectionProperties().keepaliveIdleTime());
+        Assertions.assertEquals(704417006, model.bmpConfiguration().stationConnectionProperties().probeInterval());
+        Assertions.assertEquals(1013818440, model.bmpConfiguration().stationConnectionProperties().probeCount());
+        Assertions.assertEquals("tvegwqiukvzwy", model.bmpConfiguration().stationNetwork());
+        Assertions.assertEquals("thaokgkskj", model.bmpConfiguration().monitoredNetworks().get(0));
+        Assertions.assertEquals(BmpExportPolicy.LOCAL_RIB, model.bmpConfiguration().exportPolicy());
+        Assertions.assertEquals(BmpExportPolicy.POST_POLICY,
             model.bmpConfiguration().exportPolicyConfiguration().exportPolicies().get(0));
-        Assertions.assertEquals(BmpMonitoredAddressFamily.IPV6UNICAST,
+        Assertions.assertEquals(BmpMonitoredAddressFamily.IPV4UNICAST,
             model.bmpConfiguration().monitoredAddressFamilies().get(0));
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkMonitorPatch model = new NetworkMonitorPatch()
-            .withTags(mapOf("cbcendidhue", "td", "asgukq", "ikwcx", "kiwmqnwmytcc", "kiynbf", "mcgvjb", "irgyutexnzh"))
+        NetworkMonitorPatch model = new NetworkMonitorPatch().withTags(mapOf("ninbdbzsxcwqqrs", "uitrdexyiono"))
             .withBmpConfiguration(new BmpConfigurationPatchProperties()
                 .withStationConfigurationState(StationConfigurationState.DISABLED)
-                .withScopeResourceId("qcqyzmrtfdl")
-                .withStationName("ryyjlikalbcyuwah")
-                .withStationIp("agvaidzceph")
-                .withStationPort(1247830495)
-                .withStationConnectionMode(StationConnectionMode.PASSIVE)
-                .withStationConnectionProperties(new StationConnectionPatchProperties().withKeepaliveIdleTime(276088276)
-                    .withProbeInterval(867682398)
-                    .withProbeCount(1584995270))
-                .withStationNetwork("mrwpe")
-                .withMonitoredNetworks(Arrays.asList("rjbpertjpair", "wjmcgi", "sywpejt", "qopugrse"))
-                .withExportPolicy(BmpExportPolicy.ALL)
+                .withScopeResourceId("arpzeqacdldtzm")
+                .withStationName("pefcpcz")
+                .withStationIp("nuqndaizupf")
+                .withStationPort(1276805911)
+                .withStationConnectionMode(StationConnectionMode.ACTIVE)
+                .withStationConnectionProperties(new StationConnectionPatchProperties().withKeepaliveIdleTime(529640941)
+                    .withProbeInterval(704417006)
+                    .withProbeCount(1013818440))
+                .withStationNetwork("tvegwqiukvzwy")
+                .withMonitoredNetworks(Arrays.asList("thaokgkskj", "vb", "shajqf"))
+                .withExportPolicy(BmpExportPolicy.LOCAL_RIB)
                 .withExportPolicyConfiguration(
-                    new BmpExportPolicyPatchProperties().withExportPolicies(Arrays.asList(BmpExportPolicy.ALL)))
-                .withMonitoredAddressFamilies(Arrays.asList(BmpMonitoredAddressFamily.IPV6UNICAST,
-                    BmpMonitoredAddressFamily.VPN_IPV4, BmpMonitoredAddressFamily.IPV4UNICAST)));
+                    new BmpExportPolicyPatchProperties().withExportPolicies(Arrays.asList(BmpExportPolicy.POST_POLICY,
+                        BmpExportPolicy.POST_POLICY, BmpExportPolicy.POST_POLICY, BmpExportPolicy.LOCAL_RIB)))
+                .withMonitoredAddressFamilies(Arrays.asList(BmpMonitoredAddressFamily.IPV4UNICAST)));
         model = BinaryData.fromObject(model).toObject(NetworkMonitorPatch.class);
-        Assertions.assertEquals("td", model.tags().get("cbcendidhue"));
+        Assertions.assertEquals("uitrdexyiono", model.tags().get("ninbdbzsxcwqqrs"));
         Assertions.assertEquals(StationConfigurationState.DISABLED,
             model.bmpConfiguration().stationConfigurationState());
-        Assertions.assertEquals("qcqyzmrtfdl", model.bmpConfiguration().scopeResourceId());
-        Assertions.assertEquals("ryyjlikalbcyuwah", model.bmpConfiguration().stationName());
-        Assertions.assertEquals("agvaidzceph", model.bmpConfiguration().stationIp());
-        Assertions.assertEquals(1247830495, model.bmpConfiguration().stationPort());
-        Assertions.assertEquals(StationConnectionMode.PASSIVE, model.bmpConfiguration().stationConnectionMode());
-        Assertions.assertEquals(276088276, model.bmpConfiguration().stationConnectionProperties().keepaliveIdleTime());
-        Assertions.assertEquals(867682398, model.bmpConfiguration().stationConnectionProperties().probeInterval());
-        Assertions.assertEquals(1584995270, model.bmpConfiguration().stationConnectionProperties().probeCount());
-        Assertions.assertEquals("mrwpe", model.bmpConfiguration().stationNetwork());
-        Assertions.assertEquals("rjbpertjpair", model.bmpConfiguration().monitoredNetworks().get(0));
-        Assertions.assertEquals(BmpExportPolicy.ALL, model.bmpConfiguration().exportPolicy());
-        Assertions.assertEquals(BmpExportPolicy.ALL,
+        Assertions.assertEquals("arpzeqacdldtzm", model.bmpConfiguration().scopeResourceId());
+        Assertions.assertEquals("pefcpcz", model.bmpConfiguration().stationName());
+        Assertions.assertEquals("nuqndaizupf", model.bmpConfiguration().stationIp());
+        Assertions.assertEquals(1276805911, model.bmpConfiguration().stationPort());
+        Assertions.assertEquals(StationConnectionMode.ACTIVE, model.bmpConfiguration().stationConnectionMode());
+        Assertions.assertEquals(529640941, model.bmpConfiguration().stationConnectionProperties().keepaliveIdleTime());
+        Assertions.assertEquals(704417006, model.bmpConfiguration().stationConnectionProperties().probeInterval());
+        Assertions.assertEquals(1013818440, model.bmpConfiguration().stationConnectionProperties().probeCount());
+        Assertions.assertEquals("tvegwqiukvzwy", model.bmpConfiguration().stationNetwork());
+        Assertions.assertEquals("thaokgkskj", model.bmpConfiguration().monitoredNetworks().get(0));
+        Assertions.assertEquals(BmpExportPolicy.LOCAL_RIB, model.bmpConfiguration().exportPolicy());
+        Assertions.assertEquals(BmpExportPolicy.POST_POLICY,
             model.bmpConfiguration().exportPolicyConfiguration().exportPolicies().get(0));
-        Assertions.assertEquals(BmpMonitoredAddressFamily.IPV6UNICAST,
+        Assertions.assertEquals(BmpMonitoredAddressFamily.IPV4UNICAST,
             model.bmpConfiguration().monitoredAddressFamilies().get(0));
     }
 

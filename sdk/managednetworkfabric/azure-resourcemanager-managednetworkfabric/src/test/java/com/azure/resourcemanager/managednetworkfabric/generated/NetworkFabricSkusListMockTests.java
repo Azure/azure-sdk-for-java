@@ -22,7 +22,7 @@ public final class NetworkFabricSkusListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"type\":\"SingleRack\",\"maxComputeRacks\":1197175774,\"maximumServerCount\":1820484156,\"supportedVersions\":[\"majgczpdiod\",\"tjylimzvj\",\"jh\",\"t\"],\"details\":\"cwmabehr\",\"provisioningState\":\"Failed\"},\"id\":\"zwtghzvhzrxcaes\",\"name\":\"xoavlwwpvjrnjwvc\",\"type\":\"arqlceflgsndur\"}]}";
+            = "{\"value\":[{\"properties\":{\"type\":\"SingleRack\",\"maxComputeRacks\":1198239173,\"maximumServerCount\":208141132,\"supportedVersions\":[\"e\",\"xph\",\"lweyzvrixcv\",\"serltlhc\"],\"details\":\"juopvkrmspksfxd\",\"provisioningState\":\"Deleting\"},\"id\":\"yxweiqvhfy\",\"name\":\"k\",\"type\":\"goxsveiucuxwno\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -33,7 +33,7 @@ public final class NetworkFabricSkusListMockTests {
 
         PagedIterable<NetworkFabricSku> response = manager.networkFabricSkus().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals(1197175774, response.iterator().next().maxComputeRacks());
-        Assertions.assertEquals(1820484156, response.iterator().next().maximumServerCount());
+        Assertions.assertEquals(1198239173, response.iterator().next().maxComputeRacks());
+        Assertions.assertEquals(208141132, response.iterator().next().maximumServerCount());
     }
 }

@@ -21,7 +21,7 @@ public final class NetworkFabricSkusGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"type\":\"MultiRack\",\"maxComputeRacks\":1929977189,\"maximumServerCount\":898198822,\"supportedVersions\":[\"xehmnizoybtehk\",\"tlnmmyznwrc\",\"qwkqulkzov\"],\"details\":\"hwiwhrqxjxlssosn\",\"provisioningState\":\"Deleting\"},\"id\":\"xnsjjjcdd\",\"name\":\"vg\",\"type\":\"bfn\"}";
+            = "{\"properties\":{\"type\":\"SingleRack\",\"maxComputeRacks\":949286067,\"maximumServerCount\":244511871,\"supportedVersions\":[\"dbkl\",\"cokafaqqipvnvdz\",\"sssncghgi\"],\"details\":\"kotxodbxzhadm\",\"provisioningState\":\"Succeeded\"},\"id\":\"ootcyyupaqdoo\",\"name\":\"hnzkmjoybyogwjr\",\"type\":\"snryk\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,10 +30,11 @@ public final class NetworkFabricSkusGetWithResponseMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        NetworkFabricSku response
-            = manager.networkFabricSkus().getWithResponse("cjighmkd", com.azure.core.util.Context.NONE).getValue();
+        NetworkFabricSku response = manager.networkFabricSkus()
+            .getWithResponse("stqbxpyfawkjei", com.azure.core.util.Context.NONE)
+            .getValue();
 
-        Assertions.assertEquals(1929977189, response.maxComputeRacks());
-        Assertions.assertEquals(898198822, response.maximumServerCount());
+        Assertions.assertEquals(949286067, response.maxComputeRacks());
+        Assertions.assertEquals(244511871, response.maximumServerCount());
     }
 }

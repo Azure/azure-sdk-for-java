@@ -13,20 +13,20 @@ import org.junit.jupiter.api.Assertions;
 public final class InternalNetworkBmpPatchPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        InternalNetworkBmpPatchProperties model = BinaryData.fromString(
-            "{\"neighborIpExclusions\":[\"mpdxxzetwwzjwotn\",\"lkfhglhrfoxqwec\",\"snhpcselqx\"],\"bmpConfigurationState\":\"Enabled\"}")
+        InternalNetworkBmpPatchProperties model = BinaryData
+            .fromString("{\"neighborIpExclusions\":[\"qfy\",\"eotmf\"],\"bmpConfigurationState\":\"Enabled\"}")
             .toObject(InternalNetworkBmpPatchProperties.class);
-        Assertions.assertEquals("mpdxxzetwwzjwotn", model.neighborIpExclusions().get(0));
+        Assertions.assertEquals("qfy", model.neighborIpExclusions().get(0));
         Assertions.assertEquals(BmpConfigurationState.ENABLED, model.bmpConfigurationState());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        InternalNetworkBmpPatchProperties model = new InternalNetworkBmpPatchProperties()
-            .withNeighborIpExclusions(Arrays.asList("mpdxxzetwwzjwotn", "lkfhglhrfoxqwec", "snhpcselqx"))
-            .withBmpConfigurationState(BmpConfigurationState.ENABLED);
+        InternalNetworkBmpPatchProperties model
+            = new InternalNetworkBmpPatchProperties().withNeighborIpExclusions(Arrays.asList("qfy", "eotmf"))
+                .withBmpConfigurationState(BmpConfigurationState.ENABLED);
         model = BinaryData.fromObject(model).toObject(InternalNetworkBmpPatchProperties.class);
-        Assertions.assertEquals("mpdxxzetwwzjwotn", model.neighborIpExclusions().get(0));
+        Assertions.assertEquals("qfy", model.neighborIpExclusions().get(0));
         Assertions.assertEquals(BmpConfigurationState.ENABLED, model.bmpConfigurationState());
     }
 }

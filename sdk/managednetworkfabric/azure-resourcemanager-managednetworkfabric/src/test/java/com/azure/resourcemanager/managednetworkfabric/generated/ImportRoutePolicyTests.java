@@ -12,18 +12,19 @@ public final class ImportRoutePolicyTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ImportRoutePolicy model = BinaryData
-            .fromString("{\"importIpv4RoutePolicyId\":\"k\",\"importIpv6RoutePolicyId\":\"dvrgliegftcvbi\"}")
+            .fromString(
+                "{\"importIpv4RoutePolicyId\":\"totdxposcslh\",\"importIpv6RoutePolicyId\":\"usiecktybhjuxid\"}")
             .toObject(ImportRoutePolicy.class);
-        Assertions.assertEquals("k", model.importIpv4RoutePolicyId());
-        Assertions.assertEquals("dvrgliegftcvbi", model.importIpv6RoutePolicyId());
+        Assertions.assertEquals("totdxposcslh", model.importIpv4RoutePolicyId());
+        Assertions.assertEquals("usiecktybhjuxid", model.importIpv6RoutePolicyId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        ImportRoutePolicy model
-            = new ImportRoutePolicy().withImportIpv4RoutePolicyId("k").withImportIpv6RoutePolicyId("dvrgliegftcvbi");
+        ImportRoutePolicy model = new ImportRoutePolicy().withImportIpv4RoutePolicyId("totdxposcslh")
+            .withImportIpv6RoutePolicyId("usiecktybhjuxid");
         model = BinaryData.fromObject(model).toObject(ImportRoutePolicy.class);
-        Assertions.assertEquals("k", model.importIpv4RoutePolicyId());
-        Assertions.assertEquals("dvrgliegftcvbi", model.importIpv6RoutePolicyId());
+        Assertions.assertEquals("totdxposcslh", model.importIpv4RoutePolicyId());
+        Assertions.assertEquals("usiecktybhjuxid", model.importIpv6RoutePolicyId());
     }
 }

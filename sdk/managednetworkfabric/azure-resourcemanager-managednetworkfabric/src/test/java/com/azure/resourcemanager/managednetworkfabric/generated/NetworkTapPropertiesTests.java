@@ -18,50 +18,62 @@ public final class NetworkTapPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkTapProperties model = BinaryData.fromString(
-            "{\"networkPacketBrokerId\":\"mdmracfsffdralih\",\"sourceTapRuleId\":\"scygyzhcvlavyr\",\"networkFabricIds\":[\"dxrmyzvti\",\"jtpdru\",\"xaxoyj\",\"h\"],\"destinations\":[{\"name\":\"we\",\"destinationType\":\"IsolationDomain\",\"destinationId\":\"givkteccxfnatntm\",\"isolationDomainProperties\":{\"encapsulation\":\"GRE\",\"neighborGroupIds\":[\"mfhjikqcnbd\",\"itgh\",\"melzvrch\",\"yucgrmwyvhdiypl\"]},\"destinationTapRuleId\":\"qqgrbrhhvipgti\"},{\"name\":\"aaoylwhfmkbwe\",\"destinationType\":\"IsolationDomain\",\"destinationId\":\"gypjixdmobadydw\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"clsxdqdchnzibix\",\"gsrwxxqkwarg\",\"b\"]},\"destinationTapRuleId\":\"gosijiqexqwqy\"}],\"pollingType\":\"Pull\",\"lastOperation\":{\"details\":\"flhdhoxu\"},\"configurationState\":\"Deprovisioned\",\"provisioningState\":\"Deleting\",\"administrativeState\":\"MAT\",\"annotation\":\"hwtamvmbg\"}")
+            "{\"networkPacketBrokerId\":\"zrhxuddqmdtf\",\"sourceTapRuleId\":\"sjmrkkhm\",\"networkFabricIds\":[\"dlgyqixokwtjawh\",\"ag\"],\"destinations\":[{\"name\":\"fqqdl\",\"destinationType\":\"Direct\",\"destinationId\":\"myolcaymjchtvs\",\"isolationDomainProperties\":{\"encapsulation\":\"GRE\",\"neighborGroupIds\":[\"nzyzawatuwqko\",\"bczothymgobllms\",\"wgwima\",\"neakh\"]},\"destinationTapRuleId\":\"ho\"},{\"name\":\"cyanrfvqtvkhgv\",\"destinationType\":\"Direct\",\"destinationId\":\"gxkfnaoaqymhccto\",\"isolationDomainProperties\":{\"encapsulation\":\"GRE\",\"neighborGroupIds\":[\"nskby\",\"quhczygxvh\"]},\"destinationTapRuleId\":\"pxecxqnwhscozaw\"},{\"name\":\"vgxsm\",\"destinationType\":\"Direct\",\"destinationId\":\"npwirfljf\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"oxudnmckap\",\"hknqiijge\",\"cdgmoqu\",\"qih\"]},\"destinationTapRuleId\":\"yowltj\"},{\"name\":\"uwhldxwhieproqks\",\"destinationType\":\"Direct\",\"destinationId\":\"xmcvprstvkitbfjt\",\"isolationDomainProperties\":{\"encapsulation\":\"None\",\"neighborGroupIds\":[\"lfa\",\"qoccqrqxwetjt\",\"rhutf\",\"oadtxopgehpadkmd\"]},\"destinationTapRuleId\":\"sszxvctkbbxuh\"}],\"pollingType\":\"Pull\",\"lastOperation\":{\"details\":\"rncclabv\"},\"configurationState\":\"Provisioned\",\"provisioningState\":\"Accepted\",\"administrativeState\":\"UnderMaintenance\",\"annotation\":\"czbmyq\"}")
             .toObject(NetworkTapProperties.class);
-        Assertions.assertEquals("hwtamvmbg", model.annotation());
-        Assertions.assertEquals("mdmracfsffdralih", model.networkPacketBrokerId());
-        Assertions.assertEquals("we", model.destinations().get(0).name());
-        Assertions.assertEquals(DestinationType.ISOLATION_DOMAIN, model.destinations().get(0).destinationType());
-        Assertions.assertEquals("givkteccxfnatntm", model.destinations().get(0).destinationId());
+        Assertions.assertEquals("czbmyq", model.annotation());
+        Assertions.assertEquals("zrhxuddqmdtf", model.networkPacketBrokerId());
+        Assertions.assertEquals("fqqdl", model.destinations().get(0).name());
+        Assertions.assertEquals(DestinationType.DIRECT, model.destinations().get(0).destinationType());
+        Assertions.assertEquals("myolcaymjchtvs", model.destinations().get(0).destinationId());
         Assertions.assertEquals(Encapsulation.GRE,
             model.destinations().get(0).isolationDomainProperties().encapsulation());
-        Assertions.assertEquals("mfhjikqcnbd",
+        Assertions.assertEquals("nzyzawatuwqko",
             model.destinations().get(0).isolationDomainProperties().neighborGroupIds().get(0));
-        Assertions.assertEquals("qqgrbrhhvipgti", model.destinations().get(0).destinationTapRuleId());
+        Assertions.assertEquals("ho", model.destinations().get(0).destinationTapRuleId());
         Assertions.assertEquals(PollingType.PULL, model.pollingType());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkTapProperties model = new NetworkTapProperties().withAnnotation("hwtamvmbg")
-            .withNetworkPacketBrokerId("mdmracfsffdralih")
+        NetworkTapProperties model = new NetworkTapProperties().withAnnotation("czbmyq")
+            .withNetworkPacketBrokerId("zrhxuddqmdtf")
             .withDestinations(Arrays.asList(
-                new DestinationProperties().withName("we")
-                    .withDestinationType(DestinationType.ISOLATION_DOMAIN)
-                    .withDestinationId("givkteccxfnatntm")
+                new DestinationProperties().withName("fqqdl")
+                    .withDestinationType(DestinationType.DIRECT)
+                    .withDestinationId("myolcaymjchtvs")
                     .withIsolationDomainProperties(new IsolationDomainProperties().withEncapsulation(Encapsulation.GRE)
-                        .withNeighborGroupIds(Arrays.asList("mfhjikqcnbd", "itgh", "melzvrch", "yucgrmwyvhdiypl")))
-                    .withDestinationTapRuleId("qqgrbrhhvipgti"),
-                new DestinationProperties().withName("aaoylwhfmkbwe")
-                    .withDestinationType(DestinationType.ISOLATION_DOMAIN)
-                    .withDestinationId("gypjixdmobadydw")
+                        .withNeighborGroupIds(Arrays.asList("nzyzawatuwqko", "bczothymgobllms", "wgwima", "neakh")))
+                    .withDestinationTapRuleId("ho"),
+                new DestinationProperties().withName("cyanrfvqtvkhgv")
+                    .withDestinationType(DestinationType.DIRECT)
+                    .withDestinationId("gxkfnaoaqymhccto")
+                    .withIsolationDomainProperties(new IsolationDomainProperties().withEncapsulation(Encapsulation.GRE)
+                        .withNeighborGroupIds(Arrays.asList("nskby", "quhczygxvh")))
+                    .withDestinationTapRuleId("pxecxqnwhscozaw"),
+                new DestinationProperties().withName("vgxsm")
+                    .withDestinationType(DestinationType.DIRECT)
+                    .withDestinationId("npwirfljf")
                     .withIsolationDomainProperties(new IsolationDomainProperties().withEncapsulation(Encapsulation.NONE)
-                        .withNeighborGroupIds(Arrays.asList("clsxdqdchnzibix", "gsrwxxqkwarg", "b")))
-                    .withDestinationTapRuleId("gosijiqexqwqy")))
+                        .withNeighborGroupIds(Arrays.asList("oxudnmckap", "hknqiijge", "cdgmoqu", "qih")))
+                    .withDestinationTapRuleId("yowltj"),
+                new DestinationProperties().withName("uwhldxwhieproqks")
+                    .withDestinationType(DestinationType.DIRECT)
+                    .withDestinationId("xmcvprstvkitbfjt")
+                    .withIsolationDomainProperties(new IsolationDomainProperties().withEncapsulation(Encapsulation.NONE)
+                        .withNeighborGroupIds(Arrays.asList("lfa", "qoccqrqxwetjt", "rhutf", "oadtxopgehpadkmd")))
+                    .withDestinationTapRuleId("sszxvctkbbxuh")))
             .withPollingType(PollingType.PULL);
         model = BinaryData.fromObject(model).toObject(NetworkTapProperties.class);
-        Assertions.assertEquals("hwtamvmbg", model.annotation());
-        Assertions.assertEquals("mdmracfsffdralih", model.networkPacketBrokerId());
-        Assertions.assertEquals("we", model.destinations().get(0).name());
-        Assertions.assertEquals(DestinationType.ISOLATION_DOMAIN, model.destinations().get(0).destinationType());
-        Assertions.assertEquals("givkteccxfnatntm", model.destinations().get(0).destinationId());
+        Assertions.assertEquals("czbmyq", model.annotation());
+        Assertions.assertEquals("zrhxuddqmdtf", model.networkPacketBrokerId());
+        Assertions.assertEquals("fqqdl", model.destinations().get(0).name());
+        Assertions.assertEquals(DestinationType.DIRECT, model.destinations().get(0).destinationType());
+        Assertions.assertEquals("myolcaymjchtvs", model.destinations().get(0).destinationId());
         Assertions.assertEquals(Encapsulation.GRE,
             model.destinations().get(0).isolationDomainProperties().encapsulation());
-        Assertions.assertEquals("mfhjikqcnbd",
+        Assertions.assertEquals("nzyzawatuwqko",
             model.destinations().get(0).isolationDomainProperties().neighborGroupIds().get(0));
-        Assertions.assertEquals("qqgrbrhhvipgti", model.destinations().get(0).destinationTapRuleId());
+        Assertions.assertEquals("ho", model.destinations().get(0).destinationTapRuleId());
         Assertions.assertEquals(PollingType.PULL, model.pollingType());
     }
 }

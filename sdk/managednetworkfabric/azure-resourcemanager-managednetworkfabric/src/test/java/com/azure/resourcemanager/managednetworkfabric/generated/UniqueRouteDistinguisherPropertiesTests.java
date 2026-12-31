@@ -14,11 +14,11 @@ public final class UniqueRouteDistinguisherPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UniqueRouteDistinguisherProperties model = BinaryData.fromString(
-            "{\"uniqueRdConfigurationState\":\"Disabled\",\"uniqueRds\":[\"kwonrzpghl\",\"dtbgblxbuib\",\"vjztaflvsmfj\"],\"nniDerivedUniqueRdConfigurationState\":\"Disabled\"}")
+            "{\"uniqueRdConfigurationState\":\"Disabled\",\"uniqueRds\":[\"axcebnbeosk\",\"mqqerwqxpj\"],\"nniDerivedUniqueRdConfigurationState\":\"Enabled\"}")
             .toObject(UniqueRouteDistinguisherProperties.class);
         Assertions.assertEquals(UniqueRouteDistinguisherConfigurationState.DISABLED,
             model.uniqueRdConfigurationState());
-        Assertions.assertEquals(NNIDerivedUniqueRouteDistinguisherConfigurationState.DISABLED,
+        Assertions.assertEquals(NNIDerivedUniqueRouteDistinguisherConfigurationState.ENABLED,
             model.nniDerivedUniqueRdConfigurationState());
     }
 
@@ -26,11 +26,11 @@ public final class UniqueRouteDistinguisherPropertiesTests {
     public void testSerialize() throws Exception {
         UniqueRouteDistinguisherProperties model = new UniqueRouteDistinguisherProperties()
             .withUniqueRdConfigurationState(UniqueRouteDistinguisherConfigurationState.DISABLED)
-            .withNniDerivedUniqueRdConfigurationState(NNIDerivedUniqueRouteDistinguisherConfigurationState.DISABLED);
+            .withNniDerivedUniqueRdConfigurationState(NNIDerivedUniqueRouteDistinguisherConfigurationState.ENABLED);
         model = BinaryData.fromObject(model).toObject(UniqueRouteDistinguisherProperties.class);
         Assertions.assertEquals(UniqueRouteDistinguisherConfigurationState.DISABLED,
             model.uniqueRdConfigurationState());
-        Assertions.assertEquals(NNIDerivedUniqueRouteDistinguisherConfigurationState.DISABLED,
+        Assertions.assertEquals(NNIDerivedUniqueRouteDistinguisherConfigurationState.ENABLED,
             model.nniDerivedUniqueRdConfigurationState());
     }
 }

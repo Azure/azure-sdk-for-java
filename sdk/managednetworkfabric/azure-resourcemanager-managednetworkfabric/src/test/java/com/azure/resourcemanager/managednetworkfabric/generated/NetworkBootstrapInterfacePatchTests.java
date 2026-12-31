@@ -12,21 +12,21 @@ public final class NetworkBootstrapInterfacePatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkBootstrapInterfacePatch model = BinaryData.fromString(
-            "{\"properties\":{\"serialNumber\":\"ypl\",\"additionalDescription\":\"vrjselauzrpe\",\"annotation\":\"eb\"}}")
+            "{\"properties\":{\"serialNumber\":\"lxsqdzyya\",\"additionalDescription\":\"xtgqpqfwuplfjkba\",\"annotation\":\"useimuipg\"}}")
             .toObject(NetworkBootstrapInterfacePatch.class);
-        Assertions.assertEquals("ypl", model.serialNumber());
-        Assertions.assertEquals("vrjselauzrpe", model.additionalDescription());
-        Assertions.assertEquals("eb", model.annotation());
+        Assertions.assertEquals("lxsqdzyya", model.serialNumber());
+        Assertions.assertEquals("xtgqpqfwuplfjkba", model.additionalDescription());
+        Assertions.assertEquals("useimuipg", model.annotation());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        NetworkBootstrapInterfacePatch model = new NetworkBootstrapInterfacePatch().withSerialNumber("ypl")
-            .withAdditionalDescription("vrjselauzrpe")
-            .withAnnotation("eb");
+        NetworkBootstrapInterfacePatch model = new NetworkBootstrapInterfacePatch().withSerialNumber("lxsqdzyya")
+            .withAdditionalDescription("xtgqpqfwuplfjkba")
+            .withAnnotation("useimuipg");
         model = BinaryData.fromObject(model).toObject(NetworkBootstrapInterfacePatch.class);
-        Assertions.assertEquals("ypl", model.serialNumber());
-        Assertions.assertEquals("vrjselauzrpe", model.additionalDescription());
-        Assertions.assertEquals("eb", model.annotation());
+        Assertions.assertEquals("lxsqdzyya", model.serialNumber());
+        Assertions.assertEquals("xtgqpqfwuplfjkba", model.additionalDescription());
+        Assertions.assertEquals("useimuipg", model.annotation());
     }
 }

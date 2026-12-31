@@ -13,30 +13,30 @@ public final class L2IsolationDomainPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         L2IsolationDomainProperties model = BinaryData.fromString(
-            "{\"networkFabricId\":\"uqtaazyqbxyxoyf\",\"vlanId\":634077919,\"mtu\":495775469,\"extendedVlan\":\"Enabled\",\"networkToNetworkInterconnectId\":\"zxlhdjzqdcadwv\",\"lastOperation\":{\"details\":\"zjiihjr\"},\"configurationState\":\"PendingCommit\",\"provisioningState\":\"Updating\",\"administrativeState\":\"EnabledDegraded\",\"annotation\":\"pnx\"}")
+            "{\"networkFabricId\":\"g\",\"vlanId\":968029870,\"mtu\":2025849270,\"extendedVlan\":\"Disabled\",\"networkToNetworkInterconnectId\":\"jbfwxipl\",\"lastOperation\":{\"details\":\"olsyjprxsl\"},\"configurationState\":\"ErrorDeprovisioning\",\"provisioningState\":\"Updating\",\"administrativeState\":\"EnabledDegraded\",\"annotation\":\"b\"}")
             .toObject(L2IsolationDomainProperties.class);
-        Assertions.assertEquals("pnx", model.annotation());
-        Assertions.assertEquals("uqtaazyqbxyxoyf", model.networkFabricId());
-        Assertions.assertEquals(634077919, model.vlanId());
-        Assertions.assertEquals(495775469, model.mtu());
-        Assertions.assertEquals(ExtendedVlan.ENABLED, model.extendedVlan());
-        Assertions.assertEquals("zxlhdjzqdcadwv", model.networkToNetworkInterconnectId());
+        Assertions.assertEquals("b", model.annotation());
+        Assertions.assertEquals("g", model.networkFabricId());
+        Assertions.assertEquals(968029870, model.vlanId());
+        Assertions.assertEquals(2025849270, model.mtu());
+        Assertions.assertEquals(ExtendedVlan.DISABLED, model.extendedVlan());
+        Assertions.assertEquals("jbfwxipl", model.networkToNetworkInterconnectId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        L2IsolationDomainProperties model = new L2IsolationDomainProperties().withAnnotation("pnx")
-            .withNetworkFabricId("uqtaazyqbxyxoyf")
-            .withVlanId(634077919)
-            .withMtu(495775469)
-            .withExtendedVlan(ExtendedVlan.ENABLED)
-            .withNetworkToNetworkInterconnectId("zxlhdjzqdcadwv");
+        L2IsolationDomainProperties model = new L2IsolationDomainProperties().withAnnotation("b")
+            .withNetworkFabricId("g")
+            .withVlanId(968029870)
+            .withMtu(2025849270)
+            .withExtendedVlan(ExtendedVlan.DISABLED)
+            .withNetworkToNetworkInterconnectId("jbfwxipl");
         model = BinaryData.fromObject(model).toObject(L2IsolationDomainProperties.class);
-        Assertions.assertEquals("pnx", model.annotation());
-        Assertions.assertEquals("uqtaazyqbxyxoyf", model.networkFabricId());
-        Assertions.assertEquals(634077919, model.vlanId());
-        Assertions.assertEquals(495775469, model.mtu());
-        Assertions.assertEquals(ExtendedVlan.ENABLED, model.extendedVlan());
-        Assertions.assertEquals("zxlhdjzqdcadwv", model.networkToNetworkInterconnectId());
+        Assertions.assertEquals("b", model.annotation());
+        Assertions.assertEquals("g", model.networkFabricId());
+        Assertions.assertEquals(968029870, model.vlanId());
+        Assertions.assertEquals(2025849270, model.mtu());
+        Assertions.assertEquals(ExtendedVlan.DISABLED, model.extendedVlan());
+        Assertions.assertEquals("jbfwxipl", model.networkToNetworkInterconnectId());
     }
 }

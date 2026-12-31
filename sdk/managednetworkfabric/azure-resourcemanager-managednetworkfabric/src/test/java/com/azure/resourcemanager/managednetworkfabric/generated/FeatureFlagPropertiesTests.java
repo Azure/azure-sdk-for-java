@@ -12,18 +12,18 @@ public final class FeatureFlagPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         FeatureFlagProperties model
-            = BinaryData.fromString("{\"featureFlagName\":\"cyoseqcazisvbrqg\",\"featureFlagValue\":\"jp\"}")
+            = BinaryData.fromString("{\"featureFlagName\":\"oz\",\"featureFlagValue\":\"gsnuhwy\"}")
                 .toObject(FeatureFlagProperties.class);
-        Assertions.assertEquals("cyoseqcazisvbrqg", model.featureFlagName());
-        Assertions.assertEquals("jp", model.featureFlagValue());
+        Assertions.assertEquals("oz", model.featureFlagName());
+        Assertions.assertEquals("gsnuhwy", model.featureFlagValue());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         FeatureFlagProperties model
-            = new FeatureFlagProperties().withFeatureFlagName("cyoseqcazisvbrqg").withFeatureFlagValue("jp");
+            = new FeatureFlagProperties().withFeatureFlagName("oz").withFeatureFlagValue("gsnuhwy");
         model = BinaryData.fromObject(model).toObject(FeatureFlagProperties.class);
-        Assertions.assertEquals("cyoseqcazisvbrqg", model.featureFlagName());
-        Assertions.assertEquals("jp", model.featureFlagValue());
+        Assertions.assertEquals("oz", model.featureFlagName());
+        Assertions.assertEquals("gsnuhwy", model.featureFlagValue());
     }
 }

@@ -27,7 +27,7 @@ public final class L2IsolationDomainsCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"networkFabricId\":\"vqyi\",\"vlanId\":1378450823,\"mtu\":1120818770,\"extendedVlan\":\"Disabled\",\"networkToNetworkInterconnectId\":\"vmxnavxzpyaptex\",\"lastOperation\":{\"details\":\"qhewhcchexczrmyn\"},\"configurationState\":\"DeferredControl\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"UnderMaintenance\",\"annotation\":\"wolfmfazxwcaic\"},\"identity\":{\"principalId\":\"ttzfswohddlii\",\"tenantId\":\"osqpli\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"crzbtlrbzqt\":{\"principalId\":\"nb\",\"clientId\":\"vuukydiks\"},\"hyujqxyfbkaz\":{\"principalId\":\"gajfa\",\"clientId\":\"tohdlpcixpxxnyhi\"}}},\"location\":\"ayabrdnovuduww\",\"tags\":{\"kmci\":\"gcn\"},\"id\":\"hwwhyejhwbdf\",\"name\":\"f\",\"type\":\"zwkmrjfsqbc\"}";
+            = "{\"properties\":{\"networkFabricId\":\"qx\",\"vlanId\":244714386,\"mtu\":230081457,\"extendedVlan\":\"Disabled\",\"networkToNetworkInterconnectId\":\"pdsuyywnaq\",\"lastOperation\":{\"details\":\"xuhhvgddfzcny\"},\"configurationState\":\"Provisioned\",\"provisioningState\":\"Succeeded\",\"administrativeState\":\"UnderMaintenance\",\"annotation\":\"gcpwrtgtdegfh\"},\"identity\":{\"principalId\":\"ptbiuikp\",\"tenantId\":\"jjfecxv\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"flqwqcxyiqppacji\":{\"principalId\":\"vjvvxpsn\",\"clientId\":\"wrbmhjm\"},\"augojvgje\":{\"principalId\":\"llacylbtkxeij\",\"clientId\":\"nlaaxtte\"}}},\"location\":\"wbobawlntenhnq\",\"tags\":{\"lceo\":\"ghbehhehotqorrv\",\"gjir\":\"lyugzl\"},\"id\":\"kkrsyfds\",\"name\":\"rtkevimrupg\",\"type\":\"vjmandrvvjokl\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,32 +36,33 @@ public final class L2IsolationDomainsCreateMockTests {
             .authenticate(tokenRequestContext -> Mono.just(new AccessToken("this_is_a_token", OffsetDateTime.MAX)),
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
-        L2IsolationDomain response = manager.l2IsolationDomains()
-            .define("oxohgkdnhb")
-            .withRegion("ugwhkw")
-            .withExistingResourceGroup("fijpjiudnustb")
-            .withNetworkFabricId("uepuv")
-            .withVlanId(239779991)
-            .withTags(mapOf("crkm", "qnxpo", "egsbuqdpzhq", "ajy", "xrexbargbmemopyp", "czzutxtid", "nnowpvxuuvhwsr",
-                "uomowucj"))
-            .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.USER_ASSIGNED)
-                .withUserAssignedIdentities(mapOf("bzjyzajdpbnbpzxn", new UserAssignedIdentity(), "xi",
-                    new UserAssignedIdentity(), "mipfudzntb", new UserAssignedIdentity())))
-            .withMtu(1735632778)
-            .withExtendedVlan(ExtendedVlan.ENABLED)
-            .withNetworkToNetworkInterconnectId("vfrhyxlw")
-            .withAnnotation("mkyouwmjxhmkch")
-            .create();
+        L2IsolationDomain response
+            = manager.l2IsolationDomains()
+                .define("clmzm")
+                .withRegion("mdspd")
+                .withExistingResourceGroup("aiedoxvoaoavez")
+                .withNetworkFabricId("rvlgh")
+                .withVlanId(1359943415)
+                .withTags(mapOf("xuybxjwnyr", "upiosibgol", "qfiksjpkignmto", "kyrttnriks", "lpevz", "tuivipbfsxp"))
+                .withIdentity(
+                    new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
+                        .withUserAssignedIdentities(mapOf("bxxxqfrn", new UserAssignedIdentity(), "fapfbmrwhknefcoo",
+                            new UserAssignedIdentity())))
+                .withMtu(550256465)
+                .withExtendedVlan(ExtendedVlan.ENABLED)
+                .withNetworkToNetworkInterconnectId("vhcbu")
+                .withAnnotation("zwoeqljlwfq")
+                .create();
 
-        Assertions.assertEquals("ayabrdnovuduww", response.location());
-        Assertions.assertEquals("gcn", response.tags().get("kmci"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("vqyi", response.networkFabricId());
-        Assertions.assertEquals(1378450823, response.vlanId());
-        Assertions.assertEquals(1120818770, response.mtu());
+        Assertions.assertEquals("wbobawlntenhnq", response.location());
+        Assertions.assertEquals("ghbehhehotqorrv", response.tags().get("lceo"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("qx", response.networkFabricId());
+        Assertions.assertEquals(244714386, response.vlanId());
+        Assertions.assertEquals(230081457, response.mtu());
         Assertions.assertEquals(ExtendedVlan.DISABLED, response.extendedVlan());
-        Assertions.assertEquals("vmxnavxzpyaptex", response.networkToNetworkInterconnectId());
-        Assertions.assertEquals("wolfmfazxwcaic", response.annotation());
+        Assertions.assertEquals("pdsuyywnaq", response.networkToNetworkInterconnectId());
+        Assertions.assertEquals("gcpwrtgtdegfh", response.annotation());
     }
 
     // Use "Map.of" if available

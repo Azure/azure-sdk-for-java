@@ -12,9 +12,9 @@ public final class NetworkFabricSkuInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkFabricSkuInner model = BinaryData.fromString(
-            "{\"properties\":{\"type\":\"MultiRack\",\"maxComputeRacks\":1367645323,\"maximumServerCount\":1186435541,\"supportedVersions\":[\"iwfryawkchkap\",\"tsk\",\"hfyf\"],\"details\":\"ibjepzwhj\",\"provisioningState\":\"Succeeded\"},\"id\":\"gbggcjx\",\"name\":\"hblivwehsudym\",\"type\":\"mbhdo\"}")
+            "{\"properties\":{\"type\":\"MultiRack\",\"maxComputeRacks\":1971908641,\"maximumServerCount\":816783872,\"supportedVersions\":[\"vdoearywusrjzhdt\"],\"details\":\"yfezfsmyljdzy\",\"provisioningState\":\"Succeeded\"},\"id\":\"mwtqil\",\"name\":\"knnkyn\",\"type\":\"s\"}")
             .toObject(NetworkFabricSkuInner.class);
-        Assertions.assertEquals(1367645323, model.maxComputeRacks());
-        Assertions.assertEquals(1186435541, model.maximumServerCount());
+        Assertions.assertEquals(1971908641, model.maxComputeRacks());
+        Assertions.assertEquals(816783872, model.maximumServerCount());
     }
 }

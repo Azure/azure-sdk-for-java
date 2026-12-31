@@ -26,7 +26,7 @@ public final class NetworkPacketBrokersCreateMockTests {
     @Test
     public void testCreate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"networkFabricId\":\"sjxf\",\"networkDeviceIds\":[\"oartvkhufktqgtjf\",\"ctreotzgkokfztrv\"],\"sourceInterfaceIds\":[\"tnnwamk\"],\"networkTapIds\":[\"skmhdwsbz\"],\"neighborGroupIds\":[\"gerwotlp\"],\"lastOperation\":{\"details\":\"oslqmftkqzafjy\"},\"provisioningState\":\"Succeeded\",\"configurationState\":\"Accepted\"},\"identity\":{\"principalId\":\"aboee\",\"tenantId\":\"lecqyzdyz\",\"type\":\"SystemAssigned\",\"userAssignedIdentities\":{\"ksoqzzyrovvnac\":{\"principalId\":\"kbtnhiaqegjvhyv\",\"clientId\":\"bhclb\"},\"gvydtjebb\":{\"principalId\":\"jmhclhcqcjngwmb\",\"clientId\":\"gsidasovlrj\"}}},\"location\":\"scirztsapxxbkx\",\"tags\":{\"mlgsghcnyb\":\"fhecpstfekbsly\",\"zogs\":\"vzltbgwjaepjmkr\"},\"id\":\"zoqjbnfaxcdcmqej\",\"name\":\"sirotj\",\"type\":\"ltugobscpt\"}";
+            = "{\"properties\":{\"networkFabricId\":\"wjcy\",\"networkDeviceIds\":[\"neaveyvd\",\"ulhworhzesqdvm\",\"u\"],\"sourceInterfaceIds\":[\"pawwjvdohzew\",\"ulaeshftlsfwpv\",\"lmxjduwtxbrj\",\"peypuq\"],\"networkTapIds\":[\"nym\",\"vxfsshocxd\",\"ornzpr\"],\"neighborGroupIds\":[\"mgtqgz\",\"fjfnr\",\"empb\"],\"sourceNetworkTapRuleId\":\"yuiquzf\",\"lastOperation\":{\"details\":\"oifjri\"},\"provisioningState\":\"Succeeded\",\"configurationState\":\"Failed\"},\"identity\":{\"principalId\":\"kbgohxbjizf\",\"tenantId\":\"xbqdrjunig\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"qswrncwhlxvngj\":{\"principalId\":\"ghga\",\"clientId\":\"bvenvrlti\"},\"xidecdehskmfiu\":{\"principalId\":\"ydjdpapndmvrb\",\"clientId\":\"vvtapwkwkthm\"},\"okznffqvtxnytihh\":{\"principalId\":\"pjzxfhtsgy\",\"clientId\":\"gdguvkgqll\"}}},\"location\":\"ncwgrwgdpfzdygt\",\"tags\":{\"lvgk\":\"nbdfamy\",\"wz\":\"laiuoncrsw\",\"z\":\"etqcxoamxum\",\"nzxipgfkc\":\"uhixomxvbruzx\"},\"id\":\"douneozgnwmc\",\"name\":\"zclnqexlnpwpw\",\"type\":\"fjsjko\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -36,20 +36,22 @@ public final class NetworkPacketBrokersCreateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         NetworkPacketBroker response = manager.networkPacketBrokers()
-            .define("myr")
-            .withRegion("qekqtiuveaz")
-            .withExistingResourceGroup("qegerxmlfnug")
-            .withNetworkFabricId("rt")
-            .withTags(mapOf("lspih", "wbiwygwpwquxiqg", "fizef", "xgvviotvoolk", "fwaehs", "brndaquxvuf"))
+            .define("qhbjmvbeznluk")
+            .withRegion("tcnxtpamwjbm")
+            .withExistingResourceGroup("xgsqhczokunc")
+            .withNetworkFabricId("qzcbqvjejnwwqyy")
+            .withTags(mapOf("utvovhui", "qpyxj", "vssjbyne", "blyvqycknqm"))
             .withIdentity(new ManagedServiceIdentity().withType(ManagedServiceIdentityType.NONE)
-                .withUserAssignedIdentities(mapOf("nrys", new UserAssignedIdentity(), "ddvnobesowbtnfq",
-                    new UserAssignedIdentity(), "ajiotlcxofqjninr", new UserAssignedIdentity())))
+                .withUserAssignedIdentities(
+                    mapOf("hhhkxlqu", new UserAssignedIdentity(), "ryvv", new UserAssignedIdentity())))
+            .withSourceNetworkTapRuleId("uwncaifwogqwd")
             .create();
 
-        Assertions.assertEquals("scirztsapxxbkx", response.location());
-        Assertions.assertEquals("fhecpstfekbsly", response.tags().get("mlgsghcnyb"));
-        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED, response.identity().type());
-        Assertions.assertEquals("sjxf", response.networkFabricId());
+        Assertions.assertEquals("ncwgrwgdpfzdygt", response.location());
+        Assertions.assertEquals("nbdfamy", response.tags().get("lvgk"));
+        Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, response.identity().type());
+        Assertions.assertEquals("wjcy", response.networkFabricId());
+        Assertions.assertEquals("yuiquzf", response.sourceNetworkTapRuleId());
     }
 
     // Use "Map.of" if available

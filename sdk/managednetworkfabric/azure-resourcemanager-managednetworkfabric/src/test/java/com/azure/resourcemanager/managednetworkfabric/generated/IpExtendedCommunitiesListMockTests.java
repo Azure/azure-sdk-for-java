@@ -23,7 +23,7 @@ public final class IpExtendedCommunitiesListMockTests {
     @Test
     public void testList() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"annotation\":\"xwzznocrbtazop\",\"ipExtendedCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":1089591809136719227,\"routeTargets\":[\"hmaknppucfvxq\",\"mxc\"]},{\"action\":\"Permit\",\"sequenceNumber\":6772469334226183531,\"routeTargets\":[\"nvdumi\"]}],\"networkFabricId\":\"xmrntphy\",\"lastOperation\":{\"details\":\"ddt\"},\"configurationState\":\"Rejected\",\"provisioningState\":\"Failed\",\"administrativeState\":\"Enabled\"},\"location\":\"jabzs\",\"tags\":{\"wwvb\":\"zaxmkuthooaicmsz\"},\"id\":\"vibivh\",\"name\":\"ryppmmtqxqiqae\",\"type\":\"ugqfcorajdb\"}]}";
+            = "{\"value\":[{\"properties\":{\"annotation\":\"k\",\"ipExtendedCommunityRules\":[{\"action\":\"Permit\",\"sequenceNumber\":5984319841646385966,\"routeTargets\":[\"u\",\"oxkcttpc\",\"tvcjd\",\"mknkkhvcrjq\"]},{\"action\":\"Deny\",\"sequenceNumber\":1208002925282462780,\"routeTargets\":[\"tzbxfgo\",\"rbullqnfz\",\"egursbzmixwaxtn\"]},{\"action\":\"Deny\",\"sequenceNumber\":5334324241237279523,\"routeTargets\":[\"vxsgdaajlhgsuqmr\",\"yaovcbdsrxh\",\"qlxnbdjt\",\"ingadkrkny\"]}],\"networkFabricId\":\"ngdfzqcjfqmy\",\"lastOperation\":{\"details\":\"buxqzfwgbqsve\"},\"configurationState\":\"Provisioned\",\"provisioningState\":\"Canceled\",\"administrativeState\":\"MAT\"},\"location\":\"vmq\",\"tags\":{\"xrsky\":\"xdlznfokc\",\"pteikktretutsy\":\"qpp\",\"ltanvb\":\"zjplaxxfn\"},\"id\":\"rotg\",\"name\":\"xk\",\"type\":\"rpmgd\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -35,14 +35,14 @@ public final class IpExtendedCommunitiesListMockTests {
         PagedIterable<IpExtendedCommunity> response
             = manager.ipExtendedCommunities().list(com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("jabzs", response.iterator().next().location());
-        Assertions.assertEquals("zaxmkuthooaicmsz", response.iterator().next().tags().get("wwvb"));
-        Assertions.assertEquals("xwzznocrbtazop", response.iterator().next().annotation());
+        Assertions.assertEquals("vmq", response.iterator().next().location());
+        Assertions.assertEquals("xdlznfokc", response.iterator().next().tags().get("xrsky"));
+        Assertions.assertEquals("k", response.iterator().next().annotation());
         Assertions.assertEquals(CommunityActionTypes.PERMIT,
             response.iterator().next().ipExtendedCommunityRules().get(0).action());
-        Assertions.assertEquals(1089591809136719227L,
+        Assertions.assertEquals(5984319841646385966L,
             response.iterator().next().ipExtendedCommunityRules().get(0).sequenceNumber());
-        Assertions.assertEquals("hmaknppucfvxq",
+        Assertions.assertEquals("u",
             response.iterator().next().ipExtendedCommunityRules().get(0).routeTargets().get(0));
     }
 }

@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Assertions;
 public final class ArmConfigurationDiffResponsePropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
-        ArmConfigurationDiffResponseProperties model = BinaryData.fromString("{\"configurationDiffUrl\":\"ronsdunr\"}")
+        ArmConfigurationDiffResponseProperties model = BinaryData.fromString("{\"configurationDiffUrl\":\"juxilozbl\"}")
             .toObject(ArmConfigurationDiffResponseProperties.class);
-        Assertions.assertEquals("ronsdunr", model.configurationDiffUrl());
+        Assertions.assertEquals("juxilozbl", model.configurationDiffUrl());
     }
 }
