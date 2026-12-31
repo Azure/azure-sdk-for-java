@@ -18,7 +18,6 @@ import com.azure.core.test.TestMode;
 import com.azure.core.test.utils.MockTokenCredential;
 import com.azure.core.util.polling.LongRunningOperationStatus;
 import com.azure.core.util.polling.SyncPoller;
-import com.azure.identity.DefaultAzureCredentialBuilder;
 import org.junit.jupiter.api.Test;
 
 import java.time.OffsetDateTime;
@@ -45,8 +44,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *   <li>CONTENTUNDERSTANDING_TARGET_REGION: Region of the target resource</li>
  * </ul>
  *
- * <p>Note: If API key is not provided, DefaultAzureCredential will be used.
- * Cross-resource copying with DefaultAzureCredential requires 'Cognitive Services User' role
+ * <p>Note: If an API key is not provided, an Entra credential will be used.
+ * Cross-resource copying with an Entra credential requires the 'Cognitive Services User' role
  * on both source and target resources.</p>
  */
 public class Sample15_GrantCopyAuthTest extends ContentUnderstandingClientTestBase {
@@ -83,12 +82,15 @@ public class Sample15_GrantCopyAuthTest extends ContentUnderstandingClientTestBa
         } else {
             if (getTestMode() == TestMode.RECORD) {
                 targetBuilder.addPolicy(interceptorManager.getRecordPolicy());
+            } else {
+                targetBuilder.addPolicy(new DeploymentPropagationRetryPolicy());
             }
             String targetKey = configuration.getTargetKey();
             if (targetKey != null && !targetKey.trim().isEmpty()) {
                 targetClient = targetBuilder.credential(new AzureKeyCredential(targetKey)).buildClient();
             } else {
-                targetClient = targetBuilder.credential(new DefaultAzureCredentialBuilder().build()).buildClient();
+                targetClient
+                    = targetBuilder.credential(ContentUnderstandingLiveTestSetup.createCredential()).buildClient();
             }
         }
 

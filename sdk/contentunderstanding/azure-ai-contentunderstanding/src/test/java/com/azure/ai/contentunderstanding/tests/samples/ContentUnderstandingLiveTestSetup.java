@@ -4,7 +4,14 @@
 package com.azure.ai.contentunderstanding.tests.samples;
 
 import com.azure.ai.contentunderstanding.models.ContentUnderstandingDefaults;
+import com.azure.core.credential.TokenCredential;
 import com.azure.core.exception.HttpResponseException;
+import com.azure.core.util.Configuration;
+import com.azure.core.util.CoreUtils;
+import com.azure.identity.AzurePipelinesCredential;
+import com.azure.identity.AzurePipelinesCredentialBuilder;
+import com.azure.identity.DefaultAzureCredentialBuilder;
+import reactor.core.scheduler.Schedulers;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,6 +23,32 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 final class ContentUnderstandingLiveTestSetup {
+    static TokenCredential createCredential() {
+        return createCredential(Configuration.getGlobalConfiguration());
+    }
+
+    static TokenCredential createCredential(Configuration configuration) {
+        String serviceConnectionId = configuration.get("AZURESUBSCRIPTION_SERVICE_CONNECTION_ID");
+        String clientId = configuration.get("AZURESUBSCRIPTION_CLIENT_ID");
+        String tenantId = configuration.get("AZURESUBSCRIPTION_TENANT_ID");
+        String systemAccessToken = configuration.get("SYSTEM_ACCESSTOKEN");
+        if (!CoreUtils.isNullOrEmpty(serviceConnectionId)
+            && !CoreUtils.isNullOrEmpty(clientId)
+            && !CoreUtils.isNullOrEmpty(tenantId)
+            && !CoreUtils.isNullOrEmpty(systemAccessToken)
+            && !CoreUtils.isNullOrEmpty(configuration.get("SYSTEM_OIDCREQUESTURI"))) {
+            AzurePipelinesCredential credential = new AzurePipelinesCredentialBuilder().configuration(configuration)
+                .serviceConnectionId(serviceConnectionId)
+                .clientId(clientId)
+                .tenantId(tenantId)
+                .systemAccessToken(systemAccessToken)
+                .build();
+            // The OIDC assertion request is blocking even when getToken is called by an async client.
+            return request -> credential.getToken(request).subscribeOn(Schedulers.boundedElastic());
+        }
+        return new DefaultAzureCredentialBuilder().configuration(configuration).build();
+    }
+
     private static final String COMPLETION_MODEL = "CU_COMPLETION_MODEL";
     private static final String MINI_MODEL = "CU_COMPLETION_MODEL_MINI";
     private static final String EMBEDDING_MODEL = "CU_EMBEDDING_MODEL";

@@ -19,7 +19,6 @@ import com.azure.ai.contentunderstanding.samples.Sample16_CreateAnalyzerWithLabe
 import com.azure.core.credential.TokenCredential;
 import com.azure.core.util.polling.LongRunningOperationStatus;
 import com.azure.core.util.polling.PollerFlux;
-import com.azure.identity.DefaultAzureCredentialBuilder;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import reactor.core.publisher.Mono;
@@ -50,7 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *       {@code CONTENTUNDERSTANDING_TRAINING_DATA_SAS_URL}.</li>
  *   <li><b>Option B</b>: set {@code CONTENTUNDERSTANDING_TRAINING_DATA_STORAGE_ACCOUNT} and
  *       {@code CONTENTUNDERSTANDING_TRAINING_DATA_CONTAINER}; the test will upload the bundled
- *       label files via DefaultAzureCredential and generate a User Delegation SAS URL.</li>
+ *       label files via an Entra credential and generate a User Delegation SAS URL.</li>
  * </ul>
  *
  * <p>Use {@code CONTENTUNDERSTANDING_TRAINING_DATA_PREFIX} if files live in a subfolder
@@ -84,7 +83,7 @@ public class Sample16_CreateAnalyzerWithLabelsAsyncTest extends ContentUnderstan
                 && !storageAccount.trim().isEmpty()
                 && container != null
                 && !container.trim().isEmpty()) {
-                TokenCredential credential = new DefaultAzureCredentialBuilder().build();
+                TokenCredential credential = ContentUnderstandingLiveTestSetup.createCredential();
                 String localLabelDir = System.getenv("CONTENTUNDERSTANDING_TRAINING_DATA_LOCAL_DIR");
                 if (localLabelDir == null || localLabelDir.trim().isEmpty()) {
                     localLabelDir = "src/samples/resources/receipt_labels";

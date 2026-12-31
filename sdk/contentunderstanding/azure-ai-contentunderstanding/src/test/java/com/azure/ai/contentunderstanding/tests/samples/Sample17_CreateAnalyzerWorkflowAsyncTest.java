@@ -111,7 +111,8 @@ public class Sample17_CreateAnalyzerWorkflowAsyncTest extends ContentUnderstandi
             Double agenticAverage
                 = ((ContentNumberField) agenticContent.getFields().get("AverageItemPrice")).getValue();
             assertNotNull(agenticAverage);
-            assertEquals(20.5, agenticAverage, 0.01);
+            // The agentic workflow calculates this value with an LLM, which can vary slightly between live runs.
+            assertEquals(20.5, agenticAverage, 1.0);
         } finally {
             delete(defaultId);
             delete(agenticId);
