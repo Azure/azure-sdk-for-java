@@ -19,6 +19,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -421,10 +422,24 @@ public class BinaryDataTest {
             //                Named.named("byte buffer",
             //                    (Supplier<BinaryData>) () -> BinaryData.fromByteBuffer(ByteBuffer.wrap(bytes))),
             //                Named.named("expected bytes", bytes)),
+            createBufferedStreamArguments(8191), createBufferedStreamArguments(8192),
+            createBufferedStreamArguments(8193), createBufferedStreamArguments(100_000),
             Arguments.of(
                 Named.named("byte array stream", (Supplier<BinaryData>) () -> BinaryData
                     .fromStream(new ByteArrayInputStream(bytes), (long) bytes.length)),
                 Named.named("expected bytes", bytes)));
+    }
+
+    // BufferedInputStream only enforces the mark's read limit once the content fills its buffer, 8192 bytes by default.
+    private static Arguments createBufferedStreamArguments(int size) {
+        byte[] bytes = new byte[size];
+        fillArray(bytes);
+
+        return Arguments.of(
+            Named.named("buffered stream of " + size + " bytes",
+                (Supplier<BinaryData>) () -> BinaryData
+                    .fromStream(new BufferedInputStream(new ByteArrayInputStream(bytes)), (long) size)),
+            Named.named("expected bytes", bytes));
     }
 
     @Test
