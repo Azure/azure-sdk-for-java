@@ -1,0 +1,19 @@
+diff --git a/sdk/contoso/azure-contoso-widgets/src/main/java/com/azure/contoso/widgets/WidgetAsyncClient.java b/sdk/contoso/azure-contoso-widgets/src/main/java/com/azure/contoso/widgets/WidgetAsyncClient.java
+--- a/sdk/contoso/azure-contoso-widgets/src/main/java/com/azure/contoso/widgets/WidgetAsyncClient.java
++++ b/sdk/contoso/azure-contoso-widgets/src/main/java/com/azure/contoso/widgets/WidgetAsyncClient.java
+@@ -55,1 +55,15 @@ public final class WidgetAsyncClient {
++    @Generated
++    @ServiceMethod(returns = ReturnType.SINGLE)
++    public Mono<Response<BinaryData>> analyzeWidgetWithResponse(BinaryData widget, RequestOptions requestOptions) {
++        return service.analyzeWidgetWithResponseAsync(widget, requestOptions);
++    }
++
++    @Generated
++    @ServiceMethod(returns = ReturnType.SINGLE)
++    public Mono<AnalyzeWidgetResult> analyzeWidget(AnalyzeWidgetOptions options) {
++        return analyzeWidgetWithResponse(BinaryData.fromObject(options), new RequestOptions())
++            .flatMap(FluxUtil::toMono)
++            .map(payload -> payload.toObject(AnalyzeWidgetResult.class));
++    }
++
+ }
