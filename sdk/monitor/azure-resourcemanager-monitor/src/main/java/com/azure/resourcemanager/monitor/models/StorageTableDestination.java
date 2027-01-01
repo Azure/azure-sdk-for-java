@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -132,12 +131,8 @@ public final class StorageTableDestination implements JsonSerializable<StorageTa
      * @throws IOException If an error occurs while reading the StorageTableDestination.
      */
     public static StorageTableDestination fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageTableDestination deserializedStorageTableDestination = new StorageTableDestination();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageTableDestination::new, (deserializedStorageTableDestination, fieldName, reader) -> {
                 if ("tableName".equals(fieldName)) {
                     deserializedStorageTableDestination.tableName = reader.getString();
                 } else if ("storageAccountResourceId".equals(fieldName)) {
@@ -147,9 +142,6 @@ public final class StorageTableDestination implements JsonSerializable<StorageTa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageTableDestination;
-        });
+            });
     }
 }

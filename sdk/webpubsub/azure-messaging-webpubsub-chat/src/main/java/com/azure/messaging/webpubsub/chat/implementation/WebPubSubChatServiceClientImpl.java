@@ -4,6 +4,8 @@
 
 package com.azure.messaging.webpubsub.chat.implementation;
 
+import static com.azure.messaging.webpubsub.chat.implementation.ClientUtils.createPagedResponse;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -31,7 +33,6 @@ import com.azure.core.http.policy.UserAgentPolicy;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.RequestOptions;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
@@ -259,7 +260,7 @@ public final class WebPubSubChatServiceClientImpl {
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("conversationId") String conversationId, @PathParam("messageId") String messageId,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/merge-patch+json") BinaryData resource, RequestOptions requestOptions,
+            @BodyParam("application/merge-patch+json") BinaryData message, RequestOptions requestOptions,
             Context context);
 
         @Patch("/api/hubs/{hub}/chat/conversations/{conversationId}/messages/{messageId}")
@@ -272,7 +273,7 @@ public final class WebPubSubChatServiceClientImpl {
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("conversationId") String conversationId, @PathParam("messageId") String messageId,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/merge-patch+json") BinaryData resource, RequestOptions requestOptions,
+            @BodyParam("application/merge-patch+json") BinaryData message, RequestOptions requestOptions,
             Context context);
 
         @Get("/api/hubs/{hub}/chat/roles")
@@ -326,7 +327,7 @@ public final class WebPubSubChatServiceClientImpl {
         Mono<Response<BinaryData>> createOrReplaceRole(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("roleName") String roleName, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData resource,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData role,
             RequestOptions requestOptions, Context context);
 
         @Put("/api/hubs/{hub}/chat/roles/{roleName}")
@@ -338,7 +339,7 @@ public final class WebPubSubChatServiceClientImpl {
         Response<BinaryData> createOrReplaceRoleSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("roleName") String roleName, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData resource,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData role,
             RequestOptions requestOptions, Context context);
 
         @Delete("/api/hubs/{hub}/chat/roles/{roleName}")
@@ -361,6 +362,26 @@ public final class WebPubSubChatServiceClientImpl {
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("roleName") String roleName, RequestOptions requestOptions, Context context);
 
+        @Get("/api/hubs/{hub}/chat/rooms")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listRooms(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
+        @Get("/api/hubs/{hub}/chat/rooms")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listRoomsSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
         @Put("/api/hubs/{hub}/chat/rooms/{roomId}")
         @ExpectedResponses({ 200, 201 })
         @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
@@ -370,7 +391,7 @@ public final class WebPubSubChatServiceClientImpl {
         Mono<Response<BinaryData>> createOrReplaceRoom(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("roomId") String roomId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData resource,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData room,
             RequestOptions requestOptions, Context context);
 
         @Put("/api/hubs/{hub}/chat/rooms/{roomId}")
@@ -382,7 +403,7 @@ public final class WebPubSubChatServiceClientImpl {
         Response<BinaryData> createOrReplaceRoomSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("roomId") String roomId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData resource,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData room,
             RequestOptions requestOptions, Context context);
 
         @Get("/api/hubs/{hub}/chat/rooms/{roomId}")
@@ -427,6 +448,122 @@ public final class WebPubSubChatServiceClientImpl {
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("roomId") String roomId, RequestOptions requestOptions, Context context);
 
+        @Get("/api/hubs/{hub}/chat/rooms/{roomId}/topics")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listTopics(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @PathParam("roomId") String roomId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("/api/hubs/{hub}/chat/rooms/{roomId}/topics")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listTopicsSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @PathParam("roomId") String roomId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Put("/api/hubs/{hub}/chat/rooms/{roomId}/topics/{topicId}")
+        @ExpectedResponses({ 200, 201 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> createOrReplaceTopic(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @PathParam("roomId") String roomId, @PathParam("topicId") String topicId,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BinaryData topic, RequestOptions requestOptions, Context context);
+
+        @Put("/api/hubs/{hub}/chat/rooms/{roomId}/topics/{topicId}")
+        @ExpectedResponses({ 200, 201 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> createOrReplaceTopicSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @PathParam("roomId") String roomId, @PathParam("topicId") String topicId,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/json") BinaryData topic, RequestOptions requestOptions, Context context);
+
+        @Get("/api/hubs/{hub}/chat/rooms/{roomId}/topics/{topicId}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> getTopic(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @PathParam("roomId") String roomId, @PathParam("topicId") String topicId,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
+        @Get("/api/hubs/{hub}/chat/rooms/{roomId}/topics/{topicId}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> getTopicSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @PathParam("roomId") String roomId, @PathParam("topicId") String topicId,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
+        @Patch("/api/hubs/{hub}/chat/rooms/{roomId}/topics/{topicId}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> updateTopic(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @PathParam("roomId") String roomId, @PathParam("topicId") String topicId,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/merge-patch+json") BinaryData topic, RequestOptions requestOptions,
+            Context context);
+
+        @Patch("/api/hubs/{hub}/chat/rooms/{roomId}/topics/{topicId}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> updateTopicSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @PathParam("roomId") String roomId, @PathParam("topicId") String topicId,
+            @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
+            @BodyParam("application/merge-patch+json") BinaryData topic, RequestOptions requestOptions,
+            Context context);
+
+        @Delete("/api/hubs/{hub}/chat/rooms/{roomId}/topics/{topicId}")
+        @ExpectedResponses({ 204 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<Void>> deleteTopic(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @PathParam("roomId") String roomId, @PathParam("topicId") String topicId, RequestOptions requestOptions,
+            Context context);
+
+        @Delete("/api/hubs/{hub}/chat/rooms/{roomId}/topics/{topicId}")
+        @ExpectedResponses({ 204 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<Void> deleteTopicSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @PathParam("roomId") String roomId, @PathParam("topicId") String topicId, RequestOptions requestOptions,
+            Context context);
+
         @Get("/api/hubs/{hub}/chat/rooms/{roomId}/members")
         @ExpectedResponses({ 200 })
         @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
@@ -459,7 +596,7 @@ public final class WebPubSubChatServiceClientImpl {
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("roomId") String roomId, @PathParam("userId") String userId,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData resource, RequestOptions requestOptions, Context context);
+            @BodyParam("application/json") BinaryData member, RequestOptions requestOptions, Context context);
 
         @Put("/api/hubs/{hub}/chat/rooms/{roomId}/members/{userId}")
         @ExpectedResponses({ 200, 201 })
@@ -471,7 +608,7 @@ public final class WebPubSubChatServiceClientImpl {
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("roomId") String roomId, @PathParam("userId") String userId,
             @HeaderParam("Content-Type") String contentType, @HeaderParam("Accept") String accept,
-            @BodyParam("application/json") BinaryData resource, RequestOptions requestOptions, Context context);
+            @BodyParam("application/json") BinaryData member, RequestOptions requestOptions, Context context);
 
         @Delete("/api/hubs/{hub}/chat/rooms/{roomId}/members/{userId}")
         @ExpectedResponses({ 204 })
@@ -494,6 +631,26 @@ public final class WebPubSubChatServiceClientImpl {
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("roomId") String roomId, @PathParam("userId") String userId, RequestOptions requestOptions,
             Context context);
+
+        @Get("/api/hubs/{hub}/chat/users")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listUsers(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
+
+        @Get("/api/hubs/{hub}/chat/users")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listUsersSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
 
         @Get("/api/hubs/{hub}/chat/users/{userId}")
         @ExpectedResponses({ 200 })
@@ -526,7 +683,7 @@ public final class WebPubSubChatServiceClientImpl {
         Mono<Response<BinaryData>> createOrReplaceUser(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("userId") String userId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData resource,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData user,
             RequestOptions requestOptions, Context context);
 
         @Put("/api/hubs/{hub}/chat/users/{userId}")
@@ -538,7 +695,7 @@ public final class WebPubSubChatServiceClientImpl {
         Response<BinaryData> createOrReplaceUserSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("userId") String userId, @HeaderParam("Content-Type") String contentType,
-            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData resource,
+            @HeaderParam("Accept") String accept, @BodyParam("application/json") BinaryData user,
             RequestOptions requestOptions, Context context);
 
         @Delete("/api/hubs/{hub}/chat/users/{userId}")
@@ -560,6 +717,28 @@ public final class WebPubSubChatServiceClientImpl {
         Response<Void> deleteUserSync(@HostParam("endpoint") String endpoint,
             @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
             @PathParam("userId") String userId, RequestOptions requestOptions, Context context);
+
+        @Get("/api/hubs/{hub}/chat/users/{userId}/rooms")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listRoomsForUser(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @PathParam("userId") String userId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("/api/hubs/{hub}/chat/users/{userId}/rooms")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listRoomsForUserSync(@HostParam("endpoint") String endpoint,
+            @QueryParam("api-version") String apiVersion, @PathParam("hub") String hub,
+            @PathParam("userId") String userId, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
 
         @Post("/api/hubs/{hub}/:generateToken")
         @ExpectedResponses({ 200 })
@@ -627,6 +806,46 @@ public final class WebPubSubChatServiceClientImpl {
         @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
         @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
         @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listRoomsNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listRoomsNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listTopicsNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listTopicsNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
         Mono<Response<BinaryData>> listRoomMembersNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
@@ -640,7 +859,53 @@ public final class WebPubSubChatServiceClientImpl {
         Response<BinaryData> listRoomMembersNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
             Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listUsersNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listUsersNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Mono<Response<BinaryData>> listRoomsForUserNext(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
+
+        @Get("{nextLink}")
+        @ExpectedResponses({ 200 })
+        @UnexpectedResponseExceptionType(value = ClientAuthenticationException.class, code = { 401 })
+        @UnexpectedResponseExceptionType(value = ResourceNotFoundException.class, code = { 404 })
+        @UnexpectedResponseExceptionType(value = ResourceModifiedException.class, code = { 409 })
+        @UnexpectedResponseExceptionType(HttpResponseException.class)
+        Response<BinaryData> listRoomsForUserNextSync(@PathParam(value = "nextLink", encoded = true) String nextLink,
+            @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, RequestOptions requestOptions,
+            Context context);
     }
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private static final String APPLICATION_MERGE_PATCH_JSON = "application/merge-patch+json";
+
+    private static final String TWO_ZERO_TWO_FOUR_ONE_TWO_ZERO_ONE = "2024-12-01";
 
     /**
      * Get conversation information.
@@ -667,9 +932,9 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getConversationWithResponseAsync(String conversationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.getConversation(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getHub(), conversationId, accept, requestOptions, context));
+        return FluxUtil
+            .withContext(context -> service.getConversation(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getHub(), conversationId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -696,13 +961,15 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getConversationWithResponse(String conversationId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getConversationSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
-            conversationId, accept, requestOptions, Context.NONE);
+            conversationId, APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
      * Query messages in a conversation from latest to earliest.
+     *
+     * Message IDs are used as pagination cursors. Follow the response nextLink,
+     * which contains the message ID cursor, to retrieve the next page.
      * <p><strong>Query Parameters</strong></p>
      * <table border="1">
      * <caption>Query Parameters</caption>
@@ -719,8 +986,8 @@ public final class WebPubSubChatServiceClientImpl {
      * {@code
      * {
      *     id: String (Required)
-     *     createdBy: String (Optional, Required on create)
-     *     content (Optional, Required on create): {
+     *     createdBy: String (Required)
+     *     content (Required): {
      *         text: String (Optional)
      *         binary: byte[] (Optional)
      *     }
@@ -742,16 +1009,18 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listMessagesSinglePageAsync(String conversationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listMessages(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), conversationId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getHub(), conversationId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
      * Query messages in a conversation from latest to earliest.
+     *
+     * Message IDs are used as pagination cursors. Follow the response nextLink,
+     * which contains the message ID cursor, to retrieve the next page.
      * <p><strong>Query Parameters</strong></p>
      * <table border="1">
      * <caption>Query Parameters</caption>
@@ -768,8 +1037,8 @@ public final class WebPubSubChatServiceClientImpl {
      * {@code
      * {
      *     id: String (Required)
-     *     createdBy: String (Optional, Required on create)
-     *     content (Optional, Required on create): {
+     *     createdBy: String (Required)
+     *     content (Required): {
      *         text: String (Optional)
      *         binary: byte[] (Optional)
      *     }
@@ -818,6 +1087,9 @@ public final class WebPubSubChatServiceClientImpl {
 
     /**
      * Query messages in a conversation from latest to earliest.
+     *
+     * Message IDs are used as pagination cursors. Follow the response nextLink,
+     * which contains the message ID cursor, to retrieve the next page.
      * <p><strong>Query Parameters</strong></p>
      * <table border="1">
      * <caption>Query Parameters</caption>
@@ -834,8 +1106,8 @@ public final class WebPubSubChatServiceClientImpl {
      * {@code
      * {
      *     id: String (Required)
-     *     createdBy: String (Optional, Required on create)
-     *     content (Optional, Required on create): {
+     *     createdBy: String (Required)
+     *     content (Required): {
      *         text: String (Optional)
      *         binary: byte[] (Optional)
      *     }
@@ -855,15 +1127,17 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listMessagesSinglePage(String conversationId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listMessagesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getHub(), conversationId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getHub(), conversationId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
      * Query messages in a conversation from latest to earliest.
+     *
+     * Message IDs are used as pagination cursors. Follow the response nextLink,
+     * which contains the message ID cursor, to retrieve the next page.
      * <p><strong>Query Parameters</strong></p>
      * <table border="1">
      * <caption>Query Parameters</caption>
@@ -880,8 +1154,8 @@ public final class WebPubSubChatServiceClientImpl {
      * {@code
      * {
      *     id: String (Required)
-     *     createdBy: String (Optional, Required on create)
-     *     content (Optional, Required on create): {
+     *     createdBy: String (Required)
+     *     content (Required): {
      *         text: String (Optional)
      *         binary: byte[] (Optional)
      *     }
@@ -1003,14 +1277,11 @@ public final class WebPubSubChatServiceClientImpl {
      * <pre>
      * {@code
      * {
-     *     id: String (Required)
-     *     createdBy: String (Optional, Required on create)
-     *     content (Optional, Required on create): {
+     *     createdBy: String (Optional)
+     *     content (Optional): {
      *         text: String (Optional)
      *         binary: byte[] (Optional)
      *     }
-     *     createdAt: OffsetDateTime (Required)
-     *     etag: String (Required)
      * }
      * }
      * </pre>
@@ -1021,8 +1292,8 @@ public final class WebPubSubChatServiceClientImpl {
      * {@code
      * {
      *     id: String (Required)
-     *     createdBy: String (Optional, Required on create)
-     *     content (Optional, Required on create): {
+     *     createdBy: String (Required)
+     *     content (Required): {
      *         text: String (Optional)
      *         binary: byte[] (Optional)
      *     }
@@ -1041,7 +1312,7 @@ public final class WebPubSubChatServiceClientImpl {
      *
      * @param conversationId Conversation identifier.
      * @param messageId Message identifier.
-     * @param resource The resource instance.
+     * @param message The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1051,12 +1322,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> updateMessageWithResponseAsync(String conversationId, String messageId,
-        BinaryData resource, RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.updateMessage(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), conversationId, messageId, contentType, accept, resource, requestOptions, context));
+        BinaryData message, RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.updateMessage(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getHub(), conversationId, messageId,
+            APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, message, requestOptions, context));
     }
 
     /**
@@ -1076,14 +1345,11 @@ public final class WebPubSubChatServiceClientImpl {
      * <pre>
      * {@code
      * {
-     *     id: String (Required)
-     *     createdBy: String (Optional, Required on create)
-     *     content (Optional, Required on create): {
+     *     createdBy: String (Optional)
+     *     content (Optional): {
      *         text: String (Optional)
      *         binary: byte[] (Optional)
      *     }
-     *     createdAt: OffsetDateTime (Required)
-     *     etag: String (Required)
      * }
      * }
      * </pre>
@@ -1094,8 +1360,8 @@ public final class WebPubSubChatServiceClientImpl {
      * {@code
      * {
      *     id: String (Required)
-     *     createdBy: String (Optional, Required on create)
-     *     content (Optional, Required on create): {
+     *     createdBy: String (Required)
+     *     content (Required): {
      *         text: String (Optional)
      *         binary: byte[] (Optional)
      *     }
@@ -1114,7 +1380,7 @@ public final class WebPubSubChatServiceClientImpl {
      *
      * @param conversationId Conversation identifier.
      * @param messageId Message identifier.
-     * @param resource The resource instance.
+     * @param message The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1123,12 +1389,11 @@ public final class WebPubSubChatServiceClientImpl {
      * @return represents a chat message along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> updateMessageWithResponse(String conversationId, String messageId, BinaryData resource,
+    public Response<BinaryData> updateMessageWithResponse(String conversationId, String messageId, BinaryData message,
         RequestOptions requestOptions) {
-        final String contentType = "application/merge-patch+json";
-        final String accept = "application/json";
         return service.updateMessageSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
-            conversationId, messageId, contentType, accept, resource, requestOptions, Context.NONE);
+            conversationId, messageId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, message, requestOptions,
+            Context.NONE);
     }
 
     /**
@@ -1165,12 +1430,11 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listRolesSinglePageAsync(RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listRoles(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getHub(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1266,11 +1530,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listRolesSinglePage(RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res = service.listRolesSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getHub(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            this.getHub(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -1359,9 +1622,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRoleWithResponseAsync(String roleName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getRole(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getHub(), roleName, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), this.getHub(), roleName, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1390,9 +1652,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRoleWithResponse(String roleName, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getRoleSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(), roleName,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1412,11 +1673,9 @@ public final class WebPubSubChatServiceClientImpl {
      * <pre>
      * {@code
      * {
-     *     name: String (Required)
      *     permissions (Required): [
      *         String(user.create_room/user.fetch_all_rooms/room.publish_message/room.history/room.invite/room.remove_user) (Required)
      *     ]
-     *     etag: String (Required)
      * }
      * }
      * </pre>
@@ -1443,7 +1702,7 @@ public final class WebPubSubChatServiceClientImpl {
      * </table>
      *
      * @param roleName Role name. Must start with 'user.' or 'room.' prefix.
-     * @param resource The resource instance.
+     * @param role The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1455,13 +1714,11 @@ public final class WebPubSubChatServiceClientImpl {
      * successful completion of {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> createOrReplaceRoleWithResponseAsync(String roleName, BinaryData resource,
+    public Mono<Response<BinaryData>> createOrReplaceRoleWithResponseAsync(String roleName, BinaryData role,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createOrReplaceRole(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), roleName, contentType, accept, resource, requestOptions, context));
+                this.getHub(), roleName, APPLICATION_JSON, APPLICATION_JSON, role, requestOptions, context));
     }
 
     /**
@@ -1481,11 +1738,9 @@ public final class WebPubSubChatServiceClientImpl {
      * <pre>
      * {@code
      * {
-     *     name: String (Required)
      *     permissions (Required): [
      *         String(user.create_room/user.fetch_all_rooms/room.publish_message/room.history/room.invite/room.remove_user) (Required)
      *     ]
-     *     etag: String (Required)
      * }
      * }
      * </pre>
@@ -1512,7 +1767,7 @@ public final class WebPubSubChatServiceClientImpl {
      * </table>
      *
      * @param roleName Role name. Must start with 'user.' or 'room.' prefix.
-     * @param resource The resource instance.
+     * @param role The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1523,12 +1778,10 @@ public final class WebPubSubChatServiceClientImpl {
      * A role must contain either user permissions or room permissions, but not both along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createOrReplaceRoleWithResponse(String roleName, BinaryData resource,
+    public Response<BinaryData> createOrReplaceRoleWithResponse(String roleName, BinaryData role,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceRoleSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
-            roleName, contentType, accept, resource, requestOptions, Context.NONE);
+            roleName, APPLICATION_JSON, APPLICATION_JSON, role, requestOptions, Context.NONE);
     }
 
     /**
@@ -1586,32 +1839,15 @@ public final class WebPubSubChatServiceClientImpl {
     }
 
     /**
-     * Create or replace a room.
-     *
-     * Create or replace a room with a client-specified ID.
-     * <p><strong>Header Parameters</strong></p>
+     * List rooms with pagination.
+     * <p><strong>Query Parameters</strong></p>
      * <table border="1">
-     * <caption>Header Parameters</caption>
+     * <caption>Query Parameters</caption>
      * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
-     * <tr><td>If-Match</td><td>String</td><td>No</td><td>The request should only proceed if an entity matches this
-     * string.</td></tr>
-     * <tr><td>If-None-Match</td><td>String</td><td>No</td><td>The request should only proceed if no entity matches this
-     * string.</td></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
      * </table>
-     * You can add these to a request with {@link RequestOptions#addHeader}
-     * <p><strong>Request Body Schema</strong></p>
-     * 
-     * <pre>
-     * {@code
-     * {
-     *     id: String (Required)
-     *     title: String (Required)
-     *     defaultConversation: String (Required)
-     *     etag: String (Required)
-     * }
-     * }
-     * </pre>
-     * 
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
      * <p><strong>Response Body Schema</strong></p>
      * 
      * <pre>
@@ -1624,31 +1860,178 @@ public final class WebPubSubChatServiceClientImpl {
      * }
      * }
      * </pre>
-     * 
-     * <p><strong>Response Headers</strong></p>
-     * <table border="1">
-     * <caption>Response Headers</caption>
-     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
-     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
-     * </table>
      *
-     * @param roomId Room identifier.
-     * @param resource The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
      * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
      * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
-     * @return represents a chat room along with {@link Response} on successful completion of {@link Mono}.
+     * @return paged collection of ChatRoom items along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> createOrReplaceRoomWithResponseAsync(String roomId, BinaryData resource,
-        RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(
-            context -> service.createOrReplaceRoom(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), roomId, contentType, accept, resource, requestOptions, context));
+    private Mono<PagedResponse<BinaryData>> listRoomsSinglePageAsync(RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.listRooms(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getHub(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
+    }
+
+    /**
+     * List rooms with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     defaultConversation: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatRoom items as paginated response with {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedFlux<BinaryData> listRoomsAsync(RequestOptions requestOptions) {
+        RequestOptions requestOptionsForNextPage = new RequestOptions();
+        requestOptionsForNextPage.setContext(
+            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
+        return new PagedFlux<>((pageSize) -> {
+            RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listRoomsSinglePageAsync(requestOptionsLocal);
+        }, (nextLink, pageSize) -> {
+            RequestOptions requestOptionsLocal = new RequestOptions();
+            requestOptionsLocal.setContext(requestOptionsForNextPage.getContext());
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listRoomsNextSinglePageAsync(nextLink, requestOptionsLocal);
+        });
+    }
+
+    /**
+     * List rooms with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     defaultConversation: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatRoom items along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<BinaryData> listRoomsSinglePage(RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listRoomsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            this.getHub(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
+    }
+
+    /**
+     * List rooms with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     defaultConversation: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatRoom items as paginated response with {@link PagedIterable}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<BinaryData> listRooms(RequestOptions requestOptions) {
+        RequestOptions requestOptionsForNextPage = new RequestOptions();
+        requestOptionsForNextPage.setContext(
+            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
+        return new PagedIterable<>((pageSize) -> {
+            RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listRoomsSinglePage(requestOptionsLocal);
+        }, (nextLink, pageSize) -> {
+            RequestOptions requestOptionsLocal = new RequestOptions();
+            requestOptionsLocal.setContext(requestOptionsForNextPage.getContext());
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listRoomsNextSinglePage(nextLink, requestOptionsLocal);
+        });
     }
 
     /**
@@ -1670,10 +2053,7 @@ public final class WebPubSubChatServiceClientImpl {
      * <pre>
      * {@code
      * {
-     *     id: String (Required)
      *     title: String (Required)
-     *     defaultConversation: String (Required)
-     *     etag: String (Required)
      * }
      * }
      * </pre>
@@ -1699,7 +2079,68 @@ public final class WebPubSubChatServiceClientImpl {
      * </table>
      *
      * @param roomId Room identifier.
-     * @param resource The resource instance.
+     * @param room The resource instance.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return represents a chat room along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> createOrReplaceRoomWithResponseAsync(String roomId, BinaryData room,
+        RequestOptions requestOptions) {
+        return FluxUtil.withContext(
+            context -> service.createOrReplaceRoom(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getHub(), roomId, APPLICATION_JSON, APPLICATION_JSON, room, requestOptions, context));
+    }
+
+    /**
+     * Create or replace a room.
+     *
+     * Create or replace a room with a client-specified ID.
+     * <p><strong>Header Parameters</strong></p>
+     * <table border="1">
+     * <caption>Header Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>If-Match</td><td>String</td><td>No</td><td>The request should only proceed if an entity matches this
+     * string.</td></tr>
+     * <tr><td>If-None-Match</td><td>String</td><td>No</td><td>The request should only proceed if no entity matches this
+     * string.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addHeader}
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     title: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     defaultConversation: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * </table>
+     *
+     * @param roomId Room identifier.
+     * @param room The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -1708,12 +2149,10 @@ public final class WebPubSubChatServiceClientImpl {
      * @return represents a chat room along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createOrReplaceRoomWithResponse(String roomId, BinaryData resource,
+    public Response<BinaryData> createOrReplaceRoomWithResponse(String roomId, BinaryData room,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceRoomSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
-            roomId, contentType, accept, resource, requestOptions, Context.NONE);
+            roomId, APPLICATION_JSON, APPLICATION_JSON, room, requestOptions, Context.NONE);
     }
 
     /**
@@ -1741,9 +2180,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getRoomWithResponseAsync(String roomId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getRoom(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getHub(), roomId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), this.getHub(), roomId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -1771,9 +2209,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getRoomWithResponse(String roomId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getRoomSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(), roomId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -1831,6 +2268,605 @@ public final class WebPubSubChatServiceClientImpl {
     }
 
     /**
+     * List topics in a room with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     createdAt: OffsetDateTime (Required)
+     *     createdBy: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Required)
+     *     conversationId: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param roomId Room identifier.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatTopic items along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<BinaryData>> listTopicsSinglePageAsync(String roomId, RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.listTopics(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getHub(), roomId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
+    }
+
+    /**
+     * List topics in a room with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     createdAt: OffsetDateTime (Required)
+     *     createdBy: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Required)
+     *     conversationId: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param roomId Room identifier.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatTopic items as paginated response with {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedFlux<BinaryData> listTopicsAsync(String roomId, RequestOptions requestOptions) {
+        RequestOptions requestOptionsForNextPage = new RequestOptions();
+        requestOptionsForNextPage.setContext(
+            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
+        return new PagedFlux<>((pageSize) -> {
+            RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listTopicsSinglePageAsync(roomId, requestOptionsLocal);
+        }, (nextLink, pageSize) -> {
+            RequestOptions requestOptionsLocal = new RequestOptions();
+            requestOptionsLocal.setContext(requestOptionsForNextPage.getContext());
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listTopicsNextSinglePageAsync(nextLink, requestOptionsLocal);
+        });
+    }
+
+    /**
+     * List topics in a room with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     createdAt: OffsetDateTime (Required)
+     *     createdBy: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Required)
+     *     conversationId: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param roomId Room identifier.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatTopic items along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<BinaryData> listTopicsSinglePage(String roomId, RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listTopicsSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            this.getHub(), roomId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
+    }
+
+    /**
+     * List topics in a room with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     createdAt: OffsetDateTime (Required)
+     *     createdBy: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Required)
+     *     conversationId: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param roomId Room identifier.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatTopic items as paginated response with {@link PagedIterable}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<BinaryData> listTopics(String roomId, RequestOptions requestOptions) {
+        RequestOptions requestOptionsForNextPage = new RequestOptions();
+        requestOptionsForNextPage.setContext(
+            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
+        return new PagedIterable<>((pageSize) -> {
+            RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listTopicsSinglePage(roomId, requestOptionsLocal);
+        }, (nextLink, pageSize) -> {
+            RequestOptions requestOptionsLocal = new RequestOptions();
+            requestOptionsLocal.setContext(requestOptionsForNextPage.getContext());
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listTopicsNextSinglePage(nextLink, requestOptionsLocal);
+        });
+    }
+
+    /**
+     * Create or replace a topic.
+     *
+     * <p>When creating a topic, omit state. Other states are only valid when replacing an existing topic.</p>
+     *
+     * Create or replace a topic with a client-specified ID.
+     * <p><strong>Header Parameters</strong></p>
+     * <table border="1">
+     * <caption>Header Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>If-Match</td><td>String</td><td>No</td><td>The request should only proceed if an entity matches this
+     * string.</td></tr>
+     * <tr><td>If-None-Match</td><td>String</td><td>No</td><td>The request should only proceed if no entity matches this
+     * string.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addHeader}
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     title: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     createdAt: OffsetDateTime (Required)
+     *     createdBy: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Required)
+     *     conversationId: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * </table>
+     *
+     * @param roomId Room identifier.
+     * @param topicId Topic identifier unique within the room.
+     * @param topic The resource instance.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return represents a chat topic in a room along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> createOrReplaceTopicWithResponseAsync(String roomId, String topicId,
+        BinaryData topic, RequestOptions requestOptions) {
+        return FluxUtil.withContext(
+            context -> service.createOrReplaceTopic(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getHub(), roomId, topicId, APPLICATION_JSON, APPLICATION_JSON, topic, requestOptions, context));
+    }
+
+    /**
+     * Create or replace a topic.
+     *
+     * <p>When creating a topic, omit state. Other states are only valid when replacing an existing topic.</p>
+     *
+     * Create or replace a topic with a client-specified ID.
+     * <p><strong>Header Parameters</strong></p>
+     * <table border="1">
+     * <caption>Header Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>If-Match</td><td>String</td><td>No</td><td>The request should only proceed if an entity matches this
+     * string.</td></tr>
+     * <tr><td>If-None-Match</td><td>String</td><td>No</td><td>The request should only proceed if no entity matches this
+     * string.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addHeader}
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     title: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     createdAt: OffsetDateTime (Required)
+     *     createdBy: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Required)
+     *     conversationId: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * </table>
+     *
+     * @param roomId Room identifier.
+     * @param topicId Topic identifier unique within the room.
+     * @param topic The resource instance.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return represents a chat topic in a room along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> createOrReplaceTopicWithResponse(String roomId, String topicId, BinaryData topic,
+        RequestOptions requestOptions) {
+        return service.createOrReplaceTopicSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            this.getHub(), roomId, topicId, APPLICATION_JSON, APPLICATION_JSON, topic, requestOptions, Context.NONE);
+    }
+
+    /**
+     * Get topic information.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     createdAt: OffsetDateTime (Required)
+     *     createdBy: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Required)
+     *     conversationId: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param roomId Room identifier.
+     * @param topicId Topic identifier unique within the room.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return topic information along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> getTopicWithResponseAsync(String roomId, String topicId,
+        RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.getTopic(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getHub(), roomId, topicId, APPLICATION_JSON, requestOptions, context));
+    }
+
+    /**
+     * Get topic information.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     createdAt: OffsetDateTime (Required)
+     *     createdBy: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Required)
+     *     conversationId: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param roomId Room identifier.
+     * @param topicId Topic identifier unique within the room.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return topic information along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> getTopicWithResponse(String roomId, String topicId, RequestOptions requestOptions) {
+        return service.getTopicSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(), roomId,
+            topicId, APPLICATION_JSON, requestOptions, Context.NONE);
+    }
+
+    /**
+     * Update a topic.
+     * <p><strong>Header Parameters</strong></p>
+     * <table border="1">
+     * <caption>Header Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>If-Match</td><td>String</td><td>No</td><td>The request should only proceed if an entity matches this
+     * string.</td></tr>
+     * <tr><td>If-None-Match</td><td>String</td><td>No</td><td>The request should only proceed if no entity matches this
+     * string.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addHeader}
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     title: String (Optional)
+     *     state: String(Normal/Archived/SoftDeleted) (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     createdAt: OffsetDateTime (Required)
+     *     createdBy: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Required)
+     *     conversationId: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * </table>
+     *
+     * @param roomId Room identifier.
+     * @param topicId Topic identifier unique within the room.
+     * @param topic The resource instance.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return represents a chat topic in a room along with {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<BinaryData>> updateTopicWithResponseAsync(String roomId, String topicId, BinaryData topic,
+        RequestOptions requestOptions) {
+        return FluxUtil.withContext(
+            context -> service.updateTopic(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
+                roomId, topicId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, topic, requestOptions, context));
+    }
+
+    /**
+     * Update a topic.
+     * <p><strong>Header Parameters</strong></p>
+     * <table border="1">
+     * <caption>Header Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>If-Match</td><td>String</td><td>No</td><td>The request should only proceed if an entity matches this
+     * string.</td></tr>
+     * <tr><td>If-None-Match</td><td>String</td><td>No</td><td>The request should only proceed if no entity matches this
+     * string.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addHeader}
+     * <p><strong>Request Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     title: String (Optional)
+     *     state: String(Normal/Archived/SoftDeleted) (Optional)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     createdAt: OffsetDateTime (Required)
+     *     createdBy: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Required)
+     *     conversationId: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     * 
+     * <p><strong>Response Headers</strong></p>
+     * <table border="1">
+     * <caption>Response Headers</caption>
+     * <tr><th>Name</th><th>Type</th><th>Description</th></tr>
+     * <tr><td>ETag</td><td>String</td><td>The entity tag for the response.</td></tr>
+     * </table>
+     *
+     * @param roomId Room identifier.
+     * @param topicId Topic identifier unique within the room.
+     * @param topic The resource instance.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return represents a chat topic in a room along with {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<BinaryData> updateTopicWithResponse(String roomId, String topicId, BinaryData topic,
+        RequestOptions requestOptions) {
+        return service.updateTopicSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(), roomId,
+            topicId, APPLICATION_MERGE_PATCH_JSON, APPLICATION_JSON, topic, requestOptions, Context.NONE);
+    }
+
+    /**
+     * Soft delete a topic.
+     * <p><strong>Header Parameters</strong></p>
+     * <table border="1">
+     * <caption>Header Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>If-Match</td><td>String</td><td>No</td><td>The request should only proceed if an entity matches this
+     * string.</td></tr>
+     * <tr><td>If-None-Match</td><td>String</td><td>No</td><td>The request should only proceed if no entity matches this
+     * string.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addHeader}
+     *
+     * @param roomId Room identifier.
+     * @param topicId Topic identifier unique within the room.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the {@link Response} on successful completion of {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Mono<Response<Void>> deleteTopicWithResponseAsync(String roomId, String topicId,
+        RequestOptions requestOptions) {
+        return FluxUtil.withContext(context -> service.deleteTopic(this.getEndpoint(),
+            this.getServiceVersion().getVersion(), this.getHub(), roomId, topicId, requestOptions, context));
+    }
+
+    /**
+     * Soft delete a topic.
+     * <p><strong>Header Parameters</strong></p>
+     * <table border="1">
+     * <caption>Header Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>If-Match</td><td>String</td><td>No</td><td>The request should only proceed if an entity matches this
+     * string.</td></tr>
+     * <tr><td>If-None-Match</td><td>String</td><td>No</td><td>The request should only proceed if no entity matches this
+     * string.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addHeader}
+     *
+     * @param roomId Room identifier.
+     * @param topicId Topic identifier unique within the room.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return the {@link Response}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    public Response<Void> deleteTopicWithResponse(String roomId, String topicId, RequestOptions requestOptions) {
+        return service.deleteTopicSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(), roomId,
+            topicId, requestOptions, Context.NONE);
+    }
+
+    /**
      * Get room members.
      * <p><strong>Query Parameters</strong></p>
      * <table border="1">
@@ -1863,12 +2899,11 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listRoomMembersSinglePageAsync(String roomId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
             .withContext(context -> service.listRoomMembers(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), roomId, accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+                this.getHub(), roomId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -1962,11 +2997,11 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listRoomMembersSinglePage(String roomId, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res = service.listRoomMembersSync(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getHub(), roomId, accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res
+            = service.listRoomMembersSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
+                roomId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2045,9 +3080,7 @@ public final class WebPubSubChatServiceClientImpl {
      * <pre>
      * {@code
      * {
-     *     userId: String (Required)
      *     roleName: String (Required)
-     *     etag: String (Required)
      * }
      * }
      * </pre>
@@ -2073,7 +3106,7 @@ public final class WebPubSubChatServiceClientImpl {
      *
      * @param roomId Room identifier.
      * @param userId User ID of the member.
-     * @param resource The resource instance.
+     * @param member The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2083,12 +3116,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> createOrReplaceRoomMemberWithResponseAsync(String roomId, String userId,
-        BinaryData resource, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
+        BinaryData member, RequestOptions requestOptions) {
         return FluxUtil.withContext(
             context -> service.createOrReplaceRoomMember(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), roomId, userId, contentType, accept, resource, requestOptions, context));
+                this.getHub(), roomId, userId, APPLICATION_JSON, APPLICATION_JSON, member, requestOptions, context));
     }
 
     /**
@@ -2108,9 +3139,7 @@ public final class WebPubSubChatServiceClientImpl {
      * <pre>
      * {@code
      * {
-     *     userId: String (Required)
      *     roleName: String (Required)
-     *     etag: String (Required)
      * }
      * }
      * </pre>
@@ -2136,7 +3165,7 @@ public final class WebPubSubChatServiceClientImpl {
      *
      * @param roomId Room identifier.
      * @param userId User ID of the member.
-     * @param resource The resource instance.
+     * @param member The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2145,12 +3174,10 @@ public final class WebPubSubChatServiceClientImpl {
      * @return represents a room member along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createOrReplaceRoomMemberWithResponse(String roomId, String userId, BinaryData resource,
+    public Response<BinaryData> createOrReplaceRoomMemberWithResponse(String roomId, String userId, BinaryData member,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceRoomMemberSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            this.getHub(), roomId, userId, contentType, accept, resource, requestOptions, Context.NONE);
+            this.getHub(), roomId, userId, APPLICATION_JSON, APPLICATION_JSON, member, requestOptions, Context.NONE);
     }
 
     /**
@@ -2211,6 +3238,202 @@ public final class WebPubSubChatServiceClientImpl {
     }
 
     /**
+     * List all users with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     kind: String(Human) (Required)
+     *     id: String (Required)
+     *     nickname: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatUser items along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<BinaryData>> listUsersSinglePageAsync(RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.listUsers(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getHub(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
+    }
+
+    /**
+     * List all users with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     kind: String(Human) (Required)
+     *     id: String (Required)
+     *     nickname: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatUser items as paginated response with {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedFlux<BinaryData> listUsersAsync(RequestOptions requestOptions) {
+        RequestOptions requestOptionsForNextPage = new RequestOptions();
+        requestOptionsForNextPage.setContext(
+            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
+        return new PagedFlux<>((pageSize) -> {
+            RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listUsersSinglePageAsync(requestOptionsLocal);
+        }, (nextLink, pageSize) -> {
+            RequestOptions requestOptionsLocal = new RequestOptions();
+            requestOptionsLocal.setContext(requestOptionsForNextPage.getContext());
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listUsersNextSinglePageAsync(nextLink, requestOptionsLocal);
+        });
+    }
+
+    /**
+     * List all users with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     kind: String(Human) (Required)
+     *     id: String (Required)
+     *     nickname: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatUser items along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<BinaryData> listUsersSinglePage(RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listUsersSync(this.getEndpoint(), this.getServiceVersion().getVersion(),
+            this.getHub(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
+    }
+
+    /**
+     * List all users with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     kind: String(Human) (Required)
+     *     id: String (Required)
+     *     nickname: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatUser items as paginated response with {@link PagedIterable}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<BinaryData> listUsers(RequestOptions requestOptions) {
+        RequestOptions requestOptionsForNextPage = new RequestOptions();
+        requestOptionsForNextPage.setContext(
+            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
+        return new PagedIterable<>((pageSize) -> {
+            RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listUsersSinglePage(requestOptionsLocal);
+        }, (nextLink, pageSize) -> {
+            RequestOptions requestOptionsLocal = new RequestOptions();
+            requestOptionsLocal.setContext(requestOptionsForNextPage.getContext());
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listUsersNextSinglePage(nextLink, requestOptionsLocal);
+        });
+    }
+
+    /**
      * Get a user's profile.
      *
      * Get a user's profile. The response is a polymorphic `ChatUser` (e.g. `HumanChatUser`) selected by the `kind`
@@ -2240,9 +3463,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getUserWithResponseAsync(String userId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getUser(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), this.getHub(), userId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), this.getHub(), userId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2275,9 +3497,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getUserWithResponse(String userId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getUserSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(), userId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2301,9 +3522,7 @@ public final class WebPubSubChatServiceClientImpl {
      * {@code
      * {
      *     kind: String(Human) (Required)
-     *     id: String (Required)
      *     nickname: String (Required)
-     *     etag: String (Required)
      * }
      * }
      * </pre>
@@ -2329,7 +3548,7 @@ public final class WebPubSubChatServiceClientImpl {
      * </table>
      *
      * @param userId User identifier.
-     * @param resource The resource instance.
+     * @param user The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2339,13 +3558,11 @@ public final class WebPubSubChatServiceClientImpl {
      * {@link Mono}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Mono<Response<BinaryData>> createOrReplaceUserWithResponseAsync(String userId, BinaryData resource,
+    public Mono<Response<BinaryData>> createOrReplaceUserWithResponseAsync(String userId, BinaryData user,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(
             context -> service.createOrReplaceUser(this.getEndpoint(), this.getServiceVersion().getVersion(),
-                this.getHub(), userId, contentType, accept, resource, requestOptions, context));
+                this.getHub(), userId, APPLICATION_JSON, APPLICATION_JSON, user, requestOptions, context));
     }
 
     /**
@@ -2369,9 +3586,7 @@ public final class WebPubSubChatServiceClientImpl {
      * {@code
      * {
      *     kind: String(Human) (Required)
-     *     id: String (Required)
      *     nickname: String (Required)
-     *     etag: String (Required)
      * }
      * }
      * </pre>
@@ -2397,7 +3612,7 @@ public final class WebPubSubChatServiceClientImpl {
      * </table>
      *
      * @param userId User identifier.
-     * @param resource The resource instance.
+     * @param user The resource instance.
      * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
      * @throws HttpResponseException thrown if the request is rejected by server.
      * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
@@ -2406,12 +3621,10 @@ public final class WebPubSubChatServiceClientImpl {
      * @return represents a user profile in the chat system along with {@link Response}.
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
-    public Response<BinaryData> createOrReplaceUserWithResponse(String userId, BinaryData resource,
+    public Response<BinaryData> createOrReplaceUserWithResponse(String userId, BinaryData user,
         RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceUserSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
-            userId, contentType, accept, resource, requestOptions, Context.NONE);
+            userId, APPLICATION_JSON, APPLICATION_JSON, user, requestOptions, Context.NONE);
     }
 
     /**
@@ -2469,6 +3682,208 @@ public final class WebPubSubChatServiceClientImpl {
     }
 
     /**
+     * List rooms for a user with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     defaultConversation: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param userId User identifier.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatUserRoom items along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<BinaryData>> listRoomsForUserSinglePageAsync(String userId,
+        RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.listRoomsForUser(this.getEndpoint(), this.getServiceVersion().getVersion(),
+                this.getHub(), userId, APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
+    }
+
+    /**
+     * List rooms for a user with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     defaultConversation: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param userId User identifier.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatUserRoom items as paginated response with {@link PagedFlux}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedFlux<BinaryData> listRoomsForUserAsync(String userId, RequestOptions requestOptions) {
+        RequestOptions requestOptionsForNextPage = new RequestOptions();
+        requestOptionsForNextPage.setContext(
+            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
+        return new PagedFlux<>((pageSize) -> {
+            RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listRoomsForUserSinglePageAsync(userId, requestOptionsLocal);
+        }, (nextLink, pageSize) -> {
+            RequestOptions requestOptionsLocal = new RequestOptions();
+            requestOptionsLocal.setContext(requestOptionsForNextPage.getContext());
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listRoomsForUserNextSinglePageAsync(nextLink, requestOptionsLocal);
+        });
+    }
+
+    /**
+     * List rooms for a user with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     defaultConversation: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param userId User identifier.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatUserRoom items along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<BinaryData> listRoomsForUserSinglePage(String userId, RequestOptions requestOptions) {
+        Response<BinaryData> res
+            = service.listRoomsForUserSync(this.getEndpoint(), this.getServiceVersion().getVersion(), this.getHub(),
+                userId, APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
+    }
+
+    /**
+     * List rooms for a user with pagination.
+     * <p><strong>Query Parameters</strong></p>
+     * <table border="1">
+     * <caption>Query Parameters</caption>
+     * <tr><th>Name</th><th>Type</th><th>Required</th><th>Description</th></tr>
+     * <tr><td>maxpagesize</td><td>Integer</td><td>No</td><td>The maximum number of result items per page.</td></tr>
+     * <tr><td>continuationToken</td><td>String</td><td>No</td><td>Continuation token for pagination.</td></tr>
+     * </table>
+     * You can add these to a request with {@link RequestOptions#addQueryParam}
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     defaultConversation: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param userId User identifier.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatUserRoom items as paginated response with {@link PagedIterable}.
+     */
+    @ServiceMethod(returns = ReturnType.COLLECTION)
+    public PagedIterable<BinaryData> listRoomsForUser(String userId, RequestOptions requestOptions) {
+        RequestOptions requestOptionsForNextPage = new RequestOptions();
+        requestOptionsForNextPage.setContext(
+            requestOptions != null && requestOptions.getContext() != null ? requestOptions.getContext() : Context.NONE);
+        return new PagedIterable<>((pageSize) -> {
+            RequestOptions requestOptionsLocal = requestOptions == null ? new RequestOptions() : requestOptions;
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listRoomsForUserSinglePage(userId, requestOptionsLocal);
+        }, (nextLink, pageSize) -> {
+            RequestOptions requestOptionsLocal = new RequestOptions();
+            requestOptionsLocal.setContext(requestOptionsForNextPage.getContext());
+            if (pageSize != null) {
+                requestOptionsLocal.addRequestCallback(requestLocal -> {
+                    UrlBuilder urlBuilder = UrlBuilder.parse(requestLocal.getUrl());
+                    urlBuilder.setQueryParameter("maxpagesize", String.valueOf(pageSize));
+                    requestLocal.setUrl(urlBuilder.toString());
+                });
+            }
+            return listRoomsForUserNextSinglePage(nextLink, requestOptionsLocal);
+        });
+    }
+
+    /**
      * Generate a token for connecting a client to Azure Web PubSub.
      * <p><strong>Query Parameters</strong></p>
      * <table border="1">
@@ -2501,10 +3916,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> generateClientTokenWithResponseAsync(String hub, RequestOptions requestOptions) {
-        final String apiVersion = "2024-12-01";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.generateClientToken(this.getEndpoint(), hub, apiVersion, accept,
-            requestOptions, context));
+        return FluxUtil.withContext(context -> service.generateClientToken(this.getEndpoint(), hub,
+            TWO_ZERO_TWO_FOUR_ONE_TWO_ZERO_ONE, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -2539,10 +3952,8 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> generateClientTokenWithResponse(String hub, RequestOptions requestOptions) {
-        final String apiVersion = "2024-12-01";
-        final String accept = "application/json";
-        return service.generateClientTokenSync(this.getEndpoint(), hub, apiVersion, accept, requestOptions,
-            Context.NONE);
+        return service.generateClientTokenSync(this.getEndpoint(), hub, TWO_ZERO_TWO_FOUR_ONE_TWO_ZERO_ONE,
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 
     /**
@@ -2555,8 +3966,8 @@ public final class WebPubSubChatServiceClientImpl {
      * {@code
      * {
      *     id: String (Required)
-     *     createdBy: String (Optional, Required on create)
-     *     content (Optional, Required on create): {
+     *     createdBy: String (Required)
+     *     content (Required): {
      *         text: String (Optional)
      *         binary: byte[] (Optional)
      *     }
@@ -2578,12 +3989,11 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listMessagesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listMessagesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listMessagesNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2596,8 +4006,8 @@ public final class WebPubSubChatServiceClientImpl {
      * {@code
      * {
      *     id: String (Required)
-     *     createdBy: String (Optional, Required on create)
-     *     content (Optional, Required on create): {
+     *     createdBy: String (Required)
+     *     content (Required): {
      *         text: String (Optional)
      *         binary: byte[] (Optional)
      *     }
@@ -2617,11 +4027,10 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listMessagesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
-        Response<BinaryData> res
-            = service.listMessagesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+        Response<BinaryData> res = service.listMessagesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2654,12 +4063,10 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listRolesNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listRolesNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+        return FluxUtil.withContext(
+            context -> service.listRolesNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2690,11 +4097,152 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listRolesNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
         Response<BinaryData> res
-            = service.listRolesNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listRolesNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
+    }
+
+    /**
+     * List rooms with pagination.
+     *
+     * Get the next page of items.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     defaultConversation: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param nextLink The URL to get the next list of items.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatRoom items along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<BinaryData>> listRoomsNextSinglePageAsync(String nextLink,
+        RequestOptions requestOptions) {
+        return FluxUtil.withContext(
+            context -> service.listRoomsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
+    }
+
+    /**
+     * List rooms with pagination.
+     *
+     * Get the next page of items.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     defaultConversation: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param nextLink The URL to get the next list of items.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatRoom items along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<BinaryData> listRoomsNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        Response<BinaryData> res
+            = service.listRoomsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
+    }
+
+    /**
+     * List topics in a room with pagination.
+     *
+     * Get the next page of items.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     createdAt: OffsetDateTime (Required)
+     *     createdBy: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Required)
+     *     conversationId: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param nextLink The URL to get the next list of items.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatTopic items along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<BinaryData>> listTopicsNextSinglePageAsync(String nextLink,
+        RequestOptions requestOptions) {
+        return FluxUtil.withContext(
+            context -> service.listTopicsNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
+    }
+
+    /**
+     * List topics in a room with pagination.
+     *
+     * Get the next page of items.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     createdAt: OffsetDateTime (Required)
+     *     createdBy: String (Required)
+     *     state: String(Normal/Archived/SoftDeleted) (Required)
+     *     conversationId: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param nextLink The URL to get the next list of items.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatTopic items along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<BinaryData> listTopicsNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        Response<BinaryData> res
+            = service.listTopicsNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     /**
@@ -2724,12 +4272,11 @@ public final class WebPubSubChatServiceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<BinaryData>> listRoomMembersNextSinglePageAsync(String nextLink,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil
-            .withContext(
-                context -> service.listRoomMembersNext(nextLink, this.getEndpoint(), accept, requestOptions, context))
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null));
+            .withContext(context -> service.listRoomMembersNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
     }
 
     /**
@@ -2758,11 +4305,147 @@ public final class WebPubSubChatServiceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<BinaryData> listRoomMembersNextSinglePage(String nextLink, RequestOptions requestOptions) {
-        final String accept = "application/json";
+        Response<BinaryData> res = service.listRoomMembersNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
+    }
+
+    /**
+     * List all users with pagination.
+     *
+     * Get the next page of items.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     kind: String(Human) (Required)
+     *     id: String (Required)
+     *     nickname: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param nextLink The URL to get the next list of items.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatUser items along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<BinaryData>> listUsersNextSinglePageAsync(String nextLink,
+        RequestOptions requestOptions) {
+        return FluxUtil.withContext(
+            context -> service.listUsersNext(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
+    }
+
+    /**
+     * List all users with pagination.
+     *
+     * Get the next page of items.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     kind: String(Human) (Required)
+     *     id: String (Required)
+     *     nickname: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param nextLink The URL to get the next list of items.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatUser items along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<BinaryData> listUsersNextSinglePage(String nextLink, RequestOptions requestOptions) {
         Response<BinaryData> res
-            = service.listRoomMembersNextSync(nextLink, this.getEndpoint(), accept, requestOptions, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-            getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"), null);
+            = service.listUsersNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON, requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
+    }
+
+    /**
+     * List rooms for a user with pagination.
+     *
+     * Get the next page of items.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     defaultConversation: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param nextLink The URL to get the next list of items.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatUserRoom items along with {@link PagedResponse} on successful completion of
+     * {@link Mono}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private Mono<PagedResponse<BinaryData>> listRoomsForUserNextSinglePageAsync(String nextLink,
+        RequestOptions requestOptions) {
+        return FluxUtil
+            .withContext(context -> service.listRoomsForUserNext(nextLink, this.getEndpoint(), APPLICATION_JSON,
+                requestOptions, context))
+            .map(res -> createPagedResponse(res, getValues(res.getValue(), "value"),
+                getNextLink(res.getValue(), "nextLink"), null));
+    }
+
+    /**
+     * List rooms for a user with pagination.
+     *
+     * Get the next page of items.
+     * <p><strong>Response Body Schema</strong></p>
+     * 
+     * <pre>
+     * {@code
+     * {
+     *     id: String (Required)
+     *     title: String (Required)
+     *     defaultConversation: String (Required)
+     *     etag: String (Required)
+     * }
+     * }
+     * </pre>
+     *
+     * @param nextLink The URL to get the next list of items.
+     * @param requestOptions The options to configure the HTTP request before HTTP client sends it.
+     * @throws HttpResponseException thrown if the request is rejected by server.
+     * @throws ClientAuthenticationException thrown if the request is rejected by server on status code 401.
+     * @throws ResourceNotFoundException thrown if the request is rejected by server on status code 404.
+     * @throws ResourceModifiedException thrown if the request is rejected by server on status code 409.
+     * @return paged collection of ChatUserRoom items along with {@link PagedResponse}.
+     */
+    @ServiceMethod(returns = ReturnType.SINGLE)
+    private PagedResponse<BinaryData> listRoomsForUserNextSinglePage(String nextLink, RequestOptions requestOptions) {
+        Response<BinaryData> res = service.listRoomsForUserNextSync(nextLink, this.getEndpoint(), APPLICATION_JSON,
+            requestOptions, Context.NONE);
+        return createPagedResponse(res, getValues(res.getValue(), "value"), getNextLink(res.getValue(), "nextLink"),
+            null);
     }
 
     private List<BinaryData> getValues(BinaryData binaryData, String... path) {

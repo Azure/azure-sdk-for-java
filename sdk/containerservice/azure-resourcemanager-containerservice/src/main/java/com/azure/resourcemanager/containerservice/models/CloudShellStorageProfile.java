@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -138,12 +137,8 @@ public final class CloudShellStorageProfile implements JsonSerializable<CloudShe
      * @throws IOException If an error occurs while reading the CloudShellStorageProfile.
      */
     public static CloudShellStorageProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudShellStorageProfile deserializedCloudShellStorageProfile = new CloudShellStorageProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudShellStorageProfile::new, (deserializedCloudShellStorageProfile, fieldName, reader) -> {
                 if ("mode".equals(fieldName)) {
                     deserializedCloudShellStorageProfile.mode
                         = CloudShellStorageProfileMode.fromString(reader.getString());
@@ -154,9 +149,6 @@ public final class CloudShellStorageProfile implements JsonSerializable<CloudShe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudShellStorageProfile;
-        });
+            });
     }
 }

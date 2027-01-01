@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,12 +92,8 @@ public final class ContainerThrottlingData implements JsonSerializable<Container
      * @throws IOException If an error occurs while reading the ContainerThrottlingData.
      */
     public static ContainerThrottlingData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ContainerThrottlingData deserializedContainerThrottlingData = new ContainerThrottlingData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ContainerThrottlingData::new, (deserializedContainerThrottlingData, fieldName, reader) -> {
                 if ("periods".equals(fieldName)) {
                     deserializedContainerThrottlingData.periods = reader.getNullable(JsonReader::getInt);
                 } else if ("throttledPeriods".equals(fieldName)) {
@@ -108,9 +103,6 @@ public final class ContainerThrottlingData implements JsonSerializable<Container
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedContainerThrottlingData;
-        });
+            });
     }
 }

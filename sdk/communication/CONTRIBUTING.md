@@ -54,7 +54,9 @@ For a more in-depth look on how to authenticate using managed identity, refer to
 
 ### Running the New-TestResources and Remove-TestResources Scripts
 
-You may want to run the `New-TestResources.ps1` or `Remove-TestResources.ps1` scripts to test resource deployments in the SDK Live Test pipelines locally. You will need to add the additional `-TestResourcesDirectory` parameter when running these scripts. If you are using the shared `test-resources.json` you can point to `communication/test-resources/`. If you are using a custom `test-resources.json`, you can point to `communication/<package-name>/test-resources.json`.
+You may want to run the `New-TestResources.ps1` or `Remove-TestResources.ps1` scripts to test resource deployments in the SDK Live Test pipelines locally. Pass `-TestResourcesDirectory` the directory containing `test-resources.bicep`: `communication/test-resources/` for the shared template or `communication/<package-name>/` for a package-specific template. Install the Bicep CLI or Azure CLI's Bicep component before provisioning.
+
+The test templates return credentials used by live tests. Pass `-OutFile:$false` to `New-TestResources.ps1` and use the shell-specific environment commands it prints; the deployment script does not write a local `.env` file when the Bicep linter flags secret outputs.
 
 ### Samples and building
 

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class FabricLockProperties implements JsonSerializable<FabricLockPr
      * @throws IOException If an error occurs while reading the FabricLockProperties.
      */
     public static FabricLockProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FabricLockProperties deserializedFabricLockProperties = new FabricLockProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FabricLockProperties::new, (deserializedFabricLockProperties, fieldName, reader) -> {
                 if ("lockState".equals(fieldName)) {
                     deserializedFabricLockProperties.lockState = LockConfigurationState.fromString(reader.getString());
                 } else if ("lockType".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class FabricLockProperties implements JsonSerializable<FabricLockPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFabricLockProperties;
-        });
+            });
     }
 }

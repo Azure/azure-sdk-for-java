@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagemover.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -70,12 +69,8 @@ public final class AgentPropertiesErrorDetails implements JsonSerializable<Agent
      * @throws IOException If an error occurs while reading the AgentPropertiesErrorDetails.
      */
     public static AgentPropertiesErrorDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AgentPropertiesErrorDetails deserializedAgentPropertiesErrorDetails = new AgentPropertiesErrorDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagemover.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AgentPropertiesErrorDetails::new, (deserializedAgentPropertiesErrorDetails, fieldName, reader) -> {
                 if ("code".equals(fieldName)) {
                     deserializedAgentPropertiesErrorDetails.code = reader.getString();
                 } else if ("message".equals(fieldName)) {
@@ -83,9 +78,6 @@ public final class AgentPropertiesErrorDetails implements JsonSerializable<Agent
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAgentPropertiesErrorDetails;
-        });
+            });
     }
 }

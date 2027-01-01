@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -22,6 +21,12 @@ public final class LogicalNetworkProperties implements JsonSerializable<LogicalN
      * option for a subnet overrides logical network DHCP options.
      */
     private LogicalNetworkPropertiesDhcpOptions dhcpOptions;
+
+    /*
+     * Managed network fabric l2/l3 ISD for this logical network. If set empty, the logical network remains entirely
+     * local.
+     */
+    private ManagedNetworkFabricArmReference fabricNetworkConfiguration;
 
     /*
      * Subnet - list of subnets under the logical network
@@ -73,6 +78,29 @@ public final class LogicalNetworkProperties implements JsonSerializable<LogicalN
      */
     public LogicalNetworkProperties withDhcpOptions(LogicalNetworkPropertiesDhcpOptions dhcpOptions) {
         this.dhcpOptions = dhcpOptions;
+        return this;
+    }
+
+    /**
+     * Get the fabricNetworkConfiguration property: Managed network fabric l2/l3 ISD for this logical network. If set
+     * empty, the logical network remains entirely local.
+     * 
+     * @return the fabricNetworkConfiguration value.
+     */
+    public ManagedNetworkFabricArmReference fabricNetworkConfiguration() {
+        return this.fabricNetworkConfiguration;
+    }
+
+    /**
+     * Set the fabricNetworkConfiguration property: Managed network fabric l2/l3 ISD for this logical network. If set
+     * empty, the logical network remains entirely local.
+     * 
+     * @param fabricNetworkConfiguration the fabricNetworkConfiguration value to set.
+     * @return the LogicalNetworkProperties object itself.
+     */
+    public LogicalNetworkProperties
+        withFabricNetworkConfiguration(ManagedNetworkFabricArmReference fabricNetworkConfiguration) {
+        this.fabricNetworkConfiguration = fabricNetworkConfiguration;
         return this;
     }
 
@@ -150,6 +178,7 @@ public final class LogicalNetworkProperties implements JsonSerializable<LogicalN
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeJsonField("dhcpOptions", this.dhcpOptions);
+        jsonWriter.writeJsonField("fabricNetworkConfiguration", this.fabricNetworkConfiguration);
         jsonWriter.writeArrayField("subnets", this.subnets, (writer, element) -> writer.writeJson(element));
         jsonWriter.writeStringField("vmSwitchName", this.vmSwitchName);
         return jsonWriter.writeEndObject();
@@ -164,15 +193,14 @@ public final class LogicalNetworkProperties implements JsonSerializable<LogicalN
      * @throws IOException If an error occurs while reading the LogicalNetworkProperties.
      */
     public static LogicalNetworkProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LogicalNetworkProperties deserializedLogicalNetworkProperties = new LogicalNetworkProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LogicalNetworkProperties::new, (deserializedLogicalNetworkProperties, fieldName, reader) -> {
                 if ("dhcpOptions".equals(fieldName)) {
                     deserializedLogicalNetworkProperties.dhcpOptions
                         = LogicalNetworkPropertiesDhcpOptions.fromJson(reader);
+                } else if ("fabricNetworkConfiguration".equals(fieldName)) {
+                    deserializedLogicalNetworkProperties.fabricNetworkConfiguration
+                        = ManagedNetworkFabricArmReference.fromJson(reader);
                 } else if ("subnets".equals(fieldName)) {
                     List<Subnet> subnets = reader.readArray(reader1 -> Subnet.fromJson(reader1));
                     deserializedLogicalNetworkProperties.subnets = subnets;
@@ -189,9 +217,6 @@ public final class LogicalNetworkProperties implements JsonSerializable<LogicalN
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLogicalNetworkProperties;
-        });
+            });
     }
 }

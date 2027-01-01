@@ -19,21 +19,21 @@ public final class ElasticSnapshotPolicyPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticSnapshotPolicyProperties model = BinaryData.fromString(
-            "{\"hourlySchedule\":{\"snapshotsToKeep\":1220118900,\"minute\":1135735210},\"dailySchedule\":{\"snapshotsToKeep\":1682577006,\"hour\":1730011842,\"minute\":1527890487},\"weeklySchedule\":{\"snapshotsToKeep\":2008888087,\"days\":[\"Tuesday\",\"Sunday\"],\"hour\":195751887,\"minute\":351038276},\"monthlySchedule\":{\"snapshotsToKeep\":634005206,\"daysOfMonth\":[340160098,733177618,580165383],\"hour\":369514238,\"minute\":917455457},\"policyStatus\":\"Enabled\",\"provisioningState\":\"Failed\"}")
+            "{\"hourlySchedule\":{\"snapshotsToKeep\":1878690378,\"minute\":2096051855},\"dailySchedule\":{\"snapshotsToKeep\":24191265,\"hour\":1506138912,\"minute\":1410759489},\"weeklySchedule\":{\"snapshotsToKeep\":1677319582,\"days\":[\"Monday\",\"Saturday\"],\"hour\":1286769608,\"minute\":1468707412},\"monthlySchedule\":{\"snapshotsToKeep\":1374749557,\"daysOfMonth\":[2139436014,1291609137],\"hour\":524198668,\"minute\":1545855189},\"policyStatus\":\"Enabled\",\"provisioningState\":\"Patching\"}")
             .toObject(ElasticSnapshotPolicyProperties.class);
-        Assertions.assertEquals(1220118900, model.hourlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(1135735210, model.hourlySchedule().minute());
-        Assertions.assertEquals(1682577006, model.dailySchedule().snapshotsToKeep());
-        Assertions.assertEquals(1730011842, model.dailySchedule().hour());
-        Assertions.assertEquals(1527890487, model.dailySchedule().minute());
-        Assertions.assertEquals(2008888087, model.weeklySchedule().snapshotsToKeep());
-        Assertions.assertEquals(DayOfWeek.TUESDAY, model.weeklySchedule().days().get(0));
-        Assertions.assertEquals(195751887, model.weeklySchedule().hour());
-        Assertions.assertEquals(351038276, model.weeklySchedule().minute());
-        Assertions.assertEquals(634005206, model.monthlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(340160098, model.monthlySchedule().daysOfMonth().get(0));
-        Assertions.assertEquals(369514238, model.monthlySchedule().hour());
-        Assertions.assertEquals(917455457, model.monthlySchedule().minute());
+        Assertions.assertEquals(1878690378, model.hourlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(2096051855, model.hourlySchedule().minute());
+        Assertions.assertEquals(24191265, model.dailySchedule().snapshotsToKeep());
+        Assertions.assertEquals(1506138912, model.dailySchedule().hour());
+        Assertions.assertEquals(1410759489, model.dailySchedule().minute());
+        Assertions.assertEquals(1677319582, model.weeklySchedule().snapshotsToKeep());
+        Assertions.assertEquals(DayOfWeek.MONDAY, model.weeklySchedule().days().get(0));
+        Assertions.assertEquals(1286769608, model.weeklySchedule().hour());
+        Assertions.assertEquals(1468707412, model.weeklySchedule().minute());
+        Assertions.assertEquals(1374749557, model.monthlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(2139436014, model.monthlySchedule().daysOfMonth().get(0));
+        Assertions.assertEquals(524198668, model.monthlySchedule().hour());
+        Assertions.assertEquals(1545855189, model.monthlySchedule().minute());
         Assertions.assertEquals(PolicyStatus.ENABLED, model.policyStatus());
     }
 
@@ -41,33 +41,33 @@ public final class ElasticSnapshotPolicyPropertiesTests {
     public void testSerialize() throws Exception {
         ElasticSnapshotPolicyProperties model = new ElasticSnapshotPolicyProperties()
             .withHourlySchedule(
-                new ElasticSnapshotPolicyHourlySchedule().withSnapshotsToKeep(1220118900).withMinute(1135735210))
-            .withDailySchedule(new ElasticSnapshotPolicyDailySchedule().withSnapshotsToKeep(1682577006)
-                .withHour(1730011842)
-                .withMinute(1527890487))
-            .withWeeklySchedule(new ElasticSnapshotPolicyWeeklySchedule().withSnapshotsToKeep(2008888087)
-                .withDays(Arrays.asList(DayOfWeek.TUESDAY, DayOfWeek.SUNDAY))
-                .withHour(195751887)
-                .withMinute(351038276))
-            .withMonthlySchedule(new ElasticSnapshotPolicyMonthlySchedule().withSnapshotsToKeep(634005206)
-                .withDaysOfMonth(Arrays.asList(340160098, 733177618, 580165383))
-                .withHour(369514238)
-                .withMinute(917455457))
+                new ElasticSnapshotPolicyHourlySchedule().withSnapshotsToKeep(1878690378).withMinute(2096051855))
+            .withDailySchedule(new ElasticSnapshotPolicyDailySchedule().withSnapshotsToKeep(24191265)
+                .withHour(1506138912)
+                .withMinute(1410759489))
+            .withWeeklySchedule(new ElasticSnapshotPolicyWeeklySchedule().withSnapshotsToKeep(1677319582)
+                .withDays(Arrays.asList(DayOfWeek.MONDAY, DayOfWeek.SATURDAY))
+                .withHour(1286769608)
+                .withMinute(1468707412))
+            .withMonthlySchedule(new ElasticSnapshotPolicyMonthlySchedule().withSnapshotsToKeep(1374749557)
+                .withDaysOfMonth(Arrays.asList(2139436014, 1291609137))
+                .withHour(524198668)
+                .withMinute(1545855189))
             .withPolicyStatus(PolicyStatus.ENABLED);
         model = BinaryData.fromObject(model).toObject(ElasticSnapshotPolicyProperties.class);
-        Assertions.assertEquals(1220118900, model.hourlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(1135735210, model.hourlySchedule().minute());
-        Assertions.assertEquals(1682577006, model.dailySchedule().snapshotsToKeep());
-        Assertions.assertEquals(1730011842, model.dailySchedule().hour());
-        Assertions.assertEquals(1527890487, model.dailySchedule().minute());
-        Assertions.assertEquals(2008888087, model.weeklySchedule().snapshotsToKeep());
-        Assertions.assertEquals(DayOfWeek.TUESDAY, model.weeklySchedule().days().get(0));
-        Assertions.assertEquals(195751887, model.weeklySchedule().hour());
-        Assertions.assertEquals(351038276, model.weeklySchedule().minute());
-        Assertions.assertEquals(634005206, model.monthlySchedule().snapshotsToKeep());
-        Assertions.assertEquals(340160098, model.monthlySchedule().daysOfMonth().get(0));
-        Assertions.assertEquals(369514238, model.monthlySchedule().hour());
-        Assertions.assertEquals(917455457, model.monthlySchedule().minute());
+        Assertions.assertEquals(1878690378, model.hourlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(2096051855, model.hourlySchedule().minute());
+        Assertions.assertEquals(24191265, model.dailySchedule().snapshotsToKeep());
+        Assertions.assertEquals(1506138912, model.dailySchedule().hour());
+        Assertions.assertEquals(1410759489, model.dailySchedule().minute());
+        Assertions.assertEquals(1677319582, model.weeklySchedule().snapshotsToKeep());
+        Assertions.assertEquals(DayOfWeek.MONDAY, model.weeklySchedule().days().get(0));
+        Assertions.assertEquals(1286769608, model.weeklySchedule().hour());
+        Assertions.assertEquals(1468707412, model.weeklySchedule().minute());
+        Assertions.assertEquals(1374749557, model.monthlySchedule().snapshotsToKeep());
+        Assertions.assertEquals(2139436014, model.monthlySchedule().daysOfMonth().get(0));
+        Assertions.assertEquals(524198668, model.monthlySchedule().hour());
+        Assertions.assertEquals(1545855189, model.monthlySchedule().minute());
         Assertions.assertEquals(PolicyStatus.ENABLED, model.policyStatus());
     }
 }

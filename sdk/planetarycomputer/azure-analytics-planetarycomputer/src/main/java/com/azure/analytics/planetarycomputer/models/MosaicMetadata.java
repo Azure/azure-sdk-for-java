@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -249,12 +248,8 @@ public final class MosaicMetadata implements JsonSerializable<MosaicMetadata> {
      */
     @Generated
     public static MosaicMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MosaicMetadata deserializedMosaicMetadata = new MosaicMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.planetarycomputer.implementation.ClientUtils.readObject(jsonReader,
+            MosaicMetadata::new, (deserializedMosaicMetadata, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedMosaicMetadata.type = MosaicMetadataType.fromString(reader.getString());
                 } else if ("bounds".equals(fieldName)) {
@@ -274,9 +269,6 @@ public final class MosaicMetadata implements JsonSerializable<MosaicMetadata> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMosaicMetadata;
-        });
+            });
     }
 }

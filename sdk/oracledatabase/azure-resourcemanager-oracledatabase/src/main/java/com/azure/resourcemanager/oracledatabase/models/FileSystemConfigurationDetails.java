@@ -7,7 +7,6 @@ package com.azure.resourcemanager.oracledatabase.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,13 +91,8 @@ public final class FileSystemConfigurationDetails implements JsonSerializable<Fi
      * @throws IOException If an error occurs while reading the FileSystemConfigurationDetails.
      */
     public static FileSystemConfigurationDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FileSystemConfigurationDetails deserializedFileSystemConfigurationDetails
-                = new FileSystemConfigurationDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FileSystemConfigurationDetails::new, (deserializedFileSystemConfigurationDetails, fieldName, reader) -> {
                 if ("mountPoint".equals(fieldName)) {
                     deserializedFileSystemConfigurationDetails.mountPoint = reader.getString();
                 } else if ("fileSystemSizeGb".equals(fieldName)) {
@@ -107,9 +101,6 @@ public final class FileSystemConfigurationDetails implements JsonSerializable<Fi
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFileSystemConfigurationDetails;
-        });
+            });
     }
 }

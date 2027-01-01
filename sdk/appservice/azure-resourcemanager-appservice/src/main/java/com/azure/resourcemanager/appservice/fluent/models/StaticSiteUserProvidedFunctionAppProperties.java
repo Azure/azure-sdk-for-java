@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -95,13 +94,9 @@ public final class StaticSiteUserProvidedFunctionAppProperties
      * @throws IOException If an error occurs while reading the StaticSiteUserProvidedFunctionAppProperties.
      */
     public static StaticSiteUserProvidedFunctionAppProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StaticSiteUserProvidedFunctionAppProperties deserializedStaticSiteUserProvidedFunctionAppProperties
-                = new StaticSiteUserProvidedFunctionAppProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StaticSiteUserProvidedFunctionAppProperties::new,
+            (deserializedStaticSiteUserProvidedFunctionAppProperties, fieldName, reader) -> {
                 if ("functionAppResourceId".equals(fieldName)) {
                     deserializedStaticSiteUserProvidedFunctionAppProperties.functionAppResourceId = reader.getString();
                 } else if ("functionAppRegion".equals(fieldName)) {
@@ -112,9 +107,6 @@ public final class StaticSiteUserProvidedFunctionAppProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStaticSiteUserProvidedFunctionAppProperties;
-        });
+            });
     }
 }

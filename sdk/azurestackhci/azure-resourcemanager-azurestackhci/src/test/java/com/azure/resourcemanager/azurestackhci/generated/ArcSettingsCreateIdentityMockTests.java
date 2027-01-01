@@ -20,7 +20,7 @@ public final class ArcSettingsCreateIdentityMockTests {
     @Test
     public void testCreateIdentity() throws Exception {
         String responseStr
-            = "{\"properties\":{\"arcApplicationClientId\":\"iupqscoobkj\",\"arcApplicationTenantId\":\"axsqcomji\",\"arcServicePrincipalObjectId\":\"incev\",\"arcApplicationObjectId\":\"kdevpximzii\"}}";
+            = "{\"properties\":{\"arcApplicationClientId\":\"iywhxpsb\",\"arcApplicationTenantId\":\"ialezaydpu\",\"arcServicePrincipalObjectId\":\"degefxlieggoto\",\"arcApplicationObjectId\":\"hssfnwh\"}}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -30,7 +30,7 @@ public final class ArcSettingsCreateIdentityMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         ArcIdentityResponse response = manager.arcSettings()
-            .createIdentity("cpdrmegajrz", "twymzs", "wqkkgeseip", com.azure.core.util.Context.NONE);
+            .createIdentity("bnrommkiqhypwtm", "yjjyutomzqlna", "gwiij", com.azure.core.util.Context.NONE);
 
     }
 }

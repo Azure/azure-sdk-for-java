@@ -204,6 +204,8 @@ public final class ContentProvenanceClientImpl {
             @HeaderParam("Accept") String accept, RequestOptions requestOptions, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Start Content Provenance Detection
      * 
@@ -258,10 +260,8 @@ public final class ContentProvenanceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<BinaryData>> detectWithResponseAsync(BinaryData options, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.detect(this.getEndpoint(), this.getServiceVersion().getVersion(),
-            contentType, accept, options, requestOptions, context));
+            APPLICATION_JSON, APPLICATION_JSON, options, requestOptions, context));
     }
 
     /**
@@ -317,10 +317,8 @@ public final class ContentProvenanceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> detectWithResponse(BinaryData options, RequestOptions requestOptions) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.detectSync(this.getEndpoint(), this.getServiceVersion().getVersion(), contentType, accept,
-            options, requestOptions, Context.NONE);
+        return service.detectSync(this.getEndpoint(), this.getServiceVersion().getVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, options, requestOptions, Context.NONE);
     }
 
     /**
@@ -641,9 +639,8 @@ public final class ContentProvenanceClientImpl {
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<BinaryData>> getOperationStatusWithResponseAsync(String operationId,
         RequestOptions requestOptions) {
-        final String accept = "application/json";
         return FluxUtil.withContext(context -> service.getOperationStatus(this.getEndpoint(),
-            this.getServiceVersion().getVersion(), operationId, accept, requestOptions, context));
+            this.getServiceVersion().getVersion(), operationId, APPLICATION_JSON, requestOptions, context));
     }
 
     /**
@@ -699,8 +696,7 @@ public final class ContentProvenanceClientImpl {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<BinaryData> getOperationStatusWithResponse(String operationId, RequestOptions requestOptions) {
-        final String accept = "application/json";
         return service.getOperationStatusSync(this.getEndpoint(), this.getServiceVersion().getVersion(), operationId,
-            accept, requestOptions, Context.NONE);
+            APPLICATION_JSON, requestOptions, Context.NONE);
     }
 }

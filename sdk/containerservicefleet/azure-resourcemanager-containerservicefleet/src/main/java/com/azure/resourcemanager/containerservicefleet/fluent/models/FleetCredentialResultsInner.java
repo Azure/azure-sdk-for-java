@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.containerservicefleet.models.FleetCredentialResult;
 import java.io.IOException;
@@ -56,12 +55,9 @@ public final class FleetCredentialResultsInner implements JsonSerializable<Fleet
      * @throws IOException If an error occurs while reading the FleetCredentialResultsInner.
      */
     public static FleetCredentialResultsInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FleetCredentialResultsInner deserializedFleetCredentialResultsInner = new FleetCredentialResultsInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils.readObject(
+            jsonReader, FleetCredentialResultsInner::new,
+            (deserializedFleetCredentialResultsInner, fieldName, reader) -> {
                 if ("kubeconfigs".equals(fieldName)) {
                     List<FleetCredentialResult> kubeconfigs
                         = reader.readArray(reader1 -> FleetCredentialResult.fromJson(reader1));
@@ -69,9 +65,6 @@ public final class FleetCredentialResultsInner implements JsonSerializable<Fleet
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFleetCredentialResultsInner;
-        });
+            });
     }
 }

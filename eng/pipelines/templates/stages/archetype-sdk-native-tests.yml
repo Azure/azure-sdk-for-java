@@ -99,9 +99,14 @@ parameters:
     type: boolean
     default: true
 
+  - name: UsePermissiveNetworkIsolation
+    type: boolean
+    default: false
+
 extends:
   template: /eng/pipelines/templates/stages/1es-redirect.yml
   parameters:
+    UsePermissiveNetworkIsolation: ${{ parameters.UsePermissiveNetworkIsolation }}
     stages:
       - ${{ each cloud in parameters.CloudConfig }}:
         - ${{ if or(contains(parameters.Clouds, cloud.key), and(contains(variables['Build.DefinitionName'], 'tests-weekly'), contains(parameters.SupportedClouds, cloud.key))) }}:
@@ -127,6 +132,7 @@ extends:
                         - '!sdk/**/session-records/*'
                       JobTemplatePath: /eng/pipelines/templates/jobs/native.live.tests.yml
                       AdditionalParameters:
+                        UseValidationJobs: ${{ and(eq(variables['System.TeamProject'], 'internal'), eq(parameters.TestMode, 'LIVE')) }}
                         PreSteps:
                           - ${{ parameters.PlatformPreSteps }}
                           - ${{ parameters.PreSteps }}

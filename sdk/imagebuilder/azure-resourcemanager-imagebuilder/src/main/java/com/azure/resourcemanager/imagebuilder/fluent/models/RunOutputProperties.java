@@ -7,7 +7,6 @@ package com.azure.resourcemanager.imagebuilder.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.imagebuilder.models.ProvisioningState;
 import java.io.IOException;
@@ -85,12 +84,8 @@ public final class RunOutputProperties implements JsonSerializable<RunOutputProp
      * @throws IOException If an error occurs while reading the RunOutputProperties.
      */
     public static RunOutputProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RunOutputProperties deserializedRunOutputProperties = new RunOutputProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.imagebuilder.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RunOutputProperties::new, (deserializedRunOutputProperties, fieldName, reader) -> {
                 if ("artifactId".equals(fieldName)) {
                     deserializedRunOutputProperties.artifactId = reader.getString();
                 } else if ("artifactUri".equals(fieldName)) {
@@ -101,9 +96,6 @@ public final class RunOutputProperties implements JsonSerializable<RunOutputProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRunOutputProperties;
-        });
+            });
     }
 }

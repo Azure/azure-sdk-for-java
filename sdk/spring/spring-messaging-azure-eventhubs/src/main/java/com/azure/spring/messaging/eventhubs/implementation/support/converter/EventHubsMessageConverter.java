@@ -33,7 +33,19 @@ public class EventHubsMessageConverter extends AbstractJacksonAzureMessageConver
 
     static final String TARGET_PROTOCOL = "target-protocol";
 
+    private static final Set<String> EVENT_HUBS_CONTROL_HEADERS = Set.of(
+        EventHubsHeaders.ENQUEUED_TIME,
+        EventHubsHeaders.BATCH_CONVERTED_ENQUEUED_TIME,
+        EventHubsHeaders.OFFSET,
+        EventHubsHeaders.BATCH_CONVERTED_OFFSET,
+        EventHubsHeaders.SEQUENCE_NUMBER,
+        EventHubsHeaders.BATCH_CONVERTED_SEQUENCE_NUMBER,
+        EventHubsHeaders.LAST_ENQUEUED_EVENT_PROPERTIES,
+        EventHubsHeaders.BATCH_CONVERTED_SYSTEM_PROPERTIES,
+        EventHubsHeaders.BATCH_CONVERTED_APPLICATION_PROPERTIES);
+
     private static final Set<String> IGNORED_SPRING_MESSAGE_HEADERS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+        AzureHeaders.NAME,
         AzureHeaders.PARTITION_KEY,
         AzureHeaders.BATCH_CONVERTED_PARTITION_KEY,
         EventHubsHeaders.ENQUEUED_TIME,
@@ -86,17 +98,19 @@ public class EventHubsMessageConverter extends AbstractJacksonAzureMessageConver
     @Override
     protected void setCustomHeaders(MessageHeaders headers, EventData azureMessage) {
         super.setCustomHeaders(headers, azureMessage);
+        Map<String, Object> properties = azureMessage.getProperties();
+        properties.remove(AzureHeaders.NAME);
         Set<String> ignoredHeaders = new HashSet<>();
         headers.forEach((key, value) -> {
             if (IGNORED_SPRING_MESSAGE_HEADERS.contains(key)) {
                 ignoredHeaders.add(key);
             } else {
-                azureMessage.getProperties().put(key, value.toString());
+                properties.put(key, value.toString());
             }
         });
 
-        if (azureMessage.getProperties().containsKey(TARGET_PROTOCOL)) {
-            azureMessage.getProperties().put(TARGET_PROTOCOL, "amqp");
+        if (properties.containsKey(TARGET_PROTOCOL)) {
+            properties.put(TARGET_PROTOCOL, "amqp");
         }
 
         ignoredHeaders.forEach(header -> LOGGER.info("Message headers {} is not supported to be set and will be "
@@ -108,7 +122,11 @@ public class EventHubsMessageConverter extends AbstractJacksonAzureMessageConver
         Map<String, Object> headers = super.buildCustomHeaders(azureMessage);
 
         headers.putAll(getSystemProperties(azureMessage));
-        headers.putAll(azureMessage.getProperties());
+        azureMessage.getProperties().forEach((key, value) -> {
+            if (!isAzureControlHeader(key) && !EVENT_HUBS_CONTROL_HEADERS.contains(key)) {
+                headers.putIfAbsent(key, value);
+            }
+        });
         return headers;
     }
 

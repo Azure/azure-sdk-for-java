@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservicefleet.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -68,20 +67,13 @@ public final class Affinity implements JsonSerializable<Affinity> {
      * @throws IOException If an error occurs while reading the Affinity.
      */
     public static Affinity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Affinity deserializedAffinity = new Affinity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservicefleet.implementation.ResourceManagerUtils
+            .readObject(jsonReader, Affinity::new, (deserializedAffinity, fieldName, reader) -> {
                 if ("clusterAffinity".equals(fieldName)) {
                     deserializedAffinity.clusterAffinity = ClusterAffinity.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAffinity;
-        });
+            });
     }
 }

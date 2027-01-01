@@ -6,4 +6,8 @@
   <suppress files="com.azure.ai.speech.transcription.TranscriptionAsyncClient.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ServiceClientCheck" />
   <suppress files="com.azure.ai.speech.transcription.TranscriptionClient.java" checks="io.clientcore.linting.extensions.checkstyle.checks.ServiceClientCheck" />
   <suppress files=".*[/\\]implementation[/\\].*\.java" checks="io\.clientcore\.linting\.extensions\.checkstyle\.checks\..*" />
+  <!-- The generated deserialization callback assigns enabled after construction. -->
+  <suppress files="[/\\]models[/\\]EnhancedModeOptions\.java$"
+            checks="^io\.clientcore\.linting\.extensions\.checkstyle\.checks\.EnforceFinalFieldsCheck$"
+            message="^Field &quot;enabled&quot; is only assigned in constructor" />
 </suppressions>

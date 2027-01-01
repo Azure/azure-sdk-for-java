@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.AuthMetadataLookupModes;
 import com.azure.resourcemanager.sql.models.AvailabilityZoneType;
@@ -56,7 +55,8 @@ public final class ManagedInstanceProperties implements JsonSerializable<Managed
     private String fullyQualifiedDomainName;
 
     /*
-     * Whether or not this is a GPv2 variant of General Purpose edition.
+     * Whether or not this is a GPv2 variant of General Purpose edition. Starting with API version 2026-11-01, this
+     * property cannot be used to create a GPv1 instance or change an existing instance to GPv1.
      */
     private Boolean isGeneralPurposeV2;
 
@@ -325,7 +325,9 @@ public final class ManagedInstanceProperties implements JsonSerializable<Managed
     }
 
     /**
-     * Get the isGeneralPurposeV2 property: Whether or not this is a GPv2 variant of General Purpose edition.
+     * Get the isGeneralPurposeV2 property: Whether or not this is a GPv2 variant of General Purpose edition. Starting
+     * with API version 2026-11-01, this property cannot be used to create a GPv1 instance or change an existing
+     * instance to GPv1.
      * 
      * @return the isGeneralPurposeV2 value.
      */
@@ -334,7 +336,9 @@ public final class ManagedInstanceProperties implements JsonSerializable<Managed
     }
 
     /**
-     * Set the isGeneralPurposeV2 property: Whether or not this is a GPv2 variant of General Purpose edition.
+     * Set the isGeneralPurposeV2 property: Whether or not this is a GPv2 variant of General Purpose edition. Starting
+     * with API version 2026-11-01, this property cannot be used to create a GPv1 instance or change an existing
+     * instance to GPv1.
      * 
      * @param isGeneralPurposeV2 the isGeneralPurposeV2 value to set.
      * @return the ManagedInstanceProperties object itself.
@@ -1150,12 +1154,8 @@ public final class ManagedInstanceProperties implements JsonSerializable<Managed
      * @throws IOException If an error occurs while reading the ManagedInstanceProperties.
      */
     public static ManagedInstanceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedInstanceProperties deserializedManagedInstanceProperties = new ManagedInstanceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedInstanceProperties::new, (deserializedManagedInstanceProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedManagedInstanceProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -1263,9 +1263,6 @@ public final class ManagedInstanceProperties implements JsonSerializable<Managed
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedInstanceProperties;
-        });
+            });
     }
 }

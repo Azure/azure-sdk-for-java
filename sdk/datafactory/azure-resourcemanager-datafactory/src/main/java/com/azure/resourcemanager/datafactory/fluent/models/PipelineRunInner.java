@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.PipelineRunInvokedBy;
 import java.io.IOException;
@@ -247,13 +246,8 @@ public final class PipelineRunInner implements JsonSerializable<PipelineRunInner
      * @throws IOException If an error occurs while reading the PipelineRunInner.
      */
     public static PipelineRunInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PipelineRunInner deserializedPipelineRunInner = new PipelineRunInner();
-            Map<String, Object> additionalProperties = null;
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PipelineRunInner::new, (deserializedPipelineRunInner, fieldName, reader) -> {
                 if ("runId".equals(fieldName)) {
                     deserializedPipelineRunInner.runId = reader.getString();
                 } else if ("runGroupId".equals(fieldName)) {
@@ -286,16 +280,12 @@ public final class PipelineRunInner implements JsonSerializable<PipelineRunInner
                 } else if ("message".equals(fieldName)) {
                     deserializedPipelineRunInner.message = reader.getString();
                 } else {
-                    if (additionalProperties == null) {
-                        additionalProperties = new LinkedHashMap<>();
+                    if (deserializedPipelineRunInner.additionalProperties == null) {
+                        deserializedPipelineRunInner.additionalProperties = new LinkedHashMap<>();
                     }
 
-                    additionalProperties.put(fieldName, reader.readUntyped());
+                    deserializedPipelineRunInner.additionalProperties.put(fieldName, reader.readUntyped());
                 }
-            }
-            deserializedPipelineRunInner.additionalProperties = additionalProperties;
-
-            return deserializedPipelineRunInner;
-        });
+            });
     }
 }

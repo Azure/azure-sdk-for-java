@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -171,12 +170,8 @@ public final class TokenStore implements JsonSerializable<TokenStore> {
      * @throws IOException If an error occurs while reading the TokenStore.
      */
     public static TokenStore fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TokenStore deserializedTokenStore = new TokenStore();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TokenStore::new, (deserializedTokenStore, fieldName, reader) -> {
                 if ("enabled".equals(fieldName)) {
                     deserializedTokenStore.enabled = reader.getNullable(JsonReader::getBoolean);
                 } else if ("tokenRefreshExtensionHours".equals(fieldName)) {
@@ -188,9 +183,6 @@ public final class TokenStore implements JsonSerializable<TokenStore> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTokenStore;
-        });
+            });
     }
 }

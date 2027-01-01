@@ -58,6 +58,7 @@ import java.util.stream.Collectors;
 
 /**
  * Entry point to RecoveryServicesManager.
+ * Recovery Services Client.
  */
 public final class RecoveryServicesManager {
     private ResourceProviders resourceProviders;

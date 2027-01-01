@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.monitor.fluent.models.NetworkSecurityPerimeterConfigurationInner;
 import java.io.IOException;
@@ -84,13 +83,9 @@ public final class NetworkSecurityPerimeterConfigurationListResult
      * @throws IOException If an error occurs while reading the NetworkSecurityPerimeterConfigurationListResult.
      */
     public static NetworkSecurityPerimeterConfigurationListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NetworkSecurityPerimeterConfigurationListResult deserializedNetworkSecurityPerimeterConfigurationListResult
-                = new NetworkSecurityPerimeterConfigurationListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NetworkSecurityPerimeterConfigurationListResult::new,
+            (deserializedNetworkSecurityPerimeterConfigurationListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<NetworkSecurityPerimeterConfigurationInner> value
                         = reader.readArray(reader1 -> NetworkSecurityPerimeterConfigurationInner.fromJson(reader1));
@@ -100,9 +95,6 @@ public final class NetworkSecurityPerimeterConfigurationListResult
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNetworkSecurityPerimeterConfigurationListResult;
-        });
+            });
     }
 }

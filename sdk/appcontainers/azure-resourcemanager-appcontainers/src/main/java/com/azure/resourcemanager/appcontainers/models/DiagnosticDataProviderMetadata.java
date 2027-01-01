@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -71,13 +70,8 @@ public final class DiagnosticDataProviderMetadata implements JsonSerializable<Di
      * @throws IOException If an error occurs while reading the DiagnosticDataProviderMetadata.
      */
     public static DiagnosticDataProviderMetadata fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiagnosticDataProviderMetadata deserializedDiagnosticDataProviderMetadata
-                = new DiagnosticDataProviderMetadata();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiagnosticDataProviderMetadata::new, (deserializedDiagnosticDataProviderMetadata, fieldName, reader) -> {
                 if ("providerName".equals(fieldName)) {
                     deserializedDiagnosticDataProviderMetadata.providerName = reader.getString();
                 } else if ("propertyBag".equals(fieldName)) {
@@ -87,9 +81,6 @@ public final class DiagnosticDataProviderMetadata implements JsonSerializable<Di
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiagnosticDataProviderMetadata;
-        });
+            });
     }
 }

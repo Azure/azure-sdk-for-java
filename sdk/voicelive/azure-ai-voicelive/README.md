@@ -27,7 +27,7 @@ Use the Azure VoiceLive client library for Java to:
 <dependency>
     <groupId>com.azure</groupId>
     <artifactId>azure-ai-voicelive</artifactId>
-    <version>1.1.1</version>
+    <version>1.1.2</version>
 </dependency>
 ```
 [//]: # ({x-version-update-end})
@@ -519,6 +519,9 @@ By default, message payloads are not recorded in spans for privacy. Enable conte
 OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true
 # (legacy fallback) AZURE_TRACING_GEN_AI_CONTENT_RECORDING_ENABLED=true
 ```
+
+MCP tool definitions in traces include only the tool type and server label, even with content recording enabled.
+Authorization values, headers, and server URLs are sent to the service as configured but are not recorded in traces.
 
 #### Span structure
 

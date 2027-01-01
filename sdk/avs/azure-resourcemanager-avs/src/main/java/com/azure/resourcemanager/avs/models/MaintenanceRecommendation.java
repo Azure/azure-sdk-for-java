@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -66,12 +65,8 @@ public final class MaintenanceRecommendation implements JsonSerializable<Mainten
      * @throws IOException If an error occurs while reading the MaintenanceRecommendation.
      */
     public static MaintenanceRecommendation fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MaintenanceRecommendation deserializedMaintenanceRecommendation = new MaintenanceRecommendation();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MaintenanceRecommendation::new, (deserializedMaintenanceRecommendation, fieldName, reader) -> {
                 if ("maintenanceWindows".equals(fieldName)) {
                     List<MaintenanceWindowRecommendation> maintenanceWindows
                         = reader.readArray(reader1 -> MaintenanceWindowRecommendation.fromJson(reader1));
@@ -79,9 +74,6 @@ public final class MaintenanceRecommendation implements JsonSerializable<Mainten
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMaintenanceRecommendation;
-        });
+            });
     }
 }

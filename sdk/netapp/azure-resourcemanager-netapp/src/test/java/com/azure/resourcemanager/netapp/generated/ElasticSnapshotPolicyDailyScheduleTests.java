@@ -12,22 +12,22 @@ public final class ElasticSnapshotPolicyDailyScheduleTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ElasticSnapshotPolicyDailySchedule model
-            = BinaryData.fromString("{\"snapshotsToKeep\":2048724944,\"hour\":1770973346,\"minute\":421757360}")
+            = BinaryData.fromString("{\"snapshotsToKeep\":582075475,\"hour\":223413800,\"minute\":1084867898}")
                 .toObject(ElasticSnapshotPolicyDailySchedule.class);
-        Assertions.assertEquals(2048724944, model.snapshotsToKeep());
-        Assertions.assertEquals(1770973346, model.hour());
-        Assertions.assertEquals(421757360, model.minute());
+        Assertions.assertEquals(582075475, model.snapshotsToKeep());
+        Assertions.assertEquals(223413800, model.hour());
+        Assertions.assertEquals(1084867898, model.minute());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         ElasticSnapshotPolicyDailySchedule model
-            = new ElasticSnapshotPolicyDailySchedule().withSnapshotsToKeep(2048724944)
-                .withHour(1770973346)
-                .withMinute(421757360);
+            = new ElasticSnapshotPolicyDailySchedule().withSnapshotsToKeep(582075475)
+                .withHour(223413800)
+                .withMinute(1084867898);
         model = BinaryData.fromObject(model).toObject(ElasticSnapshotPolicyDailySchedule.class);
-        Assertions.assertEquals(2048724944, model.snapshotsToKeep());
-        Assertions.assertEquals(1770973346, model.hour());
-        Assertions.assertEquals(421757360, model.minute());
+        Assertions.assertEquals(582075475, model.snapshotsToKeep());
+        Assertions.assertEquals(223413800, model.hour());
+        Assertions.assertEquals(1084867898, model.minute());
     }
 }

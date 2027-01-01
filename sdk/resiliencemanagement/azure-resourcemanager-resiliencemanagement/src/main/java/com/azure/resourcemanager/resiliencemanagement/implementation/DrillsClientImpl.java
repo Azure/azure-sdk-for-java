@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.resiliencemanagement.implementation;
 
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.resiliencemanagement.fluent.DrillsClient;
@@ -266,6 +267,8 @@ public final class DrillsClientImpl implements DrillsClient {
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Drill.
      * 
@@ -278,11 +281,8 @@ public final class DrillsClientImpl implements DrillsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DrillInner>> getWithResponseAsync(String serviceGroupName, String drillName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), drillName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), drillName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -300,34 +300,14 @@ public final class DrillsClientImpl implements DrillsClient {
         return getWithResponseAsync(serviceGroupName, drillName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Drill along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DrillInner> getWithResponse(String serviceGroupName, String drillName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), drillName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Drill.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DrillInner get(String serviceGroupName, String drillName) {
         return getWithResponse(serviceGroupName, drillName, Context.NONE).getValue();
@@ -347,12 +327,9 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createWithResponseAsync(String serviceGroupName, String drillName,
         DrillInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.create(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), drillName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.create(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), drillName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -368,10 +345,7 @@ public final class DrillsClientImpl implements DrillsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String serviceGroupName, String drillName, DrillInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), drillName,
-            contentType, accept, resource, Context.NONE);
+        return createWithResponse(serviceGroupName, drillName, resource, Context.NONE);
     }
 
     /**
@@ -389,10 +363,8 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createWithResponse(String serviceGroupName, String drillName, DrillInner resource,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), drillName,
-            contentType, accept, resource, context);
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -414,37 +386,14 @@ public final class DrillsClientImpl implements DrillsClient {
             DrillInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of drill resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DrillInner>, DrillInner> beginCreate(String serviceGroupName, String drillName,
         DrillInner resource) {
-        Response<BinaryData> response = createWithResponse(serviceGroupName, drillName, resource);
-        return this.client.<DrillInner, DrillInner>getLroResult(response, DrillInner.class, DrillInner.class,
-            Context.NONE);
+        return beginCreate(serviceGroupName, drillName, resource, Context.NONE);
     }
 
-    /**
-     * Create a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of drill resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DrillInner>, DrillInner> beginCreate(String serviceGroupName, String drillName,
         DrillInner resource, Context context) {
@@ -469,37 +418,16 @@ public final class DrillsClientImpl implements DrillsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return drill resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DrillInner create(String serviceGroupName, String drillName, DrillInner resource) {
-        return beginCreate(serviceGroupName, drillName, resource).getFinalResult();
+        return create(serviceGroupName, drillName, resource, Context.NONE);
     }
 
-    /**
-     * Create a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return drill resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DrillInner create(String serviceGroupName, String drillName, DrillInner resource, Context context) {
-        return beginCreate(serviceGroupName, drillName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreate(serviceGroupName, drillName, resource, context));
     }
 
     /**
@@ -516,12 +444,9 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String serviceGroupName, String drillName,
         DrillUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), drillName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), drillName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -537,10 +462,7 @@ public final class DrillsClientImpl implements DrillsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String serviceGroupName, String drillName, DrillUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), drillName,
-            contentType, accept, properties, Context.NONE);
+        return updateWithResponse(serviceGroupName, drillName, properties, Context.NONE);
     }
 
     /**
@@ -558,10 +480,8 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String serviceGroupName, String drillName, DrillUpdate properties,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), drillName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -583,36 +503,14 @@ public final class DrillsClientImpl implements DrillsClient {
             this.client.getContext());
     }
 
-    /**
-     * Update a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of drill resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpdate(String serviceGroupName, String drillName,
         DrillUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(serviceGroupName, drillName, properties);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginUpdate(serviceGroupName, drillName, properties, Context.NONE);
     }
 
-    /**
-     * Update a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of drill resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginUpdate(String serviceGroupName, String drillName,
         DrillUpdate properties, Context context) {
@@ -637,35 +535,16 @@ public final class DrillsClientImpl implements DrillsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void update(String serviceGroupName, String drillName, DrillUpdate properties) {
-        beginUpdate(serviceGroupName, drillName, properties).getFinalResult();
+        update(serviceGroupName, drillName, properties, Context.NONE);
     }
 
-    /**
-     * Update a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void update(String serviceGroupName, String drillName, DrillUpdate properties, Context context) {
-        beginUpdate(serviceGroupName, drillName, properties, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginUpdate(serviceGroupName, drillName, properties, context));
     }
 
     /**
@@ -680,10 +559,8 @@ public final class DrillsClientImpl implements DrillsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String serviceGroupName, String drillName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), drillName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), drillName, context), () -> this.client.getContext());
     }
 
     /**
@@ -698,8 +575,7 @@ public final class DrillsClientImpl implements DrillsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String serviceGroupName, String drillName) {
-        return service.deleteSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), drillName,
-            Context.NONE);
+        return deleteWithResponse(serviceGroupName, drillName, Context.NONE);
     }
 
     /**
@@ -736,33 +612,13 @@ public final class DrillsClientImpl implements DrillsClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String serviceGroupName, String drillName) {
-        Response<BinaryData> response = deleteWithResponse(serviceGroupName, drillName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(serviceGroupName, drillName, Context.NONE);
     }
 
-    /**
-     * Delete a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String serviceGroupName, String drillName, Context context) {
         Response<BinaryData> response = deleteWithResponse(serviceGroupName, drillName, context);
@@ -784,33 +640,16 @@ public final class DrillsClientImpl implements DrillsClient {
         return beginDeleteAsync(serviceGroupName, drillName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String serviceGroupName, String drillName) {
-        beginDelete(serviceGroupName, drillName).getFinalResult();
+        delete(serviceGroupName, drillName, Context.NONE);
     }
 
-    /**
-     * Delete a Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param drillName The name of the Drill.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String serviceGroupName, String drillName, Context context) {
-        beginDelete(serviceGroupName, drillName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(serviceGroupName, drillName, context));
     }
 
     /**
@@ -828,13 +667,12 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DrillInner>> listSinglePageAsync(String serviceGroupName, String skipToken,
         Integer top) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), skipToken, top, accept, context))
-            .<PagedResponse<DrillInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), skipToken, top,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -877,26 +715,6 @@ public final class DrillsClientImpl implements DrillsClient {
      * @param serviceGroupName The name of the service group.
      * @param skipToken Skip over when retrieving results.
      * @param top Number of elements to return when retrieving results.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Drill list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DrillInner> listSinglePage(String serviceGroupName, String skipToken, Integer top) {
-        final String accept = "application/json";
-        Response<DrillListResult> res = service.listSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), skipToken, top, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Drill resources by tenant.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param skipToken Skip over when retrieving results.
-     * @param top Number of elements to return when retrieving results.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -906,42 +724,20 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DrillInner> listSinglePage(String serviceGroupName, String skipToken, Integer top,
         Context context) {
-        final String accept = "application/json";
         Response<DrillListResult> res = service.listSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), skipToken, top, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), skipToken, top, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Drill resources by tenant.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Drill list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DrillInner> list(String serviceGroupName) {
         final String skipToken = null;
         final Integer top = null;
-        return new PagedIterable<>(() -> listSinglePage(serviceGroupName, skipToken, top),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(serviceGroupName, skipToken, top, Context.NONE);
     }
 
-    /**
-     * List Drill resources by tenant.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param skipToken Skip over when retrieving results.
-     * @param top Number of elements to return when retrieving results.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Drill list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DrillInner> list(String serviceGroupName, String skipToken, Integer top, Context context) {
         return new PagedIterable<>(() -> listSinglePage(serviceGroupName, skipToken, top, context),
@@ -964,12 +760,10 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> validateForExecutionWithResponseAsync(String serviceGroupName,
         String operationId, String drillName, ValidateForExecutionRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateForExecution(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, drillName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.validateForExecution(this.client.getEndpoint(), serviceGroupName,
+                this.client.getApiVersion(), operationId, drillName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -987,10 +781,7 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateForExecutionWithResponse(String serviceGroupName, String operationId,
         String drillName, ValidateForExecutionRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.validateForExecutionSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), operationId, drillName, contentType, accept, body, Context.NONE);
+        return validateForExecutionWithResponse(serviceGroupName, operationId, drillName, body, Context.NONE);
     }
 
     /**
@@ -1009,10 +800,8 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> validateForExecutionWithResponse(String serviceGroupName, String operationId,
         String drillName, ValidateForExecutionRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.validateForExecutionSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), operationId, drillName, contentType, accept, body, context);
+            this.client.getApiVersion(), operationId, drillName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1036,39 +825,14 @@ public final class DrillsClientImpl implements DrillsClient {
             this.client.getContext());
     }
 
-    /**
-     * This returns eligible resource to be faulted or failed over.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of validateForExecution post action response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginValidateForExecution(String serviceGroupName, String operationId,
         String drillName, ValidateForExecutionRequest body) {
-        Response<BinaryData> response
-            = validateForExecutionWithResponse(serviceGroupName, operationId, drillName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginValidateForExecution(serviceGroupName, operationId, drillName, body, Context.NONE);
     }
 
-    /**
-     * This returns eligible resource to be faulted or failed over.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of validateForExecution post action response.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginValidateForExecution(String serviceGroupName, String operationId,
         String drillName, ValidateForExecutionRequest body, Context context) {
@@ -1096,39 +860,19 @@ public final class DrillsClientImpl implements DrillsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This returns eligible resource to be faulted or failed over.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void validateForExecution(String serviceGroupName, String operationId, String drillName,
         ValidateForExecutionRequest body) {
-        beginValidateForExecution(serviceGroupName, operationId, drillName, body).getFinalResult();
+        validateForExecution(serviceGroupName, operationId, drillName, body, Context.NONE);
     }
 
-    /**
-     * This returns eligible resource to be faulted or failed over.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void validateForExecution(String serviceGroupName, String operationId, String drillName,
         ValidateForExecutionRequest body, Context context) {
-        beginValidateForExecution(serviceGroupName, operationId, drillName, body, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginValidateForExecution(serviceGroupName, operationId, drillName, body, context));
     }
 
     /**
@@ -1146,12 +890,10 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> startWithResponseAsync(String serviceGroupName, String operationId,
         String drillName, DrillStartRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.start(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, drillName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.start(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+                operationId, drillName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1169,10 +911,7 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startWithResponse(String serviceGroupName, String operationId, String drillName,
         DrillStartRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.startSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), operationId,
-            drillName, contentType, accept, body, Context.NONE);
+        return startWithResponse(serviceGroupName, operationId, drillName, body, Context.NONE);
     }
 
     /**
@@ -1191,10 +930,8 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> startWithResponse(String serviceGroupName, String operationId, String drillName,
         DrillStartRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.startSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), operationId,
-            drillName, contentType, accept, body, context);
+            drillName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1217,38 +954,14 @@ public final class DrillsClientImpl implements DrillsClient {
             this.client.getContext());
     }
 
-    /**
-     * This starts a new running instance of the Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response body of Drill actions.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStart(String serviceGroupName, String operationId, String drillName,
         DrillStartRequest body) {
-        Response<BinaryData> response = startWithResponse(serviceGroupName, operationId, drillName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginStart(serviceGroupName, operationId, drillName, body, Context.NONE);
     }
 
-    /**
-     * This starts a new running instance of the Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response body of Drill actions.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginStart(String serviceGroupName, String operationId, String drillName,
         DrillStartRequest body, Context context) {
@@ -1275,38 +988,17 @@ public final class DrillsClientImpl implements DrillsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This starts a new running instance of the Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void start(String serviceGroupName, String operationId, String drillName, DrillStartRequest body) {
-        beginStart(serviceGroupName, operationId, drillName, body).getFinalResult();
+        start(serviceGroupName, operationId, drillName, body, Context.NONE);
     }
 
-    /**
-     * This starts a new running instance of the Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void start(String serviceGroupName, String operationId, String drillName, DrillStartRequest body,
         Context context) {
-        beginStart(serviceGroupName, operationId, drillName, body, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginStart(serviceGroupName, operationId, drillName, body, context));
     }
 
     /**
@@ -1324,12 +1016,10 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> endWithResponseAsync(String serviceGroupName, String operationId,
         String drillName, DrillEndRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.end(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, drillName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.end(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(),
+                operationId, drillName, APPLICATION_JSON, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1347,10 +1037,7 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> endWithResponse(String serviceGroupName, String operationId, String drillName,
         DrillEndRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.endSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), operationId,
-            drillName, contentType, accept, body, Context.NONE);
+        return endWithResponse(serviceGroupName, operationId, drillName, body, Context.NONE);
     }
 
     /**
@@ -1369,10 +1056,8 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> endWithResponse(String serviceGroupName, String operationId, String drillName,
         DrillEndRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.endSync(this.client.getEndpoint(), serviceGroupName, this.client.getApiVersion(), operationId,
-            drillName, contentType, accept, body, context);
+            drillName, APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1395,38 +1080,14 @@ public final class DrillsClientImpl implements DrillsClient {
             this.client.getContext());
     }
 
-    /**
-     * This ends the currently running instance of the Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response body of Drill actions.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginEnd(String serviceGroupName, String operationId, String drillName,
         DrillEndRequest body) {
-        Response<BinaryData> response = endWithResponse(serviceGroupName, operationId, drillName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginEnd(serviceGroupName, operationId, drillName, body, Context.NONE);
     }
 
-    /**
-     * This ends the currently running instance of the Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response body of Drill actions.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginEnd(String serviceGroupName, String operationId, String drillName,
         DrillEndRequest body, Context context) {
@@ -1452,38 +1113,17 @@ public final class DrillsClientImpl implements DrillsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This ends the currently running instance of the Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void end(String serviceGroupName, String operationId, String drillName, DrillEndRequest body) {
-        beginEnd(serviceGroupName, operationId, drillName, body).getFinalResult();
+        end(serviceGroupName, operationId, drillName, body, Context.NONE);
     }
 
-    /**
-     * This ends the currently running instance of the Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void end(String serviceGroupName, String operationId, String drillName, DrillEndRequest body,
         Context context) {
-        beginEnd(serviceGroupName, operationId, drillName, body, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginEnd(serviceGroupName, operationId, drillName, body, context));
     }
 
     /**
@@ -1501,11 +1141,10 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> addOrUpdateResourcesWithResponseAsync(String serviceGroupName,
         String operationId, String drillName, AddOrUpdateResourcesRequest body) {
-        final String contentType = "application/json";
-        return FluxUtil
-            .withContext(context -> service.addOrUpdateResources(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, drillName, contentType, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.addOrUpdateResources(this.client.getEndpoint(), serviceGroupName,
+                this.client.getApiVersion(), operationId, drillName, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1523,9 +1162,7 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> addOrUpdateResourcesWithResponse(String serviceGroupName, String operationId,
         String drillName, AddOrUpdateResourcesRequest body) {
-        final String contentType = "application/json";
-        return service.addOrUpdateResourcesSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), operationId, drillName, contentType, body, Context.NONE);
+        return addOrUpdateResourcesWithResponse(serviceGroupName, operationId, drillName, body, Context.NONE);
     }
 
     /**
@@ -1544,9 +1181,8 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> addOrUpdateResourcesWithResponse(String serviceGroupName, String operationId,
         String drillName, AddOrUpdateResourcesRequest body, Context context) {
-        final String contentType = "application/json";
         return service.addOrUpdateResourcesSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), operationId, drillName, contentType, body, context);
+            this.client.getApiVersion(), operationId, drillName, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1570,39 +1206,14 @@ public final class DrillsClientImpl implements DrillsClient {
             this.client.getContext());
     }
 
-    /**
-     * This enables the user to include, exclude or update resources from their Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginAddOrUpdateResources(String serviceGroupName, String operationId,
         String drillName, AddOrUpdateResourcesRequest body) {
-        Response<BinaryData> response
-            = addOrUpdateResourcesWithResponse(serviceGroupName, operationId, drillName, body);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginAddOrUpdateResources(serviceGroupName, operationId, drillName, body, Context.NONE);
     }
 
-    /**
-     * This enables the user to include, exclude or update resources from their Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginAddOrUpdateResources(String serviceGroupName, String operationId,
         String drillName, AddOrUpdateResourcesRequest body, Context context) {
@@ -1630,39 +1241,19 @@ public final class DrillsClientImpl implements DrillsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This enables the user to include, exclude or update resources from their Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void addOrUpdateResources(String serviceGroupName, String operationId, String drillName,
         AddOrUpdateResourcesRequest body) {
-        beginAddOrUpdateResources(serviceGroupName, operationId, drillName, body).getFinalResult();
+        addOrUpdateResources(serviceGroupName, operationId, drillName, body, Context.NONE);
     }
 
-    /**
-     * This enables the user to include, exclude or update resources from their Drill.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void addOrUpdateResources(String serviceGroupName, String operationId, String drillName,
         AddOrUpdateResourcesRequest body, Context context) {
-        beginAddOrUpdateResources(serviceGroupName, operationId, drillName, body, context).getFinalResult();
+        this.client.getLroFinalResultOrError(
+            beginAddOrUpdateResources(serviceGroupName, operationId, drillName, body, context));
     }
 
     /**
@@ -1679,10 +1270,8 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> resyncReadinessCheckWithResponseAsync(String serviceGroupName,
         String operationId, String drillName) {
-        return FluxUtil
-            .withContext(context -> service.resyncReadinessCheck(this.client.getEndpoint(), serviceGroupName,
-                this.client.getApiVersion(), operationId, drillName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.resyncReadinessCheck(this.client.getEndpoint(), serviceGroupName,
+            this.client.getApiVersion(), operationId, drillName, context), () -> this.client.getContext());
     }
 
     /**
@@ -1699,8 +1288,7 @@ public final class DrillsClientImpl implements DrillsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> resyncReadinessCheckWithResponse(String serviceGroupName, String operationId,
         String drillName) {
-        return service.resyncReadinessCheckSync(this.client.getEndpoint(), serviceGroupName,
-            this.client.getApiVersion(), operationId, drillName, Context.NONE);
+        return resyncReadinessCheckWithResponse(serviceGroupName, operationId, drillName, Context.NONE);
     }
 
     /**
@@ -1742,36 +1330,14 @@ public final class DrillsClientImpl implements DrillsClient {
             this.client.getContext());
     }
 
-    /**
-     * This triggers detection of any drifts from the desired state of Resources and RBAC.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginResyncReadinessCheck(String serviceGroupName, String operationId,
         String drillName) {
-        Response<BinaryData> response = resyncReadinessCheckWithResponse(serviceGroupName, operationId, drillName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginResyncReadinessCheck(serviceGroupName, operationId, drillName, Context.NONE);
     }
 
-    /**
-     * This triggers detection of any drifts from the desired state of Resources and RBAC.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginResyncReadinessCheck(String serviceGroupName, String operationId,
         String drillName, Context context) {
@@ -1797,35 +1363,17 @@ public final class DrillsClientImpl implements DrillsClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * This triggers detection of any drifts from the desired state of Resources and RBAC.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void resyncReadinessCheck(String serviceGroupName, String operationId, String drillName) {
-        beginResyncReadinessCheck(serviceGroupName, operationId, drillName).getFinalResult();
+        resyncReadinessCheck(serviceGroupName, operationId, drillName, Context.NONE);
     }
 
-    /**
-     * This triggers detection of any drifts from the desired state of Resources and RBAC.
-     * 
-     * @param serviceGroupName The name of the service group.
-     * @param operationId A GUID that represents the Long Running OperationId.
-     * @param drillName The name of the Drill.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void resyncReadinessCheck(String serviceGroupName, String operationId, String drillName, Context context) {
-        beginResyncReadinessCheck(serviceGroupName, operationId, drillName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginResyncReadinessCheck(serviceGroupName, operationId, drillName, context));
     }
 
     /**
@@ -1840,11 +1388,10 @@ public final class DrillsClientImpl implements DrillsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DrillInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DrillInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1858,10 +1405,7 @@ public final class DrillsClientImpl implements DrillsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DrillInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DrillListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1876,9 +1420,8 @@ public final class DrillsClientImpl implements DrillsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DrillInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
-        Response<DrillListResult> res = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DrillListResult> res
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

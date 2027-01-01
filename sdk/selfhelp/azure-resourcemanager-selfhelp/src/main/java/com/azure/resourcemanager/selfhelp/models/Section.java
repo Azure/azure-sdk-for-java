@@ -7,7 +7,6 @@ package com.azure.resourcemanager.selfhelp.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,12 +84,8 @@ public final class Section implements JsonSerializable<Section> {
      * @throws IOException If an error occurs while reading the Section.
      */
     public static Section fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Section deserializedSection = new Section();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.selfhelp.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Section::new, (deserializedSection, fieldName, reader) -> {
                 if ("title".equals(fieldName)) {
                     deserializedSection.title = reader.getString();
                 } else if ("content".equals(fieldName)) {
@@ -100,9 +95,6 @@ public final class Section implements JsonSerializable<Section> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSection;
-        });
+            });
     }
 }

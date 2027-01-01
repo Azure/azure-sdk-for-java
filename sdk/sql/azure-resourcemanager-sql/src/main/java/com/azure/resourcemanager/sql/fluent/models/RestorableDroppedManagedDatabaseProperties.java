@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -38,6 +37,11 @@ public final class RestorableDroppedManagedDatabaseProperties
      * The earliest restore date of the database (ISO8601 format).
      */
     private OffsetDateTime earliestRestoreDate;
+
+    /*
+     * The name of the resource group that contained the source managed instance.
+     */
+    private String resourceGroupName;
 
     /**
      * Creates an instance of RestorableDroppedManagedDatabaseProperties class.
@@ -82,6 +86,15 @@ public final class RestorableDroppedManagedDatabaseProperties
     }
 
     /**
+     * Get the resourceGroupName property: The name of the resource group that contained the source managed instance.
+     * 
+     * @return the resourceGroupName value.
+     */
+    public String resourceGroupName() {
+        return this.resourceGroupName;
+    }
+
+    /**
      * Validates the instance.
      * 
      * @throws IllegalArgumentException thrown if the instance is not valid.
@@ -107,13 +120,9 @@ public final class RestorableDroppedManagedDatabaseProperties
      * @throws IOException If an error occurs while reading the RestorableDroppedManagedDatabaseProperties.
      */
     public static RestorableDroppedManagedDatabaseProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RestorableDroppedManagedDatabaseProperties deserializedRestorableDroppedManagedDatabaseProperties
-                = new RestorableDroppedManagedDatabaseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RestorableDroppedManagedDatabaseProperties::new,
+            (deserializedRestorableDroppedManagedDatabaseProperties, fieldName, reader) -> {
                 if ("databaseName".equals(fieldName)) {
                     deserializedRestorableDroppedManagedDatabaseProperties.databaseName = reader.getString();
                 } else if ("creationDate".equals(fieldName)) {
@@ -125,12 +134,11 @@ public final class RestorableDroppedManagedDatabaseProperties
                 } else if ("earliestRestoreDate".equals(fieldName)) {
                     deserializedRestorableDroppedManagedDatabaseProperties.earliestRestoreDate = reader
                         .getNullable(nonNullReader -> CoreUtils.parseBestOffsetDateTime(nonNullReader.getString()));
+                } else if ("resourceGroupName".equals(fieldName)) {
+                    deserializedRestorableDroppedManagedDatabaseProperties.resourceGroupName = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRestorableDroppedManagedDatabaseProperties;
-        });
+            });
     }
 }

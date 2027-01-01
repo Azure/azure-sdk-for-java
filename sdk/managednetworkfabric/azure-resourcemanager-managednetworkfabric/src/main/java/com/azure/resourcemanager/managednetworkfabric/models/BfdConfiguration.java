@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -106,12 +105,8 @@ public final class BfdConfiguration implements JsonSerializable<BfdConfiguration
      * @throws IOException If an error occurs while reading the BfdConfiguration.
      */
     public static BfdConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BfdConfiguration deserializedBfdConfiguration = new BfdConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BfdConfiguration::new, (deserializedBfdConfiguration, fieldName, reader) -> {
                 if ("administrativeState".equals(fieldName)) {
                     deserializedBfdConfiguration.administrativeState
                         = BfdAdministrativeState.fromString(reader.getString());
@@ -122,9 +117,6 @@ public final class BfdConfiguration implements JsonSerializable<BfdConfiguration
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBfdConfiguration;
-        });
+            });
     }
 }

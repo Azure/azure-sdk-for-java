@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.azurestackhci.models.ExtensionAggregateState;
 import com.azure.resourcemanager.azurestackhci.models.ExtensionManagedBy;
@@ -321,12 +320,8 @@ public final class ExtensionProperties implements JsonSerializable<ExtensionProp
      * @throws IOException If an error occurs while reading the ExtensionProperties.
      */
     public static ExtensionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExtensionProperties deserializedExtensionProperties = new ExtensionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExtensionProperties::new, (deserializedExtensionProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedExtensionProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
@@ -344,9 +339,6 @@ public final class ExtensionProperties implements JsonSerializable<ExtensionProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExtensionProperties;
-        });
+            });
     }
 }

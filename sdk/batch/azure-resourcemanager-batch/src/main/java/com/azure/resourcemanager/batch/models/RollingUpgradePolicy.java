@@ -7,7 +7,6 @@ package com.azure.resourcemanager.batch.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -20,8 +19,8 @@ public final class RollingUpgradePolicy implements JsonSerializable<RollingUpgra
      * Allow VMSS to ignore AZ boundaries when constructing upgrade batches. Take into consideration the Update Domain
      * and maxBatchInstancePercent to determine the batch size. If this field is not set, Azure Azure Batch will not set
      * its default value. The value of enableCrossZoneUpgrade on the created VirtualMachineScaleSet will be decided by
-     * the default configurations on VirtualMachineScaleSet. This field is able to be set to true or false only when
-     * using NodePlacementConfiguration as Zonal.
+     * the default configurations on VirtualMachineScaleSet. This field can be set to true or false only when
+     * nodePlacementConfiguration.policy is Zonal or placement.zonePlacementPolicy is Auto.
      */
     private Boolean enableCrossZoneUpgrade;
 
@@ -77,8 +76,9 @@ public final class RollingUpgradePolicy implements JsonSerializable<RollingUpgra
      * Get the enableCrossZoneUpgrade property: Allow VMSS to ignore AZ boundaries when constructing upgrade batches.
      * Take into consideration the Update Domain and maxBatchInstancePercent to determine the batch size. If this field
      * is not set, Azure Azure Batch will not set its default value. The value of enableCrossZoneUpgrade on the created
-     * VirtualMachineScaleSet will be decided by the default configurations on VirtualMachineScaleSet. This field is
-     * able to be set to true or false only when using NodePlacementConfiguration as Zonal.
+     * VirtualMachineScaleSet will be decided by the default configurations on VirtualMachineScaleSet. This field can be
+     * set to true or false only when nodePlacementConfiguration.policy is Zonal or placement.zonePlacementPolicy is
+     * Auto.
      * 
      * @return the enableCrossZoneUpgrade value.
      */
@@ -90,8 +90,9 @@ public final class RollingUpgradePolicy implements JsonSerializable<RollingUpgra
      * Set the enableCrossZoneUpgrade property: Allow VMSS to ignore AZ boundaries when constructing upgrade batches.
      * Take into consideration the Update Domain and maxBatchInstancePercent to determine the batch size. If this field
      * is not set, Azure Azure Batch will not set its default value. The value of enableCrossZoneUpgrade on the created
-     * VirtualMachineScaleSet will be decided by the default configurations on VirtualMachineScaleSet. This field is
-     * able to be set to true or false only when using NodePlacementConfiguration as Zonal.
+     * VirtualMachineScaleSet will be decided by the default configurations on VirtualMachineScaleSet. This field can be
+     * set to true or false only when nodePlacementConfiguration.policy is Zonal or placement.zonePlacementPolicy is
+     * Auto.
      * 
      * @param enableCrossZoneUpgrade the enableCrossZoneUpgrade value to set.
      * @return the RollingUpgradePolicy object itself.
@@ -288,12 +289,8 @@ public final class RollingUpgradePolicy implements JsonSerializable<RollingUpgra
      * @throws IOException If an error occurs while reading the RollingUpgradePolicy.
      */
     public static RollingUpgradePolicy fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RollingUpgradePolicy deserializedRollingUpgradePolicy = new RollingUpgradePolicy();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RollingUpgradePolicy::new, (deserializedRollingUpgradePolicy, fieldName, reader) -> {
                 if ("enableCrossZoneUpgrade".equals(fieldName)) {
                     deserializedRollingUpgradePolicy.enableCrossZoneUpgrade
                         = reader.getNullable(JsonReader::getBoolean);
@@ -316,9 +313,6 @@ public final class RollingUpgradePolicy implements JsonSerializable<RollingUpgra
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRollingUpgradePolicy;
-        });
+            });
     }
 }

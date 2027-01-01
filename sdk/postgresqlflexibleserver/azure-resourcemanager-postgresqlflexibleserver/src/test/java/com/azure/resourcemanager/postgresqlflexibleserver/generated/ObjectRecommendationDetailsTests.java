@@ -12,14 +12,14 @@ public final class ObjectRecommendationDetailsTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ObjectRecommendationDetails model = BinaryData.fromString(
-            "{\"databaseName\":\"njjrcgegydcwbox\",\"schema\":\"mvqqolih\",\"table\":\"aiouaubrjt\",\"indexType\":\"qxfuojrngif\",\"indexName\":\"z\",\"indexColumns\":[\"ccbiuimzdlyjdfq\",\"mkyoqufdvruzsl\",\"ojhp\"],\"includedColumns\":[\"nmdxotngfd\",\"ugeyzihgrkyuiza\"]}")
+            "{\"databaseName\":\"nidibgqjxg\",\"schema\":\"r\",\"table\":\"ov\",\"indexType\":\"pikqmh\",\"indexName\":\"owjrmzvuporqz\",\"indexColumns\":[\"ydzvkf\",\"xcnqmxqpswokmvkh\"],\"includedColumns\":[\"dhbemzqkzszu\",\"iwtglxxhljfpg\"]}")
             .toObject(ObjectRecommendationDetails.class);
-        Assertions.assertEquals("njjrcgegydcwbox", model.databaseName());
-        Assertions.assertEquals("mvqqolih", model.schema());
-        Assertions.assertEquals("aiouaubrjt", model.table());
-        Assertions.assertEquals("qxfuojrngif", model.indexType());
-        Assertions.assertEquals("z", model.indexName());
-        Assertions.assertEquals("ccbiuimzdlyjdfq", model.indexColumns().get(0));
-        Assertions.assertEquals("nmdxotngfd", model.includedColumns().get(0));
+        Assertions.assertEquals("nidibgqjxg", model.databaseName());
+        Assertions.assertEquals("r", model.schema());
+        Assertions.assertEquals("ov", model.table());
+        Assertions.assertEquals("pikqmh", model.indexType());
+        Assertions.assertEquals("owjrmzvuporqz", model.indexName());
+        Assertions.assertEquals("ydzvkf", model.indexColumns().get(0));
+        Assertions.assertEquals("dhbemzqkzszu", model.includedColumns().get(0));
     }
 }

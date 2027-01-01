@@ -19,7 +19,6 @@ import com.azure.resourcemanager.netapp.models.BreakthroughMode;
 import com.azure.resourcemanager.netapp.models.ClusterPeerCommandResponse;
 import com.azure.resourcemanager.netapp.models.CoolAccessRetrievalPolicy;
 import com.azure.resourcemanager.netapp.models.CoolAccessTieringPolicy;
-import com.azure.resourcemanager.netapp.models.EnableSubvolumes;
 import com.azure.resourcemanager.netapp.models.EncryptionKeySource;
 import com.azure.resourcemanager.netapp.models.FileAccessLogs;
 import com.azure.resourcemanager.netapp.models.GetGroupIdListForLdapUserRequest;
@@ -54,6 +53,7 @@ import com.azure.resourcemanager.netapp.models.VolumePropertiesDataProtection;
 import com.azure.resourcemanager.netapp.models.VolumePropertiesExportPolicy;
 import com.azure.resourcemanager.netapp.models.VolumeRevert;
 import com.azure.resourcemanager.netapp.models.VolumeStorageToNetworkProximity;
+import com.azure.resourcemanager.netapp.models.WorkloadApplicationType;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -349,10 +349,6 @@ public final class VolumeImpl implements Volume, Volume.Definition, Volume.Updat
         }
     }
 
-    public EnableSubvolumes enableSubvolumes() {
-        return this.innerModel().enableSubvolumes();
-    }
-
     public String provisionedAvailabilityZone() {
         return this.innerModel().provisionedAvailabilityZone();
     }
@@ -383,6 +379,10 @@ public final class VolumeImpl implements Volume, Volume.Definition, Volume.Updat
 
     public VolumeNamespaceProperties geoNamespaceProperties() {
         return this.innerModel().geoNamespaceProperties();
+    }
+
+    public WorkloadApplicationType workloadApplicationType() {
+        return this.innerModel().workloadApplicationType();
     }
 
     public Region region() {
@@ -423,10 +423,7 @@ public final class VolumeImpl implements Volume, Volume.Definition, Volume.Updat
     }
 
     public Volume create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getVolumes()
-            .createOrUpdate(resourceGroupName, accountName, poolName, volumeName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public Volume create(Context context) {
@@ -448,10 +445,7 @@ public final class VolumeImpl implements Volume, Volume.Definition, Volume.Updat
     }
 
     public Volume apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getVolumes()
-            .update(resourceGroupName, accountName, poolName, volumeName, updateBody, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public Volume apply(Context context) {
@@ -479,11 +473,7 @@ public final class VolumeImpl implements Volume, Volume.Definition, Volume.Updat
     }
 
     public Volume refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getVolumes()
-            .getWithResponse(resourceGroupName, accountName, poolName, volumeName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public Volume refresh(Context context) {
@@ -991,11 +981,6 @@ public final class VolumeImpl implements Volume, Volume.Definition, Volume.Updat
         return this;
     }
 
-    public VolumeImpl withEnableSubvolumes(EnableSubvolumes enableSubvolumes) {
-        this.innerModel().withEnableSubvolumes(enableSubvolumes);
-        return this;
-    }
-
     public VolumeImpl withIsLargeVolume(Boolean isLargeVolume) {
         this.innerModel().withIsLargeVolume(isLargeVolume);
         return this;
@@ -1018,6 +1003,11 @@ public final class VolumeImpl implements Volume, Volume.Definition, Volume.Updat
 
     public VolumeImpl withGeoNamespaceProperties(VolumeNamespaceProperties geoNamespaceProperties) {
         this.innerModel().withGeoNamespaceProperties(geoNamespaceProperties);
+        return this;
+    }
+
+    public VolumeImpl withWorkloadApplicationType(WorkloadApplicationType workloadApplicationType) {
+        this.innerModel().withWorkloadApplicationType(workloadApplicationType);
         return this;
     }
 

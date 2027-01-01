@@ -11,7 +11,7 @@ import com.azure.resourcemanager.netapp.models.ExternalCacheConnectionProperties
  */
 public final class ExternalCacheConnectionsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-08-15-preview/ExternalCacheConnections_CreateOrUpdate.json
+     * x-ms-original-file: 2026-10-15-preview/ExternalCacheConnections_CreateOrUpdate.json
      */
     /**
      * Sample code: ExternalCacheConnections_CreateOrUpdate.

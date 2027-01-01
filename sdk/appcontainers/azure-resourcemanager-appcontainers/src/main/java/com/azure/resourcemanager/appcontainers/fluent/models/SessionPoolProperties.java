@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.appcontainers.models.ContainerType;
 import com.azure.resourcemanager.appcontainers.models.CustomContainerTemplate;
@@ -336,12 +335,8 @@ public final class SessionPoolProperties implements JsonSerializable<SessionPool
      * @throws IOException If an error occurs while reading the SessionPoolProperties.
      */
     public static SessionPoolProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SessionPoolProperties deserializedSessionPoolProperties = new SessionPoolProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SessionPoolProperties::new, (deserializedSessionPoolProperties, fieldName, reader) -> {
                 if ("environmentId".equals(fieldName)) {
                     deserializedSessionPoolProperties.environmentId = reader.getString();
                 } else if ("containerType".equals(fieldName)) {
@@ -377,9 +372,6 @@ public final class SessionPoolProperties implements JsonSerializable<SessionPool
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSessionPoolProperties;
-        });
+            });
     }
 }

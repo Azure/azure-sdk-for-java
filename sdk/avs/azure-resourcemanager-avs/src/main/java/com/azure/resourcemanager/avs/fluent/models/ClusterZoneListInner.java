@@ -7,7 +7,6 @@ package com.azure.resourcemanager.avs.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.avs.models.ClusterZone;
 import java.io.IOException;
@@ -68,21 +67,14 @@ public final class ClusterZoneListInner implements JsonSerializable<ClusterZoneL
      * @throws IOException If an error occurs while reading the ClusterZoneListInner.
      */
     public static ClusterZoneListInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ClusterZoneListInner deserializedClusterZoneListInner = new ClusterZoneListInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.avs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ClusterZoneListInner::new, (deserializedClusterZoneListInner, fieldName, reader) -> {
                 if ("zones".equals(fieldName)) {
                     List<ClusterZone> zones = reader.readArray(reader1 -> ClusterZone.fromJson(reader1));
                     deserializedClusterZoneListInner.zones = zones;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedClusterZoneListInner;
-        });
+            });
     }
 }

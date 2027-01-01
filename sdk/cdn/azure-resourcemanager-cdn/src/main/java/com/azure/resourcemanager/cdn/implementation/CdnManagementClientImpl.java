@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.cdn.implementation;
 
+import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.cdn.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -23,7 +26,6 @@ import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.AzureEnvironment;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.serializer.SerializerAdapter;
 import com.azure.resourcemanager.cdn.fluent.AfdCustomDomainsClient;
 import com.azure.resourcemanager.cdn.fluent.AfdEndpointsClient;
@@ -533,46 +535,40 @@ public final class CdnManagementClientImpl extends AzureServiceClient implements
             @BodyParam("application/json") ValidateProbeInput validateProbeInput, Context context);
     }
 
-    /**
-     * Check the availability of a resource name. This is needed for resources where name is globally unique, such as a
-     * afdx endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param checkEndpointNameAvailabilityInput Input to check.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.getEndpoint(), "this.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.getSubscriptionId(), "this.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.getEndpoint(), "this.getEndpoint()");
+    }
+
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CheckEndpointNameAvailabilityOutputInner>> checkEndpointNameAvailabilityWithResponseAsync(
         String resourceGroupName, CheckEndpointNameAvailabilityInput checkEndpointNameAvailabilityInput) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (checkEndpointNameAvailabilityInput == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter checkEndpointNameAvailabilityInput is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(checkEndpointNameAvailabilityInput, "checkEndpointNameAvailabilityInput")) != null) {
+            return Mono.error(validationError);
         } else {
             checkEndpointNameAvailabilityInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkEndpointNameAvailability(this.getEndpoint(), this.getApiVersion(),
-                this.getSubscriptionId(), resourceGroupName, contentType, accept, checkEndpointNameAvailabilityInput,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.checkEndpointNameAvailability(this.getEndpoint(), this.getApiVersion(),
+            this.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, APPLICATION_JSON,
+            checkEndpointNameAvailabilityInput, context), () -> this.getContext());
     }
 
     /**
@@ -592,42 +588,25 @@ public final class CdnManagementClientImpl extends AzureServiceClient implements
     private Mono<Response<CheckEndpointNameAvailabilityOutputInner>> checkEndpointNameAvailabilityWithResponseAsync(
         String resourceGroupName, CheckEndpointNameAvailabilityInput checkEndpointNameAvailabilityInput,
         Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
-        }
-        if (checkEndpointNameAvailabilityInput == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter checkEndpointNameAvailabilityInput is required and cannot be null."));
+        if ((validationError
+            = validateNotNull(checkEndpointNameAvailabilityInput, "checkEndpointNameAvailabilityInput")) != null) {
+            return Mono.error(validationError);
         } else {
             checkEndpointNameAvailabilityInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.mergeContext(context);
         return service.checkEndpointNameAvailability(this.getEndpoint(), this.getApiVersion(), this.getSubscriptionId(),
-            resourceGroupName, contentType, accept, checkEndpointNameAvailabilityInput, context);
+            resourceGroupName, APPLICATION_JSON, APPLICATION_JSON, checkEndpointNameAvailabilityInput, context);
     }
 
-    /**
-     * Check the availability of a resource name. This is needed for resources where name is globally unique, such as a
-     * afdx endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param checkEndpointNameAvailabilityInput Input to check.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CheckEndpointNameAvailabilityOutputInner> checkEndpointNameAvailabilityAsync(String resourceGroupName,
         CheckEndpointNameAvailabilityInput checkEndpointNameAvailabilityInput) {
@@ -635,18 +614,7 @@ public final class CdnManagementClientImpl extends AzureServiceClient implements
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Check the availability of a resource name. This is needed for resources where name is globally unique, such as a
-     * afdx endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param checkEndpointNameAvailabilityInput Input to check.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckEndpointNameAvailabilityOutputInner> checkEndpointNameAvailabilityWithResponse(
         String resourceGroupName, CheckEndpointNameAvailabilityInput checkEndpointNameAvailabilityInput,
@@ -655,17 +623,7 @@ public final class CdnManagementClientImpl extends AzureServiceClient implements
             context).block();
     }
 
-    /**
-     * Check the availability of a resource name. This is needed for resources where name is globally unique, such as a
-     * afdx endpoint.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param checkEndpointNameAvailabilityInput Input to check.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CheckEndpointNameAvailabilityOutputInner checkEndpointNameAvailability(String resourceGroupName,
         CheckEndpointNameAvailabilityInput checkEndpointNameAvailabilityInput) {
@@ -673,36 +631,21 @@ public final class CdnManagementClientImpl extends AzureServiceClient implements
             Context.NONE).getValue();
     }
 
-    /**
-     * Check the availability of a resource name. This is needed for resources where name is globally unique, such as a
-     * CDN endpoint.
-     * 
-     * @param checkNameAvailabilityInput The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CheckNameAvailabilityOutputInner>>
         checkNameAvailabilityWithResponseAsync(CheckNameAvailabilityInput checkNameAvailabilityInput) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (checkNameAvailabilityInput == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter checkNameAvailabilityInput is required and cannot be null."));
+        if ((validationError = validateNotNull(checkNameAvailabilityInput, "checkNameAvailabilityInput")) != null) {
+            return Mono.error(validationError);
         } else {
             checkNameAvailabilityInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.checkNameAvailability(this.getEndpoint(), this.getApiVersion(), contentType,
-                accept, checkNameAvailabilityInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.checkNameAvailability(this.getEndpoint(), this.getApiVersion(),
+            APPLICATION_JSON, APPLICATION_JSON, checkNameAvailabilityInput, context), () -> this.getContext());
     }
 
     /**
@@ -720,33 +663,21 @@ public final class CdnManagementClientImpl extends AzureServiceClient implements
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityOutputInner>>
         checkNameAvailabilityWithResponseAsync(CheckNameAvailabilityInput checkNameAvailabilityInput, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        if (checkNameAvailabilityInput == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter checkNameAvailabilityInput is required and cannot be null."));
+        if ((validationError = validateNotNull(checkNameAvailabilityInput, "checkNameAvailabilityInput")) != null) {
+            return Mono.error(validationError);
         } else {
             checkNameAvailabilityInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.checkNameAvailability(this.getEndpoint(), this.getApiVersion(), contentType, accept,
-            checkNameAvailabilityInput, context);
+        return service.checkNameAvailability(this.getEndpoint(), this.getApiVersion(), APPLICATION_JSON,
+            APPLICATION_JSON, checkNameAvailabilityInput, context);
     }
 
-    /**
-     * Check the availability of a resource name. This is needed for resources where name is globally unique, such as a
-     * CDN endpoint.
-     * 
-     * @param checkNameAvailabilityInput The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CheckNameAvailabilityOutputInner>
         checkNameAvailabilityAsync(CheckNameAvailabilityInput checkNameAvailabilityInput) {
@@ -754,74 +685,37 @@ public final class CdnManagementClientImpl extends AzureServiceClient implements
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Check the availability of a resource name. This is needed for resources where name is globally unique, such as a
-     * CDN endpoint.
-     * 
-     * @param checkNameAvailabilityInput The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityOutputInner>
         checkNameAvailabilityWithResponse(CheckNameAvailabilityInput checkNameAvailabilityInput, Context context) {
         return checkNameAvailabilityWithResponseAsync(checkNameAvailabilityInput, context).block();
     }
 
-    /**
-     * Check the availability of a resource name. This is needed for resources where name is globally unique, such as a
-     * CDN endpoint.
-     * 
-     * @param checkNameAvailabilityInput The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CheckNameAvailabilityOutputInner
         checkNameAvailability(CheckNameAvailabilityInput checkNameAvailabilityInput) {
         return checkNameAvailabilityWithResponse(checkNameAvailabilityInput, Context.NONE).getValue();
     }
 
-    /**
-     * Check the availability of a resource name. This is needed for resources where name is globally unique, such as a
-     * CDN endpoint.
-     * 
-     * @param checkNameAvailabilityInput The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API along with {@link Response} on successful completion of
-     * {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<CheckNameAvailabilityOutputInner>>
         checkNameAvailabilityWithSubscriptionWithResponseAsync(CheckNameAvailabilityInput checkNameAvailabilityInput) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
-        }
-        if (checkNameAvailabilityInput == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter checkNameAvailabilityInput is required and cannot be null."));
+        if ((validationError = validateNotNull(checkNameAvailabilityInput, "checkNameAvailabilityInput")) != null) {
+            return Mono.error(validationError);
         } else {
             checkNameAvailabilityInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.checkNameAvailabilityWithSubscription(this.getEndpoint(), this.getApiVersion(),
-                    this.getSubscriptionId(), contentType, accept, checkNameAvailabilityInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(
+            context -> service.checkNameAvailabilityWithSubscription(this.getEndpoint(), this.getApiVersion(),
+                this.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, checkNameAvailabilityInput, context),
+            () -> this.getContext());
     }
 
     /**
@@ -839,37 +733,21 @@ public final class CdnManagementClientImpl extends AzureServiceClient implements
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<CheckNameAvailabilityOutputInner>> checkNameAvailabilityWithSubscriptionWithResponseAsync(
         CheckNameAvailabilityInput checkNameAvailabilityInput, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
-        }
-        if (checkNameAvailabilityInput == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter checkNameAvailabilityInput is required and cannot be null."));
+        if ((validationError = validateNotNull(checkNameAvailabilityInput, "checkNameAvailabilityInput")) != null) {
+            return Mono.error(validationError);
         } else {
             checkNameAvailabilityInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.mergeContext(context);
         return service.checkNameAvailabilityWithSubscription(this.getEndpoint(), this.getApiVersion(),
-            this.getSubscriptionId(), contentType, accept, checkNameAvailabilityInput, context);
+            this.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, checkNameAvailabilityInput, context);
     }
 
-    /**
-     * Check the availability of a resource name. This is needed for resources where name is globally unique, such as a
-     * CDN endpoint.
-     * 
-     * @param checkNameAvailabilityInput The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<CheckNameAvailabilityOutputInner>
         checkNameAvailabilityWithSubscriptionAsync(CheckNameAvailabilityInput checkNameAvailabilityInput) {
@@ -877,73 +755,36 @@ public final class CdnManagementClientImpl extends AzureServiceClient implements
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Check the availability of a resource name. This is needed for resources where name is globally unique, such as a
-     * CDN endpoint.
-     * 
-     * @param checkNameAvailabilityInput The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<CheckNameAvailabilityOutputInner> checkNameAvailabilityWithSubscriptionWithResponse(
         CheckNameAvailabilityInput checkNameAvailabilityInput, Context context) {
         return checkNameAvailabilityWithSubscriptionWithResponseAsync(checkNameAvailabilityInput, context).block();
     }
 
-    /**
-     * Check the availability of a resource name. This is needed for resources where name is globally unique, such as a
-     * CDN endpoint.
-     * 
-     * @param checkNameAvailabilityInput The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of check name availability API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public CheckNameAvailabilityOutputInner
         checkNameAvailabilityWithSubscription(CheckNameAvailabilityInput checkNameAvailabilityInput) {
         return checkNameAvailabilityWithSubscriptionWithResponse(checkNameAvailabilityInput, Context.NONE).getValue();
     }
 
-    /**
-     * Check if the probe path is a valid path and the file can be accessed. Probe path is the path to a file hosted on
-     * the origin server to help accelerate the delivery of dynamic content via the CDN endpoint. This path is relative
-     * to the origin path specified in the endpoint configuration.
-     * 
-     * @param validateProbeInput The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of the validate probe API along with {@link Response} on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<Response<ValidateProbeOutputInner>>
         validateProbeWithResponseAsync(ValidateProbeInput validateProbeInput) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
-        }
-        if (validateProbeInput == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter validateProbeInput is required and cannot be null."));
+        if ((validationError = validateNotNull(validateProbeInput, "validateProbeInput")) != null) {
+            return Mono.error(validationError);
         } else {
             validateProbeInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.validateProbe(this.getEndpoint(), this.getApiVersion(),
-                this.getSubscriptionId(), contentType, accept, validateProbeInput, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.getContext()).readOnly()));
+        return withContext(context -> service.validateProbe(this.getEndpoint(), this.getApiVersion(),
+            this.getSubscriptionId(), APPLICATION_JSON, APPLICATION_JSON, validateProbeInput, context),
+            () -> this.getContext());
     }
 
     /**
@@ -961,72 +802,34 @@ public final class CdnManagementClientImpl extends AzureServiceClient implements
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ValidateProbeOutputInner>>
         validateProbeWithResponseAsync(ValidateProbeInput validateProbeInput, Context context) {
-        if (this.getEndpoint() == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter this.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.getSubscriptionId() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.getSubscriptionId() is required and cannot be null."));
-        }
-        if (validateProbeInput == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter validateProbeInput is required and cannot be null."));
+        if ((validationError = validateNotNull(validateProbeInput, "validateProbeInput")) != null) {
+            return Mono.error(validationError);
         } else {
             validateProbeInput.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         context = this.mergeContext(context);
-        return service.validateProbe(this.getEndpoint(), this.getApiVersion(), this.getSubscriptionId(), contentType,
-            accept, validateProbeInput, context);
+        return service.validateProbe(this.getEndpoint(), this.getApiVersion(), this.getSubscriptionId(),
+            APPLICATION_JSON, APPLICATION_JSON, validateProbeInput, context);
     }
 
-    /**
-     * Check if the probe path is a valid path and the file can be accessed. Probe path is the path to a file hosted on
-     * the origin server to help accelerate the delivery of dynamic content via the CDN endpoint. This path is relative
-     * to the origin path specified in the endpoint configuration.
-     * 
-     * @param validateProbeInput The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of the validate probe API on successful completion of {@link Mono}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Mono<ValidateProbeOutputInner> validateProbeAsync(ValidateProbeInput validateProbeInput) {
         return validateProbeWithResponseAsync(validateProbeInput).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Check if the probe path is a valid path and the file can be accessed. Probe path is the path to a file hosted on
-     * the origin server to help accelerate the delivery of dynamic content via the CDN endpoint. This path is relative
-     * to the origin path specified in the endpoint configuration.
-     * 
-     * @param validateProbeInput The request body.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of the validate probe API along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ValidateProbeOutputInner> validateProbeWithResponse(ValidateProbeInput validateProbeInput,
         Context context) {
         return validateProbeWithResponseAsync(validateProbeInput, context).block();
     }
 
-    /**
-     * Check if the probe path is a valid path and the file can be accessed. Probe path is the path to a file hosted on
-     * the origin server to help accelerate the delivery of dynamic content via the CDN endpoint. This path is relative
-     * to the origin path specified in the endpoint configuration.
-     * 
-     * @param validateProbeInput The request body.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return output of the validate probe API.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ValidateProbeOutputInner validateProbe(ValidateProbeInput validateProbeInput) {
         return validateProbeWithResponse(validateProbeInput, Context.NONE).getValue();

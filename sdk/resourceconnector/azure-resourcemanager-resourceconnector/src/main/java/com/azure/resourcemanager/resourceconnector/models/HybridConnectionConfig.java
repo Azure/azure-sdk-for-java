@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resourceconnector.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,12 +95,8 @@ public final class HybridConnectionConfig implements JsonSerializable<HybridConn
      * @throws IOException If an error occurs while reading the HybridConnectionConfig.
      */
     public static HybridConnectionConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HybridConnectionConfig deserializedHybridConnectionConfig = new HybridConnectionConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resourceconnector.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HybridConnectionConfig::new, (deserializedHybridConnectionConfig, fieldName, reader) -> {
                 if ("expirationTime".equals(fieldName)) {
                     deserializedHybridConnectionConfig.expirationTime = reader.getNullable(JsonReader::getLong);
                 } else if ("hybridConnectionName".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class HybridConnectionConfig implements JsonSerializable<HybridConn
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHybridConnectionConfig;
-        });
+            });
     }
 }

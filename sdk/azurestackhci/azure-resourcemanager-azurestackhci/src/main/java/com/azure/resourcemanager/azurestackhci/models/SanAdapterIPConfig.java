@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -144,12 +143,8 @@ public final class SanAdapterIPConfig implements JsonSerializable<SanAdapterIPCo
      * @throws IOException If an error occurs while reading the SanAdapterIPConfig.
      */
     public static SanAdapterIPConfig fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SanAdapterIPConfig deserializedSanAdapterIPConfig = new SanAdapterIPConfig();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SanAdapterIPConfig::new, (deserializedSanAdapterIPConfig, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedSanAdapterIPConfig.name = reader.getString();
                 } else if ("networkAdapterName".equals(fieldName)) {
@@ -161,9 +156,6 @@ public final class SanAdapterIPConfig implements JsonSerializable<SanAdapterIPCo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSanAdapterIPConfig;
-        });
+            });
     }
 }

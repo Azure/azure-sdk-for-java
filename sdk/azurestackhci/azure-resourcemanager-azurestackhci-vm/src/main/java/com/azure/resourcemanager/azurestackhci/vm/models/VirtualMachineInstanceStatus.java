@@ -7,9 +7,9 @@ package com.azure.resourcemanager.azurestackhci.vm.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * The observed state of virtual machine instances.
@@ -35,6 +35,12 @@ public final class VirtualMachineInstanceStatus implements JsonSerializable<Virt
      * Provisioning status of the virtual machine instance
      */
     private VirtualMachineInstanceStatusProvisioningStatus provisioningStatus;
+
+    /*
+     * Ordered steps of the current operation on the virtual machine instance. Steps are replaced when a new operation
+     * begins and are omitted when no step details are available.
+     */
+    private List<OperationStepResult> operationDetails;
 
     /**
      * Creates an instance of VirtualMachineInstanceStatus class.
@@ -79,6 +85,16 @@ public final class VirtualMachineInstanceStatus implements JsonSerializable<Virt
     }
 
     /**
+     * Get the operationDetails property: Ordered steps of the current operation on the virtual machine instance. Steps
+     * are replaced when a new operation begins and are omitted when no step details are available.
+     * 
+     * @return the operationDetails value.
+     */
+    public List<OperationStepResult> operationDetails() {
+        return this.operationDetails;
+    }
+
+    /**
      * {@inheritDoc}
      */
     @Override
@@ -100,12 +116,8 @@ public final class VirtualMachineInstanceStatus implements JsonSerializable<Virt
      * @throws IOException If an error occurs while reading the VirtualMachineInstanceStatus.
      */
     public static VirtualMachineInstanceStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineInstanceStatus deserializedVirtualMachineInstanceStatus = new VirtualMachineInstanceStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.vm.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineInstanceStatus::new, (deserializedVirtualMachineInstanceStatus, fieldName, reader) -> {
                 if ("errorCode".equals(fieldName)) {
                     deserializedVirtualMachineInstanceStatus.errorCode = reader.getString();
                 } else if ("errorMessage".equals(fieldName)) {
@@ -115,12 +127,13 @@ public final class VirtualMachineInstanceStatus implements JsonSerializable<Virt
                 } else if ("provisioningStatus".equals(fieldName)) {
                     deserializedVirtualMachineInstanceStatus.provisioningStatus
                         = VirtualMachineInstanceStatusProvisioningStatus.fromJson(reader);
+                } else if ("operationDetails".equals(fieldName)) {
+                    List<OperationStepResult> operationDetails
+                        = reader.readArray(reader1 -> OperationStepResult.fromJson(reader1));
+                    deserializedVirtualMachineInstanceStatus.operationDetails = operationDetails;
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineInstanceStatus;
-        });
+            });
     }
 }

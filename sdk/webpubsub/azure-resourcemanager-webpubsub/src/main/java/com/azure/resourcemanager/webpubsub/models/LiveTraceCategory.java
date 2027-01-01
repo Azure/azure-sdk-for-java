@@ -7,7 +7,6 @@ package com.azure.resourcemanager.webpubsub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -104,12 +103,8 @@ public final class LiveTraceCategory implements JsonSerializable<LiveTraceCatego
      * @throws IOException If an error occurs while reading the LiveTraceCategory.
      */
     public static LiveTraceCategory fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LiveTraceCategory deserializedLiveTraceCategory = new LiveTraceCategory();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.webpubsub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LiveTraceCategory::new, (deserializedLiveTraceCategory, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedLiveTraceCategory.name = reader.getString();
                 } else if ("enabled".equals(fieldName)) {
@@ -117,9 +112,6 @@ public final class LiveTraceCategory implements JsonSerializable<LiveTraceCatego
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLiveTraceCategory;
-        });
+            });
     }
 }

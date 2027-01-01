@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -131,13 +130,9 @@ public final class GoogleBigQueryDatasetTypeProperties
      * @throws IOException If an error occurs while reading the GoogleBigQueryDatasetTypeProperties.
      */
     public static GoogleBigQueryDatasetTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GoogleBigQueryDatasetTypeProperties deserializedGoogleBigQueryDatasetTypeProperties
-                = new GoogleBigQueryDatasetTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GoogleBigQueryDatasetTypeProperties::new,
+            (deserializedGoogleBigQueryDatasetTypeProperties, fieldName, reader) -> {
                 if ("tableName".equals(fieldName)) {
                     deserializedGoogleBigQueryDatasetTypeProperties.tableName = reader.readUntyped();
                 } else if ("table".equals(fieldName)) {
@@ -147,9 +142,6 @@ public final class GoogleBigQueryDatasetTypeProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGoogleBigQueryDatasetTypeProperties;
-        });
+            });
     }
 }

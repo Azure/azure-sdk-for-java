@@ -4,5 +4,6 @@
 
 /**
  * Package containing the implementations for RedHatOpenShiftHostedControlPlanes.
+ * Microsoft.RedHatOpenShift Resource Provider management API.
  */
 package com.azure.resourcemanager.redhatopenshifthcp.implementation;

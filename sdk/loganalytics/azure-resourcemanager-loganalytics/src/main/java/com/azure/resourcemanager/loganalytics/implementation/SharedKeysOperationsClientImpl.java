@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.loganalytics.implementation;
 
+import static com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
 import com.azure.core.annotation.Headers;
@@ -20,7 +22,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.loganalytics.fluent.SharedKeysOperationsClient;
 import com.azure.resourcemanager.loganalytics.fluent.models.SharedKeysInner;
 import reactor.core.publisher.Mono;
@@ -94,6 +95,8 @@ public final class SharedKeysOperationsClientImpl implements SharedKeysOperation
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets the shared keys for a workspace.
      * 
@@ -107,11 +110,10 @@ public final class SharedKeysOperationsClientImpl implements SharedKeysOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SharedKeysInner>> getSharedKeysWithResponseAsync(String resourceGroupName,
         String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getSharedKeys(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getSharedKeys(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -130,35 +132,15 @@ public final class SharedKeysOperationsClientImpl implements SharedKeysOperation
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the shared keys for a workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the shared keys for a workspace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SharedKeysInner> getSharedKeysWithResponse(String resourceGroupName, String workspaceName,
         Context context) {
-        final String accept = "application/json";
         return service.getSharedKeysSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the shared keys for a workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the shared keys for a workspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedKeysInner getSharedKeys(String resourceGroupName, String workspaceName) {
         return getSharedKeysWithResponse(resourceGroupName, workspaceName, Context.NONE).getValue();
@@ -178,11 +160,10 @@ public final class SharedKeysOperationsClientImpl implements SharedKeysOperation
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SharedKeysInner>> regenerateWithResponseAsync(String resourceGroupName,
         String workspaceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.regenerate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.regenerate(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -202,37 +183,15 @@ public final class SharedKeysOperationsClientImpl implements SharedKeysOperation
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Regenerates the shared keys for a Log Analytics Workspace. These keys are used to connect Microsoft Operational
-     * Insights agents to the workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the shared keys for a workspace along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SharedKeysInner> regenerateWithResponse(String resourceGroupName, String workspaceName,
         Context context) {
-        final String accept = "application/json";
         return service.regenerateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Regenerates the shared keys for a Log Analytics Workspace. These keys are used to connect Microsoft Operational
-     * Insights agents to the workspace.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the shared keys for a workspace.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SharedKeysInner regenerate(String resourceGroupName, String workspaceName) {
         return regenerateWithResponse(resourceGroupName, workspaceName, Context.NONE).getValue();

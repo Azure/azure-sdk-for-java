@@ -7,7 +7,6 @@ package com.azure.resourcemanager.containerservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -142,12 +141,8 @@ public final class IstioServiceMesh implements JsonSerializable<IstioServiceMesh
      * @throws IOException If an error occurs while reading the IstioServiceMesh.
      */
     public static IstioServiceMesh fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            IstioServiceMesh deserializedIstioServiceMesh = new IstioServiceMesh();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.containerservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            IstioServiceMesh::new, (deserializedIstioServiceMesh, fieldName, reader) -> {
                 if ("components".equals(fieldName)) {
                     deserializedIstioServiceMesh.components = IstioComponents.fromJson(reader);
                 } else if ("certificateAuthority".equals(fieldName)) {
@@ -158,9 +153,6 @@ public final class IstioServiceMesh implements JsonSerializable<IstioServiceMesh
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedIstioServiceMesh;
-        });
+            });
     }
 }

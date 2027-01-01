@@ -7,7 +7,6 @@ package com.azure.resourcemanager.programmableconnectivity.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -93,12 +92,9 @@ public final class OperatorApiConnectionUpdate implements JsonSerializable<Opera
      * @throws IOException If an error occurs while reading the OperatorApiConnectionUpdate.
      */
     public static OperatorApiConnectionUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OperatorApiConnectionUpdate deserializedOperatorApiConnectionUpdate = new OperatorApiConnectionUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.programmableconnectivity.implementation.ResourceManagerUtils.readObject(
+            jsonReader, OperatorApiConnectionUpdate::new,
+            (deserializedOperatorApiConnectionUpdate, fieldName, reader) -> {
                 if ("tags".equals(fieldName)) {
                     Map<String, String> tags = reader.readMap(reader1 -> reader1.getString());
                     deserializedOperatorApiConnectionUpdate.tags = tags;
@@ -108,9 +104,6 @@ public final class OperatorApiConnectionUpdate implements JsonSerializable<Opera
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOperatorApiConnectionUpdate;
-        });
+            });
     }
 }

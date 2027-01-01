@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.AddressSpace;
 import com.azure.resourcemanager.network.models.AdminState;
@@ -829,13 +828,9 @@ public final class VirtualNetworkGatewayPropertiesFormat
      * @throws IOException If an error occurs while reading the VirtualNetworkGatewayPropertiesFormat.
      */
     public static VirtualNetworkGatewayPropertiesFormat fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualNetworkGatewayPropertiesFormat deserializedVirtualNetworkGatewayPropertiesFormat
-                = new VirtualNetworkGatewayPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualNetworkGatewayPropertiesFormat::new,
+            (deserializedVirtualNetworkGatewayPropertiesFormat, fieldName, reader) -> {
                 if ("autoScaleConfiguration".equals(fieldName)) {
                     deserializedVirtualNetworkGatewayPropertiesFormat.autoScaleConfiguration
                         = VirtualNetworkGatewayAutoScaleConfiguration.fromJson(reader);
@@ -920,9 +915,6 @@ public final class VirtualNetworkGatewayPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualNetworkGatewayPropertiesFormat;
-        });
+            });
     }
 }

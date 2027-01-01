@@ -37,7 +37,7 @@ import java.util.Arrays;
  */
 public final class EdgeMachineJobsCreateOrUpdateSamples {
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_DownloadOs.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_DownloadOs.json
      */
     /**
      * Sample code: EdgeMachineJobs_CreateOrUpdate_DownloadOs.
@@ -62,7 +62,7 @@ public final class EdgeMachineJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_ProvisionOs.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_ProvisionOs.json
      */
     /**
      * Sample code: EdgeMachineJobs_CreateOrUpdate_ProvisionOs.
@@ -118,7 +118,7 @@ public final class EdgeMachineJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_UpdateOs.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_UpdateOs.json
      */
     /**
      * Sample code: EdgeMachineJobs_CreateOrUpdate_UpdateOs.
@@ -173,7 +173,7 @@ public final class EdgeMachineJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_CollectLog.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_CollectLog.json
      */
     /**
      * Sample code: EdgeMachineJobs_CreateOrUpdate_CollectLog.
@@ -190,7 +190,7 @@ public final class EdgeMachineJobsCreateOrUpdateSamples {
     }
 
     /*
-     * x-ms-original-file: 2026-10-01/EdgeMachineJobs_CreateOrUpdate_RemoteSupport.json
+     * x-ms-original-file: 2027-01-01/EdgeMachineJobs_CreateOrUpdate_RemoteSupport.json
      */
     /**
      * Sample code: EdgeMachineJobs_CreateOrUpdate_RemoteSupport.

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.HDInsightActivityDebugInfoOption;
 import com.azure.resourcemanager.datafactory.models.LinkedServiceReference;
@@ -208,13 +207,9 @@ public final class HDInsightPigActivityTypeProperties implements JsonSerializabl
      * @throws IOException If an error occurs while reading the HDInsightPigActivityTypeProperties.
      */
     public static HDInsightPigActivityTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            HDInsightPigActivityTypeProperties deserializedHDInsightPigActivityTypeProperties
-                = new HDInsightPigActivityTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            HDInsightPigActivityTypeProperties::new,
+            (deserializedHDInsightPigActivityTypeProperties, fieldName, reader) -> {
                 if ("storageLinkedServices".equals(fieldName)) {
                     List<LinkedServiceReference> storageLinkedServices
                         = reader.readArray(reader1 -> LinkedServiceReference.fromJson(reader1));
@@ -235,9 +230,6 @@ public final class HDInsightPigActivityTypeProperties implements JsonSerializabl
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedHDInsightPigActivityTypeProperties;
-        });
+            });
     }
 }

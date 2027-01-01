@@ -4,7 +4,6 @@
 
 package com.azure.resourcemanager.compute.workloadmanager.implementation;
 
-import com.azure.core.management.Region;
 import com.azure.core.management.SystemData;
 import com.azure.core.util.Context;
 import com.azure.resourcemanager.compute.workloadmanager.fluent.models.CapabilityInner;
@@ -13,8 +12,6 @@ import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityKind;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityProperties;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityUpdate;
 import com.azure.resourcemanager.compute.workloadmanager.models.CapabilityUpdateProperties;
-import java.util.Collections;
-import java.util.Map;
 
 public final class CapabilityImpl implements Capability, Capability.Definition, Capability.Update {
     private CapabilityInner innerObject;
@@ -33,19 +30,6 @@ public final class CapabilityImpl implements Capability, Capability.Definition, 
         return this.innerModel().type();
     }
 
-    public String location() {
-        return this.innerModel().location();
-    }
-
-    public Map<String, String> tags() {
-        Map<String, String> inner = this.innerModel().tags();
-        if (inner != null) {
-            return Collections.unmodifiableMap(inner);
-        } else {
-            return Collections.emptyMap();
-        }
-    }
-
     public CapabilityProperties properties() {
         return this.innerModel().properties();
     }
@@ -56,14 +40,6 @@ public final class CapabilityImpl implements Capability, Capability.Definition, 
 
     public SystemData systemData() {
         return this.innerModel().systemData();
-    }
-
-    public Region region() {
-        return Region.fromName(this.regionName());
-    }
-
-    public String regionName() {
-        return this.location();
     }
 
     public String resourceGroupName() {
@@ -93,10 +69,7 @@ public final class CapabilityImpl implements Capability, Capability.Definition, 
     }
 
     public Capability create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getCapabilities()
-            .createOrUpdate(resourceGroupName, spaceName, capabilityName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public Capability create(Context context) {
@@ -119,10 +92,7 @@ public final class CapabilityImpl implements Capability, Capability.Definition, 
     }
 
     public Capability apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getCapabilities()
-            .update(resourceGroupName, spaceName, capabilityName, updateProperties, Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public Capability apply(Context context) {
@@ -148,11 +118,7 @@ public final class CapabilityImpl implements Capability, Capability.Definition, 
     }
 
     public Capability refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getCapabilities()
-            .getWithResponse(resourceGroupName, spaceName, capabilityName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public Capability refresh(Context context) {
@@ -161,26 +127,6 @@ public final class CapabilityImpl implements Capability, Capability.Definition, 
             .getWithResponse(resourceGroupName, spaceName, capabilityName, context)
             .getValue();
         return this;
-    }
-
-    public CapabilityImpl withRegion(Region location) {
-        this.innerModel().withLocation(location.toString());
-        return this;
-    }
-
-    public CapabilityImpl withRegion(String location) {
-        this.innerModel().withLocation(location);
-        return this;
-    }
-
-    public CapabilityImpl withTags(Map<String, String> tags) {
-        if (isInCreateMode()) {
-            this.innerModel().withTags(tags);
-            return this;
-        } else {
-            this.updateProperties.withTags(tags);
-            return this;
-        }
     }
 
     public CapabilityImpl withProperties(CapabilityProperties properties) {
@@ -196,9 +142,5 @@ public final class CapabilityImpl implements Capability, Capability.Definition, 
     public CapabilityImpl withProperties(CapabilityUpdateProperties properties) {
         this.updateProperties.withProperties(properties);
         return this;
-    }
-
-    private boolean isInCreateMode() {
-        return this.innerModel() == null || this.innerModel().id() == null;
     }
 }

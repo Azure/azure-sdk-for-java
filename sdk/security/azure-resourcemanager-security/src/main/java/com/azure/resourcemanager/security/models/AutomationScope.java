@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -103,12 +102,8 @@ public final class AutomationScope implements JsonSerializable<AutomationScope> 
      * @throws IOException If an error occurs while reading the AutomationScope.
      */
     public static AutomationScope fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AutomationScope deserializedAutomationScope = new AutomationScope();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AutomationScope::new, (deserializedAutomationScope, fieldName, reader) -> {
                 if ("description".equals(fieldName)) {
                     deserializedAutomationScope.description = reader.getString();
                 } else if ("scopePath".equals(fieldName)) {
@@ -116,9 +111,6 @@ public final class AutomationScope implements JsonSerializable<AutomationScope> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAutomationScope;
-        });
+            });
     }
 }

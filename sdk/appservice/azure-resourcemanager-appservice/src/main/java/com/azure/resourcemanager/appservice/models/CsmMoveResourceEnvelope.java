@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appservice.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -101,12 +100,8 @@ public final class CsmMoveResourceEnvelope implements JsonSerializable<CsmMoveRe
      * @throws IOException If an error occurs while reading the CsmMoveResourceEnvelope.
      */
     public static CsmMoveResourceEnvelope fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CsmMoveResourceEnvelope deserializedCsmMoveResourceEnvelope = new CsmMoveResourceEnvelope();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CsmMoveResourceEnvelope::new, (deserializedCsmMoveResourceEnvelope, fieldName, reader) -> {
                 if ("targetResourceGroup".equals(fieldName)) {
                     deserializedCsmMoveResourceEnvelope.targetResourceGroup = reader.getString();
                 } else if ("resources".equals(fieldName)) {
@@ -115,9 +110,6 @@ public final class CsmMoveResourceEnvelope implements JsonSerializable<CsmMoveRe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCsmMoveResourceEnvelope;
-        });
+            });
     }
 }

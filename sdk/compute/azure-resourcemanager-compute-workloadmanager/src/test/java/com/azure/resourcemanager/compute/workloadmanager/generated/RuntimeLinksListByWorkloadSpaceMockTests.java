@@ -22,7 +22,7 @@ public final class RuntimeLinksListByWorkloadSpaceMockTests {
     @Test
     public void testListByWorkloadSpace() throws Exception {
         String responseStr
-            = "{\"value\":[{\"properties\":{\"orchestratorBindingResourceId\":\"bckhsmtxpsi\",\"executionBindingResourceId\":\"tfhvpesapskrdqmh\",\"integrationProfile\":{\"managedIdentityResourceId\":\"htldwk\"},\"capacityProfile\":{\"minimumNodes\":1234804558,\"maximumNodes\":1711095303},\"provisioningState\":\"Deleting\",\"providerResourceId\":\"ncwscwsvlxoto\"},\"location\":\"wrupqsxvnmicykvc\",\"tags\":{\"vnotyfjfcnj\":\"eil\"},\"id\":\"k\",\"name\":\"nxdhbt\",\"type\":\"kphywpnvjto\"}]}";
+            = "{\"value\":[{\"properties\":{\"orchestratorBindingResourceId\":\"okonzmnsikvmkqz\",\"executionBindingResourceId\":\"qkdltfz\",\"subnetResourceId\":\"hhvh\",\"integrationProfile\":{\"managedIdentityResourceId\":\"eodkwobda\"},\"capacityProfile\":{\"minimumNodes\":933543231,\"maximumNodes\":1861593827},\"provisioningState\":\"Succeeded\",\"providerResourceId\":\"xbxwa\",\"state\":\"Failed\",\"message\":\"qxn\"},\"id\":\"kzgxhurip\",\"name\":\"bpodxunkbebxm\",\"type\":\"byyntwlrbqt\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -32,16 +32,15 @@ public final class RuntimeLinksListByWorkloadSpaceMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         PagedIterable<RuntimeLink> response
-            = manager.runtimeLinks().listByWorkloadSpace("wzbaiue", "baumnyqupedeoj", com.azure.core.util.Context.NONE);
+            = manager.runtimeLinks().listByWorkloadSpace("mwmbes", "dnkwwtppjflcxog", com.azure.core.util.Context.NONE);
 
-        Assertions.assertEquals("wrupqsxvnmicykvc", response.iterator().next().location());
-        Assertions.assertEquals("eil", response.iterator().next().tags().get("vnotyfjfcnj"));
-        Assertions.assertEquals("bckhsmtxpsi", response.iterator().next().properties().orchestratorBindingResourceId());
-        Assertions.assertEquals("tfhvpesapskrdqmh",
-            response.iterator().next().properties().executionBindingResourceId());
-        Assertions.assertEquals("htldwk",
+        Assertions.assertEquals("okonzmnsikvmkqz",
+            response.iterator().next().properties().orchestratorBindingResourceId());
+        Assertions.assertEquals("qkdltfz", response.iterator().next().properties().executionBindingResourceId());
+        Assertions.assertEquals("hhvh", response.iterator().next().properties().subnetResourceId());
+        Assertions.assertEquals("eodkwobda",
             response.iterator().next().properties().integrationProfile().managedIdentityResourceId());
-        Assertions.assertEquals(1234804558, response.iterator().next().properties().capacityProfile().minimumNodes());
-        Assertions.assertEquals(1711095303, response.iterator().next().properties().capacityProfile().maximumNodes());
+        Assertions.assertEquals(933543231, response.iterator().next().properties().capacityProfile().minimumNodes());
+        Assertions.assertEquals(1861593827, response.iterator().next().properties().capacityProfile().maximumNodes());
     }
 }

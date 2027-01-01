@@ -5,6 +5,7 @@ package com.azure.spring.cloud.autoconfigure.implementation.aad.security;
 
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.constants.AadJwtClaimNames;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jose.OidcJwkSetDecoderFactory;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadJwtIssuerValidator;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadTrustedIssuerRepository;
 import org.springframework.security.oauth2.client.oidc.authentication.OidcIdTokenValidator;
@@ -15,13 +16,13 @@ import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
-import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtDecoderFactory;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestOperations;
 
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 /**
  * A factory that provides a {@link JwtDecoder} used for {@link OidcIdToken} signature verification and claim validation.
@@ -49,7 +51,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class AadOidcIdTokenDecoderFactory implements JwtDecoderFactory<ClientRegistration> {
 
     private final String jwkSetUri;
-    private final RestOperations restOperations;
+    private final Function<String, NimbusJwtDecoder> decoderFactory;
     private final AadAuthenticationProperties properties;
     private final Map<String, JwtDecoder> jwtDecoders = new ConcurrentHashMap<>();
 
@@ -61,13 +63,31 @@ public class AadOidcIdTokenDecoderFactory implements JwtDecoderFactory<ClientReg
      * @param restOperations The RestOperations used to retrieve jwk from jwkSetUri.
      * @param properties The AAD authentication properties used to build the ID token validators.
      */
+    @SuppressWarnings("removal")
     public AadOidcIdTokenDecoderFactory(String jwkSetUri, RestOperations restOperations,
                                         AadAuthenticationProperties properties) {
+        this(jwkSetUri, OidcJwkSetDecoderFactory.withRestOperations(restOperations), properties);
+    }
+
+    /**
+     * Creates an ID-token decoder factory that retrieves JWK sets with {@link RestClient}.
+     *
+     * @param jwkSetUri the JWK set URI
+     * @param restClient the client used for JWK set requests
+     * @param properties the authentication properties
+     * @return the configured decoder factory
+     */
+    public static AadOidcIdTokenDecoderFactory withRestClient(String jwkSetUri, RestClient restClient,
+        AadAuthenticationProperties properties) {
+        return new AadOidcIdTokenDecoderFactory(jwkSetUri, OidcJwkSetDecoderFactory.withRestClient(restClient), properties);
+    }
+
+    private AadOidcIdTokenDecoderFactory(String jwkSetUri, Function<String, NimbusJwtDecoder> decoderFactory,
+        AadAuthenticationProperties properties) {
         Assert.notNull(jwkSetUri, "jwkSetUri cannot be null");
-        Assert.notNull(restOperations, "restOperations cannot be null");
         Assert.notNull(properties, "properties cannot be null");
         this.jwkSetUri = jwkSetUri;
-        this.restOperations = restOperations;
+        this.decoderFactory = decoderFactory;
         this.properties = properties;
     }
 
@@ -75,11 +95,7 @@ public class AadOidcIdTokenDecoderFactory implements JwtDecoderFactory<ClientReg
     public JwtDecoder createDecoder(ClientRegistration context) {
         Assert.notNull(context, "context cannot be null");
         return this.jwtDecoders.computeIfAbsent(context.getRegistrationId(), key -> {
-            NimbusJwtDecoder jwtDecoder = NimbusJwtDecoder
-                    .withJwkSetUri(jwkSetUri)
-                    .jwsAlgorithm(SignatureAlgorithm.RS256)
-                    .restOperations(restOperations)
-                    .build();
+            NimbusJwtDecoder jwtDecoder = decoderFactory.apply(jwkSetUri);
             jwtDecoder.setJwtValidator(createJwtValidator(context));
             return jwtDecoder;
         });

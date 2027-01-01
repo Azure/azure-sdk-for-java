@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.dependencymap.implementation;
 
+import static com.azure.resourcemanager.dependencymap.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.dependencymap.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.dependencymap.fluent.DiscoverySourcesClient;
@@ -184,6 +185,8 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a DiscoverySourceResource.
      * 
@@ -198,11 +201,10 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DiscoverySourceResourceInner>> getWithResponseAsync(String resourceGroupName, String mapName,
         String sourceName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -222,37 +224,15 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DiscoverySourceResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DiscoverySourceResourceInner> getWithResponse(String resourceGroupName, String mapName,
         String sourceName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, mapName, sourceName, accept, context);
+            resourceGroupName, mapName, sourceName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a DiscoverySourceResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiscoverySourceResourceInner get(String resourceGroupName, String mapName, String sourceName) {
         return getWithResponse(resourceGroupName, mapName, sourceName, Context.NONE).getValue();
@@ -273,13 +253,9 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName, String mapName,
         String sourceName, DiscoverySourceResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -297,11 +273,7 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String mapName, String sourceName,
         DiscoverySourceResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, mapName, sourceName, resource, Context.NONE);
     }
 
     /**
@@ -320,11 +292,9 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String mapName, String sourceName,
         DiscoverySourceResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -349,39 +319,14 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
             this.client.getContext());
     }
 
-    /**
-     * Create a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Discovery Source resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DiscoverySourceResourceInner>, DiscoverySourceResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String mapName, String sourceName, DiscoverySourceResourceInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, mapName, sourceName, resource);
-        return this.client.<DiscoverySourceResourceInner, DiscoverySourceResourceInner>getLroResult(response,
-            DiscoverySourceResourceInner.class, DiscoverySourceResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, mapName, sourceName, resource, Context.NONE);
     }
 
-    /**
-     * Create a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Discovery Source resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DiscoverySourceResourceInner>, DiscoverySourceResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String mapName, String sourceName, DiscoverySourceResourceInner resource,
@@ -411,41 +356,19 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Discovery Source resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiscoverySourceResourceInner createOrUpdate(String resourceGroupName, String mapName, String sourceName,
         DiscoverySourceResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, mapName, sourceName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, mapName, sourceName, resource, Context.NONE);
     }
 
-    /**
-     * Create a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Discovery Source resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiscoverySourceResourceInner createOrUpdate(String resourceGroupName, String mapName, String sourceName,
         DiscoverySourceResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, mapName, sourceName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, mapName, sourceName, resource, context));
     }
 
     /**
@@ -463,13 +386,9 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String mapName,
         String sourceName, DiscoverySourceResourceTagsUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -487,11 +406,7 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String mapName, String sourceName,
         DiscoverySourceResourceTagsUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, contentType, accept, properties,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, mapName, sourceName, properties, Context.NONE);
     }
 
     /**
@@ -510,11 +425,9 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String mapName, String sourceName,
         DiscoverySourceResourceTagsUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     /**
@@ -539,39 +452,14 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
             this.client.getContext());
     }
 
-    /**
-     * Update a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Discovery Source resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DiscoverySourceResourceInner>, DiscoverySourceResourceInner> beginUpdate(
         String resourceGroupName, String mapName, String sourceName, DiscoverySourceResourceTagsUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, mapName, sourceName, properties);
-        return this.client.<DiscoverySourceResourceInner, DiscoverySourceResourceInner>getLroResult(response,
-            DiscoverySourceResourceInner.class, DiscoverySourceResourceInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, mapName, sourceName, properties, Context.NONE);
     }
 
-    /**
-     * Update a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a Discovery Source resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<DiscoverySourceResourceInner>, DiscoverySourceResourceInner> beginUpdate(
         String resourceGroupName, String mapName, String sourceName, DiscoverySourceResourceTagsUpdate properties,
@@ -600,41 +488,19 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Discovery Source resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiscoverySourceResourceInner update(String resourceGroupName, String mapName, String sourceName,
         DiscoverySourceResourceTagsUpdate properties) {
-        return beginUpdate(resourceGroupName, mapName, sourceName, properties).getFinalResult();
+        return update(resourceGroupName, mapName, sourceName, properties, Context.NONE);
     }
 
-    /**
-     * Update a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Discovery Source resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DiscoverySourceResourceInner update(String resourceGroupName, String mapName, String sourceName,
         DiscoverySourceResourceTagsUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, mapName, sourceName, properties, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, mapName, sourceName, properties, context));
     }
 
     /**
@@ -651,10 +517,10 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String mapName,
         String sourceName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -670,8 +536,7 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String mapName, String sourceName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, mapName, sourceName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, mapName, sourceName, Context.NONE);
     }
 
     /**
@@ -712,35 +577,13 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
             this.client.getContext());
     }
 
-    /**
-     * Delete a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String mapName, String sourceName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, mapName, sourceName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, mapName, sourceName, Context.NONE);
     }
 
-    /**
-     * Delete a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String mapName, String sourceName,
         Context context) {
@@ -765,35 +608,16 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String mapName, String sourceName) {
-        beginDelete(resourceGroupName, mapName, sourceName).getFinalResult();
+        delete(resourceGroupName, mapName, sourceName, Context.NONE);
     }
 
-    /**
-     * Delete a DiscoverySourceResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param sourceName discovery source resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String mapName, String sourceName, Context context) {
-        beginDelete(resourceGroupName, mapName, sourceName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, mapName, sourceName, context));
     }
 
     /**
@@ -810,13 +634,12 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiscoverySourceResourceInner>>
         listByMapsResourceSinglePageAsync(String resourceGroupName, String mapName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByMapsResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, mapName, accept, context))
-            .<PagedResponse<DiscoverySourceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByMapsResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, mapName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -840,27 +663,6 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param mapName Maps resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DiscoverySourceResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<DiscoverySourceResourceInner> listByMapsResourceSinglePage(String resourceGroupName,
-        String mapName) {
-        final String accept = "application/json";
-        Response<DiscoverySourceResourceListResult> res
-            = service.listByMapsResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, mapName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List DiscoverySourceResource resources by MapsResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -870,42 +672,19 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DiscoverySourceResourceInner> listByMapsResourceSinglePage(String resourceGroupName,
         String mapName, Context context) {
-        final String accept = "application/json";
-        Response<DiscoverySourceResourceListResult> res = service.listByMapsResourceSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, mapName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<DiscoverySourceResourceListResult> res
+            = service.listByMapsResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, mapName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List DiscoverySourceResource resources by MapsResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DiscoverySourceResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DiscoverySourceResourceInner> listByMapsResource(String resourceGroupName, String mapName) {
-        return new PagedIterable<>(() -> listByMapsResourceSinglePage(resourceGroupName, mapName),
-            nextLink -> listByMapsResourceNextSinglePage(nextLink));
+        return listByMapsResource(resourceGroupName, mapName, Context.NONE);
     }
 
-    /**
-     * List DiscoverySourceResource resources by MapsResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param mapName Maps resource name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a DiscoverySourceResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<DiscoverySourceResourceInner> listByMapsResource(String resourceGroupName, String mapName,
         Context context) {
@@ -925,13 +704,10 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<DiscoverySourceResourceInner>> listByMapsResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByMapsResourceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<DiscoverySourceResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByMapsResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -945,11 +721,7 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DiscoverySourceResourceInner> listByMapsResourceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<DiscoverySourceResourceListResult> res
-            = service.listByMapsResourceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByMapsResourceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -965,10 +737,8 @@ public final class DiscoverySourcesClientImpl implements DiscoverySourcesClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<DiscoverySourceResourceInner> listByMapsResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<DiscoverySourceResourceListResult> res
-            = service.listByMapsResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByMapsResourceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.paloaltonetworks.ngfw.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -93,13 +92,9 @@ public final class AzureResourceManagerUserAssignedIdentity
      * @throws IOException If an error occurs while reading the AzureResourceManagerUserAssignedIdentity.
      */
     public static AzureResourceManagerUserAssignedIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureResourceManagerUserAssignedIdentity deserializedAzureResourceManagerUserAssignedIdentity
-                = new AzureResourceManagerUserAssignedIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.paloaltonetworks.ngfw.implementation.ResourceManagerUtils.readObject(
+            jsonReader, AzureResourceManagerUserAssignedIdentity::new,
+            (deserializedAzureResourceManagerUserAssignedIdentity, fieldName, reader) -> {
                 if ("clientId".equals(fieldName)) {
                     deserializedAzureResourceManagerUserAssignedIdentity.clientId = reader.getString();
                 } else if ("principalId".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class AzureResourceManagerUserAssignedIdentity
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureResourceManagerUserAssignedIdentity;
-        });
+            });
     }
 }

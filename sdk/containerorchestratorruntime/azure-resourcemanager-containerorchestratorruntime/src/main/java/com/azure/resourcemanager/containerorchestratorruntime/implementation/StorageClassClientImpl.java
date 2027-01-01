@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.containerorchestratorruntime.implementation;
 
+import static com.azure.resourcemanager.containerorchestratorruntime.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.containerorchestratorruntime.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.containerorchestratorruntime.fluent.StorageClassClient;
@@ -186,6 +187,8 @@ public final class StorageClassClientImpl implements StorageClassClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a StorageClassResource.
      * 
@@ -199,11 +202,8 @@ public final class StorageClassClientImpl implements StorageClassClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<StorageClassResourceInner>> getWithResponseAsync(String resourceUri,
         String storageClassName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                storageClassName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+            storageClassName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -221,35 +221,15 @@ public final class StorageClassClientImpl implements StorageClassClient {
         return getWithResponseAsync(resourceUri, storageClassName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a StorageClassResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<StorageClassResourceInner> getWithResponse(String resourceUri, String storageClassName,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, storageClassName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a StorageClassResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageClassResourceInner get(String resourceUri, String storageClassName) {
         return getWithResponse(resourceUri, storageClassName, Context.NONE).getValue();
@@ -270,12 +250,10 @@ public final class StorageClassClientImpl implements StorageClassClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceUri,
         String storageClassName, StorageClassResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                resourceUri, storageClassName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+                storageClassName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -293,10 +271,7 @@ public final class StorageClassClientImpl implements StorageClassClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, String storageClassName,
         StorageClassResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            storageClassName, contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceUri, storageClassName, resource, Context.NONE);
     }
 
     /**
@@ -315,10 +290,8 @@ public final class StorageClassClientImpl implements StorageClassClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceUri, String storageClassName,
         StorageClassResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-            storageClassName, contentType, accept, resource, context);
+            storageClassName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -343,39 +316,14 @@ public final class StorageClassClientImpl implements StorageClassClient {
             this.client.getContext());
     }
 
-    /**
-     * Create a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a StorageClass resource for an Arc connected cluster
-     * (Microsoft.Kubernetes/connectedClusters).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StorageClassResourceInner>, StorageClassResourceInner>
         beginCreateOrUpdate(String resourceUri, String storageClassName, StorageClassResourceInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceUri, storageClassName, resource);
-        return this.client.<StorageClassResourceInner, StorageClassResourceInner>getLroResult(response,
-            StorageClassResourceInner.class, StorageClassResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceUri, storageClassName, resource, Context.NONE);
     }
 
-    /**
-     * Create a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a StorageClass resource for an Arc connected cluster
-     * (Microsoft.Kubernetes/connectedClusters).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StorageClassResourceInner>, StorageClassResourceInner> beginCreateOrUpdate(
         String resourceUri, String storageClassName, StorageClassResourceInner resource, Context context) {
@@ -403,39 +351,19 @@ public final class StorageClassClientImpl implements StorageClassClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a StorageClass resource for an Arc connected cluster (Microsoft.Kubernetes/connectedClusters).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageClassResourceInner createOrUpdate(String resourceUri, String storageClassName,
         StorageClassResourceInner resource) {
-        return beginCreateOrUpdate(resourceUri, storageClassName, resource).getFinalResult();
+        return createOrUpdate(resourceUri, storageClassName, resource, Context.NONE);
     }
 
-    /**
-     * Create a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a StorageClass resource for an Arc connected cluster (Microsoft.Kubernetes/connectedClusters).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageClassResourceInner createOrUpdate(String resourceUri, String storageClassName,
         StorageClassResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceUri, storageClassName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceUri, storageClassName, resource, context));
     }
 
     /**
@@ -453,12 +381,10 @@ public final class StorageClassClientImpl implements StorageClassClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceUri, String storageClassName,
         StorageClassResourceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                storageClassName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
+                storageClassName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -476,10 +402,7 @@ public final class StorageClassClientImpl implements StorageClassClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceUri, String storageClassName,
         StorageClassResourceUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, storageClassName,
-            contentType, accept, properties, Context.NONE);
+        return updateWithResponse(resourceUri, storageClassName, properties, Context.NONE);
     }
 
     /**
@@ -498,10 +421,8 @@ public final class StorageClassClientImpl implements StorageClassClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceUri, String storageClassName,
         StorageClassResourceUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, storageClassName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -525,39 +446,14 @@ public final class StorageClassClientImpl implements StorageClassClient {
             this.client.getContext());
     }
 
-    /**
-     * Update a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a StorageClass resource for an Arc connected cluster
-     * (Microsoft.Kubernetes/connectedClusters).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StorageClassResourceInner>, StorageClassResourceInner> beginUpdate(String resourceUri,
         String storageClassName, StorageClassResourceUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceUri, storageClassName, properties);
-        return this.client.<StorageClassResourceInner, StorageClassResourceInner>getLroResult(response,
-            StorageClassResourceInner.class, StorageClassResourceInner.class, Context.NONE);
+        return beginUpdate(resourceUri, storageClassName, properties, Context.NONE);
     }
 
-    /**
-     * Update a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of a StorageClass resource for an Arc connected cluster
-     * (Microsoft.Kubernetes/connectedClusters).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<StorageClassResourceInner>, StorageClassResourceInner> beginUpdate(String resourceUri,
         String storageClassName, StorageClassResourceUpdate properties, Context context) {
@@ -585,39 +481,18 @@ public final class StorageClassClientImpl implements StorageClassClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a StorageClass resource for an Arc connected cluster (Microsoft.Kubernetes/connectedClusters).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageClassResourceInner update(String resourceUri, String storageClassName,
         StorageClassResourceUpdate properties) {
-        return beginUpdate(resourceUri, storageClassName, properties).getFinalResult();
+        return update(resourceUri, storageClassName, properties, Context.NONE);
     }
 
-    /**
-     * Update a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a StorageClass resource for an Arc connected cluster (Microsoft.Kubernetes/connectedClusters).
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public StorageClassResourceInner update(String resourceUri, String storageClassName,
         StorageClassResourceUpdate properties, Context context) {
-        return beginUpdate(resourceUri, storageClassName, properties, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceUri, storageClassName, properties, context));
     }
 
     /**
@@ -632,10 +507,8 @@ public final class StorageClassClientImpl implements StorageClassClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceUri, String storageClassName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                storageClassName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            resourceUri, storageClassName, context), () -> this.client.getContext());
     }
 
     /**
@@ -650,8 +523,7 @@ public final class StorageClassClientImpl implements StorageClassClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceUri, String storageClassName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, storageClassName,
-            Context.NONE);
+        return deleteWithResponse(resourceUri, storageClassName, Context.NONE);
     }
 
     /**
@@ -688,33 +560,13 @@ public final class StorageClassClientImpl implements StorageClassClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri, String storageClassName) {
-        Response<BinaryData> response = deleteWithResponse(resourceUri, storageClassName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceUri, storageClassName, Context.NONE);
     }
 
-    /**
-     * Delete a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceUri, String storageClassName,
         Context context) {
@@ -737,33 +589,16 @@ public final class StorageClassClientImpl implements StorageClassClient {
         return beginDeleteAsync(resourceUri, storageClassName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, String storageClassName) {
-        beginDelete(resourceUri, storageClassName).getFinalResult();
+        delete(resourceUri, storageClassName, Context.NONE);
     }
 
-    /**
-     * Delete a StorageClassResource.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param storageClassName The name of the the storage class.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceUri, String storageClassName, Context context) {
-        beginDelete(resourceUri, storageClassName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceUri, storageClassName, context));
     }
 
     /**
@@ -778,13 +613,11 @@ public final class StorageClassClientImpl implements StorageClassClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StorageClassResourceInner>> listSinglePageAsync(String resourceUri) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri,
-                accept, context))
-            .<PagedResponse<StorageClassResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -805,24 +638,6 @@ public final class StorageClassClientImpl implements StorageClassClient {
      * List StorageClassResource resources by parent.
      * 
      * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StorageClassResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<StorageClassResourceInner> listSinglePage(String resourceUri) {
-        final String accept = "application/json";
-        Response<StorageClassResourceListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), resourceUri, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List StorageClassResource resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -831,37 +646,18 @@ public final class StorageClassClientImpl implements StorageClassClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StorageClassResourceInner> listSinglePage(String resourceUri, Context context) {
-        final String accept = "application/json";
-        Response<StorageClassResourceListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), resourceUri, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<StorageClassResourceListResult> res = service.listSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), resourceUri, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List StorageClassResource resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StorageClassResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StorageClassResourceInner> list(String resourceUri) {
-        return new PagedIterable<>(() -> listSinglePage(resourceUri), nextLink -> listNextSinglePage(nextLink));
+        return list(resourceUri, Context.NONE);
     }
 
-    /**
-     * List StorageClassResource resources by parent.
-     * 
-     * @param resourceUri The fully qualified Azure Resource manager identifier of the resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a StorageClassResource list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<StorageClassResourceInner> list(String resourceUri, Context context) {
         return new PagedIterable<>(() -> listSinglePage(resourceUri, context),
@@ -880,11 +676,10 @@ public final class StorageClassClientImpl implements StorageClassClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<StorageClassResourceInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<StorageClassResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -898,11 +693,7 @@ public final class StorageClassClientImpl implements StorageClassClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StorageClassResourceInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<StorageClassResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -917,10 +708,8 @@ public final class StorageClassClientImpl implements StorageClassClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<StorageClassResourceInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<StorageClassResourceListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

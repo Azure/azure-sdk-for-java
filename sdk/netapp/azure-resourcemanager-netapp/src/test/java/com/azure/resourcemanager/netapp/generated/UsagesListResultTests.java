@@ -12,8 +12,8 @@ public final class UsagesListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         UsagesListResult model = BinaryData.fromString(
-            "{\"value\":[{\"id\":\"yifrkgwltxeqipx\",\"name\":{\"value\":\"yimsfayorpr\",\"localizedValue\":\"kj\"},\"properties\":{\"currentValue\":535821892,\"limit\":1435976070,\"unit\":\"nsmjkwynqxaekqs\"}},{\"id\":\"vwjtqpkevmyltjc\",\"name\":{\"value\":\"xklurcclfgxannno\",\"localizedValue\":\"zposewxigpxvkqm\"},\"properties\":{\"currentValue\":1232927415,\"limit\":1730803743,\"unit\":\"fdfa\"}}],\"nextLink\":\"yzyzeyuu\"}")
+            "{\"value\":[{\"id\":\"dm\",\"name\":{\"value\":\"jfoknubnoitpkp\",\"localizedValue\":\"rgdg\"},\"properties\":{\"currentValue\":1120237125,\"limit\":857070249,\"unit\":\"sw\"}},{\"id\":\"yxp\",\"name\":{\"value\":\"we\",\"localizedValue\":\"l\"},\"properties\":{\"currentValue\":2138297236,\"limit\":588976702,\"unit\":\"z\"}}],\"nextLink\":\"aq\"}")
             .toObject(UsagesListResult.class);
-        Assertions.assertEquals("yzyzeyuu", model.nextLink());
+        Assertions.assertEquals("aq", model.nextLink());
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -134,12 +133,8 @@ public final class AlertOperationResultInner implements JsonSerializable<AlertOp
      * @throws IOException If an error occurs while reading the AlertOperationResultInner.
      */
     public static AlertOperationResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AlertOperationResultInner deserializedAlertOperationResultInner = new AlertOperationResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.authorization.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AlertOperationResultInner::new, (deserializedAlertOperationResultInner, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedAlertOperationResultInner.id = reader.getString();
                 } else if ("status".equals(fieldName)) {
@@ -157,9 +152,6 @@ public final class AlertOperationResultInner implements JsonSerializable<AlertOp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAlertOperationResultInner;
-        });
+            });
     }
 }

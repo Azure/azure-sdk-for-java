@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.compute.models.ApiError;
 import com.azure.resourcemanager.compute.models.PatchOperationStatus;
@@ -182,13 +181,9 @@ public final class VirtualMachineAssessPatchesResultInner
      * @throws IOException If an error occurs while reading the VirtualMachineAssessPatchesResultInner.
      */
     public static VirtualMachineAssessPatchesResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VirtualMachineAssessPatchesResultInner deserializedVirtualMachineAssessPatchesResultInner
-                = new VirtualMachineAssessPatchesResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VirtualMachineAssessPatchesResultInner::new,
+            (deserializedVirtualMachineAssessPatchesResultInner, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedVirtualMachineAssessPatchesResultInner.status
                         = PatchOperationStatus.fromString(reader.getString());
@@ -215,9 +210,6 @@ public final class VirtualMachineAssessPatchesResultInner
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVirtualMachineAssessPatchesResultInner;
-        });
+            });
     }
 }

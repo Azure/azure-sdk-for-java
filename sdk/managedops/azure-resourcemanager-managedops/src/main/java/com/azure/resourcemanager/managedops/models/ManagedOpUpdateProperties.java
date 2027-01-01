@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managedops.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,14 @@ public final class ManagedOpUpdateProperties implements JsonSerializable<Managed
      * @throws IOException If an error occurs while reading the ManagedOpUpdateProperties.
      */
     public static ManagedOpUpdateProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedOpUpdateProperties deserializedManagedOpUpdateProperties = new ManagedOpUpdateProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managedops.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ManagedOpUpdateProperties::new, (deserializedManagedOpUpdateProperties, fieldName, reader) -> {
                 if ("desiredConfiguration".equals(fieldName)) {
                     deserializedManagedOpUpdateProperties.desiredConfiguration
                         = DesiredConfigurationUpdate.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedManagedOpUpdateProperties;
-        });
+            });
     }
 }

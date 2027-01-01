@@ -7,7 +7,6 @@ package com.azure.resourcemanager.iotfirmwaredefense.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class GenerateUploadUrlRequest implements JsonSerializable<Generate
      * @throws IOException If an error occurs while reading the GenerateUploadUrlRequest.
      */
     public static GenerateUploadUrlRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GenerateUploadUrlRequest deserializedGenerateUploadUrlRequest = new GenerateUploadUrlRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iotfirmwaredefense.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GenerateUploadUrlRequest::new, (deserializedGenerateUploadUrlRequest, fieldName, reader) -> {
                 if ("firmwareId".equals(fieldName)) {
                     deserializedGenerateUploadUrlRequest.firmwareId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGenerateUploadUrlRequest;
-        });
+            });
     }
 }

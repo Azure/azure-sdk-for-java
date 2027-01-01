@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -80,12 +79,8 @@ public final class RuleResultsProperties implements JsonSerializable<RuleResults
      * @throws IOException If an error occurs while reading the RuleResultsProperties.
      */
     public static RuleResultsProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RuleResultsProperties deserializedRuleResultsProperties = new RuleResultsProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RuleResultsProperties::new, (deserializedRuleResultsProperties, fieldName, reader) -> {
                 if ("results".equals(fieldName)) {
                     List<List<String>> results
                         = reader.readArray(reader1 -> reader1.readArray(reader2 -> reader2.getString()));
@@ -95,9 +90,6 @@ public final class RuleResultsProperties implements JsonSerializable<RuleResults
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRuleResultsProperties;
-        });
+            });
     }
 }

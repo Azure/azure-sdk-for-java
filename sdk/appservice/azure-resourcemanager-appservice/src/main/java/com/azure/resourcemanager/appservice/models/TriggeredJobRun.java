@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -218,12 +217,8 @@ public final class TriggeredJobRun implements JsonSerializable<TriggeredJobRun> 
      * @throws IOException If an error occurs while reading the TriggeredJobRun.
      */
     public static TriggeredJobRun fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TriggeredJobRun deserializedTriggeredJobRun = new TriggeredJobRun();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appservice.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TriggeredJobRun::new, (deserializedTriggeredJobRun, fieldName, reader) -> {
                 if ("web_job_id".equals(fieldName)) {
                     deserializedTriggeredJobRun.webJobId = reader.getString();
                 } else if ("web_job_name".equals(fieldName)) {
@@ -251,9 +246,6 @@ public final class TriggeredJobRun implements JsonSerializable<TriggeredJobRun> 
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTriggeredJobRun;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dashboard.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -97,12 +96,8 @@ public final class Users implements JsonSerializable<Users> {
      * @throws IOException If an error occurs while reading the Users.
      */
     public static Users fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Users deserializedUsers = new Users();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dashboard.implementation.ResourceManagerUtils.readObject(jsonReader,
+            Users::new, (deserializedUsers, fieldName, reader) -> {
                 if ("viewersCanEdit".equals(fieldName)) {
                     deserializedUsers.viewersCanEdit = reader.getNullable(JsonReader::getBoolean);
                 } else if ("editorsCanAdmin".equals(fieldName)) {
@@ -110,9 +105,6 @@ public final class Users implements JsonSerializable<Users> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedUsers;
-        });
+            });
     }
 }

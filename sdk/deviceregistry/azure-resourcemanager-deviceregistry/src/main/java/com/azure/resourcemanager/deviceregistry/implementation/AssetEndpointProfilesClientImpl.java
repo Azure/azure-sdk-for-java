@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.deviceregistry.implementation;
 
+import static com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.deviceregistry.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.deviceregistry.fluent.AssetEndpointProfilesClient;
@@ -218,6 +219,8 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a AssetEndpointProfile.
      * 
@@ -231,11 +234,9 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AssetEndpointProfileInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String assetEndpointProfileName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -255,35 +256,15 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AssetEndpointProfile along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AssetEndpointProfileInner> getByResourceGroupWithResponse(String resourceGroupName,
         String assetEndpointProfileName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a AssetEndpointProfile.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssetEndpointProfileInner getByResourceGroup(String resourceGroupName, String assetEndpointProfileName) {
         return getByResourceGroupWithResponse(resourceGroupName, assetEndpointProfileName, Context.NONE).getValue();
@@ -303,13 +284,9 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrReplaceWithResponseAsync(String resourceGroupName,
         String assetEndpointProfileName, AssetEndpointProfileInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrReplace(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, contentType, accept,
-                resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrReplace(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -326,11 +303,7 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrReplaceWithResponse(String resourceGroupName, String assetEndpointProfileName,
         AssetEndpointProfileInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrReplaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, contentType, accept, resource,
-            Context.NONE);
+        return createOrReplaceWithResponse(resourceGroupName, assetEndpointProfileName, resource, Context.NONE);
     }
 
     /**
@@ -348,11 +321,9 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrReplaceWithResponse(String resourceGroupName, String assetEndpointProfileName,
         AssetEndpointProfileInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrReplaceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, APPLICATION_JSON,
+            APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -376,38 +347,14 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
             this.client.getContext());
     }
 
-    /**
-     * Create a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of asset Endpoint Profile definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AssetEndpointProfileInner>, AssetEndpointProfileInner> beginCreateOrReplace(
         String resourceGroupName, String assetEndpointProfileName, AssetEndpointProfileInner resource) {
-        Response<BinaryData> response
-            = createOrReplaceWithResponse(resourceGroupName, assetEndpointProfileName, resource);
-        return this.client.<AssetEndpointProfileInner, AssetEndpointProfileInner>getLroResult(response,
-            AssetEndpointProfileInner.class, AssetEndpointProfileInner.class, Context.NONE);
+        return beginCreateOrReplace(resourceGroupName, assetEndpointProfileName, resource, Context.NONE);
     }
 
-    /**
-     * Create a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of asset Endpoint Profile definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AssetEndpointProfileInner>, AssetEndpointProfileInner> beginCreateOrReplace(
         String resourceGroupName, String assetEndpointProfileName, AssetEndpointProfileInner resource,
@@ -436,39 +383,19 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return asset Endpoint Profile definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssetEndpointProfileInner createOrReplace(String resourceGroupName, String assetEndpointProfileName,
         AssetEndpointProfileInner resource) {
-        return beginCreateOrReplace(resourceGroupName, assetEndpointProfileName, resource).getFinalResult();
+        return createOrReplace(resourceGroupName, assetEndpointProfileName, resource, Context.NONE);
     }
 
-    /**
-     * Create a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return asset Endpoint Profile definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssetEndpointProfileInner createOrReplace(String resourceGroupName, String assetEndpointProfileName,
         AssetEndpointProfileInner resource, Context context) {
-        return beginCreateOrReplace(resourceGroupName, assetEndpointProfileName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrReplace(resourceGroupName, assetEndpointProfileName, resource, context));
     }
 
     /**
@@ -485,13 +412,9 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String assetEndpointProfileName, AssetEndpointProfileUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, contentType, accept,
-                properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -508,11 +431,7 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String assetEndpointProfileName,
         AssetEndpointProfileUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, contentType, accept,
-            properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, assetEndpointProfileName, properties, Context.NONE);
     }
 
     /**
@@ -530,11 +449,9 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String assetEndpointProfileName,
         AssetEndpointProfileUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, contentType, accept,
-            properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, APPLICATION_JSON,
+            APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -558,37 +475,14 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
             this.client.getContext());
     }
 
-    /**
-     * Update a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of asset Endpoint Profile definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AssetEndpointProfileInner>, AssetEndpointProfileInner>
         beginUpdate(String resourceGroupName, String assetEndpointProfileName, AssetEndpointProfileUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, assetEndpointProfileName, properties);
-        return this.client.<AssetEndpointProfileInner, AssetEndpointProfileInner>getLroResult(response,
-            AssetEndpointProfileInner.class, AssetEndpointProfileInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, assetEndpointProfileName, properties, Context.NONE);
     }
 
-    /**
-     * Update a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of asset Endpoint Profile definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AssetEndpointProfileInner>, AssetEndpointProfileInner> beginUpdate(
         String resourceGroupName, String assetEndpointProfileName, AssetEndpointProfileUpdate properties,
@@ -617,39 +511,19 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return asset Endpoint Profile definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssetEndpointProfileInner update(String resourceGroupName, String assetEndpointProfileName,
         AssetEndpointProfileUpdate properties) {
-        return beginUpdate(resourceGroupName, assetEndpointProfileName, properties).getFinalResult();
+        return update(resourceGroupName, assetEndpointProfileName, properties, Context.NONE);
     }
 
-    /**
-     * Update a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return asset Endpoint Profile definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AssetEndpointProfileInner update(String resourceGroupName, String assetEndpointProfileName,
         AssetEndpointProfileUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, assetEndpointProfileName, properties, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, assetEndpointProfileName, properties, context));
     }
 
     /**
@@ -665,10 +539,10 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String assetEndpointProfileName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -683,8 +557,7 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String assetEndpointProfileName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, assetEndpointProfileName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, assetEndpointProfileName, Context.NONE);
     }
 
     /**
@@ -723,33 +596,13 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
             this.client.getContext());
     }
 
-    /**
-     * Delete a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String assetEndpointProfileName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, assetEndpointProfileName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, assetEndpointProfileName, Context.NONE);
     }
 
-    /**
-     * Delete a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String assetEndpointProfileName,
         Context context) {
@@ -773,33 +626,16 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String assetEndpointProfileName) {
-        beginDelete(resourceGroupName, assetEndpointProfileName).getFinalResult();
+        delete(resourceGroupName, assetEndpointProfileName, Context.NONE);
     }
 
-    /**
-     * Delete a AssetEndpointProfile.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param assetEndpointProfileName Asset Endpoint Profile name parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String assetEndpointProfileName, Context context) {
-        beginDelete(resourceGroupName, assetEndpointProfileName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, assetEndpointProfileName, context));
     }
 
     /**
@@ -815,13 +651,12 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AssetEndpointProfileInner>>
         listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<AssetEndpointProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -843,24 +678,6 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
      * List AssetEndpointProfile resources by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AssetEndpointProfile list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AssetEndpointProfileInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<AssetEndpointProfileListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List AssetEndpointProfile resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -870,38 +687,18 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssetEndpointProfileInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<AssetEndpointProfileListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List AssetEndpointProfile resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AssetEndpointProfile list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AssetEndpointProfileInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List AssetEndpointProfile resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AssetEndpointProfile list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AssetEndpointProfileInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -918,13 +715,12 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AssetEndpointProfileInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<AssetEndpointProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -943,22 +739,6 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     /**
      * List AssetEndpointProfile resources by subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AssetEndpointProfile list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AssetEndpointProfileInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<AssetEndpointProfileListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List AssetEndpointProfile resources by subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -967,34 +747,18 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssetEndpointProfileInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<AssetEndpointProfileListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List AssetEndpointProfile resources by subscription ID.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AssetEndpointProfile list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AssetEndpointProfileInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List AssetEndpointProfile resources by subscription ID.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a AssetEndpointProfile list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AssetEndpointProfileInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1013,13 +777,10 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AssetEndpointProfileInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AssetEndpointProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1033,11 +794,7 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssetEndpointProfileInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AssetEndpointProfileListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1053,11 +810,9 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssetEndpointProfileInner> listByResourceGroupNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<AssetEndpointProfileListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1072,13 +827,10 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AssetEndpointProfileInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AssetEndpointProfileInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1092,11 +844,7 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssetEndpointProfileInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AssetEndpointProfileListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1112,10 +860,8 @@ public final class AssetEndpointProfilesClientImpl implements AssetEndpointProfi
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AssetEndpointProfileInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<AssetEndpointProfileListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

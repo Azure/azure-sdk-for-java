@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -129,12 +128,8 @@ public final class MessagingEndpointProperties implements JsonSerializable<Messa
      * @throws IOException If an error occurs while reading the MessagingEndpointProperties.
      */
     public static MessagingEndpointProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MessagingEndpointProperties deserializedMessagingEndpointProperties = new MessagingEndpointProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.iothub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MessagingEndpointProperties::new, (deserializedMessagingEndpointProperties, fieldName, reader) -> {
                 if ("lockDurationAsIso8601".equals(fieldName)) {
                     deserializedMessagingEndpointProperties.lockDurationAsIso8601
                         = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
@@ -146,9 +141,6 @@ public final class MessagingEndpointProperties implements JsonSerializable<Messa
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMessagingEndpointProperties;
-        });
+            });
     }
 }

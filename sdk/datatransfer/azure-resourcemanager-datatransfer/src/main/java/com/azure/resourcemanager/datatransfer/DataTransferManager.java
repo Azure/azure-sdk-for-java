@@ -30,14 +30,18 @@ import com.azure.resourcemanager.datatransfer.implementation.ConnectionsImpl;
 import com.azure.resourcemanager.datatransfer.implementation.DataTransferManagementClientBuilder;
 import com.azure.resourcemanager.datatransfer.implementation.FlowProfilesImpl;
 import com.azure.resourcemanager.datatransfer.implementation.FlowsImpl;
+import com.azure.resourcemanager.datatransfer.implementation.MessagingTransferFlowsImpl;
 import com.azure.resourcemanager.datatransfer.implementation.OperationsImpl;
 import com.azure.resourcemanager.datatransfer.implementation.PipelinesImpl;
+import com.azure.resourcemanager.datatransfer.implementation.StorageTransferFlowsImpl;
 import com.azure.resourcemanager.datatransfer.models.AzureDataTransfers;
 import com.azure.resourcemanager.datatransfer.models.Connections;
 import com.azure.resourcemanager.datatransfer.models.FlowProfiles;
 import com.azure.resourcemanager.datatransfer.models.Flows;
+import com.azure.resourcemanager.datatransfer.models.MessagingTransferFlows;
 import com.azure.resourcemanager.datatransfer.models.Operations;
 import com.azure.resourcemanager.datatransfer.models.Pipelines;
+import com.azure.resourcemanager.datatransfer.models.StorageTransferFlows;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -48,17 +52,22 @@ import java.util.stream.Collectors;
 
 /**
  * Entry point to DataTransferManager.
+ * Azure Data Transfer service resource provider.
  */
 public final class DataTransferManager {
     private Operations operations;
 
-    private FlowProfiles flowProfiles;
-
-    private Pipelines pipelines;
-
     private Connections connections;
 
     private Flows flows;
+
+    private Pipelines pipelines;
+
+    private FlowProfiles flowProfiles;
+
+    private StorageTransferFlows storageTransferFlows;
+
+    private MessagingTransferFlows messagingTransferFlows;
 
     private AzureDataTransfers azureDataTransfers;
 
@@ -290,30 +299,6 @@ public final class DataTransferManager {
     }
 
     /**
-     * Gets the resource collection API of FlowProfiles. It manages FlowProfile.
-     * 
-     * @return Resource collection API of FlowProfiles.
-     */
-    public FlowProfiles flowProfiles() {
-        if (this.flowProfiles == null) {
-            this.flowProfiles = new FlowProfilesImpl(clientObject.getFlowProfiles(), this);
-        }
-        return flowProfiles;
-    }
-
-    /**
-     * Gets the resource collection API of Pipelines. It manages Pipeline.
-     * 
-     * @return Resource collection API of Pipelines.
-     */
-    public Pipelines pipelines() {
-        if (this.pipelines == null) {
-            this.pipelines = new PipelinesImpl(clientObject.getPipelines(), this);
-        }
-        return pipelines;
-    }
-
-    /**
      * Gets the resource collection API of Connections. It manages Connection.
      * 
      * @return Resource collection API of Connections.
@@ -335,6 +320,55 @@ public final class DataTransferManager {
             this.flows = new FlowsImpl(clientObject.getFlows(), this);
         }
         return flows;
+    }
+
+    /**
+     * Gets the resource collection API of Pipelines. It manages Pipeline.
+     *
+     * @return Resource collection API of Pipelines.
+     */
+    public Pipelines pipelines() {
+        if (this.pipelines == null) {
+            this.pipelines = new PipelinesImpl(clientObject.getPipelines(), this);
+        }
+        return pipelines;
+    }
+
+    /**
+     * Gets the resource collection API of FlowProfiles. It manages FlowProfile.
+     *
+     * @return Resource collection API of FlowProfiles.
+     */
+    public FlowProfiles flowProfiles() {
+        if (this.flowProfiles == null) {
+            this.flowProfiles = new FlowProfilesImpl(clientObject.getFlowProfiles(), this);
+        }
+        return flowProfiles;
+    }
+
+    /**
+     * Gets the resource collection API of StorageTransferFlows. It manages StorageTransferFlow.
+     * 
+     * @return Resource collection API of StorageTransferFlows.
+     */
+    public StorageTransferFlows storageTransferFlows() {
+        if (this.storageTransferFlows == null) {
+            this.storageTransferFlows = new StorageTransferFlowsImpl(clientObject.getStorageTransferFlows(), this);
+        }
+        return storageTransferFlows;
+    }
+
+    /**
+     * Gets the resource collection API of MessagingTransferFlows. It manages MessagingTransferFlow.
+     * 
+     * @return Resource collection API of MessagingTransferFlows.
+     */
+    public MessagingTransferFlows messagingTransferFlows() {
+        if (this.messagingTransferFlows == null) {
+            this.messagingTransferFlows
+                = new MessagingTransferFlowsImpl(clientObject.getMessagingTransferFlows(), this);
+        }
+        return messagingTransferFlows;
     }
 
     /**

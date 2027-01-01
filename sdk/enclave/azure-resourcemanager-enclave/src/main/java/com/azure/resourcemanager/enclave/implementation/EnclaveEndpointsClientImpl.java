@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.enclave.implementation;
 
+import static com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.enclave.fluent.EnclaveEndpointsClient;
@@ -278,6 +279,8 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a EnclaveEndpointResource.
      * 
@@ -292,12 +295,9 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<EnclaveEndpointResourceInner>> getWithResponseAsync(String resourceGroupName,
         String virtualEnclaveName, String enclaveEndpointName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -318,37 +318,15 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a EnclaveEndpointResource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<EnclaveEndpointResourceInner> getWithResponse(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, virtualEnclaveName, enclaveEndpointName, accept, context);
+            resourceGroupName, virtualEnclaveName, enclaveEndpointName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a EnclaveEndpointResource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EnclaveEndpointResourceInner get(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName) {
@@ -370,13 +348,9 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String virtualEnclaveName, String enclaveEndpointName, EnclaveEndpointResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName,
-                contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -394,11 +368,8 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, EnclaveEndpointResourceInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName, contentType,
-            accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, virtualEnclaveName, enclaveEndpointName, resource,
+            Context.NONE);
     }
 
     /**
@@ -417,11 +388,9 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, EnclaveEndpointResourceInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -447,41 +416,15 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
             this.client.getContext());
     }
 
-    /**
-     * Create a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of enclaveEndpoint Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EnclaveEndpointResourceInner>, EnclaveEndpointResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String virtualEnclaveName, String enclaveEndpointName,
         EnclaveEndpointResourceInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, virtualEnclaveName, enclaveEndpointName, resource);
-        return this.client.<EnclaveEndpointResourceInner, EnclaveEndpointResourceInner>getLroResult(response,
-            EnclaveEndpointResourceInner.class, EnclaveEndpointResourceInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, virtualEnclaveName, enclaveEndpointName, resource, Context.NONE);
     }
 
-    /**
-     * Create a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of enclaveEndpoint Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EnclaveEndpointResourceInner>, EnclaveEndpointResourceInner> beginCreateOrUpdate(
         String resourceGroupName, String virtualEnclaveName, String enclaveEndpointName,
@@ -511,43 +454,19 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return enclaveEndpoint Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EnclaveEndpointResourceInner createOrUpdate(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, EnclaveEndpointResourceInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, virtualEnclaveName, enclaveEndpointName, resource)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, virtualEnclaveName, enclaveEndpointName, resource, Context.NONE);
     }
 
-    /**
-     * Create a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return enclaveEndpoint Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EnclaveEndpointResourceInner createOrUpdate(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, EnclaveEndpointResourceInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, virtualEnclaveName, enclaveEndpointName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, virtualEnclaveName, enclaveEndpointName, resource, context));
     }
 
     /**
@@ -565,13 +484,9 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String virtualEnclaveName, String enclaveEndpointName, EnclaveEndpointPatchModel properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName,
-                contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -589,11 +504,7 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, EnclaveEndpointPatchModel properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName, contentType,
-            accept, properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, virtualEnclaveName, enclaveEndpointName, properties, Context.NONE);
     }
 
     /**
@@ -612,11 +523,9 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, EnclaveEndpointPatchModel properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName, contentType,
-            accept, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -642,41 +551,15 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
             this.client.getContext());
     }
 
-    /**
-     * Update a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of enclaveEndpoint Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EnclaveEndpointResourceInner>, EnclaveEndpointResourceInner> beginUpdate(
         String resourceGroupName, String virtualEnclaveName, String enclaveEndpointName,
         EnclaveEndpointPatchModel properties) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, virtualEnclaveName, enclaveEndpointName, properties);
-        return this.client.<EnclaveEndpointResourceInner, EnclaveEndpointResourceInner>getLroResult(response,
-            EnclaveEndpointResourceInner.class, EnclaveEndpointResourceInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, virtualEnclaveName, enclaveEndpointName, properties, Context.NONE);
     }
 
-    /**
-     * Update a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of enclaveEndpoint Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<EnclaveEndpointResourceInner>, EnclaveEndpointResourceInner> beginUpdate(
         String resourceGroupName, String virtualEnclaveName, String enclaveEndpointName,
@@ -706,42 +589,19 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return enclaveEndpoint Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EnclaveEndpointResourceInner update(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, EnclaveEndpointPatchModel properties) {
-        return beginUpdate(resourceGroupName, virtualEnclaveName, enclaveEndpointName, properties).getFinalResult();
+        return update(resourceGroupName, virtualEnclaveName, enclaveEndpointName, properties, Context.NONE);
     }
 
-    /**
-     * Update a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return enclaveEndpoint Model Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public EnclaveEndpointResourceInner update(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, EnclaveEndpointPatchModel properties, Context context) {
-        return beginUpdate(resourceGroupName, virtualEnclaveName, enclaveEndpointName, properties, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, virtualEnclaveName, enclaveEndpointName, properties, context));
     }
 
     /**
@@ -758,10 +618,10 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String virtualEnclaveName, String enclaveEndpointName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -778,8 +638,7 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, virtualEnclaveName, enclaveEndpointName, Context.NONE);
     }
 
     /**
@@ -821,36 +680,14 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
             this.client.getContext());
     }
 
-    /**
-     * Delete a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, virtualEnclaveName, enclaveEndpointName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, virtualEnclaveName, enclaveEndpointName, Context.NONE);
     }
 
-    /**
-     * Delete a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, Context context) {
@@ -876,36 +713,18 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String virtualEnclaveName, String enclaveEndpointName) {
-        beginDelete(resourceGroupName, virtualEnclaveName, enclaveEndpointName).getFinalResult();
+        delete(resourceGroupName, virtualEnclaveName, enclaveEndpointName, Context.NONE);
     }
 
-    /**
-     * Delete a EnclaveEndpointResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String virtualEnclaveName, String enclaveEndpointName,
         Context context) {
-        beginDelete(resourceGroupName, virtualEnclaveName, enclaveEndpointName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, virtualEnclaveName, enclaveEndpointName, context));
     }
 
     /**
@@ -922,14 +741,12 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EnclaveEndpointResourceInner>>
         listByEnclaveResourceSinglePageAsync(String resourceGroupName, String virtualEnclaveName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByEnclaveResource(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, accept, context))
-            .<PagedResponse<EnclaveEndpointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByEnclaveResource(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -954,27 +771,6 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EnclaveEndpointResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EnclaveEndpointResourceInner> listByEnclaveResourceSinglePage(String resourceGroupName,
-        String virtualEnclaveName) {
-        final String accept = "application/json";
-        Response<EnclaveEndpointResourceListResult> res
-            = service.listByEnclaveResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List EnclaveEndpointResource resources by EnclaveResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -984,44 +780,20 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EnclaveEndpointResourceInner> listByEnclaveResourceSinglePage(String resourceGroupName,
         String virtualEnclaveName, Context context) {
-        final String accept = "application/json";
         Response<EnclaveEndpointResourceListResult> res
             = service.listByEnclaveResourceSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List EnclaveEndpointResource resources by EnclaveResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EnclaveEndpointResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EnclaveEndpointResourceInner> listByEnclaveResource(String resourceGroupName,
         String virtualEnclaveName) {
-        return new PagedIterable<>(() -> listByEnclaveResourceSinglePage(resourceGroupName, virtualEnclaveName),
-            nextLink -> listByEnclaveResourceNextSinglePage(nextLink));
+        return listByEnclaveResource(resourceGroupName, virtualEnclaveName, Context.NONE);
     }
 
-    /**
-     * List EnclaveEndpointResource resources by EnclaveResource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EnclaveEndpointResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EnclaveEndpointResourceInner> listByEnclaveResource(String resourceGroupName,
         String virtualEnclaveName, Context context) {
@@ -1043,13 +815,12 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EnclaveEndpointResourceInner>>
         listBySubscriptionSinglePageAsync(String virtualEnclaveName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), virtualEnclaveName, accept, context))
-            .<PagedResponse<EnclaveEndpointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listBySubscription(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), virtualEnclaveName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1071,24 +842,6 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
      * List EnclaveEndpointResource resources by subscription ID.
      * 
      * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EnclaveEndpointResource list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<EnclaveEndpointResourceInner> listBySubscriptionSinglePage(String virtualEnclaveName) {
-        final String accept = "application/json";
-        Response<EnclaveEndpointResourceListResult> res = service.listBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), virtualEnclaveName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List EnclaveEndpointResource resources by subscription ID.
-     * 
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -1098,40 +851,19 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EnclaveEndpointResourceInner> listBySubscriptionSinglePage(String virtualEnclaveName,
         Context context) {
-        final String accept = "application/json";
-        Response<EnclaveEndpointResourceListResult> res = service.listBySubscriptionSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), virtualEnclaveName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<EnclaveEndpointResourceListResult> res
+            = service.listBySubscriptionSync(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), virtualEnclaveName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List EnclaveEndpointResource resources by subscription ID.
-     * 
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EnclaveEndpointResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EnclaveEndpointResourceInner> listBySubscription(String virtualEnclaveName) {
-        return new PagedIterable<>(() -> listBySubscriptionSinglePage(virtualEnclaveName),
-            nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return listBySubscription(virtualEnclaveName, Context.NONE);
     }
 
-    /**
-     * List EnclaveEndpointResource resources by subscription ID.
-     * 
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a EnclaveEndpointResource list operation as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<EnclaveEndpointResourceInner> listBySubscription(String virtualEnclaveName, Context context) {
         return new PagedIterable<>(() -> listBySubscriptionSinglePage(virtualEnclaveName, context),
@@ -1154,13 +886,9 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> handleApprovalCreationWithResponseAsync(String resourceGroupName,
         String virtualEnclaveName, String enclaveEndpointName, ApprovalCallbackRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.handleApprovalCreation(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName,
-                enclaveEndpointName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.handleApprovalCreation(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName,
+            enclaveEndpointName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1178,11 +906,8 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> handleApprovalCreationWithResponse(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, ApprovalCallbackRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.handleApprovalCreationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName, contentType,
-            accept, body, Context.NONE);
+        return handleApprovalCreationWithResponse(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body,
+            Context.NONE);
     }
 
     /**
@@ -1201,11 +926,9 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> handleApprovalCreationWithResponse(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, ApprovalCallbackRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.handleApprovalCreationSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1231,40 +954,15 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
             this.client.getContext());
     }
 
-    /**
-     * Callback that triggers on approval state change.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response body after handling of approvalCallbackRequest.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ApprovalActionResponseInner>, ApprovalActionResponseInner> beginHandleApprovalCreation(
         String resourceGroupName, String virtualEnclaveName, String enclaveEndpointName, ApprovalCallbackRequest body) {
-        Response<BinaryData> response
-            = handleApprovalCreationWithResponse(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body);
-        return this.client.<ApprovalActionResponseInner, ApprovalActionResponseInner>getLroResult(response,
-            ApprovalActionResponseInner.class, ApprovalActionResponseInner.class, Context.NONE);
+        return beginHandleApprovalCreation(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body,
+            Context.NONE);
     }
 
-    /**
-     * Callback that triggers on approval state change.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response body after handling of approvalCallbackRequest.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ApprovalActionResponseInner>, ApprovalActionResponseInner> beginHandleApprovalCreation(
         String resourceGroupName, String virtualEnclaveName, String enclaveEndpointName, ApprovalCallbackRequest body,
@@ -1294,43 +992,19 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Callback that triggers on approval state change.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response body after handling of approvalCallbackRequest.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApprovalActionResponseInner handleApprovalCreation(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, ApprovalCallbackRequest body) {
-        return beginHandleApprovalCreation(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body)
-            .getFinalResult();
+        return handleApprovalCreation(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body, Context.NONE);
     }
 
-    /**
-     * Callback that triggers on approval state change.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response body after handling of approvalCallbackRequest.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApprovalActionResponseInner handleApprovalCreation(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, ApprovalCallbackRequest body, Context context) {
-        return beginHandleApprovalCreation(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginHandleApprovalCreation(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body, context));
     }
 
     /**
@@ -1349,13 +1023,9 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> handleApprovalDeletionWithResponseAsync(String resourceGroupName,
         String virtualEnclaveName, String enclaveEndpointName, ApprovalDeletionCallbackRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.handleApprovalDeletion(this.client.getEndpoint(),
-                this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName,
-                enclaveEndpointName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.handleApprovalDeletion(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName,
+            enclaveEndpointName, APPLICATION_JSON, APPLICATION_JSON, body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1373,11 +1043,8 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> handleApprovalDeletionWithResponse(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, ApprovalDeletionCallbackRequest body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.handleApprovalDeletionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName, contentType,
-            accept, body, Context.NONE);
+        return handleApprovalDeletionWithResponse(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body,
+            Context.NONE);
     }
 
     /**
@@ -1396,11 +1063,9 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> handleApprovalDeletionWithResponse(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, ApprovalDeletionCallbackRequest body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.handleApprovalDeletionSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName, contentType,
-            accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, virtualEnclaveName, enclaveEndpointName,
+            APPLICATION_JSON, APPLICATION_JSON, body, context);
     }
 
     /**
@@ -1426,41 +1091,16 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
             this.client.getContext());
     }
 
-    /**
-     * Callback that triggers on approval deletion state change.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response body after handling of approvalCallbackRequest.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ApprovalActionResponseInner>, ApprovalActionResponseInner> beginHandleApprovalDeletion(
         String resourceGroupName, String virtualEnclaveName, String enclaveEndpointName,
         ApprovalDeletionCallbackRequest body) {
-        Response<BinaryData> response
-            = handleApprovalDeletionWithResponse(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body);
-        return this.client.<ApprovalActionResponseInner, ApprovalActionResponseInner>getLroResult(response,
-            ApprovalActionResponseInner.class, ApprovalActionResponseInner.class, Context.NONE);
+        return beginHandleApprovalDeletion(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body,
+            Context.NONE);
     }
 
-    /**
-     * Callback that triggers on approval deletion state change.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of response body after handling of approvalCallbackRequest.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ApprovalActionResponseInner>, ApprovalActionResponseInner> beginHandleApprovalDeletion(
         String resourceGroupName, String virtualEnclaveName, String enclaveEndpointName,
@@ -1490,43 +1130,19 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Callback that triggers on approval deletion state change.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response body after handling of approvalCallbackRequest.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApprovalActionResponseInner handleApprovalDeletion(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, ApprovalDeletionCallbackRequest body) {
-        return beginHandleApprovalDeletion(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body)
-            .getFinalResult();
+        return handleApprovalDeletion(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body, Context.NONE);
     }
 
-    /**
-     * Callback that triggers on approval deletion state change.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param virtualEnclaveName The name of the enclaveResource Resource.
-     * @param enclaveEndpointName The name of the Enclave Endpoint Resource.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return response body after handling of approvalCallbackRequest.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ApprovalActionResponseInner handleApprovalDeletion(String resourceGroupName, String virtualEnclaveName,
         String enclaveEndpointName, ApprovalDeletionCallbackRequest body, Context context) {
-        return beginHandleApprovalDeletion(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginHandleApprovalDeletion(resourceGroupName, virtualEnclaveName, enclaveEndpointName, body, context));
     }
 
     /**
@@ -1542,13 +1158,10 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EnclaveEndpointResourceInner>>
         listByEnclaveResourceNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByEnclaveResourceNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EnclaveEndpointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByEnclaveResourceNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1562,11 +1175,7 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EnclaveEndpointResourceInner> listByEnclaveResourceNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<EnclaveEndpointResourceListResult> res
-            = service.listByEnclaveResourceNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByEnclaveResourceNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1582,11 +1191,9 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EnclaveEndpointResourceInner> listByEnclaveResourceNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<EnclaveEndpointResourceListResult> res
-            = service.listByEnclaveResourceNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByEnclaveResourceNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1601,13 +1208,10 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<EnclaveEndpointResourceInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<EnclaveEndpointResourceInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1621,11 +1225,7 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EnclaveEndpointResourceInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<EnclaveEndpointResourceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1641,10 +1241,8 @@ public final class EnclaveEndpointsClientImpl implements EnclaveEndpointsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<EnclaveEndpointResourceInner> listBySubscriptionNextSinglePage(String nextLink,
         Context context) {
-        final String accept = "application/json";
         Response<EnclaveEndpointResourceListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

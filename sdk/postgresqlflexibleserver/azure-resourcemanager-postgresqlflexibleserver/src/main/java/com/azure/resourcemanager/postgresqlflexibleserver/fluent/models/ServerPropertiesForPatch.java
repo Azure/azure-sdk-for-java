@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.AuthConfigForPatch;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.BackupForPatch;
@@ -18,7 +17,6 @@ import com.azure.resourcemanager.postgresqlflexibleserver.models.FipsMode;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.HighAvailabilityForPatch;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.MaintenanceWindowForPatch;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.Network;
-import com.azure.resourcemanager.postgresqlflexibleserver.models.PostgresMajorVersion;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.Replica;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.ReplicationRole;
 import com.azure.resourcemanager.postgresqlflexibleserver.models.Storage;
@@ -46,7 +44,7 @@ public final class ServerPropertiesForPatch implements JsonSerializable<ServerPr
     /*
      * Major version of PostgreSQL database engine.
      */
-    private PostgresMajorVersion version;
+    private String version;
 
     /*
      * Storage properties of a server.
@@ -166,7 +164,7 @@ public final class ServerPropertiesForPatch implements JsonSerializable<ServerPr
      * 
      * @return the version value.
      */
-    public PostgresMajorVersion version() {
+    public String version() {
         return this.version;
     }
 
@@ -176,7 +174,7 @@ public final class ServerPropertiesForPatch implements JsonSerializable<ServerPr
      * @param version the version value to set.
      * @return the ServerPropertiesForPatch object itself.
      */
-    public ServerPropertiesForPatch withVersion(PostgresMajorVersion version) {
+    public ServerPropertiesForPatch withVersion(String version) {
         this.version = version;
         return this;
     }
@@ -474,7 +472,7 @@ public final class ServerPropertiesForPatch implements JsonSerializable<ServerPr
     public JsonWriter toJson(JsonWriter jsonWriter) throws IOException {
         jsonWriter.writeStartObject();
         jsonWriter.writeStringField("administratorLoginPassword", this.administratorLoginPassword);
-        jsonWriter.writeStringField("version", this.version == null ? null : this.version.toString());
+        jsonWriter.writeStringField("version", this.version);
         jsonWriter.writeJsonField("storage", this.storage);
         jsonWriter.writeJsonField("backup", this.backup);
         jsonWriter.writeJsonField("highAvailability", this.highAvailability);
@@ -502,18 +500,14 @@ public final class ServerPropertiesForPatch implements JsonSerializable<ServerPr
      * @throws IOException If an error occurs while reading the ServerPropertiesForPatch.
      */
     public static ServerPropertiesForPatch fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServerPropertiesForPatch deserializedServerPropertiesForPatch = new ServerPropertiesForPatch();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils.readObject(
+            jsonReader, ServerPropertiesForPatch::new, (deserializedServerPropertiesForPatch, fieldName, reader) -> {
                 if ("administratorLogin".equals(fieldName)) {
                     deserializedServerPropertiesForPatch.administratorLogin = reader.getString();
                 } else if ("administratorLoginPassword".equals(fieldName)) {
                     deserializedServerPropertiesForPatch.administratorLoginPassword = reader.getString();
                 } else if ("version".equals(fieldName)) {
-                    deserializedServerPropertiesForPatch.version = PostgresMajorVersion.fromString(reader.getString());
+                    deserializedServerPropertiesForPatch.version = reader.getString();
                 } else if ("storage".equals(fieldName)) {
                     deserializedServerPropertiesForPatch.storage = Storage.fromJson(reader);
                 } else if ("backup".equals(fieldName)) {
@@ -546,9 +540,6 @@ public final class ServerPropertiesForPatch implements JsonSerializable<ServerPr
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServerPropertiesForPatch;
-        });
+            });
     }
 }

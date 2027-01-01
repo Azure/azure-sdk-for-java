@@ -14,39 +14,39 @@ public final class OfferDetailTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         OfferDetail model = BinaryData.fromString(
-            "{\"publisherId\":\"wcukjfkgiawxk\",\"id\":\"ryplwckbasyypn\",\"planId\":\"dhsgcba\",\"planName\":\"phejkotynqgoulz\",\"termUnit\":\"dlikwyqkgfgibma\",\"termId\":\"akeqs\",\"privateOfferId\":\"yb\",\"privateOfferIds\":[\"e\",\"qytbciq\",\"ouf\",\"mmnkzsmodmgl\"],\"status\":\"InProgress\"}")
+            "{\"publisherId\":\"iwkuofos\",\"id\":\"ghsauuimjmvxied\",\"planId\":\"ugidyjrr\",\"planName\":\"byao\",\"termUnit\":\"v\",\"termId\":\"csonpclhoco\",\"privateOfferId\":\"lkevle\",\"privateOfferIds\":[\"fbuhfmvfaxkffe\",\"ithlvmezyvshxm\"],\"status\":\"Started\"}")
             .toObject(OfferDetail.class);
-        Assertions.assertEquals("wcukjfkgiawxk", model.publisherId());
-        Assertions.assertEquals("ryplwckbasyypn", model.id());
-        Assertions.assertEquals("dhsgcba", model.planId());
-        Assertions.assertEquals("phejkotynqgoulz", model.planName());
-        Assertions.assertEquals("dlikwyqkgfgibma", model.termUnit());
-        Assertions.assertEquals("akeqs", model.termId());
-        Assertions.assertEquals("yb", model.privateOfferId());
-        Assertions.assertEquals("e", model.privateOfferIds().get(0));
-        Assertions.assertEquals(SaaSOfferStatus.IN_PROGRESS, model.status());
+        Assertions.assertEquals("iwkuofos", model.publisherId());
+        Assertions.assertEquals("ghsauuimjmvxied", model.id());
+        Assertions.assertEquals("ugidyjrr", model.planId());
+        Assertions.assertEquals("byao", model.planName());
+        Assertions.assertEquals("v", model.termUnit());
+        Assertions.assertEquals("csonpclhoco", model.termId());
+        Assertions.assertEquals("lkevle", model.privateOfferId());
+        Assertions.assertEquals("fbuhfmvfaxkffe", model.privateOfferIds().get(0));
+        Assertions.assertEquals(SaaSOfferStatus.STARTED, model.status());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        OfferDetail model = new OfferDetail().withPublisherId("wcukjfkgiawxk")
-            .withId("ryplwckbasyypn")
-            .withPlanId("dhsgcba")
-            .withPlanName("phejkotynqgoulz")
-            .withTermUnit("dlikwyqkgfgibma")
-            .withTermId("akeqs")
-            .withPrivateOfferId("yb")
-            .withPrivateOfferIds(Arrays.asList("e", "qytbciq", "ouf", "mmnkzsmodmgl"))
-            .withStatus(SaaSOfferStatus.IN_PROGRESS);
+        OfferDetail model = new OfferDetail().withPublisherId("iwkuofos")
+            .withId("ghsauuimjmvxied")
+            .withPlanId("ugidyjrr")
+            .withPlanName("byao")
+            .withTermUnit("v")
+            .withTermId("csonpclhoco")
+            .withPrivateOfferId("lkevle")
+            .withPrivateOfferIds(Arrays.asList("fbuhfmvfaxkffe", "ithlvmezyvshxm"))
+            .withStatus(SaaSOfferStatus.STARTED);
         model = BinaryData.fromObject(model).toObject(OfferDetail.class);
-        Assertions.assertEquals("wcukjfkgiawxk", model.publisherId());
-        Assertions.assertEquals("ryplwckbasyypn", model.id());
-        Assertions.assertEquals("dhsgcba", model.planId());
-        Assertions.assertEquals("phejkotynqgoulz", model.planName());
-        Assertions.assertEquals("dlikwyqkgfgibma", model.termUnit());
-        Assertions.assertEquals("akeqs", model.termId());
-        Assertions.assertEquals("yb", model.privateOfferId());
-        Assertions.assertEquals("e", model.privateOfferIds().get(0));
-        Assertions.assertEquals(SaaSOfferStatus.IN_PROGRESS, model.status());
+        Assertions.assertEquals("iwkuofos", model.publisherId());
+        Assertions.assertEquals("ghsauuimjmvxied", model.id());
+        Assertions.assertEquals("ugidyjrr", model.planId());
+        Assertions.assertEquals("byao", model.planName());
+        Assertions.assertEquals("v", model.termUnit());
+        Assertions.assertEquals("csonpclhoco", model.termId());
+        Assertions.assertEquals("lkevle", model.privateOfferId());
+        Assertions.assertEquals("fbuhfmvfaxkffe", model.privateOfferIds().get(0));
+        Assertions.assertEquals(SaaSOfferStatus.STARTED, model.status());
     }
 }

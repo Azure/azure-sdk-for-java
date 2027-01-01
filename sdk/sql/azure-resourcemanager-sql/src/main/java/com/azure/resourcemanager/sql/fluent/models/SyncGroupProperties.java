@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.SyncConflictResolutionPolicy;
 import com.azure.resourcemanager.sql.models.SyncGroupSchema;
@@ -334,12 +333,8 @@ public final class SyncGroupProperties implements JsonSerializable<SyncGroupProp
      * @throws IOException If an error occurs while reading the SyncGroupProperties.
      */
     public static SyncGroupProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SyncGroupProperties deserializedSyncGroupProperties = new SyncGroupProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SyncGroupProperties::new, (deserializedSyncGroupProperties, fieldName, reader) -> {
                 if ("interval".equals(fieldName)) {
                     deserializedSyncGroupProperties.interval = reader.getNullable(JsonReader::getInt);
                 } else if ("lastSyncTime".equals(fieldName)) {
@@ -371,9 +366,6 @@ public final class SyncGroupProperties implements JsonSerializable<SyncGroupProp
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSyncGroupProperties;
-        });
+            });
     }
 }

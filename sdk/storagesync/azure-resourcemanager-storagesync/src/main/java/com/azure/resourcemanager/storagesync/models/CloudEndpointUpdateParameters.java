@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagesync.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,22 +65,14 @@ public final class CloudEndpointUpdateParameters implements JsonSerializable<Clo
      * @throws IOException If an error occurs while reading the CloudEndpointUpdateParameters.
      */
     public static CloudEndpointUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudEndpointUpdateParameters deserializedCloudEndpointUpdateParameters
-                = new CloudEndpointUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudEndpointUpdateParameters::new, (deserializedCloudEndpointUpdateParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedCloudEndpointUpdateParameters.properties
                         = CloudEndpointUpdateProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudEndpointUpdateParameters;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.devtestlabs.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,12 +117,8 @@ public final class AttachNewDataDiskOptions implements JsonSerializable<AttachNe
      * @throws IOException If an error occurs while reading the AttachNewDataDiskOptions.
      */
     public static AttachNewDataDiskOptions fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AttachNewDataDiskOptions deserializedAttachNewDataDiskOptions = new AttachNewDataDiskOptions();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.devtestlabs.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AttachNewDataDiskOptions::new, (deserializedAttachNewDataDiskOptions, fieldName, reader) -> {
                 if ("diskSizeGiB".equals(fieldName)) {
                     deserializedAttachNewDataDiskOptions.diskSizeGiB = reader.getNullable(JsonReader::getInt);
                 } else if ("diskName".equals(fieldName)) {
@@ -133,9 +128,6 @@ public final class AttachNewDataDiskOptions implements JsonSerializable<AttachNe
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAttachNewDataDiskOptions;
-        });
+            });
     }
 }

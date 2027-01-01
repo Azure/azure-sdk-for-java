@@ -7,7 +7,6 @@ package com.azure.resourcemanager.elasticsan.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.elasticsan.fluent.models.VolumeGroupUpdateProperties;
 import java.io.IOException;
@@ -288,12 +287,8 @@ public final class VolumeGroupUpdate implements JsonSerializable<VolumeGroupUpda
      * @throws IOException If an error occurs while reading the VolumeGroupUpdate.
      */
     public static VolumeGroupUpdate fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VolumeGroupUpdate deserializedVolumeGroupUpdate = new VolumeGroupUpdate();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.elasticsan.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VolumeGroupUpdate::new, (deserializedVolumeGroupUpdate, fieldName, reader) -> {
                 if ("identity".equals(fieldName)) {
                     deserializedVolumeGroupUpdate.identity = Identity.fromJson(reader);
                 } else if ("properties".equals(fieldName)) {
@@ -301,9 +296,6 @@ public final class VolumeGroupUpdate implements JsonSerializable<VolumeGroupUpda
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVolumeGroupUpdate;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -93,12 +92,8 @@ public final class AccessBridgePatchParameters implements JsonSerializable<Acces
      * @throws IOException If an error occurs while reading the AccessBridgePatchParameters.
      */
     public static AccessBridgePatchParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AccessBridgePatchParameters deserializedAccessBridgePatchParameters = new AccessBridgePatchParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AccessBridgePatchParameters::new, (deserializedAccessBridgePatchParameters, fieldName, reader) -> {
                 if ("properties".equals(fieldName)) {
                     deserializedAccessBridgePatchParameters.properties = AccessBridgePatchProperties.fromJson(reader);
                 } else if ("tags".equals(fieldName)) {
@@ -107,9 +102,6 @@ public final class AccessBridgePatchParameters implements JsonSerializable<Acces
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAccessBridgePatchParameters;
-        });
+            });
     }
 }

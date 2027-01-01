@@ -12,10 +12,10 @@ public final class ClusterBillingPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         ClusterBillingProperties model = BinaryData.fromString(
-            "{\"nextBillingModel\":{\"billingModel\":\"aln\",\"capabilitiesEnabled\":[\"isxyawjoyaqcslyj\",\"kiidzyex\",\"nelixhnrztfo\",\"hb\"],\"trialDaysRemaining\":56.91511565013755}}")
+            "{\"nextBillingModel\":{\"billingModel\":\"gxhnisk\",\"capabilitiesEnabled\":[\"kpycgklwndnhjd\",\"uwhvylwzbtdhxujz\"],\"trialDaysRemaining\":49.440153203994065}}")
             .toObject(ClusterBillingProperties.class);
-        Assertions.assertEquals("aln", model.nextBillingModel().billingModel());
-        Assertions.assertEquals("isxyawjoyaqcslyj", model.nextBillingModel().capabilitiesEnabled().get(0));
-        Assertions.assertEquals(56.91511565013755D, model.nextBillingModel().trialDaysRemaining());
+        Assertions.assertEquals("gxhnisk", model.nextBillingModel().billingModel());
+        Assertions.assertEquals("kpycgklwndnhjd", model.nextBillingModel().capabilitiesEnabled().get(0));
+        Assertions.assertEquals(49.440153203994065D, model.nextBillingModel().trialDaysRemaining());
     }
 }

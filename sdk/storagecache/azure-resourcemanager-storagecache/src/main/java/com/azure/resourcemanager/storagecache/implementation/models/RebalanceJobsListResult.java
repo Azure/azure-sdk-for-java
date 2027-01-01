@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storagecache.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storagecache.fluent.models.RebalanceJobInner;
 import java.io.IOException;
@@ -73,12 +72,8 @@ public final class RebalanceJobsListResult implements JsonSerializable<Rebalance
      * @throws IOException If an error occurs while reading the RebalanceJobsListResult.
      */
     public static RebalanceJobsListResult fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RebalanceJobsListResult deserializedRebalanceJobsListResult = new RebalanceJobsListResult();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storagecache.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RebalanceJobsListResult::new, (deserializedRebalanceJobsListResult, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<RebalanceJobInner> value = reader.readArray(reader1 -> RebalanceJobInner.fromJson(reader1));
                     deserializedRebalanceJobsListResult.value = value;
@@ -87,9 +82,6 @@ public final class RebalanceJobsListResult implements JsonSerializable<Rebalance
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRebalanceJobsListResult;
-        });
+            });
     }
 }

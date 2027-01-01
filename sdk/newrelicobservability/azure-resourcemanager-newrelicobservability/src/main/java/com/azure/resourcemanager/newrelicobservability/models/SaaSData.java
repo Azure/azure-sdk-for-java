@@ -7,7 +7,6 @@ package com.azure.resourcemanager.newrelicobservability.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class SaaSData implements JsonSerializable<SaaSData> {
      * @throws IOException If an error occurs while reading the SaaSData.
      */
     public static SaaSData fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SaaSData deserializedSaaSData = new SaaSData();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.newrelicobservability.implementation.ResourceManagerUtils
+            .readObject(jsonReader, SaaSData::new, (deserializedSaaSData, fieldName, reader) -> {
                 if ("saaSResourceId".equals(fieldName)) {
                     deserializedSaaSData.saaSResourceId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSaaSData;
-        });
+            });
     }
 }

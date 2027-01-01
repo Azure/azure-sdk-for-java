@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -60,13 +59,9 @@ public final class InternalNetworkUpdateBgpAdministrativeStateResponseProperties
      */
     public static InternalNetworkUpdateBgpAdministrativeStateResponseProperties fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            InternalNetworkUpdateBgpAdministrativeStateResponseProperties deserializedInternalNetworkUpdateBgpAdministrativeStateResponseProperties
-                = new InternalNetworkUpdateBgpAdministrativeStateResponseProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InternalNetworkUpdateBgpAdministrativeStateResponseProperties::new,
+            (deserializedInternalNetworkUpdateBgpAdministrativeStateResponseProperties, fieldName, reader) -> {
                 if ("neighborAddressAdministrativeStatus".equals(fieldName)) {
                     List<NeighborAddressBgpAdministrativeStatus> neighborAddressAdministrativeStatus
                         = reader.readArray(reader1 -> NeighborAddressBgpAdministrativeStatus.fromJson(reader1));
@@ -75,9 +70,6 @@ public final class InternalNetworkUpdateBgpAdministrativeStateResponseProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInternalNetworkUpdateBgpAdministrativeStateResponseProperties;
-        });
+            });
     }
 }

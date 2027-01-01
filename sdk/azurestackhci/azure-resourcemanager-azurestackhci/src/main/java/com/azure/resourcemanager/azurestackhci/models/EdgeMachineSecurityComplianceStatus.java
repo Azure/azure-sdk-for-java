@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -111,13 +110,9 @@ public final class EdgeMachineSecurityComplianceStatus
      * @throws IOException If an error occurs while reading the EdgeMachineSecurityComplianceStatus.
      */
     public static EdgeMachineSecurityComplianceStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EdgeMachineSecurityComplianceStatus deserializedEdgeMachineSecurityComplianceStatus
-                = new EdgeMachineSecurityComplianceStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EdgeMachineSecurityComplianceStatus::new,
+            (deserializedEdgeMachineSecurityComplianceStatus, fieldName, reader) -> {
                 if ("fipsStatus".equals(fieldName)) {
                     deserializedEdgeMachineSecurityComplianceStatus.fipsStatus
                         = ComplianceStatus.fromString(reader.getString());
@@ -136,9 +131,6 @@ public final class EdgeMachineSecurityComplianceStatus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEdgeMachineSecurityComplianceStatus;
-        });
+            });
     }
 }

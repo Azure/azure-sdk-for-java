@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.storagesync.implementation;
 
+import static com.azure.resourcemanager.storagesync.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -18,7 +20,6 @@ import com.azure.core.annotation.ServiceMethod;
 import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.storagesync.fluent.ResourceProvidersClient;
 import com.azure.resourcemanager.storagesync.fluent.models.LocationOperationStatusInner;
 import com.azure.resourcemanager.storagesync.models.ResourceProvidersLocationOperationStatusResponse;
@@ -76,6 +77,8 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             @PathParam("operationId") String operationId, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get Operation status.
      * 
@@ -89,12 +92,10 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<ResourceProvidersLocationOperationStatusResponse>
         locationOperationStatusWithResponseAsync(String locationName, String operationId) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.locationOperationStatus(this.client.getEndpoint(), this.client.getApiVersion(),
-                    this.client.getSubscriptionId(), locationName, operationId, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.locationOperationStatus(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), locationName, operationId, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -113,35 +114,15 @@ public final class ResourceProvidersClientImpl implements ResourceProvidersClien
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get Operation status.
-     * 
-     * @param locationName The desired region to obtain information from.
-     * @param operationId operation Id.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return operation status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ResourceProvidersLocationOperationStatusResponse locationOperationStatusWithResponse(String locationName,
         String operationId, Context context) {
-        final String accept = "application/json";
         return service.locationOperationStatusSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), locationName, operationId, accept, context);
+            this.client.getSubscriptionId(), locationName, operationId, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get Operation status.
-     * 
-     * @param locationName The desired region to obtain information from.
-     * @param operationId operation Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws StorageSyncApiErrorException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return operation status.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public LocationOperationStatusInner locationOperationStatus(String locationName, String operationId) {
         return locationOperationStatusWithResponse(locationName, operationId, Context.NONE).getValue();

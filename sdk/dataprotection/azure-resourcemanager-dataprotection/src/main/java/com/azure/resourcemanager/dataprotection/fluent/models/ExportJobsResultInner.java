@@ -7,7 +7,6 @@ package com.azure.resourcemanager.dataprotection.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -96,12 +95,8 @@ public final class ExportJobsResultInner implements JsonSerializable<ExportJobsR
      * @throws IOException If an error occurs while reading the ExportJobsResultInner.
      */
     public static ExportJobsResultInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ExportJobsResultInner deserializedExportJobsResultInner = new ExportJobsResultInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.dataprotection.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ExportJobsResultInner::new, (deserializedExportJobsResultInner, fieldName, reader) -> {
                 if ("blobUrl".equals(fieldName)) {
                     deserializedExportJobsResultInner.blobUrl = reader.getString();
                 } else if ("blobSasKey".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class ExportJobsResultInner implements JsonSerializable<ExportJobsR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedExportJobsResultInner;
-        });
+            });
     }
 }

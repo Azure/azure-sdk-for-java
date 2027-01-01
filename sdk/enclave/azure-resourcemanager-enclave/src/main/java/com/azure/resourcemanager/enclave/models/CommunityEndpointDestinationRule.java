@@ -7,7 +7,6 @@ package com.azure.resourcemanager.enclave.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -31,6 +30,11 @@ public final class CommunityEndpointDestinationRule implements JsonSerializable<
      * Transit Hub Resource Id.
      */
     private String transitHubResourceId;
+
+    /*
+     * The direction of traffic for this rule. Defaults to Outbound if not specified.
+     */
+    private RuleDirection direction;
 
     /*
      * Endpoint Rule Name.
@@ -115,6 +119,26 @@ public final class CommunityEndpointDestinationRule implements JsonSerializable<
     }
 
     /**
+     * Get the direction property: The direction of traffic for this rule. Defaults to Outbound if not specified.
+     * 
+     * @return the direction value.
+     */
+    public RuleDirection direction() {
+        return this.direction;
+    }
+
+    /**
+     * Set the direction property: The direction of traffic for this rule. Defaults to Outbound if not specified.
+     * 
+     * @param direction the direction value to set.
+     * @return the CommunityEndpointDestinationRule object itself.
+     */
+    public CommunityEndpointDestinationRule withDirection(RuleDirection direction) {
+        this.direction = direction;
+        return this;
+    }
+
+    /**
      * Get the endpointRuleName property: Endpoint Rule Name.
      * 
      * @return the endpointRuleName value.
@@ -187,6 +211,7 @@ public final class CommunityEndpointDestinationRule implements JsonSerializable<
         jsonWriter.writeArrayField("protocols", this.protocols,
             (writer, element) -> writer.writeString(element == null ? null : element.toString()));
         jsonWriter.writeStringField("transitHubResourceId", this.transitHubResourceId);
+        jsonWriter.writeStringField("direction", this.direction == null ? null : this.direction.toString());
         jsonWriter.writeStringField("endpointRuleName", this.endpointRuleName);
         jsonWriter.writeStringField("destination", this.destination);
         jsonWriter.writeStringField("ports", this.ports);
@@ -202,13 +227,9 @@ public final class CommunityEndpointDestinationRule implements JsonSerializable<
      * @throws IOException If an error occurs while reading the CommunityEndpointDestinationRule.
      */
     public static CommunityEndpointDestinationRule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CommunityEndpointDestinationRule deserializedCommunityEndpointDestinationRule
-                = new CommunityEndpointDestinationRule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CommunityEndpointDestinationRule::new,
+            (deserializedCommunityEndpointDestinationRule, fieldName, reader) -> {
                 if ("destinationType".equals(fieldName)) {
                     deserializedCommunityEndpointDestinationRule.destinationType
                         = DestinationType.fromString(reader.getString());
@@ -218,6 +239,9 @@ public final class CommunityEndpointDestinationRule implements JsonSerializable<
                     deserializedCommunityEndpointDestinationRule.protocols = protocols;
                 } else if ("transitHubResourceId".equals(fieldName)) {
                     deserializedCommunityEndpointDestinationRule.transitHubResourceId = reader.getString();
+                } else if ("direction".equals(fieldName)) {
+                    deserializedCommunityEndpointDestinationRule.direction
+                        = RuleDirection.fromString(reader.getString());
                 } else if ("endpointRuleName".equals(fieldName)) {
                     deserializedCommunityEndpointDestinationRule.endpointRuleName = reader.getString();
                 } else if ("destination".equals(fieldName)) {
@@ -227,9 +251,6 @@ public final class CommunityEndpointDestinationRule implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCommunityEndpointDestinationRule;
-        });
+            });
     }
 }

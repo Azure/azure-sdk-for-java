@@ -33,6 +33,7 @@ import static org.mockito.ArgumentMatchers.isA;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 public abstract class DefaultMessageHandlerTests<O extends SendOperation> {
@@ -92,12 +93,38 @@ public abstract class DefaultMessageHandlerTests<O extends SendOperation> {
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testSendDynamicTopic() {
-        Map<String, Object> headers = new HashMap<>(1);
-        headers.put(AzureHeaders.NAME, dynamicDestination);
-        Message<?> dynamicMessage = new GenericMessage<>(payload, headers);
+    public void testConfiguredDestinationUsedByDefault() {
+        Message<?> dynamicMessage = new GenericMessage<>(payload, Map.of(AzureHeaders.NAME, dynamicDestination));
+        this.handler.handleMessage(dynamicMessage);
+        verify(this.sendOperation, times(1)).sendAsync(eq(destination), isA(Message.class));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testSendDynamicTopicWhenEnabled() {
+        this.handler.setDynamicDestinationEnabled(true);
+        Message<?> dynamicMessage = new GenericMessage<>(payload, Map.of(AzureHeaders.NAME, dynamicDestination));
         this.handler.handleMessage(dynamicMessage);
         verify(this.sendOperation, times(1)).sendAsync(eq(dynamicDestination), isA(Message.class));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testConfiguredDestinationUsedWhenEnabledWithoutOverride() {
+        this.handler.setDynamicDestinationEnabled(true);
+
+        this.handler.handleMessage(this.message);
+
+        verify(this.sendOperation).sendAsync(eq(destination), isA(Message.class));
+    }
+
+    @Test
+    public void testInvalidDynamicDestinationRejected() {
+        this.handler.setDynamicDestinationEnabled(true);
+        Message<?> messageWithBlankName = new GenericMessage<>(payload, Map.of(AzureHeaders.NAME, " "));
+
+        assertThrows(IllegalArgumentException.class, () -> this.handler.handleMessageInternal(messageWithBlankName));
+        verifyNoInteractions(this.sendOperation);
     }
 
     @Test

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.oracledatabase.implementation;
 
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.oracledatabase.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -24,14 +27,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.oracledatabase.fluent.ExadbVmClustersClient;
@@ -240,6 +241,8 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * List ExadbVmCluster resources by subscription ID.
      * 
@@ -250,13 +253,12 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExadbVmClusterInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<ExadbVmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -275,22 +277,6 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     /**
      * List ExadbVmCluster resources by subscription ID.
      * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExadbVmCluster list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ExadbVmClusterInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<ExadbVmClusterListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List ExadbVmCluster resources by subscription ID.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -299,34 +285,18 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExadbVmClusterInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<ExadbVmClusterListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List ExadbVmCluster resources by subscription ID.
-     * 
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExadbVmCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExadbVmClusterInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * List ExadbVmCluster resources by subscription ID.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExadbVmCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExadbVmClusterInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -347,13 +317,9 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String exadbVmClusterName, ExadbVmClusterInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, contentType, accept, resource,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -370,11 +336,7 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String exadbVmClusterName,
         ExadbVmClusterInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, contentType, accept, resource,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, exadbVmClusterName, resource, Context.NONE);
     }
 
     /**
@@ -392,11 +354,9 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String exadbVmClusterName,
         ExadbVmClusterInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, contentType, accept, resource,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            resource, context);
     }
 
     /**
@@ -419,37 +379,14 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
             ExadbVmClusterInner.class, ExadbVmClusterInner.class, this.client.getContext());
     }
 
-    /**
-     * Create a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of exadbVmCluster resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExadbVmClusterInner>, ExadbVmClusterInner>
         beginCreateOrUpdate(String resourceGroupName, String exadbVmClusterName, ExadbVmClusterInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, exadbVmClusterName, resource);
-        return this.client.<ExadbVmClusterInner, ExadbVmClusterInner>getLroResult(response, ExadbVmClusterInner.class,
-            ExadbVmClusterInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, exadbVmClusterName, resource, Context.NONE);
     }
 
-    /**
-     * Create a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of exadbVmCluster resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExadbVmClusterInner>, ExadbVmClusterInner> beginCreateOrUpdate(
         String resourceGroupName, String exadbVmClusterName, ExadbVmClusterInner resource, Context context) {
@@ -477,39 +414,19 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exadbVmCluster resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExadbVmClusterInner createOrUpdate(String resourceGroupName, String exadbVmClusterName,
         ExadbVmClusterInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, exadbVmClusterName, resource).getFinalResult();
+        return createOrUpdate(resourceGroupName, exadbVmClusterName, resource, Context.NONE);
     }
 
-    /**
-     * Create a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exadbVmCluster resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExadbVmClusterInner createOrUpdate(String resourceGroupName, String exadbVmClusterName,
         ExadbVmClusterInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, exadbVmClusterName, resource, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, exadbVmClusterName, resource, context));
     }
 
     /**
@@ -525,11 +442,10 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ExadbVmClusterInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String exadbVmClusterName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -548,35 +464,15 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ExadbVmCluster along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ExadbVmClusterInner> getByResourceGroupWithResponse(String resourceGroupName,
         String exadbVmClusterName, Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a ExadbVmCluster.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExadbVmClusterInner getByResourceGroup(String resourceGroupName, String exadbVmClusterName) {
         return getByResourceGroupWithResponse(resourceGroupName, exadbVmClusterName, Context.NONE).getValue();
@@ -596,13 +492,9 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName,
         String exadbVmClusterName, ExadbVmClusterUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, contentType, accept, properties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -619,11 +511,7 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String exadbVmClusterName,
         ExadbVmClusterUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, contentType, accept, properties,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, exadbVmClusterName, properties, Context.NONE);
     }
 
     /**
@@ -641,11 +529,9 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String exadbVmClusterName,
         ExadbVmClusterUpdate properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, contentType, accept, properties,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
     /**
@@ -668,37 +554,14 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
             ExadbVmClusterInner.class, ExadbVmClusterInner.class, this.client.getContext());
     }
 
-    /**
-     * Update a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of exadbVmCluster resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExadbVmClusterInner>, ExadbVmClusterInner> beginUpdate(String resourceGroupName,
         String exadbVmClusterName, ExadbVmClusterUpdate properties) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, exadbVmClusterName, properties);
-        return this.client.<ExadbVmClusterInner, ExadbVmClusterInner>getLroResult(response, ExadbVmClusterInner.class,
-            ExadbVmClusterInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, exadbVmClusterName, properties, Context.NONE);
     }
 
-    /**
-     * Update a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of exadbVmCluster resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExadbVmClusterInner>, ExadbVmClusterInner> beginUpdate(String resourceGroupName,
         String exadbVmClusterName, ExadbVmClusterUpdate properties, Context context) {
@@ -725,39 +588,19 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Update a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exadbVmCluster resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExadbVmClusterInner update(String resourceGroupName, String exadbVmClusterName,
         ExadbVmClusterUpdate properties) {
-        return beginUpdate(resourceGroupName, exadbVmClusterName, properties).getFinalResult();
+        return update(resourceGroupName, exadbVmClusterName, properties, Context.NONE);
     }
 
-    /**
-     * Update a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exadbVmCluster resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExadbVmClusterInner update(String resourceGroupName, String exadbVmClusterName,
         ExadbVmClusterUpdate properties, Context context) {
-        return beginUpdate(resourceGroupName, exadbVmClusterName, properties, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginUpdate(resourceGroupName, exadbVmClusterName, properties, context));
     }
 
     /**
@@ -773,10 +616,10 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName,
         String exadbVmClusterName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -791,8 +634,7 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String exadbVmClusterName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, exadbVmClusterName, Context.NONE);
     }
 
     /**
@@ -830,33 +672,13 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
             this.client.getContext());
     }
 
-    /**
-     * Delete a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String exadbVmClusterName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, exadbVmClusterName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, exadbVmClusterName, Context.NONE);
     }
 
-    /**
-     * Delete a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String exadbVmClusterName,
         Context context) {
@@ -880,33 +702,16 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String exadbVmClusterName) {
-        beginDelete(resourceGroupName, exadbVmClusterName).getFinalResult();
+        delete(resourceGroupName, exadbVmClusterName, Context.NONE);
     }
 
-    /**
-     * Delete a ExadbVmCluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String exadbVmClusterName, Context context) {
-        beginDelete(resourceGroupName, exadbVmClusterName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, exadbVmClusterName, context));
     }
 
     /**
@@ -921,13 +726,12 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExadbVmClusterInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<ExadbVmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -949,24 +753,6 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
      * List ExadbVmCluster resources by resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExadbVmCluster list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ExadbVmClusterInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<ExadbVmClusterListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List ExadbVmCluster resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -976,38 +762,18 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExadbVmClusterInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<ExadbVmClusterListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List ExadbVmCluster resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExadbVmCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExadbVmClusterInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * List ExadbVmCluster resources by resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ExadbVmCluster list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ExadbVmClusterInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -1028,11 +794,9 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> removeVmsWithResponseAsync(String resourceGroupName,
         String exadbVmClusterName, RemoveVirtualMachineFromExadbVmClusterDetails body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.removeVms(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, contentType, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.removeVms(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context), () -> this.client.getContext());
     }
 
     /**
@@ -1049,11 +813,7 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> removeVmsWithResponse(String resourceGroupName, String exadbVmClusterName,
         RemoveVirtualMachineFromExadbVmClusterDetails body) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.removeVmsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, contentType, accept, body,
-            Context.NONE);
+        return removeVmsWithResponse(resourceGroupName, exadbVmClusterName, body, Context.NONE);
     }
 
     /**
@@ -1071,10 +831,9 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> removeVmsWithResponse(String resourceGroupName, String exadbVmClusterName,
         RemoveVirtualMachineFromExadbVmClusterDetails body, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.removeVmsSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, contentType, accept, body, context);
+            this.client.getSubscriptionId(), resourceGroupName, exadbVmClusterName, APPLICATION_JSON, APPLICATION_JSON,
+            body, context);
     }
 
     /**
@@ -1096,37 +855,14 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
             ExadbVmClusterInner.class, ExadbVmClusterInner.class, this.client.getContext());
     }
 
-    /**
-     * Remove VMs from the VM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of exadbVmCluster resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExadbVmClusterInner>, ExadbVmClusterInner> beginRemoveVms(String resourceGroupName,
         String exadbVmClusterName, RemoveVirtualMachineFromExadbVmClusterDetails body) {
-        Response<BinaryData> response = removeVmsWithResponse(resourceGroupName, exadbVmClusterName, body);
-        return this.client.<ExadbVmClusterInner, ExadbVmClusterInner>getLroResult(response, ExadbVmClusterInner.class,
-            ExadbVmClusterInner.class, Context.NONE);
+        return beginRemoveVms(resourceGroupName, exadbVmClusterName, body, Context.NONE);
     }
 
-    /**
-     * Remove VMs from the VM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of exadbVmCluster resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<ExadbVmClusterInner>, ExadbVmClusterInner> beginRemoveVms(String resourceGroupName,
         String exadbVmClusterName, RemoveVirtualMachineFromExadbVmClusterDetails body, Context context) {
@@ -1153,39 +889,19 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Remove VMs from the VM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param body The content of the action request.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exadbVmCluster resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExadbVmClusterInner removeVms(String resourceGroupName, String exadbVmClusterName,
         RemoveVirtualMachineFromExadbVmClusterDetails body) {
-        return beginRemoveVms(resourceGroupName, exadbVmClusterName, body).getFinalResult();
+        return removeVms(resourceGroupName, exadbVmClusterName, body, Context.NONE);
     }
 
-    /**
-     * Remove VMs from the VM Cluster.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param exadbVmClusterName The name of the ExadbVmCluster.
-     * @param body The content of the action request.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return exadbVmCluster resource definition.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ExadbVmClusterInner removeVms(String resourceGroupName, String exadbVmClusterName,
         RemoveVirtualMachineFromExadbVmClusterDetails body, Context context) {
-        return beginRemoveVms(resourceGroupName, exadbVmClusterName, body, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginRemoveVms(resourceGroupName, exadbVmClusterName, body, context));
     }
 
     /**
@@ -1200,13 +916,10 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExadbVmClusterInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ExadbVmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1220,11 +933,7 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExadbVmClusterInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ExadbVmClusterListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1239,11 +948,9 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExadbVmClusterInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ExadbVmClusterListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1258,13 +965,10 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ExadbVmClusterInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ExadbVmClusterInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1278,11 +982,7 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExadbVmClusterInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ExadbVmClusterListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1297,10 +997,8 @@ public final class ExadbVmClustersClientImpl implements ExadbVmClustersClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ExadbVmClusterInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ExadbVmClusterListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

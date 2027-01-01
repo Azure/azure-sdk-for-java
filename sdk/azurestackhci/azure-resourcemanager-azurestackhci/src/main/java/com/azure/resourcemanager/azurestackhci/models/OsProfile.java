@@ -7,7 +7,6 @@ package com.azure.resourcemanager.azurestackhci.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -153,12 +152,8 @@ public final class OsProfile implements JsonSerializable<OsProfile> {
      * @throws IOException If an error occurs while reading the OsProfile.
      */
     public static OsProfile fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            OsProfile deserializedOsProfile = new OsProfile();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.azurestackhci.implementation.ResourceManagerUtils.readObject(jsonReader,
+            OsProfile::new, (deserializedOsProfile, fieldName, reader) -> {
                 if ("bootType".equals(fieldName)) {
                     deserializedOsProfile.bootType = reader.getString();
                 } else if ("assemblyVersion".equals(fieldName)) {
@@ -178,9 +173,6 @@ public final class OsProfile implements JsonSerializable<OsProfile> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedOsProfile;
-        });
+            });
     }
 }

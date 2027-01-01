@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -118,13 +117,9 @@ public final class SoftDeletedDatabaseAccountProperties
      * @throws IOException If an error occurs while reading the SoftDeletedDatabaseAccountProperties.
      */
     public static SoftDeletedDatabaseAccountProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SoftDeletedDatabaseAccountProperties deserializedSoftDeletedDatabaseAccountProperties
-                = new SoftDeletedDatabaseAccountProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SoftDeletedDatabaseAccountProperties::new,
+            (deserializedSoftDeletedDatabaseAccountProperties, fieldName, reader) -> {
                 if ("accountName".equals(fieldName)) {
                     deserializedSoftDeletedDatabaseAccountProperties.accountName = reader.getString();
                 } else if ("softDeletionMetadata".equals(fieldName)) {
@@ -139,9 +134,6 @@ public final class SoftDeletedDatabaseAccountProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSoftDeletedDatabaseAccountProperties;
-        });
+            });
     }
 }

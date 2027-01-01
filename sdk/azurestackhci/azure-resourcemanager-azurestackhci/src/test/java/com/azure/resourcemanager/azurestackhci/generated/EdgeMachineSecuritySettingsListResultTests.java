@@ -12,8 +12,8 @@ public final class EdgeMachineSecuritySettingsListResultTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachineSecuritySettingsListResult model = BinaryData.fromString(
-            "{\"value\":[{\"properties\":{\"provisioningState\":\"PartiallyConnected\",\"securityComplianceStatus\":{\"fipsStatus\":\"NonCompliant\",\"secureBootStatus\":\"Pending\",\"encryptionAtRestStatus\":\"Compliant\",\"seLinuxPolicyStatus\":\"Pending\",\"securityBaselineStatus\":\"NonCompliant\"},\"registrationTimestamp\":\"2021-04-21T05:52:33Z\",\"lastSyncTimestamp\":\"2021-03-03T02:41:36Z\"},\"id\":\"tofelfhpfixo\",\"name\":\"kkzdfivsu\",\"type\":\"ybsrwzzmrgtxdh\"},{\"properties\":{\"provisioningState\":\"Deleted\",\"securityComplianceStatus\":{\"fipsStatus\":\"Compliant\",\"secureBootStatus\":\"Pending\",\"encryptionAtRestStatus\":\"NonCompliant\",\"seLinuxPolicyStatus\":\"Compliant\",\"securityBaselineStatus\":\"Compliant\"},\"registrationTimestamp\":\"2021-05-07T00:22:59Z\",\"lastSyncTimestamp\":\"2020-12-28T17:39:26Z\"},\"id\":\"agjhxerxlobkdbtq\",\"name\":\"vmmnii\",\"type\":\"yholhjns\"}],\"nextLink\":\"ggicnqwlctm\"}")
+            "{\"value\":[{\"properties\":{\"provisioningState\":\"Deleting\",\"securityComplianceStatus\":{\"fipsStatus\":\"Compliant\",\"secureBootStatus\":\"Compliant\",\"encryptionAtRestStatus\":\"Compliant\",\"seLinuxPolicyStatus\":\"Compliant\",\"securityBaselineStatus\":\"Compliant\"},\"registrationTimestamp\":\"2021-06-08T10:50:20Z\",\"lastSyncTimestamp\":\"2021-05-12T20:14:39Z\"},\"id\":\"huslgdw\",\"name\":\"rgdqyxaj\",\"type\":\"lgrcavqcwyzoqzkm\"}],\"nextLink\":\"wws\"}")
             .toObject(EdgeMachineSecuritySettingsListResult.class);
-        Assertions.assertEquals("ggicnqwlctm", model.nextLink());
+        Assertions.assertEquals("wws", model.nextLink());
     }
 }

@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,11 +91,8 @@ public final class ManagedDisk implements JsonSerializable<ManagedDisk> {
      */
     @Generated
     public static ManagedDisk fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ManagedDisk deserializedManagedDisk = new ManagedDisk();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader, ManagedDisk::new,
+            (deserializedManagedDisk, fieldName, reader) -> {
                 if ("diskEncryptionSet".equals(fieldName)) {
                     deserializedManagedDisk.diskEncryptionSet = DiskEncryptionSetParameters.fromJson(reader);
                 } else if ("storageAccountType".equals(fieldName)) {
@@ -106,9 +102,7 @@ public final class ManagedDisk implements JsonSerializable<ManagedDisk> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedManagedDisk;
-        });
+            });
     }
 
     /**

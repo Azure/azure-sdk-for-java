@@ -7,7 +7,6 @@ package com.azure.resourcemanager.maintenance.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -151,12 +150,8 @@ public final class InputWindowsParameters implements JsonSerializable<InputWindo
      * @throws IOException If an error occurs while reading the InputWindowsParameters.
      */
     public static InputWindowsParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            InputWindowsParameters deserializedInputWindowsParameters = new InputWindowsParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.maintenance.implementation.ResourceManagerUtils.readObject(jsonReader,
+            InputWindowsParameters::new, (deserializedInputWindowsParameters, fieldName, reader) -> {
                 if ("kbNumbersToExclude".equals(fieldName)) {
                     List<String> kbNumbersToExclude = reader.readArray(reader1 -> reader1.getString());
                     deserializedInputWindowsParameters.kbNumbersToExclude = kbNumbersToExclude;
@@ -172,9 +167,6 @@ public final class InputWindowsParameters implements JsonSerializable<InputWindo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedInputWindowsParameters;
-        });
+            });
     }
 }

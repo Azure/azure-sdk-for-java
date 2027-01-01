@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.implementation.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.fluent.models.SecurityAssessmentResponseInner;
 import java.io.IOException;
@@ -82,12 +81,8 @@ public final class SecurityAssessmentList implements JsonSerializable<SecurityAs
      * @throws IOException If an error occurs while reading the SecurityAssessmentList.
      */
     public static SecurityAssessmentList fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            SecurityAssessmentList deserializedSecurityAssessmentList = new SecurityAssessmentList();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            SecurityAssessmentList::new, (deserializedSecurityAssessmentList, fieldName, reader) -> {
                 if ("value".equals(fieldName)) {
                     List<SecurityAssessmentResponseInner> value
                         = reader.readArray(reader1 -> SecurityAssessmentResponseInner.fromJson(reader1));
@@ -97,9 +92,6 @@ public final class SecurityAssessmentList implements JsonSerializable<SecurityAs
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedSecurityAssessmentList;
-        });
+            });
     }
 }

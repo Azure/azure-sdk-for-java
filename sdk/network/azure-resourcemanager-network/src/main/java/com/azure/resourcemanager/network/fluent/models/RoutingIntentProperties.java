@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.ProvisioningState;
 import com.azure.resourcemanager.network.models.RoutingPolicy;
@@ -95,12 +94,8 @@ public final class RoutingIntentProperties implements JsonSerializable<RoutingIn
      * @throws IOException If an error occurs while reading the RoutingIntentProperties.
      */
     public static RoutingIntentProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            RoutingIntentProperties deserializedRoutingIntentProperties = new RoutingIntentProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            RoutingIntentProperties::new, (deserializedRoutingIntentProperties, fieldName, reader) -> {
                 if ("routingPolicies".equals(fieldName)) {
                     List<RoutingPolicy> routingPolicies = reader.readArray(reader1 -> RoutingPolicy.fromJson(reader1));
                     deserializedRoutingIntentProperties.routingPolicies = routingPolicies;
@@ -110,9 +105,6 @@ public final class RoutingIntentProperties implements JsonSerializable<RoutingIn
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedRoutingIntentProperties;
-        });
+            });
     }
 }

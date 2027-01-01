@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -75,18 +74,13 @@ public final class BatchPoolIdentityReference implements JsonSerializable<BatchP
      */
     @Generated
     public static BatchPoolIdentityReference fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BatchPoolIdentityReference deserializedBatchPoolIdentityReference = new BatchPoolIdentityReference();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.compute.batch.implementation.ClientUtils.readObject(jsonReader,
+            BatchPoolIdentityReference::new, (deserializedBatchPoolIdentityReference, fieldName, reader) -> {
                 if ("resourceId".equals(fieldName)) {
                     deserializedBatchPoolIdentityReference.resourceId = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedBatchPoolIdentityReference;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.compute.workloadmanager.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -20,6 +19,16 @@ public final class WorkloadSpaceProperties implements JsonSerializable<WorkloadS
      * The provisioning state of the workload space.
      */
     private ProvisioningState provisioningState;
+
+    /*
+     * The readiness of the composed runtime environment.
+     */
+    private WorkloadSpaceState state;
+
+    /*
+     * Aggregate status across children and dependencies.
+     */
+    private AggregateOperationStatus operationStatus;
 
     /**
      * Creates an instance of WorkloadSpaceProperties class.
@@ -34,6 +43,24 @@ public final class WorkloadSpaceProperties implements JsonSerializable<WorkloadS
      */
     public ProvisioningState provisioningState() {
         return this.provisioningState;
+    }
+
+    /**
+     * Get the state property: The readiness of the composed runtime environment.
+     * 
+     * @return the state value.
+     */
+    public WorkloadSpaceState state() {
+        return this.state;
+    }
+
+    /**
+     * Get the operationStatus property: Aggregate status across children and dependencies.
+     * 
+     * @return the operationStatus value.
+     */
+    public AggregateOperationStatus operationStatus() {
+        return this.operationStatus;
     }
 
     /**
@@ -54,21 +81,18 @@ public final class WorkloadSpaceProperties implements JsonSerializable<WorkloadS
      * @throws IOException If an error occurs while reading the WorkloadSpaceProperties.
      */
     public static WorkloadSpaceProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            WorkloadSpaceProperties deserializedWorkloadSpaceProperties = new WorkloadSpaceProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.workloadmanager.implementation.ResourceManagerUtils.readObject(
+            jsonReader, WorkloadSpaceProperties::new, (deserializedWorkloadSpaceProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedWorkloadSpaceProperties.provisioningState
                         = ProvisioningState.fromString(reader.getString());
+                } else if ("state".equals(fieldName)) {
+                    deserializedWorkloadSpaceProperties.state = WorkloadSpaceState.fromString(reader.getString());
+                } else if ("operationStatus".equals(fieldName)) {
+                    deserializedWorkloadSpaceProperties.operationStatus = AggregateOperationStatus.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedWorkloadSpaceProperties;
-        });
+            });
     }
 }

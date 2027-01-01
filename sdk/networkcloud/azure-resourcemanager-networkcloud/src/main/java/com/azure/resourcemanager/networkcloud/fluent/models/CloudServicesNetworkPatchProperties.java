@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.networkcloud.models.CloudServicesNetworkEnableDefaultEgressEndpoints;
 import com.azure.resourcemanager.networkcloud.models.CloudServicesNetworkStorageOptionsPatch;
@@ -133,13 +132,9 @@ public final class CloudServicesNetworkPatchProperties
      * @throws IOException If an error occurs while reading the CloudServicesNetworkPatchProperties.
      */
     public static CloudServicesNetworkPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CloudServicesNetworkPatchProperties deserializedCloudServicesNetworkPatchProperties
-                = new CloudServicesNetworkPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CloudServicesNetworkPatchProperties::new,
+            (deserializedCloudServicesNetworkPatchProperties, fieldName, reader) -> {
                 if ("additionalEgressEndpoints".equals(fieldName)) {
                     List<EgressEndpoint> additionalEgressEndpoints
                         = reader.readArray(reader1 -> EgressEndpoint.fromJson(reader1));
@@ -154,9 +149,6 @@ public final class CloudServicesNetworkPatchProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCloudServicesNetworkPatchProperties;
-        });
+            });
     }
 }

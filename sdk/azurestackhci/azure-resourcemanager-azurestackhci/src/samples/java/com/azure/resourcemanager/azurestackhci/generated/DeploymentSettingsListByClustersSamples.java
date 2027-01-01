@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class DeploymentSettingsListByClustersSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListDeploymentSettingsByCluster.json
+     * x-ms-original-file: 2027-01-01/ListDeploymentSettingsByCluster.json
      */
     /**
      * Sample code: List Deployment Settings.

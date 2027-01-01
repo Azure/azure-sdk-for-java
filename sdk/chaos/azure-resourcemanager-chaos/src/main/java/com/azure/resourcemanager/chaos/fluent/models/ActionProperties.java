@@ -7,7 +7,6 @@ package com.azure.resourcemanager.chaos.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.chaos.models.ActionKind;
 import com.azure.resourcemanager.chaos.models.ActionPropertiesParametersSchema;
@@ -170,12 +169,8 @@ public final class ActionProperties implements JsonSerializable<ActionProperties
      * @throws IOException If an error occurs while reading the ActionProperties.
      */
     public static ActionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ActionProperties deserializedActionProperties = new ActionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.chaos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ActionProperties::new, (deserializedActionProperties, fieldName, reader) -> {
                 if ("canonicalId".equals(fieldName)) {
                     deserializedActionProperties.canonicalId = reader.getString();
                 } else if ("displayName".equals(fieldName)) {
@@ -200,9 +195,6 @@ public final class ActionProperties implements JsonSerializable<ActionProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedActionProperties;
-        });
+            });
     }
 }

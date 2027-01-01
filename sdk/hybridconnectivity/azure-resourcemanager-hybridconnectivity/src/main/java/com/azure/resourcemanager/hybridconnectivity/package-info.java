@@ -4,6 +4,6 @@
 
 /**
  * Package containing the classes for HybridConnectivity.
- * REST API for public clouds.
+ * REST API for Hybrid Connectivity.
  */
 package com.azure.resourcemanager.hybridconnectivity;

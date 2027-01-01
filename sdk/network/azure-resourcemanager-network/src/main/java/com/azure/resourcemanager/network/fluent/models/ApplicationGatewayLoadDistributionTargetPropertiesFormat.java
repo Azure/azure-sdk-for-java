@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.SubResource;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -105,13 +104,9 @@ public final class ApplicationGatewayLoadDistributionTargetPropertiesFormat
      */
     public static ApplicationGatewayLoadDistributionTargetPropertiesFormat fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ApplicationGatewayLoadDistributionTargetPropertiesFormat deserializedApplicationGatewayLoadDistributionTargetPropertiesFormat
-                = new ApplicationGatewayLoadDistributionTargetPropertiesFormat();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ApplicationGatewayLoadDistributionTargetPropertiesFormat::new,
+            (deserializedApplicationGatewayLoadDistributionTargetPropertiesFormat, fieldName, reader) -> {
                 if ("weightPerServer".equals(fieldName)) {
                     deserializedApplicationGatewayLoadDistributionTargetPropertiesFormat.weightPerServer
                         = reader.getNullable(JsonReader::getInt);
@@ -121,9 +116,6 @@ public final class ApplicationGatewayLoadDistributionTargetPropertiesFormat
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedApplicationGatewayLoadDistributionTargetPropertiesFormat;
-        });
+            });
     }
 }

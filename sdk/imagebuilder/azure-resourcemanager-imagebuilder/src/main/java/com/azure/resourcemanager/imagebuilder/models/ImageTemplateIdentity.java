@@ -7,7 +7,6 @@ package com.azure.resourcemanager.imagebuilder.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -106,12 +105,8 @@ public final class ImageTemplateIdentity implements JsonSerializable<ImageTempla
      * @throws IOException If an error occurs while reading the ImageTemplateIdentity.
      */
     public static ImageTemplateIdentity fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImageTemplateIdentity deserializedImageTemplateIdentity = new ImageTemplateIdentity();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.imagebuilder.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImageTemplateIdentity::new, (deserializedImageTemplateIdentity, fieldName, reader) -> {
                 if ("type".equals(fieldName)) {
                     deserializedImageTemplateIdentity.type = ResourceIdentityType.fromString(reader.getString());
                 } else if ("userAssignedIdentities".equals(fieldName)) {
@@ -121,9 +116,6 @@ public final class ImageTemplateIdentity implements JsonSerializable<ImageTempla
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImageTemplateIdentity;
-        });
+            });
     }
 }

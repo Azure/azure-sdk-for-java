@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.securityinsights.implementation;
 
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.securityinsights.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -22,12 +25,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.securityinsights.fluent.WorkspaceManagerGroupsClient;
 import com.azure.resourcemanager.securityinsights.fluent.models.WorkspaceManagerGroupInner;
 import com.azure.resourcemanager.securityinsights.implementation.models.WorkspaceManagerGroupList;
@@ -159,6 +160,8 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
             @HostParam("endpoint") String endpoint, @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets a workspace manager group.
      * 
@@ -173,12 +176,9 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceManagerGroupInner>> getWithResponseAsync(String resourceGroupName,
         String workspaceName, String workspaceManagerGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerGroupName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerGroupName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -199,37 +199,15 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets a workspace manager group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param workspaceManagerGroupName The name of the workspace manager group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a workspace manager group along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceManagerGroupInner> getWithResponse(String resourceGroupName, String workspaceName,
         String workspaceManagerGroupName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, workspaceName, workspaceManagerGroupName, accept, context);
+            resourceGroupName, workspaceName, workspaceManagerGroupName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets a workspace manager group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param workspaceManagerGroupName The name of the workspace manager group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a workspace manager group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkspaceManagerGroupInner get(String resourceGroupName, String workspaceName,
         String workspaceManagerGroupName) {
@@ -251,13 +229,9 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkspaceManagerGroupInner>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String workspaceName, String workspaceManagerGroupName, WorkspaceManagerGroupInner workspaceManagerGroup) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerGroupName,
-                contentType, accept, workspaceManagerGroup, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerGroupName,
+            APPLICATION_JSON, APPLICATION_JSON, workspaceManagerGroup, context), () -> this.client.getContext());
     }
 
     /**
@@ -279,42 +253,17 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
             workspaceManagerGroup).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or updates a workspace manager group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param workspaceManagerGroupName The name of the workspace manager group.
-     * @param workspaceManagerGroup The workspace manager group object.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the workspace manager group along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkspaceManagerGroupInner> createOrUpdateWithResponse(String resourceGroupName,
         String workspaceName, String workspaceManagerGroupName, WorkspaceManagerGroupInner workspaceManagerGroup,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerGroupName, contentType,
-            accept, workspaceManagerGroup, context);
+            this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerGroupName,
+            APPLICATION_JSON, APPLICATION_JSON, workspaceManagerGroup, context);
     }
 
-    /**
-     * Creates or updates a workspace manager group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param workspaceManagerGroupName The name of the workspace manager group.
-     * @param workspaceManagerGroup The workspace manager group object.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the workspace manager group.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkspaceManagerGroupInner createOrUpdate(String resourceGroupName, String workspaceName,
         String workspaceManagerGroupName, WorkspaceManagerGroupInner workspaceManagerGroup) {
@@ -336,10 +285,10 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String resourceGroupName, String workspaceName,
         String workspaceManagerGroupName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerGroupName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerGroupName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -359,18 +308,7 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
             .flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * Deletes a workspace manager group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param workspaceManagerGroupName The name of the workspace manager group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String resourceGroupName, String workspaceName,
         String workspaceManagerGroupName, Context context) {
@@ -378,16 +316,7 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
             this.client.getSubscriptionId(), resourceGroupName, workspaceName, workspaceManagerGroupName, context);
     }
 
-    /**
-     * Deletes a workspace manager group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param workspaceManagerGroupName The name of the workspace manager group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String workspaceName, String workspaceManagerGroupName) {
         deleteWithResponse(resourceGroupName, workspaceName, workspaceManagerGroupName, Context.NONE);
@@ -412,14 +341,12 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceManagerGroupInner>> listSinglePageAsync(String resourceGroupName,
         String workspaceName, String orderby, Integer top, String skipToken) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, workspaceName, orderby, top, skipToken, accept,
-                context))
-            .<PagedResponse<WorkspaceManagerGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, workspaceName, orderby, top, skipToken, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -475,32 +402,6 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
      * @param skipToken Skiptoken is only used if a previous operation returned a partial result. If a previous response
      * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
      * a starting point to use for subsequent calls. Optional.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all workspace manager groups in the Sentinel workspace manager along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkspaceManagerGroupInner> listSinglePage(String resourceGroupName, String workspaceName,
-        String orderby, Integer top, String skipToken) {
-        final String accept = "application/json";
-        Response<WorkspaceManagerGroupList> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, orderby, top, skipToken, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets all workspace manager groups in the Sentinel workspace manager.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param orderby Sorts the results. Optional.
-     * @param top Returns only the first n results. Optional.
-     * @param skipToken Skiptoken is only used if a previous operation returned a partial result. If a previous response
-     * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
-     * a starting point to use for subsequent calls. Optional.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -510,51 +411,22 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceManagerGroupInner> listSinglePage(String resourceGroupName, String workspaceName,
         String orderby, Integer top, String skipToken, Context context) {
-        final String accept = "application/json";
         Response<WorkspaceManagerGroupList> res
             = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                resourceGroupName, workspaceName, orderby, top, skipToken, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+                resourceGroupName, workspaceName, orderby, top, skipToken, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all workspace manager groups in the Sentinel workspace manager.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all workspace manager groups in the Sentinel workspace manager as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkspaceManagerGroupInner> list(String resourceGroupName, String workspaceName) {
         final String orderby = null;
         final Integer top = null;
         final String skipToken = null;
-        return new PagedIterable<>(() -> listSinglePage(resourceGroupName, workspaceName, orderby, top, skipToken),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(resourceGroupName, workspaceName, orderby, top, skipToken, Context.NONE);
     }
 
-    /**
-     * Gets all workspace manager groups in the Sentinel workspace manager.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param workspaceName The name of the workspace.
-     * @param orderby Sorts the results. Optional.
-     * @param top Returns only the first n results. Optional.
-     * @param skipToken Skiptoken is only used if a previous operation returned a partial result. If a previous response
-     * contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies
-     * a starting point to use for subsequent calls. Optional.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all workspace manager groups in the Sentinel workspace manager as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkspaceManagerGroupInner> list(String resourceGroupName, String workspaceName,
         String orderby, Integer top, String skipToken, Context context) {
@@ -575,11 +447,10 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkspaceManagerGroupInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkspaceManagerGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -593,11 +464,7 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceManagerGroupInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<WorkspaceManagerGroupList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -612,10 +479,8 @@ public final class WorkspaceManagerGroupsClientImpl implements WorkspaceManagerG
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkspaceManagerGroupInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WorkspaceManagerGroupList> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

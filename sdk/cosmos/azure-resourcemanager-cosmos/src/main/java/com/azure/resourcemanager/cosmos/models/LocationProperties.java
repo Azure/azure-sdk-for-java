@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -136,12 +135,8 @@ public final class LocationProperties implements JsonSerializable<LocationProper
      * @throws IOException If an error occurs while reading the LocationProperties.
      */
     public static LocationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LocationProperties deserializedLocationProperties = new LocationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LocationProperties::new, (deserializedLocationProperties, fieldName, reader) -> {
                 if ("supportsAvailabilityZone".equals(fieldName)) {
                     deserializedLocationProperties.supportsAvailabilityZone
                         = reader.getNullable(JsonReader::getBoolean);
@@ -162,9 +157,6 @@ public final class LocationProperties implements JsonSerializable<LocationProper
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLocationProperties;
-        });
+            });
     }
 }

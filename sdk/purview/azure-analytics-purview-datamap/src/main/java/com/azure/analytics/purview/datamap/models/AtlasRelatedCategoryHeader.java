@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -189,12 +188,8 @@ public final class AtlasRelatedCategoryHeader implements JsonSerializable<AtlasR
      */
     @Generated
     public static AtlasRelatedCategoryHeader fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AtlasRelatedCategoryHeader deserializedAtlasRelatedCategoryHeader = new AtlasRelatedCategoryHeader();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.analytics.purview.datamap.implementation.ClientUtils.readObject(jsonReader,
+            AtlasRelatedCategoryHeader::new, (deserializedAtlasRelatedCategoryHeader, fieldName, reader) -> {
                 if ("categoryGuid".equals(fieldName)) {
                     deserializedAtlasRelatedCategoryHeader.categoryGuid = reader.getString();
                 } else if ("description".equals(fieldName)) {
@@ -208,9 +203,6 @@ public final class AtlasRelatedCategoryHeader implements JsonSerializable<AtlasR
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAtlasRelatedCategoryHeader;
-        });
+            });
     }
 }

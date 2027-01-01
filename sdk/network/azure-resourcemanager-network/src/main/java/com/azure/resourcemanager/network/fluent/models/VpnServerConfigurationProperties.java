@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.AadAuthenticationParameters;
 import com.azure.resourcemanager.network.models.IpsecPolicy;
@@ -492,13 +491,9 @@ public final class VpnServerConfigurationProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the VpnServerConfigurationProperties.
      */
     public static VpnServerConfigurationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            VpnServerConfigurationProperties deserializedVpnServerConfigurationProperties
-                = new VpnServerConfigurationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            VpnServerConfigurationProperties::new,
+            (deserializedVpnServerConfigurationProperties, fieldName, reader) -> {
                 if ("name".equals(fieldName)) {
                     deserializedVpnServerConfigurationProperties.name = reader.getString();
                 } else if ("vpnProtocols".equals(fieldName)) {
@@ -557,9 +552,6 @@ public final class VpnServerConfigurationProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedVpnServerConfigurationProperties;
-        });
+            });
     }
 }

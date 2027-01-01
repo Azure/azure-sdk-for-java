@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -102,13 +101,8 @@ public final class LogAnalyticsQueryPackProperties implements JsonSerializable<L
      * @throws IOException If an error occurs while reading the LogAnalyticsQueryPackProperties.
      */
     public static LogAnalyticsQueryPackProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LogAnalyticsQueryPackProperties deserializedLogAnalyticsQueryPackProperties
-                = new LogAnalyticsQueryPackProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.loganalytics.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LogAnalyticsQueryPackProperties::new, (deserializedLogAnalyticsQueryPackProperties, fieldName, reader) -> {
                 if ("queryPackId".equals(fieldName)) {
                     deserializedLogAnalyticsQueryPackProperties.queryPackId = reader.getString();
                 } else if ("timeCreated".equals(fieldName)) {
@@ -122,9 +116,6 @@ public final class LogAnalyticsQueryPackProperties implements JsonSerializable<L
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLogAnalyticsQueryPackProperties;
-        });
+            });
     }
 }

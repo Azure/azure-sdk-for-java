@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.management.exception.ManagementError;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.hybridcompute.models.EsuEligibility;
 import com.azure.resourcemanager.hybridcompute.models.EsuKey;
@@ -317,12 +316,8 @@ public final class LicenseProfileProperties implements JsonSerializable<LicenseP
      * @throws IOException If an error occurs while reading the LicenseProfileProperties.
      */
     public static LicenseProfileProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LicenseProfileProperties deserializedLicenseProfileProperties = new LicenseProfileProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.hybridcompute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LicenseProfileProperties::new, (deserializedLicenseProfileProperties, fieldName, reader) -> {
                 if ("softwareAssurance".equals(fieldName)) {
                     deserializedLicenseProfileProperties.innerSoftwareAssurance
                         = LicenseProfilePropertiesSoftwareAssurance.fromJson(reader);
@@ -338,9 +333,6 @@ public final class LicenseProfileProperties implements JsonSerializable<LicenseP
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLicenseProfileProperties;
-        });
+            });
     }
 }

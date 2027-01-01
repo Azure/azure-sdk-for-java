@@ -292,6 +292,85 @@ public final class ApplicationGatewayBackendSettings extends SubResource {
     }
 
     /**
+     * Get the pickServerNameIndicationFromBackendAddress property: Whether to pick server name indication from the
+     * backend server name for Tls protocol. Default value is false.
+     * 
+     * @return the pickServerNameIndicationFromBackendAddress value.
+     */
+    public Boolean pickServerNameIndicationFromBackendAddress() {
+        return this.innerProperties() == null
+            ? null
+            : this.innerProperties().pickServerNameIndicationFromBackendAddress();
+    }
+
+    /**
+     * Set the pickServerNameIndicationFromBackendAddress property: Whether to pick server name indication from the
+     * backend server name for Tls protocol. Default value is false.
+     * 
+     * @param pickServerNameIndicationFromBackendAddress the pickServerNameIndicationFromBackendAddress value to set.
+     * @return the ApplicationGatewayBackendSettings object itself.
+     */
+    public ApplicationGatewayBackendSettings
+        withPickServerNameIndicationFromBackendAddress(Boolean pickServerNameIndicationFromBackendAddress) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new ApplicationGatewayBackendSettingsPropertiesFormat();
+        }
+        this.innerProperties()
+            .withPickServerNameIndicationFromBackendAddress(pickServerNameIndicationFromBackendAddress);
+        return this;
+    }
+
+    /**
+     * Get the validateCertChainAndExpiry property: Verify or skip both chain and expiry validations of the certificate
+     * on the backend server. Default is set to true.
+     * 
+     * @return the validateCertChainAndExpiry value.
+     */
+    public Boolean validateCertChainAndExpiry() {
+        return this.innerProperties() == null ? null : this.innerProperties().validateCertChainAndExpiry();
+    }
+
+    /**
+     * Set the validateCertChainAndExpiry property: Verify or skip both chain and expiry validations of the certificate
+     * on the backend server. Default is set to true.
+     * 
+     * @param validateCertChainAndExpiry the validateCertChainAndExpiry value to set.
+     * @return the ApplicationGatewayBackendSettings object itself.
+     */
+    public ApplicationGatewayBackendSettings withValidateCertChainAndExpiry(Boolean validateCertChainAndExpiry) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new ApplicationGatewayBackendSettingsPropertiesFormat();
+        }
+        this.innerProperties().withValidateCertChainAndExpiry(validateCertChainAndExpiry);
+        return this;
+    }
+
+    /**
+     * Get the validateSni property: When enabled, verifies if the Common Name of the certificate provided by the
+     * backend server matches the Server Name Indication (SNI) value. Default value is true.
+     * 
+     * @return the validateSni value.
+     */
+    public Boolean validateSni() {
+        return this.innerProperties() == null ? null : this.innerProperties().validateSni();
+    }
+
+    /**
+     * Set the validateSni property: When enabled, verifies if the Common Name of the certificate provided by the
+     * backend server matches the Server Name Indication (SNI) value. Default value is true.
+     * 
+     * @param validateSni the validateSni value to set.
+     * @return the ApplicationGatewayBackendSettings object itself.
+     */
+    public ApplicationGatewayBackendSettings withValidateSni(Boolean validateSni) {
+        if (this.innerProperties() == null) {
+            this.innerProperties = new ApplicationGatewayBackendSettingsPropertiesFormat();
+        }
+        this.innerProperties().withValidateSni(validateSni);
+        return this;
+    }
+
+    /**
      * Get the provisioningState property: The provisioning state of the backend HTTP settings resource.
      * 
      * @return the provisioningState value.

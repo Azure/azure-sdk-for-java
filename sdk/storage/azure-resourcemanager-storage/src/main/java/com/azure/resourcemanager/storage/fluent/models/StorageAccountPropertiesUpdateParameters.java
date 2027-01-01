@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.storage.models.AccessTier;
 import com.azure.resourcemanager.storage.models.AllowedCopyScope;
@@ -919,13 +918,9 @@ public final class StorageAccountPropertiesUpdateParameters
      * @throws IOException If an error occurs while reading the StorageAccountPropertiesUpdateParameters.
      */
     public static StorageAccountPropertiesUpdateParameters fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageAccountPropertiesUpdateParameters deserializedStorageAccountPropertiesUpdateParameters
-                = new StorageAccountPropertiesUpdateParameters();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageAccountPropertiesUpdateParameters::new,
+            (deserializedStorageAccountPropertiesUpdateParameters, fieldName, reader) -> {
                 if ("customDomain".equals(fieldName)) {
                     deserializedStorageAccountPropertiesUpdateParameters.customDomain = CustomDomain.fromJson(reader);
                 } else if ("encryption".equals(fieldName)) {
@@ -1008,9 +1003,6 @@ public final class StorageAccountPropertiesUpdateParameters
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageAccountPropertiesUpdateParameters;
-        });
+            });
     }
 }

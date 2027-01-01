@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.OffsetDateTime;
@@ -105,12 +104,8 @@ public final class ImageDeprecationStatus implements JsonSerializable<ImageDepre
      * @throws IOException If an error occurs while reading the ImageDeprecationStatus.
      */
     public static ImageDeprecationStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ImageDeprecationStatus deserializedImageDeprecationStatus = new ImageDeprecationStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.compute.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ImageDeprecationStatus::new, (deserializedImageDeprecationStatus, fieldName, reader) -> {
                 if ("imageState".equals(fieldName)) {
                     deserializedImageDeprecationStatus.imageState = ImageState.fromString(reader.getString());
                 } else if ("scheduledDeprecationTime".equals(fieldName)) {
@@ -121,9 +116,6 @@ public final class ImageDeprecationStatus implements JsonSerializable<ImageDepre
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedImageDeprecationStatus;
-        });
+            });
     }
 }

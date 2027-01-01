@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -46,7 +45,7 @@ public final class FixedScaleSettings implements JsonSerializable<FixedScaleSett
      * 
      * If omitted, the default value is Requeue.
      */
-    private ComputeNodeDeallocationOption nodeDeallocationOption;
+    private RequestedComputeNodeDeallocationOption nodeDeallocationOption;
 
     /**
      * Creates an instance of FixedScaleSettings class.
@@ -138,7 +137,7 @@ public final class FixedScaleSettings implements JsonSerializable<FixedScaleSett
      * 
      * @return the nodeDeallocationOption value.
      */
-    public ComputeNodeDeallocationOption nodeDeallocationOption() {
+    public RequestedComputeNodeDeallocationOption nodeDeallocationOption() {
         return this.nodeDeallocationOption;
     }
 
@@ -151,7 +150,8 @@ public final class FixedScaleSettings implements JsonSerializable<FixedScaleSett
      * @param nodeDeallocationOption the nodeDeallocationOption value to set.
      * @return the FixedScaleSettings object itself.
      */
-    public FixedScaleSettings withNodeDeallocationOption(ComputeNodeDeallocationOption nodeDeallocationOption) {
+    public FixedScaleSettings
+        withNodeDeallocationOption(RequestedComputeNodeDeallocationOption nodeDeallocationOption) {
         this.nodeDeallocationOption = nodeDeallocationOption;
         return this;
     }
@@ -187,12 +187,8 @@ public final class FixedScaleSettings implements JsonSerializable<FixedScaleSett
      * @throws IOException If an error occurs while reading the FixedScaleSettings.
      */
     public static FixedScaleSettings fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FixedScaleSettings deserializedFixedScaleSettings = new FixedScaleSettings();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.batch.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FixedScaleSettings::new, (deserializedFixedScaleSettings, fieldName, reader) -> {
                 if ("resizeTimeout".equals(fieldName)) {
                     deserializedFixedScaleSettings.resizeTimeout
                         = reader.getNullable(nonNullReader -> Duration.parse(nonNullReader.getString()));
@@ -202,13 +198,10 @@ public final class FixedScaleSettings implements JsonSerializable<FixedScaleSett
                     deserializedFixedScaleSettings.targetLowPriorityNodes = reader.getNullable(JsonReader::getInt);
                 } else if ("nodeDeallocationOption".equals(fieldName)) {
                     deserializedFixedScaleSettings.nodeDeallocationOption
-                        = ComputeNodeDeallocationOption.fromString(reader.getString());
+                        = RequestedComputeNodeDeallocationOption.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFixedScaleSettings;
-        });
+            });
     }
 }

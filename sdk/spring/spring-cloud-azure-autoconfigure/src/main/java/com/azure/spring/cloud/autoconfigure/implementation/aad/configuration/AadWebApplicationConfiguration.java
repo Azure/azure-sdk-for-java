@@ -6,10 +6,13 @@ package com.azure.spring.cloud.autoconfigure.implementation.aad.configuration;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.conditions.WebApplicationCondition;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties;
 import com.azure.spring.cloud.autoconfigure.implementation.aad.security.AadOAuth2UserService;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.security.graph.GraphClient;
+import com.azure.spring.cloud.autoconfigure.implementation.aad.utils.AadRestClientBuilderResolver;
+import org.jspecify.annotations.Nullable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.security.autoconfigure.web.servlet.ConditionalOnDefaultWebSecurity;
 import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
@@ -28,21 +31,27 @@ import static com.azure.spring.cloud.autoconfigure.implementation.aad.security.A
 @Conditional(WebApplicationCondition.class)
 class AadWebApplicationConfiguration {
 
-    private final RestTemplateBuilder restTemplateBuilder;
+    @SuppressWarnings("removal")
+    private final @Nullable RestTemplateBuilder restTemplateBuilder;
 
-    AadWebApplicationConfiguration(RestTemplateBuilder restTemplateBuilder) {
+    @SuppressWarnings("removal")
+    AadWebApplicationConfiguration(@Nullable RestTemplateBuilder restTemplateBuilder) {
         this.restTemplateBuilder = restTemplateBuilder;
     }
 
     @Bean
     @ConditionalOnMissingBean
-    OAuth2UserService<OidcUserRequest, OidcUser> oidcUserService(AadAuthenticationProperties properties) {
-        return new AadOAuth2UserService(properties, restTemplateBuilder);
+    OAuth2UserService<OidcUserRequest, OidcUser> oidcUserService(AadAuthenticationProperties properties,
+        ApplicationContext context) {
+        return AadRestClientBuilderResolver.resolve(context, restTemplateBuilder)
+            .map(builder -> AadOAuth2UserService.withGraphClient(properties,
+                GraphClient.withRestClient(properties, builder.build())))
+            .orElseGet(() -> new AadOAuth2UserService(properties, restTemplateBuilder));
     }
 
     @EnableWebSecurity
     @EnableMethodSecurity
-    @ConditionalOnDefaultWebSecurity
+    @Conditional(AadDefaultWebSecurityCondition.class)
     @ConditionalOnExpression("!'${spring.cloud.azure.active-directory.application-type}'.equalsIgnoreCase('web_application_and_resource_server')")
     static class DefaultAadWebSecurityConfiguration {
 

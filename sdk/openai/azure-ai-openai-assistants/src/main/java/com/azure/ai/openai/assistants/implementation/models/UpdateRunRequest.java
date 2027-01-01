@@ -7,7 +7,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.annotation.Generated;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
@@ -80,19 +79,14 @@ public final class UpdateRunRequest implements JsonSerializable<UpdateRunRequest
      */
     @Generated
     public static UpdateRunRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            UpdateRunRequest deserializedUpdateRunRequest = new UpdateRunRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
+        return com.azure.ai.openai.assistants.implementation.ClientUtils.readObject(jsonReader, UpdateRunRequest::new,
+            (deserializedUpdateRunRequest, fieldName, reader) -> {
                 if ("metadata".equals(fieldName)) {
                     Map<String, String> metadata = reader.readMap(reader1 -> reader1.getString());
                     deserializedUpdateRunRequest.metadata = metadata;
                 } else {
                     reader.skipChildren();
                 }
-            }
-            return deserializedUpdateRunRequest;
-        });
+            });
     }
 }

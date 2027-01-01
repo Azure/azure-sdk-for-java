@@ -14,22 +14,22 @@ public final class PrivateEndpointConnectionPropertiesTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         PrivateEndpointConnectionProperties model = BinaryData.fromString(
-            "{\"provisioningState\":\"Cancelled\",\"privateEndpoint\":{\"id\":\"v\"},\"groupIds\":[\"jqul\",\"gsntnbybkzgcwr\",\"clxxwrljdo\"],\"privateLinkServiceConnectionState\":{\"status\":\"Rejected\",\"description\":\"qvkoc\",\"actionsRequired\":\"jdkwtnhxbnjb\"}}")
+            "{\"provisioningState\":\"Cancelled\",\"privateEndpoint\":{\"id\":\"lxaolthqtrgqjbp\"},\"groupIds\":[\"s\",\"n\",\"gvfcj\",\"wzo\"],\"privateLinkServiceConnectionState\":{\"status\":\"Approved\",\"description\":\"felluwfzitonpe\",\"actionsRequired\":\"pjkjlxofpdv\"}}")
             .toObject(PrivateEndpointConnectionProperties.class);
-        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.REJECTED,
+        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.APPROVED,
             model.privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("qvkoc", model.privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("felluwfzitonpe", model.privateLinkServiceConnectionState().description());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         PrivateEndpointConnectionProperties model
             = new PrivateEndpointConnectionProperties().withPrivateLinkServiceConnectionState(
-                new PrivateLinkServiceConnectionState().withStatus(PrivateLinkServiceConnectionStatus.REJECTED)
-                    .withDescription("qvkoc"));
+                new PrivateLinkServiceConnectionState().withStatus(PrivateLinkServiceConnectionStatus.APPROVED)
+                    .withDescription("felluwfzitonpe"));
         model = BinaryData.fromObject(model).toObject(PrivateEndpointConnectionProperties.class);
-        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.REJECTED,
+        Assertions.assertEquals(PrivateLinkServiceConnectionStatus.APPROVED,
             model.privateLinkServiceConnectionState().status());
-        Assertions.assertEquals("qvkoc", model.privateLinkServiceConnectionState().description());
+        Assertions.assertEquals("felluwfzitonpe", model.privateLinkServiceConnectionState().description());
     }
 }

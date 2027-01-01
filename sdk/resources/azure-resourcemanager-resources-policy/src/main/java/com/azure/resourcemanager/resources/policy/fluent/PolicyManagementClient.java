@@ -47,18 +47,18 @@ public interface PolicyManagementClient {
     Duration getDefaultPollInterval();
 
     /**
-     * Gets the PolicyAssignmentsClient object to access its operations.
-     * 
-     * @return the PolicyAssignmentsClient object.
-     */
-    PolicyAssignmentsClient getPolicyAssignments();
-
-    /**
      * Gets the DataPolicyManifestsClient object to access its operations.
      * 
      * @return the DataPolicyManifestsClient object.
      */
     DataPolicyManifestsClient getDataPolicyManifests();
+
+    /**
+     * Gets the PolicyAssignmentsClient object to access its operations.
+     * 
+     * @return the PolicyAssignmentsClient object.
+     */
+    PolicyAssignmentsClient getPolicyAssignments();
 
     /**
      * Gets the PolicyDefinitionsClient object to access its operations.

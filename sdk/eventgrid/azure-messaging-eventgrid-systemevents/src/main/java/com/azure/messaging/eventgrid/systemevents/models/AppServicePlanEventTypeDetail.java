@@ -8,7 +8,6 @@ import com.azure.core.annotation.Generated;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -95,13 +94,8 @@ public final class AppServicePlanEventTypeDetail implements JsonSerializable<App
      */
     @Generated
     public static AppServicePlanEventTypeDetail fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AppServicePlanEventTypeDetail deserializedAppServicePlanEventTypeDetail
-                = new AppServicePlanEventTypeDetail();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.messaging.eventgrid.systemevents.implementation.ClientUtils.readObject(jsonReader,
+            AppServicePlanEventTypeDetail::new, (deserializedAppServicePlanEventTypeDetail, fieldName, reader) -> {
                 if ("stampKind".equals(fieldName)) {
                     deserializedAppServicePlanEventTypeDetail.stampKind = StampKind.fromString(reader.getString());
                 } else if ("action".equals(fieldName)) {
@@ -112,9 +106,6 @@ public final class AppServicePlanEventTypeDetail implements JsonSerializable<App
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAppServicePlanEventTypeDetail;
-        });
+            });
     }
 }

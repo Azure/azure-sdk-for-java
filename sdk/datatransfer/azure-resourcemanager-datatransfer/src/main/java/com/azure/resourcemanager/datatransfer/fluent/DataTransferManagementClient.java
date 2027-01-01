@@ -54,20 +54,6 @@ public interface DataTransferManagementClient {
     OperationsClient getOperations();
 
     /**
-     * Gets the FlowProfilesClient object to access its operations.
-     * 
-     * @return the FlowProfilesClient object.
-     */
-    FlowProfilesClient getFlowProfiles();
-
-    /**
-     * Gets the PipelinesClient object to access its operations.
-     * 
-     * @return the PipelinesClient object.
-     */
-    PipelinesClient getPipelines();
-
-    /**
      * Gets the ConnectionsClient object to access its operations.
      * 
      * @return the ConnectionsClient object.
@@ -80,6 +66,34 @@ public interface DataTransferManagementClient {
      * @return the FlowsClient object.
      */
     FlowsClient getFlows();
+
+    /**
+     * Gets the PipelinesClient object to access its operations.
+     * 
+     * @return the PipelinesClient object.
+     */
+    PipelinesClient getPipelines();
+
+    /**
+     * Gets the FlowProfilesClient object to access its operations.
+     * 
+     * @return the FlowProfilesClient object.
+     */
+    FlowProfilesClient getFlowProfiles();
+
+    /**
+     * Gets the StorageTransferFlowsClient object to access its operations.
+     * 
+     * @return the StorageTransferFlowsClient object.
+     */
+    StorageTransferFlowsClient getStorageTransferFlows();
+
+    /**
+     * Gets the MessagingTransferFlowsClient object to access its operations.
+     * 
+     * @return the MessagingTransferFlowsClient object.
+     */
+    MessagingTransferFlowsClient getMessagingTransferFlows();
 
     /**
      * Gets the AzureDataTransfersClient object to access its operations.

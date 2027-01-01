@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -67,21 +66,14 @@ public final class QosProperties implements JsonSerializable<QosProperties> {
      * @throws IOException If an error occurs while reading the QosProperties.
      */
     public static QosProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            QosProperties deserializedQosProperties = new QosProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            QosProperties::new, (deserializedQosProperties, fieldName, reader) -> {
                 if ("qosConfigurationState".equals(fieldName)) {
                     deserializedQosProperties.qosConfigurationState
                         = QosConfigurationState.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedQosProperties;
-        });
+            });
     }
 }

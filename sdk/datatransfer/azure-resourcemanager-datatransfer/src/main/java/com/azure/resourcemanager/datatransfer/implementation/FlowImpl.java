@@ -12,6 +12,8 @@ import com.azure.resourcemanager.datatransfer.fluent.models.FlowInner;
 import com.azure.resourcemanager.datatransfer.fluent.models.FlowPropertiesInner;
 import com.azure.resourcemanager.datatransfer.models.Flow;
 import com.azure.resourcemanager.datatransfer.models.FlowProperties;
+import com.azure.resourcemanager.datatransfer.models.FlowsPatch;
+import com.azure.resourcemanager.datatransfer.models.FlowsPatchProperties;
 import com.azure.resourcemanager.datatransfer.models.GetDestinationEndpointPortsResult;
 import com.azure.resourcemanager.datatransfer.models.GetDestinationEndpointsResult;
 import com.azure.resourcemanager.datatransfer.models.GetStreamConnectionStringResult;
@@ -103,6 +105,8 @@ public final class FlowImpl implements Flow, Flow.Definition, Flow.Update {
 
     private String flowName;
 
+    private FlowsPatch updateFlow;
+
     public FlowImpl withExistingConnection(String resourceGroupName, String connectionName) {
         this.resourceGroupName = resourceGroupName;
         this.connectionName = connectionName;
@@ -110,10 +114,7 @@ public final class FlowImpl implements Flow, Flow.Definition, Flow.Update {
     }
 
     public Flow create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getFlows()
-            .createOrUpdate(resourceGroupName, connectionName, flowName, this.innerModel(), Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public Flow create(Context context) {
@@ -130,20 +131,18 @@ public final class FlowImpl implements Flow, Flow.Definition, Flow.Update {
     }
 
     public FlowImpl update() {
+        this.updateFlow = new FlowsPatch();
         return this;
     }
 
     public Flow apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getFlows()
-            .createOrUpdate(resourceGroupName, connectionName, flowName, this.innerModel(), Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public Flow apply(Context context) {
         this.innerObject = serviceManager.serviceClient()
             .getFlows()
-            .createOrUpdate(resourceGroupName, connectionName, flowName, this.innerModel(), context);
+            .update(resourceGroupName, connectionName, flowName, updateFlow, context);
         return this;
     }
 
@@ -162,11 +161,7 @@ public final class FlowImpl implements Flow, Flow.Definition, Flow.Update {
     }
 
     public Flow refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getFlows()
-            .getWithResponse(resourceGroupName, connectionName, flowName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public Flow refresh(Context context) {
@@ -295,8 +290,13 @@ public final class FlowImpl implements Flow, Flow.Definition, Flow.Update {
     }
 
     public FlowImpl withTags(Map<String, String> tags) {
-        this.innerModel().withTags(tags);
-        return this;
+        if (isInCreateMode()) {
+            this.innerModel().withTags(tags);
+            return this;
+        } else {
+            this.updateFlow.withTags(tags);
+            return this;
+        }
     }
 
     public FlowImpl withProperties(FlowPropertiesInner properties) {
@@ -310,7 +310,21 @@ public final class FlowImpl implements Flow, Flow.Definition, Flow.Update {
     }
 
     public FlowImpl withIdentity(ManagedServiceIdentity identity) {
-        this.innerModel().withIdentity(identity);
+        if (isInCreateMode()) {
+            this.innerModel().withIdentity(identity);
+            return this;
+        } else {
+            this.updateFlow.withIdentity(identity);
+            return this;
+        }
+    }
+
+    public FlowImpl withProperties(FlowsPatchProperties properties) {
+        this.updateFlow.withProperties(properties);
         return this;
+    }
+
+    private boolean isInCreateMode() {
+        return this.innerModel() == null || this.innerModel().id() == null;
     }
 }

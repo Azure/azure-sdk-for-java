@@ -14,25 +14,25 @@ public final class AzureBackupDiscreteRecoveryPointTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AzureBackupDiscreteRecoveryPoint model = BinaryData.fromString(
-            "{\"objectType\":\"AzureBackupDiscreteRecoveryPoint\",\"friendlyName\":\"lvez\",\"recoveryPointDataStoresDetails\":[{\"creationTime\":\"2021-01-02T13:25:54Z\",\"expiryTime\":\"2021-06-02T23:04:04Z\",\"id\":\"okerqwkyhkobop\",\"metaData\":\"edkowepbqpcrfk\",\"state\":\"ccsnjvcdwxlpq\",\"type\":\"ftnkhtj\",\"visible\":false,\"rehydrationExpiryTime\":\"2021-09-20T22:34:13Z\",\"rehydrationStatus\":\"DELETE_IN_PROGRESS\"},{\"creationTime\":\"2021-02-20T13:18:06Z\",\"expiryTime\":\"2021-04-16T00:09:41Z\",\"id\":\"dhtmdvypgikd\",\"metaData\":\"zywkb\",\"state\":\"ryuzh\",\"type\":\"kj\",\"visible\":false,\"rehydrationExpiryTime\":\"2021-07-13T23:55:09Z\",\"rehydrationStatus\":\"DELETED\"}],\"recoveryPointTime\":\"2021-08-18T23:56:22Z\",\"policyName\":\"jinrvgoupmfiibfg\",\"policyVersion\":\"ioolvrwxkvtkkgll\",\"recoveryPointId\":\"jygvjayvbl\",\"recoveryPointType\":\"vkzuhbxvvyhgso\",\"retentionTagName\":\"yrqufegxuvwz\",\"retentionTagVersion\":\"nhlmctlpdng\",\"expiryTime\":\"2021-01-29T19:24:27Z\",\"recoveryPointState\":\"Partial\",\"immutabilityProperties\":{\"isImmutable\":false,\"expiryTime\":\"2021-01-30T08:32:05Z\"}}")
+            "{\"objectType\":\"AzureBackupDiscreteRecoveryPoint\",\"friendlyName\":\"dznx\",\"recoveryPointDataStoresDetails\":[{\"creationTime\":\"2021-01-28T16:24:30Z\",\"expiryTime\":\"2021-11-18T18:42:57Z\",\"id\":\"iv\",\"metaData\":\"v\",\"state\":\"ovqfzge\",\"type\":\"dftuljltduce\",\"visible\":true,\"rehydrationExpiryTime\":\"2021-08-03T19:11:02Z\",\"rehydrationStatus\":\"FAILED\"},{\"creationTime\":\"2020-12-22T05:25Z\",\"expiryTime\":\"2021-10-02T15:37:14Z\",\"id\":\"cwwqiokn\",\"metaData\":\"xmojmsvpkjp\",\"state\":\"kwcf\",\"type\":\"ljyxgtczhe\",\"visible\":true,\"rehydrationExpiryTime\":\"2021-02-13T03:17:20Z\",\"rehydrationStatus\":\"DELETE_IN_PROGRESS\"}],\"recoveryPointTime\":\"2021-07-18T11:40:45Z\",\"policyName\":\"xmaehvbbxu\",\"policyVersion\":\"pltfnhtba\",\"recoveryPointId\":\"gx\",\"recoveryPointType\":\"rc\",\"retentionTagName\":\"yklyhpluodpvruud\",\"retentionTagVersion\":\"zibt\",\"expiryTime\":\"2021-12-06T02:46:28Z\",\"recoveryPointState\":\"Partial\",\"immutabilityProperties\":{\"isImmutable\":true,\"expiryTime\":\"2021-11-29T07:21:02Z\"}}")
             .toObject(AzureBackupDiscreteRecoveryPoint.class);
-        Assertions.assertEquals("lvez", model.friendlyName());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-01-02T13:25:54Z"),
+        Assertions.assertEquals("dznx", model.friendlyName());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-01-28T16:24:30Z"),
             model.recoveryPointDataStoresDetails().get(0).creationTime());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-06-02T23:04:04Z"),
+        Assertions.assertEquals(OffsetDateTime.parse("2021-11-18T18:42:57Z"),
             model.recoveryPointDataStoresDetails().get(0).expiryTime());
-        Assertions.assertEquals("okerqwkyhkobop", model.recoveryPointDataStoresDetails().get(0).id());
-        Assertions.assertEquals("edkowepbqpcrfk", model.recoveryPointDataStoresDetails().get(0).metadata());
-        Assertions.assertEquals("ccsnjvcdwxlpq", model.recoveryPointDataStoresDetails().get(0).state());
-        Assertions.assertEquals("ftnkhtj", model.recoveryPointDataStoresDetails().get(0).type());
-        Assertions.assertFalse(model.recoveryPointDataStoresDetails().get(0).visible());
-        Assertions.assertEquals(OffsetDateTime.parse("2021-08-18T23:56:22Z"), model.recoveryPointTime());
-        Assertions.assertEquals("jinrvgoupmfiibfg", model.policyName());
-        Assertions.assertEquals("ioolvrwxkvtkkgll", model.policyVersion());
-        Assertions.assertEquals("jygvjayvbl", model.recoveryPointId());
-        Assertions.assertEquals("vkzuhbxvvyhgso", model.recoveryPointType());
-        Assertions.assertEquals("yrqufegxuvwz", model.retentionTagName());
-        Assertions.assertEquals("nhlmctlpdng", model.retentionTagVersion());
+        Assertions.assertEquals("iv", model.recoveryPointDataStoresDetails().get(0).id());
+        Assertions.assertEquals("v", model.recoveryPointDataStoresDetails().get(0).metadata());
+        Assertions.assertEquals("ovqfzge", model.recoveryPointDataStoresDetails().get(0).state());
+        Assertions.assertEquals("dftuljltduce", model.recoveryPointDataStoresDetails().get(0).type());
+        Assertions.assertTrue(model.recoveryPointDataStoresDetails().get(0).visible());
+        Assertions.assertEquals(OffsetDateTime.parse("2021-07-18T11:40:45Z"), model.recoveryPointTime());
+        Assertions.assertEquals("xmaehvbbxu", model.policyName());
+        Assertions.assertEquals("pltfnhtba", model.policyVersion());
+        Assertions.assertEquals("gx", model.recoveryPointId());
+        Assertions.assertEquals("rc", model.recoveryPointType());
+        Assertions.assertEquals("yklyhpluodpvruud", model.retentionTagName());
+        Assertions.assertEquals("zibt", model.retentionTagVersion());
         Assertions.assertEquals(RecoveryPointCompletionState.PARTIAL, model.recoveryPointState());
     }
 }

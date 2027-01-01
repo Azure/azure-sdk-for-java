@@ -4,6 +4,8 @@
 
 package com.azure.resourcemanager.recoveryservicesdatareplication.implementation;
 
+import static com.azure.resourcemanager.recoveryservicesdatareplication.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.HeaderParam;
@@ -21,7 +23,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.DeploymentPreflightsClient;
 import com.azure.resourcemanager.recoveryservicesdatareplication.fluent.models.DeploymentPreflightModelInner;
 import reactor.core.publisher.Mono;
@@ -79,6 +80,8 @@ public final class DeploymentPreflightsClientImpl implements DeploymentPreflight
             Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Performs resource deployment validation.
      * 
@@ -95,11 +98,10 @@ public final class DeploymentPreflightsClientImpl implements DeploymentPreflight
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<DeploymentPreflightModelInner>> postWithResponseAsync(String resourceGroupName,
         String deploymentId, DeploymentPreflightModelInner body) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, deploymentId, accept, body, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.post(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, deploymentId, APPLICATION_JSON, body, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -121,40 +123,15 @@ public final class DeploymentPreflightsClientImpl implements DeploymentPreflight
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Performs resource deployment validation.
-     * 
-     * Performs resource deployment preflight validation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentId Deployment Id.
-     * @param body Deployment preflight model.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return deployment preflight model along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<DeploymentPreflightModelInner> postWithResponse(String resourceGroupName, String deploymentId,
         DeploymentPreflightModelInner body, Context context) {
-        final String accept = "application/json";
         return service.postSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, deploymentId, accept, body, context);
+            resourceGroupName, deploymentId, APPLICATION_JSON, body, context);
     }
 
-    /**
-     * Performs resource deployment validation.
-     * 
-     * Performs resource deployment preflight validation.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param deploymentId Deployment Id.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return deployment preflight model.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public DeploymentPreflightModelInner post(String resourceGroupName, String deploymentId) {
         final DeploymentPreflightModelInner body = null;

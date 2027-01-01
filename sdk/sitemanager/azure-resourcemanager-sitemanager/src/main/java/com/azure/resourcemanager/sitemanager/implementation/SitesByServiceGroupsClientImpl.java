@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.sitemanager.implementation;
 
+import static com.azure.resourcemanager.sitemanager.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.sitemanager.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.sitemanager.fluent.SitesByServiceGroupsClient;
@@ -172,6 +173,8 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * list Site at SG scope.
      * 
@@ -184,13 +187,12 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SiteInner>> listByServiceGroupSinglePageAsync(String servicegroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByServiceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                servicegroupName, accept, context))
-            .<PagedResponse<SiteInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByServiceGroup(this.client.getEndpoint(), this.client.getApiVersion(), servicegroupName,
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -212,24 +214,6 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
      * list Site at SG scope.
      * 
      * @param servicegroupName The name of the service group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Site list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<SiteInner> listByServiceGroupSinglePage(String servicegroupName) {
-        final String accept = "application/json";
-        Response<SiteListResult> res = service.listByServiceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), servicegroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * list Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -238,38 +222,18 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SiteInner> listByServiceGroupSinglePage(String servicegroupName, Context context) {
-        final String accept = "application/json";
         Response<SiteListResult> res = service.listByServiceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), servicegroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), servicegroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * list Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Site list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SiteInner> listByServiceGroup(String servicegroupName) {
-        return new PagedIterable<>(() -> listByServiceGroupSinglePage(servicegroupName),
-            nextLink -> listByServiceGroupNextSinglePage(nextLink));
+        return listByServiceGroup(servicegroupName, Context.NONE);
     }
 
-    /**
-     * list Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a Site list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<SiteInner> listByServiceGroup(String servicegroupName, Context context) {
         return new PagedIterable<>(() -> listByServiceGroupSinglePage(servicegroupName, context),
@@ -288,11 +252,8 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SiteInner>> getWithResponseAsync(String servicegroupName, String siteName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                servicegroupName, siteName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            servicegroupName, siteName, APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -310,34 +271,14 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
         return getWithResponseAsync(servicegroupName, siteName).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
-     * @param siteName The name of the site.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return site at SG scope along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SiteInner> getWithResponse(String servicegroupName, String siteName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), servicegroupName, siteName,
-            accept, context);
+            APPLICATION_JSON, context);
     }
 
-    /**
-     * Get Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
-     * @param siteName The name of the site.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return site at SG scope.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SiteInner get(String servicegroupName, String siteName) {
         return getWithResponse(servicegroupName, siteName, Context.NONE).getValue();
@@ -357,12 +298,9 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String servicegroupName, String siteName,
         SiteInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                servicegroupName, siteName, contentType, accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            servicegroupName, siteName, APPLICATION_JSON, APPLICATION_JSON, resource, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -379,10 +317,7 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String servicegroupName, String siteName,
         SiteInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), servicegroupName,
-            siteName, contentType, accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(servicegroupName, siteName, resource, Context.NONE);
     }
 
     /**
@@ -400,10 +335,8 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String servicegroupName, String siteName,
         SiteInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(), servicegroupName,
-            siteName, contentType, accept, resource, context);
+            siteName, APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -425,36 +358,14 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
             SiteInner.class, this.client.getContext());
     }
 
-    /**
-     * create or update Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
-     * @param siteName The name of the site.
-     * @param resource The properties of the site.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of site as ARM Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SiteInner>, SiteInner> beginCreateOrUpdate(String servicegroupName, String siteName,
         SiteInner resource) {
-        Response<BinaryData> response = createOrUpdateWithResponse(servicegroupName, siteName, resource);
-        return this.client.<SiteInner, SiteInner>getLroResult(response, SiteInner.class, SiteInner.class, Context.NONE);
+        return beginCreateOrUpdate(servicegroupName, siteName, resource, Context.NONE);
     }
 
-    /**
-     * create or update Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
-     * @param siteName The name of the site.
-     * @param resource The properties of the site.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of site as ARM Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<SiteInner>, SiteInner> beginCreateOrUpdate(String servicegroupName, String siteName,
         SiteInner resource, Context context) {
@@ -479,37 +390,16 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * create or update Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
-     * @param siteName The name of the site.
-     * @param resource The properties of the site.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return site as ARM Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SiteInner createOrUpdate(String servicegroupName, String siteName, SiteInner resource) {
-        return beginCreateOrUpdate(servicegroupName, siteName, resource).getFinalResult();
+        return createOrUpdate(servicegroupName, siteName, resource, Context.NONE);
     }
 
-    /**
-     * create or update Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
-     * @param siteName The name of the site.
-     * @param resource The properties of the site.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return site as ARM Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SiteInner createOrUpdate(String servicegroupName, String siteName, SiteInner resource, Context context) {
-        return beginCreateOrUpdate(servicegroupName, siteName, resource, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginCreateOrUpdate(servicegroupName, siteName, resource, context));
     }
 
     /**
@@ -526,12 +416,9 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<SiteInner>> updateWithResponseAsync(String servicegroupName, String siteName,
         SiteUpdate properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                servicegroupName, siteName, contentType, accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            servicegroupName, siteName, APPLICATION_JSON, APPLICATION_JSON, properties, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -551,38 +438,15 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * update Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
-     * @param siteName The name of the site.
-     * @param properties The properties of the site.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return site as ARM Resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<SiteInner> updateWithResponse(String servicegroupName, String siteName, SiteUpdate properties,
         Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(), servicegroupName, siteName,
-            contentType, accept, properties, context);
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
-    /**
-     * update Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
-     * @param siteName The name of the site.
-     * @param properties The properties of the site.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return site as ARM Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public SiteInner update(String servicegroupName, String siteName, SiteUpdate properties) {
         return updateWithResponse(servicegroupName, siteName, properties, Context.NONE).getValue();
@@ -600,10 +464,8 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Void>> deleteWithResponseAsync(String servicegroupName, String siteName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                servicegroupName, siteName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+            servicegroupName, siteName, context), () -> this.client.getContext());
     }
 
     /**
@@ -621,32 +483,14 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
         return deleteWithResponseAsync(servicegroupName, siteName).flatMap(ignored -> Mono.empty());
     }
 
-    /**
-     * delete Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
-     * @param siteName The name of the site.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<Void> deleteWithResponse(String servicegroupName, String siteName, Context context) {
         return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(), servicegroupName, siteName,
             context);
     }
 
-    /**
-     * delete Site at SG scope.
-     * 
-     * @param servicegroupName The name of the service group.
-     * @param siteName The name of the site.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String servicegroupName, String siteName) {
         deleteWithResponse(servicegroupName, siteName, Context.NONE);
@@ -664,13 +508,10 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<SiteInner>> listByServiceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByServiceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<SiteInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByServiceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -684,11 +525,7 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SiteInner> listByServiceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<SiteListResult> res
-            = service.listByServiceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByServiceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -703,10 +540,8 @@ public final class SitesByServiceGroupsClientImpl implements SitesByServiceGroup
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<SiteInner> listByServiceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<SiteListResult> res
-            = service.listByServiceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByServiceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.time.Duration;
@@ -185,12 +184,8 @@ public final class LinkedNotificationRule implements JsonSerializable<LinkedNoti
      * @throws IOException If an error occurs while reading the LinkedNotificationRule.
      */
     public static LinkedNotificationRule fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LinkedNotificationRule deserializedLinkedNotificationRule = new LinkedNotificationRule();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LinkedNotificationRule::new, (deserializedLinkedNotificationRule, fieldName, reader) -> {
                 if ("actions".equals(fieldName)) {
                     List<String> actions = reader.readArray(reader1 -> reader1.getString());
                     deserializedLinkedNotificationRule.actions = actions;
@@ -210,9 +205,6 @@ public final class LinkedNotificationRule implements JsonSerializable<LinkedNoti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLinkedNotificationRule;
-        });
+            });
     }
 }

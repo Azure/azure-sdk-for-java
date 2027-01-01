@@ -7,7 +7,6 @@ package com.azure.resourcemanager.security.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.security.models.RecommendationSupportedClouds;
 import com.azure.resourcemanager.security.models.SecurityIssue;
@@ -252,13 +251,8 @@ public final class CustomRecommendationProperties implements JsonSerializable<Cu
      * @throws IOException If an error occurs while reading the CustomRecommendationProperties.
      */
     public static CustomRecommendationProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            CustomRecommendationProperties deserializedCustomRecommendationProperties
-                = new CustomRecommendationProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.security.implementation.ResourceManagerUtils.readObject(jsonReader,
+            CustomRecommendationProperties::new, (deserializedCustomRecommendationProperties, fieldName, reader) -> {
                 if ("query".equals(fieldName)) {
                     deserializedCustomRecommendationProperties.query = reader.getString();
                 } else if ("cloudProviders".equals(fieldName)) {
@@ -281,9 +275,6 @@ public final class CustomRecommendationProperties implements JsonSerializable<Cu
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCustomRecommendationProperties;
-        });
+            });
     }
 }

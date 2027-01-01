@@ -4,6 +4,7 @@
 package com.azure.spring.cloud.docker.compose.implementation.service.connection.hubs;
 
 import com.azure.spring.cloud.autoconfigure.implementation.eventhubs.properties.AzureEventHubsConnectionDetails;
+import com.azure.spring.cloud.docker.compose.implementation.service.connection.DockerComposePortLookup;
 import org.springframework.boot.docker.compose.core.RunningService;
 import org.springframework.boot.docker.compose.service.connection.DockerComposeConnectionDetailsFactory;
 import org.springframework.boot.docker.compose.service.connection.DockerComposeConnectionSource;
@@ -36,7 +37,7 @@ class EventHubsDockerComposeConnectionDetailsFactory
         EventHubsContainerConnectionDetails(RunningService service) {
             super(service);
             this.host = service.host();
-            this.port = service.ports().get(EVENT_HUBS_PORT);
+            this.port = DockerComposePortLookup.getTcpHostPort(service.ports(), EVENT_HUBS_PORT);
         }
 
         @Override

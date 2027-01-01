@@ -15,41 +15,41 @@ public final class NetworkAdapterTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         NetworkAdapter model = BinaryData.fromString(
-            "{\"ipAssignmentType\":\"Automatic\",\"ipAddress\":\"czeuntgx\",\"adapterName\":\"ca\",\"macAddress\":\"tiekoifuvnyttz\",\"ipAddressRange\":{\"startIp\":\"xgyrihlgmgbehlqt\",\"endIp\":\"nrflkndrndpg\"},\"gateway\":\"odhda\",\"subnetMask\":\"twfhi\",\"dnsAddressArray\":[\"gsabvcipowzafc\",\"uumljcirvpefyc\",\"veitit\"],\"vlanId\":\"s\"}")
+            "{\"ipAssignmentType\":\"Automatic\",\"ipAddress\":\"uoqujlyeg\",\"adapterName\":\"vn\",\"macAddress\":\"flqqbtnyjpylxd\",\"ipAddressRange\":{\"startIp\":\"vabm\",\"endIp\":\"msxbaevwjcnkott\"},\"gateway\":\"uhvajmailfemjjza\",\"subnetMask\":\"wjiqullqxb\",\"dnsAddressArray\":[\"rscmqerndbrnye\"],\"vlanId\":\"ltfnnxrkad\"}")
             .toObject(NetworkAdapter.class);
         Assertions.assertEquals(IpAssignmentType.AUTOMATIC, model.ipAssignmentType());
-        Assertions.assertEquals("czeuntgx", model.ipAddress());
-        Assertions.assertEquals("ca", model.adapterName());
-        Assertions.assertEquals("tiekoifuvnyttz", model.macAddress());
-        Assertions.assertEquals("xgyrihlgmgbehlqt", model.ipAddressRange().startIp());
-        Assertions.assertEquals("nrflkndrndpg", model.ipAddressRange().endIp());
-        Assertions.assertEquals("odhda", model.gateway());
-        Assertions.assertEquals("twfhi", model.subnetMask());
-        Assertions.assertEquals("gsabvcipowzafc", model.dnsAddressArray().get(0));
-        Assertions.assertEquals("s", model.vlanId());
+        Assertions.assertEquals("uoqujlyeg", model.ipAddress());
+        Assertions.assertEquals("vn", model.adapterName());
+        Assertions.assertEquals("flqqbtnyjpylxd", model.macAddress());
+        Assertions.assertEquals("vabm", model.ipAddressRange().startIp());
+        Assertions.assertEquals("msxbaevwjcnkott", model.ipAddressRange().endIp());
+        Assertions.assertEquals("uhvajmailfemjjza", model.gateway());
+        Assertions.assertEquals("wjiqullqxb", model.subnetMask());
+        Assertions.assertEquals("rscmqerndbrnye", model.dnsAddressArray().get(0));
+        Assertions.assertEquals("ltfnnxrkad", model.vlanId());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
         NetworkAdapter model = new NetworkAdapter().withIpAssignmentType(IpAssignmentType.AUTOMATIC)
-            .withIpAddress("czeuntgx")
-            .withAdapterName("ca")
-            .withMacAddress("tiekoifuvnyttz")
-            .withIpAddressRange(new IpAddressRange().withStartIp("xgyrihlgmgbehlqt").withEndIp("nrflkndrndpg"))
-            .withGateway("odhda")
-            .withSubnetMask("twfhi")
-            .withDnsAddressArray(Arrays.asList("gsabvcipowzafc", "uumljcirvpefyc", "veitit"))
-            .withVlanId("s");
+            .withIpAddress("uoqujlyeg")
+            .withAdapterName("vn")
+            .withMacAddress("flqqbtnyjpylxd")
+            .withIpAddressRange(new IpAddressRange().withStartIp("vabm").withEndIp("msxbaevwjcnkott"))
+            .withGateway("uhvajmailfemjjza")
+            .withSubnetMask("wjiqullqxb")
+            .withDnsAddressArray(Arrays.asList("rscmqerndbrnye"))
+            .withVlanId("ltfnnxrkad");
         model = BinaryData.fromObject(model).toObject(NetworkAdapter.class);
         Assertions.assertEquals(IpAssignmentType.AUTOMATIC, model.ipAssignmentType());
-        Assertions.assertEquals("czeuntgx", model.ipAddress());
-        Assertions.assertEquals("ca", model.adapterName());
-        Assertions.assertEquals("tiekoifuvnyttz", model.macAddress());
-        Assertions.assertEquals("xgyrihlgmgbehlqt", model.ipAddressRange().startIp());
-        Assertions.assertEquals("nrflkndrndpg", model.ipAddressRange().endIp());
-        Assertions.assertEquals("odhda", model.gateway());
-        Assertions.assertEquals("twfhi", model.subnetMask());
-        Assertions.assertEquals("gsabvcipowzafc", model.dnsAddressArray().get(0));
-        Assertions.assertEquals("s", model.vlanId());
+        Assertions.assertEquals("uoqujlyeg", model.ipAddress());
+        Assertions.assertEquals("vn", model.adapterName());
+        Assertions.assertEquals("flqqbtnyjpylxd", model.macAddress());
+        Assertions.assertEquals("vabm", model.ipAddressRange().startIp());
+        Assertions.assertEquals("msxbaevwjcnkott", model.ipAddressRange().endIp());
+        Assertions.assertEquals("uhvajmailfemjjza", model.gateway());
+        Assertions.assertEquals("wjiqullqxb", model.subnetMask());
+        Assertions.assertEquals("rscmqerndbrnye", model.dnsAddressArray().get(0));
+        Assertions.assertEquals("ltfnnxrkad", model.vlanId());
     }
 }

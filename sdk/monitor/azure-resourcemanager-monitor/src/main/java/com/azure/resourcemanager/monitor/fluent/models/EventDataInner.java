@@ -8,7 +8,6 @@ import com.azure.core.annotation.Immutable;
 import com.azure.core.util.CoreUtils;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.monitor.models.EventLevel;
 import com.azure.resourcemanager.monitor.models.HttpRequestInfo;
@@ -444,12 +443,8 @@ public final class EventDataInner implements JsonSerializable<EventDataInner> {
      * @throws IOException If an error occurs while reading the EventDataInner.
      */
     public static EventDataInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            EventDataInner deserializedEventDataInner = new EventDataInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.implementation.ResourceManagerUtils.readObject(jsonReader,
+            EventDataInner::new, (deserializedEventDataInner, fieldName, reader) -> {
                 if ("authorization".equals(fieldName)) {
                     deserializedEventDataInner.authorization = SenderAuthorization.fromJson(reader);
                 } else if ("claims".equals(fieldName)) {
@@ -505,9 +500,6 @@ public final class EventDataInner implements JsonSerializable<EventDataInner> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedEventDataInner;
-        });
+            });
     }
 }

@@ -8,7 +8,6 @@ import com.azure.core.annotation.Fluent;
 import com.azure.core.util.BinaryData;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.resources.policy.models.ExternalEvaluationEnforcementSettings;
 import com.azure.resourcemanager.resources.policy.models.ParameterDefinitionsValue;
@@ -322,12 +321,8 @@ public final class PolicyDefinitionProperties implements JsonSerializable<Policy
      * @throws IOException If an error occurs while reading the PolicyDefinitionProperties.
      */
     public static PolicyDefinitionProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            PolicyDefinitionProperties deserializedPolicyDefinitionProperties = new PolicyDefinitionProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resources.policy.implementation.ResourceManagerUtils.readObject(jsonReader,
+            PolicyDefinitionProperties::new, (deserializedPolicyDefinitionProperties, fieldName, reader) -> {
                 if ("policyType".equals(fieldName)) {
                     deserializedPolicyDefinitionProperties.policyType = PolicyType.fromString(reader.getString());
                 } else if ("mode".equals(fieldName)) {
@@ -357,9 +352,6 @@ public final class PolicyDefinitionProperties implements JsonSerializable<Policy
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedPolicyDefinitionProperties;
-        });
+            });
     }
 }

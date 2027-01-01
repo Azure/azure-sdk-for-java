@@ -7,7 +7,6 @@ package com.azure.resourcemanager.postgresqlflexibleserver.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class Cluster implements JsonSerializable<Cluster> {
      * @throws IOException If an error occurs while reading the Cluster.
      */
     public static Cluster fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            Cluster deserializedCluster = new Cluster();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.postgresqlflexibleserver.implementation.ResourceManagerUtils
+            .readObject(jsonReader, Cluster::new, (deserializedCluster, fieldName, reader) -> {
                 if ("clusterSize".equals(fieldName)) {
                     deserializedCluster.clusterSize = reader.getNullable(JsonReader::getInt);
                 } else if ("defaultDatabaseName".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class Cluster implements JsonSerializable<Cluster> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedCluster;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.databricks.implementation;
 
+import static com.azure.resourcemanager.databricks.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.databricks.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,13 +26,11 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.databricks.fluent.AccessConnectorsClient;
@@ -212,6 +213,8 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Gets an Azure Databricks Access Connector.
      * 
@@ -226,11 +229,10 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<AccessConnectorInner>> getByResourceGroupWithResponseAsync(String resourceGroupName,
         String connectorName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectorName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.getByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, connectorName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -249,35 +251,15 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets an Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Databricks Access Connector along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<AccessConnectorInner> getByResourceGroupWithResponse(String resourceGroupName, String connectorName,
         Context context) {
-        final String accept = "application/json";
         return service.getByResourceGroupSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectorName, accept, context);
+            this.client.getSubscriptionId(), resourceGroupName, connectorName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets an Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return an Azure Databricks Access Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessConnectorInner getByResourceGroup(String resourceGroupName, String connectorName) {
         return getByResourceGroupWithResponse(resourceGroupName, connectorName, Context.NONE).getValue();
@@ -298,13 +280,9 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String connectorName, AccessConnectorInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectorName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectorName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -321,11 +299,7 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String connectorName,
         AccessConnectorInner parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectorName, contentType, accept, parameters,
-            Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, connectorName, parameters, Context.NONE);
     }
 
     /**
@@ -343,11 +317,9 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String connectorName,
         AccessConnectorInner parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectorName, contentType, accept, parameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, connectorName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     /**
@@ -370,37 +342,14 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
             AccessConnectorInner.class, AccessConnectorInner.class, this.client.getContext());
     }
 
-    /**
-     * Creates or updates Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @param parameters Parameters supplied to the create or update an Azure Databricks Access Connector.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of information about Azure Databricks Access Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AccessConnectorInner>, AccessConnectorInner>
         beginCreateOrUpdate(String resourceGroupName, String connectorName, AccessConnectorInner parameters) {
-        Response<BinaryData> response = createOrUpdateWithResponse(resourceGroupName, connectorName, parameters);
-        return this.client.<AccessConnectorInner, AccessConnectorInner>getLroResult(response,
-            AccessConnectorInner.class, AccessConnectorInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, connectorName, parameters, Context.NONE);
     }
 
-    /**
-     * Creates or updates Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @param parameters Parameters supplied to the create or update an Azure Databricks Access Connector.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of information about Azure Databricks Access Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AccessConnectorInner>, AccessConnectorInner> beginCreateOrUpdate(
         String resourceGroupName, String connectorName, AccessConnectorInner parameters, Context context) {
@@ -428,39 +377,19 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Creates or updates Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @param parameters Parameters supplied to the create or update an Azure Databricks Access Connector.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about Azure Databricks Access Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessConnectorInner createOrUpdate(String resourceGroupName, String connectorName,
         AccessConnectorInner parameters) {
-        return beginCreateOrUpdate(resourceGroupName, connectorName, parameters).getFinalResult();
+        return createOrUpdate(resourceGroupName, connectorName, parameters, Context.NONE);
     }
 
-    /**
-     * Creates or updates Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @param parameters Parameters supplied to the create or update an Azure Databricks Access Connector.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about Azure Databricks Access Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessConnectorInner createOrUpdate(String resourceGroupName, String connectorName,
         AccessConnectorInner parameters, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, connectorName, parameters, context).getFinalResult();
+        return this.client
+            .getLroFinalResultOrError(beginCreateOrUpdate(resourceGroupName, connectorName, parameters, context));
     }
 
     /**
@@ -478,13 +407,9 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String connectorName,
         AccessConnectorUpdate parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectorName, contentType, accept, parameters,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, connectorName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context), () -> this.client.getContext());
     }
 
     /**
@@ -501,11 +426,7 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String connectorName,
         AccessConnectorUpdate parameters) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectorName, contentType, accept, parameters,
-            Context.NONE);
+        return updateWithResponse(resourceGroupName, connectorName, parameters, Context.NONE);
     }
 
     /**
@@ -523,11 +444,9 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String connectorName,
         AccessConnectorUpdate parameters, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectorName, contentType, accept, parameters,
-            context);
+            this.client.getSubscriptionId(), resourceGroupName, connectorName, APPLICATION_JSON, APPLICATION_JSON,
+            parameters, context);
     }
 
     /**
@@ -549,37 +468,14 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
             AccessConnectorInner.class, AccessConnectorInner.class, this.client.getContext());
     }
 
-    /**
-     * Updates an Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @param parameters The update to the Azure Databricks Access Connector.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of information about Azure Databricks Access Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AccessConnectorInner>, AccessConnectorInner> beginUpdate(String resourceGroupName,
         String connectorName, AccessConnectorUpdate parameters) {
-        Response<BinaryData> response = updateWithResponse(resourceGroupName, connectorName, parameters);
-        return this.client.<AccessConnectorInner, AccessConnectorInner>getLroResult(response,
-            AccessConnectorInner.class, AccessConnectorInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, connectorName, parameters, Context.NONE);
     }
 
-    /**
-     * Updates an Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @param parameters The update to the Azure Databricks Access Connector.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of information about Azure Databricks Access Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<AccessConnectorInner>, AccessConnectorInner> beginUpdate(String resourceGroupName,
         String connectorName, AccessConnectorUpdate parameters, Context context) {
@@ -606,39 +502,18 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Updates an Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @param parameters The update to the Azure Databricks Access Connector.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about Azure Databricks Access Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessConnectorInner update(String resourceGroupName, String connectorName,
         AccessConnectorUpdate parameters) {
-        return beginUpdate(resourceGroupName, connectorName, parameters).getFinalResult();
+        return update(resourceGroupName, connectorName, parameters, Context.NONE);
     }
 
-    /**
-     * Updates an Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @param parameters The update to the Azure Databricks Access Connector.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return information about Azure Databricks Access Connector.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public AccessConnectorInner update(String resourceGroupName, String connectorName, AccessConnectorUpdate parameters,
         Context context) {
-        return beginUpdate(resourceGroupName, connectorName, parameters, context).getFinalResult();
+        return this.client.getLroFinalResultOrError(beginUpdate(resourceGroupName, connectorName, parameters, context));
     }
 
     /**
@@ -653,10 +528,10 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String connectorName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, connectorName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, connectorName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -671,8 +546,7 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String connectorName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, connectorName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, connectorName, Context.NONE);
     }
 
     /**
@@ -709,33 +583,13 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
             this.client.getContext());
     }
 
-    /**
-     * Deletes the Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String connectorName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, connectorName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, connectorName, Context.NONE);
     }
 
-    /**
-     * Deletes the Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String connectorName,
         Context context) {
@@ -758,33 +612,16 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
         return beginDeleteAsync(resourceGroupName, connectorName).last().flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Deletes the Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String connectorName) {
-        beginDelete(resourceGroupName, connectorName).getFinalResult();
+        delete(resourceGroupName, connectorName, Context.NONE);
     }
 
-    /**
-     * Deletes the Azure Databricks Access Connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param connectorName The name of the Azure Databricks Access Connector.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String connectorName, Context context) {
-        beginDelete(resourceGroupName, connectorName, context).getFinalResult();
+        this.client.getLroFinalResultOrError(beginDelete(resourceGroupName, connectorName, context));
     }
 
     /**
@@ -799,13 +636,12 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AccessConnectorInner>> listByResourceGroupSinglePageAsync(String resourceGroupName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, accept, context))
-            .<PagedResponse<AccessConnectorInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByResourceGroup(this.client.getEndpoint(), this.client.getApiVersion(),
+                    this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -828,24 +664,6 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
      * Gets all the Azure Databricks Access Connectors within a resource group.
      * 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the Azure Databricks Access Connectors within a resource group along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AccessConnectorInner> listByResourceGroupSinglePage(String resourceGroupName) {
-        final String accept = "application/json";
-        Response<AccessConnectorListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets all the Azure Databricks Access Connectors within a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorInfoException thrown if the request is rejected by server.
@@ -855,40 +673,18 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessConnectorInner> listByResourceGroupSinglePage(String resourceGroupName,
         Context context) {
-        final String accept = "application/json";
         Response<AccessConnectorListResult> res = service.listByResourceGroupSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all the Azure Databricks Access Connectors within a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the Azure Databricks Access Connectors within a resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AccessConnectorInner> listByResourceGroup(String resourceGroupName) {
-        return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName),
-            nextLink -> listByResourceGroupNextSinglePage(nextLink));
+        return listByResourceGroup(resourceGroupName, Context.NONE);
     }
 
-    /**
-     * Gets all the Azure Databricks Access Connectors within a resource group.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the Azure Databricks Access Connectors within a resource group as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AccessConnectorInner> listByResourceGroup(String resourceGroupName, Context context) {
         return new PagedIterable<>(() -> listByResourceGroupSinglePage(resourceGroupName, context),
@@ -905,13 +701,12 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AccessConnectorInner>> listSinglePageAsync() {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), accept, context))
-            .<PagedResponse<AccessConnectorInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -931,22 +726,6 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
     /**
      * Gets all the Azure Databricks Access Connectors within a subscription.
      * 
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the Azure Databricks Access Connectors within a subscription along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<AccessConnectorInner> listSinglePage() {
-        final String accept = "application/json";
-        Response<AccessConnectorListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * Gets all the Azure Databricks Access Connectors within a subscription.
-     * 
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ErrorInfoException thrown if the request is rejected by server.
@@ -955,36 +734,18 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessConnectorInner> listSinglePage(Context context) {
-        final String accept = "application/json";
         Response<AccessConnectorListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            this.client.getApiVersion(), this.client.getSubscriptionId(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * Gets all the Azure Databricks Access Connectors within a subscription.
-     * 
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the Azure Databricks Access Connectors within a subscription as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AccessConnectorInner> list() {
-        return new PagedIterable<>(() -> listSinglePage(), nextLink -> listBySubscriptionNextSinglePage(nextLink));
+        return list(Context.NONE);
     }
 
-    /**
-     * Gets all the Azure Databricks Access Connectors within a subscription.
-     * 
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ErrorInfoException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return all the Azure Databricks Access Connectors within a subscription as paginated response with
-     * {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<AccessConnectorInner> list(Context context) {
         return new PagedIterable<>(() -> listSinglePage(context),
@@ -1003,13 +764,10 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AccessConnectorInner>> listByResourceGroupNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AccessConnectorInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByResourceGroupNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1023,11 +781,7 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessConnectorInner> listByResourceGroupNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AccessConnectorListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByResourceGroupNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1042,11 +796,9 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessConnectorInner> listByResourceGroupNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AccessConnectorListResult> res
-            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByResourceGroupNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
     /**
@@ -1061,13 +813,10 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<AccessConnectorInner>> listBySubscriptionNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(
-                context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<AccessConnectorInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listBySubscriptionNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1081,11 +830,7 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessConnectorInner> listBySubscriptionNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<AccessConnectorListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listBySubscriptionNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1100,10 +845,8 @@ public final class AccessConnectorsClientImpl implements AccessConnectorsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<AccessConnectorInner> listBySubscriptionNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<AccessConnectorListResult> res
-            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listBySubscriptionNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

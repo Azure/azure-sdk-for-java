@@ -7,7 +7,6 @@ package com.azure.resourcemanager.providerhub.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -77,22 +76,15 @@ public final class ResourceTypeRegistrationPropertiesResourceQueryManagement
      */
     public static ResourceTypeRegistrationPropertiesResourceQueryManagement fromJson(JsonReader jsonReader)
         throws IOException {
-        return jsonReader.readObject(reader -> {
-            ResourceTypeRegistrationPropertiesResourceQueryManagement deserializedResourceTypeRegistrationPropertiesResourceQueryManagement
-                = new ResourceTypeRegistrationPropertiesResourceQueryManagement();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ResourceTypeRegistrationPropertiesResourceQueryManagement::new,
+            (deserializedResourceTypeRegistrationPropertiesResourceQueryManagement, fieldName, reader) -> {
                 if ("filterOption".equals(fieldName)) {
                     deserializedResourceTypeRegistrationPropertiesResourceQueryManagement.filterOption
                         = FilterOption.fromString(reader.getString());
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedResourceTypeRegistrationPropertiesResourceQueryManagement;
-        });
+            });
     }
 }

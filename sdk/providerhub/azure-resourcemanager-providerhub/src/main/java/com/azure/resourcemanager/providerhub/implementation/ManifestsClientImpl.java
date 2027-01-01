@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.providerhub.implementation;
 
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.providerhub.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
@@ -22,7 +25,6 @@ import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.logging.ClientLogger;
 import com.azure.resourcemanager.providerhub.fluent.ManifestsClient;
 import com.azure.resourcemanager.providerhub.fluent.models.ManifestInfoInner;
@@ -97,6 +99,16 @@ public final class ManifestsClientImpl implements ManifestsClient {
             @BodyParam("application/json") ManifestInfoInner properties, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
     /**
      * Gets the manifest from the manifest repository.
      * 
@@ -110,26 +122,20 @@ public final class ManifestsClientImpl implements ManifestsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManifestInfoInner>> getWithResponseAsync(String providerNamespace, String environment) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(environment, "environment")) != null) {
+            return Mono.error(validationError);
         }
-        if (environment == null) {
-            return Mono.error(new IllegalArgumentException("Parameter environment is required and cannot be null."));
-        }
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, environment, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), providerNamespace, environment, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -147,52 +153,24 @@ public final class ManifestsClientImpl implements ManifestsClient {
         return getWithResponseAsync(providerNamespace, environment).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Gets the manifest from the manifest repository.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param environment The environment supplied to the manifests operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the manifest from the manifest repository along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManifestInfoInner> getWithResponse(String providerNamespace, String environment, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(environment, "environment")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (environment == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter environment is required and cannot be null."));
-        }
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            providerNamespace, environment, accept, context);
+            providerNamespace, environment, APPLICATION_JSON, context);
     }
 
-    /**
-     * Gets the manifest from the manifest repository.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param environment The environment supplied to the manifests operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the manifest from the manifest repository.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManifestInfoInner get(String providerNamespace, String environment) {
         return getWithResponse(providerNamespace, environment, Context.NONE).getValue();
@@ -213,33 +191,24 @@ public final class ManifestsClientImpl implements ManifestsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ManifestInfoInner>> createOrUpdateWithResponseAsync(String providerNamespace,
         String environment, ManifestInfoInner properties) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            return Mono.error(validationError);
         }
-        if (providerNamespace == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(environment, "environment")) != null) {
+            return Mono.error(validationError);
         }
-        if (environment == null) {
-            return Mono.error(new IllegalArgumentException("Parameter environment is required and cannot be null."));
-        }
-        if (properties == null) {
-            return Mono.error(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            return Mono.error(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), providerNamespace, environment, contentType, accept, properties,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), providerNamespace, environment, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -261,63 +230,31 @@ public final class ManifestsClientImpl implements ManifestsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Creates or Updates a manifest in manifest repository.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param environment The environment supplied to the manifests operation.
-     * @param properties The manifest supplied to the CreateOrUpdate manifests operation.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type along
-     * with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ManifestInfoInner> createOrUpdateWithResponse(String providerNamespace, String environment,
         ManifestInfoInner properties, Context context) {
-        if (this.client.getEndpoint() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException(
-                    "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(providerNamespace, "providerNamespace")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (providerNamespace == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter providerNamespace is required and cannot be null."));
+        if ((validationError = validateNotNull(environment, "environment")) != null) {
+            throw LOGGER.atError().log(validationError);
         }
-        if (environment == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter environment is required and cannot be null."));
-        }
-        if (properties == null) {
-            throw LOGGER.atError()
-                .log(new IllegalArgumentException("Parameter properties is required and cannot be null."));
+        if ((validationError = validateNotNull(properties, "properties")) != null) {
+            throw LOGGER.atError().log(validationError);
         } else {
             properties.validate();
         }
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), providerNamespace, environment, contentType, accept, properties, context);
+            this.client.getSubscriptionId(), providerNamespace, environment, APPLICATION_JSON, APPLICATION_JSON,
+            properties, context);
     }
 
-    /**
-     * Creates or Updates a manifest in manifest repository.
-     * 
-     * @param providerNamespace The name of the resource provider hosted within ProviderHub.
-     * @param environment The environment supplied to the manifests operation.
-     * @param properties The manifest supplied to the CreateOrUpdate manifests operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return concrete proxy resource types can be created by aliasing this type using a specific property type.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ManifestInfoInner createOrUpdate(String providerNamespace, String environment,
         ManifestInfoInner properties) {

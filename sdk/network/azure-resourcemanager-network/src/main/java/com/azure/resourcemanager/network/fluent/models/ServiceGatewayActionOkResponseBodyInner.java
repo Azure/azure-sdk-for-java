@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -63,21 +62,14 @@ public final class ServiceGatewayActionOkResponseBodyInner
      * @throws IOException If an error occurs while reading the ServiceGatewayActionOkResponseBodyInner.
      */
     public static ServiceGatewayActionOkResponseBodyInner fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ServiceGatewayActionOkResponseBodyInner deserializedServiceGatewayActionOkResponseBodyInner
-                = new ServiceGatewayActionOkResponseBodyInner();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ServiceGatewayActionOkResponseBodyInner::new,
+            (deserializedServiceGatewayActionOkResponseBodyInner, fieldName, reader) -> {
                 if ("status".equals(fieldName)) {
                     deserializedServiceGatewayActionOkResponseBodyInner.status = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedServiceGatewayActionOkResponseBodyInner;
-        });
+            });
     }
 }

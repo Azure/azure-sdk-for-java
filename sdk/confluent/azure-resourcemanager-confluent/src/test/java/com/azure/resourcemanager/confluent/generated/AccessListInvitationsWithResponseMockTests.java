@@ -24,7 +24,7 @@ public final class AccessListInvitationsWithResponseMockTests {
     @Test
     public void testListInvitationsWithResponse() throws Exception {
         String responseStr
-            = "{\"kind\":\"tctbrxkjzwrgxffm\",\"metadata\":{\"first\":\"wfbkgozxwo\",\"last\":\"bydpizqaclnapxb\",\"prev\":\"gn\",\"next\":\"j\",\"total_size\":1222669398},\"data\":[{\"kind\":\"cttuxuu\",\"id\":\"lflqoiqu\",\"metadata\":{\"self\":\"hmrnjhvsuj\",\"resource_name\":\"czytqjtwhauunfpr\",\"created_at\":\"letlx\",\"updated_at\":\"rpddouifamo\",\"deleted_at\":\"z\"},\"email\":\"nknlqwzdvpi\",\"auth_type\":\"xqszdtmaajquh\",\"status\":\"ylr\",\"accepted_at\":\"m\",\"expires_at\":\"g\"},{\"kind\":\"mzyospspshck\",\"id\":\"yjpmspbpssdfppyo\",\"metadata\":{\"self\":\"eyujtvczkcnyxrx\",\"resource_name\":\"njdxvglnkvxl\",\"created_at\":\"aglqivbgkcvkh\",\"updated_at\":\"vuqd\",\"deleted_at\":\"voniypfp\"},\"email\":\"cpzgpxtiv\",\"auth_type\":\"knidib\",\"status\":\"jxgpnrhgovfg\",\"accepted_at\":\"kqmhhaowjr\",\"expires_at\":\"vuporqzdfuydzv\"}]}";
+            = "{\"kind\":\"vhrweftkwqejpmv\",\"metadata\":{\"first\":\"haep\",\"last\":\"mcxtczhu\",\"prev\":\"uknijduyye\",\"next\":\"ydjfb\",\"total_size\":414551493},\"data\":[{\"kind\":\"ulrtywikdmh\",\"id\":\"kuflgbh\",\"metadata\":{\"self\":\"acdixmx\",\"resource_name\":\"rs\",\"created_at\":\"jqgdkfnozoeo\",\"updated_at\":\"vjhvefgwbm\",\"deleted_at\":\"c\"},\"email\":\"tasfaymxbulpzeal\",\"auth_type\":\"qkyojwyvf\",\"status\":\"btsuahxs\",\"accepted_at\":\"jcmmzrrscub\",\"expires_at\":\"sd\"},{\"kind\":\"pxqwo\",\"id\":\"ffjxcjrmmuabwib\",\"metadata\":{\"self\":\"gjonmcy\",\"resource_name\":\"oyzbamwineofvf\",\"created_at\":\"kpoldtvevboc\",\"updated_at\":\"hzjkn\",\"deleted_at\":\"xgvttxp\"},\"email\":\"upzaamrdixtre\",\"auth_type\":\"dswys\",\"status\":\"ruffgllukk\",\"accepted_at\":\"vlxhrpqhvmblc\",\"expires_at\":\"qehbhbcds\"},{\"kind\":\"ryrando\",\"id\":\"mbltoo\",\"metadata\":{\"self\":\"fqlwxldykalsy\",\"resource_name\":\"olnjpnnbmjksibj\",\"created_at\":\"jjxxahmrnadzyqe\",\"updated_at\":\"yi\",\"deleted_at\":\"inbmh\"},\"email\":\"jijkgqxnhmbke\",\"auth_type\":\"jauj\",\"status\":\"annggiy\",\"accepted_at\":\"kdtaaw\",\"expires_at\":\"fe\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,30 +34,30 @@ public final class AccessListInvitationsWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AccessListInvitationsSuccessResponse response = manager.access()
-            .listInvitationsWithResponse("wfl", "qmp",
-                new ListAccessRequestModel()
-                    .withSearchFilters(mapOf("saasiixtmkzj", "uwnpqxpxiwfcng", "irhgfgrwsdp", "kv", "zvzbglbyv", "ra")),
+            .listInvitationsWithResponse("lbl", "jxl",
+                new ListAccessRequestModel().withSearchFilters(mapOf("gctmgxuupbezq", "juscvsfx", "ihztgeqmgqzgwldo",
+                    "cydrtceukdqkk", "huwaoaguhic", "chillcecf", "ac", "llizs")),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("tctbrxkjzwrgxffm", response.kind());
-        Assertions.assertEquals("wfbkgozxwo", response.metadata().first());
-        Assertions.assertEquals("bydpizqaclnapxb", response.metadata().last());
-        Assertions.assertEquals("gn", response.metadata().prev());
-        Assertions.assertEquals("j", response.metadata().next());
-        Assertions.assertEquals(1222669398, response.metadata().totalSize());
-        Assertions.assertEquals("cttuxuu", response.data().get(0).kind());
-        Assertions.assertEquals("lflqoiqu", response.data().get(0).id());
-        Assertions.assertEquals("hmrnjhvsuj", response.data().get(0).metadata().self());
-        Assertions.assertEquals("czytqjtwhauunfpr", response.data().get(0).metadata().resourceName());
-        Assertions.assertEquals("letlx", response.data().get(0).metadata().createdAt());
-        Assertions.assertEquals("rpddouifamo", response.data().get(0).metadata().updatedAt());
-        Assertions.assertEquals("z", response.data().get(0).metadata().deletedAt());
-        Assertions.assertEquals("nknlqwzdvpi", response.data().get(0).email());
-        Assertions.assertEquals("xqszdtmaajquh", response.data().get(0).authType());
-        Assertions.assertEquals("ylr", response.data().get(0).status());
-        Assertions.assertEquals("m", response.data().get(0).acceptedAt());
-        Assertions.assertEquals("g", response.data().get(0).expiresAt());
+        Assertions.assertEquals("vhrweftkwqejpmv", response.kind());
+        Assertions.assertEquals("haep", response.metadata().first());
+        Assertions.assertEquals("mcxtczhu", response.metadata().last());
+        Assertions.assertEquals("uknijduyye", response.metadata().prev());
+        Assertions.assertEquals("ydjfb", response.metadata().next());
+        Assertions.assertEquals(414551493, response.metadata().totalSize());
+        Assertions.assertEquals("ulrtywikdmh", response.data().get(0).kind());
+        Assertions.assertEquals("kuflgbh", response.data().get(0).id());
+        Assertions.assertEquals("acdixmx", response.data().get(0).metadata().self());
+        Assertions.assertEquals("rs", response.data().get(0).metadata().resourceName());
+        Assertions.assertEquals("jqgdkfnozoeo", response.data().get(0).metadata().createdAt());
+        Assertions.assertEquals("vjhvefgwbm", response.data().get(0).metadata().updatedAt());
+        Assertions.assertEquals("c", response.data().get(0).metadata().deletedAt());
+        Assertions.assertEquals("tasfaymxbulpzeal", response.data().get(0).email());
+        Assertions.assertEquals("qkyojwyvf", response.data().get(0).authType());
+        Assertions.assertEquals("btsuahxs", response.data().get(0).status());
+        Assertions.assertEquals("jcmmzrrscub", response.data().get(0).acceptedAt());
+        Assertions.assertEquals("sd", response.data().get(0).expiresAt());
     }
 
     // Use "Map.of" if available

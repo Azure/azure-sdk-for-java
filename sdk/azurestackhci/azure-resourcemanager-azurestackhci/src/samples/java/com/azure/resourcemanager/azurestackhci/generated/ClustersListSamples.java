@@ -9,7 +9,7 @@ package com.azure.resourcemanager.azurestackhci.generated;
  */
 public final class ClustersListSamples {
     /*
-     * x-ms-original-file: 2026-10-01/ListClustersBySubscription.json
+     * x-ms-original-file: 2027-01-01/ListClustersBySubscription.json
      */
     /**
      * Sample code: List clusters in a given subscription.

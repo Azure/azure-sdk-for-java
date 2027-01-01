@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -274,12 +273,8 @@ public final class GithubActionConfiguration implements JsonSerializable<GithubA
      * @throws IOException If an error occurs while reading the GithubActionConfiguration.
      */
     public static GithubActionConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            GithubActionConfiguration deserializedGithubActionConfiguration = new GithubActionConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            GithubActionConfiguration::new, (deserializedGithubActionConfiguration, fieldName, reader) -> {
                 if ("registryInfo".equals(fieldName)) {
                     deserializedGithubActionConfiguration.registryInfo = RegistryInfo.fromJson(reader);
                 } else if ("azureCredentials".equals(fieldName)) {
@@ -301,9 +296,6 @@ public final class GithubActionConfiguration implements JsonSerializable<GithubA
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedGithubActionConfiguration;
-        });
+            });
     }
 }

@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.workloadorchestration.implementation;
 
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.workloadorchestration.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.BodyParam;
 import com.azure.core.annotation.Delete;
 import com.azure.core.annotation.ExpectedResponses;
@@ -23,14 +26,12 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.management.polling.PollResult;
 import com.azure.core.util.BinaryData;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.core.util.polling.PollerFlux;
 import com.azure.core.util.polling.SyncPoller;
 import com.azure.resourcemanager.workloadorchestration.fluent.WorkflowVersionsClient;
@@ -187,6 +188,8 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a Workflow Version Resource.
      * 
@@ -202,12 +205,9 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<WorkflowVersionInner>> getWithResponseAsync(String resourceGroupName, String contextName,
         String workflowName, String versionName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, accept,
-                context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName,
+            APPLICATION_JSON, context), () -> this.client.getContext());
     }
 
     /**
@@ -229,39 +229,15 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a Workflow Version Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Workflow Version Resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<WorkflowVersionInner> getWithResponse(String resourceGroupName, String contextName,
         String workflowName, String versionName, Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            resourceGroupName, contextName, workflowName, versionName, accept, context);
+            resourceGroupName, contextName, workflowName, versionName, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a Workflow Version Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a Workflow Version Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkflowVersionInner get(String resourceGroupName, String contextName, String workflowName,
         String versionName) {
@@ -284,13 +260,9 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> createOrUpdateWithResponseAsync(String resourceGroupName,
         String contextName, String workflowName, String versionName, WorkflowVersionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, contentType,
-                accept, resource, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.createOrUpdate(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context), () -> this.client.getContext());
     }
 
     /**
@@ -309,11 +281,8 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String contextName,
         String workflowName, String versionName, WorkflowVersionInner resource) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, contentType,
-            accept, resource, Context.NONE);
+        return createOrUpdateWithResponse(resourceGroupName, contextName, workflowName, versionName, resource,
+            Context.NONE);
     }
 
     /**
@@ -333,11 +302,9 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> createOrUpdateWithResponse(String resourceGroupName, String contextName,
         String workflowName, String versionName, WorkflowVersionInner resource, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.createOrUpdateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, contentType,
-            accept, resource, context);
+            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName,
+            APPLICATION_JSON, APPLICATION_JSON, resource, context);
     }
 
     /**
@@ -363,43 +330,15 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
             WorkflowVersionInner.class, WorkflowVersionInner.class, this.client.getContext());
     }
 
-    /**
-     * Create or update a Workflow Version Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of workflow Version Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<WorkflowVersionInner>, WorkflowVersionInner> beginCreateOrUpdate(
         String resourceGroupName, String contextName, String workflowName, String versionName,
         WorkflowVersionInner resource) {
-        Response<BinaryData> response
-            = createOrUpdateWithResponse(resourceGroupName, contextName, workflowName, versionName, resource);
-        return this.client.<WorkflowVersionInner, WorkflowVersionInner>getLroResult(response,
-            WorkflowVersionInner.class, WorkflowVersionInner.class, Context.NONE);
+        return beginCreateOrUpdate(resourceGroupName, contextName, workflowName, versionName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update a Workflow Version Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of workflow Version Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<WorkflowVersionInner>, WorkflowVersionInner> beginCreateOrUpdate(
         String resourceGroupName, String contextName, String workflowName, String versionName,
@@ -430,45 +369,19 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Create or update a Workflow Version Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param resource Resource create parameters.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workflow Version Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkflowVersionInner createOrUpdate(String resourceGroupName, String contextName, String workflowName,
         String versionName, WorkflowVersionInner resource) {
-        return beginCreateOrUpdate(resourceGroupName, contextName, workflowName, versionName, resource)
-            .getFinalResult();
+        return createOrUpdate(resourceGroupName, contextName, workflowName, versionName, resource, Context.NONE);
     }
 
-    /**
-     * Create or update a Workflow Version Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param resource Resource create parameters.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workflow Version Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkflowVersionInner createOrUpdate(String resourceGroupName, String contextName, String workflowName,
         String versionName, WorkflowVersionInner resource, Context context) {
-        return beginCreateOrUpdate(resourceGroupName, contextName, workflowName, versionName, resource, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginCreateOrUpdate(resourceGroupName, contextName, workflowName, versionName, resource, context));
     }
 
     /**
@@ -487,13 +400,9 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> updateWithResponseAsync(String resourceGroupName, String contextName,
         String workflowName, String versionName, WorkflowVersionInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, contentType,
-                accept, properties, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.update(this.client.getEndpoint(), this.client.getApiVersion(),
+            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context), () -> this.client.getContext());
     }
 
     /**
@@ -512,11 +421,7 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String contextName, String workflowName,
         String versionName, WorkflowVersionInner properties) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
-        return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, contentType,
-            accept, properties, Context.NONE);
+        return updateWithResponse(resourceGroupName, contextName, workflowName, versionName, properties, Context.NONE);
     }
 
     /**
@@ -536,11 +441,9 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> updateWithResponse(String resourceGroupName, String contextName, String workflowName,
         String versionName, WorkflowVersionInner properties, Context context) {
-        final String contentType = "application/json";
-        final String accept = "application/json";
         return service.updateSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, contentType,
-            accept, properties, context);
+            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName,
+            APPLICATION_JSON, APPLICATION_JSON, properties, context);
     }
 
     /**
@@ -566,42 +469,14 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
             WorkflowVersionInner.class, WorkflowVersionInner.class, this.client.getContext());
     }
 
-    /**
-     * update an WorkflowVersion Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of workflow Version Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<WorkflowVersionInner>, WorkflowVersionInner> beginUpdate(String resourceGroupName,
         String contextName, String workflowName, String versionName, WorkflowVersionInner properties) {
-        Response<BinaryData> response
-            = updateWithResponse(resourceGroupName, contextName, workflowName, versionName, properties);
-        return this.client.<WorkflowVersionInner, WorkflowVersionInner>getLroResult(response,
-            WorkflowVersionInner.class, WorkflowVersionInner.class, Context.NONE);
+        return beginUpdate(resourceGroupName, contextName, workflowName, versionName, properties, Context.NONE);
     }
 
-    /**
-     * update an WorkflowVersion Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of workflow Version Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<WorkflowVersionInner>, WorkflowVersionInner> beginUpdate(String resourceGroupName,
         String contextName, String workflowName, String versionName, WorkflowVersionInner properties, Context context) {
@@ -631,44 +506,19 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * update an WorkflowVersion Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param properties The resource properties to be updated.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workflow Version Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkflowVersionInner update(String resourceGroupName, String contextName, String workflowName,
         String versionName, WorkflowVersionInner properties) {
-        return beginUpdate(resourceGroupName, contextName, workflowName, versionName, properties).getFinalResult();
+        return update(resourceGroupName, contextName, workflowName, versionName, properties, Context.NONE);
     }
 
-    /**
-     * update an WorkflowVersion Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param properties The resource properties to be updated.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return workflow Version Resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public WorkflowVersionInner update(String resourceGroupName, String contextName, String workflowName,
         String versionName, WorkflowVersionInner properties, Context context) {
-        return beginUpdate(resourceGroupName, contextName, workflowName, versionName, properties, context)
-            .getFinalResult();
+        return this.client.getLroFinalResultOrError(
+            beginUpdate(resourceGroupName, contextName, workflowName, versionName, properties, context));
     }
 
     /**
@@ -686,10 +536,10 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<Flux<ByteBuffer>>> deleteWithResponseAsync(String resourceGroupName, String contextName,
         String workflowName, String versionName) {
-        return FluxUtil
-            .withContext(context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.delete(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -707,8 +557,7 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Response<BinaryData> deleteWithResponse(String resourceGroupName, String contextName, String workflowName,
         String versionName) {
-        return service.deleteSync(this.client.getEndpoint(), this.client.getApiVersion(),
-            this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, versionName, Context.NONE);
+        return deleteWithResponse(resourceGroupName, contextName, workflowName, versionName, Context.NONE);
     }
 
     /**
@@ -752,38 +601,14 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
             this.client.getContext());
     }
 
-    /**
-     * Delete a Workflow Version Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String contextName,
         String workflowName, String versionName) {
-        Response<BinaryData> response = deleteWithResponse(resourceGroupName, contextName, workflowName, versionName);
-        return this.client.<Void, Void>getLroResult(response, Void.class, Void.class, Context.NONE);
+        return beginDelete(resourceGroupName, contextName, workflowName, versionName, Context.NONE);
     }
 
-    /**
-     * Delete a Workflow Version Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the {@link SyncPoller} for polling of long-running operation.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.LONG_RUNNING_OPERATION)
     public SyncPoller<PollResult<Void>, Void> beginDelete(String resourceGroupName, String contextName,
         String workflowName, String versionName, Context context) {
@@ -811,38 +636,18 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
             .flatMap(this.client::getLroFinalResultOrError);
     }
 
-    /**
-     * Delete a Workflow Version Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String contextName, String workflowName, String versionName) {
-        beginDelete(resourceGroupName, contextName, workflowName, versionName).getFinalResult();
+        delete(resourceGroupName, contextName, workflowName, versionName, Context.NONE);
     }
 
-    /**
-     * Delete a Workflow Version Resource.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param versionName The name of the workflowVersion.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public void delete(String resourceGroupName, String contextName, String workflowName, String versionName,
         Context context) {
-        beginDelete(resourceGroupName, contextName, workflowName, versionName, context).getFinalResult();
+        this.client
+            .getLroFinalResultOrError(beginDelete(resourceGroupName, contextName, workflowName, versionName, context));
     }
 
     /**
@@ -860,13 +665,12 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkflowVersionInner>> listByWorkflowSinglePageAsync(String resourceGroupName,
         String contextName, String workflowName) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByWorkflow(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, accept, context))
-            .<PagedResponse<WorkflowVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .listByWorkflow(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    resourceGroupName, contextName, workflowName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -893,28 +697,6 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
      * @param resourceGroupName The name of the resource group. The name is case insensitive.
      * @param contextName The name of the Context.
      * @param workflowName Name of the workflow.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a WorkflowVersion list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<WorkflowVersionInner> listByWorkflowSinglePage(String resourceGroupName, String contextName,
-        String workflowName) {
-        final String accept = "application/json";
-        Response<WorkflowVersionListResult> res
-            = service.listByWorkflowSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List Workflow Version Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -924,44 +706,20 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkflowVersionInner> listByWorkflowSinglePage(String resourceGroupName, String contextName,
         String workflowName, Context context) {
-        final String accept = "application/json";
-        Response<WorkflowVersionListResult> res
-            = service.listByWorkflowSync(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<WorkflowVersionListResult> res = service.listByWorkflowSync(this.client.getEndpoint(),
+            this.client.getApiVersion(), this.client.getSubscriptionId(), resourceGroupName, contextName, workflowName,
+            APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List Workflow Version Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a WorkflowVersion list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkflowVersionInner> listByWorkflow(String resourceGroupName, String contextName,
         String workflowName) {
-        return new PagedIterable<>(() -> listByWorkflowSinglePage(resourceGroupName, contextName, workflowName),
-            nextLink -> listByWorkflowNextSinglePage(nextLink));
+        return listByWorkflow(resourceGroupName, contextName, workflowName, Context.NONE);
     }
 
-    /**
-     * List Workflow Version Resources.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param contextName The name of the Context.
-     * @param workflowName Name of the workflow.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a WorkflowVersion list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<WorkflowVersionInner> listByWorkflow(String resourceGroupName, String contextName,
         String workflowName, Context context) {
@@ -982,12 +740,10 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<WorkflowVersionInner>> listByWorkflowNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listByWorkflowNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<WorkflowVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listByWorkflowNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -1001,11 +757,7 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkflowVersionInner> listByWorkflowNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<WorkflowVersionListResult> res
-            = service.listByWorkflowNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listByWorkflowNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -1020,10 +772,8 @@ public final class WorkflowVersionsClientImpl implements WorkflowVersionsClient 
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<WorkflowVersionInner> listByWorkflowNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<WorkflowVersionListResult> res
-            = service.listByWorkflowNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listByWorkflowNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 import java.util.List;
@@ -76,12 +75,8 @@ public final class ControllerServices implements JsonSerializable<ControllerServ
      * @throws IOException If an error occurs while reading the ControllerServices.
      */
     public static ControllerServices fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ControllerServices deserializedControllerServices = new ControllerServices();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ControllerServices::new, (deserializedControllerServices, fieldName, reader) -> {
                 if ("ipv4AddressSpaces".equals(fieldName)) {
                     List<String> ipv4AddressSpaces = reader.readArray(reader1 -> reader1.getString());
                     deserializedControllerServices.ipv4AddressSpaces = ipv4AddressSpaces;
@@ -91,9 +86,6 @@ public final class ControllerServices implements JsonSerializable<ControllerServ
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedControllerServices;
-        });
+            });
     }
 }

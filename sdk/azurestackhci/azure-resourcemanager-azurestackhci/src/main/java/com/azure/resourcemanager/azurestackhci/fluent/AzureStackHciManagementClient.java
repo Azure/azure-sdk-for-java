@@ -180,6 +180,27 @@ public interface AzureStackHciManagementClient {
     ClusterJobsClient getClusterJobs();
 
     /**
+     * Gets the CapacitySettingsClient object to access its operations.
+     * 
+     * @return the CapacitySettingsClient object.
+     */
+    CapacitySettingsClient getCapacitySettings();
+
+    /**
+     * Gets the EdgeMachineGpusClient object to access its operations.
+     * 
+     * @return the EdgeMachineGpusClient object.
+     */
+    EdgeMachineGpusClient getEdgeMachineGpus();
+
+    /**
+     * Gets the EdgeMachineGpuJobsClient object to access its operations.
+     * 
+     * @return the EdgeMachineGpuJobsClient object.
+     */
+    EdgeMachineGpuJobsClient getEdgeMachineGpuJobs();
+
+    /**
      * Gets the EdgeMachineNetworkAdaptersClient object to access its operations.
      * 
      * @return the EdgeMachineNetworkAdaptersClient object.

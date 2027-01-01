@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resiliencemanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class DiskReprotectInputDetails implements JsonSerializable<DiskRep
      * @throws IOException If an error occurs while reading the DiskReprotectInputDetails.
      */
     public static DiskReprotectInputDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DiskReprotectInputDetails deserializedDiskReprotectInputDetails = new DiskReprotectInputDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DiskReprotectInputDetails::new, (deserializedDiskReprotectInputDetails, fieldName, reader) -> {
                 if ("diskResourceId".equals(fieldName)) {
                     deserializedDiskReprotectInputDetails.diskResourceId = reader.getString();
                 } else if ("stagingStorageAccountResourceId".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class DiskReprotectInputDetails implements JsonSerializable<DiskRep
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDiskReprotectInputDetails;
-        });
+            });
     }
 }

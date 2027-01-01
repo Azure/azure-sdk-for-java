@@ -7,7 +7,6 @@ package com.azure.resourcemanager.cosmos.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -100,12 +99,8 @@ public final class MongoVCoreSourceSinkDetails implements JsonSerializable<Mongo
      * @throws IOException If an error occurs while reading the MongoVCoreSourceSinkDetails.
      */
     public static MongoVCoreSourceSinkDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            MongoVCoreSourceSinkDetails deserializedMongoVCoreSourceSinkDetails = new MongoVCoreSourceSinkDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.cosmos.implementation.ResourceManagerUtils.readObject(jsonReader,
+            MongoVCoreSourceSinkDetails::new, (deserializedMongoVCoreSourceSinkDetails, fieldName, reader) -> {
                 if ("hostName".equals(fieldName)) {
                     deserializedMongoVCoreSourceSinkDetails.hostname = reader.getString();
                 } else if ("connectionStringKeyVaultUri".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class MongoVCoreSourceSinkDetails implements JsonSerializable<Mongo
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedMongoVCoreSourceSinkDetails;
-        });
+            });
     }
 }

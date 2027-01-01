@@ -12,6 +12,11 @@ import java.util.Collection;
  */
 public final class EgressMode extends ExpandableStringEnum<EgressMode> {
     /**
+     * Workload Manager supplies and manages the egress configuration.
+     */
+    public static final EgressMode SERVICE_MANAGED = fromString("ServiceManaged");
+
+    /**
      * The customer supplies and manages the egress configuration.
      */
     public static final EgressMode CUSTOMER_MANAGED = fromString("CustomerManaged");

@@ -28,7 +28,7 @@ public final class DeploymentSettingsCreateOrUpdateMockTests {
     @Test
     public void testCreateOrUpdate() throws Exception {
         String responseStr
-            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"arcNodeResourceIds\":[\"lzmslubnknyfuy\",\"jhvrrllfswarmy\",\"w\"],\"deploymentMode\":\"Deploy\",\"operationType\":\"ClusterProvisioning\",\"deploymentConfiguration\":{\"version\":\"eysyqnipehfwwcbf\",\"scaleUnits\":[{\"deploymentData\":{},\"sbePartnerInfo\":{}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"vjucfjisosfzl\",\"steps\":[{},{}]},\"deploymentStatus\":{\"status\":\"fyzguaxf\",\"steps\":[{},{},{}]}}},\"id\":\"xgofq\",\"name\":\"qwsjmihuvrq\",\"type\":\"bxdoicqpkntl\"}";
+            = "{\"properties\":{\"provisioningState\":\"Succeeded\",\"arcNodeResourceIds\":[\"ycuotennd\",\"gthdzi\"],\"deploymentMode\":\"Validate\",\"operationType\":\"ClusterUpgrade\",\"deploymentConfiguration\":{\"version\":\"pherwjqvswtw\",\"scaleUnits\":[{\"deploymentData\":{},\"sbePartnerInfo\":{}},{\"deploymentData\":{},\"sbePartnerInfo\":{}},{\"deploymentData\":{},\"sbePartnerInfo\":{}},{\"deploymentData\":{},\"sbePartnerInfo\":{}}]},\"reportedProperties\":{\"validationStatus\":{\"status\":\"vfybxmmrvnuvqk\",\"steps\":[{},{}]},\"deploymentStatus\":{\"status\":\"o\",\"steps\":[{}]}}},\"id\":\"rotpyabensjflw\",\"name\":\"ftvvqtmvif\",\"type\":\"cv\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -38,22 +38,19 @@ public final class DeploymentSettingsCreateOrUpdateMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         DeploymentSetting response = manager.deploymentSettings()
-            .define("mzgccy")
-            .withExistingCluster("dqseypdlmajpuy", "oaf")
-            .withArcNodeResourceIds(Arrays.asList("si", "hedmm", "oneeyrxpa", "xtzayqwddig"))
+            .define("b")
+            .withExistingCluster("zkfekdesb", "jqtl")
+            .withArcNodeResourceIds(Arrays.asList("uibs", "rr", "nneqrypyurvshho", "tuercpzhbwcxy"))
             .withDeploymentMode(DeploymentMode.DEPLOY)
-            .withOperationType(OperationType.CLUSTER_PROVISIONING)
-            .withDeploymentConfiguration(new DeploymentConfiguration().withVersion("lzdssi")
-                .withScaleUnits(Arrays.asList(
-                    new ScaleUnits().withDeploymentData(new DeploymentData()).withSbePartnerInfo(new SbePartnerInfo()),
-                    new ScaleUnits().withDeploymentData(new DeploymentData()).withSbePartnerInfo(new SbePartnerInfo()),
-                    new ScaleUnits().withDeploymentData(new DeploymentData())
-                        .withSbePartnerInfo(new SbePartnerInfo()))))
+            .withOperationType(OperationType.CLUSTER_UPGRADE)
+            .withDeploymentConfiguration(new DeploymentConfiguration().withVersion("cxhaoe")
+                .withScaleUnits(Arrays.asList(new ScaleUnits().withDeploymentData(new DeploymentData())
+                    .withSbePartnerInfo(new SbePartnerInfo()))))
             .create();
 
-        Assertions.assertEquals("lzmslubnknyfuy", response.arcNodeResourceIds().get(0));
-        Assertions.assertEquals(DeploymentMode.DEPLOY, response.deploymentMode());
-        Assertions.assertEquals(OperationType.CLUSTER_PROVISIONING, response.operationType());
-        Assertions.assertEquals("eysyqnipehfwwcbf", response.deploymentConfiguration().version());
+        Assertions.assertEquals("ycuotennd", response.arcNodeResourceIds().get(0));
+        Assertions.assertEquals(DeploymentMode.VALIDATE, response.deploymentMode());
+        Assertions.assertEquals(OperationType.CLUSTER_UPGRADE, response.operationType());
+        Assertions.assertEquals("pherwjqvswtw", response.deploymentConfiguration().version());
     }
 }

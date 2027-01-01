@@ -21,7 +21,7 @@ public final class BackupPoliciesGetWithResponseMockTests {
     @Test
     public void testGetWithResponse() throws Exception {
         String responseStr
-            = "{\"properties\":{\"backupPolicyId\":\"jhtollh\",\"provisioningState\":\"idmytzln\",\"dailyBackupsToKeep\":841014483,\"weeklyBackupsToKeep\":803016351,\"monthlyBackupsToKeep\":1973350448,\"volumesAssigned\":1248974557,\"enabled\":false,\"volumeBackups\":[{\"volumeName\":\"swqagywvtxigvjrk\",\"volumeResourceId\":\"gaeukyawohpm\",\"backupsCount\":1302685190,\"policyEnabled\":false},{\"volumeName\":\"sklhsidsjtdlp\",\"volumeResourceId\":\"injgazlsvbzfcpuo\",\"backupsCount\":476616488,\"policyEnabled\":true},{\"volumeName\":\"ciklh\",\"volumeResourceId\":\"ekrdr\",\"backupsCount\":1537970955,\"policyEnabled\":true}]},\"etag\":\"i\",\"location\":\"h\",\"tags\":{\"lhydwbdbfgrlpu\":\"iv\",\"btahdeanii\":\"ytjlkesmmpath\"},\"id\":\"llbvgwzsfftedous\",\"name\":\"ktjtgra\",\"type\":\"aqo\"}";
+            = "{\"properties\":{\"backupPolicyId\":\"unlcpxxv\",\"provisioningState\":\"yeyng\",\"dailyBackupsToKeep\":1300228553,\"weeklyBackupsToKeep\":770458191,\"monthlyBackupsToKeep\":1735235828,\"volumesAssigned\":563018487,\"enabled\":false,\"volumeBackups\":[{\"volumeName\":\"crdcueljti\",\"volumeResourceId\":\"xmfqryarvsxzqbg\",\"backupsCount\":298554964,\"policyEnabled\":false},{\"volumeName\":\"spthzodubtlmjtgb\",\"volumeResourceId\":\"oskkfmk\",\"backupsCount\":2017064438,\"policyEnabled\":true},{\"volumeName\":\"xgbkkqvjcteo\",\"volumeResourceId\":\"l\",\"backupsCount\":175180733,\"policyEnabled\":false}]},\"etag\":\"zpxvjnzdpvoc\",\"location\":\"hpcnabxzfsn\",\"tags\":{\"ww\":\"texvzilmhivzk\",\"lskzptjxul\":\"cknrzda\",\"qlehmcgcjeinu\":\"eucyrth\",\"qnttmbq\":\"hokamvfej\"},\"id\":\"abzfivf\",\"name\":\"kpysthhzagjf\",\"type\":\"yyrlhgenu\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -31,14 +31,14 @@ public final class BackupPoliciesGetWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         BackupPolicy response = manager.backupPolicies()
-            .getWithResponse("wmwwmjswen", "wwa", "ecleqioulndhzyo", com.azure.core.util.Context.NONE)
+            .getWithResponse("xkecifhocj", "wkloozr", "txvcm", com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("h", response.location());
-        Assertions.assertEquals("iv", response.tags().get("lhydwbdbfgrlpu"));
-        Assertions.assertEquals(841014483, response.dailyBackupsToKeep());
-        Assertions.assertEquals(803016351, response.weeklyBackupsToKeep());
-        Assertions.assertEquals(1973350448, response.monthlyBackupsToKeep());
+        Assertions.assertEquals("hpcnabxzfsn", response.location());
+        Assertions.assertEquals("texvzilmhivzk", response.tags().get("ww"));
+        Assertions.assertEquals(1300228553, response.dailyBackupsToKeep());
+        Assertions.assertEquals(770458191, response.weeklyBackupsToKeep());
+        Assertions.assertEquals(1735235828, response.monthlyBackupsToKeep());
         Assertions.assertFalse(response.enabled());
     }
 }

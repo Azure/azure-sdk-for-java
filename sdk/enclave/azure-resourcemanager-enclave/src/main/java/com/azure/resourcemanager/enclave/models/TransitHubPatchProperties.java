@@ -7,7 +7,6 @@ package com.azure.resourcemanager.enclave.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -119,12 +118,8 @@ public final class TransitHubPatchProperties implements JsonSerializable<Transit
      * @throws IOException If an error occurs while reading the TransitHubPatchProperties.
      */
     public static TransitHubPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            TransitHubPatchProperties deserializedTransitHubPatchProperties = new TransitHubPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.enclave.implementation.ResourceManagerUtils.readObject(jsonReader,
+            TransitHubPatchProperties::new, (deserializedTransitHubPatchProperties, fieldName, reader) -> {
                 if ("state".equals(fieldName)) {
                     deserializedTransitHubPatchProperties.state = TransitHubState.fromString(reader.getString());
                 } else if ("transitOption".equals(fieldName)) {
@@ -135,9 +130,6 @@ public final class TransitHubPatchProperties implements JsonSerializable<Transit
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedTransitHubPatchProperties;
-        });
+            });
     }
 }

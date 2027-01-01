@@ -7,7 +7,6 @@ package com.azure.resourcemanager.sql.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.sql.models.DiffBackupIntervalInHours;
 import com.azure.resourcemanager.sql.models.ImmutabilityStatus;
@@ -155,13 +154,9 @@ public final class BackupShortTermRetentionPolicyProperties
      * @throws IOException If an error occurs while reading the BackupShortTermRetentionPolicyProperties.
      */
     public static BackupShortTermRetentionPolicyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BackupShortTermRetentionPolicyProperties deserializedBackupShortTermRetentionPolicyProperties
-                = new BackupShortTermRetentionPolicyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.sql.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BackupShortTermRetentionPolicyProperties::new,
+            (deserializedBackupShortTermRetentionPolicyProperties, fieldName, reader) -> {
                 if ("retentionDays".equals(fieldName)) {
                     deserializedBackupShortTermRetentionPolicyProperties.retentionDays
                         = reader.getNullable(JsonReader::getInt);
@@ -177,9 +172,6 @@ public final class BackupShortTermRetentionPolicyProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBackupShortTermRetentionPolicyProperties;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.workspaces.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -97,12 +96,8 @@ public final class AzureMonitorWorkspaceMetrics implements JsonSerializable<Azur
      * @throws IOException If an error occurs while reading the AzureMonitorWorkspaceMetrics.
      */
     public static AzureMonitorWorkspaceMetrics fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            AzureMonitorWorkspaceMetrics deserializedAzureMonitorWorkspaceMetrics = new AzureMonitorWorkspaceMetrics();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.readObject(jsonReader,
+            AzureMonitorWorkspaceMetrics::new, (deserializedAzureMonitorWorkspaceMetrics, fieldName, reader) -> {
                 if ("prometheusQueryEndpoint".equals(fieldName)) {
                     deserializedAzureMonitorWorkspaceMetrics.prometheusQueryEndpoint = reader.getString();
                 } else if ("internalId".equals(fieldName)) {
@@ -113,9 +108,6 @@ public final class AzureMonitorWorkspaceMetrics implements JsonSerializable<Azur
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedAzureMonitorWorkspaceMetrics;
-        });
+            });
     }
 }

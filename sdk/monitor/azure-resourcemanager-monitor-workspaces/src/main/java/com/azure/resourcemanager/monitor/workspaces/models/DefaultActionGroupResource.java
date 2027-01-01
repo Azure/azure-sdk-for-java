@@ -7,7 +7,6 @@ package com.azure.resourcemanager.monitor.workspaces.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,20 +65,13 @@ public final class DefaultActionGroupResource implements JsonSerializable<Defaul
      * @throws IOException If an error occurs while reading the DefaultActionGroupResource.
      */
     public static DefaultActionGroupResource fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            DefaultActionGroupResource deserializedDefaultActionGroupResource = new DefaultActionGroupResource();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.monitor.workspaces.implementation.ResourceManagerUtils.readObject(jsonReader,
+            DefaultActionGroupResource::new, (deserializedDefaultActionGroupResource, fieldName, reader) -> {
                 if ("id".equals(fieldName)) {
                     deserializedDefaultActionGroupResource.id = reader.getString();
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedDefaultActionGroupResource;
-        });
+            });
     }
 }

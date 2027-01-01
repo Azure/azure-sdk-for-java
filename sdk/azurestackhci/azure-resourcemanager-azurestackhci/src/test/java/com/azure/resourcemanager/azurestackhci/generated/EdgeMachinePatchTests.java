@@ -17,20 +17,23 @@ public final class EdgeMachinePatchTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         EdgeMachinePatch model = BinaryData.fromString(
-            "{\"tags\":{\"ffffg\":\"ytfvpctfji\",\"ejjk\":\"uhznwhvuldbk\"},\"identity\":{\"principalId\":\"awgazmxjqifh\",\"tenantId\":\"jsbcml\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"alahf\":{\"principalId\":\"bhuroolkolirhhm\",\"clientId\":\"usuzgfjzcvaaxo\"}}}}")
+            "{\"tags\":{\"jwvuag\":\"ghsrleinkfscjfn\",\"klzmijajw\":\"qwtltngvmreupt\",\"fsvagh\":\"l\",\"xqlaps\":\"pynwlslrcigtzjcv\"},\"identity\":{\"principalId\":\"ovyxpavidnie\",\"tenantId\":\"ffcvvyezslpuxgcb\",\"type\":\"SystemAssigned,UserAssigned\",\"userAssignedIdentities\":{\"pazwug\":{\"principalId\":\"pnptw\",\"clientId\":\"kx\"},\"hldiuhzzgqlm\":{\"principalId\":\"qvn\",\"clientId\":\"bfe\"}}}}")
             .toObject(EdgeMachinePatch.class);
-        Assertions.assertEquals("ytfvpctfji", model.tags().get("ffffg"));
+        Assertions.assertEquals("ghsrleinkfscjfn", model.tags().get("jwvuag"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
     }
 
     @org.junit.jupiter.api.Test
     public void testSerialize() throws Exception {
-        EdgeMachinePatch model = new EdgeMachinePatch().withTags(mapOf("ffffg", "ytfvpctfji", "ejjk", "uhznwhvuldbk"))
+        EdgeMachinePatch model = new EdgeMachinePatch()
+            .withTags(mapOf("jwvuag", "ghsrleinkfscjfn", "klzmijajw", "qwtltngvmreupt", "fsvagh", "l", "xqlaps",
+                "pynwlslrcigtzjcv"))
             .withIdentity(
                 new ManagedServiceIdentity().withType(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED)
-                    .withUserAssignedIdentities(mapOf("alahf", new UserAssignedIdentity())));
+                    .withUserAssignedIdentities(
+                        mapOf("pazwug", new UserAssignedIdentity(), "hldiuhzzgqlm", new UserAssignedIdentity())));
         model = BinaryData.fromObject(model).toObject(EdgeMachinePatch.class);
-        Assertions.assertEquals("ytfvpctfji", model.tags().get("ffffg"));
+        Assertions.assertEquals("ghsrleinkfscjfn", model.tags().get("jwvuag"));
         Assertions.assertEquals(ManagedServiceIdentityType.SYSTEM_ASSIGNED_USER_ASSIGNED, model.identity().type());
     }
 

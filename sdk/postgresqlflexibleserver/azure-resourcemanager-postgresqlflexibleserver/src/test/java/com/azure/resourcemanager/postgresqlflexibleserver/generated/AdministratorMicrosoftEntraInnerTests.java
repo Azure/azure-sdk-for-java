@@ -13,11 +13,11 @@ public final class AdministratorMicrosoftEntraInnerTests {
     @org.junit.jupiter.api.Test
     public void testDeserialize() throws Exception {
         AdministratorMicrosoftEntraInner model = BinaryData.fromString(
-            "{\"properties\":{\"principalType\":\"User\",\"principalName\":\"mzkwpjg\",\"objectId\":\"spughftqsxhq\",\"tenantId\":\"j\"},\"id\":\"kndxdigrjgu\",\"name\":\"fzdm\",\"type\":\"yqtfihwh\"}")
+            "{\"properties\":{\"principalType\":\"User\",\"principalName\":\"tnvyqiatkzwp\",\"objectId\":\"p\",\"tenantId\":\"cjaesgvvs\"},\"id\":\"yajguqfhwygzlv\",\"name\":\"nk\",\"type\":\"xu\"}")
             .toObject(AdministratorMicrosoftEntraInner.class);
         Assertions.assertEquals(PrincipalType.USER, model.principalType());
-        Assertions.assertEquals("mzkwpjg", model.principalName());
-        Assertions.assertEquals("spughftqsxhq", model.objectId());
-        Assertions.assertEquals("j", model.tenantId());
+        Assertions.assertEquals("tnvyqiatkzwp", model.principalName());
+        Assertions.assertEquals("p", model.objectId());
+        Assertions.assertEquals("cjaesgvvs", model.tenantId());
     }
 }

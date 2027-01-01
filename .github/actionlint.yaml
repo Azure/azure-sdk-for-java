@@ -6,6 +6,8 @@ self-hosted-runner:
 # features that actionlint (v1.7.12, the latest release) does not yet recognize:
 #   - the "copilot-requests" permission scope
 #   - the "queue" key under "concurrency"
+#   - the job-level "cache-mode" key
+#   - the "workflow_ref" and "workflow_sha" properties of the "job" context
 # These are valid GitHub features, so ignore those specific false-positives for the
 # generated *.lock.yml files only. Hand-authored workflows remain fully linted.
 paths:
@@ -13,3 +15,5 @@ paths:
     ignore:
       - 'unknown permission scope "copilot-requests"'
       - 'unexpected key "queue" for "concurrency" section'
+      - 'unexpected key "cache-mode" for "job" section'
+      - 'property "workflow_(ref|sha)" is not defined in object type \{check_run_id: number;'

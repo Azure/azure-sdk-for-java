@@ -7,7 +7,6 @@ package com.azure.resourcemanager.storage.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -162,13 +161,9 @@ public final class StorageDataCollaborationPolicyProperties
      * @throws IOException If an error occurs while reading the StorageDataCollaborationPolicyProperties.
      */
     public static StorageDataCollaborationPolicyProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            StorageDataCollaborationPolicyProperties deserializedStorageDataCollaborationPolicyProperties
-                = new StorageDataCollaborationPolicyProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.storage.implementation.ResourceManagerUtils.readObject(jsonReader,
+            StorageDataCollaborationPolicyProperties::new,
+            (deserializedStorageDataCollaborationPolicyProperties, fieldName, reader) -> {
                 if ("allowStorageConnectors".equals(fieldName)) {
                     deserializedStorageDataCollaborationPolicyProperties.allowStorageConnectors
                         = reader.getNullable(JsonReader::getBoolean);
@@ -184,9 +179,6 @@ public final class StorageDataCollaborationPolicyProperties
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedStorageDataCollaborationPolicyProperties;
-        });
+            });
     }
 }

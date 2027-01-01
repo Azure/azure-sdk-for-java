@@ -19,7 +19,7 @@ import reactor.core.publisher.Mono;
 public final class BatchAccountsGetKeysWithResponseMockTests {
     @Test
     public void testGetKeysWithResponse() throws Exception {
-        String responseStr = "{\"accountName\":\"bpmzzn\",\"primary\":\"ff\",\"secondary\":\"qitmhheioqaqhv\"}";
+        String responseStr = "{\"accountName\":\"vbwnhhtq\",\"primary\":\"ehgpp\",\"secondary\":\"ifhpf\"}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -29,7 +29,7 @@ public final class BatchAccountsGetKeysWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         BatchAccountKeys response = manager.batchAccounts()
-            .getKeysWithResponse("udqmeqwigpibudq", "yxeb", com.azure.core.util.Context.NONE)
+            .getKeysWithResponse("lkdghr", "euutlwxezwzh", com.azure.core.util.Context.NONE)
             .getValue();
 
     }

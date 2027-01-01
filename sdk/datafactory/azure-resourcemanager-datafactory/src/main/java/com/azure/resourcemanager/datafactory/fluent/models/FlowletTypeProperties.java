@@ -7,7 +7,6 @@ package com.azure.resourcemanager.datafactory.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.datafactory.models.DataFlowSink;
 import com.azure.resourcemanager.datafactory.models.DataFlowSource;
@@ -175,12 +174,8 @@ public final class FlowletTypeProperties implements JsonSerializable<FlowletType
      * @throws IOException If an error occurs while reading the FlowletTypeProperties.
      */
     public static FlowletTypeProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            FlowletTypeProperties deserializedFlowletTypeProperties = new FlowletTypeProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.datafactory.implementation.ResourceManagerUtils.readObject(jsonReader,
+            FlowletTypeProperties::new, (deserializedFlowletTypeProperties, fieldName, reader) -> {
                 if ("sources".equals(fieldName)) {
                     List<DataFlowSource> sources = reader.readArray(reader1 -> DataFlowSource.fromJson(reader1));
                     deserializedFlowletTypeProperties.sources = sources;
@@ -199,9 +194,6 @@ public final class FlowletTypeProperties implements JsonSerializable<FlowletType
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedFlowletTypeProperties;
-        });
+            });
     }
 }

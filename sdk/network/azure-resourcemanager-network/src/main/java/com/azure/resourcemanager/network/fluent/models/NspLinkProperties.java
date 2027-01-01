@@ -7,7 +7,6 @@ package com.azure.resourcemanager.network.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.network.models.NspLinkProvisioningState;
 import com.azure.resourcemanager.network.models.NspLinkStatus;
@@ -262,12 +261,8 @@ public final class NspLinkProperties implements JsonSerializable<NspLinkProperti
      * @throws IOException If an error occurs while reading the NspLinkProperties.
      */
     public static NspLinkProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            NspLinkProperties deserializedNspLinkProperties = new NspLinkProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.network.implementation.ResourceManagerUtils.readObject(jsonReader,
+            NspLinkProperties::new, (deserializedNspLinkProperties, fieldName, reader) -> {
                 if ("provisioningState".equals(fieldName)) {
                     deserializedNspLinkProperties.provisioningState
                         = NspLinkProvisioningState.fromString(reader.getString());
@@ -296,9 +291,6 @@ public final class NspLinkProperties implements JsonSerializable<NspLinkProperti
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedNspLinkProperties;
-        });
+            });
     }
 }

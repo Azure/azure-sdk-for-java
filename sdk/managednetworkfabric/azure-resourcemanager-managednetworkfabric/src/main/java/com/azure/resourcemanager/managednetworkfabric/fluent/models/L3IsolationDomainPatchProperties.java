@@ -7,7 +7,6 @@ package com.azure.resourcemanager.managednetworkfabric.fluent.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import com.azure.resourcemanager.managednetworkfabric.models.AggregateRoutePatchConfiguration;
 import com.azure.resourcemanager.managednetworkfabric.models.BmpExportPolicyPatchProperties;
@@ -289,13 +288,9 @@ public final class L3IsolationDomainPatchProperties implements JsonSerializable<
      * @throws IOException If an error occurs while reading the L3IsolationDomainPatchProperties.
      */
     public static L3IsolationDomainPatchProperties fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            L3IsolationDomainPatchProperties deserializedL3IsolationDomainPatchProperties
-                = new L3IsolationDomainPatchProperties();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.managednetworkfabric.implementation.ResourceManagerUtils.readObject(jsonReader,
+            L3IsolationDomainPatchProperties::new,
+            (deserializedL3IsolationDomainPatchProperties, fieldName, reader) -> {
                 if ("annotation".equals(fieldName)) {
                     deserializedL3IsolationDomainPatchProperties.annotation = reader.getString();
                 } else if ("redistributeConnectedSubnets".equals(fieldName)) {
@@ -325,9 +320,6 @@ public final class L3IsolationDomainPatchProperties implements JsonSerializable<
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedL3IsolationDomainPatchProperties;
-        });
+            });
     }
 }

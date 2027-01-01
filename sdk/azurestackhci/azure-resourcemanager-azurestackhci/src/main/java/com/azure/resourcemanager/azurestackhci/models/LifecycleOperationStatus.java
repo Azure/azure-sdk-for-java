@@ -27,6 +27,11 @@ public final class LifecycleOperationStatus extends ExpandableStringEnum<Lifecyc
     public static final LifecycleOperationStatus COMPLETED = fromString("Completed");
 
     /**
+     * Operation was skipped.
+     */
+    public static final LifecycleOperationStatus SKIPPED = fromString("Skipped");
+
+    /**
      * Operation has failed.
      */
     public static final LifecycleOperationStatus FAILED = fromString("Failed");

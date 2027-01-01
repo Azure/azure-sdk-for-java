@@ -7,7 +7,6 @@ package com.azure.resourcemanager.recoveryservicesbackup.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -85,12 +84,8 @@ public final class KekDetails implements JsonSerializable<KekDetails> {
      * @throws IOException If an error occurs while reading the KekDetails.
      */
     public static KekDetails fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            KekDetails deserializedKekDetails = new KekDetails();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.recoveryservicesbackup.implementation.ResourceManagerUtils
+            .readObject(jsonReader, KekDetails::new, (deserializedKekDetails, fieldName, reader) -> {
                 if ("keyUrl".equals(fieldName)) {
                     deserializedKekDetails.keyUrl = reader.getString();
                 } else if ("keyVaultId".equals(fieldName)) {
@@ -100,9 +95,6 @@ public final class KekDetails implements JsonSerializable<KekDetails> {
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedKekDetails;
-        });
+            });
     }
 }

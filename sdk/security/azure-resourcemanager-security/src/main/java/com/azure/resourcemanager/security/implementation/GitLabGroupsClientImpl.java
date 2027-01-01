@@ -4,6 +4,10 @@
 
 package com.azure.resourcemanager.security.implementation;
 
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.validateNotNull;
+import static com.azure.resourcemanager.security.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -20,12 +24,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.security.fluent.GitLabGroupsClient;
 import com.azure.resourcemanager.security.fluent.models.GitLabGroupInner;
 import com.azure.resourcemanager.security.fluent.models.GitLabGroupListResponseInner;
@@ -102,6 +104,22 @@ public final class GitLabGroupsClientImpl implements GitLabGroupsClient {
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW = "2025-11-01-preview";
+
+    private static final String APPLICATION_JSON = "application/json";
+
+    private IllegalArgumentException validateClientProperties() {
+        IllegalArgumentException error = validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+        if (error != null) {
+            return error;
+        }
+        return validateNotNull(this.client.getSubscriptionId(), "this.client.getSubscriptionId()");
+    }
+
+    private IllegalArgumentException validateClientProperties2() {
+        return validateNotNull(this.client.getEndpoint(), "this.client.getEndpoint()");
+    }
+
     /**
      * Returns a monitored GitLab Group resource for a given fully-qualified name.
      * 
@@ -116,31 +134,22 @@ public final class GitLabGroupsClientImpl implements GitLabGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GitLabGroupInner>> getWithResponseAsync(String resourceGroupName,
         String securityConnectorName, String groupFQName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
+        if ((validationError = validateNotNull(groupFQName, "groupFQName")) != null) {
+            return Mono.error(validationError);
         }
-        if (groupFQName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter groupFQName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-11-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, securityConnectorName, groupFQName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(context -> service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, groupFQName, APPLICATION_JSON,
+            context), () -> this.client.getContext());
     }
 
     /**
@@ -158,30 +167,23 @@ public final class GitLabGroupsClientImpl implements GitLabGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GitLabGroupInner>> getWithResponseAsync(String resourceGroupName,
         String securityConnectorName, String groupFQName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
+        if ((validationError = validateNotNull(groupFQName, "groupFQName")) != null) {
+            return Mono.error(validationError);
         }
-        if (groupFQName == null) {
-            return Mono.error(new IllegalArgumentException("Parameter groupFQName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-11-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.get(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-            securityConnectorName, groupFQName, accept, context);
+        return service.get(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, groupFQName, APPLICATION_JSON,
+            context);
     }
 
     /**
@@ -202,35 +204,14 @@ public final class GitLabGroupsClientImpl implements GitLabGroupsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns a monitored GitLab Group resource for a given fully-qualified name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param securityConnectorName The security connector name.
-     * @param groupFQName The groupFQName parameter.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return gitLab Group resource along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GitLabGroupInner> getWithResponse(String resourceGroupName, String securityConnectorName,
         String groupFQName, Context context) {
         return getWithResponseAsync(resourceGroupName, securityConnectorName, groupFQName, context).block();
     }
 
-    /**
-     * Returns a monitored GitLab Group resource for a given fully-qualified name.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param securityConnectorName The security connector name.
-     * @param groupFQName The groupFQName parameter.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return gitLab Group resource.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GitLabGroupInner get(String resourceGroupName, String securityConnectorName, String groupFQName) {
         return getWithResponse(resourceGroupName, securityConnectorName, groupFQName, Context.NONE).getValue();
@@ -250,30 +231,21 @@ public final class GitLabGroupsClientImpl implements GitLabGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GitLabGroupInner>> listSinglePageAsync(String resourceGroupName,
         String securityConnectorName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-11-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-                resourceGroupName, securityConnectorName, accept, context))
-            .<PagedResponse<GitLabGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -291,30 +263,21 @@ public final class GitLabGroupsClientImpl implements GitLabGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GitLabGroupInner>> listSinglePageAsync(String resourceGroupName,
         String securityConnectorName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-11-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
         return service
-            .list(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(), resourceGroupName,
-                securityConnectorName, accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+            .list(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 
     /**
@@ -351,32 +314,13 @@ public final class GitLabGroupsClientImpl implements GitLabGroupsClient {
             nextLink -> listNextSinglePageAsync(nextLink, context));
     }
 
-    /**
-     * Returns a list of GitLab groups onboarded to the connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param securityConnectorName The security connector name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of RP resources which supports pagination as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GitLabGroupInner> list(String resourceGroupName, String securityConnectorName) {
         return new PagedIterable<>(listAsync(resourceGroupName, securityConnectorName));
     }
 
-    /**
-     * Returns a list of GitLab groups onboarded to the connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param securityConnectorName The security connector name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of RP resources which supports pagination as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<GitLabGroupInner> list(String resourceGroupName, String securityConnectorName,
         Context context) {
@@ -397,28 +341,20 @@ public final class GitLabGroupsClientImpl implements GitLabGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GitLabGroupListResponseInner>> listAvailableWithResponseAsync(String resourceGroupName,
         String securityConnectorName) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-11-01-preview";
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.listAvailable(this.client.getEndpoint(), apiVersion,
-                this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listAvailable(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+                this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -436,27 +372,19 @@ public final class GitLabGroupsClientImpl implements GitLabGroupsClient {
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<GitLabGroupListResponseInner>> listAvailableWithResponseAsync(String resourceGroupName,
         String securityConnectorName, Context context) {
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateClientProperties()) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getSubscriptionId() == null) {
-            return Mono.error(new IllegalArgumentException(
-                "Parameter this.client.getSubscriptionId() is required and cannot be null."));
+        if ((validationError = validateNotNull(resourceGroupName, "resourceGroupName")) != null) {
+            return Mono.error(validationError);
         }
-        if (resourceGroupName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter resourceGroupName is required and cannot be null."));
+        if ((validationError = validateNotNull(securityConnectorName, "securityConnectorName")) != null) {
+            return Mono.error(validationError);
         }
-        if (securityConnectorName == null) {
-            return Mono
-                .error(new IllegalArgumentException("Parameter securityConnectorName is required and cannot be null."));
-        }
-        final String apiVersion = "2025-11-01-preview";
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listAvailable(this.client.getEndpoint(), apiVersion, this.client.getSubscriptionId(),
-            resourceGroupName, securityConnectorName, accept, context);
+        return service.listAvailable(this.client.getEndpoint(), TWO_ZERO_TWO_FIVE_ONE_ONE_ZERO_ONE_PREVIEW,
+            this.client.getSubscriptionId(), resourceGroupName, securityConnectorName, APPLICATION_JSON, context);
     }
 
     /**
@@ -476,33 +404,14 @@ public final class GitLabGroupsClientImpl implements GitLabGroupsClient {
             .flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Returns a list of all GitLab groups accessible by the user token consumed by the connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param securityConnectorName The security connector name.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of RP resources which supports pagination along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<GitLabGroupListResponseInner> listAvailableWithResponse(String resourceGroupName,
         String securityConnectorName, Context context) {
         return listAvailableWithResponseAsync(resourceGroupName, securityConnectorName, context).block();
     }
 
-    /**
-     * Returns a list of all GitLab groups accessible by the user token consumed by the connector.
-     * 
-     * @param resourceGroupName The name of the resource group. The name is case insensitive.
-     * @param securityConnectorName The security connector name.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return list of RP resources which supports pagination.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public GitLabGroupListResponseInner listAvailable(String resourceGroupName, String securityConnectorName) {
         return listAvailableWithResponse(resourceGroupName, securityConnectorName, Context.NONE).getValue();
@@ -522,18 +431,17 @@ public final class GitLabGroupsClientImpl implements GitLabGroupsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GitLabGroupInner>> listNextSinglePageAsync(String nextLink) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<GitLabGroupInner>>map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(),
-                res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -551,17 +459,15 @@ public final class GitLabGroupsClientImpl implements GitLabGroupsClient {
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<GitLabGroupInner>> listNextSinglePageAsync(String nextLink, Context context) {
-        if (nextLink == null) {
-            return Mono.error(new IllegalArgumentException("Parameter nextLink is required and cannot be null."));
+        IllegalArgumentException validationError;
+        if ((validationError = validateNotNull(nextLink, "nextLink")) != null) {
+            return Mono.error(validationError);
         }
-        if (this.client.getEndpoint() == null) {
-            return Mono.error(
-                new IllegalArgumentException("Parameter this.client.getEndpoint() is required and cannot be null."));
+        if ((validationError = validateClientProperties2()) != null) {
+            return Mono.error(validationError);
         }
-        final String accept = "application/json";
         context = this.client.mergeContext(context);
-        return service.listNext(nextLink, this.client.getEndpoint(), accept, context)
-            .map(res -> new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(),
-                res.getValue().value(), res.getValue().nextLink(), null));
+        return service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+            .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null));
     }
 }

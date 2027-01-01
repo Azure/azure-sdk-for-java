@@ -24,7 +24,7 @@ public final class AccessListRoleBindingsWithResponseMockTests {
     @Test
     public void testListRoleBindingsWithResponse() throws Exception {
         String responseStr
-            = "{\"kind\":\"s\",\"metadata\":{\"first\":\"cudfbsfarfsiowl\",\"last\":\"xnq\",\"prev\":\"wgfstmhqykizm\",\"next\":\"saoafcluqvox\",\"total_size\":1953914585},\"data\":[{\"kind\":\"ryvwgcwwpbmzg\",\"id\":\"sydsxwefohe\",\"metadata\":{\"self\":\"opwndyqleallk\",\"resource_name\":\"tkhlowkxxpvbr\",\"created_at\":\"jmzsyzfh\",\"updated_at\":\"lhikcyychunsj\",\"deleted_at\":\"jrtwsz\"},\"principal\":\"vuicp\",\"role_name\":\"trrmhwrb\",\"crn_pattern\":\"pyf\"}]}";
+            = "{\"kind\":\"xaonwivkcqh\",\"metadata\":{\"first\":\"xk\",\"last\":\"ccrmmk\",\"prev\":\"pijubyq\",\"next\":\"kakfqfr\",\"total_size\":1039827085},\"data\":[{\"kind\":\"dudxjascowvfdjk\",\"id\":\"xphlkksnmg\",\"metadata\":{\"self\":\"fijd\",\"resource_name\":\"uqnwsithu\",\"created_at\":\"ly\",\"updated_at\":\"luqw\",\"deleted_at\":\"lsutrjbh\"},\"principal\":\"kf\",\"role_name\":\"qezv\",\"crn_pattern\":\"ugdrftbc\"}]}";
 
         HttpClient httpClient
             = response -> Mono.just(new MockHttpResponse(response, 200, responseStr.getBytes(StandardCharsets.UTF_8)));
@@ -34,28 +34,28 @@ public final class AccessListRoleBindingsWithResponseMockTests {
                 new AzureProfile("", "", AzureCloud.AZURE_PUBLIC_CLOUD));
 
         AccessListRoleBindingsSuccessResponse response = manager.access()
-            .listRoleBindingsWithResponse("caac", "dmmcpugmehqep",
-                new ListAccessRequestModel().withSearchFilters(mapOf("hnl", "hbzehewho", "clgsc", "qnbldxe",
-                    "rsrrmoucsofldp", "orim", "mxuq", "viyfcaabeolhbhlv")),
+            .listRoleBindingsWithResponse("hdawsigrbjbxsj", "bvitvqkjya",
+                new ListAccessRequestModel().withSearchFilters(
+                    mapOf("dchozfnkfexl", "mtggmu", "akizvoaikna", "xn", "lykwphvxz", "lnuwiguy", "pejtl", "wxh")),
                 com.azure.core.util.Context.NONE)
             .getValue();
 
-        Assertions.assertEquals("s", response.kind());
-        Assertions.assertEquals("cudfbsfarfsiowl", response.metadata().first());
-        Assertions.assertEquals("xnq", response.metadata().last());
-        Assertions.assertEquals("wgfstmhqykizm", response.metadata().prev());
-        Assertions.assertEquals("saoafcluqvox", response.metadata().next());
-        Assertions.assertEquals(1953914585, response.metadata().totalSize());
-        Assertions.assertEquals("ryvwgcwwpbmzg", response.data().get(0).kind());
-        Assertions.assertEquals("sydsxwefohe", response.data().get(0).id());
-        Assertions.assertEquals("opwndyqleallk", response.data().get(0).metadata().self());
-        Assertions.assertEquals("tkhlowkxxpvbr", response.data().get(0).metadata().resourceName());
-        Assertions.assertEquals("jmzsyzfh", response.data().get(0).metadata().createdAt());
-        Assertions.assertEquals("lhikcyychunsj", response.data().get(0).metadata().updatedAt());
-        Assertions.assertEquals("jrtwsz", response.data().get(0).metadata().deletedAt());
-        Assertions.assertEquals("vuicp", response.data().get(0).principal());
-        Assertions.assertEquals("trrmhwrb", response.data().get(0).roleName());
-        Assertions.assertEquals("pyf", response.data().get(0).crnPattern());
+        Assertions.assertEquals("xaonwivkcqh", response.kind());
+        Assertions.assertEquals("xk", response.metadata().first());
+        Assertions.assertEquals("ccrmmk", response.metadata().last());
+        Assertions.assertEquals("pijubyq", response.metadata().prev());
+        Assertions.assertEquals("kakfqfr", response.metadata().next());
+        Assertions.assertEquals(1039827085, response.metadata().totalSize());
+        Assertions.assertEquals("dudxjascowvfdjk", response.data().get(0).kind());
+        Assertions.assertEquals("xphlkksnmg", response.data().get(0).id());
+        Assertions.assertEquals("fijd", response.data().get(0).metadata().self());
+        Assertions.assertEquals("uqnwsithu", response.data().get(0).metadata().resourceName());
+        Assertions.assertEquals("ly", response.data().get(0).metadata().createdAt());
+        Assertions.assertEquals("luqw", response.data().get(0).metadata().updatedAt());
+        Assertions.assertEquals("lsutrjbh", response.data().get(0).metadata().deletedAt());
+        Assertions.assertEquals("kf", response.data().get(0).principal());
+        Assertions.assertEquals("qezv", response.data().get(0).roleName());
+        Assertions.assertEquals("ugdrftbc", response.data().get(0).crnPattern());
     }
 
     // Use "Map.of" if available

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.appcontainers.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -92,12 +91,8 @@ public final class LogAnalyticsConfiguration implements JsonSerializable<LogAnal
      * @throws IOException If an error occurs while reading the LogAnalyticsConfiguration.
      */
     public static LogAnalyticsConfiguration fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            LogAnalyticsConfiguration deserializedLogAnalyticsConfiguration = new LogAnalyticsConfiguration();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.appcontainers.implementation.ResourceManagerUtils.readObject(jsonReader,
+            LogAnalyticsConfiguration::new, (deserializedLogAnalyticsConfiguration, fieldName, reader) -> {
                 if ("customerId".equals(fieldName)) {
                     deserializedLogAnalyticsConfiguration.customerId = reader.getString();
                 } else if ("sharedKey".equals(fieldName)) {
@@ -105,9 +100,6 @@ public final class LogAnalyticsConfiguration implements JsonSerializable<LogAnal
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedLogAnalyticsConfiguration;
-        });
+            });
     }
 }

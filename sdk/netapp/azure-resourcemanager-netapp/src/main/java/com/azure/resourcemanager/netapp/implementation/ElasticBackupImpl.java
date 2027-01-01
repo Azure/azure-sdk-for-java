@@ -64,11 +64,7 @@ public final class ElasticBackupImpl implements ElasticBackup, ElasticBackup.Def
     }
 
     public ElasticBackup create() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackups()
-            .createOrUpdate(resourceGroupName, accountName, backupVaultName, backupName, this.innerModel(),
-                Context.NONE);
-        return this;
+        return this.create(Context.NONE);
     }
 
     public ElasticBackup create(Context context) {
@@ -89,10 +85,7 @@ public final class ElasticBackupImpl implements ElasticBackup, ElasticBackup.Def
     }
 
     public ElasticBackup apply() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackups()
-            .update(resourceGroupName, accountName, backupVaultName, backupName, this.innerModel(), Context.NONE);
-        return this;
+        return this.apply(Context.NONE);
     }
 
     public ElasticBackup apply(Context context) {
@@ -121,11 +114,7 @@ public final class ElasticBackupImpl implements ElasticBackup, ElasticBackup.Def
     }
 
     public ElasticBackup refresh() {
-        this.innerObject = serviceManager.serviceClient()
-            .getElasticBackups()
-            .getWithResponse(resourceGroupName, accountName, backupVaultName, backupName, Context.NONE)
-            .getValue();
-        return this;
+        return this.refresh(Context.NONE);
     }
 
     public ElasticBackup refresh(Context context) {

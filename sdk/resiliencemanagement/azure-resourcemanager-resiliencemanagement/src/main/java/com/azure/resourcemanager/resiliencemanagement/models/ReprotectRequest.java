@@ -7,7 +7,6 @@ package com.azure.resourcemanager.resiliencemanagement.models;
 import com.azure.core.annotation.Fluent;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -66,21 +65,14 @@ public final class ReprotectRequest implements JsonSerializable<ReprotectRequest
      * @throws IOException If an error occurs while reading the ReprotectRequest.
      */
     public static ReprotectRequest fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            ReprotectRequest deserializedReprotectRequest = new ReprotectRequest();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.resiliencemanagement.implementation.ResourceManagerUtils.readObject(jsonReader,
+            ReprotectRequest::new, (deserializedReprotectRequest, fieldName, reader) -> {
                 if ("reprotectRequestProperties".equals(fieldName)) {
                     deserializedReprotectRequest.reprotectRequestProperties
                         = ReprotectRequestProperties.fromJson(reader);
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedReprotectRequest;
-        });
+            });
     }
 }

@@ -7,7 +7,6 @@ package com.azure.resourcemanager.networkcloud.models;
 import com.azure.core.annotation.Immutable;
 import com.azure.json.JsonReader;
 import com.azure.json.JsonSerializable;
-import com.azure.json.JsonToken;
 import com.azure.json.JsonWriter;
 import java.io.IOException;
 
@@ -73,13 +72,9 @@ public final class BareMetalMachineMonitoringConfigurationStatus
      * @throws IOException If an error occurs while reading the BareMetalMachineMonitoringConfigurationStatus.
      */
     public static BareMetalMachineMonitoringConfigurationStatus fromJson(JsonReader jsonReader) throws IOException {
-        return jsonReader.readObject(reader -> {
-            BareMetalMachineMonitoringConfigurationStatus deserializedBareMetalMachineMonitoringConfigurationStatus
-                = new BareMetalMachineMonitoringConfigurationStatus();
-            while (reader.nextToken() != JsonToken.END_OBJECT) {
-                String fieldName = reader.getFieldName();
-                reader.nextToken();
-
+        return com.azure.resourcemanager.networkcloud.implementation.ResourceManagerUtils.readObject(jsonReader,
+            BareMetalMachineMonitoringConfigurationStatus::new,
+            (deserializedBareMetalMachineMonitoringConfigurationStatus, fieldName, reader) -> {
                 if ("logLevel".equals(fieldName)) {
                     deserializedBareMetalMachineMonitoringConfigurationStatus.logLevel
                         = BareMetalMachineMonitoringConfigurationStatusLogLevel.fromString(reader.getString());
@@ -89,9 +84,6 @@ public final class BareMetalMachineMonitoringConfigurationStatus
                 } else {
                     reader.skipChildren();
                 }
-            }
-
-            return deserializedBareMetalMachineMonitoringConfigurationStatus;
-        });
+            });
     }
 }

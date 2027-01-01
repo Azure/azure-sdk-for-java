@@ -4,5 +4,6 @@
 
 /**
  * Package containing the service clients for Appnetwork.
+ * Microsoft.AppLink Resource Provider management API.
  */
 package com.azure.resourcemanager.appnetwork.fluent;

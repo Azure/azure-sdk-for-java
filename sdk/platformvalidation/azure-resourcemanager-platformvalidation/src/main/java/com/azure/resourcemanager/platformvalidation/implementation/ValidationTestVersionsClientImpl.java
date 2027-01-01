@@ -4,6 +4,9 @@
 
 package com.azure.resourcemanager.platformvalidation.implementation;
 
+import static com.azure.resourcemanager.platformvalidation.implementation.ResourceManagerUtils.createPagedResponse;
+import static com.azure.resourcemanager.platformvalidation.implementation.ResourceManagerUtils.withContext;
+
 import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.HeaderParam;
@@ -19,12 +22,10 @@ import com.azure.core.annotation.UnexpectedResponseExceptionType;
 import com.azure.core.http.rest.PagedFlux;
 import com.azure.core.http.rest.PagedIterable;
 import com.azure.core.http.rest.PagedResponse;
-import com.azure.core.http.rest.PagedResponseBase;
 import com.azure.core.http.rest.Response;
 import com.azure.core.http.rest.RestProxy;
 import com.azure.core.management.exception.ManagementException;
 import com.azure.core.util.Context;
-import com.azure.core.util.FluxUtil;
 import com.azure.resourcemanager.platformvalidation.fluent.ValidationTestVersionsClient;
 import com.azure.resourcemanager.platformvalidation.fluent.models.ValidationTestVersionInner;
 import com.azure.resourcemanager.platformvalidation.implementation.models.ValidationTestVersionListResult;
@@ -115,6 +116,8 @@ public final class ValidationTestVersionsClientImpl implements ValidationTestVer
             @HeaderParam("Accept") String accept, Context context);
     }
 
+    private static final String APPLICATION_JSON = "application/json";
+
     /**
      * Get a validation test version catalog entry.
      * 
@@ -128,11 +131,10 @@ public final class ValidationTestVersionsClientImpl implements ValidationTestVer
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<Response<ValidationTestVersionInner>> getWithResponseAsync(String validationTestName, String version) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), validationTestName, version, accept, context))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.get(this.client.getEndpoint(), this.client.getApiVersion(),
+                this.client.getSubscriptionId(), validationTestName, version, APPLICATION_JSON, context),
+            () -> this.client.getContext());
     }
 
     /**
@@ -150,35 +152,15 @@ public final class ValidationTestVersionsClientImpl implements ValidationTestVer
         return getWithResponseAsync(validationTestName, version).flatMap(res -> Mono.justOrEmpty(res.getValue()));
     }
 
-    /**
-     * Get a validation test version catalog entry.
-     * 
-     * @param validationTestName The name of the ValidationTest.
-     * @param version The name of the ValidationTestVersion.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a validation test version catalog entry along with {@link Response}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public Response<ValidationTestVersionInner> getWithResponse(String validationTestName, String version,
         Context context) {
-        final String accept = "application/json";
         return service.getSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-            validationTestName, version, accept, context);
+            validationTestName, version, APPLICATION_JSON, context);
     }
 
-    /**
-     * Get a validation test version catalog entry.
-     * 
-     * @param validationTestName The name of the ValidationTest.
-     * @param version The name of the ValidationTestVersion.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return a validation test version catalog entry.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.SINGLE)
     public ValidationTestVersionInner get(String validationTestName, String version) {
         return getWithResponse(validationTestName, version, Context.NONE).getValue();
@@ -198,13 +180,12 @@ public final class ValidationTestVersionsClientImpl implements ValidationTestVer
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ValidationTestVersionInner>> listSinglePageAsync(String validationTestName,
         String filter) {
-        final String accept = "application/json";
-        return FluxUtil
-            .withContext(context -> service.list(this.client.getEndpoint(), this.client.getApiVersion(),
-                this.client.getSubscriptionId(), validationTestName, filter, accept, context))
-            .<PagedResponse<ValidationTestVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service
+                .list(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                    validationTestName, filter, APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -244,26 +225,6 @@ public final class ValidationTestVersionsClientImpl implements ValidationTestVer
      * 
      * @param validationTestName The name of the ValidationTest.
      * @param filter Filter expression used to constrain the returned items.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ValidationTestVersion list operation along with {@link PagedResponse}.
-     */
-    @ServiceMethod(returns = ReturnType.SINGLE)
-    private PagedResponse<ValidationTestVersionInner> listSinglePage(String validationTestName, String filter) {
-        final String accept = "application/json";
-        Response<ValidationTestVersionListResult> res
-            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
-                validationTestName, filter, accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
-    }
-
-    /**
-     * List validation test version catalog entries.
-     * 
-     * @param validationTestName The name of the ValidationTest.
-     * @param filter Filter expression used to constrain the returned items.
      * @param context The context to associate with this operation.
      * @throws IllegalArgumentException thrown if parameters fail the validation.
      * @throws ManagementException thrown if the request is rejected by server.
@@ -273,40 +234,20 @@ public final class ValidationTestVersionsClientImpl implements ValidationTestVer
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ValidationTestVersionInner> listSinglePage(String validationTestName, String filter,
         Context context) {
-        final String accept = "application/json";
-        Response<ValidationTestVersionListResult> res = service.listSync(this.client.getEndpoint(),
-            this.client.getApiVersion(), this.client.getSubscriptionId(), validationTestName, filter, accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        Response<ValidationTestVersionListResult> res
+            = service.listSync(this.client.getEndpoint(), this.client.getApiVersion(), this.client.getSubscriptionId(),
+                validationTestName, filter, APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 
-    /**
-     * List validation test version catalog entries.
-     * 
-     * @param validationTestName The name of the ValidationTest.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ValidationTestVersion list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ValidationTestVersionInner> list(String validationTestName) {
         final String filter = null;
-        return new PagedIterable<>(() -> listSinglePage(validationTestName, filter),
-            nextLink -> listNextSinglePage(nextLink));
+        return list(validationTestName, filter, Context.NONE);
     }
 
-    /**
-     * List validation test version catalog entries.
-     * 
-     * @param validationTestName The name of the ValidationTest.
-     * @param filter Filter expression used to constrain the returned items.
-     * @param context The context to associate with this operation.
-     * @throws IllegalArgumentException thrown if parameters fail the validation.
-     * @throws ManagementException thrown if the request is rejected by server.
-     * @throws RuntimeException all other wrapped checked exceptions if the request fails to be sent.
-     * @return the response of a ValidationTestVersion list operation as paginated response with {@link PagedIterable}.
-     */
+    @Override
     @ServiceMethod(returns = ReturnType.COLLECTION)
     public PagedIterable<ValidationTestVersionInner> list(String validationTestName, String filter, Context context) {
         return new PagedIterable<>(() -> listSinglePage(validationTestName, filter, context),
@@ -325,11 +266,10 @@ public final class ValidationTestVersionsClientImpl implements ValidationTestVer
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private Mono<PagedResponse<ValidationTestVersionInner>> listNextSinglePageAsync(String nextLink) {
-        final String accept = "application/json";
-        return FluxUtil.withContext(context -> service.listNext(nextLink, this.client.getEndpoint(), accept, context))
-            .<PagedResponse<ValidationTestVersionInner>>map(res -> new PagedResponseBase<>(res.getRequest(),
-                res.getStatusCode(), res.getHeaders(), res.getValue().value(), res.getValue().nextLink(), null))
-            .contextWrite(context -> context.putAll(FluxUtil.toReactorContext(this.client.getContext()).readOnly()));
+        return withContext(
+            context -> service.listNext(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context)
+                .map(res -> createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null)),
+            () -> this.client.getContext());
     }
 
     /**
@@ -343,11 +283,7 @@ public final class ValidationTestVersionsClientImpl implements ValidationTestVer
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ValidationTestVersionInner> listNextSinglePage(String nextLink) {
-        final String accept = "application/json";
-        Response<ValidationTestVersionListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, Context.NONE);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+        return listNextSinglePage(nextLink, Context.NONE);
     }
 
     /**
@@ -362,10 +298,8 @@ public final class ValidationTestVersionsClientImpl implements ValidationTestVer
      */
     @ServiceMethod(returns = ReturnType.SINGLE)
     private PagedResponse<ValidationTestVersionInner> listNextSinglePage(String nextLink, Context context) {
-        final String accept = "application/json";
         Response<ValidationTestVersionListResult> res
-            = service.listNextSync(nextLink, this.client.getEndpoint(), accept, context);
-        return new PagedResponseBase<>(res.getRequest(), res.getStatusCode(), res.getHeaders(), res.getValue().value(),
-            res.getValue().nextLink(), null);
+            = service.listNextSync(nextLink, this.client.getEndpoint(), APPLICATION_JSON, context);
+        return createPagedResponse(res, res.getValue().value(), res.getValue().nextLink(), null);
     }
 }
