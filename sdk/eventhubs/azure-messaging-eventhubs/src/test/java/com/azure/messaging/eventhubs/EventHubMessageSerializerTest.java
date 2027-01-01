@@ -8,7 +8,9 @@ import com.azure.core.exception.AzureException;
 import com.azure.core.util.BinaryData;
 import com.azure.messaging.eventhubs.implementation.ManagementChannel;
 import org.apache.qpid.proton.Proton;
+import org.apache.qpid.proton.amqp.messaging.ApplicationProperties;
 import org.apache.qpid.proton.amqp.messaging.AmqpValue;
+import org.apache.qpid.proton.codec.DroppingWritableBuffer;
 import org.apache.qpid.proton.message.Message;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -41,6 +43,22 @@ public class EventHubMessageSerializerTest {
     @Test
     public void deserializeMessageNotNull() {
         assertThrows(NullPointerException.class, () -> serializer.deserialize(null, EventData.class));
+    }
+
+    @Test
+    public void getSizeReturnsExactEncodedSize() {
+        // Arrange
+        Message message = Proton.message();
+        Map<String, Object> properties = new HashMap<>();
+        properties.put("key", "value");
+        message.setApplicationProperties(new ApplicationProperties(properties));
+
+        // Act
+        int actual = serializer.getSize(message);
+
+        // Assert
+        int expected = message.encode(new DroppingWritableBuffer());
+        assertEquals(expected, actual);
     }
 
     @Test
