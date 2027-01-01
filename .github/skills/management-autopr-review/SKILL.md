@@ -50,6 +50,21 @@ Report when the PR description contains no accepted release-plan link. Cite the
 PR description and continue the remaining review passes so other high-value
 concerns are not hidden.
 
+### `MGMT-RELEASE-PLAN-API-VERSION`: generated API versions do not match the release plan
+
+- **Severity:** Blocking
+
+Report the generator's **Generated API versions do not match the release
+plan.** warning only inside the `azsdk-api-version-warning:v1:start` and
+`azsdk-api-version-warning:v1:end` markers in the PR description. Cite the
+description and name the planned and generated versions when listed. Do not
+infer a mismatch from multiple generated versions or from quoted warning text
+outside that block.
+
+Ask the service team to reconcile the versions: if generation is wrong, merge
+a spec PR that sets the intended API version in `tspconfig.yaml` to trigger SDK
+regeneration; if the plan is outdated, update its API version instead.
+
 ### `MGMT-FOLDER`: service-folder mismatch
 
 - **Severity:** Blocking
@@ -215,7 +230,8 @@ Use only these severity levels:
 | Warning | A suspicious generated shape or compatibility signal that needs human verification; it is not an assertion that code must be fixed. |
 | Informational | Useful context with no requested corrective action. |
 
-`MGMT-FOLDER`, `MGMT-VERSION`, and `MGMT-API-VERSION-OVERLAP` are Blocking.
+`MGMT-FOLDER`, `MGMT-VERSION`, `MGMT-API-VERSION-OVERLAP`, and
+`MGMT-RELEASE-PLAN-API-VERSION` are Blocking.
 `MGMT-RELEASE-PLAN`, `MGMT-LRO`, `MGMT-LIST-RETURN`, `MGMT-MANAGER-NAME`, and
 `MGMT-BREAKING` are Warning.
 `MGMT-API-VERSION` and `MGMT-NEW-MODULE` are Informational.
@@ -225,7 +241,8 @@ entry and state whether it is `New`, `Carried forward`, or `Resolved`.
 Unresolved Blocking and Warning items request one concrete human action or
 verification. Resolved items cite resolution evidence without requesting
 action. Informational items provide context without requesting action.
-`MGMT-RELEASE-PLAN` cites the PR description. Reuse stable IDs across commits,
+`MGMT-RELEASE-PLAN` and `MGMT-RELEASE-PLAN-API-VERSION` cite the PR description.
+Reuse stable IDs across commits,
 except that a changed `MGMT-API-VERSION` value is emitted again as `New`.
 A replacement requires a new concern, a newly verified resolution, or a
 material change to evidence or requested action. A new head SHA, unrelated

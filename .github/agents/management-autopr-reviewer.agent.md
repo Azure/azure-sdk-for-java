@@ -86,8 +86,8 @@ Run in this order:
    same head SHA, stop. Classify prior concerns as unresolved, resolved, or no
    longer applicable. Before raising a Warning, check relevant earlier
    resolutions and author replies as required by the skill.
-4. **Release-plan check.** Validate the field. A missing link is a candidate
-   concern but does not stop the remaining review passes.
+4. **Release-plan check.** Check the link and the generated API-version
+   mismatch warning in the PR description. Continue the remaining passes.
 5. **Targeted passes.** Run the review passes from the skill, excluding every
    path with a `generated` segment. For GA breaking-change review, use the
    current CHANGELOG section as the main source. Produce candidates, not final

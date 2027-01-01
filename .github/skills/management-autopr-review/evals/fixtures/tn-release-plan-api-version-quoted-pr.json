@@ -1,0 +1,10 @@
+{
+  "number": 12034,
+  "title": "[AutoPR azure-resourcemanager-contoso]-generated-from-SDK Generation",
+  "user": {"login": "app/azure-sdk-automation"},
+  "base": {"ref": "main", "repo": {"full_name": "Azure/azure-sdk-for-java"}},
+  "head": {"sha": "1203412034120341203412034120341203412034", "repo": {"full_name": "Azure/azure-sdk-for-java"}},
+  "draft": false,
+  "body": "<!-- azsdk-autopr-description:v1:start -->\n## SDK Generation Details\n\n| Detail | Value |\n| :--- | :--- |\n| **API versions** | `2026-11-10-preview` (Namespace: `Contoso.Management`) |\n| **SDK release type** | `beta` |\n| **Release plan** | [Release plan #123](https://example.com/release-plan/123) |\n<!-- azsdk-autopr-description:v1:end -->\n\nThe previous generation said **Generated API versions do not match the release plan.** That warning no longer applies.",
+  "changed_files": 1
+}
