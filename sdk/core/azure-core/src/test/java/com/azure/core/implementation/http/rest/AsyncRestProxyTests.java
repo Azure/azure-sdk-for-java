@@ -7,6 +7,7 @@ import com.azure.core.annotation.ExpectedResponses;
 import com.azure.core.annotation.Get;
 import com.azure.core.annotation.Head;
 import com.azure.core.annotation.Host;
+import com.azure.core.annotation.PathParam;
 import com.azure.core.annotation.ServiceInterface;
 import com.azure.core.http.ContentType;
 import com.azure.core.http.HttpClient;
@@ -39,6 +40,9 @@ import java.lang.reflect.Type;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -48,6 +52,7 @@ import java.util.stream.Stream;
 import static com.azure.core.CoreTestUtils.assertArraysEqual;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -76,6 +81,16 @@ public class AsyncRestProxyTests {
         @Get("getStreamingResponse")
         @ExpectedResponses({ 200 })
         Mono<Response<BinaryData>> getStreamingResponse(RequestOptions options, Context context);
+    }
+
+    @Host("https://example.com")
+    @ServiceInterface(name = "path-parameter-tests")
+    private interface PathParameterService {
+        @Get("items/{item}/config")
+        Response<Void> get(@PathParam("item") String item, Context context);
+
+        @Get("items/{item}/config")
+        Mono<Response<Void>> getAsync(@PathParam("item") String item, Context context);
     }
 
     @BeforeEach
@@ -362,6 +377,27 @@ public class AsyncRestProxyTests {
 
     private static Stream<Arguments> binaryDataContextSupplier() {
         return Stream.of(Arguments.of(Context.NONE), Arguments.of(STREAM_RESPONSE_BODY));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { ".", ".." })
+    public void dotSegmentPathParameterIsRejectedBeforeSending(String value) {
+        List<String> sentUrls = Collections.synchronizedList(new ArrayList<>());
+        HttpClient client = request -> {
+            sentUrls.add(request.getUrl().toString());
+            return Mono.just(new MockHttpResponse(request, 200));
+        };
+        PathParameterService service
+            = RestProxy.create(PathParameterService.class, new HttpPipelineBuilder().httpClient(client).build());
+
+        assertThrows(IllegalArgumentException.class, () -> service.get(value, Context.NONE));
+        assertThrows(IllegalArgumentException.class, () -> service.getAsync(value, Context.NONE));
+        StepVerifier.create(FluxUtil.withContext(context -> service.getAsync(value, context)))
+            .verifyError(IllegalArgumentException.class);
+        assertEquals(Collections.emptyList(), sentUrls);
+
+        service.get("a..b", Context.NONE);
+        assertEquals(Collections.singletonList("https://example.com/items/a..b/config"), sentUrls);
     }
 
     private static MockService createService(Function<HttpRequest, HttpResponse> responseFactory) {

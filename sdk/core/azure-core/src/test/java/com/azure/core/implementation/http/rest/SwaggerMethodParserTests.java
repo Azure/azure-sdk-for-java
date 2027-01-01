@@ -49,6 +49,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -271,7 +272,8 @@ public class SwaggerMethodParserTests {
             Arguments.of(encodingSubstitution, toObjectArray("{sub1}"), "https://%7Bsub1%7D.host.com"),
             Arguments.of(encodingSubstitution, toObjectArray((String) null), "https://.host.com"),
             Arguments.of(substitution, null, "https://{sub1}.host.com"),
-            Arguments.of(encodingSubstitutionWrongParam, toObjectArray("raw"), "https://{sub1}.host.com"));
+            Arguments.of(encodingSubstitutionWrongParam, toObjectArray("raw"), "https://{sub1}.host.com"),
+            Arguments.of(encodingSubstitution, toObjectArray(".."), "https://...host.com"));
     }
 
     @Host("{sub1}://raw.host.com")
@@ -357,7 +359,24 @@ public class SwaggerMethodParserTests {
             Arguments.of(encodedSubstitution, toObjectArray((String) null), ""),
             Arguments.of(substitution, toObjectArray("path"), "path"),
             Arguments.of(substitution, toObjectArray("{sub1}"), "%7Bsub1%7D"),
-            Arguments.of(substitution, toObjectArray((String) null), ""));
+            Arguments.of(substitution, toObjectArray((String) null), ""),
+            Arguments.of(substitution, toObjectArray(""), ""), Arguments.of(substitution, toObjectArray("..."), "..."),
+            Arguments.of(substitution, toObjectArray("a..b"), "a..b"),
+            Arguments.of(substitution, toObjectArray(".a"), ".a"),
+            Arguments.of(substitution, toObjectArray("%2e%2E"), "%252e%252E"),
+            Arguments.of(encodedSubstitution, toObjectArray("."), "."),
+            Arguments.of(encodedSubstitution, toObjectArray(".."), ".."));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { ".", ".." })
+    public void pathSubstitutionRejectsDotSegments(String value) throws NoSuchMethodException {
+        SwaggerMethodParser swaggerMethodParser
+            = new SwaggerMethodParser(PathSubstitutionMethods.class.getDeclaredMethod("substitution", String.class));
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+            () -> swaggerMethodParser.setPath(toObjectArray(value), DEFAULT_SERIALIZER));
+        assertEquals("sub1 cannot be '.' or '..'.", exception.getMessage());
     }
 
     @Host("https://raw.host.com")

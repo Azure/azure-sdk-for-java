@@ -41,6 +41,7 @@ import com.azure.core.util.DateTimeRfc1123;
 import com.azure.core.util.ExpandableStringEnum;
 import com.azure.core.util.UrlBuilder;
 import com.azure.core.util.UrlEscapers;
+import com.azure.core.util.logging.ClientLogger;
 import com.azure.core.util.serializer.SerializerAdapter;
 import org.reactivestreams.Publisher;
 import reactor.core.publisher.Flux;
@@ -72,6 +73,7 @@ import static com.azure.core.implementation.TypeUtil.typeImplementsInterface;
  * {@link RestProxy}.
  */
 public class SwaggerMethodParser implements HttpResponseDecodeData {
+    private static final ClientLogger LOGGER = new ClientLogger(SwaggerMethodParser.class);
     private static final List<Class<? extends Annotation>> REQUIRED_HTTP_METHODS
         = Arrays.asList(Delete.class, Get.class, Head.class, Options.class, Patch.class, Post.class, Put.class);
 
@@ -322,7 +324,7 @@ public class SwaggerMethodParser implements HttpResponseDecodeData {
     static void setSchemeAndHost(String rawHost, List<RangeReplaceSubstitution> hostSubstitutions,
         Object[] swaggerMethodArguments, UrlBuilder urlBuilder, SerializerAdapter serializer) {
         final String substitutedHost
-            = applySubstitutions(rawHost, hostSubstitutions, swaggerMethodArguments, serializer);
+            = applySubstitutions(rawHost, hostSubstitutions, swaggerMethodArguments, serializer, false);
         int index = substitutedHost.indexOf("://");
         if (index == -1) {
             urlBuilder.setHost(substitutedHost);
@@ -343,9 +345,10 @@ public class SwaggerMethodParser implements HttpResponseDecodeData {
      * @param methodArguments the method arguments to use with the path substitutions
      * @param serializer {@link SerializerAdapter} that is used to encode path substitutions
      * @return the path value with its placeholders replaced by the matching substitutions
+     * @throws IllegalArgumentException if the value of a path parameter that has to be encoded is "." or ".."
      */
     public String setPath(Object[] methodArguments, SerializerAdapter serializer) {
-        return applySubstitutions(relativePath, pathSubstitutions, methodArguments, serializer);
+        return applySubstitutions(relativePath, pathSubstitutions, methodArguments, serializer, true);
     }
 
     /**
@@ -620,7 +623,7 @@ public class SwaggerMethodParser implements HttpResponseDecodeData {
     }
 
     private static String applySubstitutions(String originalValue, List<RangeReplaceSubstitution> substitutions,
-        Object[] methodArguments, SerializerAdapter serializer) {
+        Object[] methodArguments, SerializerAdapter serializer, boolean rejectDotSegments) {
         if (methodArguments == null || CoreUtils.isNullOrEmpty(substitutions)) {
             return originalValue;
         }
@@ -635,6 +638,11 @@ public class SwaggerMethodParser implements HttpResponseDecodeData {
 
                 String substitutionValue = serialize(serializer, methodArgument);
                 if (substitutionValue != null && !substitutionValue.isEmpty() && substitution.shouldEncode()) {
+                    // Encoding leaves dots as they are, and an HTTP client can resolve "." and ".." to another path.
+                    if (rejectDotSegments && (".".equals(substitutionValue) || "..".equals(substitutionValue))) {
+                        throw LOGGER.logExceptionAsError(new IllegalArgumentException(
+                            substitution.getUrlParameterName() + " cannot be '.' or '..'."));
+                    }
                     substitutionValue = UrlEscapers.PATH_ESCAPER.escape(substitutionValue);
                 }
                 // if a parameter is null, we treat it as empty string. This is

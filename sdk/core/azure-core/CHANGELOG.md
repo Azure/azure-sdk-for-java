@@ -13,6 +13,9 @@
 ### Bugs Fixed
 
 - Fixed query-only HTTP method annotation values so that they add query parameters without changing the endpoint path.
+- Fixed `RestProxy` accepting `.` and `..` as `@PathParam` values, which an HTTP client can resolve to a different
+  path. It now throws `IllegalArgumentException` before the request is sent, except for `encoded = true` parameters.
+  ([#51869](https://github.com/Azure/azure-sdk-for-java/issues/51869))
 - Fixed Digest authentication pipelining throwing `NullPointerException` after receiving an empty challenge list or
   only unsupported challenges. ([#51516](https://github.com/Azure/azure-sdk-for-java/issues/51516))
 - Removed Jackson `--initialize-at-build-time` directives and `-H:+ReportExceptionStackTraces` from `azure-core`'s
