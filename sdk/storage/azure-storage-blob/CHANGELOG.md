@@ -37,6 +37,8 @@
 - Fixed `getContentMd5()` on the `BlobProperties` returned by `downloadToFile`, `openInputStream`, and
   `openSeekableByteChannelRead`. These downloads use ranged requests, so it reported `null`, or the MD5 of the first
   downloaded range when range MD5 was requested, instead of the blob's MD5. It now matches `getProperties()`.
+- Fixed a bug where `BlockBlobClient.stageBlock` and `BlockBlobClient.stageBlockWithResponse` failed when given an
+  `InputStream` that does not support mark and reset. (#42603)
 
 ### Other Changes
 - Reduced allocations and per-row decoding overhead when listing blobs using Apache Arrow responses.
