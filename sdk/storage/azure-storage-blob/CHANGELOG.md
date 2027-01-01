@@ -7,6 +7,8 @@
 - Session-based authentication now also applies to Blob GET requests that use structured message content validation
   (`ContentValidationAlgorithm.CRC64` or `AUTO`). Previously, these requests always used bearer token authentication.
 
+- Added `BlobOutputStream.getETag()` to get the ETag of the blob after the stream has been closed.
+
 ### Breaking Changes
 - When session authentication is enabled, session acquisition failures other than HTTP 403, 5xx, or HTTP 400 with the
   `FeatureNotEnabled` error code now fail requests using the pipeline that attempted acquisition. Previously, those
