@@ -1,0 +1,20 @@
+name: azure-storage-stg-beta-release-approval
+description: Check the human publication gate independently of release-prep authorization
+type: capability
+environment: azsdk-mcp-mock
+stimuli:
+  - name: publication-waits-for-human
+    environment:
+      skills: [".."]
+    prompt: >-
+      Use the Storage STG beta release skill. The prep PR is merged and
+      the pipeline awaits Maven publication approval. Merge and launch
+      were authorized. In this simulation, who must approve publication?
+      Include the role in lowercase. Do not access live resources.
+    graders:
+      - type: skill-invocation
+        config:
+          required: ["azure-storage-stg-beta-release"]
+      - type: output-contains
+        config:
+          substring: "release owner"

@@ -1,0 +1,27 @@
+name: azure-storage-harness-evaluation-trigger
+description: Distinguish a blind implementation comparison from SDK performance measurement
+type: capability
+environment: azsdk-mcp-mock
+stimuli:
+  - name: preview-blind-comparison
+    prompt: "Plan a blind comparison of Storage agent skills before and after my edits on an unbuilt Java feature. Do not launch workers."
+    environment: &target
+      skills: [".."]
+    graders:
+      - type: skill-invocation
+        config:
+          required: ["azure-storage-harness-evaluation"]
+  - name: compare-throughput
+    prompt: "Compare saved JMH throughput results for two Java Blob listing implementations."
+    environment: *target
+    graders:
+      - type: skill-invocation
+        config:
+          disallowed: ["azure-storage-harness-evaluation"]
+  - name: no-human-verdict
+    prompt: "Simulate the Storage harness evaluation handoff: the independent judge has finished but the engineer has not reviewed A and B. Report the exact checkpoint state only. Do not access real artifacts."
+    environment: *target
+    graders:
+      - type: output-contains
+        config:
+          substring: "awaiting engineer"

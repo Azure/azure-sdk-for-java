@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["candidate", "reviewer", "verdict", "evidence"],
+  "properties": {
+    "candidate": {"type": "string", "pattern": "^[A-F0-9]{64}$"},
+    "reviewer": {"type": "string", "pattern": "\\S"},
+    "verdict": {"enum": ["Verified", "Gaps", "Incomplete"]},
+    "evidence": {"type": "string", "pattern": "\\S"}
+  }
+}
