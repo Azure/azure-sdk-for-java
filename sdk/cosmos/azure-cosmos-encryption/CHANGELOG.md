@@ -8,6 +8,7 @@
 * Reading legacy mixed-type arrays with unencrypted scalars now fails by default with `IllegalStateException`; see [migration and opt-out guidance](https://github.com/Azure/azure-sdk-for-java/blob/main/sdk/cosmos/azure-cosmos-encryption/README.md#legacy-mixed-type-arrays). - See [PR 51247](https://github.com/Azure/azure-sdk-for-java/pull/51247)
 
 #### Bugs Fixed
+* Cosmos Always Encrypted readers now honor the persisted client encryption key wrap algorithm, including `RSA-OAEP-256` and `A256KW`. Keys with a missing or empty algorithm still use `RSA-OAEP`.
 * Fixed client-side encryption and decryption of mixed-type arrays for item and PATCH operations. - See [PR 51247](https://github.com/Azure/azure-sdk-for-java/pull/51247)
 
 #### Other Changes

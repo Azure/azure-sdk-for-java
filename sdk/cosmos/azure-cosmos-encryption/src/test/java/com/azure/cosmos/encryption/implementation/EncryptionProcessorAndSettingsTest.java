@@ -3,6 +3,8 @@
 
 package com.azure.cosmos.encryption.implementation;
 
+import com.azure.core.cryptography.KeyEncryptionKey;
+import com.azure.core.cryptography.KeyEncryptionKeyResolver;
 import com.azure.cosmos.CosmosAsyncContainer;
 import com.azure.cosmos.CosmosItemSerializer;
 import com.azure.cosmos.encryption.CosmosEncryptionAsyncClient;
@@ -20,6 +22,9 @@ import com.azure.cosmos.models.ClientEncryptionPolicy;
 import com.azure.cosmos.models.CosmosClientEncryptionKeyProperties;
 import com.azure.cosmos.models.CosmosContainerProperties;
 import com.azure.cosmos.models.EncryptionKeyWrapMetadata;
+import com.azure.security.keyvault.keys.cryptography.KeyEncryptionKeyClientBuilder;
+import com.azure.security.keyvault.keys.models.JsonWebKey;
+import com.azure.security.keyvault.keys.models.KeyOperation;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.json.JsonReadFeature;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -33,11 +38,13 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import reactor.core.publisher.Mono;
 
+import javax.crypto.spec.SecretKeySpec;
 import java.io.IOException;
 import java.security.InvalidKeyException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -210,6 +217,100 @@ public class EncryptionProcessorAndSettingsTest {
             InvalidKeyException invalidKeyException = Utils.as(ex.getCause(), InvalidKeyException.class);
             assertThat(invalidKeyException).isNotNull();
         }
+    }
+
+    @DataProvider
+    public Object[][] keyWrapAlgorithms() {
+        return new Object[][] {
+            {null, "RSA-OAEP"},
+            {"", "RSA-OAEP"},
+            {"RSA-OAEP", "RSA-OAEP"},
+            {"RSA-OAEP-256", "RSA-OAEP-256"},
+            {"A256KW", "A256KW"}
+        };
+    }
+
+    @Test(groups = {"unit"}, dataProvider = "keyWrapAlgorithms", timeOut = TIMEOUT)
+    public void decryptDotNetItemUsingPersistedWrapAlgorithm(String persistedAlgorithm, String expectedAlgorithm)
+        throws IOException {
+        JsonNode keyFixture = readDotNetFixture("ClientEncryptionKey1.json");
+        ObjectNode metadataJson = (ObjectNode) keyFixture.get("keyWrapMetadata");
+        if (persistedAlgorithm != null) {
+            metadataJson.put("algorithm", persistedAlgorithm);
+        }
+        EncryptionKeyWrapMetadata metadata = MAPPER.treeToValue(metadataJson, EncryptionKeyWrapMetadata.class);
+        byte[] legacyWrappedKey = keyFixture.get("wrappedDataEncryptionKey").binaryValue();
+        byte[] dataKey = keyEncryptionKeyResolver.buildKeyEncryptionKey(metadata.getValue())
+            .unwrapKey("RSA-OAEP", legacyWrappedKey);
+
+        KeyEncryptionKeyResolver resolver = Mockito.mock(KeyEncryptionKeyResolver.class);
+        KeyEncryptionKey resolvedKey = Mockito.mock(KeyEncryptionKey.class);
+        Mockito.when(resolver.buildKeyEncryptionKey(metadata.getValue())).thenReturn(resolvedKey);
+        byte[] wrappedKey;
+        if ("A256KW".equals(persistedAlgorithm)) {
+            // Simulate rewrapping the fixture's DEK without changing the existing .NET item ciphertext.
+            JsonWebKey aesKey = JsonWebKey.fromAes(new SecretKeySpec(new byte[32], "AES"),
+                Arrays.asList(KeyOperation.WRAP_KEY, KeyOperation.UNWRAP_KEY)).setId(metadata.getValue());
+            KeyEncryptionKey localKey = new KeyEncryptionKeyClientBuilder().buildKeyEncryptionKey(aesKey);
+            wrappedKey = localKey.wrapKey("A256KW", dataKey);
+            Mockito.when(resolvedKey.unwrapKey(expectedAlgorithm, wrappedKey))
+                .thenAnswer(call -> localKey.unwrapKey(call.getArgument(0), call.getArgument(1)));
+        } else {
+            wrappedKey = legacyWrappedKey;
+            Mockito.when(resolvedKey.unwrapKey(expectedAlgorithm, wrappedKey)).thenReturn(dataKey);
+        }
+        CosmosClientEncryptionKeyProperties keyProperties = new CosmosClientEncryptionKeyProperties(
+            keyFixture.get("id").asText(), keyFixture.get("encryptionAlgorithm").asText(), wrappedKey, metadata);
+        EncryptionProcessor processor = createEncryptionProcessor(resolver, keyProperties);
+
+        JsonNode decryptedItem = processor.decryptJsonNode(readDotNetFixture("EncryptedPOCO.json")).block();
+        assertThat(decryptedItem.get("sensitiveString")).isEqualTo(readDotNetFixture("POCO.json").get("sensitiveString"));
+        Mockito.verify(resolver).buildKeyEncryptionKey(metadata.getValue());
+        Mockito.verify(resolvedKey).unwrapKey(expectedAlgorithm, wrappedKey);
+        Mockito.verifyNoMoreInteractions(resolver, resolvedKey);
+    }
+
+    @DataProvider
+    public Object[][] unsupportedKeyWrapAlgorithms() {
+        return new Object[][] {{"RSA1_5"}, {" "}};
+    }
+
+    @Test(groups = {"unit"}, dataProvider = "unsupportedKeyWrapAlgorithms", timeOut = TIMEOUT)
+    public void rejectUnsupportedKeyWrapAlgorithmBeforeResolvingKey(String algorithm) {
+        KeyEncryptionKeyResolver resolver = Mockito.mock(KeyEncryptionKeyResolver.class);
+        EncryptionKeyStoreProviderImpl provider = new EncryptionKeyStoreProviderImpl(resolver, "TEST_KEY_RESOLVER");
+        CosmosClientEncryptionKeyProperties keyProperties = new CosmosClientEncryptionKeyProperties("key1",
+            CosmosEncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA256.getName(), new byte[] {1},
+            new EncryptionKeyWrapMetadata("TEST_KEY_RESOLVER", "key1", "tempmetadata1", algorithm));
+
+        assertThatThrownBy(() -> new EncryptionSettings().buildProtectedDataEncryptionKey(keyProperties, provider, "key1"))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("Unsupported key wrap algorithm in EncryptionKeyWrapMetadata");
+        Mockito.verifyNoInteractions(resolver);
+    }
+
+    @Test(groups = {"unit"}, timeOut = TIMEOUT)
+    public void unwrapFailureDoesNotTryAnotherAlgorithm() {
+        KeyEncryptionKeyResolver resolver = Mockito.mock(KeyEncryptionKeyResolver.class);
+        KeyEncryptionKey resolvedKey = Mockito.mock(KeyEncryptionKey.class);
+        byte[] wrappedKey = {1};
+        IllegalStateException failure = new IllegalStateException("Unwrap failed");
+        Mockito.when(resolver.buildKeyEncryptionKey("tempmetadata1")).thenReturn(resolvedKey);
+        Mockito.when(resolvedKey.unwrapKey("A256KW", wrappedKey)).thenThrow(failure);
+        EncryptionKeyStoreProviderImpl provider = new EncryptionKeyStoreProviderImpl(resolver, "TEST_KEY_RESOLVER");
+        CosmosClientEncryptionKeyProperties keyProperties = new CosmosClientEncryptionKeyProperties("key1",
+            CosmosEncryptionAlgorithm.AEAD_AES_256_CBC_HMAC_SHA256.getName(), wrappedKey,
+            new EncryptionKeyWrapMetadata("TEST_KEY_RESOLVER", "key1", "tempmetadata1", "A256KW"));
+
+        assertThatThrownBy(() -> new EncryptionSettings().buildProtectedDataEncryptionKey(keyProperties, provider, "key1"))
+            .isSameAs(failure);
+        Mockito.verify(resolver).buildKeyEncryptionKey("tempmetadata1");
+        Mockito.verify(resolvedKey).unwrapKey("A256KW", wrappedKey);
+        Mockito.verifyNoMoreInteractions(resolver, resolvedKey);
+    }
+
+    private static JsonNode readDotNetFixture(String name) throws IOException {
+        return MAPPER.readTree(EncryptionProcessorAndSettingsTest.class.getResource("/dotnetEncryption/" + name));
     }
 
     private ClientEncryptionPolicy generateClientEncryptionPolicy() {
@@ -526,18 +627,23 @@ public class EncryptionProcessorAndSettingsTest {
     }
 
     private EncryptionProcessor createEncryptionProcessor() throws JsonProcessingException {
+        return createEncryptionProcessor(keyEncryptionKeyResolver, generateClientEncryptionKeyProperties());
+    }
+
+    private EncryptionProcessor createEncryptionProcessor(KeyEncryptionKeyResolver resolver,
+                                                          CosmosClientEncryptionKeyProperties keyProperties) {
         CosmosAsyncContainer cosmosAsyncContainer = Mockito.mock(CosmosAsyncContainer.class);
         CosmosEncryptionAsyncClient cosmosEncryptionAsyncClient = Mockito.mock(CosmosEncryptionAsyncClient.class);
         Mockito.when(cosmosEncryptionAsyncClientAccessor.isMixedArrayEncryptionEnabled(cosmosEncryptionAsyncClient))
             .thenReturn(EncryptionConfigs.isMixedArrayEncryptionEnabled());
-        Mockito.when(cosmosEncryptionAsyncClient.getKeyEncryptionKeyResolver()).thenReturn(keyEncryptionKeyResolver);
+        Mockito.when(cosmosEncryptionAsyncClient.getKeyEncryptionKeyResolver()).thenReturn(resolver);
         Mockito.when(cosmosEncryptionAsyncClientAccessor.getContainerPropertiesAsync(cosmosEncryptionAsyncClient,
             Mockito.any(CosmosAsyncContainer.class), Mockito.anyBoolean())).thenReturn(Mono.just(generateContainerWithCosmosEncryptionPolicy()));
         Mockito.when(cosmosEncryptionAsyncClientAccessor.getClientEncryptionPropertiesAsync(cosmosEncryptionAsyncClient,
             Mockito.anyString(),
             Mockito.anyString(),
-            Mockito.any(CosmosAsyncContainer.class), Mockito.anyBoolean(), Mockito.nullable(String.class), Mockito.anyBoolean())).thenReturn(Mono.just(generateClientEncryptionKeyProperties()));
-        EncryptionKeyStoreProviderImpl encryptionKeyStoreProvider = new EncryptionKeyStoreProviderImpl(keyEncryptionKeyResolver, "TEST_KEY_RESOLVER");
+            Mockito.any(CosmosAsyncContainer.class), Mockito.anyBoolean(), Mockito.nullable(String.class), Mockito.anyBoolean())).thenReturn(Mono.just(keyProperties));
+        EncryptionKeyStoreProviderImpl encryptionKeyStoreProvider = new EncryptionKeyStoreProviderImpl(resolver, "TEST_KEY_RESOLVER");
         Mockito.when(cosmosEncryptionAsyncClientAccessor.getEncryptionKeyStoreProviderImpl(cosmosEncryptionAsyncClient)).thenReturn(encryptionKeyStoreProvider);
         return new EncryptionProcessor(cosmosAsyncContainer, cosmosEncryptionAsyncClient);
     }

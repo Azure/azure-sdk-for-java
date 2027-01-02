@@ -4,12 +4,14 @@
 
 package com.azure.cosmos.encryption.implementation.mdesrc.cryptography;
 
+import java.util.Objects;
+
 /**
  * A "KeyEncryptionKey" represents a key-protecting key stored in an external key store. The key protects (encrypts) one
  * or more DataEncryptionKeys.
  */
 public class KeyEncryptionKey {
-    private static final KeyEncryptionKeyAlgorithm encryptionAlgorithm = KeyEncryptionKeyAlgorithm.RSA_OAEP;
+    private final KeyEncryptionKeyAlgorithm encryptionAlgorithm;
 
     // The name of the KeyEncryptionKey.
     private String name;
@@ -70,7 +72,7 @@ public class KeyEncryptionKey {
     }
 
     /**
-     * Returns a cached instance of the KeyEncryptionKey or, if not present, creates a new one.
+     * Creates a KeyEncryptionKey using the legacy wrap algorithm.
      * @param name The name of the KeyEncryptionKey.
      * @param path The path of the key in the KeyEncryptionKey store.
      * @param keystore A component that has access to the KeyEncryptionKey.
@@ -80,11 +82,13 @@ public class KeyEncryptionKey {
      */
     public static KeyEncryptionKey getOrCreate(String name, String path, EncryptionKeyStoreProvider keystore,
                                                boolean isEnclaveSupported) throws MicrosoftDataEncryptionException {
-        Utils.validateNotNullOrWhitespace(name, "name");
-        Utils.validateNotNullOrWhitespace(path, "path");
-        Utils.validateNotNull(keystore, "keystore");
-
         return new KeyEncryptionKey(name, path, keystore, isEnclaveSupported);
+    }
+
+    public static KeyEncryptionKey getOrCreate(String name, String path, EncryptionKeyStoreProvider keystore,
+                                               boolean isEnclaveSupported, KeyEncryptionKeyAlgorithm encryptionAlgorithm)
+        throws MicrosoftDataEncryptionException {
+        return new KeyEncryptionKey(name, path, keystore, isEnclaveSupported, encryptionAlgorithm);
     }
 
     /**
@@ -97,6 +101,12 @@ public class KeyEncryptionKey {
      */
     public KeyEncryptionKey(String name, String path, EncryptionKeyStoreProvider keystore,
                             boolean isEnclaveSupported) throws MicrosoftDataEncryptionException {
+        this(name, path, keystore, isEnclaveSupported, KeyEncryptionKeyAlgorithm.RSA_OAEP);
+    }
+
+    private KeyEncryptionKey(String name, String path, EncryptionKeyStoreProvider keystore,
+                             boolean isEnclaveSupported, KeyEncryptionKeyAlgorithm encryptionAlgorithm)
+        throws MicrosoftDataEncryptionException {
         Utils.validateNotNullOrWhitespace(name, "name");
         Utils.validateNotNullOrWhitespace(path, "path");
         Utils.validateNotNull(keystore, "keystore");
@@ -105,6 +115,7 @@ public class KeyEncryptionKey {
         this.path = path;
         this.keyStoreProvider = keystore;
         this.isEnclaveSupported = isEnclaveSupported;
+        this.encryptionAlgorithm = encryptionAlgorithm;
         this.signature = keyStoreProvider.sign(path, isEnclaveSupported);
     }
 
@@ -137,12 +148,11 @@ public class KeyEncryptionKey {
         KeyEncryptionKey other = (KeyEncryptionKey) obj;
 
         return name.equals(other.name) && keyStoreProvider.equals(other.keyStoreProvider) && path.equals(other.path)
-                && isEnclaveSupported == (other.isEnclaveSupported);
+                && isEnclaveSupported == other.isEnclaveSupported && encryptionAlgorithm == other.encryptionAlgorithm;
     }
 
     @Override
     public int hashCode() {
-        return new Quadruple<String, EncryptionKeyStoreProvider, String, Boolean>(name, keyStoreProvider, path,
-                isEnclaveSupported).hashCode();
+        return Objects.hash(name, keyStoreProvider, path, isEnclaveSupported, encryptionAlgorithm);
     }
 }

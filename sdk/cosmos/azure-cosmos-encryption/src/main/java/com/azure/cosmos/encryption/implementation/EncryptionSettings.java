@@ -7,6 +7,7 @@ import com.azure.cosmos.encryption.implementation.mdesrc.cryptography.AeadAes256
 import com.azure.cosmos.encryption.implementation.mdesrc.cryptography.EncryptionKeyStoreProvider;
 import com.azure.cosmos.encryption.implementation.mdesrc.cryptography.EncryptionType;
 import com.azure.cosmos.encryption.implementation.mdesrc.cryptography.KeyEncryptionKey;
+import com.azure.cosmos.encryption.implementation.mdesrc.cryptography.KeyEncryptionKeyAlgorithm;
 import com.azure.cosmos.encryption.implementation.mdesrc.cryptography.MicrosoftDataEncryptionException;
 import com.azure.cosmos.encryption.implementation.mdesrc.cryptography.ProtectedDataEncryptionKey;
 import com.azure.cosmos.encryption.models.CosmosEncryptionType;
@@ -15,6 +16,7 @@ import com.azure.cosmos.implementation.caches.AsyncCache;
 import com.azure.cosmos.models.ClientEncryptionIncludedPath;
 import com.azure.cosmos.models.CosmosClientEncryptionKeyProperties;
 import com.azure.cosmos.models.CosmosContainerProperties;
+import com.azure.cosmos.models.EncryptionKeyWrapMetadata;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Flux;
@@ -159,9 +161,10 @@ public final class EncryptionSettings {
                                                                       EncryptionKeyStoreProvider encryptionKeyStoreProvider,
                                                                       String keyId) throws Exception {
 
-        KeyEncryptionKey keyEncryptionKey =
-            KeyEncryptionKey.getOrCreate(keyProperties.getEncryptionKeyWrapMetadata().getName(),
-                keyProperties.getEncryptionKeyWrapMetadata().getValue(), encryptionKeyStoreProvider, false);
+        EncryptionKeyWrapMetadata metadata = keyProperties.getEncryptionKeyWrapMetadata();
+        KeyEncryptionKeyAlgorithm algorithm = KeyEncryptionKeyAlgorithm.fromMetadata(metadata.getAlgorithm());
+        KeyEncryptionKey keyEncryptionKey = KeyEncryptionKey.getOrCreate(
+            metadata.getName(), metadata.getValue(), encryptionKeyStoreProvider, false, algorithm);
         return ProtectedDataEncryptionKey.getOrCreate(keyId, keyEncryptionKey,
             keyProperties.getWrappedDataEncryptionKey());
     }
