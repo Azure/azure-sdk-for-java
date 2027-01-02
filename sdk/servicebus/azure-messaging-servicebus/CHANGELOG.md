@@ -4,6 +4,12 @@
 
 ### Features Added
 
+- Added `getSessionState()` and `setSessionState(byte[])` to `ServiceBusReceivedMessageContext`, allowing
+  session state to be read and written directly from a `ServiceBusSessionProcessorClient` message handler
+  without opening a separate session receiver. The methods throw `IllegalStateException` when the message
+  was not received from a session-enabled entity, or when the session that delivered the message is no longer
+  held by the processor. ([#49207](https://github.com/Azure/azure-sdk-for-java/issues/49207))
+
 - Added batch delete and client-driven purge operations to `ServiceBusReceiverAsyncClient` and `ServiceBusReceiverClient`. Basic and Standard support up to 500 messages per request, Premium supports up to 4,000, and purge handles smaller batches caused by large messages.
 - Added `ServiceBusProcessorAsyncClient`, an asynchronous processor whose message and error handlers return a
   `reactor.core.publisher.Mono` instead of running as blocking `Consumer` callbacks. It provides the same

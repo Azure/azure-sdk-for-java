@@ -101,7 +101,8 @@ final class ServiceBusSingleSessionManager implements IServiceBusSessionManager 
     // replacing the above receive::Flux<ServiceBusMessageContext>.
     Flux<ServiceBusReceivedMessage> receiveMessages() {
         return messageFlux.map(qpidMessage -> {
-            final ServiceBusReceivedMessage m = serializer.deserialize(qpidMessage, ServiceBusReceivedMessage.class);
+            final ServiceBusReceivedMessage m
+                = ((ServiceBusSessionReactorReceiver.SessionMessage) qpidMessage).deserialize(serializer);
             logger.atVerbose()
                 .addKeyValue(SESSION_ID_KEY, sessionReceiver.getSessionId())
                 .addKeyValue(MESSAGE_ID_LOGGING_KEY, m.getMessageId())

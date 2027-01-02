@@ -4,6 +4,7 @@
 package com.azure.messaging.servicebus;
 
 import com.azure.core.amqp.AmqpMessageConstant;
+import com.azure.core.amqp.implementation.AmqpReceiveLink;
 import com.azure.core.amqp.models.AmqpAddress;
 import com.azure.core.amqp.models.AmqpAnnotatedMessage;
 import com.azure.core.amqp.models.AmqpMessageBody;
@@ -52,6 +53,7 @@ public final class ServiceBusReceivedMessage {
     private final AmqpAnnotatedMessage amqpAnnotatedMessage;
 
     private UUID lockToken;
+    private AmqpReceiveLink sessionLink;
     private boolean isSettled = false;
     private Context context;
 
@@ -653,6 +655,14 @@ public final class ServiceBusReceivedMessage {
      */
     void setIsSettled() {
         this.isSettled = true;
+    }
+
+    AmqpReceiveLink getSessionLink() {
+        return sessionLink;
+    }
+
+    void setSessionLink(AmqpReceiveLink sessionLink) {
+        this.sessionLink = sessionLink;
     }
 
     /**
